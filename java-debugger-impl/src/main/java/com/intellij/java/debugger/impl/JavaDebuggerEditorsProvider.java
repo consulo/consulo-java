@@ -57,14 +57,14 @@ public class JavaDebuggerEditorsProvider extends XDebuggerEditorsProviderBase
 	}
 
 	@Override
-	public XExpression createExpression(Project project, Document document, @Nullable Language language, EvaluationMode mode)
+	public XExpression createExpression(Project project, Document document, @Nullable String languageId, EvaluationMode mode)
 	{
 		PsiFile psiFile = ReadAction.compute(() -> PsiDocumentManager.getInstance(project).getPsiFile(document));
 		if(psiFile instanceof JavaCodeFragment fragment)
 		{
-			return XDebuggerUtil.getInstance().createExpression(psiFile.getText(), language, fragment.importsToString(), mode);
+			return XDebuggerUtil.getInstance().createExpression(psiFile.getText(), languageId, fragment.importsToString(), mode);
 		}
-		return super.createExpression(project, document, language, mode);
+		return super.createExpression(project, document, languageId, mode);
 	}
 
 	@Override

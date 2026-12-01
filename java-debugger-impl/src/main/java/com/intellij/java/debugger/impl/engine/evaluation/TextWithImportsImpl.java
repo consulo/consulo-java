@@ -23,6 +23,7 @@ import com.intellij.java.language.psi.PsiExpressionCodeFragment;
 import consulo.execution.debug.XDebuggerUtil;
 import consulo.execution.debug.breakpoint.XExpression;
 import consulo.execution.debug.evaluation.EvaluationMode;
+import consulo.language.Language;
 import consulo.language.file.FileTypeManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -141,7 +142,9 @@ public final class TextWithImportsImpl implements TextWithImports {
   @Nullable
   public static XExpression toXExpression(@Nullable TextWithImports text) {
     if (text != null && !text.getText().isEmpty()) {
-      return XDebuggerUtil.getInstance().createExpression(text.getText(), LanguageUtil.getFileTypeLanguage(text.getFileType()), StringUtil.nullize(text.getImports()), getMode(text.getKind()));
+      Language language = LanguageUtil.getFileTypeLanguage(text.getFileType());
+      String languageId = language == null ? null : language.getID();
+      return XDebuggerUtil.getInstance().createExpression(text.getText(), languageId, StringUtil.nullize(text.getImports()), getMode(text.getKind()));
     }
     return null;
   }
@@ -166,15 +169,20 @@ public final class TextWithImportsImpl implements TextWithImports {
     throw new IllegalStateException("Unknown mode " + mode);
   }
 
+  @Nullable
+  private static FileType getLanguageFileType(@Nullable String languageId) {
+    return languageId == null ? null : LanguageUtil.getLanguageFileType(Language.findLanguageByID(languageId));
+  }
+
   public static TextWithImports fromXExpression(@Nullable XExpression expression) {
     if (expression == null) {
       return null;
     }
 
-    if (expression.getCustomInfo() == null && expression.getLanguage() == null) {
+    if (expression.getCustomInfo() == null && expression.getLanguageId() == null) {
       return new TextWithImportsImpl(getKind(expression.getMode()), expression.getExpression());
     } else {
-      return new TextWithImportsImpl(getKind(expression.getMode()), expression.getExpression(), StringUtil.notNullize(expression.getCustomInfo()), LanguageUtil.getLanguageFileType(expression.getLanguage()));
+      return new TextWithImportsImpl(getKind(expression.getMode()), expression.getExpression(), StringUtil.notNullize(expression.getCustomInfo()), getLanguageFileType(expression.getLanguageId()));
     }
   }
 }

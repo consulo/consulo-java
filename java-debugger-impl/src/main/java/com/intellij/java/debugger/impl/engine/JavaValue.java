@@ -658,7 +658,7 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
                                             }
                                             expression = XDebuggerUtil.getInstance()
                                                 .createExpression(expression.getExpression(),
-                                                    expression.getLanguage(),
+                                                    expression.getLanguageId(),
                                                     StringUtil.join(imports, ","),
                                                     expression.getMode());
                                         }

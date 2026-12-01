@@ -27,10 +27,12 @@ import java.util.Arrays;
  * @author max
  */
 public class JavaLanguage extends Language implements JvmLanguage {
+    public static final String ID = "JAVA";
+
     public static final JavaLanguage INSTANCE = new JavaLanguage();
 
     private JavaLanguage() {
-        super("JAVA", "text/java", "application/x-java", "text/x-java");
+        super(ID, "text/java", "application/x-java", "text/x-java");
     }
 
     @Override
