@@ -22,6 +22,7 @@ open module consulo.java.debugger.impl {
     requires java.desktop;
     // TODO remove in future
     requires consulo.ide.impl;
+    requires consulo.find.api;
 
     requires one.util.streamex;
 

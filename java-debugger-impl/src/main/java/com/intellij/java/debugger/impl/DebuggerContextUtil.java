@@ -20,12 +20,12 @@ import com.intellij.java.debugger.impl.engine.SuspendContextImpl;
 import com.intellij.java.debugger.impl.engine.SuspendManagerUtil;
 import com.intellij.java.debugger.impl.jdi.StackFrameProxyImpl;
 import com.intellij.java.language.psi.PsiMethod;
+import consulo.find.IdentifierHighlightingUtil;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.execution.debug.XDebugSession;
 import consulo.execution.debug.XSourcePosition;
 import consulo.fileEditor.FileEditorManager;
-import consulo.ide.impl.idea.codeInsight.daemon.impl.IdentifierHighlighterPass;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -79,7 +79,7 @@ public class DebuggerContextUtil {
                     if (editor != null && position != null && file.getVirtualFile().equals(position.getFile())) {
                         PsiMethod method = PsiTreeUtil.getParentOfType(PositionUtil.getContextElement(context), PsiMethod.class, false);
                         Couple<Collection<TextRange>> usages =
-                            IdentifierHighlighterPass.getHighlightUsages(psi, method != null ? method : file, false);
+                            IdentifierHighlightingUtil.getHighlightUsages(psi, method != null ? method : file, false);
                         List<TextRange> ranges = new ArrayList<>();
                         ranges.addAll(usages.first);
                         ranges.addAll(usages.second);
