@@ -26,7 +26,10 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.Language;
-import consulo.language.editor.completion.*;
+import consulo.language.editor.completion.CompletionContributor;
+import consulo.language.editor.completion.CompletionParameters;
+import consulo.language.editor.completion.CompletionResultSet;
+import consulo.language.editor.completion.CompletionType;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
 import consulo.language.editor.completion.lookup.PrioritizedLookupElement;
@@ -36,17 +39,12 @@ import consulo.language.psi.PsiNamedElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.HashingStrategy;
 import consulo.util.collection.Sets;
 import consulo.util.lang.Pair;
-
 import org.jspecify.annotations.Nullable;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.function.Consumer;
+
+import java.util.*;
 
 import static consulo.language.pattern.PlatformPatterns.psiElement;
 
@@ -78,6 +76,7 @@ public class MagicCompletionContributor extends CompletionContributor {
     addCompletionVariants(parameters, result, pos, allowedValues);
   }
 
+  @RequiredReadAction
   private static MagicConstantInspection.@Nullable AllowedValues getAllowedValues(PsiElement pos) {
     MagicConstantInspection.AllowedValues allowedValues = null;
     for (Pair<PsiModifierListOwner, PsiType> pair : getMembersWithAllowedValues(pos)) {
@@ -96,23 +95,21 @@ public class MagicCompletionContributor extends CompletionContributor {
     return allowedValues;
   }
 
-  @Nullable
-  private static PsiModifierListOwner resolveExpression(@Nullable PsiExpression expression) {
+  @RequiredReadAction
+  private static @Nullable PsiModifierListOwner resolveExpression(@Nullable PsiExpression expression) {
     expression = PsiUtil.skipParenthesizedExprDown(expression);
-    if (expression instanceof PsiMethodCallExpression) {
-      return ((PsiMethodCallExpression) expression).resolveMethod();
+    if (expression instanceof PsiMethodCallExpression call) {
+      return call.resolveMethod();
     }
-    if (expression instanceof PsiReferenceExpression) {
-      PsiElement resolved = ((PsiReferenceExpression) expression).resolve();
-      if (resolved instanceof PsiModifierListOwner) {
-        return (PsiModifierListOwner) resolved;
-      }
+    if (expression instanceof PsiReferenceExpression refExpr && refExpr.resolve() instanceof PsiModifierListOwner modifierListOwner) {
+      return modifierListOwner;
     }
     return null;
   }
 
+  @RequiredReadAction
   public static List<Pair<PsiModifierListOwner, PsiType>> getMembersWithAllowedValues(PsiElement pos) {
-    List<Pair<PsiModifierListOwner, PsiType>> result = ContainerUtil.newArrayList();
+    List<Pair<PsiModifierListOwner, PsiType>> result = new ArrayList<>();
     if (IN_METHOD_CALL_ARGUMENT.accepts(pos)) {
       PsiCall call = PsiTreeUtil.getParentOfType(pos, PsiCall.class);
       if (!(call instanceof PsiExpression)) {
@@ -121,14 +118,14 @@ public class MagicCompletionContributor extends CompletionContributor {
       PsiType type = ((PsiExpression) call).getType();
 
       PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(call.getProject()).getResolveHelper();
-      JavaResolveResult[] methods = call instanceof PsiMethodCallExpression ? ((PsiMethodCallExpression) call).getMethodExpression().multiResolve(true) : call instanceof PsiNewExpression &&
-          type instanceof PsiClassType ? resolveHelper.multiResolveConstructor((PsiClassType) type, call.getArgumentList(), call) : JavaResolveResult.EMPTY_ARRAY;
+      JavaResolveResult[] methods = call instanceof PsiMethodCallExpression callExpr ? callExpr.getMethodExpression().multiResolve(true)
+        : call instanceof PsiNewExpression && type instanceof PsiClassType classType ? resolveHelper.multiResolveConstructor(classType, call.getArgumentList(), call)
+        : JavaResolveResult.EMPTY_ARRAY;
       for (JavaResolveResult resolveResult : methods) {
         PsiElement element = resolveResult.getElement();
-        if (!(element instanceof PsiMethod)) {
+        if (!(element instanceof PsiMethod method)) {
           return Collections.emptyList();
         }
-        PsiMethod method = (PsiMethod) element;
         if (!resolveHelper.isAccessible(method, call, null)) {
           continue;
         }
@@ -146,7 +143,7 @@ public class MagicCompletionContributor extends CompletionContributor {
           continue;
         }
         PsiParameter parameter = params[i];
-        result.add(new Pair<PsiModifierListOwner, PsiType>(parameter, parameter.getType()));
+        result.add(new Pair<>(parameter, parameter.getType()));
       }
     } else if (IN_BINARY_COMPARISON.accepts(pos)) {
       PsiPolyadicExpression exp = PsiTreeUtil.getParentOfType(pos, PsiPolyadicExpression.class);
@@ -169,13 +166,13 @@ public class MagicCompletionContributor extends CompletionContributor {
       PsiReturnStatement statement = PsiTreeUtil.getParentOfType(pos, PsiReturnStatement.class);
       PsiExpression l = statement == null ? null : statement.getReturnValue();
       PsiElement element = PsiTreeUtil.getParentOfType(l, PsiMethod.class, PsiLambdaExpression.class);
-      if (element instanceof PsiMethod) {
-        result.add(Pair.create((PsiModifierListOwner) element, ((PsiMethod) element).getReturnType()));
-      } else if (element instanceof PsiLambdaExpression) {
-        PsiType interfaceType = ((PsiLambdaExpression) element).getFunctionalInterfaceType();
+      if (element instanceof PsiMethod method) {
+        result.add(Pair.create(method, method.getReturnType()));
+      } else if (element instanceof PsiLambdaExpression lambda) {
+        PsiType interfaceType = lambda.getFunctionalInterfaceType();
         PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(interfaceType);
         if (interfaceMethod != null) {
-          result.add(Pair.create((PsiModifierListOwner) interfaceMethod, LambdaUtil.getFunctionalInterfaceReturnType(interfaceType)));
+          result.add(Pair.create(interfaceMethod, LambdaUtil.getFunctionalInterfaceReturnType(interfaceType)));
         }
       }
     } else if (IN_ANNOTATION_INITIALIZER.accepts(pos)) {
@@ -184,18 +181,19 @@ public class MagicCompletionContributor extends CompletionContributor {
         PsiReference ref = pair.getReference();
         PsiMethod method = ref == null ? null : (PsiMethod) ref.resolve();
         if (method != null) {
-          result.add(new Pair<PsiModifierListOwner, PsiType>(method, method.getReturnType()));
+          result.add(new Pair<>(method, method.getReturnType()));
         }
       }
     }
     return result;
   }
 
+  @RequiredReadAction
   private static void addCompletionVariants(final CompletionParameters parameters,
-                                            final CompletionResultSet result,
+                                            CompletionResultSet result,
                                             PsiElement pos,
                                             MagicConstantInspection.AllowedValues allowedValues) {
-    final Set<PsiElement> allowed = Sets.newHashSet(new HashingStrategy<PsiElement>() {
+    Set<PsiElement> allowed = Sets.newHashSet(new HashingStrategy<PsiElement>() {
       @Override
       public int hashCode(PsiElement object) {
         return 0;
@@ -217,20 +215,16 @@ public class MagicCompletionContributor extends CompletionContributor {
     }
     List<ExpectedTypeInfo> types = Arrays.asList(JavaSmartCompletionContributor.getExpectedTypes(parameters));
     for (PsiAnnotationMemberValue value : allowedValues.values) {
-      if (value instanceof PsiReference) {
-        PsiElement resolved = ((PsiReference) value).resolve();
-        if (resolved instanceof PsiNamedElement) {
-
-          LookupElement lookupElement = LookupItemUtil.objectToLookupItem(resolved);
-          if (lookupElement instanceof VariableLookupItem) {
-            ((VariableLookupItem) lookupElement).setSubstitutor(PsiSubstitutor.EMPTY);
-          }
-          LookupElement element = PrioritizedLookupElement.withPriority(lookupElement, PRIORITY);
-          element = decorate(parameters, types, element);
-          result.addElement(element);
-          allowed.add(resolved);
-          continue;
+      if (value instanceof PsiReference ref && ref.resolve() instanceof PsiNamedElement namedElem) {
+        LookupElement lookupElement = LookupItemUtil.objectToLookupItem(namedElem);
+        if (lookupElement instanceof VariableLookupItem varLookup) {
+          varLookup.setSubstitutor(PsiSubstitutor.EMPTY);
         }
+        LookupElement element = PrioritizedLookupElement.withPriority(lookupElement, PRIORITY);
+        element = decorate(parameters, types, element);
+        result.addElement(element);
+        allowed.add(namedElem);
+        continue;
       }
       LookupElement element = LookupElementBuilder.create(value, value.getText());
       element = decorate(parameters, types, element);
@@ -238,16 +232,13 @@ public class MagicCompletionContributor extends CompletionContributor {
       allowed.add(value);
     }
 
-    result.runRemainingContributors(parameters, new Consumer<CompletionResult>() {
-      @Override
-      public void accept(CompletionResult completionResult) {
-        LookupElement element = completionResult.getLookupElement();
-        Object object = element.getObject();
-        if (object instanceof PsiElement && allowed.contains(object)) {
-          return;
-        }
-        result.passResult(completionResult);
+    result.runRemainingContributors(parameters, completionResult -> {
+      LookupElement element = completionResult.getLookupElement();
+      Object object = element.getObject();
+      if (object instanceof PsiElement && allowed.contains(object)) {
+        return;
       }
+      result.passResult(completionResult);
     });
   }
 
@@ -263,4 +254,3 @@ public class MagicCompletionContributor extends CompletionContributor {
     return JavaLanguage.INSTANCE;
   }
 }
-

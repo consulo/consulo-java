@@ -16,7 +16,6 @@ import consulo.language.psi.PsiReference;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.util.collection.ContainerUtil;
 import junit.framework.Assert;
 
 import java.util.Arrays;
@@ -152,7 +151,7 @@ public abstract class ChangeSignaturePropagationTest extends LightRefactoringTes
   private PsiMethod getPrimaryMethod() throws Exception {
     String filePath = getBasePath() + getTestName(false) + ".java";
     configureByFile(filePath);
-    PsiElement targetElement = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement targetElement = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue("<caret> is not on method name", targetElement instanceof PsiMethod);
     return (PsiMethod) targetElement;
   }

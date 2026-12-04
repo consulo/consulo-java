@@ -27,12 +27,10 @@ import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.Project;
 import consulo.ui.ex.action.IdeActions;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
-import consulo.util.lang.function.PairConsumer;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import static consulo.util.collection.ContainerUtil.addIfNotNull;
@@ -63,7 +61,7 @@ public abstract class StaticMemberProcessor {
     GlobalSearchScope scope = myPosition.getResolveScope();
     Collection<String> memberNames = JavaStaticMemberNameIndex.getInstance().getAllKeys(myProject);
     for (final String memberName : matcher.sortMatching(memberNames)) {
-      Set<PsiClass> classes = new HashSet<PsiClass>();
+      Set<PsiClass> classes = new HashSet<>();
       for (PsiMember member : JavaStaticMemberNameIndex.getInstance().getStaticMembers(memberName, myProject, scope)) {
         if (isStaticallyImportable(member)) {
           PsiClass containingClass = member.getContainingClass();
@@ -74,12 +72,10 @@ public abstract class StaticMemberProcessor {
             showHint(shouldImport);
             if (member instanceof PsiMethod && classes.add(containingClass)) {
               PsiMethod[] allMethods = containingClass.getAllMethods();
-              List<PsiMethod> overloads = ContainerUtil.findAll(allMethods, new Condition<PsiMethod>() {
-                @Override
-                public boolean value(PsiMethod psiMethod) {
-                  return memberName.equals(psiMethod.getName()) && isStaticallyImportable(psiMethod);
-                }
-              });
+              List<PsiMethod> overloads = ContainerUtil.findAll(
+                allMethods,
+                psiMethod -> memberName.equals(psiMethod.getName()) && isStaticallyImportable(psiMethod)
+              );
 
               assert !overloads.isEmpty();
               if (overloads.size() == 1) {
@@ -110,20 +106,20 @@ public abstract class StaticMemberProcessor {
     }
   }
 
-  public List<PsiMember> processMembersOfRegisteredClasses(PrefixMatcher matcher, PairConsumer<PsiMember, PsiClass> consumer) {
-    ArrayList<PsiMember> result = ContainerUtil.newArrayList();
+  public List<PsiMember> processMembersOfRegisteredClasses(PrefixMatcher matcher, BiConsumer<PsiMember, PsiClass> consumer) {
+    List<PsiMember> result = new ArrayList<>();
     for (PsiClass psiClass : myStaticImportedClasses) {
       for (PsiMethod method : psiClass.getAllMethods()) {
         if (matcher.prefixMatches(method.getName())) {
           if (isStaticallyImportable(method)) {
-            consumer.consume(method, psiClass);
+            consumer.accept(method, psiClass);
           }
         }
       }
       for (PsiField field : psiClass.getAllFields()) {
         if (matcher.prefixMatches(field.getName())) {
           if (isStaticallyImportable(field)) {
-            consumer.consume(field, psiClass);
+            consumer.accept(field, psiClass);
           }
         }
       }
@@ -133,7 +129,7 @@ public abstract class StaticMemberProcessor {
 
 
   private boolean isStaticallyImportable(PsiMember member) {
-    return member.hasModifierProperty(PsiModifier.STATIC) && isAccessible(member) && !StaticImportMethodFix.isExcluded(member);
+    return member.isStatic() && isAccessible(member) && !StaticImportMethodFix.isExcluded(member);
   }
 
   protected boolean isAccessible(PsiMember member) {

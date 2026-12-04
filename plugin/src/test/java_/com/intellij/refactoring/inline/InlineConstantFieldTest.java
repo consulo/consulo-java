@@ -1,19 +1,19 @@
 package com.intellij.refactoring.inline;
 
-import static org.junit.Assert.assertTrue;
-
-
-import com.intellij.java.impl.refactoring.inline.InlineConstantFieldProcessor;
 import com.intellij.JavaTestUtil;
-import consulo.language.psi.PsiCompiledElement;
-import consulo.language.psi.PsiElement;
+import com.intellij.java.impl.refactoring.inline.InlineConstantFieldProcessor;
 import com.intellij.java.language.psi.PsiField;
-import consulo.language.psi.PsiReference;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.intellij.refactoring.LightRefactoringTestCase;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.psi.PsiCompiledElement;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
+
+import java.util.Set;
+
+import static org.junit.Assert.assertTrue;
 
 public abstract class InlineConstantFieldTest extends LightRefactoringTestCase
 {
@@ -64,7 +64,7 @@ public abstract class InlineConstantFieldTest extends LightRefactoringTestCase
 
 	private void performAction()
 	{
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 		PsiReference ref = myFile.findReferenceAt(myEditor.getCaretModel().getOffset());
 		PsiReferenceExpression refExpr = ref instanceof PsiReferenceExpression ? (PsiReferenceExpression) ref : null;
 		assertTrue(element instanceof PsiField);

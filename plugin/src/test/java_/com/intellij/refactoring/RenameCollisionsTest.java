@@ -1,22 +1,19 @@
 package com.intellij.refactoring;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import java.util.HashMap;
-
-import org.junit.Assert;
 import com.intellij.JavaTestUtil;
-import consulo.language.psi.PsiElement;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
 import consulo.language.editor.refactoring.rename.RenameProcessor;
 import consulo.language.editor.refactoring.rename.RenameUtil;
+import consulo.language.psi.PsiElement;
 import consulo.usage.MoveRenameUsageInfo;
 import consulo.usage.UsageInfo;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
+import org.junit.Assert;
+
+import java.util.HashMap;
+import java.util.Set;
+
+import static org.junit.Assert.*;
 
 /**
  * @author sashache
@@ -199,7 +196,7 @@ public abstract class RenameCollisionsTest extends LightRefactoringTestCase {
   private void doTest(String newName) throws Exception {
     configureByFile(BASE_PATH + getTestName(false) + ".java");
     PsiElement element = TargetElementUtil
-        .findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+        .findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
     assertNotNull(element);
     new RenameProcessor(getProject(), element, newName, true, true).run();
     checkResultByFile(BASE_PATH + getTestName(false) + ".java.after");
@@ -208,7 +205,7 @@ public abstract class RenameCollisionsTest extends LightRefactoringTestCase {
   public void testAllUsagesInCode() throws Exception {
     configureByFile(BASE_PATH + getTestName(false) + ".java");
     PsiElement element = TargetElementUtil
-        .findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+        .findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
     assertNotNull(element);
     UsageInfo[] usageInfos = RenameUtil.findUsages(element, "newName", true, true, new HashMap<PsiElement, String>());
     assertSize(1, usageInfos);

@@ -15,25 +15,23 @@
  */
 package com.intellij.refactoring.inline;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import com.intellij.java.impl.refactoring.inline.InlineMethodProcessor;
 import com.intellij.JavaTestUtil;
+import com.intellij.java.impl.refactoring.inline.InlineMethodProcessor;
+import com.intellij.java.impl.refactoring.util.InlineUtil;
 import com.intellij.java.language.LanguageLevel;
-import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiMethod;
-import consulo.language.psi.PsiReference;
 import com.intellij.java.language.psi.PsiReferenceExpression;
-import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import com.intellij.refactoring.LightRefactoringTestCase;
 import com.intellij.refactoring.MockInlineMethodOptions;
-import com.intellij.java.impl.refactoring.util.InlineUtil;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.refactoring.BaseRefactoringProcessor;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
+
+import java.util.Set;
+
+import static org.junit.Assert.*;
 
 public abstract class InlineMethodTest extends LightRefactoringTestCase {
   @Override
@@ -293,7 +291,7 @@ public abstract class InlineMethodTest extends LightRefactoringTestCase {
 
   private void performAction(InlineOptions options, boolean nonCode) {
     PsiElement element = TargetElementUtil
-      .findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+      .findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
     PsiReference ref = myFile.findReferenceAt(myEditor.getCaretModel().getOffset());
     PsiReferenceExpression refExpr = ref instanceof PsiReferenceExpression ? (PsiReferenceExpression)ref : null;
     assertTrue(element instanceof PsiMethod);

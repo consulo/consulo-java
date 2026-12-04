@@ -1,19 +1,19 @@
 package com.intellij.refactoring.inline;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
-
-
+import com.intellij.JavaTestUtil;
 import com.intellij.java.impl.refactoring.inline.InlineParameterExpressionProcessor;
 import com.intellij.java.impl.refactoring.inline.InlineParameterHandler;
-import com.intellij.JavaTestUtil;
-import consulo.language.psi.PsiElement;
-import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import com.intellij.refactoring.LightRefactoringTestCase;
-import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.refactoring.BaseRefactoringProcessor;
+import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
+import consulo.language.psi.PsiElement;
+
+import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 /**
  * @author yole
@@ -298,8 +298,10 @@ public abstract class InlineParameterTest extends LightRefactoringTestCase {
   }
 
   private static void performAction() {
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx
-			.REFERENCED_ELEMENT_ACCEPTED, TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(
+      myEditor,
+      Set.of(TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED, TargetElementUtilEx.ELEMENT_NAME_ACCEPTED)
+    );
     new InlineParameterHandler().inlineElement(getProject(), myEditor, element);
   }
 }

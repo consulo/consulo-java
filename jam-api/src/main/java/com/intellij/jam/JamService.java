@@ -32,8 +32,9 @@ import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -161,7 +162,7 @@ public class JamService {
                                                                 final boolean checkFields,
                                                                 final boolean checkDeep,
                                                                 final JamMemberMeta<? extends PsiMember, ? extends T>... metas) {
-    final List<T> result = ContainerUtil.newArrayList();
+    final List<T> result = new ArrayList<>();
     processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Processor<PsiMember>() {
       public boolean process(PsiMember member) {
         for (JamMemberMeta<? extends PsiMember, ? extends T> meta : metas) {
@@ -174,7 +175,7 @@ public class JamService {
   }
 
   public <T extends JamElement> List<T> getJamClassElements(final SemKey<T> c, final String anno, final GlobalSearchScope scope) {
-    final List<T> result = ContainerUtil.newArrayList();
+    final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiClass.class, anno, myPsiManager, scope, new Processor<PsiClass>() {
       public boolean process(final PsiClass psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
@@ -185,7 +186,7 @@ public class JamService {
   }
 
   public <T extends JamElement> List<T> getJamMethodElements(final SemKey<T> c, final String anno, final GlobalSearchScope scope) {
-    final List<T> result = ContainerUtil.newArrayList();
+    final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiMethod.class, anno, myPsiManager, scope, new Processor<PsiMethod>() {
       public boolean process(final PsiMethod psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
@@ -196,7 +197,7 @@ public class JamService {
   }
 
   public <T extends JamElement> List<T> getJamFieldElements(final SemKey<T> c, final String anno, final GlobalSearchScope scope) {
-    final List<T> result = ContainerUtil.newArrayList();
+    final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiField.class, anno, myPsiManager, scope, new Processor<PsiField>() {
       public boolean process(final PsiField psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
@@ -209,7 +210,7 @@ public class JamService {
   public <T extends JamElement> List<T> getJamParameterElements(final SemKey<T> c,
                                                                 final String anno,
                                                                 final GlobalSearchScope scope) {
-    final List<T> result = ContainerUtil.newArrayList();
+    final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiParameter.class, anno, myPsiManager, scope, new Processor<PsiParameter>() {
       public boolean process(final PsiParameter psiParameter) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiParameter));
@@ -225,7 +226,7 @@ public class JamService {
                                                                 final boolean checkMethods,
                                                                 final boolean checkFields,
                                                                 final boolean checkDeep) {
-    final List<T> result = ContainerUtil.newArrayList();
+    final List<T> result = new ArrayList<>();
     processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Processor<PsiMember>() {
       public boolean process(PsiMember member) {
         ContainerUtil.addIfNotNull(result, getJamElement(clazz, member));

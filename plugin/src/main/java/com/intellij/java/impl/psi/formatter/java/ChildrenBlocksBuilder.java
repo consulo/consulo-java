@@ -18,9 +18,9 @@ package com.intellij.java.impl.psi.formatter.java;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.*;
-import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.function.Condition;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +33,7 @@ public class ChildrenBlocksBuilder {
   }
 
   public List<Block> buildNodeChildBlocks(ASTNode node, BlockFactory factory) {
-    List<Block> blocks = ContainerUtil.newArrayList();
+    List<Block> blocks = new ArrayList<>();
 
     for (ASTNode child : node.getChildren(null)) {
       if (FormatterUtil.isWhitespaceOrEmpty(child) || child.getTextLength() == 0) {

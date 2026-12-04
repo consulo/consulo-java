@@ -264,7 +264,7 @@ public class JavaClassReference extends GenericReference implements PsiJavaRefer
   }
 
   private LookupElement[] processPackage(PsiJavaPackage aPackage) {
-    ArrayList<LookupElement> list = ContainerUtil.newArrayList();
+    List<LookupElement> list = new ArrayList<>();
     int startOffset = StringUtil.isEmpty(aPackage.getName()) ? 0 : aPackage.getQualifiedName().length() + 1;
     GlobalSearchScope scope = getScope(getJavaContextFile());
     for (PsiPackage subPackage : aPackage.getSubPackages(scope)) {

@@ -29,6 +29,7 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.project.content.scope.ProjectScopes;
 import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Maps;
 import consulo.util.collection.Stack;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
@@ -555,7 +556,7 @@ public class ProjectBytecodeAnalysis {
   }
 
   static abstract class EquationProvider<T extends MemberDescriptor> {
-    final Map<T, List<Equations>> myEquationCache = ContainerUtil.createConcurrentSoftValueMap();
+    final Map<T, List<Equations>> myEquationCache = Maps.newConcurrentSoftValueHashMap();
     final Project myProject;
 
     EquationProvider(Project project) {

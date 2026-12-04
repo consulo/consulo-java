@@ -32,11 +32,11 @@ import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.Project;
 import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.function.Conditions;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.tree.DefaultMutableTreeNode;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
 
@@ -111,10 +111,11 @@ public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<P
     PsiShortNamesCache cache = PsiShortNamesCache.getInstance(getProject());
     PsiClass[] classes = cache.getClassesByName(
       name,
-      checkBoxState ? (GlobalSearchScope) searchScope
+      checkBoxState
+        ? (GlobalSearchScope) searchScope
         : (GlobalSearchScope) GlobalSearchScope.projectScope(getProject()).intersectWith(searchScope)
     );
-    return ContainerUtil.newArrayList(classes);
+    return Arrays.asList(classes);
   }
 
   @Override

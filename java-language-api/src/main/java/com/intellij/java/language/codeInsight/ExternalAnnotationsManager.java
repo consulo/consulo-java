@@ -85,14 +85,14 @@ public abstract class ExternalAnnotationsManager {
   public abstract void annotateExternally(PsiModifierListOwner listOwner,
                                           String annotationFQName,
                                           PsiFile fromFile,
-                                          @Nullable PsiNameValuePair[] value) throws CanceledConfigurationException;
+                                          PsiNameValuePair @Nullable [] value) throws CanceledConfigurationException;
 
   public abstract boolean deannotate(PsiModifierListOwner listOwner, String annotationFQN);
 
   // Method used in Kotlin plugin when it is necessary to leave external annotation, but modify its arguments
   public abstract boolean editExternalAnnotation(PsiModifierListOwner listOwner,
                                                  String annotationFQN,
-                                                 @Nullable PsiNameValuePair[] value);
+                                                 PsiNameValuePair @Nullable [] value);
 
   public abstract AnnotationPlace chooseAnnotationsPlace(PsiElement element);
 

@@ -18,6 +18,8 @@ package com.intellij.java.language.impl.psi.impl.compiled;
 import com.intellij.java.language.JavaCoreBundle;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleSettingsFacade;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.document.util.TextRange;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
@@ -30,12 +32,12 @@ import consulo.language.psi.*;
 import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.collection.ContainerUtil;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.Pair;
 import consulo.virtualFileSystem.VirtualFile;
-
 import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -76,6 +78,7 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   }
 
   @Override
+  @RequiredReadAction
   public boolean isValid() {
     PsiElement parent = getParent();
     return parent != null && parent.isValid();
@@ -91,7 +94,7 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
       return PsiElement.EMPTY_ARRAY;
     }
 
-    List<PsiElement> list = ContainerUtil.newArrayListWithCapacity(children.length);
+    List<PsiElement> list = new ArrayList<>(children.length);
     for (PsiElement child : children) {
       if (child != null) {
         list.add(child);
@@ -101,10 +104,12 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   }
 
   @Override
+  @RequiredReadAction
   public void checkAdd(PsiElement element) throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
 
+  @RequiredReadAction
   static IncorrectOperationException cannotModifyException(PsiCompiledElement element) {
     VirtualFile virtualFile = PsiUtilCore.getVirtualFile(element);
     String path = virtualFile == null ? "?" : virtualFile.getPresentableUrl();
@@ -112,31 +117,37 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   }
 
   @Override
+  @RequiredWriteAction
   public PsiElement add(PsiElement element) throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
 
   @Override
+  @RequiredWriteAction
   public PsiElement addBefore(PsiElement element, PsiElement anchor) throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
 
   @Override
+  @RequiredWriteAction
   public PsiElement addAfter(PsiElement element, PsiElement anchor) throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
 
   @Override
+  @RequiredWriteAction
   public void delete() throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
 
   @Override
+  @RequiredWriteAction
   public void checkDelete() throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
 
   @Override
+  @RequiredWriteAction
   public PsiElement replace(PsiElement newElement) throws IncorrectOperationException {
     throw cannotModifyException(this);
   }
@@ -150,6 +161,7 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   public abstract void setMirror(TreeElement element) throws InvalidMirrorException;
 
   @Override
+  @RequiredReadAction
   public PsiElement getMirror() {
     PsiFile mirrorFile = ((ClsFileImpl) getContainingFile()).getMirror().getContainingFile();
     Pair<TextRange, Identikit> mirror = myMirror;
@@ -157,30 +169,35 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   }
 
   @Override
+  @RequiredReadAction
   public final TextRange getTextRange() {
     PsiElement mirror = getMirror();
     return mirror != null ? mirror.getTextRange() : TextRange.EMPTY_RANGE;
   }
 
   @Override
+  @RequiredReadAction
   public final int getStartOffsetInParent() {
     PsiElement mirror = getMirror();
     return mirror != null ? mirror.getStartOffsetInParent() : -1;
   }
 
   @Override
+  @RequiredReadAction
   public int getTextLength() {
     String text = getText();
     return text == null ? 0 : text.length();
   }
 
   @Override
+  @RequiredReadAction
   public PsiElement findElementAt(int offset) {
     PsiElement mirror = getMirror();
     return mirror != null ? mirror.findElementAt(offset) : null;
   }
 
   @Override
+  @RequiredReadAction
   public PsiReference findReferenceAt(int offset) {
     PsiElement mirror = getMirror();
     return mirror != null ? mirror.findReferenceAt(offset) : null;
@@ -193,6 +210,7 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   }
 
   @Override
+  @RequiredReadAction
   public String getText() {
     PsiElement mirror = getMirror();
     if (mirror != null) {
@@ -206,22 +224,26 @@ public abstract class ClsElementImpl extends PsiElementBase implements PsiCompil
   }
 
   @Override
+  @RequiredReadAction
   public char[] textToCharArray() {
     PsiElement mirror = getMirror();
     return mirror != null ? mirror.textToCharArray() : ArrayUtil.EMPTY_CHAR_ARRAY;
   }
 
   @Override
+  @RequiredReadAction
   public boolean textMatches(CharSequence text) {
     return getText().equals(text.toString());
   }
 
   @Override
+  @RequiredReadAction
   public boolean textMatches(PsiElement element) {
     return getText().equals(element.getText());
   }
 
   @Override
+  @RequiredReadAction
   public ASTNode getNode() {
     return null;
   }

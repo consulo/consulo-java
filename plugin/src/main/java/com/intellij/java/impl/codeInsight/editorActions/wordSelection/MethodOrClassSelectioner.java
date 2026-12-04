@@ -18,14 +18,15 @@ package com.intellij.java.impl.codeInsight.editorActions.wordSelection;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
-import consulo.util.collection.ContainerUtil;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -33,14 +34,17 @@ import java.util.List;
 @ExtensionImpl
 public class MethodOrClassSelectioner extends BasicSelectioner {
   @Override
+  @RequiredReadAction
   public boolean canSelect(PsiElement e) {
-    return (e instanceof PsiClass && !(e instanceof PsiTypeParameter) || e instanceof PsiMethod) &&
-           e.getLanguage() == JavaLanguage.INSTANCE;
+    return (e instanceof PsiClass && !(e instanceof PsiTypeParameter) || e instanceof PsiMethod)
+      && e.getLanguage() == JavaLanguage.INSTANCE;
   }
 
   @Override
+  @RequiredReadAction
   public List<TextRange> select(PsiElement e, CharSequence editorText, int cursorOffset, Editor editor) {
-    List<TextRange> result = ContainerUtil.newArrayList(e.getTextRange());
+    List<TextRange> result = new ArrayList<>();
+    result.add(e.getTextRange());
     result.addAll(expandToWholeLinesWithBlanks(editorText, e.getTextRange()));
 
     PsiElement firstChild = e.getFirstChild();
@@ -86,6 +90,7 @@ public class MethodOrClassSelectioner extends BasicSelectioner {
     return result;
   }
 
+  @RequiredReadAction
   private static Collection<TextRange> selectWithTypeParameters(PsiClass psiClass) {
     PsiIdentifier identifier = psiClass.getNameIdentifier();
     PsiTypeParameterList list = psiClass.getTypeParameterList();

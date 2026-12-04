@@ -29,6 +29,7 @@ import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.siyeh.ig.psiutils.ExpressionUtils;
 import com.siyeh.ig.psiutils.MethodCallUtils;
 import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ServiceImpl;
 import consulo.application.util.matcher.NameUtil;
 import consulo.application.util.matcher.NameUtilCore;
@@ -137,7 +138,7 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
     }
 
     @Override
-    @RequiredReadAction
+    @RequiredWriteAction
     public void optimizeImports(PsiFile file) throws IncorrectOperationException {
         CheckUtil.checkWritable(file);
         if (file instanceof PsiJavaFile javaFile) {
@@ -167,7 +168,7 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
     }
 
     @Override
-    @RequiredReadAction
+    @RequiredWriteAction
     public void removeRedundantImports(PsiJavaFile file) throws IncorrectOperationException {
         Collection<PsiImportStatementBase> redundant = findRedundantImports(file);
         if (redundant == null) {
@@ -203,7 +204,7 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
         /* if(FileTypeUtils.isInServerPageFile(file))
         {
                 // remove only duplicate imports
-                redundant = ContainerUtil.newIdentityTroveSet();
+                redundant = Sets.newIdentityHashSet();
                 ContainerUtil.addAll(redundant, imports);
                 redundant.removeAll(allImports);
                 for(PsiImportStatementBase importStatement : imports)
@@ -817,20 +818,20 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
         @Nullable VariableKind variableKind,
         boolean useAllMethodNames
     ) {
-        if (expr instanceof PsiMethodCallExpression) {
-            PsiReferenceExpression methodExpr = ((PsiMethodCallExpression)expr).getMethodExpression();
+        if (expr instanceof PsiMethodCallExpression call) {
+            PsiReferenceExpression methodExpr = call.getMethodExpression();
             String methodName = methodExpr.getReferenceName();
             if (methodName != null) {
                 if ("of".equals(methodName) || "ofNullable".equals(methodName)) {
-                    if (isJavaUtilMethodCall((PsiMethodCallExpression)expr)) {
-                        PsiExpression[] expressions = ((PsiMethodCallExpression)expr).getArgumentList().getExpressions();
+                    if (isJavaUtilMethodCall(call)) {
+                        PsiExpression[] expressions = call.getArgumentList().getExpressions();
                         if (expressions.length > 0) {
                             return suggestVariableNameByExpressionOnly(expressions[0], variableKind, useAllMethodNames);
                         }
                     }
                 }
                 if ("map".equals(methodName) || "flatMap".equals(methodName) || "filter".equals(methodName)) {
-                    if (isJavaUtilMethodCall((PsiMethodCallExpression)expr)) {
+                    if (isJavaUtilMethodCall(call)) {
                         return NamesByExprInfo.EMPTY;
                     }
                 }

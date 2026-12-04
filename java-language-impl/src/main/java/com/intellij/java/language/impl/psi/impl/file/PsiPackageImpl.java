@@ -26,12 +26,7 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiClassUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.CachedValue;
-import consulo.application.util.CachedValueProvider;
-import consulo.application.util.CachedValuesManager;
-import consulo.application.util.Queryable;
-import consulo.application.util.RecursionGuard;
-import consulo.application.util.RecursionManager;
+import consulo.application.util.*;
 import consulo.application.util.function.CommonProcessors;
 import consulo.component.ProcessCanceledException;
 import consulo.language.Language;
@@ -47,6 +42,7 @@ import consulo.project.DumbService;
 import consulo.util.collection.ArrayFactory;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Maps;
 import consulo.util.lang.Pair;
 import consulo.util.lang.function.Predicates;
 import consulo.util.lang.ref.SoftReference;
@@ -54,12 +50,7 @@ import consulo.virtualFileSystem.VirtualFile;
 import one.util.streamex.StreamEx;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -210,11 +201,11 @@ public class PsiPackageImpl extends PsiPackageBase implements PsiJavaPackage, Qu
     private PsiClass[] getCachedClassesByNameImpl(String shortName, GlobalSearchScope scope) {
         Map<GlobalSearchScope, Map<String, PsiClass[]>> cache = SoftReference.dereference(myClassCache);
         if (cache == null) {
-            cache = ContainerUtil.createConcurrentSoftValueMap();
+            cache = Maps.newConcurrentSoftValueHashMap();
             myClassCache = new SoftReference<>(cache);
         }
 
-        Map<String, PsiClass[]> map = cache.computeIfAbsent(scope, __ -> ContainerUtil.createConcurrentSoftValueMap());
+        Map<String, PsiClass[]> map = cache.computeIfAbsent(scope, _ -> Maps.newConcurrentSoftValueHashMap());
         PsiClass[] classes = map.get(shortName);
         if (classes != null) {
             return classes;

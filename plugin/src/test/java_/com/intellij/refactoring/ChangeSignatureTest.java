@@ -25,10 +25,10 @@ import com.intellij.java.language.psi.*;
 import consulo.codeInsight.TargetElementUtilEx;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.util.IncorrectOperationException;
-import consulo.util.collection.ContainerUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.Set;
 
 import static org.junit.Assert.assertTrue;
 
@@ -446,7 +446,7 @@ public abstract class ChangeSignatureTest extends LightRefactoringTestCase
 		String basePath = "/refactoring/changeSignature/" + getTestName(false);
 		String filePath = basePath + ".java";
 		configureByFile(filePath);
-		PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+		PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
 		assertTrue("<caret> is not on method name", targetElement instanceof PsiMethod);
 		PsiMethod method = (PsiMethod) targetElement;
 		PsiElementFactory factory = JavaPsiFacade.getInstance(getProject()).getElementFactory();
@@ -462,7 +462,7 @@ public abstract class ChangeSignatureTest extends LightRefactoringTestCase
 		String basePath = "/refactoring/changeSignature/" + getTestName(false);
 		String filePath = basePath + ".java";
 		configureByFile(filePath);
-		PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+		PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
 		assertTrue("<caret> is not on method name", targetElement instanceof PsiMethod);
 		PsiMethod method = (PsiMethod) targetElement;
 		PsiClass containingClass = method.getContainingClass();
