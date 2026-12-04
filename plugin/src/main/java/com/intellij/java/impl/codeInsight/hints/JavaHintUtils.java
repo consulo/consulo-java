@@ -14,6 +14,7 @@ import consulo.language.ast.IElementType;
 import consulo.language.editor.inlay.HintWidthAdjustment;
 import consulo.language.editor.inlay.InlayInfo;
 import consulo.language.editor.inlay.InlayParameterHintsProvider;
+import consulo.language.editor.inlay.ParameterNameHintsSettings;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
@@ -83,7 +84,7 @@ public final class JavaHintUtils {
             return new ArrayList<>(new HashSet<>(infos));
         }
 
-        if (!InlayParameterHintsProvider.forLanguage(JavaLanguage.INSTANCE).canShowHintsWhenDisabled()) {
+        if (!ParameterNameHintsSettings.getInstance().isEnabledForLanguage(callExpression.getLanguage())) {
             return List.of();
         }
 
