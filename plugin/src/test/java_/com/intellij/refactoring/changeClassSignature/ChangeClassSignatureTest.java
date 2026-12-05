@@ -10,7 +10,8 @@ import consulo.codeInsight.TargetElementUtilEx;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
-import consulo.util.collection.ContainerUtil;
+
+import java.util.Set;
 
 import static org.junit.Assert.assertTrue;
 
@@ -139,7 +140,7 @@ public abstract class ChangeClassSignatureTest extends LightRefactoringTestCase 
   private void doTest(GenParams gen, String filePathBefore, String filePathAfter) throws Exception {
     String filePath = DATA_PATH + filePathBefore;
     configureByFile(filePath);
-    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue("<caret> is not on class name", targetElement instanceof PsiClass);
     PsiClass aClass = (PsiClass)targetElement;
     new ChangeClassSignatureProcessor(getProject(), aClass, gen.gen(aClass)).run();

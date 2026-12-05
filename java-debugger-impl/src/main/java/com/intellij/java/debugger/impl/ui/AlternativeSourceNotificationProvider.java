@@ -53,10 +53,10 @@ import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import jakarta.inject.Inject;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -126,8 +126,8 @@ public class AlternativeSourceNotificationProvider implements EditorNotification
             return null;
         }
 
-        ArrayList<PsiClass> alts =
-            ContainerUtil.newArrayList(JavaPsiFacade.getInstance(myProject).findClasses(name, GlobalSearchScope.allScope(myProject)));
+        List<PsiClass> alts =
+            new ArrayList<>(Arrays.asList(JavaPsiFacade.getInstance(myProject).findClasses(name, GlobalSearchScope.allScope(myProject))));
         ContainerUtil.removeDuplicates(alts);
 
         FILE_PROCESSED_KEY.set(file, true);

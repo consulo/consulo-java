@@ -28,27 +28,17 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.project.content.ProjectRootModificationTracker;
 import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Sets;
+import consulo.util.collection.SmartList;
 import consulo.util.collection.primitive.objects.ObjectIntMap;
 import consulo.util.collection.primitive.objects.ObjectMaps;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.Comparing;
-import org.jspecify.annotations.Nullable;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Supplier;
-import com.intellij.java.language.psi.PsiClass;
-import com.intellij.java.language.psi.PsiReferenceList;
-import consulo.util.collection.SmartList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import com.intellij.java.language.psi.JavaElementVisitor;
-import com.intellij.java.language.psi.PsiEnumConstant;
-import com.intellij.java.language.psi.PsiField;
-import com.intellij.java.language.psi.PsiJavaFile;
-import com.intellij.java.language.psi.PsiModifier;
 
 public class TypeConversionUtil {
   private static final Logger LOG = Logger.getInstance(TypeConversionUtil.class);
@@ -1236,7 +1226,7 @@ public class TypeConversionUtil {
     return getMaybeSuperClassSubstitutor(superClassCandidate, derivedClassCandidate, derivedSubstitutor);
   }
 
-  private static final Set<String> ourReportedSuperClassSubstitutorExceptions = ContainerUtil.newConcurrentSet();
+  private static final Set<String> ourReportedSuperClassSubstitutorExceptions = Sets.newConcurrentHashSet();
 
   /**
    * Calculates substitutor that binds type parameters in {@code superClass} with

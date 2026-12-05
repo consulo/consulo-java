@@ -1392,6 +1392,7 @@ public final class PsiUtil extends PsiUtilCore {
 
     public static final Comparator<PsiElement> BY_POSITION = PsiUtilCore::compareElementsByPosition;
 
+    @RequiredWriteAction
     public static void setModifierProperty(
         PsiModifierListOwner owner,
         @PsiModifier.ModifierConstant String property,

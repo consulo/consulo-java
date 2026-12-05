@@ -1,25 +1,23 @@
 package com.intellij.refactoring.inline;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 import com.intellij.JavaTestUtil;
 import com.intellij.java.impl.refactoring.inline.InlineLocalHandler;
+import com.intellij.java.language.LanguageLevel;
+import com.intellij.java.language.psi.PsiLocalVariable;
+import com.intellij.java.language.psi.PsiReferenceExpression;
+import com.intellij.testFramework.LightCodeInsightTestCase;
 import consulo.codeEditor.Editor;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import com.intellij.java.language.LanguageLevel;
-import consulo.language.psi.PsiElement;
-import com.intellij.java.language.psi.PsiLocalVariable;
-import consulo.language.psi.PsiReference;
-import com.intellij.java.language.psi.PsiReferenceExpression;
-import consulo.language.editor.refactoring.RefactoringBundle;
-import com.intellij.testFramework.LightCodeInsightTestCase;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
+
+import java.util.Set;
+
+import static org.junit.Assert.*;
 
 /**
  * @author ven
@@ -253,7 +251,7 @@ public abstract class InlineLocalTest extends LightCodeInsightTestCase {
 
   public static void performInline(Project project, Editor editor) {
     PsiElement element = TargetElementUtil
-      .findTargetElement(editor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+      .findTargetElement(editor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
     assertTrue(element instanceof PsiLocalVariable);
 
     InlineLocalHandler.invoke(project, editor, (PsiLocalVariable)element, null);

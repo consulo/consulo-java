@@ -1,25 +1,25 @@
 package com.intellij.refactoring;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import com.intellij.JavaTestUtil;
+import com.intellij.java.impl.lang.java.JavaRefactoringSupportProvider;
+import com.intellij.java.impl.refactoring.rename.JavaNameSuggestionProvider;
+import com.intellij.java.impl.refactoring.rename.RenameWrongRefHandler;
+import com.intellij.testFramework.fixtures.CodeInsightTestUtil;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.document.util.TextRange;
+import consulo.ide.impl.idea.codeInsight.template.impl.TemplateManagerImpl;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.refactoring.rename.RenameProcessor;
+import consulo.language.editor.refactoring.rename.inplace.VariableInplaceRenameHandler;
+import consulo.language.editor.template.TemplateState;
+import consulo.language.psi.PsiElement;
 
 import java.util.HashSet;
+import java.util.Set;
 
-import com.intellij.JavaTestUtil;
-import consulo.ide.impl.idea.codeInsight.template.impl.TemplateManagerImpl;
-import consulo.language.editor.template.TemplateState;
-import com.intellij.java.impl.lang.java.JavaRefactoringSupportProvider;
-import consulo.language.editor.WriteCommandAction;
-import consulo.document.util.TextRange;
-import consulo.language.psi.PsiElement;
-import com.intellij.java.impl.refactoring.rename.JavaNameSuggestionProvider;
-import consulo.language.editor.refactoring.rename.RenameProcessor;
-import com.intellij.java.impl.refactoring.rename.RenameWrongRefHandler;
-import consulo.language.editor.refactoring.rename.inplace.VariableInplaceRenameHandler;
-import com.intellij.testFramework.fixtures.CodeInsightTestUtil;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author ven
@@ -63,7 +63,7 @@ public abstract class RenameLocalTest extends LightRefactoringTestCase {
   public void testRenameParamUniqueName() throws Exception {
     configureByFile(BASE_PATH + getTestName(false) + ".java");
     PsiElement element = TargetElementUtil
-      .findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED,TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+      .findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED,TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
     assertNotNull(element);
     HashSet<String> result = new HashSet<String>();
     new JavaNameSuggestionProvider().getSuggestedNames(element, getFile(), result);
@@ -72,8 +72,10 @@ public abstract class RenameLocalTest extends LightRefactoringTestCase {
 
   private void doTest(String newName) throws Exception {
     configureByFile(BASE_PATH + getTestName(false) + ".java");
-    PsiElement element = TargetElementUtil
-      .findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED , TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(
+      myEditor,
+      Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED)
+    );
     assertNotNull(element);
     new RenameProcessor(getProject(), element, newName, true, true).run();
     checkResultByFile(BASE_PATH + getTestName(false) + "_after.java");
@@ -126,7 +128,7 @@ public abstract class RenameLocalTest extends LightRefactoringTestCase {
   private void doTestInplaceRename(String newName) throws Exception {
     configureByFile(BASE_PATH + "/" + getTestName(false) + ".java");
 
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
     assertNotNull(element);
     assertTrue("In-place rename not allowed for " + element,
                JavaRefactoringSupportProvider.mayRenameInplace(element, null));

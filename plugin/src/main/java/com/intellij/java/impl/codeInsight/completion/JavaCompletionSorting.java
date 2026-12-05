@@ -76,7 +76,7 @@ public class JavaCompletionSorting {
     }
 
     PreferMostUsedWeigher preferMostUsedWeigher = PreferMostUsedWeigher.create(position);
-    List<LookupElementWeigher> afterStats = ContainerUtil.newArrayList();
+    List<LookupElementWeigher> afterStats = new ArrayList<>();
     afterStats.add(new PreferByKindWeigher(type, position, expectedTypes));
     if (!smart) {
       if (preferMostUsedWeigher == null) {

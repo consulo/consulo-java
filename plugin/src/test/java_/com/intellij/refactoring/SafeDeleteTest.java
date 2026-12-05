@@ -1,18 +1,18 @@
 package com.intellij.refactoring;
 
 import com.intellij.JavaTestUtil;
-import consulo.module.content.ProjectRootManager;
-import consulo.virtualFileSystem.VirtualFile;
 import com.intellij.java.language.psi.PsiClass;
+import com.intellij.testFramework.PlatformTestUtil;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.refactoring.safeDelete.SafeDeleteHandler;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.language.editor.refactoring.safeDelete.SafeDeleteHandler;
-import com.intellij.testFramework.PlatformTestUtil;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
+import consulo.module.content.ProjectRootManager;
+import consulo.virtualFileSystem.VirtualFile;
 
 import java.io.File;
+import java.util.Set;
 
 import static org.junit.Assert.*;
 
@@ -216,8 +216,10 @@ public abstract class SafeDeleteTest extends MultiFileTestCase
 
 	private void performAction()
 	{
-		PsiElement psiElement = TargetElementUtil
-				.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement psiElement = TargetElementUtil.findTargetElement(
+			myEditor,
+			Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED)
+		);
 		assertNotNull("No element found in text:\n" + getFile().getText(), psiElement);
 		SafeDeleteHandler.invoke(getProject(), new PsiElement[]{psiElement}, true);
 	}

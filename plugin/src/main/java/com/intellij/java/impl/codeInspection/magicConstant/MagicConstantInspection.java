@@ -50,14 +50,14 @@ import consulo.module.content.layer.orderEntry.OrderEntry;
 import consulo.project.Project;
 import consulo.project.ui.view.tree.AbstractTreeNode;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Maps;
 import consulo.util.dataholder.Key;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
-import org.jspecify.annotations.Nullable;
 import org.intellij.lang.annotations.MagicConstant;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -84,6 +84,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
   public PsiElementVisitor buildVisitorImpl(final ProblemsHolder holder, boolean isOnTheFly, LocalInspectionToolSession session, Object state) {
     return new JavaElementVisitor() {
       @Override
+      @RequiredReadAction
       public void visitJavaFile(PsiJavaFile file) {
         checkAnnotationsJarAttached(file, holder);
       }
@@ -186,6 +187,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     project.putUserData(NO_ANNOTATIONS_FOUND, null);
   }
 
+  @RequiredReadAction
   private static void checkAnnotationsJarAttached(PsiFile file, ProblemsHolder holder) {
     Project project = file.getProject();
     if (!holder.isOnTheFly()) {
@@ -236,22 +238,25 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     String path = finalJdk.getHomePath();
     String text = "No external annotations attached to the JDK " + finalJdk.getName() +
       (path == null ? "" : " (" + FileUtil.toSystemDependentName(path) + ")") + ", some issues will not be found";
-    holder.registerProblem(file, text, ProblemHighlightType.GENERIC_ERROR_OR_WARNING, new LocalQuickFix() {
-      @Override
-      public LocalizeValue getName() {
-        return LocalizeValue.localizeTODO("Attach annotations");
-      }
+    holder.newProblem(LocalizeValue.localizeTODO(text))
+        .range(file)
+        .withFixes(new LocalQuickFix() {
+          @Override
+          public LocalizeValue getName() {
+            return LocalizeValue.localizeTODO("Attach annotations");
+          }
 
-      @Override
-      @RequiredUIAccess
-      public void applyFix(Project project, ProblemDescriptor descriptor) {
-        project.getApplication().runWriteAction(() -> {
-          SdkModificator modificator = finalJdk.getSdkModificator();
-          DefaultJavaSdkTypeImpl.attachJdkAnnotations(modificator);
-          modificator.commitChanges();
-        });
-      }
-    });
+          @Override
+          @RequiredUIAccess
+          public void applyFix(Project project, ProblemDescriptor descriptor) {
+            project.getApplication().runWriteAction(() -> {
+              SdkModificator modificator = finalJdk.getSdkModificator();
+              DefaultJavaSdkTypeImpl.attachJdkAnnotations(modificator);
+              modificator.commitChanges();
+            });
+          }
+        })
+        .create();
   }
 
   @RequiredReadAction
@@ -425,9 +430,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     }
     List<PsiAnnotationMemberValue> constants = new ArrayList<>();
     for (PsiField field : fromClass.getFields()) {
-      if (!field.hasModifierProperty(PsiModifier.PUBLIC)
-        || !field.hasModifierProperty(PsiModifier.STATIC)
-        || !field.hasModifierProperty(PsiModifier.FINAL)) {
+      if (!field.isPublic() || !field.isStatic() || !field.isFinal()) {
         continue;
       }
       PsiType fieldType = field.getType();
@@ -578,7 +581,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     if (beaninfo == null) {
       return null;
     }
-    String data = StringUtil.join(beaninfo.getDataElements(), element -> element.getText(), "\n");
+    String data = StringUtil.join(beaninfo.getDataElements(), PsiElement::getText, "\n");
     int enumIndex = StringUtil.indexOfSubstringEnd(data, "enum:");
     if (enumIndex == -1) {
       return null;
@@ -646,7 +649,9 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
       },
       ", "
     );
-    holder.registerProblem(argument, "Must be one of: " + values);
+    holder.newProblem(LocalizeValue.localizeTODO("Must be one of: " + values))
+        .range(argument)
+        .create();
   }
 
   @RequiredReadAction
@@ -661,7 +666,10 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
       return true;
     }
 
-    return processValuesFlownTo(argument, scope, manager,
+    return processValuesFlownTo(
+      argument,
+      scope,
+      manager,
       expression -> isGoodExpression(expression, allowedValues, scope, manager, visited)
     );
   }
@@ -684,13 +692,13 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     if (!visited.add(expression)) {
       return true;
     }
-    if (expression instanceof PsiConditionalExpression) {
-      PsiExpression thenExpression = ((PsiConditionalExpression) expression).getThenExpression();
+    if (expression instanceof PsiConditionalExpression conditionalExpr) {
+      PsiExpression thenExpression = conditionalExpr.getThenExpression();
       boolean thenAllowed = thenExpression == null || isAllowed(scope, thenExpression, allowedValues, manager, visited);
       if (!thenAllowed) {
         return false;
       }
-      PsiExpression elseExpression = ((PsiConditionalExpression) expression).getElseExpression();
+      PsiExpression elseExpression = conditionalExpr.getElseExpression();
       return elseExpression == null || isAllowed(scope, elseExpression, allowedValues, manager, visited);
     }
 
@@ -707,10 +715,10 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
       if (same(expression, mOne, manager)) {
         return true;
       }
-      if (expression instanceof PsiPolyadicExpression) {
-        IElementType tokenType = ((PsiPolyadicExpression) expression).getOperationTokenType();
+      if (expression instanceof PsiPolyadicExpression polyadicExpr) {
+        IElementType tokenType = polyadicExpr.getOperationTokenType();
         if (JavaTokenType.OR.equals(tokenType) || JavaTokenType.AND.equals(tokenType) || JavaTokenType.PLUS.equals(tokenType)) {
-          for (PsiExpression operand : ((PsiPolyadicExpression) expression).getOperands()) {
+          for (PsiExpression operand : polyadicExpr.getOperands()) {
             if (!isAllowed(scope, operand, allowedValues, manager, visited)) {
               return false;
             }
@@ -718,8 +726,8 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
           return true;
         }
       }
-      if (expression instanceof PsiPrefixExpression && JavaTokenType.TILDE.equals(((PsiPrefixExpression) expression).getOperationTokenType())) {
-        PsiExpression operand = ((PsiPrefixExpression) expression).getOperand();
+      if (expression instanceof PsiPrefixExpression prefixExpr && JavaTokenType.TILDE.equals(prefixExpr.getOperationTokenType())) {
+        PsiExpression operand = prefixExpr.getOperand();
         return operand == null || isAllowed(scope, operand, allowedValues, manager, visited);
       }
     }
@@ -727,8 +735,8 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     PsiElement resolved = null;
     if (expression instanceof PsiReference reference) {
       resolved = reference.resolve();
-    } else if (expression instanceof PsiCallExpression callExpression) {
-      resolved = callExpression.resolveMethod();
+    } else if (expression instanceof PsiCallExpression callExpr) {
+      resolved = callExpr.resolveMethod();
     }
 
     AllowedValues allowedForRef;
@@ -746,7 +754,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
   private static PsiExpression getLiteralExpression(PsiExpression context, PsiManager manager, String text) {
     Map<String, PsiExpression> cache = LITERAL_EXPRESSION_CACHE.get(manager);
     if (cache == null) {
-      cache = ContainerUtil.createConcurrentSoftValueMap();
+      cache = Maps.newConcurrentSoftValueHashMap();
       cache = manager.putUserDataIfAbsent(LITERAL_EXPRESSION_CACHE, cache);
     }
     PsiExpression expression = cache.get(text);

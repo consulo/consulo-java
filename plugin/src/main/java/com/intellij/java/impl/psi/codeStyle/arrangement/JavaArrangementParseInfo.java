@@ -23,7 +23,6 @@ import consulo.util.collection.Stack;
 import consulo.util.collection.primitive.objects.ObjectIntMap;
 import consulo.util.collection.primitive.objects.ObjectMaps;
 import consulo.util.lang.Pair;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -235,7 +234,7 @@ public class JavaArrangementParseInfo {
     }
 
     public List<ArrangementEntryDependencyInfo> getRoots() {
-      List<ArrangementEntryDependencyInfo> list = ContainerUtil.newArrayList();
+      List<ArrangementEntryDependencyInfo> list = new ArrayList<>();
 
       for (Map.Entry<PsiField, Set<PsiField>> entry : myFieldDependencies.entrySet()) {
         ArrangementEntryDependencyInfo currentInfo = myFieldInfosMap.get(entry.getKey());

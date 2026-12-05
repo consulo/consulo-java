@@ -15,32 +15,26 @@
  */
 package com.intellij.testFramework.fixtures;
 
-import java.util.Set;
-
-
-import consulo.application.Result;
-import consulo.language.editor.WriteCommandAction;
-import consulo.codeEditor.Editor;
-import consulo.language.psi.PsiElement;
-import com.intellij.java.language.psi.PsiField;
-import com.intellij.java.language.psi.PsiLocalVariable;
-import com.intellij.java.language.psi.PsiMethod;
-import com.intellij.java.language.psi.PsiParameter;
-import consulo.language.psi.PsiReference;
-import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.intellij.java.impl.refactoring.inline.InlineConstantFieldProcessor;
 import com.intellij.java.impl.refactoring.inline.InlineLocalHandler;
 import com.intellij.java.impl.refactoring.inline.InlineMethodProcessor;
 import com.intellij.java.impl.refactoring.inline.InlineParameterHandler;
 import com.intellij.java.impl.refactoring.util.InlineUtil;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
+import com.intellij.java.language.psi.*;
+import consulo.application.Result;
+import consulo.codeEditor.Editor;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.WriteCommandAction;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
+
+import java.util.Set;
 
 
 public class JavaCodeInsightTestUtil
 {
-	private static final Set<String> TARGET_FOR_INLINE_FLAGS = ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED);
+	private static final Set<String> TARGET_FOR_INLINE_FLAGS = Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED);
 
 	private JavaCodeInsightTestUtil()
 	{

@@ -1,25 +1,25 @@
-/**
- * @author ven
- */
 package com.intellij.refactoring;
 
-import static org.junit.Assert.assertTrue;
-
-import java.util.ArrayList;
-
 import com.intellij.JavaTestUtil;
-import com.intellij.java.language.psi.PsiClass;
-import consulo.language.psi.PsiElement;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.impl.refactoring.makeStatic.MakeClassStaticProcessor;
 import com.intellij.java.impl.refactoring.makeStatic.MakeStaticUtil;
 import com.intellij.java.impl.refactoring.makeStatic.Settings;
-import com.intellij.java.analysis.impl.refactoring.util.VariableData;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
+import com.intellij.java.language.psi.PsiClass;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.codeStyle.CodeStyleSettings;
+import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.psi.PsiElement;
 
+import java.util.ArrayList;
+import java.util.Set;
+
+import static org.junit.Assert.assertTrue;
+
+/**
+ * @author ven
+ */
 public abstract class MakeClassStaticTest extends LightRefactoringTestCase {
   private static final String TEST_ROOT = "/refactoring/makeClassStatic/";
 
@@ -67,7 +67,7 @@ public abstract class MakeClassStaticTest extends LightRefactoringTestCase {
 
   private void perform() throws Exception {
     configureByFile(TEST_ROOT + getTestName(false) + ".java");
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiClass);
     PsiClass aClass = (PsiClass)element;
 
@@ -82,7 +82,7 @@ public abstract class MakeClassStaticTest extends LightRefactoringTestCase {
 
   private void performWithFields() throws Exception {
     configureByFile(TEST_ROOT + getTestName(false) + ".java");
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiClass);
     PsiClass aClass = (PsiClass)element;
     ArrayList<VariableData> parametersForFields = new ArrayList<VariableData>();

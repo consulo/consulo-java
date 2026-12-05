@@ -37,6 +37,7 @@ import consulo.util.lang.ThreeState;
 import consulo.util.lang.function.Condition;
 import consulo.util.lang.function.Conditions;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -80,7 +81,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
   private static Condition<PsiClass> createSuitabilityCondition(PsiElement position) {
     if (IN_CATCH_TYPE.accepts(position) || IN_MULTI_CATCH_TYPE.accepts(position)) {
       PsiTryStatement tryStatement = PsiTreeUtil.getParentOfType(position, PsiTryStatement.class);
-      List<PsiClass> thrownExceptions = ContainerUtil.newArrayList();
+      List<PsiClass> thrownExceptions = new ArrayList<>();
       if (tryStatement != null && tryStatement.getTryBlock() != null) {
         for (PsiClassType type : ExceptionUtil.getThrownExceptions(tryStatement.getTryBlock())) {
           ContainerUtil.addIfNotNull(thrownExceptions, type.resolve());

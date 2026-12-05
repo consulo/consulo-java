@@ -22,10 +22,10 @@ import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.TypeAnnotationProvider;
 import com.intellij.java.language.psi.augment.TypeAnnotationModifier;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.util.collection.ContainerUtil;
-
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -48,7 +48,7 @@ public class NullityAnnotationModifier extends TypeAnnotationModifier {
   }
 
   private static TypeAnnotationProvider removeAnnotation(PsiAnnotation[] annotations, PsiAnnotation annotation) {
-    List<PsiAnnotation> list = ContainerUtil.newArrayList(annotations);
+    List<PsiAnnotation> list = new ArrayList<>(Arrays.asList(annotations));
     list.remove(annotation);
     if (list.isEmpty()) {
       return TypeAnnotationProvider.EMPTY;

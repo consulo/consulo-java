@@ -33,6 +33,7 @@ import consulo.language.psi.resolve.BaseScopeProcessor;
 import consulo.language.psi.resolve.ResolveState;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Sets;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
@@ -52,7 +53,7 @@ public class JavaCompletionProcessor extends BaseScopeProcessor implements Eleme
     private boolean myStatic;
     private PsiElement myDeclarationHolder;
     private final Map<CompletionElement, CompletionElement> myResults = new LinkedHashMap<>();
-    private final Set<CompletionElement> mySecondRateResults = ContainerUtil.newIdentityTroveSet();
+    private final Set<CompletionElement> mySecondRateResults = Sets.newIdentityHashSet();
     private final Set<String> myShadowedNames = new HashSet<>();
     private final Set<String> myCurrentScopeMethodNames = new HashSet<>();
     private final Set<String> myFinishedScopesMethodNames = new HashSet<>();

@@ -3,6 +3,7 @@ package com.intellij.java.impl.codeInsight.completion;
 
 import com.intellij.java.analysis.codeInsight.guess.GuessManager;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.LambdaHighlightingUtil;
+import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.intellij.java.analysis.impl.codeInspection.java15api.Java15APIUsageInspection;
 import com.intellij.java.impl.codeInsight.ExpectedTypeInfo;
 import com.intellij.java.impl.codeInsight.JavaProjectCodeInsightSettings;
@@ -22,7 +23,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.*;
-import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.util.matcher.PrefixMatcher;
@@ -52,15 +52,16 @@ import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.style.StandardColors;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.JBIterable;
+import consulo.util.collection.Sets;
 import consulo.util.dataholder.Key;
 import consulo.util.dataholder.NullableLazyKey;
 import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.function.Predicates;
 import consulo.util.lang.ref.SimpleReference;
-import org.jspecify.annotations.Nullable;
 import one.util.streamex.StreamEx;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -186,7 +187,7 @@ public class JavaCompletionUtil {
         }
 
         T result = new PsiTypeMapper() {
-            private final Set<PsiClassType> myVisited = ContainerUtil.newIdentityTroveSet();
+            private final Set<PsiClassType> myVisited = Sets.newIdentityHashSet();
 
             @Override
             public PsiType visitClassType(PsiClassType classType) {

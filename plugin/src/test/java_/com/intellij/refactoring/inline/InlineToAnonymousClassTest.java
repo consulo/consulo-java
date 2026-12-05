@@ -1,24 +1,23 @@
 package com.intellij.refactoring.inline;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
-import java.util.Iterator;
-
-
+import com.intellij.JavaTestUtil;
 import com.intellij.java.impl.refactoring.inline.InlineToAnonymousClassHandler;
 import com.intellij.java.impl.refactoring.inline.InlineToAnonymousClassProcessor;
-import com.intellij.JavaTestUtil;
 import com.intellij.java.language.psi.PsiCall;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiClassType;
-import consulo.language.psi.PsiElement;
 import com.intellij.refactoring.LightRefactoringTestCase;
-import consulo.usage.UsageInfo;
-import consulo.util.collection.ContainerUtil;
-import consulo.util.collection.MultiMap;
-import consulo.language.editor.TargetElementUtil;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.psi.PsiElement;
+import consulo.usage.UsageInfo;
+import consulo.util.collection.MultiMap;
+
+import java.util.Iterator;
+import java.util.Set;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author yole
@@ -450,7 +449,7 @@ public abstract class InlineToAnonymousClassTest extends LightRefactoringTestCas
 		String name = getTestName(false);
 		String fileName = "/refactoring/inlineToAnonymousClass/" + name + ".java";
 		configureByFile(fileName);
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 		assertInstanceOf(element, PsiClass.class);
 
 		String message = InlineToAnonymousClassHandler.getCannotInlineMessage((PsiClass) element);
@@ -469,7 +468,7 @@ public abstract class InlineToAnonymousClassTest extends LightRefactoringTestCas
 	private void doTestPreprocessUsages(String expectedMessage) throws Exception
 	{
 		configureByFile("/refactoring/inlineToAnonymousClass/" + getTestName(false) + ".java");
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 		assertInstanceOf(element, PsiClass.class);
 		PsiClass psiClass = (PsiClass) element;
 		assertEquals(expectedMessage, InlineToAnonymousClassHandler.getCannotInlineMessage(psiClass));
@@ -480,7 +479,7 @@ public abstract class InlineToAnonymousClassTest extends LightRefactoringTestCas
 		String name = getTestName(false);
 		String fileName = "/refactoring/inlineToAnonymousClass/" + name + ".java";
 		configureByFile(fileName);
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 		assertInstanceOf(element, PsiClass.class);
 
 		assertEquals(null, InlineToAnonymousClassHandler.getCannotInlineMessage((PsiClass) element));
@@ -489,7 +488,7 @@ public abstract class InlineToAnonymousClassTest extends LightRefactoringTestCas
 
 	private void performAction(boolean inlineThisOnly, boolean searchInNonJavaFiles)
 	{
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 		PsiCall callToInline = InlineToAnonymousClassHandler.findCallToInline(myEditor);
 		PsiClass classToInline = (PsiClass) element;
 		assertEquals(null, InlineToAnonymousClassHandler.getCannotInlineMessage(classToInline));
@@ -548,7 +547,7 @@ public abstract class InlineToAnonymousClassTest extends LightRefactoringTestCas
 	private void doTestCanBeInvokedOnReference(boolean canBeInvokedOnReference) throws Exception
 	{
 		configureByFile("/refactoring/inlineToAnonymousClass/" + getTestName(false) + ".java");
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 		PsiCall callToInline = InlineToAnonymousClassHandler.findCallToInline(myEditor);
 		PsiClass classToInline = (PsiClass) element;
 		assertEquals(null, InlineToAnonymousClassHandler.getCannotInlineMessage(classToInline));

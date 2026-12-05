@@ -45,8 +45,8 @@ import consulo.util.lang.Couple;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.function.Functions;
-import org.jspecify.annotations.Nullable;
 import org.jetbrains.annotations.TestOnly;
+import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
 import java.util.*;
@@ -511,8 +511,8 @@ public class TypeMigrationLabeler {
         }
 
         if (expr instanceof PsiConditionalExpression) {
-            final PsiConditionalExpression condExpr = (PsiConditionalExpression) expr;
-            for (PsiExpression e : ContainerUtil.newArrayList(condExpr.getThenExpression(), condExpr.getElseExpression())) {
+            PsiConditionalExpression condExpr = (PsiConditionalExpression) expr;
+            for (PsiExpression e : Arrays.asList(condExpr.getThenExpression(), condExpr.getElseExpression())) {
                 if (e != null) {
                     migrateExpressionType(e, migrationType, place, alreadyProcessed, false);
                 }
@@ -526,10 +526,10 @@ public class TypeMigrationLabeler {
                 return;
             }
         }
-        else if (expr instanceof PsiArrayInitializerExpression && migrationType instanceof PsiArrayType) {
-            final PsiExpression[] initializers = ((PsiArrayInitializerExpression) expr).getInitializers();
+        else if (expr instanceof PsiArrayInitializerExpression arrayInitializer && migrationType instanceof PsiArrayType arrayType) {
+            PsiExpression[] initializers = arrayInitializer.getInitializers();
             for (PsiExpression initializer : initializers) {
-                migrateExpressionType(initializer, ((PsiArrayType) migrationType).getComponentType(), expr, alreadyProcessed, true);
+                migrateExpressionType(initializer, arrayType.getComponentType(), expr, alreadyProcessed, true);
             }
             getTypeEvaluator().setType(new TypeMigrationUsageInfo(expr), migrationType);
             return;
@@ -545,7 +545,7 @@ public class TypeMigrationLabeler {
             return;
         }
         else if (expr instanceof PsiReferenceExpression refExpr) {
-            final PsiElement resolved = refExpr.resolve();
+            PsiElement resolved = refExpr.resolve();
             if (resolved != null) {
                 if (!addMigrationRoot(resolved, migrationType, place, alreadyProcessed, !isCovariant)) {
                     convertExpression(expr, migrationType, getTypeEvaluator().evaluateType(expr), isCovariant);
@@ -554,7 +554,7 @@ public class TypeMigrationLabeler {
             return;
         }
         else if (expr instanceof PsiMethodCallExpression methodCall) {
-            final PsiMethod resolved = methodCall.resolveMethod();
+            PsiMethod resolved = methodCall.resolveMethod();
             if (resolved != null) {
                 if (!addMigrationRoot(resolved, migrationType, place, alreadyProcessed, !isCovariant)) {
                     convertExpression(expr, migrationType, getTypeEvaluator().evaluateType(expr), isCovariant);
@@ -562,51 +562,51 @@ public class TypeMigrationLabeler {
             }
             return;
         }
-        else if (expr instanceof PsiNewExpression) {
+        else if (expr instanceof PsiNewExpression newExpr) {
             if (originalType.getArrayDimensions() == migrationType.getArrayDimensions()) {
                 if (migrationType.getArrayDimensions() > 0) {
-                    final PsiType elementType = ((PsiArrayType) migrationType).getComponentType();
+                    PsiType elementType = ((PsiArrayType) migrationType).getComponentType();
 
-                    final PsiArrayInitializerExpression arrayInitializer = ((PsiNewExpression) expr).getArrayInitializer();
+                    PsiArrayInitializerExpression arrayInitializer = newExpr.getArrayInitializer();
 
                     if (arrayInitializer != null) {
-                        final PsiExpression[] initializers = arrayInitializer.getInitializers();
+                        PsiExpression[] initializers = arrayInitializer.getInitializers();
                         for (int i = initializers.length - 1; i >= 0; i--) {
                             migrateExpressionType(initializers[i], elementType, place, alreadyProcessed, true);
                         }
                     }
 
                     if (isGenericsArrayType(elementType)) {
-                        markFailedConversion(Couple.of(originalType, migrationType), expr);
+                        markFailedConversion(Couple.of(originalType, migrationType), newExpr);
                         return;
                     }
 
-                    final TypeMigrationUsageInfo usageInfo = new TypeMigrationUsageInfo(expr);
+                    TypeMigrationUsageInfo usageInfo = new TypeMigrationUsageInfo(newExpr);
                     usageInfo.setOwnerRoot(myCurrentRoot);
                     myNewExpressionTypeChange.put(usageInfo, migrationType);
-                    getTypeEvaluator().setType(new TypeMigrationUsageInfo(expr), migrationType);
+                    getTypeEvaluator().setType(new TypeMigrationUsageInfo(newExpr), migrationType);
                     return;
                 }
                 else {
                     if (migrationType instanceof PsiClassType migrationClassType && originalType instanceof PsiClassType originalClassType
                         && migrationClassType.rawType().isAssignableFrom(originalClassType.rawType())) {
-                        final PsiClass originalClass = PsiUtil.resolveClassInType(originalClassType);
+                        PsiClass originalClass = PsiUtil.resolveClassInType(originalClassType);
                         if (originalClass instanceof PsiAnonymousClass anonymousClass) {
                             originalType = anonymousClass.getBaseClassType();
                             originalClassType = (PsiClassType) originalType;
                         }
-                        final PsiType type = TypeEvaluator.substituteType(
+                        PsiType type = TypeEvaluator.substituteType(
                             migrationClassType,
                             originalClassType,
                             true,
                             originalClassType.resolveGenerics().getElement(),
-                            JavaPsiFacade.getElementFactory(expr.getProject()).createType(originalClassType.resolve(), PsiSubstitutor.EMPTY)
+                            JavaPsiFacade.getElementFactory(newExpr.getProject()).createType(originalClassType.resolve(), PsiSubstitutor.EMPTY)
                         );
                         if (type != null) {
-                            final TypeMigrationUsageInfo usageInfo = new TypeMigrationUsageInfo(expr);
+                            TypeMigrationUsageInfo usageInfo = new TypeMigrationUsageInfo(newExpr);
                             usageInfo.setOwnerRoot(myCurrentRoot);
                             myNewExpressionTypeChange.put(usageInfo, type);
-                            getTypeEvaluator().setType(new TypeMigrationUsageInfo(expr), type);
+                            getTypeEvaluator().setType(new TypeMigrationUsageInfo(newExpr), type);
                             return;
                         }
                     }
@@ -621,12 +621,12 @@ public class TypeMigrationLabeler {
         convertExpression(expr, migrationType, originalType, isCovariant);
     }
 
-    private static boolean isGenericsArrayType(final PsiType elementType) {
-        if (elementType instanceof PsiClassType && ((PsiClassType) elementType).hasParameters()) {
+    private static boolean isGenericsArrayType(PsiType elementType) {
+        if (elementType instanceof PsiClassType classType && classType.hasParameters()) {
             return true;
         }
-        else if (elementType instanceof PsiArrayType) {
-            final PsiType componentType = ((PsiArrayType) elementType).getComponentType();
+        else if (elementType instanceof PsiArrayType arrayType) {
+            PsiType componentType = arrayType.getComponentType();
             return isGenericsArrayType(componentType);
         }
         return false;
@@ -698,7 +698,7 @@ public class TypeMigrationLabeler {
                         if (superReturnType instanceof PsiClassType classType) {
                             final PsiClass resolvedClass = classType.resolve();
                             if (resolvedClass instanceof PsiTypeParameter typeParameter) {
-                                final PsiType expectedReturnType = substitutor.substitute(typeParameter);
+                                PsiType expectedReturnType = substitutor.substitute(typeParameter);
                                 if (Comparing.equal(expectedReturnType, method.getReturnType())) {
                                     final PsiClassType baseClassType = containingAnonymousClass.getBaseClassType();
                                     final PsiClassType.ClassResolveResult result = baseClassType.resolveGenerics();

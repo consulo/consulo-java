@@ -52,7 +52,7 @@ public class NonCodeAnnotationGenerator {
       if (generators.size() > 1) {
         myOutput.append(getKind(owner)).append(" <code>").append(((PsiNamedElement) owner).getName()).append("</code>: ");
       }
-      List<AnnotationDocGenerator> annotations = ContainerUtil.newArrayList(generators.get(owner));
+      List<AnnotationDocGenerator> annotations = new ArrayList<>(generators.get(owner));
       for (int i = 0; i < annotations.size(); i++) {
         if (i > 0) {
           myOutput.append(" ");

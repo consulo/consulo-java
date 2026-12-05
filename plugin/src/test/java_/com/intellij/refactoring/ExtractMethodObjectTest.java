@@ -1,22 +1,22 @@
-/*
- * User: anna
- * Date: 06-May-2008
- */
 package com.intellij.refactoring;
+
+import com.intellij.JavaTestUtil;
+import com.intellij.java.impl.refactoring.extractMethodObject.ExtractMethodObjectHandler;
+import com.intellij.java.impl.refactoring.extractMethodObject.ExtractMethodObjectProcessor;
+import com.intellij.java.language.psi.PsiMethod;
+import consulo.application.Application;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.psi.PsiElement;
+
+import java.util.Set;
 
 import static org.junit.Assert.assertTrue;
 
-
-import com.intellij.JavaTestUtil;
-import consulo.application.ApplicationManager;
-import consulo.language.psi.PsiElement;
-import com.intellij.java.language.psi.PsiMethod;
-import com.intellij.java.impl.refactoring.extractMethodObject.ExtractMethodObjectHandler;
-import com.intellij.java.impl.refactoring.extractMethodObject.ExtractMethodObjectProcessor;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
-
+/**
+ * @author anna
+ * @since 2008-05-06
+ */
 public abstract class ExtractMethodObjectTest extends LightRefactoringTestCase {
   @Override
   protected String getTestDataPath() {
@@ -30,7 +30,7 @@ public abstract class ExtractMethodObjectTest extends LightRefactoringTestCase {
   private void doTest(boolean createInnerClass) throws Exception {
     String testName = getTestName(false);
     configureByFile("/refactoring/extractMethodObject/" + testName + ".java");
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiMethod);
     PsiMethod method = (PsiMethod) element;
 
@@ -42,12 +42,7 @@ public abstract class ExtractMethodObjectTest extends LightRefactoringTestCase {
     extractProcessor.prepare();
     extractProcessor.testPrepare();
 
-    ApplicationManager.getApplication().runWriteAction(new Runnable() {
-      public void run() {
-        ExtractMethodObjectHandler.run(getProject(), getEditor(), processor, extractProcessor);
-      }
-    });
-
+    Application.get().runWriteAction(() -> ExtractMethodObjectHandler.run(getProject(), getEditor(), processor, extractProcessor));
 
     checkResultByFile("/refactoring/extractMethodObject/" + testName + ".java" + ".after");
   }

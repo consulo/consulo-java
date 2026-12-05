@@ -17,8 +17,8 @@ package com.intellij.java.impl.codeInsight;
 
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.LambdaHighlightingUtil;
 import com.intellij.java.impl.psi.impl.source.resolve.CompletionParameterTypeInferencePolicy;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeInferencePolicy;
@@ -44,8 +44,8 @@ import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.Stack;
-import org.jspecify.annotations.Nullable;
 import jakarta.inject.Singleton;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Function;
@@ -275,7 +275,7 @@ public class ExpectedTypesProvider {
         private final boolean myUsedAfter;
         private final ExpectedClassProvider myClassProvider;
         private final boolean myVoidable;
-        final List<ExpectedTypeInfo> myResult = ContainerUtil.newArrayList();
+        final List<ExpectedTypeInfo> myResult = new ArrayList<>();
         private static final String LENGTH_SYNTHETIC_ARRAY_FIELD = "length";
 
         private MyParentVisitor(PsiExpression expr,

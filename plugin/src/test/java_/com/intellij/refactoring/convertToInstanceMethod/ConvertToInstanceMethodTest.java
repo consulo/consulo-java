@@ -1,20 +1,19 @@
 package com.intellij.refactoring.convertToInstanceMethod;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
 import com.intellij.JavaTestUtil;
 import com.intellij.java.impl.refactoring.convertToInstanceMethod.ConvertToInstanceMethodProcessor;
-import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiModifier;
-import consulo.language.editor.refactoring.BaseRefactoringProcessor;
-import com.intellij.refactoring.LightRefactoringTestCase;
 import com.intellij.java.language.util.VisibilityUtil;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
+import com.intellij.refactoring.LightRefactoringTestCase;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.refactoring.BaseRefactoringProcessor;
+import consulo.language.psi.PsiElement;
+
+import java.util.Set;
+
+import static org.junit.Assert.*;
 
 /**
  * @author dsl
@@ -57,7 +56,7 @@ public abstract class ConvertToInstanceMethodTest extends LightRefactoringTestCa
   private void doTest(int targetParameter, String visibility) throws Exception {
     String filePath = "/refactoring/convertToInstanceMethod/" + getTestName(false) + ".java";
     configureByFile(filePath);
-    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue("<caret> is not on method name", targetElement instanceof PsiMethod);
     PsiMethod method = (PsiMethod) targetElement;
     new ConvertToInstanceMethodProcessor(getProject(),

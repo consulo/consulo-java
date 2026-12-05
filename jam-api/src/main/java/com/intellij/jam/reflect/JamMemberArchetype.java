@@ -21,23 +21,22 @@ import com.intellij.java.language.psi.PsiModifierListOwner;
 import consulo.language.pattern.ElementPattern;
 import consulo.language.pom.PomTarget;
 import consulo.language.sem.SemRegistrar;
-import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.PairConsumer;
 
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
  * @author peter
  */
 public class JamMemberArchetype<Psi extends PsiModifierListOwner, Jam extends JamElement> {
-  private final List<JamAnnotationMeta> myAnnos = ContainerUtil.newArrayList();
-  private final List<JamChildrenQuery<?>> myChildren = ContainerUtil.newArrayList();
+  private final List<JamAnnotationMeta> myAnnos = new ArrayList<>();
+  private final List<JamChildrenQuery<?>> myChildren = new ArrayList<>();
   @Nullable
   private final JamMemberArchetype<? super Psi, ? super Jam> myParent;
-  private List<PairConsumer<Jam, Consumer<PomTarget>>> myPomTargetProducers = ContainerUtil.newArrayList();
+  private List<BiConsumer<Jam, Consumer<PomTarget>>> myPomTargetProducers = new ArrayList<>();
 
   public JamMemberArchetype() {
     this(null);
@@ -55,11 +54,10 @@ public class JamMemberArchetype<Psi extends PsiModifierListOwner, Jam extends Ja
     }
   }
 
-
   @Nullable
   public JamAnnotationMeta findAnnotationMeta(PsiAnnotation annotation) {
-    final String qname = annotation.getQualifiedName();
-    for (final JamAnnotationMeta anno : myAnnos) {
+    String qname = annotation.getQualifiedName();
+    for (JamAnnotationMeta anno : myAnnos) {
       if (anno.getAnnoName().equals(qname)) {
         return anno;
       }
@@ -90,20 +88,16 @@ public class JamMemberArchetype<Psi extends PsiModifierListOwner, Jam extends Ja
     return this;
   }
 
-  public JamMemberArchetype<Psi, Jam> addPomTargetProducer(PairConsumer<Jam, Consumer<PomTarget>> producer) {
+  public JamMemberArchetype<Psi, Jam> addPomTargetProducer(BiConsumer<Jam, Consumer<PomTarget>> producer) {
     myPomTargetProducers.add(producer);
     return this;
   }
 
   public List<PomTarget> getAssociatedTargets(Jam element) {
-    final ArrayList<PomTarget> list = ContainerUtil.newArrayList();
-    final Consumer<PomTarget> targetConsumer = new Consumer<PomTarget>() {
-      public void accept(PomTarget target) {
-        list.add(target);
-      }
-    };
-    for (final PairConsumer<Jam, Consumer<PomTarget>> function : myPomTargetProducers) {
-      function.consume(element, targetConsumer);
+    List<PomTarget> list = new ArrayList<>();
+    Consumer<PomTarget> targetConsumer = list::add;
+    for (BiConsumer<Jam, Consumer<PomTarget>> function : myPomTargetProducers) {
+      function.accept(element, targetConsumer);
     }
     if (myParent != null) {
       list.addAll(myParent.getAssociatedTargets(element));
@@ -113,8 +107,8 @@ public class JamMemberArchetype<Psi extends PsiModifierListOwner, Jam extends Ja
 
   @Nullable
   public JamMemberMeta findChildMeta(PsiModifierListOwner member) {
-    for (final JamChildrenQuery<?> child : myChildren) {
-      final JamMemberMeta meta = ((JamChildrenQuery)child).getMeta(member);
+    for (JamChildrenQuery<?> child : myChildren) {
+      JamMemberMeta meta = ((JamChildrenQuery)child).getMeta(member);
       if (meta != null) {
         return meta;
       }
