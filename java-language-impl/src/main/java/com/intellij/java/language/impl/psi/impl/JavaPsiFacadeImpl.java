@@ -18,8 +18,8 @@ package com.intellij.java.language.impl.psi.impl;
 import com.intellij.java.language.impl.psi.impl.file.impl.JavaFileManager;
 import com.intellij.java.language.impl.psi.impl.source.JavaDummyHolder;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ServiceImpl;
 import consulo.application.progress.ProgressIndicatorProvider;
@@ -29,10 +29,10 @@ import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.DumbService;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Maps;
 import consulo.util.collection.SmartList;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
-import org.jspecify.annotations.Nullable;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -54,7 +54,7 @@ public class JavaPsiFacadeImpl extends JavaPsiFacadeEx {
     private final PsiNameHelper myPsiNameHelper;
 
     private final Map<GlobalSearchScope, Map<String, Collection<PsiJavaModule>>> myModulesByScopeCache =
-        ContainerUtil.createConcurrentSoftKeySoftValueMap();
+        Maps.newConcurrentSoftKeySoftValueHashMap();
 
     @Inject
     public JavaPsiFacadeImpl(
@@ -350,7 +350,7 @@ public class JavaPsiFacadeImpl extends JavaPsiFacadeEx {
     @Override
     public Collection<PsiJavaModule> findModules(String moduleName, GlobalSearchScope scope) {
         return myModulesByScopeCache
-            .computeIfAbsent(scope, k -> ContainerUtil.createConcurrentWeakValueMap())
+            .computeIfAbsent(scope, k -> Maps.newConcurrentWeakValueHashMap())
             .computeIfAbsent(moduleName, k -> JavaFileManager.getInstance(myProject).findModules(k, scope));
     }
 }

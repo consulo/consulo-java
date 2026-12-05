@@ -21,6 +21,8 @@ import com.intellij.java.language.impl.psi.controlFlow.ControlFlowUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
@@ -34,7 +36,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.Maps;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
 
@@ -48,8 +50,13 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
     private static final int MAKE_FINAL = 0;
     private static final int MAKE_ARRAY = 1;
     private static final int COPY_TO_FINAL = 2;
-    private static final Key<Map<PsiVariable, Boolean>>[] VARS = new Key[]{Key.create("VARS_TO_MAKE_FINAL"), Key.create("VARS_TO_TRANSFORM"), Key.create("???")};
+    private static final Key<Map<PsiVariable, Boolean>>[] VARS = new Key[]{
+        Key.create("VARS_TO_MAKE_FINAL"),
+        Key.create("VARS_TO_TRANSFORM"),
+        Key.create("???")
+    };
 
+    @RequiredReadAction
     public VariableAccessFromInnerClassFix(PsiVariable variable, PsiElement element) {
         myVariable = variable;
         myContext = element;
@@ -62,6 +69,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
     }
 
     @Override
+    @RequiredReadAction
     public LocalizeValue getText() {
         switch (myFixType) {
             case MAKE_FINAL: {
@@ -78,17 +86,18 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
                 return JavaQuickFixLocalize.makeFinalCopyToTemp(myVariable.getName());
             default:
                 return LocalizeValue.empty();
-    }
+        }
     }
 
     @Override
+    @RequiredReadAction
     public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return myContext.isValid() &&
-            myContext.getManager().isInProject(myContext) &&
-            myVariable.isValid() &&
-            myFixType != -1 &&
-            !getVariablesToFix().isEmpty() &&
-            !inOwnInitializer(myVariable, myContext);
+        return myContext.isValid()
+            && myContext.getManager().isInProject(myContext)
+            && myVariable.isValid()
+            && myFixType != -1
+            && !getVariablesToFix().isEmpty()
+            && !inOwnInitializer(myVariable, myContext);
     }
 
     private static boolean inOwnInitializer(PsiVariable variable, PsiElement context) {
@@ -96,6 +105,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
     }
 
     @Override
+    @RequiredWriteAction
     public void invoke(Project project, Editor editor, PsiFile file) {
         if (!FileModificationService.getInstance().preparePsiElementsForWrite(myContext, myVariable)) {
             return;
@@ -121,6 +131,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         }
     }
 
+    @RequiredWriteAction
     private void makeArray() {
         for (PsiVariable var : getVariablesToFix()) {
             makeArray(var);
@@ -130,10 +141,10 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
     private Collection<PsiVariable> getVariablesToFix() {
         Map<PsiVariable, Boolean> vars = myContext.getUserData(VARS[myFixType]);
         if (vars == null) {
-            myContext.putUserData(VARS[myFixType], vars = ContainerUtil.createConcurrentWeakMap());
+            myContext.putUserData(VARS[myFixType], vars = Maps.newConcurrentWeakHashMap());
         }
         final Map<PsiVariable, Boolean> finalVars = vars;
-        return new AbstractCollection<PsiVariable>() {
+        return new AbstractCollection<>() {
             @Override
             public boolean add(PsiVariable psiVariable) {
                 return finalVars.put(psiVariable, Boolean.TRUE) == null;
@@ -151,6 +162,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         };
     }
 
+    @RequiredWriteAction
     private void makeFinal() {
         for (PsiVariable var : getVariablesToFix()) {
             if (var.isValid()) {
@@ -159,6 +171,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         }
     }
 
+    @RequiredWriteAction
     private void makeArray(PsiVariable variable) throws IncorrectOperationException {
         PsiType type = variable.getType();
 
@@ -188,12 +201,13 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         if (outerCodeBlock == null) {
             return;
         }
-        List<PsiReferenceExpression> outerReferences = new ArrayList<PsiReferenceExpression>();
+        List<PsiReferenceExpression> outerReferences = new ArrayList<>();
         collectReferences(outerCodeBlock, variable, outerReferences);
         replaceReferences(outerReferences, newExpression);
         variable.replace(newVariable);
     }
 
+    @RequiredWriteAction
     private void copyToFinal() throws IncorrectOperationException {
         PsiManager psiManager = myContext.getManager();
         PsiElementFactory factory = JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory();
@@ -245,6 +259,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         while (true);
     }
 
+    @RequiredReadAction
     private static String suggestNewName(Project project, PsiVariable variable) {
         // new name should not conflict with another variable at the variable declaration level and usage level
         String name = variable.getName();
@@ -256,10 +271,10 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         return JavaCodeStyleManager.getInstance(project).suggestUniqueVariableName(name, variable, true);
     }
 
-
     private static void replaceReferences(PsiElement context, final PsiVariable variable, final PsiElement newExpression) {
         context.accept(new JavaRecursiveElementVisitor() {
             @Override
+            @RequiredWriteAction
             public void visitReferenceExpression(PsiReferenceExpression expression) {
                 if (expression.resolve() == variable) {
                     try {
@@ -274,7 +289,11 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         });
     }
 
-    private static void replaceReferences(List<PsiReferenceExpression> references, PsiElement newExpression) throws IncorrectOperationException {
+    @RequiredWriteAction
+    private static void replaceReferences(
+        List<PsiReferenceExpression> references,
+        PsiElement newExpression
+    ) throws IncorrectOperationException {
         for (PsiReferenceExpression reference : references) {
             reference.replace(newExpression);
         }
@@ -283,6 +302,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
     private static void collectReferences(PsiElement context, final PsiVariable variable, final List<PsiReferenceExpression> references) {
         context.accept(new JavaRecursiveElementWalkingVisitor() {
             @Override
+            @RequiredReadAction
             public void visitReferenceExpression(PsiReferenceExpression expression) {
                 if (expression.resolve() == variable) {
                     references.add(expression);
@@ -292,12 +312,13 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         });
     }
 
+    @RequiredReadAction
     private static int getQuickFixType(PsiVariable variable) {
         PsiElement outerCodeBlock = PsiUtil.getVariableCodeBlock(variable, null);
         if (outerCodeBlock == null) {
             return -1;
         }
-        List<PsiReferenceExpression> outerReferences = new ArrayList<PsiReferenceExpression>();
+        List<PsiReferenceExpression> outerReferences = new ArrayList<>();
         collectReferences(outerCodeBlock, variable, outerReferences);
 
         int type = MAKE_FINAL;
@@ -324,20 +345,29 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         return type;
     }
 
+    @RequiredReadAction
     private static boolean canBeFinal(PsiVariable variable, List<PsiReferenceExpression> references) {
         // if there is at least one assignment to this variable, it cannot be final
-        Map<PsiElement, Collection<PsiReferenceExpression>> uninitializedVarProblems = new HashMap<PsiElement, Collection<PsiReferenceExpression>>();
-        Map<PsiElement, Collection<ControlFlowUtil.VariableInfo>> finalVarProblems = new HashMap<PsiElement, Collection<ControlFlowUtil.VariableInfo>>();
+        Map<PsiElement, Collection<PsiReferenceExpression>> uninitializedVarProblems = new HashMap<>();
+        Map<PsiElement, Collection<ControlFlowUtil.VariableInfo>> finalVarProblems = new HashMap<>();
         for (PsiReferenceExpression expression : references) {
             if (ControlFlowUtil.isVariableAssignedInLoop(expression, variable)) {
                 return false;
             }
-            HighlightInfo highlightInfo = HighlightControlFlowUtil.checkVariableInitializedBeforeUsage(expression, variable, uninitializedVarProblems,
-                variable.getContainingFile());
+            HighlightInfo highlightInfo = HighlightControlFlowUtil.checkVariableInitializedBeforeUsage(
+                expression,
+                variable,
+                uninitializedVarProblems,
+                variable.getContainingFile()
+            );
             if (highlightInfo != null) {
                 return false;
             }
-            highlightInfo = HighlightControlFlowUtil.checkFinalVariableMightAlreadyHaveBeenAssignedTo(variable, expression, finalVarProblems);
+            highlightInfo = HighlightControlFlowUtil.checkFinalVariableMightAlreadyHaveBeenAssignedTo(
+                variable,
+                expression,
+                finalVarProblems
+            );
             if (highlightInfo != null) {
                 return false;
             }
@@ -348,21 +378,18 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
         return true;
     }
 
+    @RequiredReadAction
     private static boolean writtenInside(PsiVariable variable, PsiElement element) {
-        if (element instanceof PsiAssignmentExpression) {
-            PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) element;
-            PsiExpression lExpression = assignmentExpression.getLExpression();
-            if (lExpression instanceof PsiReferenceExpression
-                && ((PsiReferenceExpression) lExpression).resolve() == variable) {
+        if (element instanceof PsiAssignmentExpression assignment) {
+            if (assignment.getLExpression() instanceof PsiReferenceExpression refExpr && refExpr.resolve() == variable) {
                 return true;
             }
         }
         else if (PsiUtil.isIncrementDecrementOperation(element)) {
-            PsiElement operand = element instanceof PsiPostfixExpression ?
-                ((PsiPostfixExpression) element).getOperand() :
-                ((PsiPrefixExpression) element).getOperand();
-            if (operand instanceof PsiReferenceExpression
-                && ((PsiReferenceExpression) operand).resolve() == variable) {
+            PsiElement operand = element instanceof PsiPostfixExpression postfixExpr
+                ? postfixExpr.getOperand()
+                : ((PsiPrefixExpression) element).getOperand();
+            if (operand instanceof PsiReferenceExpression refExpr && refExpr.resolve() == variable) {
                 return true;
             }
         }

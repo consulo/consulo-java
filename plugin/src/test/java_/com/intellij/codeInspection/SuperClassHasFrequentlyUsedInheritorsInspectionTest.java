@@ -10,6 +10,7 @@ import com.intellij.testFramework.fixtures.JavaCodeInsightFixtureTestCase;
 import consulo.util.collection.ContainerUtil;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.HashSet;
 
 import java.util.Set;
@@ -80,7 +81,7 @@ public abstract class SuperClassHasFrequentlyUsedInheritorsInspectionTest extend
       }
     }
 
-    final Set<Pair<String, Integer>> expectedSet = ContainerUtil.newHashSet(expectedResults);
+    final Set<Pair<String, Integer>> expectedSet = new HashSet<>(Arrays.asList(expectedResults));
     assertEquals(expectedSet, actualSet);
   }
 

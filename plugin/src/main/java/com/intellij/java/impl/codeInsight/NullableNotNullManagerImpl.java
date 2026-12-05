@@ -51,8 +51,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 import static com.intellij.java.language.codeInsight.AnnotationUtil.NOT_NULL;
-import java.util.List;
-import static com.intellij.java.language.codeInsight.AnnotationUtil.NULLABLE;
 
 @Singleton
 @State(name = "NullableNotNullManager", storages = @Storage("misc.xml"))
@@ -300,7 +298,8 @@ public class NullableNotNullManagerImpl extends NullableNotNullManager implement
 
         Element instrumented = state.getChild(INSTRUMENTED_NOT_NULLS_TAG);
         if (instrumented == null) {
-            myInstrumentedNotNulls = ContainerUtil.newArrayList(NOT_NULL);
+            myInstrumentedNotNulls = new ArrayList<>();
+            myInstrumentedNotNulls.add(NOT_NULL);
         }
         else {
             myInstrumentedNotNulls = ContainerUtil.mapNotNull(instrumented.getChildren("option"), o -> o.getAttributeValue("value"));

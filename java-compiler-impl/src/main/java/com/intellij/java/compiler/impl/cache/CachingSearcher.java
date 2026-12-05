@@ -17,41 +17,39 @@ package com.intellij.java.compiler.impl.cache;
 
 import com.intellij.java.language.impl.JavaFileType;
 import consulo.project.Project;
+import consulo.util.collection.Maps;
 import consulo.util.lang.Pair;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.application.util.query.Query;
-import consulo.util.collection.ContainerUtil;
 
 import java.util.Collection;
 import java.util.Map;
 
 /**
  * @author Eugene Zhuravlev
- *         Date: Oct 15
- * @author 2003
+ * @since 2003-10-15
  */
 public class CachingSearcher {
-  private final Project myProject;
-  private final Map<Pair<PsiElement, Boolean>, Collection<PsiReference>> myElementToReferencersMap = ContainerUtil.createSoftMap();
+    private final Project myProject;
+    private final Map<Pair<PsiElement, Boolean>, Collection<PsiReference>> myElementToReferencersMap = Maps.newSoftHashMap();
 
-  public CachingSearcher(Project project) {
-    myProject = project;
-  }
-
-  public Collection<PsiReference> findReferences(PsiElement element, final boolean ignoreAccessScope) {
-    final Pair<PsiElement, Boolean> key = Pair.create(element, ignoreAccessScope? Boolean.TRUE : Boolean.FALSE);
-    Collection<PsiReference> psiReferences = myElementToReferencersMap.get(key);
-    if (psiReferences == null) {
-      GlobalSearchScope searchScope = GlobalSearchScope.projectScope(myProject);
-      searchScope = GlobalSearchScope.getScopeRestrictedByFileTypes(searchScope, JavaFileType.INSTANCE);
-      final Query<PsiReference> query = ReferencesSearch.search(element, searchScope, ignoreAccessScope);
-      psiReferences = query.findAll();
-      myElementToReferencersMap.put(key, psiReferences);
+    public CachingSearcher(Project project) {
+        myProject = project;
     }
-    return psiReferences;
-  }
 
+    public Collection<PsiReference> findReferences(PsiElement element, boolean ignoreAccessScope) {
+        Pair<PsiElement, Boolean> key = Pair.create(element, ignoreAccessScope ? Boolean.TRUE : Boolean.FALSE);
+        Collection<PsiReference> psiReferences = myElementToReferencersMap.get(key);
+        if (psiReferences == null) {
+            GlobalSearchScope searchScope = GlobalSearchScope.projectScope(myProject);
+            searchScope = GlobalSearchScope.getScopeRestrictedByFileTypes(searchScope, JavaFileType.INSTANCE);
+            Query<PsiReference> query = ReferencesSearch.search(element, searchScope, ignoreAccessScope);
+            psiReferences = query.findAll();
+            myElementToReferencersMap.put(key, psiReferences);
+        }
+        return psiReferences;
+    }
 }

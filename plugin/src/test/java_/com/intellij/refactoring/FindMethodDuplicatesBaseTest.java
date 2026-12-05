@@ -19,6 +19,8 @@ import consulo.ui.ex.awt.UIUtil;
 import consulo.language.editor.TargetElementUtil;
 import consulo.codeInsight.TargetElementUtilEx;
 
+import java.util.Set;
+
 public abstract class FindMethodDuplicatesBaseTest extends LightCodeInsightTestCase {
   @Override
   protected String getTestDataPath() {
@@ -32,7 +34,7 @@ public abstract class FindMethodDuplicatesBaseTest extends LightCodeInsightTestC
   protected void doTest(boolean shouldSucceed) throws Exception {
     String filePath = getTestFilePath();
     configureByFile(filePath);
-    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue("<caret> is not on method name", targetElement instanceof PsiMember);
     PsiMember psiMethod = (PsiMember)targetElement;
 

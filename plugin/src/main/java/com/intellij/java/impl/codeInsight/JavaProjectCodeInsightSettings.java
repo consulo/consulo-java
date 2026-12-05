@@ -109,14 +109,9 @@ public class JavaProjectCodeInsightSettings implements PersistentStateComponent<
 
   @TestOnly
   public static void setExcludedNames(Project project, Disposable parentDisposable, String... excludes) {
-    final JavaProjectCodeInsightSettings instance = getSettings(project);
+    JavaProjectCodeInsightSettings instance = getSettings(project);
     assert instance.excludedNames.isEmpty();
     instance.excludedNames = Arrays.asList(excludes);
-    Disposer.register(parentDisposable, new Disposable() {
-      @Override
-      public void dispose() {
-        instance.excludedNames = ContainerUtil.newArrayList();
-      }
-    });
+    Disposer.register(parentDisposable, () -> instance.excludedNames = new ArrayList<>());
   }
 }

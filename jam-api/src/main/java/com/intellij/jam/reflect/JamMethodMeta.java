@@ -19,54 +19,58 @@ import com.intellij.jam.JamElement;
 import com.intellij.java.language.psi.PsiMethod;
 import consulo.language.pom.PomTarget;
 import consulo.language.sem.SemKey;
-import consulo.util.lang.function.PairConsumer;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
  * @author peter
  */
-public class JamMethodMeta<Jam extends JamElement> extends JamMemberMeta<PsiMethod, Jam>{
-  public JamMethodMeta(@Nullable JamMemberArchetype<? super PsiMethod, ? super Jam> parent, Class<Jam> jamClass) {
-    super(parent, jamClass);
-  }
+public class JamMethodMeta<Jam extends JamElement> extends JamMemberMeta<PsiMethod, Jam> {
+    public JamMethodMeta(@Nullable JamMemberArchetype<? super PsiMethod, ? super Jam> parent, Class<Jam> jamClass) {
+        super(parent, jamClass);
+    }
 
-  public JamMethodMeta(Class<? extends Jam> jamClass) {
-    super(jamClass);
-  }
+    public JamMethodMeta(Class<? extends Jam> jamClass) {
+        super(jamClass);
+    }
 
-  public JamMethodMeta(@Nullable JamMemberArchetype<? super PsiMethod, ? super Jam> parent, Class<? extends Jam> jamClass, SemKey<Jam> jamKey) {
-    super(parent, jamClass, jamKey);
-  }
+    public JamMethodMeta(
+        @Nullable JamMemberArchetype<? super PsiMethod, ? super Jam> parent,
+        Class<? extends Jam> jamClass,
+        SemKey<Jam> jamKey
+    ) {
+        super(parent, jamClass, jamKey);
+    }
 
-  @Override
-  public JamMethodMeta<Jam> addChildrenQuery(JamChildrenQuery<?> childrenQuery) {
-    super.addChildrenQuery(childrenQuery);
-    return this;
-  }
+    @Override
+    public JamMethodMeta<Jam> addChildrenQuery(JamChildrenQuery<?> childrenQuery) {
+        super.addChildrenQuery(childrenQuery);
+        return this;
+    }
 
-  @Override
-  public JamMethodMeta<Jam> addAnnotation(JamAnnotationMeta meta) {
-    super.addAnnotation(meta);
-    return this;
-  }
+    @Override
+    public JamMethodMeta<Jam> addAnnotation(JamAnnotationMeta meta) {
+        super.addAnnotation(meta);
+        return this;
+    }
 
-  @Override
-  public JamMethodMeta<Jam> addRootAnnotation(JamAnnotationMeta meta) {
-    super.addRootAnnotation(meta);
-    return this;
-  }
+    @Override
+    public JamMethodMeta<Jam> addRootAnnotation(JamAnnotationMeta meta) {
+        super.addRootAnnotation(meta);
+        return this;
+    }
 
-  public <T extends JamElement> JamChildrenQuery<T> addAnnotatedParametersQuery(JamAnnotationMeta anno, Class<T> jamClass) {
-    final JamChildrenQuery<T> query = JamChildrenQuery.annotatedParameters(anno, jamClass);
-    addChildrenQuery(query);
-    return query;
-  }
+    public <T extends JamElement> JamChildrenQuery<T> addAnnotatedParametersQuery(JamAnnotationMeta anno, Class<T> jamClass) {
+        JamChildrenQuery<T> query = JamChildrenQuery.annotatedParameters(anno, jamClass);
+        addChildrenQuery(query);
+        return query;
+    }
 
-  @Override
-  public JamMethodMeta<Jam> addPomTargetProducer(PairConsumer<Jam, Consumer<PomTarget>> producer) {
-    super.addPomTargetProducer(producer);
-    return this;
-  }
+    @Override
+    public JamMethodMeta<Jam> addPomTargetProducer(BiConsumer<Jam, Consumer<PomTarget>> producer) {
+        super.addPomTargetProducer(producer);
+        return this;
+    }
 }

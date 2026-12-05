@@ -21,6 +21,8 @@ import com.intellij.java.language.impl.psi.impl.cache.TypeInfo;
 import com.intellij.java.language.impl.psi.impl.source.PsiTypeElementImpl;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.ast.TokenSet;
@@ -38,6 +40,7 @@ import consulo.util.collection.SmartList;
 import consulo.util.collection.Stack;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class JavaSharedImplUtil {
@@ -69,6 +72,7 @@ public class JavaSharedImplUtil {
     }
 
     // collects annotations bound to C-style arrays
+    @RequiredReadAction
     private static List<PsiAnnotation[]> collectAnnotations(PsiElement anchor, PsiAnnotation stopAt) {
         List<PsiAnnotation[]> annotations = new SmartList<>();
 
@@ -126,10 +130,10 @@ public class JavaSharedImplUtil {
                     }
                     return type;
                 }
-                else if (type instanceof PsiDisjunctionType) {
-                    List<PsiType> components = ContainerUtil.newArrayList(((PsiDisjunctionType) type).getDisjunctions());
+                else if (type instanceof PsiDisjunctionType disjunctionType) {
+                    List<PsiType> components = new ArrayList<>(disjunctionType.getDisjunctions());
                     components.set(0, components.get(0).annotate(provider));
-                    return ((PsiDisjunctionType) type).newDisjunctionType(components);
+                    return disjunctionType.newDisjunctionType(components);
                 }
                 else {
                     return type.annotate(provider);
@@ -198,6 +202,7 @@ public class JavaSharedImplUtil {
         }
     }
 
+    @RequiredWriteAction
     public static void setInitializer(PsiVariable variable, PsiExpression initializer) throws IncorrectOperationException {
         PsiExpression oldInitializer = variable.getInitializer();
         if (oldInitializer != null) {
@@ -209,7 +214,7 @@ public class JavaSharedImplUtil {
         CompositeElement variableElement = (CompositeElement) variable.getNode();
         ASTNode eq = variableElement.findChildByRole(ChildRole.INITIALIZER_EQ);
         if (eq == null) {
-            final CharTable charTable = SharedImplUtil.findCharTableByTree(variableElement);
+            CharTable charTable = SharedImplUtil.findCharTableByTree(variableElement);
             eq = Factory.createSingleLeafElement(JavaTokenType.EQ, "=", 0, 1, charTable, variable.getManager());
             PsiElement identifier = variable.getNameIdentifier();
             assert identifier != null : variable;

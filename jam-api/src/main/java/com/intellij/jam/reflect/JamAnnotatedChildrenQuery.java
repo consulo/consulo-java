@@ -28,37 +28,38 @@ import java.util.List;
  * @author peter
  */
 public abstract class JamAnnotatedChildrenQuery<Jam extends JamElement> extends JamChildrenQuery<Jam> {
-  private final String myAnnoName;
+    private final String myAnnoName;
 
-  public JamAnnotatedChildrenQuery(JamAnnotationMeta meta) {
-    myAnnoName = meta.getAnnoName();
-  }
-
-  @Nullable
-  protected abstract JamMemberMeta<?, ? extends Jam> getMemberMeta(PsiModifierListOwner member);
-
-  @Override
-  public JamMemberMeta<?, ? extends Jam> getMeta(PsiModifierListOwner member) {
-    final JamMemberMeta<?, ? extends Jam> memberMeta = getMemberMeta(member);
-    return memberMeta != null && isAnnotated(member, myAnnoName) ? memberMeta : null;
-  }
-
-  public String getAnnoName() {
-    return myAnnoName;
-  }
-
-  protected abstract PsiModifierListOwner[] getAllChildren(PsiMember parent);
-
-  public List<Jam> findChildren(PsiMember parent) {
-    final ArrayList<Jam> list = ContainerUtil.newArrayList();
-    for (final PsiModifierListOwner child : getAllChildren(parent)) {
-      if (isAnnotated(child, myAnnoName)) {
-        final JamMemberMeta meta = getMemberMeta(child);
-        if (meta != null) {
-          ContainerUtil.addIfNotNull(list, (Jam)meta.getJamElement(child));
-        }
-      }
+    public JamAnnotatedChildrenQuery(JamAnnotationMeta meta) {
+        myAnnoName = meta.getAnnoName();
     }
-    return list;
-  }
+
+    @Nullable
+    protected abstract JamMemberMeta<?, ? extends Jam> getMemberMeta(PsiModifierListOwner member);
+
+    @Override
+    public JamMemberMeta<?, ? extends Jam> getMeta(PsiModifierListOwner member) {
+        JamMemberMeta<?, ? extends Jam> memberMeta = getMemberMeta(member);
+        return memberMeta != null && isAnnotated(member, myAnnoName) ? memberMeta : null;
+    }
+
+    public String getAnnoName() {
+        return myAnnoName;
+    }
+
+    protected abstract PsiModifierListOwner[] getAllChildren(PsiMember parent);
+
+    @Override
+    public List<Jam> findChildren(PsiMember parent) {
+        List<Jam> list = new ArrayList<>();
+        for (PsiModifierListOwner child : getAllChildren(parent)) {
+            if (isAnnotated(child, myAnnoName)) {
+                JamMemberMeta meta = getMemberMeta(child);
+                if (meta != null) {
+                    ContainerUtil.addIfNotNull(list, (Jam) meta.getJamElement(child));
+                }
+            }
+        }
+        return list;
+    }
 }

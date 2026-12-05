@@ -164,7 +164,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     PsiModifierListOwner listOwner,
     String annotationFQName,
     PsiFile fromFile,
-    @Nullable PsiNameValuePair[] value
+    PsiNameValuePair @Nullable [] value
   ) {
     UIAccess.assertIsUIThread();
     Application application = listOwner.getApplication();
@@ -200,7 +200,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     String annotationFQName,
     PsiFile fromFile,
     String packageName,
-    @Nullable PsiNameValuePair[] value
+    PsiNameValuePair @Nullable [] value
   ) {
     Application application = listOwner.getApplication();
     for (int i = fromIndex; i < entries.size(); i++) {
@@ -288,7 +288,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     String annotationFQName,
     PsiFile fromFile,
     String packageName,
-    @Nullable PsiNameValuePair[] value,
+    PsiNameValuePair @Nullable [] value,
     VirtualFile newRoot
   ) {
     new WriteCommandAction(project) {
@@ -338,7 +338,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     final Project project,
     final String packageName,
     VirtualFile[] roots,
-    @Nullable final PsiNameValuePair[] value
+    final PsiNameValuePair @Nullable [] value
   ) {
     if (roots.length > 1) {
       JBPopupFactory.getInstance().createListPopup(new BaseListPopupStep<VirtualFile>("Annotation Roots", roots) {
@@ -383,7 +383,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     final String packageName,
     final String annotationFQName,
     final PsiFile fromFile,
-    @Nullable final PsiNameValuePair[] value
+    final PsiNameValuePair @Nullable [] value
   ) {
     List<XmlFile> xmlFiles = findExternalAnnotationsXmlFiles(listOwner);
 
@@ -453,7 +453,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
   public boolean editExternalAnnotation(
     PsiModifierListOwner listOwner,
     String annotationFQN,
-    @Nullable PsiNameValuePair[] value
+    PsiNameValuePair @Nullable [] value
   ) {
     UIAccess.assertIsUIThread();
     return processExistingExternalAnnotations(listOwner, annotationFQN, annotationTag -> {
@@ -646,7 +646,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     String annotationFQName,
     @Nullable XmlFile xmlFile,
     PsiFile codeUsageFile,
-    @Nullable PsiNameValuePair[] values
+    PsiNameValuePair @Nullable [] values
   ) {
     if (xmlFile == null) {
       notifyAfterAnnotationChanging(listOwner, annotationFQName, false);
@@ -751,7 +751,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
   }
 
   @RequiredReadAction
-  private static String createAnnotationTag(String annotationFQName, @Nullable PsiNameValuePair[] values) {
+  private static String createAnnotationTag(String annotationFQName, PsiNameValuePair @Nullable [] values) {
     String text;
     if (values != null && values.length != 0) {
       text = "  <annotation name=\'" + annotationFQName + "\'>\n" + StringUtil.join(

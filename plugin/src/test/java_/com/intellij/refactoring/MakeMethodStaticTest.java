@@ -15,21 +15,21 @@
  */
 package com.intellij.refactoring;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
-import java.util.ArrayList;
-
 import com.intellij.JavaTestUtil;
-import consulo.language.psi.PsiElement;
-import com.intellij.java.language.psi.PsiMethod;
+import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.impl.refactoring.makeStatic.MakeMethodStaticProcessor;
 import com.intellij.java.impl.refactoring.makeStatic.MakeStaticUtil;
 import com.intellij.java.impl.refactoring.makeStatic.Settings;
-import com.intellij.java.analysis.impl.refactoring.util.VariableData;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
+import com.intellij.java.language.psi.PsiMethod;
 import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.psi.PsiElement;
+
+import java.util.ArrayList;
+import java.util.Set;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public abstract class MakeMethodStaticTest extends LightRefactoringTestCase {
   @Override
@@ -183,7 +183,7 @@ public abstract class MakeMethodStaticTest extends LightRefactoringTestCase {
 
   public void testInnerStaticClassUsed() throws Exception {
     configureByFile("/refactoring/makeMethodStatic/beforeInnerStaticClassUsed.java");
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiMethod);
     assertFalse(MakeStaticUtil.isParameterNeeded((PsiMethod)element));
   }
@@ -207,7 +207,7 @@ public abstract class MakeMethodStaticTest extends LightRefactoringTestCase {
   }
 
   private static void perform(boolean addClassParameter) {
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiMethod);
     PsiMethod method = (PsiMethod) element;
 
@@ -218,7 +218,7 @@ public abstract class MakeMethodStaticTest extends LightRefactoringTestCase {
   }
 
   private static void performWithFields() {
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiMethod);
     PsiMethod method = (PsiMethod) element;
     ArrayList<VariableData> parametersForFields = new ArrayList<VariableData>();

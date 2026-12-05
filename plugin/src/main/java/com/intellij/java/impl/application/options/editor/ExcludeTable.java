@@ -27,8 +27,6 @@ import consulo.ui.ex.awt.event.DocumentAdapter;
 import consulo.ui.ex.awt.table.ComboBoxTableRenderer;
 import consulo.ui.ex.awt.table.ListTableModel;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.collection.ContainerUtil;
-
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
@@ -203,7 +201,7 @@ class ExcludeTable extends ListTableWithButtons<ExcludeTable.Item> {
     }
 
     private List<String> getExcludedPackages(ExclusionScope scope) {
-        List<String> result = ContainerUtil.newArrayList();
+        List<String> result = new ArrayList<>();
         for (Item pair : getTableView().getListTableModel().getItems()) {
             if (scope == pair.scope) {
                 result.add(pair.exclude);

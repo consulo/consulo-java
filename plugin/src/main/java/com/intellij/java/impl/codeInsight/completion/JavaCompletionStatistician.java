@@ -26,8 +26,8 @@ import consulo.language.editor.completion.CompletionStatistician;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupItem;
 import consulo.language.statistician.StatisticsInfo;
-import consulo.util.collection.ContainerUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -68,7 +68,8 @@ public class JavaCompletionStatistician extends CompletionStatistician {
         if (o instanceof PsiMethod) {
           String memberValue = JavaStatisticsManager.getMemberUseKey2(RecursionWeigher.findDeepestSuper((PsiMethod) o));
 
-          List<StatisticsInfo> superMethodInfos = ContainerUtil.newArrayList(new StatisticsInfo(contextPrefix + context, memberValue));
+          List<StatisticsInfo> superMethodInfos = new ArrayList<>();
+          superMethodInfos.add(new StatisticsInfo(contextPrefix + context, memberValue));
           for (PsiClass superClass : InheritanceUtil.getSuperClasses(containingClass)) {
             superMethodInfos.add(new StatisticsInfo(contextPrefix + JavaStatisticsManager.getMemberUseKey2(superClass), memberValue));
           }

@@ -19,6 +19,7 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.searches.SuperMethodsSearch;
 import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
 import com.intellij.java.language.psi.util.PropertyUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
 import consulo.language.codeStyle.arrangement.ArrangementSettings;
@@ -31,12 +32,10 @@ import consulo.language.psi.*;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.Stack;
 import consulo.util.lang.function.Functions;
-
 import org.jspecify.annotations.Nullable;
-import java.util.*;
-import java.util.function.Consumer;
 
-import static com.intellij.java.impl.psi.codeStyle.arrangement.ArrangementSectionDetector.ArrangementSectionEntryTemplate;
+import java.util.*;
+
 import static consulo.language.codeStyle.arrangement.std.StdArrangementTokens.EntryType.*;
 import static consulo.language.codeStyle.arrangement.std.StdArrangementTokens.Modifier.*;
 
@@ -63,8 +62,8 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
       "not matchable anon class argument list");
   private static final ArrangementSettingsToken ANONYMOUS_CLASS_BODY = new ArrangementSettingsToken("Dummy", "not matchable anonymous class body");
 
-  private final Stack<JavaElementArrangementEntry> myStack = new Stack<JavaElementArrangementEntry>();
-  private final Map<PsiElement, JavaElementArrangementEntry> myEntries = new HashMap<PsiElement, JavaElementArrangementEntry>();
+  private final Stack<JavaElementArrangementEntry> myStack = new Stack<>();
+  private final Map<PsiElement, JavaElementArrangementEntry> myEntries = new HashMap<>();
 
   private final JavaArrangementParseInfo myInfo;
   private final Collection<TextRange> myRanges;
@@ -89,13 +88,10 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     myGroupingRules = getGroupingRules(settings);
 
     myMethodBodyProcessor = new MethodBodyProcessor(infoHolder);
-    mySectionDetector = new ArrangementSectionDetector(document, settings, new Consumer<ArrangementSectionEntryTemplate>() {
-      @Override
-      public void accept(ArrangementSectionEntryTemplate data) {
-        TextRange range = data.getTextRange();
-        JavaSectionArrangementEntry entry = new JavaSectionArrangementEntry(getCurrent(), data.getToken(), range, data.getText(), true);
-        registerEntry(data.getElement(), entry);
-      }
+    mySectionDetector = new ArrangementSectionDetector(document, settings, data -> {
+      TextRange range = data.getTextRange();
+      JavaSectionArrangementEntry entry = new JavaSectionArrangementEntry(getCurrent(), data.getToken(), range, data.getText(), true);
+      registerEntry(data.getElement(), entry);
     });
   }
 
@@ -115,9 +111,10 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     return groupingRules;
   }
 
+  @RequiredReadAction
   public void createAndProcessAnonymousClassBodyEntry(PsiAnonymousClass aClass) {
-    final PsiElement lBrace = aClass.getLBrace();
-    final PsiElement rBrace = aClass.getRBrace();
+    PsiElement lBrace = aClass.getLBrace();
+    PsiElement rBrace = aClass.getRBrace();
 
     if (lBrace == null || rBrace == null) {
       return;
@@ -130,22 +127,20 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
       return;
     }
 
-    processChildrenWithinEntryScope(entry, new Runnable() {
-      @Override
-      public void run() {
-        PsiElement current = lBrace;
-        while (current != rBrace) {
-          current = current.getNextSibling();
-          if (current == null) {
-            break;
-          }
-          current.accept(JavaArrangementVisitor.this);
+    processChildrenWithinEntryScope(entry, () -> {
+      PsiElement current = lBrace;
+      while (current != rBrace) {
+        current = current.getNextSibling();
+        if (current == null) {
+          break;
         }
+        current.accept(JavaArrangementVisitor.this);
       }
     });
   }
 
   @Override
+  @RequiredReadAction
   public void visitClass(PsiClass aClass) {
     boolean isSectionCommentsDetected = registerSectionComments(aClass);
     TextRange range = isSectionCommentsDetected ? getElementRangeWithoutComments(aClass) : aClass.getTextRange();
@@ -165,26 +160,25 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
   }
 
   @Override
-  public void visitAnonymousClass(final PsiAnonymousClass aClass) {
+  @RequiredReadAction
+  public void visitAnonymousClass(PsiAnonymousClass aClass) {
     JavaElementArrangementEntry entry = createNewEntry(aClass, aClass.getTextRange(), ANONYMOUS_CLASS, aClass.getName(), true);
     if (entry == null) {
       return;
     }
-    processChildrenWithinEntryScope(entry, new Runnable() {
-      @Override
-      public void run() {
-        PsiExpressionList list = aClass.getArgumentList();
-        if (list != null && list.getTextLength() > 0) {
-          JavaElementArrangementEntry listEntry = createNewEntry(list, list.getTextRange(), ANON_CLASS_PARAMETER_LIST, aClass.getName(),
-              true);
-          processEntry(listEntry, null, list);
-        }
-        createAndProcessAnonymousClassBodyEntry(aClass);
+    processChildrenWithinEntryScope(entry, () -> {
+      PsiExpressionList list = aClass.getArgumentList();
+      if (list != null && list.getTextLength() > 0) {
+        JavaElementArrangementEntry listEntry = createNewEntry(list, list.getTextRange(), ANON_CLASS_PARAMETER_LIST, aClass.getName(),
+            true);
+        processEntry(listEntry, null, list);
       }
+      createAndProcessAnonymousClassBodyEntry(aClass);
     });
   }
 
   @Override
+  @RequiredReadAction
   public void visitField(PsiField field) {
     boolean isSectionCommentsDetected = registerSectionComments(field);
 
@@ -254,7 +248,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
   }
 
   private List<PsiField> getReferencedFields(PsiField field) {
-    final List<PsiField> referencedElements = new ArrayList<PsiField>();
+    final List<PsiField> referencedElements = new ArrayList<>();
 
     PsiExpression fieldInitializer = field.getInitializer();
     PsiClass containingClass = field.getContainingClass();
@@ -272,19 +266,19 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     final Set<PsiField> containingClassFields = classFields;
     fieldInitializer.accept(new JavaRecursiveElementVisitor() {
       @Override
+      @RequiredReadAction
       public void visitReferenceExpression(PsiReferenceExpression expression) {
-        PsiElement ref = expression.resolve();
-        if (ref instanceof PsiField && containingClassFields.contains(ref)) {
-          referencedElements.add((PsiField) ref);
-        }
+      if (expression.resolve() instanceof PsiField refField && containingClassFields.contains(refField)) {
+        referencedElements.add(refField);
+      }
       }
     });
 
     return referencedElements;
   }
 
-
   @Nullable
+  @RequiredReadAction
   private static PsiElement getPreviousNonWsComment(@Nullable PsiElement element, int minOffset) {
     if (element == null) {
       return null;
@@ -298,6 +292,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     return null;
   }
 
+  @RequiredReadAction
   private int expandToCommentIfPossible(PsiElement element) {
     if (myDocument == null) {
       return element.getTextRange().getEndOffset();
@@ -334,6 +329,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
   }
 
   @Override
+  @RequiredReadAction
   public void visitClassInitializer(PsiClassInitializer initializer) {
     JavaElementArrangementEntry entry = createNewEntry(initializer, initializer.getTextRange(), FIELD, null, true);
     if (entry == null) {
@@ -361,6 +357,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     }
   }
 
+  @RequiredReadAction
   public static TextRange getElementRangeWithoutComments(PsiElement element) {
     PsiElement[] children = element.getChildren();
     assert (children.length > 1 && children[0] instanceof PsiComment);
@@ -374,9 +371,10 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     return new TextRange(child.getTextRange().getStartOffset(), element.getTextRange().getEndOffset());
   }
 
+  @RequiredReadAction
   public static List<PsiComment> getComments(PsiElement element) {
     PsiElement[] children = element.getChildren();
-    List<PsiComment> comments = ContainerUtil.newArrayList();
+    List<PsiComment> comments = new ArrayList<>();
 
     for (PsiElement e : children) {
       if (e instanceof PsiComment) {
@@ -390,6 +388,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
   }
 
   @Override
+  @RequiredReadAction
   public void visitMethod(PsiMethod method) {
     boolean isSectionCommentsDetected = registerSectionComments(method);
     TextRange range = isSectionCommentsDetected ? getElementRangeWithoutComments(method) : method.getTextRange();
@@ -417,6 +416,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     }
   }
 
+  @RequiredReadAction
   private boolean registerSectionComments(PsiElement element) {
     List<PsiComment> comments = getComments(element);
     boolean isSectionCommentsDetected = false;
@@ -467,8 +467,9 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
   public void visitEnumConstant(PsiEnumConstant enumConstant) {
   }
 
+  @RequiredReadAction
   private void processEntry(
-    @Nullable JavaElementArrangementEntry entry, @Nullable PsiModifierListOwner modifier, @Nullable final PsiElement nextPsiRoot) {
+    @Nullable JavaElementArrangementEntry entry, @Nullable PsiModifierListOwner modifier, @Nullable PsiElement nextPsiRoot) {
     if (entry == null) {
       return;
     }
@@ -478,12 +479,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     if (nextPsiRoot == null) {
       return;
     }
-    processChildrenWithinEntryScope(entry, new Runnable() {
-      @Override
-      public void run() {
-        nextPsiRoot.acceptChildren(JavaArrangementVisitor.this);
-      }
-    });
+    processChildrenWithinEntryScope(entry, () -> nextPsiRoot.acceptChildren(JavaArrangementVisitor.this));
   }
 
   private void processChildrenWithinEntryScope(JavaElementArrangementEntry entry, Runnable childrenProcessing) {
@@ -538,6 +534,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
     return myStack.isEmpty() ? null : myStack.peek();
   }
 
+  @RequiredReadAction
   @SuppressWarnings("MagicConstant")
   private static void parseModifiers(@Nullable PsiModifierList modifierList, JavaElementArrangementEntry entry) {
     if (modifierList == null) {
@@ -557,24 +554,23 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
   }
 
   private static class MethodBodyProcessor extends JavaRecursiveElementVisitor {
-
     private final JavaArrangementParseInfo myInfo;
-    @Nullable
-    private PsiMethod myBaseMethod;
+    private @Nullable PsiMethod myBaseMethod;
 
     MethodBodyProcessor(JavaArrangementParseInfo info) {
       myInfo = info;
     }
 
+    @Override
+    @RequiredReadAction
     public void visitMethodCallExpression(PsiMethodCallExpression psiMethodCallExpression) {
       PsiReference reference = psiMethodCallExpression.getMethodExpression().getReference();
       if (reference == null) {
         return;
       }
       PsiElement e = reference.resolve();
-      if (e instanceof PsiMethod) {
+      if (e instanceof PsiMethod m) {
         assert myBaseMethod != null;
-        PsiMethod m = (PsiMethod) e;
         if (m.getContainingClass() == myBaseMethod.getContainingClass()) {
           myInfo.registerMethodCallDependency(myBaseMethod, m);
         }

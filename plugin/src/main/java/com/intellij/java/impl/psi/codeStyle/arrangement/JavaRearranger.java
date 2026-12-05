@@ -98,7 +98,7 @@ public class JavaRearranger implements Rearranger<JavaElementArrangementEntry>, 
   private static final StdArrangementSettings DEFAULT_SETTINGS;
 
   static {
-    List<ArrangementGroupingRule> groupingRules = ContainerUtil.newArrayList(new ArrangementGroupingRule(GETTERS_AND_SETTERS));
+    List<ArrangementGroupingRule> groupingRules = List.of(new ArrangementGroupingRule(GETTERS_AND_SETTERS));
     List<StdArrangementMatchRule> matchRules = new ArrayList<>();
     ArrangementSettingsToken[] visibility = {
         PUBLIC,
@@ -297,17 +297,22 @@ public class JavaRearranger implements Rearranger<JavaElementArrangementEntry>, 
   @Nullable
   @Override
   public List<CompositeArrangementSettingsToken> getSupportedGroupingTokens() {
-    return ContainerUtil.newArrayList(new CompositeArrangementSettingsToken(GETTERS_AND_SETTERS),
-        new CompositeArrangementSettingsToken(OVERRIDDEN_METHODS, BY_NAME, KEEP), new CompositeArrangementSettingsToken(DEPENDENT_METHODS,
-            BREADTH_FIRST, DEPTH_FIRST));
+    return List.of(
+      new CompositeArrangementSettingsToken(GETTERS_AND_SETTERS),
+      new CompositeArrangementSettingsToken(OVERRIDDEN_METHODS, BY_NAME, KEEP),
+      new CompositeArrangementSettingsToken(DEPENDENT_METHODS, BREADTH_FIRST, DEPTH_FIRST)
+    );
   }
 
   @Nullable
   @Override
   public List<CompositeArrangementSettingsToken> getSupportedMatchingTokens() {
-    return ContainerUtil.newArrayList(new CompositeArrangementSettingsToken(TYPE, SUPPORTED_TYPES),
-        new CompositeArrangementSettingsToken(MODIFIER, SUPPORTED_MODIFIERS), new CompositeArrangementSettingsToken(StdArrangementTokens
-            .Regexp.NAME), new CompositeArrangementSettingsToken(ORDER, KEEP, BY_NAME));
+    return List.of(
+      new CompositeArrangementSettingsToken(TYPE, SUPPORTED_TYPES),
+      new CompositeArrangementSettingsToken(MODIFIER, SUPPORTED_MODIFIERS),
+      new CompositeArrangementSettingsToken(StdArrangementTokens.Regexp.NAME),
+      new CompositeArrangementSettingsToken(ORDER, KEEP, BY_NAME)
+    );
   }
 
   @Override

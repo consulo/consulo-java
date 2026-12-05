@@ -23,6 +23,7 @@ import com.intellij.java.language.patterns.PsiJavaElementPattern;
 import com.intellij.java.language.patterns.PsiJavaPatterns;
 import com.intellij.java.language.patterns.PsiNameValuePairPattern;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.Language;
 import consulo.language.editor.completion.CompletionUtilCore;
@@ -31,6 +32,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.ProcessingContext;
 import consulo.util.collection.ContainerUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.intellij.java.language.patterns.PsiJavaPatterns.psiLiteral;
@@ -41,48 +43,50 @@ import static com.intellij.java.language.patterns.PsiJavaPatterns.psiNameValuePa
  */
 @ExtensionImpl
 public class JamReferenceContributor extends PsiReferenceContributor {
-  private static final PsiNameValuePairPattern NAME_VALUE_PAIR = psiNameValuePair().withParent(PsiAnnotationParameterList.class);
-  public static final PsiJavaElementPattern.Capture<PsiLiteral> STRING_IN_ANNO = psiLiteral().withParent(
-    PsiJavaPatterns.or(NAME_VALUE_PAIR,
-      PsiJavaPatterns.psiElement(PsiArrayInitializerMemberValue.class).withParent(NAME_VALUE_PAIR)
-    ));
+    private static final PsiNameValuePairPattern NAME_VALUE_PAIR = psiNameValuePair().withParent(PsiAnnotationParameterList.class);
+    public static final PsiJavaElementPattern.Capture<PsiLiteral> STRING_IN_ANNO = psiLiteral().withParent(
+        PsiJavaPatterns.or(
+            NAME_VALUE_PAIR,
+            PsiJavaPatterns.psiElement(PsiArrayInitializerMemberValue.class).withParent(NAME_VALUE_PAIR)
+        )
+    );
 
-  public void registerReferenceProviders(PsiReferenceRegistrar registrar) {
-    registrar.registerReferenceProvider(STRING_IN_ANNO, new PsiReferenceProvider() {
-      @Override
-      public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
-        final PsiNameValuePair pair = PsiTreeUtil.getParentOfType(element, PsiNameValuePair.class);
-        final PsiAnnotation anno = (PsiAnnotation)pair.getParent().getParent();
-        final PsiAnnotation originalAnno = anno == null ? null :  CompletionUtilCore.getOriginalElement(anno);
-        final JamService service = JamService.getJamService(pair.getProject());
-        final JamAnnotationMeta annotationMeta = service.getMeta(originalAnno);
-        if (annotationMeta != null) {
-          final JamAttributeMeta<?> attribute = annotationMeta.findAttribute(pair.getName());
-          if (attribute instanceof JamStringAttributeMeta) {
-            final JamStringAttributeMeta<?,?> meta = (JamStringAttributeMeta)attribute;
-            final Object jam = attribute.getJam(PsiElementRef.real(anno));
-            final JamConverter<?> converter = meta.getConverter();
-            if (jam instanceof List) {
-              List<PsiReference> refs = ContainerUtil.newArrayList();
-              final List<JamStringAttributeElement> list = (List<JamStringAttributeElement>)jam;
-              for (final JamStringAttributeElement attributeElement : list) {
-                if (element.equals(attributeElement.getPsiElement())) {
-                  ContainerUtil.addAll(refs, converter.createReferences(attributeElement));
+    @Override
+    public void registerReferenceProviders(PsiReferenceRegistrar registrar) {
+        registrar.registerReferenceProvider(STRING_IN_ANNO, new PsiReferenceProvider() {
+            @Override
+            @RequiredReadAction
+            public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
+                PsiNameValuePair pair = PsiTreeUtil.getParentOfType(element, PsiNameValuePair.class);
+                PsiAnnotation anno = (PsiAnnotation) pair.getParent().getParent();
+                PsiAnnotation originalAnno = anno == null ? null : CompletionUtilCore.getOriginalElement(anno);
+                JamService service = JamService.getJamService(pair.getProject());
+                JamAnnotationMeta annotationMeta = service.getMeta(originalAnno);
+                if (annotationMeta != null) {
+                    JamAttributeMeta<?> attribute = annotationMeta.findAttribute(pair.getName());
+                    if (attribute instanceof JamStringAttributeMeta<?, ?> meta) {
+                        Object jam = attribute.getJam(PsiElementRef.real(anno));
+                        JamConverter<?> converter = meta.getConverter();
+                        if (jam instanceof List) {
+                            List<PsiReference> refs = new ArrayList<>();
+                            List<JamStringAttributeElement> list = (List<JamStringAttributeElement>) jam;
+                            for (JamStringAttributeElement attributeElement : list) {
+                                if (element.equals(attributeElement.getPsiElement())) {
+                                    ContainerUtil.addAll(refs, converter.createReferences(attributeElement));
+                                }
+                            }
+                            return refs.toArray(new PsiReference[refs.size()]);
+                        }
+                        return converter.createReferences((JamStringAttributeElement) jam);
+                    }
                 }
-              }
-              return refs.toArray(new PsiReference[refs.size()]);
+                return PsiReference.EMPTY_ARRAY;
             }
-            return converter.createReferences((JamStringAttributeElement)jam);
+        });
+    }
 
-          }
-        }
-        return PsiReference.EMPTY_ARRAY;
-      }
-    });
-  }
-
-  @Override
-  public Language getLanguage() {
-    return JavaLanguage.INSTANCE;
-  }
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
 }

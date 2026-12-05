@@ -13,30 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-/*
- * Created by IntelliJ IDEA.
- * User: dsl
- * Date: 04.06.2002
- * Time: 20:01:43
- * To change template for new class use
- * Code Style | Class Templates options (Tools | IDE Options).
- */
 package com.intellij.refactoring;
+
+import com.intellij.JavaTestUtil;
+import com.intellij.java.impl.refactoring.rename.RenameWrongRefHandler;
+import com.intellij.java.language.JavaLanguage;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.refactoring.rename.RenameProcessor;
+import consulo.language.psi.PsiElement;
+
+import java.util.Set;
 
 import static org.junit.Assert.assertFalse;
 
-
-import com.intellij.JavaTestUtil;
-import com.intellij.java.language.JavaLanguage;
-import consulo.language.psi.PsiElement;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
-import consulo.language.editor.refactoring.rename.RenameProcessor;
-import com.intellij.java.impl.refactoring.rename.RenameWrongRefHandler;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
-
+/**
+ * @auhtor dsl
+ * @since 2002-06-04
+ */
 public abstract class RenameFieldTest extends LightRefactoringTestCase
 {
 	@Override
@@ -110,7 +105,7 @@ public abstract class RenameFieldTest extends LightRefactoringTestCase
 
 	protected static void perform(String newName)
 	{
-		PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
+		PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED, TargetElementUtilEx.REFERENCED_ELEMENT_ACCEPTED));
 
 		new RenameProcessor(getProject(), element, newName, false, false).run();
 	}

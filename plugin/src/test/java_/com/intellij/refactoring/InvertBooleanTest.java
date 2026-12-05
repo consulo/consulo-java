@@ -1,14 +1,15 @@
 package com.intellij.refactoring;
 
-import static org.junit.Assert.assertTrue;
-
 import com.intellij.JavaTestUtil;
+import com.intellij.java.impl.refactoring.invertBoolean.InvertBooleanProcessor;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.language.editor.TargetElementUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiNamedElement;
-import com.intellij.java.impl.refactoring.invertBoolean.InvertBooleanProcessor;
-import consulo.util.collection.ContainerUtil;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
+
+import java.util.Set;
+
+import static org.junit.Assert.assertTrue;
 
 /**
  * @author ven
@@ -35,7 +36,7 @@ public abstract class InvertBooleanTest extends LightRefactoringTestCase {
 
   private void doTest() throws Exception {
     configureByFile(TEST_ROOT + getTestName(true) + ".java");
-    PsiElement element = TargetElementUtil.findTargetElement(myEditor, ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement element = TargetElementUtil.findTargetElement(myEditor, Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue(element instanceof PsiNamedElement);
 
     PsiNamedElement namedElement = (PsiNamedElement)element;

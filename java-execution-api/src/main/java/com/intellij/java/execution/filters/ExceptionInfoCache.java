@@ -15,77 +15,66 @@
  */
 package com.intellij.java.execution.filters;
 
-import consulo.project.DumbService;
-import consulo.project.Project;
-import consulo.util.lang.Pair;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.util.lang.ObjectUtil;
-import consulo.util.collection.ContainerUtil;
+import consulo.project.DumbService;
+import consulo.project.Project;
+import consulo.util.collection.Maps;
+import consulo.util.lang.Pair;
 
+import java.util.Objects;
 import java.util.concurrent.ConcurrentMap;
 
 /**
  * @author peter
  */
-public class ExceptionInfoCache
-{
-	private final ConcurrentMap<String, Pair<PsiClass[], PsiFile[]>> myCache = ContainerUtil.createConcurrentSoftValueMap();
-	private final Project myProject;
-	private final GlobalSearchScope mySearchScope;
+public class ExceptionInfoCache {
+    private final ConcurrentMap<String, Pair<PsiClass[], PsiFile[]>> myCache = Maps.newConcurrentSoftValueHashMap();
+    private final Project myProject;
+    private final GlobalSearchScope mySearchScope;
 
-	public ExceptionInfoCache(GlobalSearchScope searchScope)
-	{
-		myProject = ObjectUtil.assertNotNull(searchScope.getProject());
-		mySearchScope = searchScope;
-	}
+    public ExceptionInfoCache(GlobalSearchScope searchScope) {
+        myProject = Objects.requireNonNull(searchScope.getProject());
+        mySearchScope = searchScope;
+    }
 
-	public Project getProject()
-	{
-		return myProject;
-	}
+    public Project getProject() {
+        return myProject;
+    }
 
-	private PsiClass[] findClassesPreferringMyScope(String className)
-	{
-		JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(myProject);
-		PsiClass[] result = psiFacade.findClasses(className, mySearchScope);
-		return result.length != 0 ? result : psiFacade.findClasses(className, GlobalSearchScope.allScope(myProject));
-	}
+    private PsiClass[] findClassesPreferringMyScope(String className) {
+        JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(myProject);
+        PsiClass[] result = psiFacade.findClasses(className, mySearchScope);
+        return result.length != 0 ? result : psiFacade.findClasses(className, GlobalSearchScope.allScope(myProject));
+    }
 
-	Pair<PsiClass[], PsiFile[]> resolveClass(String className)
-	{
-		Pair<PsiClass[], PsiFile[]> cached = myCache.get(className);
-		if(cached != null)
-		{
-			return cached;
-		}
+    Pair<PsiClass[], PsiFile[]> resolveClass(String className) {
+        Pair<PsiClass[], PsiFile[]> cached = myCache.get(className);
+        if (cached != null) {
+            return cached;
+        }
 
-		if(DumbService.isDumb(myProject))
-		{
-			return Pair.create(PsiClass.EMPTY_ARRAY, PsiFile.EMPTY_ARRAY);
-		}
+        if (DumbService.isDumb(myProject)) {
+            return Pair.create(PsiClass.EMPTY_ARRAY, PsiFile.EMPTY_ARRAY);
+        }
 
-		PsiClass[] classes = findClassesPreferringMyScope(className);
-		if(classes.length == 0)
-		{
-			final int dollarIndex = className.indexOf('$');
-			if(dollarIndex >= 0)
-			{
-				classes = findClassesPreferringMyScope(className.substring(0, dollarIndex));
-			}
-		}
+        PsiClass[] classes = findClassesPreferringMyScope(className);
+        if (classes.length == 0) {
+            int dollarIndex = className.indexOf('$');
+            if (dollarIndex >= 0) {
+                classes = findClassesPreferringMyScope(className.substring(0, dollarIndex));
+            }
+        }
 
-		PsiFile[] files = new PsiFile[classes.length];
-		for(int i = 0; i < classes.length; i++)
-		{
-			files[i] = (PsiFile) classes[i].getContainingFile().getNavigationElement();
-		}
+        PsiFile[] files = new PsiFile[classes.length];
+        for (int i = 0; i < classes.length; i++) {
+            files[i] = (PsiFile) classes[i].getContainingFile().getNavigationElement();
+        }
 
-		Pair<PsiClass[], PsiFile[]> result = Pair.create(classes, files);
-		myCache.put(className, result);
-		return result;
-	}
-
+        Pair<PsiClass[], PsiFile[]> result = Pair.create(classes, files);
+        myCache.put(className, result);
+        return result;
+    }
 }

@@ -22,6 +22,7 @@ import com.intellij.java.language.impl.psi.impl.source.tree.ChildRole;
 import com.intellij.java.language.impl.psi.scope.util.PsiScopesUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.CachedValue;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.CachedValuesManager;
@@ -39,6 +40,7 @@ import consulo.util.collection.ContainerUtil;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -76,7 +78,7 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
 
   @Override
   public List<PsiType> getPreciseCatchTypes() {
-    final PsiParameter parameter = getParameter();
+    PsiParameter parameter = getParameter();
     if (parameter == null) return Collections.emptyList();
 
     return getTypesCache().getValue();
@@ -90,23 +92,25 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
     }
   }
 
+  @RequiredReadAction
   private CachedValue<List<PsiType>> getTypesCache() {
     synchronized (myTypesCacheLock) {
       if (myTypesCache == null) {
-        final CachedValuesManager cacheManager = CachedValuesManager.getManager(getProject());
-        myTypesCache = cacheManager.createCachedValue(new CachedValueProvider<List<PsiType>>() {
-          @Override
-          public Result<List<PsiType>> compute() {
-            final List<PsiType> types = computePreciseCatchTypes(getParameter());
-            return Result.create(types, PsiModificationTracker.MODIFICATION_COUNT);
-          }
-        }, false);
+        CachedValuesManager cacheManager = CachedValuesManager.getManager(getProject());
+        myTypesCache = cacheManager.createCachedValue(
+          () -> {
+            List<PsiType> types = computePreciseCatchTypes(getParameter());
+            return CachedValueProvider.Result.create(types, PsiModificationTracker.MODIFICATION_COUNT);
+          },
+          false
+        );
       }
       return myTypesCache;
     }
   }
 
-  private List<PsiType> computePreciseCatchTypes(@Nullable final PsiParameter parameter) {
+  @RequiredReadAction
+  private List<PsiType> computePreciseCatchTypes(@Nullable PsiParameter parameter) {
     if (parameter == null) {
       return List.of();
     }
@@ -122,16 +126,13 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
       if (thrownTypes.isEmpty()) return Collections.emptyList();
       // ... and for all exception parameters Ei declared by any catch clauses Ci, 1 <= i < j,
       //     declared to the left of Cj for the same try statement, T is not assignable to Ei ...
-      final PsiParameter[] parameters = statement.getCatchBlockParameters();
-      List<PsiType> uncaughtTypes = ContainerUtil.mapNotNull(thrownTypes, new Function<PsiClassType, PsiType>() {
-        @Override
-        public PsiType apply(final PsiClassType thrownType) {
-          for (int i = 0; i < parameters.length && parameters[i] != parameter; i++) {
-            final PsiType catchType = parameters[i].getType();
-            if (catchType.isAssignableFrom(thrownType)) return null;
-          }
-          return thrownType;
+      PsiParameter[] parameters = statement.getCatchBlockParameters();
+      List<PsiType> uncaughtTypes = ContainerUtil.mapNotNull(thrownTypes, (Function<PsiClassType, PsiType>) thrownType -> {
+        for (int i = 0; i < parameters.length && parameters[i] != parameter; i++) {
+          PsiType catchType = parameters[i].getType();
+          if (catchType.isAssignableFrom(thrownType)) return null;
         }
+        return thrownType;
       });
       // ... and T is assignable to Ej ...
       boolean passed = true;
@@ -149,7 +150,7 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
   }
 
   private static Collection<PsiClassType> getThrownTypes(PsiTryStatement statement) {
-    Collection<PsiClassType> types = ContainerUtil.newArrayList();
+    Collection<PsiClassType> types = new ArrayList<>();
     PsiCodeBlock tryBlock = statement.getTryBlock();
     if (tryBlock != null) {
       types.addAll(ExceptionUtil.getThrownExceptions(tryBlock));
@@ -162,11 +163,12 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
   }
 
   // do not use control flow here to avoid dead loop
-  private static boolean isCatchParameterEffectivelyFinal(final PsiParameter parameter, @Nullable final PsiCodeBlock catchBlock) {
+  private static boolean isCatchParameterEffectivelyFinal(final PsiParameter parameter, @Nullable PsiCodeBlock catchBlock) {
     final boolean[] result = {true};
     if (catchBlock != null) {
       catchBlock.accept(new JavaRecursiveElementWalkingVisitor() {
         @Override
+        @RequiredReadAction
         public void visitReferenceExpression(PsiReferenceExpression expression) {
           super.visitReferenceExpression(expression);
           if (expression.resolve() == parameter && PsiUtil.isAccessedForWriting(expression)) {
@@ -180,6 +182,7 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
   }
 
   @Override
+  @RequiredReadAction
   public PsiTryStatement getTryStatement() {
     return (PsiTryStatement) getParent();
   }
@@ -198,38 +201,28 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
 
   @Override
   public void accept(PsiElementVisitor visitor) {
-    if (visitor instanceof JavaElementVisitor) {
-      ((JavaElementVisitor) visitor).visitCatchSection(this);
+    if (visitor instanceof JavaElementVisitor javaElementVisitor) {
+      javaElementVisitor.visitCatchSection(this);
     } else {
       visitor.visitElement(this);
     }
   }
 
+  @Override
   public String toString() {
     return "PsiCatchSection";
   }
 
   @Override
   public ASTNode findChildByRole(int role) {
-    switch (role) {
-      default:
-        return null;
-
-      case ChildRole.PARAMETER:
-        return findChildByType(PARAMETER);
-
-      case ChildRole.CATCH_KEYWORD:
-        return findChildByType(CATCH_KEYWORD);
-
-      case ChildRole.CATCH_BLOCK_PARAMETER_LPARENTH:
-        return findChildByType(LPARENTH);
-
-      case ChildRole.CATCH_BLOCK_PARAMETER_RPARENTH:
-        return findChildByType(RPARENTH);
-
-      case ChildRole.CATCH_BLOCK:
-        return findChildByType(CODE_BLOCK);
-    }
+    return switch (role) {
+      case ChildRole.PARAMETER -> findChildByType(PARAMETER);
+      case ChildRole.CATCH_KEYWORD -> findChildByType(CATCH_KEYWORD);
+      case ChildRole.CATCH_BLOCK_PARAMETER_LPARENTH -> findChildByType(LPARENTH);
+      case ChildRole.CATCH_BLOCK_PARAMETER_RPARENTH -> findChildByType(RPARENTH);
+      case ChildRole.CATCH_BLOCK -> findChildByType(CODE_BLOCK);
+      default -> null;
+    };
   }
 
   @Override
@@ -252,16 +245,14 @@ public class PsiCatchSectionImpl extends CompositePsiElement implements PsiCatch
   }
 
   @Override
-  public boolean processDeclarations(PsiScopeProcessor processor,
-                                     ResolveState state,
-                                     PsiElement lastParent,
-                                     PsiElement place) {
+  @RequiredReadAction
+  public boolean processDeclarations(PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place) {
     processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, this);
     if (lastParent == null || lastParent.getParent() != this)
       // Parent element should not see our vars
       return true;
 
-    final PsiParameter catchParameter = getParameter();
+    PsiParameter catchParameter = getParameter();
     if (catchParameter != null) {
       return processor.execute(catchParameter, state);
     }

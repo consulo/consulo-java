@@ -15,27 +15,27 @@
  */
 package com.intellij.refactoring;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import com.intellij.java.impl.refactoring.memberPushDown.PushDownProcessor;
+import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
+import com.intellij.java.impl.refactoring.util.classMembers.MemberInfoStorage;
+import com.intellij.java.language.psi.JavaPsiFacade;
+import com.intellij.java.language.psi.PsiClass;
+import com.intellij.java.language.psi.PsiField;
+import com.intellij.java.language.psi.PsiMember;
+import consulo.codeInsight.TargetElementUtilEx;
+import consulo.ide.impl.idea.refactoring.util.DocCommentPolicy;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.usage.UsageInfo;
+import consulo.util.collection.MultiMap;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-import com.intellij.java.language.psi.JavaPsiFacade;
-import com.intellij.java.language.psi.PsiClass;
-import consulo.language.psi.PsiElement;
-import com.intellij.java.language.psi.PsiField;
-import com.intellij.java.language.psi.PsiMember;
-import consulo.language.psi.scope.GlobalSearchScope;
-import com.intellij.java.impl.refactoring.memberPushDown.PushDownProcessor;
-import consulo.ide.impl.idea.refactoring.util.DocCommentPolicy;
-import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
-import com.intellij.java.impl.refactoring.util.classMembers.MemberInfoStorage;
-import consulo.usage.UsageInfo;
-import consulo.util.collection.ContainerUtil;
-import consulo.util.collection.MultiMap;
-import consulo.language.editor.TargetElementUtil;
-import consulo.codeInsight.TargetElementUtilEx;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * @author anna
@@ -70,7 +70,7 @@ public abstract class PushDownTest extends LightRefactoringTestCase {
   private void doTest(final boolean failure) {
     configureByFile(BASE_PATH + getTestName(false) + ".java");
 
-    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), ContainerUtil.newHashSet(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
+    PsiElement targetElement = TargetElementUtil.findTargetElement(getEditor(), Set.of(TargetElementUtilEx.ELEMENT_NAME_ACCEPTED));
     assertTrue("<caret> is not on member name", targetElement instanceof PsiMember);
 
     PsiMember psiMember = (PsiMember)targetElement;

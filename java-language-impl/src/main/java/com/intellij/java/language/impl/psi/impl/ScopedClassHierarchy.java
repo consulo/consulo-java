@@ -22,7 +22,6 @@ import consulo.application.util.CachedValueProvider;
 import consulo.application.util.ConcurrentFactoryMap;
 import consulo.application.util.RecursionGuard;
 import consulo.application.util.RecursionManager;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiModificationTracker;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.scope.PsiSearchScopeUtil;
@@ -36,13 +35,11 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.function.BiPredicate;
 
-import static consulo.util.lang.ObjectUtil.assertNotNull;
-
 /**
  * @author peter
  */
 class ScopedClassHierarchy {
-    private static final HashingStrategy<PsiClass> CLASS_HASHING_STRATEGY = new HashingStrategy<PsiClass>() {
+    private static final HashingStrategy<PsiClass> CLASS_HASHING_STRATEGY = new HashingStrategy<>() {
         @Override
         public int hashCode(PsiClass object) {
             return StringUtil.notNullize(object.getQualifiedName()).hashCode();
@@ -50,7 +47,7 @@ class ScopedClassHierarchy {
 
         @Override
         public boolean equals(PsiClass o1, PsiClass o2) {
-            final String qname1 = o1.getQualifiedName();
+            String qname1 = o1.getQualifiedName();
             if (qname1 != null) {
                 return qname1.equals(o2.getQualifiedName());
             }
@@ -64,7 +61,8 @@ class ScopedClassHierarchy {
     private volatile Map<PsiClass, PsiClassType.ClassResolveResult> mySupersWithSubstitutors;
     private volatile List<PsiClassType.ClassResolveResult> myImmediateSupersWithCapturing;
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
-    private final Map<LanguageLevel, Map<PsiClass, PsiSubstitutor>> myAllSupersWithCapturing = ConcurrentFactoryMap.createMap(languageLevel -> calcAllMemberSupers(languageLevel));
+    private final Map<LanguageLevel, Map<PsiClass, PsiSubstitutor>> myAllSupersWithCapturing =
+        ConcurrentFactoryMap.createMap(this::calcAllMemberSupers);
 
     private ScopedClassHierarchy(PsiClass psiClass, GlobalSearchScope resolveScope) {
         myPlaceClass = psiClass;
@@ -90,7 +88,7 @@ class ScopedClassHierarchy {
     }
 
     private static List<PsiType> getSuperTypes(PsiClass psiClass) {
-        List<PsiType> superTypes = ContainerUtil.newArrayList();
+        List<PsiType> superTypes = new ArrayList<>();
         if (psiClass instanceof PsiAnonymousClass) {
             ContainerUtil.addIfNotNull(superTypes, ((PsiAnonymousClass) psiClass).getBaseClassType());
         }
@@ -99,11 +97,10 @@ class ScopedClassHierarchy {
         return superTypes;
     }
 
-    static ScopedClassHierarchy getHierarchy(final PsiClass psiClass, final GlobalSearchScope resolveScope) {
+    static ScopedClassHierarchy getHierarchy(final PsiClass psiClass, GlobalSearchScope resolveScope) {
         return LanguageCachedValueUtil.getCachedValue(psiClass, new CachedValueProvider<Map<GlobalSearchScope, ScopedClassHierarchy>>() {
-            @Nullable
             @Override
-            public Result<Map<GlobalSearchScope, ScopedClassHierarchy>> compute() {
+            public @Nullable Result<Map<GlobalSearchScope, ScopedClassHierarchy>> compute() {
                 Map<GlobalSearchScope, ScopedClassHierarchy> result = ConcurrentFactoryMap.createMap(it -> new ScopedClassHierarchy(psiClass, it));
                 return Result.create(result, PsiModificationTracker.MODIFICATION_COUNT);
             }
@@ -127,12 +124,12 @@ class ScopedClassHierarchy {
             return null;
         }
 
-        PsiClass cachedClass = assertNotNull(resolveResult.getElement());
+        PsiClass cachedClass = Objects.requireNonNull(resolveResult.getElement());
         PsiSubstitutor cachedSubstitutor = resolveResult.getSubstitutor();
         return cachedClass == superClass ? cachedSubstitutor : mirrorSubstitutor(superClass, cachedClass, cachedSubstitutor);
     }
 
-    private static PsiSubstitutor mirrorSubstitutor(PsiClass from, final PsiClass to, PsiSubstitutor substitutor) {
+    private static PsiSubstitutor mirrorSubstitutor(PsiClass from, PsiClass to, PsiSubstitutor substitutor) {
         Iterator<PsiTypeParameter> baseParams = PsiUtil.typeParametersIterator(to);
         Iterator<PsiTypeParameter> candidateParams = PsiUtil.typeParametersIterator(from);
 
@@ -152,12 +149,7 @@ class ScopedClassHierarchy {
         List<PsiClassType.ClassResolveResult> list = myImmediateSupersWithCapturing;
         if (list == null) {
             RecursionGuard.StackStamp stamp = ourGuard.markStack();
-            list = ourGuard.doPreventingRecursion(this, true, new Computable<List<PsiClassType.ClassResolveResult>>() {
-                @Override
-                public List<PsiClassType.ClassResolveResult> compute() {
-                    return calcImmediateSupersWithCapturing();
-                }
-            });
+            list = ourGuard.doPreventingRecursion(this, true, this::calcImmediateSupersWithCapturing);
             if (list == null) {
                 return Collections.emptyList();
             }
@@ -170,7 +162,7 @@ class ScopedClassHierarchy {
 
     private List<PsiClassType.ClassResolveResult> calcImmediateSupersWithCapturing() {
         List<PsiClassType.ClassResolveResult> list;
-        list = ContainerUtil.newArrayList();
+        list = new ArrayList<>();
         for (PsiClassType type : myPlaceClass.getSuperTypes()) {
             PsiClassType corrected = PsiClassImplUtil.correctType(type, myResolveScope);
             if (corrected == null) {
