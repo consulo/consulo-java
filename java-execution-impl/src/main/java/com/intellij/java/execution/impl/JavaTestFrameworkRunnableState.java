@@ -52,9 +52,8 @@ import consulo.execution.test.autotest.AbstractAutoTestManager;
 import consulo.execution.test.sm.SMTestRunnerConnectionUtil;
 import consulo.execution.test.sm.runner.SMRunnerConsolePropertiesProvider;
 import consulo.execution.test.sm.runner.SMTRunnerConsoleProperties;
-import consulo.execution.test.sm.ui.SMTRunnerConsoleView;
-import consulo.execution.test.sm.ui.SMTestRunnerResultsForm;
-import consulo.execution.test.ui.BaseTestsOutputConsoleView;
+import consulo.execution.test.sm.ui.BaseSMTRunnerConsoleView;
+import consulo.execution.test.sm.ui.SMTestRunnerResultsViewer;
 import consulo.execution.ui.console.ArgumentFileFilter;
 import consulo.execution.util.ConsoleBuffer;
 import consulo.java.execution.configurations.OwnJavaParameters;
@@ -167,8 +166,8 @@ public abstract class JavaTestFrameworkRunnableState<T extends ModuleBasedConfig
         testConsoleProperties.setIdBasedTestTree(isIdBasedTestTree());
         testConsoleProperties.setIfUndefined(TestConsoleProperties.HIDE_PASSED_TESTS, false);
 
-        BaseTestsOutputConsoleView testConsole = SMTestRunnerConnectionUtil.createConsole(getFrameworkName(), testConsoleProperties);
-        SMTestRunnerResultsForm viewer = ((SMTRunnerConsoleView)testConsole).getResultsViewer();
+        BaseSMTRunnerConsoleView testConsole = SMTestRunnerConnectionUtil.createConsole(getFrameworkName(), testConsoleProperties);
+        SMTestRunnerResultsViewer viewer = testConsole.getResultsViewer();
 
         ConsoleView consoleView = JavaRunConfigurationExtensionManager.getInstance().decorateExecutionConsole(
             getConfiguration(),
