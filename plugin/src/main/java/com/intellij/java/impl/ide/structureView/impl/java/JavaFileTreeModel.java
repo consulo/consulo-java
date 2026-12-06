@@ -23,7 +23,7 @@ import consulo.fileEditor.structureView.tree.Filter;
 import consulo.fileEditor.structureView.tree.Grouper;
 import consulo.fileEditor.structureView.tree.NodeProvider;
 import consulo.fileEditor.structureView.tree.Sorter;
-import consulo.ide.impl.idea.ide.util.treeView.smartTree.TreeStructureUtil;
+import consulo.project.ui.view.tree.smartTree.TreeStructureUtil;
 import consulo.language.editor.structureView.TextEditorBasedStructureViewModel;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
