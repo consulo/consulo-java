@@ -22,6 +22,7 @@ import com.intellij.java.language.impl.psi.impl.source.JavaStubPsiElement;
 import com.intellij.java.language.impl.psi.impl.source.PsiClassReferenceType;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaSharedImplUtil;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.ast.ASTNode;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiElementVisitor;
@@ -31,151 +32,158 @@ import consulo.language.psi.meta.PsiMetaOwner;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.PairFunction;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.BiFunction;
 
 /**
  * @author ven
  */
 public class PsiAnnotationImpl extends JavaStubPsiElement<PsiAnnotationStub> implements PsiAnnotation, PsiMetaOwner {
-  private static final PairFunction<Project, String, PsiAnnotation> ANNOTATION_CREATOR =
-    (project, text) -> JavaPsiFacade.getInstance(project).getElementFactory().createAnnotationFromText(text,
-                                                                                                       null);
+    private static final BiFunction<Project, String, PsiAnnotation> ANNOTATION_CREATOR =
+        (project, text) -> JavaPsiFacade.getInstance(project).getElementFactory().createAnnotationFromText(text, null);
 
-  public PsiAnnotationImpl(final PsiAnnotationStub stub) {
-    super(stub, JavaStubElementTypes.ANNOTATION);
-  }
-
-  public PsiAnnotationImpl(final ASTNode node) {
-    super(node);
-  }
-
-  @Override
-  public PsiJavaCodeReferenceElement getNameReferenceElement() {
-    PsiAnnotationStub stub = getStub();
-    return PsiTreeUtil.getChildOfType(stub != null ? stub.getPsiElement() : this, PsiJavaCodeReferenceElement.class);
-  }
-
-  @Nullable
-  private String getShortName() {
-    PsiAnnotationStub stub = getStub();
-    if (stub != null) {
-      return getAnnotationShortName(stub.getText());
+    public PsiAnnotationImpl(PsiAnnotationStub stub) {
+        super(stub, JavaStubElementTypes.ANNOTATION);
     }
 
-    PsiJavaCodeReferenceElement nameRef = getNameReferenceElement();
-    return nameRef == null ? null : nameRef.getReferenceName();
-  }
-
-  public static String getAnnotationShortName(String annoText) {
-    int at = annoText.indexOf('@');
-    int paren = annoText.indexOf('(');
-    String qualified = PsiNameHelper.getQualifiedClassName(annoText.substring(at + 1, paren > 0 ? paren : annoText.length()), true);
-    return StringUtil.getShortName(qualified);
-  }
-
-  @Override
-  public PsiAnnotationMemberValue findAttributeValue(String attributeName) {
-    return PsiImplUtil.findAttributeValue(this, attributeName);
-  }
-
-  @Override
-  @Nullable
-  public PsiAnnotationMemberValue findDeclaredAttributeValue(final String attributeName) {
-    return PsiImplUtil.findDeclaredAttributeValue(this, attributeName);
-  }
-
-  @Nullable
-  @Override
-  public PsiAnnotationMemberValue findDeclaredAttributeDetachedValue(@Nullable String attributeName) {
-    return PsiImplUtil.findDeclaredAttributeDetachedValue(this, attributeName);
-  }
-
-  @Override
-  public <T extends PsiAnnotationMemberValue> T setDeclaredAttributeValue(String attributeName, @Nullable T value) {
-    @SuppressWarnings("unchecked") T t = (T)PsiImplUtil.setDeclaredAttributeValue(this, attributeName, value, ANNOTATION_CREATOR);
-    return t;
-  }
-
-  public String toString() {
-    return "PsiAnnotation";
-  }
-
-  @Override
-  public PsiAnnotationParameterList getParameterList() {
-    return getRequiredStubOrPsiChild(JavaStubElementTypes.ANNOTATION_PARAMETER_LIST);
-  }
-
-  @Override
-  @Nullable
-  public String getQualifiedName() {
-    final PsiJavaCodeReferenceElement nameRef = getNameReferenceElement();
-    if (nameRef == null) {
-      return null;
-    }
-    return nameRef.getCanonicalText();
-  }
-
-  @Override
-  public final void accept(PsiElementVisitor visitor) {
-    if (visitor instanceof JavaElementVisitor) {
-      ((JavaElementVisitor)visitor).visitAnnotation(this);
-    }
-    else {
-      visitor.visitElement(this);
-    }
-  }
-
-  @Override
-  public PsiMetaData getMetaData() {
-    return MetaDataService.getInstance().getMeta(this);
-  }
-
-  @Override
-  public boolean hasQualifiedName(String qualifiedName) {
-    return StringUtil.getShortName(qualifiedName).equals(getShortName()) && PsiAnnotation.super.hasQualifiedName(qualifiedName);
-  }
-
-  @Nullable
-  @Override
-  public PsiAnnotationOwner getOwner() {
-    PsiElement parent = getParent();
-
-    if (parent instanceof PsiAnnotationOwner) {
-      return (PsiAnnotationOwner)parent;
+    public PsiAnnotationImpl(ASTNode node) {
+        super(node);
     }
 
-    if (parent instanceof PsiNewExpression) {
-      return ((PsiNewExpression)parent).getOwner(this);
+    @Override
+    @RequiredReadAction
+    public PsiJavaCodeReferenceElement getNameReferenceElement() {
+        PsiAnnotationStub stub = getStub();
+        return PsiTreeUtil.getChildOfType(stub != null ? stub.getPsiElement() : this, PsiJavaCodeReferenceElement.class);
     }
 
-    if (parent instanceof PsiReferenceExpression) {
-      PsiElement ctx = parent.getParent();
-      if (ctx instanceof PsiMethodReferenceExpression) {
-        return new PsiClassReferenceType((PsiJavaCodeReferenceElement)parent, null);
-      }
-    }
-    else if (parent instanceof PsiJavaCodeReferenceElement) {
-      PsiElement ctx = PsiTreeUtil.skipParentsOfType(parent, PsiJavaCodeReferenceElement.class);
-      if (ctx instanceof PsiReferenceList || ctx instanceof PsiNewExpression || ctx instanceof PsiTypeElement || ctx instanceof PsiAnonymousClass) {
-        return new PsiClassReferenceType((PsiJavaCodeReferenceElement)parent, null);
-      }
+    @RequiredReadAction
+    private @Nullable String getShortName() {
+        PsiAnnotationStub stub = getStub();
+        if (stub != null) {
+            return getAnnotationShortName(stub.getText());
+        }
+
+        PsiJavaCodeReferenceElement nameRef = getNameReferenceElement();
+        return nameRef == null ? null : nameRef.getReferenceName();
     }
 
-    PsiTypeElement typeElement = null;
-    PsiElement anchor = null;
-    if (parent instanceof PsiMethod) {
-      typeElement = ((PsiMethod)parent).getReturnTypeElement();
-      anchor = ((PsiMethod)parent).getParameterList();
-    }
-    else if (parent instanceof PsiField || parent instanceof PsiParameter || parent instanceof PsiLocalVariable) {
-      typeElement = ((PsiVariable)parent).getTypeElement();
-      anchor = ((PsiVariable)parent).getNameIdentifier();
-    }
-    if (typeElement != null && anchor != null) {
-      return JavaSharedImplUtil.getType(typeElement, anchor, this);
+    public static String getAnnotationShortName(String annoText) {
+        int at = annoText.indexOf('@');
+        int paren = annoText.indexOf('(');
+        String qualified = PsiNameHelper.getQualifiedClassName(annoText.substring(at + 1, paren > 0 ? paren : annoText.length()), true);
+        return StringUtil.getShortName(qualified);
     }
 
-    return null;
-  }
+    @Override
+    @RequiredReadAction
+    public PsiAnnotationMemberValue findAttributeValue(String attributeName) {
+        return PsiImplUtil.findAttributeValue(this, attributeName);
+    }
+
+    @Override
+    public @Nullable PsiAnnotationMemberValue findDeclaredAttributeValue(String attributeName) {
+        return PsiImplUtil.findDeclaredAttributeValue(this, attributeName);
+    }
+
+    @Override
+    public @Nullable PsiAnnotationMemberValue findDeclaredAttributeDetachedValue(@Nullable String attributeName) {
+        return PsiImplUtil.findDeclaredAttributeDetachedValue(this, attributeName);
+    }
+
+    @Override
+    @RequiredReadAction
+    public <T extends PsiAnnotationMemberValue> T setDeclaredAttributeValue(String attributeName, @Nullable T value) {
+        @SuppressWarnings("unchecked") T t = (T) PsiImplUtil.setDeclaredAttributeValue(this, attributeName, value, ANNOTATION_CREATOR);
+        return t;
+    }
+
+    @Override
+    public String toString() {
+        return "PsiAnnotation";
+    }
+
+    @Override
+    @RequiredReadAction
+    public PsiAnnotationParameterList getParameterList() {
+        return getRequiredStubOrPsiChild(JavaStubElementTypes.ANNOTATION_PARAMETER_LIST);
+    }
+
+    @Override
+    @RequiredReadAction
+    public @Nullable String getQualifiedName() {
+        PsiJavaCodeReferenceElement nameRef = getNameReferenceElement();
+        if (nameRef == null) {
+            return null;
+        }
+        return nameRef.getCanonicalText();
+    }
+
+    @Override
+    public final void accept(PsiElementVisitor visitor) {
+        if (visitor instanceof JavaElementVisitor javaElementVisitor) {
+            javaElementVisitor.visitAnnotation(this);
+        }
+        else {
+            visitor.visitElement(this);
+        }
+    }
+
+    @Override
+    public PsiMetaData getMetaData() {
+        return MetaDataService.getInstance().getMeta(this);
+    }
+
+    @Override
+    @RequiredReadAction
+    public boolean hasQualifiedName(String qualifiedName) {
+        return StringUtil.getShortName(qualifiedName).equals(getShortName()) && PsiAnnotation.super.hasQualifiedName(qualifiedName);
+    }
+
+    @Override
+    @RequiredReadAction
+    public @Nullable PsiAnnotationOwner getOwner() {
+        PsiElement parent = getParent();
+
+        if (parent instanceof PsiAnnotationOwner annoOwner) {
+            return annoOwner;
+        }
+
+        if (parent instanceof PsiNewExpression newExpr) {
+            return newExpr.getOwner(this);
+        }
+
+        if (parent instanceof PsiReferenceExpression refExpr) {
+            if (parent.getParent() instanceof PsiMethodReferenceExpression) {
+                return new PsiClassReferenceType(refExpr, null);
+            }
+        }
+        else if (parent instanceof PsiJavaCodeReferenceElement codeRef) {
+            PsiElement ctx = PsiTreeUtil.skipParentsOfType(parent, PsiJavaCodeReferenceElement.class);
+            if (ctx instanceof PsiReferenceList
+                || ctx instanceof PsiNewExpression
+                || ctx instanceof PsiTypeElement
+                || ctx instanceof PsiAnonymousClass) {
+                return new PsiClassReferenceType(codeRef, null);
+            }
+        }
+
+        PsiTypeElement typeElement = null;
+        PsiElement anchor = null;
+        if (parent instanceof PsiMethod method) {
+            typeElement = method.getReturnTypeElement();
+            anchor = method.getParameterList();
+        }
+        else if (parent instanceof PsiField || parent instanceof PsiParameter || parent instanceof PsiLocalVariable) {
+            PsiVariable variable = (PsiVariable) parent;
+            typeElement = variable.getTypeElement();
+            anchor = variable.getNameIdentifier();
+        }
+        if (typeElement != null && anchor != null) {
+            return JavaSharedImplUtil.getType(typeElement, anchor, this);
+        }
+
+        return null;
+    }
 }
