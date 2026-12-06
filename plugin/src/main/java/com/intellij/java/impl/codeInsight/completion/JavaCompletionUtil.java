@@ -31,6 +31,7 @@ import consulo.codeEditor.action.TabOutScopesTracker;
 import consulo.document.Document;
 import consulo.document.FileDocumentManager;
 import consulo.document.RangeMarker;
+import consulo.java.analysis.impl.codeInsight.completion.JavaCompletionUtilCore;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
 import consulo.language.codeStyle.PostprocessReformattingAspect;
 import consulo.language.editor.AutoPopupController;
@@ -75,7 +76,7 @@ public class JavaCompletionUtil {
     public static final Key<Boolean> FORCE_SHOW_SIGNATURE_ATTR = Key.create("forceShowSignature");
     private static final Logger LOG = Logger.getInstance(JavaCompletionUtil.class);
     public static final Key<BiFunction<PsiExpression, CompletionParameters, PsiType>> DYNAMIC_TYPE_EVALUATOR =
-        Key.create("DYNAMIC_TYPE_EVALUATOR");
+        JavaCompletionUtilCore.DYNAMIC_TYPE_EVALUATOR;
 
     private static final Key<PsiType> QUALIFIER_TYPE_ATTR = Key.create("qualifierType"); // SmartPsiElementPointer to PsiType of "qualifier"
     static final NullableLazyKey<ExpectedTypeInfo[], CompletionLocation> EXPECTED_TYPES = NullableLazyKey.create(

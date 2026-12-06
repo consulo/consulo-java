@@ -13,28 +13,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package consulo.java.analysis.impl.codeInsight.completion;
 
-import consulo.language.editor.completion.CompletionParameters;
-import consulo.language.psi.PsiElement;
+import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiType;
-import consulo.util.lang.function.PairFunction;
-import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
+import consulo.language.editor.completion.CompletionParameters;
+import consulo.language.psi.PsiElement;
 import consulo.util.dataholder.Key;
 import org.jspecify.annotations.Nullable;
 
+import java.util.function.BiFunction;
+
 /**
  * @author VISTALL
- * @since 28-Dec-17
+ * @since 2017-12-28
  */
-public class JavaCompletionUtilCore
-{
-	public static final Key<PairFunction<PsiExpression, CompletionParameters, PsiType>> DYNAMIC_TYPE_EVALUATOR = Key.create("DYNAMIC_TYPE_EVALUATOR");
+public class JavaCompletionUtilCore {
+    public static final Key<BiFunction<PsiExpression, CompletionParameters, PsiType>> DYNAMIC_TYPE_EVALUATOR =
+        Key.create("DYNAMIC_TYPE_EVALUATOR");
 
-	public static boolean mayHaveSideEffects(@Nullable final PsiElement element)
-	{
-		return element instanceof PsiExpression && SideEffectChecker.mayHaveSideEffects((PsiExpression) element);
-	}
+    public static boolean mayHaveSideEffects(@Nullable PsiElement element) {
+        return element instanceof PsiExpression && SideEffectChecker.mayHaveSideEffects((PsiExpression) element);
+    }
 }
