@@ -17,7 +17,7 @@ import consulo.annotation.component.ServiceAPI;
 import consulo.annotation.component.ServiceImpl;
 import consulo.application.util.RecursionGuard;
 import consulo.application.util.RecursionManager;
-import consulo.language.psi.AnyPsiChangeListener;
+import consulo.language.psi.AnyPsiChangeListenerBackgroundable;
 import consulo.language.psi.PsiFile;
 import consulo.logging.Logger;
 import consulo.logging.attachment.AttachmentFactory;
@@ -58,7 +58,8 @@ public class JavaResolveCache {
 
     @Inject
     public JavaResolveCache(Project project) {
-        project.getMessageBus().connect().subscribe(AnyPsiChangeListener.class, new AnyPsiChangeListener() {
+        // atomic references: dropped in place, by the thread changing the PSI
+        project.getMessageBus().connect().subscribe(AnyPsiChangeListenerBackgroundable.class, new AnyPsiChangeListenerBackgroundable() {
             @Override
             public void beforePsiChanged(boolean isPhysical) {
                 clearCaches(isPhysical);

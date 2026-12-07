@@ -266,7 +266,7 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 		myPseudoImports.put(className, qName);
 
 		final Project project = getManager().getProject();
-		project.getMessageBus().syncPublisher(AnyPsiChangeListener.class).beforePsiChanged(false);  // to clear resolve caches!
+		getManager().notifyAnyPsiChangeListener(true, false);  // to clear resolve caches!
 		if(isPhysical())
 		{
 			final Document document = PsiDocumentManager.getInstance(project).getDocument(this);

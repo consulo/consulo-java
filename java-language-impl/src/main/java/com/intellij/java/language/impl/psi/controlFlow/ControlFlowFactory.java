@@ -5,7 +5,7 @@ import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
 import consulo.annotation.component.ServiceImpl;
 import consulo.disposer.Disposable;
-import consulo.language.psi.AnyPsiChangeListener;
+import consulo.language.psi.AnyPsiChangeListenerBackgroundable;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
 import consulo.util.collection.ConcurrentList;
@@ -32,7 +32,8 @@ public final class ControlFlowFactory implements Disposable {
 
   @Inject
   public ControlFlowFactory(Project project) {
-    project.getMessageBus().connect(this).subscribe(AnyPsiChangeListener.class, new AnyPsiChangeListener() {
+    // a concurrent map: cleared in place, by the thread changing the PSI
+    project.getMessageBus().connect(this).subscribe(AnyPsiChangeListenerBackgroundable.class, new AnyPsiChangeListenerBackgroundable() {
       @Override
       public void beforePsiChanged(boolean isPhysical) {
         if (isPhysical) {

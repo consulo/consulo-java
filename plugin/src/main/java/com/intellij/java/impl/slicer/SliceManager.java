@@ -79,7 +79,8 @@ public class SliceManager implements PersistentStateComponent<SliceManager.Store
 
   private Disposable addPsiListener(final ProgressIndicator indicator) {
     Disposable disposable = Disposable.newDisposable();
-    PsiManager.getInstance(myProject).addPsiTreeChangeListener(new PsiTreeChangeAdapter() {
+    // only cancels the indicator: runs in place, on the thread changing the PSI
+    PsiManager.getInstance(myProject).addPsiTreeChangeListenerBackgroundable(new PsiTreeChangeAdapter() {
       @Override
       public void beforeChildAddition(PsiTreeChangeEvent event) {
         indicator.cancel();
