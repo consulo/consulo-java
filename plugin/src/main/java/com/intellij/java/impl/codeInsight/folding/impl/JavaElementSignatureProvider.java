@@ -57,7 +57,9 @@ public class JavaElementSignatureProvider extends AbstractElementSignatureProvid
       String name = method.getName();
       buffer.append(name);
       buffer.append(ELEMENT_TOKENS_SEPARATOR);
-      buffer.append(getChildIndex(method, parent, name, PsiMethod.class));
+      int childIndex = getChildIndex(method, parent, name, PsiMethod.class);
+      if (childIndex < 0) return null;
+      buffer.append(childIndex);
 
       if (parent instanceof PsiClass) {
         String parentSignature = getSignature(parent);
@@ -78,7 +80,9 @@ public class JavaElementSignatureProvider extends AbstractElementSignatureProvid
         String name = aClass.getName();
         buffer.append(name);
         buffer.append(ELEMENT_TOKENS_SEPARATOR);
-        buffer.append(getChildIndex(aClass, parent, name, PsiClass.class));
+        int childIndex = getChildIndex(aClass, parent, name, PsiClass.class);
+        if (childIndex < 0) return null;
+        buffer.append(childIndex);
 
         if (parent instanceof PsiClass) {
           String parentSignature = getSignature(parent);
@@ -131,7 +135,9 @@ public class JavaElementSignatureProvider extends AbstractElementSignatureProvid
       buffer.append(name);
 
       buffer.append(ELEMENT_TOKENS_SEPARATOR);
-      buffer.append(getChildIndex(field, parent, name, PsiField.class));
+      int childIndex = getChildIndex(field, parent, name, PsiField.class);
+      if (childIndex < 0) return null;
+      buffer.append(childIndex);
 
       if (parent instanceof PsiClass) {
         String parentSignature = getSignature(parent);
