@@ -16,7 +16,8 @@
 package com.intellij.java.impl.slicer;
 
 import com.intellij.java.language.psi.PsiSubstitutor;
-import consulo.application.ApplicationManager;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.ReadAction;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.util.function.CommonProcessors;
@@ -27,8 +28,6 @@ import consulo.usage.UsageInfo2UsageAdapter;
 import consulo.util.collection.HashingStrategy;
 
 import java.util.function.Predicate;
-import java.util.function.Supplier;
-
 
 /**
  * @author cdr
@@ -40,11 +39,14 @@ public class SliceUsage extends UsageInfo2UsageAdapter {
     protected final int indexNesting; // 0 means bare expression 'x', 1 means x[?], 2 means x[?][?] etc
     protected final String syntheticField; // "" means no field, otherwise it's a name of fake field of container, e.g. "keys" for Map
 
-    public SliceUsage(PsiElement element,
-                      SliceUsage parent,
-                      PsiSubstitutor substitutor,
-                      int indexNesting,
-                      String syntheticField) {
+    @RequiredReadAction
+    public SliceUsage(
+        PsiElement element,
+        SliceUsage parent,
+        PsiSubstitutor substitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         super(new UsageInfo(element));
         myParent = parent;
         mySubstitutor = substitutor;
@@ -55,6 +57,7 @@ public class SliceUsage extends UsageInfo2UsageAdapter {
     }
 
     // root usage
+    @RequiredReadAction
     private SliceUsage(PsiElement element, SliceAnalysisParams params) {
         super(new UsageInfo(element));
         myParent = null;
@@ -64,41 +67,44 @@ public class SliceUsage extends UsageInfo2UsageAdapter {
         syntheticField = "";
     }
 
+    @RequiredReadAction
     public static SliceUsage createRootUsage(PsiElement element, SliceAnalysisParams params) {
         return new SliceUsage(element, params);
     }
 
     public void processChildren(Predicate<SliceUsage> processor) {
-        final PsiElement element = ApplicationManager.getApplication().runReadAction(new Supplier<PsiElement>() {
-            @Override
-            public PsiElement get() {
-                return getElement();
-            }
-        });
+        PsiElement element = ReadAction.compute(this::getElement);
         ProgressIndicator indicator = ProgressManager.getInstance().getProgressIndicator();
         indicator.checkCanceled();
 
-        final Predicate<SliceUsage> uniqueProcessor = new CommonProcessors.UniqueProcessor<>(processor, new HashingStrategy<>() {
-            @Override
-            public int hashCode(SliceUsage object) {
-                return object.getUsageInfo().hashCode();
-            }
-
-            @Override
-            public boolean equals(SliceUsage o1, SliceUsage o2) {
-                return o1.getUsageInfo().equals(o2.getUsageInfo());
-            }
-        });
-
-        ApplicationManager.getApplication().runReadAction(new Runnable() {
-            @Override
-            public void run() {
-                if (params.dataFlowToThis) {
-                    SliceUtil.processUsagesFlownDownTo(element, uniqueProcessor, SliceUsage.this, mySubstitutor, indexNesting, syntheticField);
+        Predicate<SliceUsage> uniqueProcessor = new CommonProcessors.UniqueProcessor<>(
+            processor,
+            new HashingStrategy<>() {
+                @Override
+                public int hashCode(SliceUsage object) {
+                    return object.getUsageInfo().hashCode();
                 }
-                else {
-                    SliceForwardUtil.processUsagesFlownFromThe(element, uniqueProcessor, SliceUsage.this);
+
+                @Override
+                public boolean equals(SliceUsage o1, SliceUsage o2) {
+                    return o1.getUsageInfo().equals(o2.getUsageInfo());
                 }
+            }
+        );
+
+        ReadAction.run(() -> {
+            if (params.dataFlowToThis) {
+                SliceUtil.processUsagesFlownDownTo(
+                    element,
+                    uniqueProcessor,
+                    SliceUsage.this,
+                    mySubstitutor,
+                    indexNesting,
+                    syntheticField
+                );
+            }
+            else {
+                SliceForwardUtil.processUsagesFlownFromThe(element, uniqueProcessor, SliceUsage.this);
             }
         });
     }
@@ -111,10 +117,12 @@ public class SliceUsage extends UsageInfo2UsageAdapter {
         return params.scope;
     }
 
+    @RequiredReadAction
     SliceUsage copy() {
         PsiElement element = getUsageInfo().getElement();
-        return getParent() == null ? createRootUsage(element, params) : new SliceUsage(element, getParent(), mySubstitutor, indexNesting,
-            syntheticField);
+        return getParent() == null
+            ? createRootUsage(element, params)
+            : new SliceUsage(element, getParent(), mySubstitutor, indexNesting, syntheticField);
     }
 
     public PsiSubstitutor getSubstitutor() {

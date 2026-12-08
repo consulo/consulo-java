@@ -18,32 +18,30 @@ package com.intellij.java.impl.usages.impl.rules;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightControlFlowUtil;
 import com.intellij.java.language.impl.psi.impl.PsiSuperMethodImplUtil;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.util.lang.Comparing;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.usage.PsiElementUsageTarget;
 import consulo.usage.UsageTarget;
 import consulo.usage.UsageType;
 import consulo.usage.UsageTypeProviderEx;
-
 import org.jspecify.annotations.Nullable;
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Queue;
-import java.util.Set;
-import java.util.function.Predicate;
+
+import java.util.*;
 
 /**
  * @author yole
  */
 @ExtensionImpl
 public class JavaUsageTypeProvider implements UsageTypeProviderEx {
+  @RequiredReadAction
   public UsageType getUsageType(PsiElement element) {
     return getUsageType(element, UsageTarget.EMPTY_ARRAY);
   }
 
   @Override
+  @RequiredReadAction
   public UsageType getUsageType(PsiElement element, UsageTarget[] targets) {
     UsageType classUsageType = getClassUsageType(element, targets);
     if (classUsageType != null) return classUsageType;
@@ -58,29 +56,25 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
     return null;
   }
 
-  @Nullable
-  private static UsageType getMethodUsageType(PsiElement element) {
-    if (element instanceof PsiReferenceExpression) {
+  @RequiredReadAction
+  private static @Nullable UsageType getMethodUsageType(PsiElement element) {
+    if (element instanceof PsiReferenceExpression ref) {
       PsiMethod containerMethod = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
-      if (containerMethod != null) {
-        PsiReferenceExpression referenceExpression = (PsiReferenceExpression) element;
-        PsiExpression qualifier = referenceExpression.getQualifierExpression();
-        PsiElement p = referenceExpression.getParent();
-        if (p instanceof PsiMethodCallExpression) {
-          PsiMethodCallExpression callExpression = (PsiMethodCallExpression) p;
-          PsiMethod calledMethod = callExpression.resolveMethod();
-          if (calledMethod == containerMethod) {
-            return UsageType.RECURSION;
-          }
-          if (qualifier != null && !(qualifier instanceof PsiThisExpression) && calledMethod != null) {
-            if (haveCommonSuperMethod(containerMethod, calledMethod)) {
-              boolean parametersDelegated = parametersDelegated(containerMethod, callExpression);
+      if (containerMethod != null && ref.getParent() instanceof PsiMethodCallExpression callExpression) {
+        PsiMethod calledMethod = callExpression.resolveMethod();
+        if (calledMethod == containerMethod) {
+          return UsageType.RECURSION;
+        }
+        PsiExpression qualifier = ref.getQualifierExpression();
+        if (qualifier != null && !(qualifier instanceof PsiThisExpression) && calledMethod != null) {
+          if (haveCommonSuperMethod(containerMethod, calledMethod)) {
+            boolean parametersDelegated = parametersDelegated(containerMethod, callExpression);
 
-              if (qualifier instanceof PsiSuperExpression) {
-                return parametersDelegated ? UsageType.DELEGATE_TO_SUPER : UsageType.DELEGATE_TO_SUPER_PARAMETERS_CHANGED;
-              } else {
-                return parametersDelegated ? UsageType.DELEGATE_TO_ANOTHER_INSTANCE : UsageType.DELEGATE_TO_ANOTHER_INSTANCE_PARAMETERS_CHANGED;
-              }
+            if (qualifier instanceof PsiSuperExpression) {
+              return parametersDelegated ? UsageType.DELEGATE_TO_SUPER : UsageType.DELEGATE_TO_SUPER_PARAMETERS_CHANGED;
+            }
+            else {
+              return parametersDelegated ? UsageType.DELEGATE_TO_ANOTHER_INSTANCE : UsageType.DELEGATE_TO_ANOTHER_INSTANCE_PARAMETERS_CHANGED;
             }
           }
         }
@@ -90,17 +84,15 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
     return null;
   }
 
+  @RequiredReadAction
   private static boolean parametersDelegated(PsiMethod method, PsiMethodCallExpression call) {
     PsiParameter[] parameters = method.getParameterList().getParameters();
     PsiExpression[] arguments = call.getArgumentList().getExpressions();
     if (parameters.length != arguments.length) return false;
 
     for (int i = 0; i < parameters.length; i++) {
-      PsiParameter parameter = parameters[i];
-      PsiExpression argument = arguments[i];
-
-      if (!(argument instanceof PsiReferenceExpression)) return false;
-      if (!((PsiReferenceExpression) argument).isReferenceTo(parameter)) return false;
+      if (!(arguments[i] instanceof PsiReferenceExpression ref)) return false;
+      if (!ref.isReferenceTo(parameters[i])) return false;
     }
 
     for (PsiParameter parameter : parameters) {
@@ -111,23 +103,20 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
   }
 
   private static boolean haveCommonSuperMethod(PsiMethod m1, PsiMethod m2) {
-    final Queue<PsiMethod> supers1Q = new ArrayDeque<PsiMethod>();
+    Queue<PsiMethod> supers1Q = new ArrayDeque<>();
     supers1Q.add(m1);
-    final Queue<PsiMethod> supers2Q = new ArrayDeque<PsiMethod>();
+    Queue<PsiMethod> supers2Q = new ArrayDeque<>();
     supers2Q.add(m2);
-    Set<PsiMethod> supers1 = new HashSet<PsiMethod>();
-    Set<PsiMethod> supers2 = new HashSet<PsiMethod>();
+    Set<PsiMethod> supers1 = new HashSet<>();
+    Set<PsiMethod> supers2 = new HashSet<>();
     while (true) {
       PsiMethod me1;
       if ((me1 = supers1Q.poll()) != null) {
         if (supers2.contains(me1)) return true;
         supers1.add(me1);
-        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me1, new Predicate<PsiMethod>() {
-          @Override
-          public boolean test(PsiMethod psiMethod) {
-            supers1Q.add(psiMethod);
-            return true;
-          }
+        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me1, psiMethod -> {
+          supers1Q.add(psiMethod);
+          return true;
         });
       }
 
@@ -135,22 +124,19 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
       if ((me2 = supers2Q.poll()) != null) {
         if (supers1.contains(me2)) return true;
         supers2.add(me2);
-        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me2, new Predicate<PsiMethod>() {
-          @Override
-          public boolean test(PsiMethod psiMethod) {
-            supers2Q.add(psiMethod);
-            return true;
-          }
+        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me2, psiMethod -> {
+          supers2Q.add(psiMethod);
+          return true;
         });
       }
       if (me1 == null && me2 == null) break;
     }
     return false;
     /*
-    HashSet<PsiMethod> s1 = new HashSet<PsiMethod>(Arrays.asList(m1.findDeepestSuperMethods()));
+    Set<PsiMethod> s1 = new HashSet<PsiMethod>(Arrays.asList(m1.findDeepestSuperMethods()));
     s1.add(m1);
 
-    HashSet<PsiMethod> s2 = new HashSet<PsiMethod>(Arrays.asList(m2.findDeepestSuperMethods()));
+    Set<PsiMethod> s2 = new HashSet<PsiMethod>(Arrays.asList(m2.findDeepestSuperMethods()));
     s2.add(m2);
 
     s1.retainAll(s2);
@@ -158,15 +144,14 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
     */
   }
 
-  @Nullable
-  private static UsageType getClassUsageType(PsiElement element, UsageTarget[] targets) {
+  @RequiredReadAction
+  private static @Nullable UsageType getClassUsageType(PsiElement element, UsageTarget[] targets) {
     PsiJavaCodeReferenceElement codeReference = PsiTreeUtil.getParentOfType(element, PsiJavaCodeReferenceElement.class);
     if (codeReference != null && isNestedClassOf(codeReference, targets)) {
       return UsageType.CLASS_NESTED_CLASS_ACCESS;
     }
 
-    if (element.getParent() instanceof PsiAnnotation &&
-        element == ((PsiAnnotation) element.getParent()).getNameReferenceElement()) {
+    if (element.getParent() instanceof PsiAnnotation anno && element == anno.getNameReferenceElement()) {
       return UsageType.ANNOTATION;
     }
 
@@ -195,11 +180,8 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
     if (PsiTreeUtil.getParentOfType(element, PsiClassObjectAccessExpression.class) != null)
       return UsageType.CLASS_CLASS_OBJECT_ACCESS;
 
-    if (element instanceof PsiReferenceExpression) {
-      PsiReferenceExpression expression = (PsiReferenceExpression) element;
-      if (expression.resolve() instanceof PsiClass) {
-        return UsageType.CLASS_STATIC_MEMBER_ACCESS;
-      }
+    if (element instanceof PsiReferenceExpression expression && expression.resolve() instanceof PsiClass) {
+      return UsageType.CLASS_STATIC_MEMBER_ACCESS;
     }
 
     PsiParameter psiParameter = PsiTreeUtil.getParentOfType(element, PsiParameter.class);
@@ -258,22 +240,15 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
   }
 
   private static boolean isNestedClassOf(PsiJavaCodeReferenceElement classReference, UsageTarget[] targets) {
-    PsiElement qualifier = classReference.getQualifier();
-    if (qualifier instanceof PsiJavaCodeReferenceElement) {
-      return qualifiesToTargetClasses((PsiJavaCodeReferenceElement) qualifier, targets);
-    }
-    return false;
+    return classReference.getQualifier() instanceof PsiJavaCodeReferenceElement qRef && qualifiesToTargetClasses(qRef, targets);
   }
 
   private static boolean qualifiesToTargetClasses(PsiJavaCodeReferenceElement qualifier, UsageTarget[] targets) {
     for (UsageTarget target : targets) {
-      if (target instanceof PsiElementUsageTarget) {
-        PsiElement element = ((PsiElementUsageTarget) target).getElement();
-        if (element instanceof PsiClass) {
-          if (Comparing.equal(qualifier.getReferenceName(), target.getName())) {
-            return true;
-          }
-        }
+      if (target instanceof PsiElementUsageTarget usageTarget
+        && usageTarget.getElement() instanceof PsiClass
+        && Objects.equals(qualifier.getReferenceName(), target.getName())) {
+        return true;
       }
     }
     return false;

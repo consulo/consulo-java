@@ -21,7 +21,7 @@ import consulo.annotation.component.ActionImpl;
 import consulo.annotation.component.ActionParentRef;
 import consulo.annotation.component.ActionRef;
 import consulo.annotation.component.ActionRefAnchor;
-import consulo.application.Application;
+import consulo.application.ReadAction;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.progress.Task;
@@ -38,25 +38,23 @@ import consulo.language.psi.*;
 import consulo.module.content.ProjectRootManager;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnAction;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.AnActionWithAsyncUpdate;
-import consulo.ui.ex.action.AnActionWithSyncUpdate;
 import consulo.ui.ex.action.coroutine.ActionSafeReadLock;
 import consulo.ui.ex.awt.Messages;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.ui.ex.popup.JBPopupFactory;
-import consulo.ui.image.Image;
 import consulo.util.concurrent.coroutine.Coroutine;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /**
  * @author anna
- * @since 5/4/12
+ * @since 2012-05-04
  */
 @ActionImpl(
     id = "ByteCodeViewer",
@@ -93,6 +91,7 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
     }
 
     @Override
+    @RequiredUIAccess
     public void actionPerformed(AnActionEvent e) {
         final DataContext dataContext = e.getDataContext();
         final Project project = e.getData(Project.KEY);
@@ -128,11 +127,12 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                     myErrorTitle = "Class File Out-Of-Date";
                 }
                 else {
-                    myByteCode = Application.get().runReadAction((Supplier<String>) () -> ByteCodeViewerManager.getByteCode(psiElement));
+                    myByteCode = ReadAction.compute(() -> ByteCodeViewerManager.getByteCode(psiElement));
                 }
             }
 
             @Override
+            @RequiredUIAccess
             public void onSuccess() {
                 if (project.isDisposed()) {
                     return;
@@ -142,12 +142,12 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                     Messages.showWarningDialog(project, myErrorMessage, myErrorTitle);
                     return;
                 }
-                final PsiElement targetElement = element.getElement();
+                PsiElement targetElement = element.getElement();
                 if (targetElement == null) {
                     return;
                 }
 
-                final ByteCodeViewerManager codeViewerManager = ByteCodeViewerManager.getInstance(project);
+                ByteCodeViewerManager codeViewerManager = ByteCodeViewerManager.getInstance(project);
                 if (codeViewerManager.hasActiveDockedDocWindow()) {
                     codeViewerManager.doUpdateComponent(targetElement, myByteCode);
                 }
@@ -158,13 +158,10 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                     }
                     ByteCodeViewerComponent component = new ByteCodeViewerComponent(project, null);
                     component.setText(myByteCode, targetElement);
-                    Predicate<JBPopup> pinCallback = new Predicate<JBPopup>() {
-                        @Override
-                        public boolean test(JBPopup popup) {
-                            codeViewerManager.recreateToolWindow(targetElement, targetElement);
-                            popup.cancel();
-                            return false;
-                        }
+                    Predicate<JBPopup> pinCallback = popup -> {
+                        codeViewerManager.recreateToolWindow(targetElement, targetElement);
+                        popup.cancel();
+                        return false;
                     };
 
                     JBPopup popup = JBPopupFactory.getInstance()

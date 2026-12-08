@@ -1,10 +1,11 @@
 package com.intellij.java.impl.codeInspection.inheritance.search;
 
-import consulo.util.lang.Pair;
-import consulo.virtualFileSystem.VirtualFile;
-import com.intellij.java.language.psi.PsiClass;
-import consulo.language.psi.scope.GlobalSearchScope;
 import com.intellij.java.indexing.search.searches.DirectClassInheritorsSearch;
+import com.intellij.java.language.psi.PsiClass;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.util.lang.Couple;
+import consulo.virtualFileSystem.VirtualFile;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -21,21 +22,22 @@ public class InheritorsStatisticalDataSearch {
    * @param minPercentRatio - head volume
    * @return - search results in relevant ordering (frequency descent)
    */
+  @RequiredReadAction
   public static List<InheritorsStatisticsSearchResult> search(PsiClass superClass,
                                                               PsiClass aClass,
                                                               GlobalSearchScope scope,
                                                               int minPercentRatio) {
     String superClassName = superClass.getName();
     String aClassName = aClass.getName();
-    Set<String> disabledNames = new HashSet<String>();
+    Set<String> disabledNames = new HashSet<>();
     disabledNames.add(aClassName);
     disabledNames.add(superClassName);
-    Set<InheritorsCountData> collector = new TreeSet<InheritorsCountData>();
-    Pair<Integer, Integer> collectingResult = collectInheritorsInfo(superClass, collector, disabledNames);
+    Set<InheritorsCountData> collector = new TreeSet<>();
+    Couple<Integer> collectingResult = collectInheritorsInfo(superClass, collector, disabledNames);
     int allAnonymousInheritors = collectingResult.getSecond();
     int allInheritors = collectingResult.getFirst() + allAnonymousInheritors - 1;
 
-    List<InheritorsStatisticsSearchResult> result = new ArrayList<InheritorsStatisticsSearchResult>();
+    List<InheritorsStatisticsSearchResult> result = new ArrayList<>();
 
     Integer firstPercent = null;
     for (InheritorsCountData data : collector) {
@@ -63,19 +65,19 @@ public class InheritorsStatisticalDataSearch {
     return result;
   }
 
-  private static Pair<Integer, Integer> collectInheritorsInfo(PsiClass superClass,
-                                                              Set<InheritorsCountData> collector,
-                                                              Set<String> disabledNames) {
-    return collectInheritorsInfo(superClass, collector, disabledNames, new HashSet<String>(), new HashSet<String>());
+  @RequiredReadAction
+  private static Couple<Integer> collectInheritorsInfo(PsiClass superClass, Set<InheritorsCountData> collector, Set<String> disabledNames) {
+    return collectInheritorsInfo(superClass, collector, disabledNames, new HashSet<>(), new HashSet<>());
   }
 
-  private static Pair<Integer, Integer> collectInheritorsInfo(PsiClass aClass,
+  @RequiredReadAction
+  private static Couple<Integer> collectInheritorsInfo(PsiClass aClass,
                                                               Set<InheritorsCountData> collector,
                                                               Set<String> disabledNames,
                                                               Set<String> processedElements,
                                                               Set<String> allNotAnonymousInheritors) {
     String className = aClass.getName();
-    if (!processedElements.add(className)) return Pair.create(0, 0);
+    if (!processedElements.add(className)) return Couple.of(0, 0);
 
     MyInheritorsInfoProcessor processor = new MyInheritorsInfoProcessor(collector, disabledNames, processedElements);
     DirectClassInheritorsSearch.search(aClass).forEach(processor);
@@ -86,7 +88,7 @@ public class InheritorsStatisticalDataSearch {
     if (!aClass.isInterface() && allInheritorsCount != 0 && !disabledNames.contains(className)) {
       collector.add(new InheritorsCountData(aClass, allInheritorsCount));
     }
-    return Pair.create(allNotAnonymousInheritors.size(), processor.getAnonymousInheritorsCount());
+    return Couple.of(allNotAnonymousInheritors.size(), processor.getAnonymousInheritorsCount());
   }
 
   private static class MyInheritorsInfoProcessor implements Predicate<PsiClass> {
@@ -99,7 +101,7 @@ public class InheritorsStatisticalDataSearch {
       myCollector = collector;
       myDisabledNames = disabledNames;
       myProcessedElements = processedElements;
-      myAllNotAnonymousInheritors = new HashSet<String>();
+      myAllNotAnonymousInheritors = new HashSet<>();
     }
 
     private int myAnonymousInheritorsCount = 0;
@@ -113,13 +115,14 @@ public class InheritorsStatisticalDataSearch {
     }
 
     @Override
+    @RequiredReadAction
     public boolean test(PsiClass psiClass) {
       String inheritorName = psiClass.getName();
       if (inheritorName == null) {
         myAnonymousInheritorsCount++;
       }
       else {
-        Pair<Integer, Integer> res =
+        Couple<Integer> res =
           collectInheritorsInfo(psiClass, myCollector, myDisabledNames, myProcessedElements, myAllNotAnonymousInheritors);
         myAnonymousInheritorsCount += res.getSecond();
         if (!psiClass.isInterface()) {

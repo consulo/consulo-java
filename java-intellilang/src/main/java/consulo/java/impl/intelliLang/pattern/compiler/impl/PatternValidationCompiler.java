@@ -35,16 +35,15 @@ import consulo.util.lang.Pair;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Predicate;
 
 public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompiler {
+  private final Map<String, String> myAnnotations = new HashMap<>();
 
-  private final Map<String, String> myAnnotations = new HashMap<String, String>();
-
+  @Override
   protected String[] getAnnotationNames(Project project) {
     synchronized (myAnnotations) {
       myAnnotations.clear();
-      final Pair<String, ? extends Set<String>> patternAnnotation =
+      Pair<String, ? extends Set<String>> patternAnnotation =
         Configuration.getProjectInstance(project).getAdvancedConfiguration().getPatternAnnotationPair();
 
       GlobalSearchScope scope = GlobalSearchScope.allScope(project);
@@ -57,22 +56,17 @@ public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompi
 
       Query<PsiMember> query = AnnotatedMembersSearch.search(psiClass, GlobalSearchScope.allScope(project));
 
-      query.forEach(new Predicate<PsiMember>() {
-        public boolean test(PsiMember psiMember) {
-          if (psiMember instanceof PsiClass) {
-            PsiClass clazz = (PsiClass)psiMember;
-            if (clazz.isAnnotationType()) {
-              PsiAnnotation annotation = AnnotationUtil.findAnnotation(clazz, patternAnnotation.second);
-              if (annotation != null) {
-                String s = AnnotationUtilEx.calcAnnotationValue(annotation, "value");
-                if (s != null) {
-                  myAnnotations.put(clazz.getQualifiedName(), s);
-                }
-              }
+      query.forEach(psiMember -> {
+        if (psiMember instanceof PsiClass clazz && clazz.isAnnotationType()) {
+          PsiAnnotation annotation = AnnotationUtil.findAnnotation(clazz, patternAnnotation.second);
+          if (annotation != null) {
+            String s = AnnotationUtilEx.calcAnnotationValue(annotation, "value");
+            if (s != null) {
+              myAnnotations.put(clazz.getQualifiedName(), s);
             }
           }
-          return true;
         }
+        return true;
       });
 
       myAnnotations.put(patternAnnotation.first, null);
@@ -82,22 +76,26 @@ public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompi
     }
   }
 
+  @Override
   protected boolean isEnabled() {
     Configuration.InstrumentationType option = Configuration.getInstance().getAdvancedConfiguration().getInstrumentation();
     return option == Configuration.InstrumentationType.ASSERT || option == Configuration.InstrumentationType.EXCEPTION;
   }
 
+  @Override
   protected Instrumenter createInstrumenter(ClassWriter classwriter) {
     synchronized (myAnnotations) {
       Configuration.InstrumentationType instrumentation = Configuration.getInstance().getAdvancedConfiguration().getInstrumentation();
-      return new PatternValidationInstrumenter(new HashMap<String, String>(myAnnotations), classwriter, instrumentation);
+      return new PatternValidationInstrumenter(new HashMap<>(myAnnotations), classwriter, instrumentation);
     }
   }
 
+  @Override
   protected String getProgressMessage() {
     return "Inserting @Pattern assertions";
   }
 
+  @Override
   public String getDescription() {
     return "Pattern Validation";
   }

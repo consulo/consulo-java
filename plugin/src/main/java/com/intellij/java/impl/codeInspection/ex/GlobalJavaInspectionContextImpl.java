@@ -39,6 +39,7 @@ import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Application;
+import consulo.application.ReadAction;
 import consulo.content.base.BinariesOrderRootType;
 import consulo.content.bundle.Sdk;
 import consulo.content.library.Library;
@@ -70,13 +71,14 @@ import consulo.module.content.layer.orderEntry.ModuleExtensionWithSdkOrderEntry;
 import consulo.module.content.layer.orderEntry.OrderEntry;
 import consulo.platform.base.localize.CommonLocalize;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.awt.Messages;
 import consulo.ui.ex.awt.UIUtil;
+import consulo.util.lang.function.ThrowableSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 
 import java.util.*;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext {
     private static final Logger LOG = Logger.getInstance(GlobalJavaInspectionContextImpl.class);
@@ -87,14 +89,12 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
     private Map<SmartPsiElementPointer, List<UsagesProcessor>> myFieldUsagesRequests;
     private Map<SmartPsiElementPointer, List<UsagesProcessor>> myClassUsagesRequests;
 
-
     @Override
     public void enqueueClassUsagesProcessor(RefClass refClass, UsagesProcessor p) {
         if (myClassUsagesRequests == null) {
             myClassUsagesRequests = new HashMap<>();
         }
         enqueueRequestImpl(refClass, myClassUsagesRequests, p);
-
     }
 
     @Override
@@ -137,7 +137,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         return manager.getExtension(RefJavaManager.MANAGER).getEntryPointsManager();
     }
 
-    @RequiredReadAction
+    @RequiredUIAccess
     @SuppressWarnings({"UseOfSystemOutOrSystemErr"})
     public static boolean isInspectionsEnabled(boolean online, Project project) {
         Module[] modules = ModuleManager.getInstance(project).getModules();
@@ -180,7 +180,10 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
                 for (OrderEntry entry : entries) {
                     if (entry instanceof ModuleExtensionWithSdkOrderEntry sdkOrderEntry) {
                         if (/*!ModuleType.get(module).isValidSdk(module, null)*/Boolean.FALSE) {
-                            System.err.println(InspectionLocalize.offlineInspectionsModuleJdkNotFound(sdkOrderEntry.getSdkName(), module.getName()));
+                            System.err.println(InspectionLocalize.offlineInspectionsModuleJdkNotFound(
+                                sdkOrderEntry.getSdkName(),
+                                module.getName()
+                            ));
                             return false;
                         }
                     }
@@ -189,7 +192,10 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
                         if (library == null
                             || library.getFiles(BinariesOrderRootType.ID).length < library.getUrls(BinariesOrderRootType.ID).length) {
                             System.err.println(
-                                InspectionLocalize.offlineInspectionsLibraryWasNotResolved(libraryOrderEntry.getPresentableName(), module.getName()).get()
+                                InspectionLocalize.offlineInspectionsLibraryWasNotResolved(
+                                    libraryOrderEntry.getPresentableName(),
+                                    module.getName()
+                                ).get()
                             );
                         }
                     }
@@ -200,17 +206,17 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
     }
 
     private static boolean isBadSdk(Project project, Module[] modules) {
-   /* boolean anyModuleAcceptsSdk = false;
-    boolean anyModuleUsesProjectSdk = false;
-    Sdk projectSdk = ProjectRootManager.getInstance(project).getProjectSdk();
-    for (Module module : modules) {
-      if (ModuleRootManager.getInstance(module).isSdkInherited()) {
-        anyModuleUsesProjectSdk = true;
-        /*if (ModuleType.get(module).isValidSdk(module, projectSdk)) {
-          anyModuleAcceptsSdk = true;
-        }
-      }
-    } */
+        /*boolean anyModuleAcceptsSdk = false;
+        boolean anyModuleUsesProjectSdk = false;
+        Sdk projectSdk = ProjectRootManager.getInstance(project).getProjectSdk();
+        for (Module module : modules) {
+            if (ModuleRootManager.getInstance(module).isSdkInherited()) {
+                anyModuleUsesProjectSdk = true;
+                if (ModuleType.get(module).isValidSdk(module, projectSdk)) {
+                    anyModuleAcceptsSdk = true;
+                }
+            }
+        }*/
         return false;
     }
 
@@ -236,6 +242,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         myClassUsagesRequests = null;
     }
 
+    @RequiredReadAction
     public void processSearchRequests(GlobalInspectionContext context) {
         final RefManager refManager = context.getRefManager();
         final AnalysisScope scope = refManager.getScope();
@@ -265,26 +272,18 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         if (myDerivedClassesRequests != null) {
             List<SmartPsiElementPointer> sortedIDs = getSortedIDs(myDerivedClassesRequests);
             for (SmartPsiElementPointer sortedID : sortedIDs) {
-                final PsiClass psiClass = (PsiClass) dereferenceInReadAction(sortedID);
+                PsiClass psiClass = (PsiClass) dereferenceInReadAction(sortedID);
                 if (psiClass == null) {
                     continue;
                 }
                 context.incrementJobDoneAmount(
                     context.getStdJobDescriptors().FIND_EXTERNAL_USAGES,
-                    Application.get().runReadAction(
-                        new Supplier<>() {
-                            @Override
-                            public String get() {
-                                return psiClass.getQualifiedName();
-                            }
-                        }
-                    )
+                    ReadAction.compute(psiClass::getQualifiedName)
                 );
 
                 List<DerivedClassesProcessor> processors = myDerivedClassesRequests.get(sortedID);
                 LOG.assertTrue(processors != null, psiClass.getClass().getName());
-                ClassInheritorsSearch.search(psiClass, searchScope, false)
-                    .forEach(createMembersProcessor(processors, scope));
+                ClassInheritorsSearch.search(psiClass, searchScope, false).forEach(createMembersProcessor(processors, scope));
             }
 
             myDerivedClassesRequests = null;
@@ -320,7 +319,10 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
                 List<UsagesProcessor> processors = myFieldUsagesRequests.get(sortedID);
 
                 LOG.assertTrue(processors != null, psiField.getClass().getName());
-                context.incrementJobDoneAmount(context.getStdJobDescriptors().FIND_EXTERNAL_USAGES, refManager.getQualifiedName(refManager.getReference(psiField)));
+                context.incrementJobDoneAmount(
+                    context.getStdJobDescriptors().FIND_EXTERNAL_USAGES,
+                    refManager.getQualifiedName(refManager.getReference(psiField))
+                );
 
                 ReferencesSearch.search(psiField, searchScope, false)
                     .forEach(new PsiReferenceProcessorAdapter(createReferenceProcessor(processors, context)));
@@ -332,7 +334,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         if (myClassUsagesRequests != null) {
             List<SmartPsiElementPointer> sortedIDs = getSortedIDs(myClassUsagesRequests);
             for (SmartPsiElementPointer sortedID : sortedIDs) {
-                final PsiClass psiClass = (PsiClass) dereferenceInReadAction(sortedID);
+                PsiClass psiClass = (PsiClass) dereferenceInReadAction(sortedID);
                 if (psiClass == null) {
                     continue;
                 }
@@ -341,14 +343,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
                 LOG.assertTrue(processors != null, psiClass.getClass().getName());
                 context.incrementJobDoneAmount(
                     context.getStdJobDescriptors().FIND_EXTERNAL_USAGES,
-                    Application.get().runReadAction(
-                        new Supplier<>() {
-                            @Override
-                            public String get() {
-                                return psiClass.getQualifiedName();
-                            }
-                        }
-                    )
+                    ReadAction.compute(psiClass::getQualifiedName)
                 );
 
                 ReferencesSearch.search(psiClass, searchScope, false)
@@ -383,7 +378,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
 
     @RequiredReadAction
     private static PsiElement dereferenceInReadAction(SmartPsiElementPointer sortedID) {
-        return Application.get().runReadAction((Supplier<PsiElement>) () -> sortedID.getElement());
+        return ReadAction.compute((ThrowableSupplier<PsiElement, RuntimeException>) sortedID::getElement);
     }
 
     private static <Member extends PsiMember, P extends Predicate<Member>>
@@ -447,10 +442,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         return result;
     }
 
-    private static PsiReferenceProcessor createReferenceProcessor(
-        List<UsagesProcessor> processors,
-        GlobalInspectionContext context
-    ) {
+    private static PsiReferenceProcessor createReferenceProcessor(List<UsagesProcessor> processors, GlobalInspectionContext context) {
         return reference -> {
             AnalysisScope scope = context.getRefManager().getScope();
             if (scope.contains(reference.getElement()) && reference.getElement().getLanguage() == JavaLanguage.INSTANCE
@@ -472,11 +464,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
     }
 
     @Override
-    public void performPreRunActivities(
-        List<Tools> globalTools,
-        List<Tools> localTools,
-        GlobalInspectionContext context
-    ) {
+    public void performPreRunActivities(List<Tools> globalTools, List<Tools> localTools, GlobalInspectionContext context) {
         getEntryPointsManager(context.getRefManager()).resolveEntryPoints(context.getRefManager());
         // UnusedDeclarationInspection should run first
         for (int i = 0; i < globalTools.size(); i++) {
@@ -488,8 +476,8 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         }
     }
 
-
     @Override
+    @RequiredReadAction
     public void performPostRunActivities(List<InspectionToolWrapper> needRepeatSearchRequest, GlobalInspectionContext context) {
         JobDescriptor progress = context.getStdJobDescriptors().FIND_EXTERNAL_USAGES;
         progress.setTotalAmount(getRequestCount());
@@ -503,7 +491,8 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
                 if (toolWrapper instanceof GlobalInspectionToolWrapper globalInspectionToolWrapper) {
                     InspectionToolPresentation presentation = ((GlobalInspectionContextImpl) context).getPresentation(toolWrapper);
                     Object state = globalInspectionToolWrapper.getState();
-                    result = globalInspectionToolWrapper.getTool().queryExternalUsagesRequests(inspectionManager, context, presentation, state);
+                    result = globalInspectionToolWrapper.getTool()
+                        .queryExternalUsagesRequests(inspectionManager, context, presentation, state);
                 }
                 if (!result) {
                     needRepeatSearchRequest.remove(toolWrapper);
@@ -517,5 +506,4 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
         }
         while (!needRepeatSearchRequest.isEmpty());
     }
-
 }

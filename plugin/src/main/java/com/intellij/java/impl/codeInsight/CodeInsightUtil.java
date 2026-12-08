@@ -23,6 +23,7 @@ import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.progress.ProgressManager;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.application.util.query.FilteredQuery;
@@ -55,20 +56,22 @@ import java.util.function.Predicate;
 public class CodeInsightUtil extends JavaCodeInsightUtilCore {
     private static final Logger LOG = Logger.getInstance(CodeInsightUtil.class);
 
+    @RequiredReadAction
     public static <T extends PsiMember & PsiDocCommentOwner> void sortIdenticalShortNamedMembers(T[] members, PsiReference context) {
         if (members.length <= 1) {
             return;
         }
 
-        PsiElement leaf = context.getElement().getFirstChild(); // the same proximity weighers are used in completion, where the leafness is critical
+        // the same proximity weighers are used in completion, where the leafness is critical
+        PsiElement leaf = context.getElement().getFirstChild();
         Comparator<T> comparator = createSortIdenticalNamedMembersComparator(leaf);
         Arrays.sort(members, comparator);
     }
 
+    @RequiredReadAction
     public static <T extends PsiMember & PsiDocCommentOwner> Comparator<T> createSortIdenticalNamedMembersComparator(PsiElement place) {
         PsiProximityComparator proximityComparator = new PsiProximityComparator(place);
-        return (o1, o2) ->
-        {
+        return (o1, o2) -> {
             boolean deprecated1 = JavaCompletionUtil.isEffectivelyDeprecated(o1);
             boolean deprecated2 = JavaCompletionUtil.isEffectivelyDeprecated(o2);
             if (deprecated1 && !deprecated2) {
@@ -82,15 +85,16 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
                 return compare;
             }
 
-            String qname1 = o1 instanceof PsiClass ? ((PsiClass) o1).getQualifiedName() : null;
-            String qname2 = o2 instanceof PsiClass ? ((PsiClass) o2).getQualifiedName() : null;
-            if (qname1 == null || qname2 == null) {
+            String qName1 = o1 instanceof PsiClass ? ((PsiClass) o1).getQualifiedName() : null;
+            String qName2 = o2 instanceof PsiClass ? ((PsiClass) o2).getQualifiedName() : null;
+            if (qName1 == null || qName2 == null) {
                 return 0;
             }
-            return qname1.compareToIgnoreCase(qname2);
+            return qName1.compareToIgnoreCase(qName2);
         };
     }
 
+    @RequiredReadAction
     public static PsiExpression[] findExpressionOccurrences(PsiElement scope, PsiExpression expr) {
         List<PsiExpression> array = new ArrayList<>();
         addExpressionOccurrences(RefactoringUtil.unparenthesizeExpression(expr), array, scope);
@@ -109,32 +113,34 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
         return array.toArray(new PsiExpression[array.size()]);
     }
 
+    @RequiredReadAction
     private static void addExpressionOccurrences(PsiExpression expr, List<PsiExpression> array, PsiElement scope) {
         PsiElement[] children = scope.getChildren();
         for (PsiElement child : children) {
-            if (child instanceof PsiExpression) {
-                if (JavaPsiEquivalenceUtil.areExpressionsEquivalent(RefactoringUtil.unparenthesizeExpression((PsiExpression) child), expr)) {
-                    array.add((PsiExpression) child);
-                    continue;
-                }
+            if (child instanceof PsiExpression expression
+                && JavaPsiEquivalenceUtil.areExpressionsEquivalent(RefactoringUtil.unparenthesizeExpression(expression), expr)) {
+                array.add(expression);
+                continue;
             }
             addExpressionOccurrences(expr, array, child);
         }
     }
 
+    @RequiredReadAction
     public static PsiExpression[] findReferenceExpressions(PsiElement scope, PsiElement referee) {
-        ArrayList<PsiElement> array = new ArrayList<>();
+        List<PsiElement> array = new ArrayList<>();
         if (scope != null) {
             addReferenceExpressions(array, scope, referee);
         }
-        return array.toArray(new PsiExpression[array.size()]);
+        return array.toArray(PsiExpression[]::new);
     }
 
-    private static void addReferenceExpressions(ArrayList<PsiElement> array, PsiElement scope, PsiElement referee) {
+    @RequiredReadAction
+    private static void addReferenceExpressions(List<PsiElement> array, PsiElement scope, PsiElement referee) {
         PsiElement[] children = scope.getChildren();
         for (PsiElement child : children) {
-            if (child instanceof PsiReferenceExpression) {
-                PsiElement ref = ((PsiReferenceExpression) child).resolve();
+            if (child instanceof PsiReferenceExpression refExpr) {
+                PsiElement ref = refExpr.resolve();
                 if (ref != null && PsiEquivalenceUtil.areElementsEquivalent(ref, referee)) {
                     array.add(child);
                 }
@@ -143,17 +149,20 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
         }
     }
 
+    @RequiredReadAction
     public static Editor positionCursorAtLBrace(Project project, PsiFile targetFile, PsiClass psiClass) {
         PsiElement lBrace = psiClass.getLBrace();
         return positionCursor(project, targetFile, lBrace != null ? lBrace : psiClass);
     }
 
+    @RequiredReadAction
     public static Editor positionCursor(Project project, PsiFile targetFile, PsiElement element) {
         TextRange range = element.getTextRange();
         LOG.assertTrue(range != null, "element: " + element + "; valid: " + element.isValid());
         int textOffset = range.getStartOffset();
 
-        OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(project).builder(targetFile.getVirtualFile()).offset(textOffset).build();
+        OpenFileDescriptor descriptor =
+            OpenFileDescriptorFactory.getInstance(project).builder(targetFile.getVirtualFile()).offset(textOffset).build();
         return FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
     }
 
@@ -161,15 +170,21 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
         return FileModificationService.getInstance().preparePsiElementsForWrite(Arrays.asList(elements));
     }
 
-    public static void processSubTypes(PsiType psiType, PsiElement context, boolean getRawSubtypes, PrefixMatcher matcher, Consumer<PsiType> consumer) {
+    @RequiredReadAction
+    public static void processSubTypes(
+        PsiType psiType,
+        PsiElement context,
+        boolean getRawSubtypes,
+        PrefixMatcher matcher,
+        Consumer<PsiType> consumer
+    ) {
         int arrayDim = psiType.getArrayDimensions();
 
-        psiType = psiType.getDeepComponentType();
-        if (!(psiType instanceof PsiClassType)) {
+        if (!(psiType.getDeepComponentType() instanceof PsiClassType classType)) {
             return;
         }
 
-        PsiClassType baseType = JavaCompletionUtil.originalize((PsiClassType) psiType);
+        PsiClassType baseType = JavaCompletionUtil.originalize(classType);
         PsiClassType.ClassResolveResult baseResult = baseType.resolveGenerics();
         PsiClass baseClass = baseResult.getElement();
         PsiSubstitutor baseSubstitutor = baseResult.getSubstitutor();
@@ -179,30 +194,46 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
 
         GlobalSearchScope scope = context.getResolveScope();
 
-        Predicate<PsiClass> inheritorsProcessor = createInheritorsProcessor(context, baseType, arrayDim, getRawSubtypes, consumer, baseClass, baseSubstitutor);
+        Predicate<PsiClass> inheritorsProcessor = createInheritorsProcessor(
+            context,
+            baseType,
+            arrayDim,
+            getRawSubtypes,
+            consumer,
+            baseClass,
+            baseSubstitutor
+        );
 
         addContextTypeArguments(context, baseType, inheritorsProcessor);
 
-        if (baseClass.hasModifierProperty(PsiModifier.FINAL)) {
+        if (baseClass.isFinal()) {
             return;
         }
 
         if (matcher.getPrefix().length() > 2) {
             JBTreeTraverser<PsiClass> traverser = new JBTreeTraverser<>(c -> Arrays.asList(c.getInnerClasses()));
-            AllClassesGetter.processJavaClasses(matcher, context.getProject(), scope, psiClass ->
-            {
-                Iterable<PsiClass> inheritors = traverser.withRoot(psiClass).filter(c -> c.isInheritor(baseClass, true));
-                return ContainerUtil.process(inheritors, inheritorsProcessor);
-            });
+            AllClassesGetter.processJavaClasses(
+                matcher,
+                context.getProject(),
+                scope,
+                psiClass -> {
+                    Iterable<PsiClass> inheritors = traverser.withRoot(psiClass).filter(c -> c.isInheritor(baseClass, true));
+                    return ContainerUtil.process(inheritors, inheritorsProcessor);
+                }
+            );
         }
         else {
             Query<PsiClass> baseQuery = ClassInheritorsSearch.search(baseClass, scope, true, true, false);
-            Query<PsiClass> query = new FilteredQuery<>(baseQuery, psiClass -> !(psiClass instanceof PsiTypeParameter) && ContainerUtil.exists(JavaCompletionUtil.getAllLookupStrings(psiClass),
-                matcher::prefixMatches));
+            Query<PsiClass> query = new FilteredQuery<>(
+                baseQuery,
+                psiClass -> !(psiClass instanceof PsiTypeParameter)
+                    && ContainerUtil.exists(JavaCompletionUtil.getAllLookupStrings(psiClass), matcher::prefixMatches)
+            );
             query.forEach(inheritorsProcessor);
         }
     }
 
+    @RequiredReadAction
     private static void addContextTypeArguments(PsiElement context, PsiClassType baseType, Predicate<PsiClass> inheritorsProcessor) {
         Set<String> usedNames = new HashSet<>();
         PsiElementFactory factory = JavaPsiFacade.getElementFactory(context.getProject());
@@ -222,26 +253,29 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
         }
     }
 
-    public static Predicate<PsiClass> createInheritorsProcessor(PsiElement context,
-                                                                PsiClassType baseType,
-                                                                int arrayDim,
-                                                                boolean getRawSubtypes,
-                                                                Consumer<PsiType> result,
-                                                                PsiClass baseClass,
-                                                                PsiSubstitutor baseSubstitutor) {
+    @RequiredReadAction
+    public static Predicate<PsiClass> createInheritorsProcessor(
+        PsiElement context,
+        PsiClassType baseType,
+        int arrayDim,
+        boolean getRawSubtypes,
+        Consumer<PsiType> result,
+        PsiClass baseClass,
+        PsiSubstitutor baseSubstitutor
+    ) {
         PsiManager manager = context.getManager();
         JavaPsiFacade facade = JavaPsiFacade.getInstance(manager.getProject());
         PsiResolveHelper resolveHelper = facade.getResolveHelper();
 
-        return inheritor ->
-        {
+        return inheritor -> {
             ProgressManager.checkCanceled();
 
             if (!facade.getResolveHelper().isAccessible(inheritor, context, null)) {
                 return true;
             }
 
-            if (inheritor.getQualifiedName() == null && !manager.areElementsEquivalent(inheritor.getContainingFile(), context.getContainingFile().getOriginalFile())) {
+            if (inheritor.getQualifiedName() == null
+                && !manager.areElementsEquivalent(inheritor.getContainingFile(), context.getContainingFile().getOriginalFile())) {
                 return true;
             }
 
@@ -267,8 +301,16 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
                         PsiType bound = ((PsiWildcardType) arg).getBound();
                         arg = bound != null ? bound : ((PsiWildcardType) arg).getExtendsBound();
                     }
-                    PsiType substitution = resolveHelper.getSubstitutionForTypeParameter(inheritorParameter, substituted, arg, true, PsiUtil.getLanguageLevel(context));
-                    if (PsiType.NULL.equals(substitution) || substitution != null && substitution.equalsToText(CommonClassNames.JAVA_LANG_OBJECT) || substitution instanceof PsiWildcardType) {
+                    PsiType substitution = resolveHelper.getSubstitutionForTypeParameter(
+                        inheritorParameter,
+                        substituted,
+                        arg,
+                        true,
+                        PsiUtil.getLanguageLevel(context)
+                    );
+                    if (PsiType.NULL.equals(substitution)
+                        || substitution != null && substitution.equalsToText(CommonClassNames.JAVA_LANG_OBJECT)
+                        || substitution instanceof PsiWildcardType) {
                         continue;
                     }
                     if (substitution == null) {

@@ -19,18 +19,15 @@ import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.impl.psi.impl.PsiConstantEvaluationHelperImpl;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.searches.SuperMethodsSearch;
-import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.Pair;
-
 import org.jspecify.annotations.Nullable;
-import java.lang.String;
+
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /**
  * Contains some extended utility functions for dealing with annotations.
@@ -53,14 +50,13 @@ public class AnnotationUtilEx {
    * decides whether to prefer the element a reference expressions resolves to, or the element that is implied by the
    * usage context ("expected type").
    */
-  @Nullable
-  public static PsiModifierListOwner getAnnotatedElementFor(@Nullable PsiElement element, LookupType type) {
+  @RequiredReadAction
+  public static @Nullable PsiModifierListOwner getAnnotatedElementFor(@Nullable PsiElement element, LookupType type) {
     while (element != null) {
       if (type == LookupType.PREFER_DECLARATION || type == LookupType.DECLARATION_ONLY) {
-        if (element instanceof PsiReferenceExpression) {
-          PsiElement e = ((PsiReferenceExpression)element).resolve();
-          if (e instanceof PsiModifierListOwner) {
-            return (PsiModifierListOwner)e;
+        if (element instanceof PsiReferenceExpression ref) {
+          if (ref.resolve() instanceof PsiModifierListOwner modifierListOwner) {
+            return modifierListOwner;
           }
           if (type == LookupType.DECLARATION_ONLY) {
             return null;
@@ -70,14 +66,13 @@ public class AnnotationUtilEx {
       element = ContextComputationProcessor.getTopLevelInjectionTarget(element);
       PsiElement parent = element.getParent();
 
-      if (element instanceof PsiAssignmentExpression && ((PsiAssignmentExpression)element).getOperationTokenType() == JavaTokenType.PLUSEQ) {
-        element = ((PsiAssignmentExpression)element).getLExpression();
+      if (element instanceof PsiAssignmentExpression assignment && assignment.getOperationTokenType() == JavaTokenType.PLUSEQ) {
+        element = assignment.getLExpression();
         continue;
       }
-      else if (parent instanceof PsiAssignmentExpression) {
-        PsiAssignmentExpression p = (PsiAssignmentExpression)parent;
-        if (p.getRExpression() == element) {
-          element = p.getLExpression();
+      else if (parent instanceof PsiAssignmentExpression assignment) {
+        if (assignment.getRExpression() == element) {
+          element = assignment.getLExpression();
           continue;
         }
       }
@@ -87,18 +82,16 @@ public class AnnotationUtilEx {
           return m;
         }
       }
-      else if (parent instanceof PsiModifierListOwner) {
-        return (PsiModifierListOwner)parent;
+      else if (parent instanceof PsiModifierListOwner owner) {
+        return owner;
       }
-      else if (parent instanceof PsiArrayInitializerMemberValue) {
-        PsiArrayInitializerMemberValue value = (PsiArrayInitializerMemberValue)parent;
-        PsiElement pair = value.getParent();
-        if (pair instanceof PsiNameValuePair) {
-          return AnnotationUtil.getAnnotationMethod((PsiNameValuePair)pair);
+      else if (parent instanceof PsiArrayInitializerMemberValue value) {
+        if (value.getParent() instanceof PsiNameValuePair pair) {
+          return AnnotationUtil.getAnnotationMethod(pair);
         }
       }
-      else if (parent instanceof PsiNameValuePair) {
-        return AnnotationUtil.getAnnotationMethod((PsiNameValuePair)parent);
+      else if (parent instanceof PsiNameValuePair pair) {
+        return AnnotationUtil.getAnnotationMethod(pair);
       }
       else {
         return PsiUtilEx.getParameterForArgument(element);
@@ -106,13 +99,10 @@ public class AnnotationUtilEx {
 
       // If no annotation has been found through the usage context, check if the element
       // (i.e. the element the reference refers to) is annotated itself
-      if (type != LookupType.DECLARATION_ONLY) {
-        if (element instanceof PsiReferenceExpression) {
-          PsiElement e = ((PsiReferenceExpression)element).resolve();
-          if (e instanceof PsiModifierListOwner) {
-            return (PsiModifierListOwner)e;
-          }
-        }
+      if (type != LookupType.DECLARATION_ONLY
+        && element instanceof PsiReferenceExpression ref
+        && ref.resolve() instanceof PsiModifierListOwner owner) {
+        return owner;
       }
       return null;
     }
@@ -132,6 +122,7 @@ public class AnnotationUtilEx {
     boolean visitReference(PsiReferenceExpression expression);
   }
 
+  @RequiredReadAction
   public static void visitAnnotatedElements(@Nullable PsiElement element, AnnotatedElementVisitor visitor) {
     if (element == null) return;
     for (PsiElement cur = ContextComputationProcessor.getTopLevelInjectionTarget(element); cur != null; cur = cur.getParent()) {
@@ -143,33 +134,31 @@ public class AnnotationUtilEx {
   private static boolean visitAnnotatedElementInner(PsiElement element, AnnotatedElementVisitor visitor) {
     PsiElement parent = element.getParent();
 
-    if (element instanceof PsiReferenceExpression) {
-      if (!visitor.visitReference((PsiReferenceExpression)element)) return false;
+    if (element instanceof PsiReferenceExpression ref) {
+      if (!visitor.visitReference(ref)) return false;
     }
-    else if (element instanceof PsiNameValuePair && parent != null && parent.getParent() instanceof PsiAnnotation) {
-      return visitor.visitAnnotationParameter((PsiNameValuePair)element, (PsiAnnotation)parent.getParent());
+    else if (element instanceof PsiNameValuePair pair && parent != null && parent.getParent() instanceof PsiAnnotation anno) {
+      return visitor.visitAnnotationParameter(pair, anno);
     }
 
-    if (parent instanceof PsiAssignmentExpression) {
-      PsiAssignmentExpression p = (PsiAssignmentExpression)parent;
-      if (p.getRExpression() == element || p.getOperationTokenType() == JavaTokenType.PLUSEQ) {
-        PsiExpression left = p.getLExpression();
-        if (left instanceof PsiReferenceExpression) {
-          if (!visitor.visitReference((PsiReferenceExpression)left)) return false;
+    if (parent instanceof PsiAssignmentExpression assignment) {
+      if (assignment.getRExpression() == element || assignment.getOperationTokenType() == JavaTokenType.PLUSEQ) {
+        if (assignment.getLExpression() instanceof PsiReferenceExpression lRef) {
+          if (!visitor.visitReference(lRef)) return false;
         }
       }
     }
-    else if (parent instanceof PsiConditionalExpression && ((PsiConditionalExpression)parent).getCondition() == element) {
+    else if (parent instanceof PsiConditionalExpression conditional && conditional.getCondition() == element) {
       return false;
     }
-    else if (parent instanceof PsiReturnStatement) {
+    else if (parent instanceof PsiReturnStatement returnStmt) {
       PsiMethod m = PsiTreeUtil.getParentOfType(parent, PsiMethod.class);
       if (m != null) {
-        if (!visitor.visitMethodReturnStatement((PsiReturnStatement)parent, m)) return false;
+        if (!visitor.visitMethodReturnStatement(returnStmt, m)) return false;
       }
     }
-    else if (parent instanceof PsiVariable) {
-      return visitor.visitVariable((PsiVariable)parent);
+    else if (parent instanceof PsiVariable variable) {
+      return visitor.visitVariable(variable);
     }
     else if (parent instanceof PsiModifierListOwner) {
       return false; // PsiClass/PsiClassInitializer/PsiCodeBlock
@@ -229,9 +218,8 @@ public class AnnotationUtilEx {
       for (PsiAnnotation annotation : annotations) {
         PsiJavaCodeReferenceElement nameReference = annotation.getNameReferenceElement();
         if (nameReference == null) continue;
-        PsiElement resolved = nameReference.resolve();
-        if (resolved instanceof PsiClass) {
-          PsiAnnotation psiAnnotation = AnnotationUtil.findAnnotationInHierarchy((PsiModifierListOwner)resolved, annotationName.second);
+        if (nameReference.resolve() instanceof PsiClass psiClass) {
+          PsiAnnotation psiAnnotation = AnnotationUtil.findAnnotationInHierarchy(psiClass, annotationName.second);
           if (psiAnnotation != null) {
             return new PsiAnnotation[]{psiAnnotation, annotation};
           }
@@ -265,10 +253,7 @@ public class AnnotationUtilEx {
   public static String calcAnnotationValue(PsiAnnotation annotation, String attr) {
     PsiElement value = annotation.findAttributeValue(attr);
     Object o = CONSTANT_EVALUATION_HELPER.computeConstantExpression(value);
-    if (o instanceof String) {
-      return (String)o;
-    }
-    return null;
+    return o instanceof String s ? s : null;
   }
 
   /**
@@ -284,44 +269,38 @@ public class AnnotationUtilEx {
     if (!inHierarchy) {
       return modifierList.getAnnotations();
     }
-    final Set<PsiAnnotation> all = new HashSet<PsiAnnotation>() {
+    Set<PsiAnnotation> all = new HashSet<>() {
+      @Override
       public boolean add(PsiAnnotation o) {
         // don't overwrite "higher level" annotations
         return !contains(o) && super.add(o);
       }
     };
-    if (listOwner instanceof PsiMethod) {
+    if (listOwner instanceof PsiMethod method) {
       ContainerUtil.addAll(all, modifierList.getAnnotations());
-      SuperMethodsSearch.search((PsiMethod)listOwner, null, true, true).forEach(new Predicate<MethodSignatureBackedByPsiMethod>() {
-        public boolean test( MethodSignatureBackedByPsiMethod superMethod) {
-          ContainerUtil.addAll(all, superMethod.getMethod().getModifierList().getAnnotations());
-          return true;
-        }
+      SuperMethodsSearch.search(method, null, true, true).forEach(superMethod -> {
+        ContainerUtil.addAll(all, superMethod.getMethod().getModifierList().getAnnotations());
+        return true;
       });
       return all.toArray(new PsiAnnotation[all.size()]);
     }
-    if (listOwner instanceof PsiParameter) {
-      PsiParameter parameter = (PsiParameter)listOwner;
+    if (listOwner instanceof PsiParameter parameter) {
       PsiElement declarationScope = parameter.getDeclarationScope();
       PsiParameterList parameterList;
-      if (declarationScope instanceof PsiMethod && parameter.getParent() == (parameterList = ((PsiMethod)declarationScope).getParameterList())) {
-        PsiMethod method = (PsiMethod)declarationScope;
-        final int parameterIndex = parameterList.getParameterIndex(parameter);
+      if (declarationScope instanceof PsiMethod method && parameter.getParent() == (parameterList = method.getParameterList())) {
+        int parameterIndex = parameterList.getParameterIndex(parameter);
         ContainerUtil.addAll(all, modifierList.getAnnotations());
-        SuperMethodsSearch.search(method, null, true, true).forEach(new Predicate<MethodSignatureBackedByPsiMethod>() {
-          public boolean test( MethodSignatureBackedByPsiMethod superMethod) {
-            PsiParameter superParameter = superMethod.getMethod().getParameterList().getParameters()[parameterIndex];
-            PsiModifierList modifierList = superParameter.getModifierList();
-            if (modifierList != null) {
-              ContainerUtil.addAll(all, modifierList.getAnnotations());
-            }
-            return true;
+        SuperMethodsSearch.search(method, null, true, true).forEach(superMethod -> {
+          PsiParameter superParameter = superMethod.getMethod().getParameterList().getParameters()[parameterIndex];
+          PsiModifierList superModifierList = superParameter.getModifierList();
+          if (superModifierList != null) {
+            ContainerUtil.addAll(all, superModifierList.getAnnotations());
           }
+          return true;
         });
         return all.toArray(new PsiAnnotation[all.size()]);
       }
     }
     return modifierList.getAnnotations();
   }
-
 }

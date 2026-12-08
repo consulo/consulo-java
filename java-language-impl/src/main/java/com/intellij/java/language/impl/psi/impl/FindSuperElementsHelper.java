@@ -21,6 +21,7 @@ import com.intellij.java.language.psi.util.MethodSignatureUtil;
 import com.intellij.java.language.psi.util.PsiSuperMethodUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.progress.ProgressManager;
 import consulo.language.psi.PsiAnchor;
 import consulo.language.psi.PsiElement;
@@ -31,6 +32,7 @@ import java.util.*;
 import java.util.function.Predicate;
 
 public class FindSuperElementsHelper {
+  @RequiredReadAction
   public static PsiElement[] findSuperElements(PsiElement element) {
     if (element instanceof PsiClass) {
       PsiClass aClass = (PsiClass) element;
@@ -43,8 +45,7 @@ public class FindSuperElementsHelper {
       }
       return allSupers.toArray(new PsiClass[allSupers.size()]);
     }
-    if (element instanceof PsiMethod) {
-      PsiMethod method = (PsiMethod) element;
+    if (element instanceof PsiMethod method) {
       if (method.isConstructor()) {
         PsiMethod constructorInSuper = PsiSuperMethodUtil.findConstructorInSuper(method);
         if (constructorInSuper != null) {
@@ -64,6 +65,7 @@ public class FindSuperElementsHelper {
     return PsiElement.EMPTY_ARRAY;
   }
 
+  @RequiredReadAction
   public static PsiMethod getSiblingInheritedViaSubClass(PsiMethod method) {
     SiblingInfo info = getSiblingInfoInheritedViaSubClass(method);
     return info == null ? null : info.superMethod;
@@ -73,10 +75,12 @@ public class FindSuperElementsHelper {
    * @return (super method, sub class) or null if can't find any siblings
    */
   @Nullable
+  @RequiredReadAction
   public static SiblingInfo getSiblingInfoInheritedViaSubClass( PsiMethod method) {
     return getSiblingInheritanceInfos(Collections.singletonList(method)).get(method);
   }
 
+  @RequiredReadAction
   public static Map<PsiMethod, SiblingInfo> getSiblingInheritanceInfos( Collection<? extends PsiMethod> methods) {
     MultiMap<PsiClass, PsiMethod> byClass = MultiMap.create();
     for (PsiMethod method : methods) {
@@ -96,13 +100,13 @@ public class FindSuperElementsHelper {
   }
 
   public static boolean canHaveSiblingSuper(PsiMethod method, PsiClass containingClass) {
-    return containingClass != null &&
-        PsiUtil.canBeOverriden(method) &&
-        !method.hasModifierProperty(PsiModifier.ABSTRACT) &&
-        !method.hasModifierProperty(PsiModifier.NATIVE) &&
-        method.hasModifierProperty(PsiModifier.PUBLIC) &&
-        !containingClass.isInterface() &&
-        !CommonClassNames.JAVA_LANG_OBJECT.equals(containingClass.getQualifiedName());
+    return containingClass != null
+        && PsiUtil.canBeOverriden(method)
+        && !method.isAbstract()
+        && !method.hasModifierProperty(PsiModifier.NATIVE)
+        && method.isPublic()
+        && !containingClass.isInterface()
+        && !CommonClassNames.JAVA_LANG_OBJECT.equals(containingClass.getQualifiedName());
   }
 
   public static class SiblingInfo {
@@ -121,6 +125,7 @@ public class FindSuperElementsHelper {
     private final Map<PsiMethod, SiblingInfo> myResult = new HashMap<>();
     private final Collection<PsiAnchor> myCheckedInterfaces = new HashSet<>();
 
+    @RequiredReadAction
     SiblingInheritorSearcher(Collection<PsiMethod> methods, PsiClass containingClass) {
       myContainingClass = containingClass;
       myRemainingMethods = new HashSet<>(methods);
@@ -128,6 +133,7 @@ public class FindSuperElementsHelper {
     }
 
     @Override
+    @RequiredReadAction
     public boolean test(PsiClass inheritor) {
       ProgressManager.checkCanceled();
       for (PsiClassType interfaceType : inheritor.getImplementsListTypes()) {

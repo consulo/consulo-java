@@ -20,6 +20,7 @@ import com.siyeh.ig.BaseInspection;
 import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.psiutils.ClassUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
@@ -35,7 +36,6 @@ import consulo.localize.LocalizeValue;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
-
 import java.util.function.Predicate;
 
 @ExtensionImpl
@@ -90,12 +90,13 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
 
     private class MethodOnlyUsedFromInnerClassVisitor extends BaseInspectionVisitor {
         @Override
+        @RequiredReadAction
         public void visitMethod(PsiMethod method) {
             super.visitMethod(method);
-            if (!method.hasModifierProperty(PsiModifier.PRIVATE) || method.isConstructor()) {
+            if (!method.isPrivate() || method.isConstructor()) {
                 return;
             }
-            if (onlyReportStaticMethods && !method.hasModifierProperty(PsiModifier.STATIC)) {
+            if (onlyReportStaticMethods && !method.isStatic()) {
                 return;
             }
             if (method.getNameIdentifier() == null) {
@@ -106,9 +107,9 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
                 return;
             }
             PsiClass containingClass = processor.getContainingClass();
-            if (ignoreStaticMethodsFromNonStaticInnerClass && method.hasModifierProperty(PsiModifier.STATIC)) {
+            if (ignoreStaticMethodsFromNonStaticInnerClass && method.isStatic()) {
                 PsiElement parent = containingClass.getParent();
-                if (parent instanceof PsiClass && !containingClass.hasModifierProperty(PsiModifier.STATIC)) {
+                if (parent instanceof PsiClass && !containingClass.isStatic()) {
                     return;
                 }
             }
@@ -117,14 +118,14 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
                 PsiClass superClass;
                 if (interfaces.length == 1) {
                     superClass = interfaces[0];
-                    registerMethodError(method, superClass, Boolean.valueOf(false));
+                    registerMethodError(method, superClass, Boolean.FALSE);
                 }
                 else {
                     superClass = containingClass.getSuperClass();
                     if (superClass == null) {
                         return;
                     }
-                    registerMethodError(method, superClass, Boolean.valueOf(true));
+                    registerMethodError(method, superClass, Boolean.TRUE);
                 }
             }
             else {
@@ -134,7 +135,6 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
     }
 
     private class MethodReferenceFinder implements Predicate<PsiReference> {
-
         private final PsiClass methodClass;
         private final PsiMethod method;
         private boolean onlyAccessedFromInnerClass = false;
@@ -147,6 +147,7 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
         }
 
         @Override
+        @RequiredReadAction
         public boolean test(PsiReference reference) {
             PsiElement element = reference.getElement();
             PsiMethod containingMethod = PsiTreeUtil.getParentOfType(element, PsiMethod.class);

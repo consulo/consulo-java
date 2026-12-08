@@ -68,27 +68,25 @@ public class DefaultSymbolNavigationContributor implements GotoSymbolContributor
     }
 
     @Override
-    public void processElementsWithName(String name, final Predicate<NavigationItem> processor,
-                                        FindSymbolParameters parameters) {
-
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
         GlobalSearchScope scope = (GlobalSearchScope) parameters.getSearchScope();
         IdFilter filter = parameters.getIdFilter();
         PsiShortNamesCache cache = PsiShortNamesCache.getInstance(scope.getProject());
         //noinspection UnusedDeclaration
-        final Set<PsiMethod> collectedMethods = new HashSet<PsiMethod>();
-        boolean success = cache.processFieldsWithName(name, field -> !isOpenable(field) || processor.test(field), scope, filter) &&
-            cache.processClassesWithName(name, aClass -> {
-                if (isOpenable(aClass)) {
-                    return processor.test(aClass);
-                }
-                return true;
-            }, scope, filter) &&
-            cache.processMethodsWithName(name, method -> {
+        Set<PsiMethod> collectedMethods = new HashSet<>();
+        boolean success = cache.processFieldsWithName(name, field -> !isOpenable(field) || processor.test(field), scope, filter)
+            && cache.processClassesWithName(name, aClass -> !isOpenable(aClass) || processor.test(aClass), scope, filter)
+            && cache.processMethodsWithName(
+            name,
+            method -> {
                 if (!method.isConstructor() && isOpenable(method)) {
                     collectedMethods.add(method);
                 }
                 return true;
-            }, scope, filter);
+            },
+            scope,
+            filter
+        );
         if (success) {
             // hashSuperMethod accesses index and can not be invoked without risk of the deadlock in processMethodsWithName
             Iterator<PsiMethod> iterator = collectedMethods.iterator();

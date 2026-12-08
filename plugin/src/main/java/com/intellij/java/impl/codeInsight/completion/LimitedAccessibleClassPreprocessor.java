@@ -15,10 +15,11 @@
  */
 package com.intellij.java.impl.codeInsight.completion;
 
-import consulo.language.editor.completion.CompletionParameters;
 import com.intellij.java.language.impl.psi.impl.source.tree.java.PsiReferenceExpressionImpl;
 import com.intellij.java.language.psi.PsiClass;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.registry.Registry;
+import consulo.language.editor.completion.CompletionParameters;
 import consulo.language.psi.PsiElement;
 import consulo.logging.Logger;
 
@@ -66,6 +67,7 @@ class LimitedAccessibleClassPreprocessor implements Predicate<PsiClass> {
   }
 
   @Override
+  @RequiredReadAction
   public boolean test(PsiClass psiClass) {
     if (myParameters.getInvocationCount() < 2) {
       if (PsiReferenceExpressionImpl.seemsScrambled(psiClass)) {

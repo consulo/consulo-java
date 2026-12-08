@@ -15,10 +15,12 @@
  */
 package com.intellij.java.impl.ig.psiutils;
 
-import com.intellij.java.language.psi.*;
-import consulo.language.psi.*;
 import com.intellij.java.indexing.search.searches.MethodReferencesSearch;
+import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.query.Query;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
 
 import java.util.function.Predicate;
 
@@ -52,7 +54,7 @@ public class SingletonUtil {
     PsiField result = null;
     for (PsiField field : fields) {
       String className = aClass.getQualifiedName();
-      if (!field.hasModifierProperty(PsiModifier.STATIC)) {
+      if (!field.isStatic()) {
         continue;
       }
       PsiType type = field.getType();
@@ -74,11 +76,10 @@ public class SingletonUtil {
       return PsiMethod.EMPTY_ARRAY;
     }
     for (PsiMethod constructor : constructors) {
-      if (constructor.hasModifierProperty(PsiModifier.PUBLIC)) {
+      if (constructor.isPublic()) {
         return PsiMethod.EMPTY_ARRAY;
       }
-      if (!constructor.hasModifierProperty(PsiModifier.PRIVATE) &&
-          !constructor.hasModifierProperty(PsiModifier.PROTECTED)) {
+      if (!constructor.isPrivate() && !constructor.isProtected()) {
         return PsiMethod.EMPTY_ARRAY;
       }
     }
@@ -96,9 +97,7 @@ public class SingletonUtil {
     return processor.isNewOnlyAssignedToField();
   }
 
-  private static class NewOnlyAssignedToFieldProcessor
-    implements Predicate<PsiReference> {
-
+  private static class NewOnlyAssignedToFieldProcessor implements Predicate<PsiReference> {
     private boolean newOnlyAssignedToField = true;
     private final PsiField field;
 
@@ -106,6 +105,8 @@ public class SingletonUtil {
       this.field = field;
     }
 
+    @Override
+    @RequiredReadAction
     public boolean test(PsiReference reference) {
       PsiElement element = reference.getElement();
       PsiElement parent = element.getParent();

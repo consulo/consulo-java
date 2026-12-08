@@ -22,6 +22,7 @@ import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.ImportFilter;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.progress.ProgressManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -46,6 +47,7 @@ abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> 
 
     protected abstract boolean isApplicable(T member, PsiElement place);
 
+    @RequiredReadAction
     public List<T> getMembersToImport(boolean applicableOnly) {
         List<T> list = new ArrayList<>();
         List<T> applicableList = new ArrayList<>();
@@ -74,6 +76,7 @@ abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> 
     }
 
     @Override
+    @RequiredReadAction
     public boolean test(T member) {
         ProgressManager.checkCanceled();
         if (StaticImportMemberFix.isExcluded(member)) {
@@ -88,8 +91,8 @@ abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> 
             }
 
             PsiModifierList modifierList = member.getModifierList();
-            if (modifierList != null && member instanceof PsiMethod &&
-                member.getLanguage().isKindOf(JavaLanguage.INSTANCE)
+            if (modifierList != null && member instanceof PsiMethod
+                && member.getLanguage().isKindOf(JavaLanguage.INSTANCE)
                 && !modifierList.hasExplicitModifier(PsiModifier.STATIC)) {
                 //methods in interfaces must have explicit static modifier, or they are not static;
                 return true;
@@ -118,7 +121,7 @@ abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> 
             myPossibleClasses.put(containingClass, false);
         }
         for (T member : members) {
-            if (!member.hasModifierProperty(PsiModifier.STATIC)) {
+            if (!member.isStatic()) {
                 continue;
             }
 

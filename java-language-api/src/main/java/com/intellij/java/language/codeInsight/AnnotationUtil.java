@@ -40,7 +40,6 @@ import static consulo.util.lang.BitUtil.isSet;
  * @author max
  */
 public class AnnotationUtil {
-
     public static final class AnnotationAndOwner {
         final PsiModifierListOwner owner;
         final PsiAnnotation annotation;
@@ -134,10 +133,8 @@ public class AnnotationUtil {
     private static PsiAnnotation findOwnAnnotation( PsiModifierListOwner listOwner, Collection<String> annotationNames) {
         Map<Collection<String>, PsiAnnotation> map = LanguageCachedValueUtil.getCachedValue(listOwner, () ->
         {
-            Map<Collection<String>, PsiAnnotation> value = ConcurrentFactoryMap.createMap(annotationNames1 ->
-            {
-                PsiModifierList list =
-                    listOwner.getModifierList();
+            Map<Collection<String>, PsiAnnotation> value = ConcurrentFactoryMap.createMap(annotationNames1 -> {
+                PsiModifierList list = listOwner.getModifierList();
                 if (list == null) {
                     return null;
                 }
@@ -154,31 +151,20 @@ public class AnnotationUtil {
     }
 
     private static PsiAnnotation findNonCodeAnnotation( PsiModifierListOwner listOwner, Collection<String> annotationNames) {
-        Map<Collection<String>, PsiAnnotation> map = LanguageCachedValueUtil.getCachedValue(listOwner, () ->
-        {
-            Map<Collection<String>, PsiAnnotation> value = ConcurrentFactoryMap.createMap(annotationNames1 ->
-            {
+        Map<Collection<String>, PsiAnnotation> map = LanguageCachedValueUtil.getCachedValue(listOwner, () -> {
+            Map<Collection<String>, PsiAnnotation> value = ConcurrentFactoryMap.createMap(annotationNames1 -> {
                 PsiUtilCore.ensureValid(listOwner);
                 Project project = listOwner.getProject();
-                ExternalAnnotationsManager annotationsManager =
-                    ExternalAnnotationsManager.getInstance(project);
+                ExternalAnnotationsManager annotationsManager = ExternalAnnotationsManager.getInstance(project);
                 for (String annotationName : annotationNames1) {
-                    PsiAnnotation annotation =
-                        annotationsManager.findExternalAnnotation(
-                            listOwner,
-                            annotationName);
+                    PsiAnnotation annotation = annotationsManager.findExternalAnnotation(listOwner, annotationName);
                     if (annotation != null) {
                         return annotation;
                     }
                 }
-                InferredAnnotationsManager
-                    inferredAnnotationsManager =
-                    InferredAnnotationsManager.getInstance(project);
+                InferredAnnotationsManager inferredAnnotationsManager = InferredAnnotationsManager.getInstance(project);
                 for (String annotationName : annotationNames1) {
-                    PsiAnnotation annotation =
-                        inferredAnnotationsManager.findInferredAnnotation(
-                            listOwner,
-                            annotationName);
+                    PsiAnnotation annotation = inferredAnnotationsManager.findInferredAnnotation(listOwner, annotationName);
                     if (annotation != null) {
                         return annotation;
                     }
@@ -214,23 +200,24 @@ public class AnnotationUtil {
     }
 
     public static <T extends PsiModifierListOwner> List<T> getSuperAnnotationOwners(T element) {
-        return LanguageCachedValueUtil.getCachedValue(element, () ->
-        {
+        return LanguageCachedValueUtil.getCachedValue(element, () -> {
             Set<PsiModifierListOwner> result = new LinkedHashSet<>();
-            if (element instanceof PsiMethod) {
-                if (!element.hasModifierProperty(PsiModifier.STATIC)) {
-                    collectSuperMethods(result,
-                        ((PsiMethod) element).getHierarchicalMethodSignature(),
+            if (element instanceof PsiMethod method) {
+                if (!method.isStatic()) {
+                    collectSuperMethods(
+                        result,
+                        method.getHierarchicalMethodSignature(),
                         element,
-                        JavaPsiFacade.getInstance(element.getProject()).getResolveHelper());
+                        JavaPsiFacade.getInstance(element.getProject()).getResolveHelper()
+                    );
                 }
             }
-            else if (element instanceof PsiClass) {
+            else if (element instanceof PsiClass psiClass) {
                 //noinspection unchecked
-                InheritanceUtil.processSupers((PsiClass) element, false, (Predicate) Processors.cancelableCollectProcessor(result));
+                InheritanceUtil.processSupers(psiClass, false, (Predicate) Processors.cancelableCollectProcessor(result));
             }
-            else if (element instanceof PsiParameter) {
-                collectSuperParameters(result, (PsiParameter) element);
+            else if (element instanceof PsiParameter parameter) {
+                collectSuperParameters(result, parameter);
             }
 
             //noinspection unchecked
@@ -840,9 +827,7 @@ public class AnnotationUtil {
         return isAnnotated(listOwner, annotationFQN, flags(checkHierarchy, skipExternal, skipInferred));
     }
 
-    private static
-    @Flags
-    int flags(boolean checkHierarchy, boolean skipExternal, boolean skipInferred) {
+    private static @Flags int flags(boolean checkHierarchy, boolean skipExternal, boolean skipInferred) {
         int flags = CHECK_TYPE;
         if (checkHierarchy) {
             flags |= CHECK_HIERARCHY;
@@ -877,13 +862,13 @@ public class AnnotationUtil {
         if (owner instanceof PsiModifierList) {
             PsiElement parent = ((PsiModifierList) owner).getParent();
             PsiTypeElement typeElement = null;
-            if (parent instanceof PsiVariable) {
-                type = ((PsiVariable) parent).getType();
-                typeElement = ((PsiVariable) parent).getTypeElement();
+            if (parent instanceof PsiVariable variable) {
+                type = variable.getType();
+                typeElement = variable.getTypeElement();
             }
-            if (parent instanceof PsiMethod) {
-                type = ((PsiMethod) parent).getReturnType();
-                typeElement = ((PsiMethod) parent).getReturnTypeElement();
+            if (parent instanceof PsiMethod method) {
+                type = method.getReturnType();
+                typeElement = method.getReturnTypeElement();
             }
             if (type != null) {
                 PsiClass annoClass = annotation.resolveAnnotationType();

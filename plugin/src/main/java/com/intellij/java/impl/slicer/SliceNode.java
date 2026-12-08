@@ -15,15 +15,17 @@
  */
 package com.intellij.java.impl.slicer;
 
-import consulo.application.ApplicationManager;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.ReadAction;
 import consulo.application.progress.EmptyProgressIndicator;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.ide.impl.idea.ui.DuplicateNodeRenderer;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.project.ui.view.tree.AbstractTreeNode;
 import consulo.ui.ex.tree.PresentationData;
-import consulo.usage.UsageViewBundle;
+import consulo.usage.localize.UsageLocalize;
 import consulo.util.collection.ArrayUtil;
 
 import javax.swing.*;
@@ -32,7 +34,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /**
  * @author cdr
@@ -50,6 +51,7 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
     this.targetEqualUsages = targetEqualUsages;
   }
 
+  @RequiredReadAction
   SliceNode copy() {
     SliceUsage newUsage = getValue().copy();
     SliceNode newNode = new SliceNode(getProject(), newUsage, targetEqualUsages);
@@ -65,13 +67,8 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
     if (current == null) {
       indicator.start();
     }
-    final Collection[] nodes = new Collection[1];
-    ProgressManager.getInstance().executeProcessUnderProgress(new Runnable() {
-      @Override
-      public void run() {
-        nodes[0] = getChildrenUnderProgress(ProgressManager.getInstance().getProgressIndicator());
-      }
-    }, indicator);
+    Collection[] nodes = new Collection[1];
+    ProgressManager.getInstance().executeProcessUnderProgress(() -> nodes[0] = getChildrenUnderProgress(ProgressManager.getInstance().getProgressIndicator()), indicator);
     if (current == null) {
       indicator.stop();
     }
@@ -86,45 +83,39 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
     return index == 0 ? null : (SliceNode)parentChildren.get(index - 1);
   }
 
-  protected List<? extends AbstractTreeNode> getChildrenUnderProgress(final ProgressIndicator progress) {
+  protected List<? extends AbstractTreeNode> getChildrenUnderProgress(ProgressIndicator progress) {
     if (isUpToDate()) {
       return myCachedChildren == null ? Collections.<AbstractTreeNode>emptyList() : myCachedChildren;
     }
-    final List<SliceNode> children = new ArrayList<SliceNode>();
+    List<SliceNode> children = new ArrayList<>();
     SliceManager manager = SliceManager.getInstance(getProject());
-    manager.runInterruptibly(progress, new Runnable() {
-                               @Override
-                               public void run() {
-                                 changed = true;
-                                 //SwingUtilities.invokeLater(new Runnable() {
-                                 //  public void run() {
-                                 //    if (getTreeBuilder().isDisposed()) return;
-                                 //    DefaultMutableTreeNode node = getTreeBuilder().getNodeForElement(getValue());
-                                 //    //myTreeBuilder.getUi().queueBackgroundUpdate(node, (NodeDescriptor)node.getUserObject(), new TreeUpdatePass(node));
-                                 //    if (node == null) node = getTreeBuilder().getRootNode();
-                                 //    getTreeBuilder().addSubtreeToUpdate(node);
-                                 //  }
-                                 //});
-                               }
-                             }, new Runnable() {
-                               @Override
-                               public void run() {
-                                 Predicate<SliceUsage> processor = new Predicate<SliceUsage>() {
-                                   @Override
-                                   public boolean test(SliceUsage sliceUsage) {
-                                     progress.checkCanceled();
-                                     SliceNode node = new SliceNode(myProject, sliceUsage, targetEqualUsages);
-                                     synchronized (children) {
-                                       node.index = children.size();
-                                       children.add(node);
-                                     }
-                                     return true;
-                                   }
-                                 };
+    manager.runInterruptibly(
+      progress,
+      () -> {
+        changed = true;
+        //SwingUtilities.invokeLater(new Runnable() {
+        //  public void run() {
+        //    if (getTreeBuilder().isDisposed()) return;
+        //    DefaultMutableTreeNode node = getTreeBuilder().getNodeForElement(getValue());
+        //    //myTreeBuilder.getUi().queueBackgroundUpdate(node, (NodeDescriptor)node.getUserObject(), new TreeUpdatePass(node));
+        //    if (node == null) node = getTreeBuilder().getRootNode();
+        //    getTreeBuilder().addSubtreeToUpdate(node);
+        //  }
+        //});
+      },
+      () -> {
+        Predicate<SliceUsage> processor = sliceUsage -> {
+          progress.checkCanceled();
+          SliceNode node = new SliceNode(myProject, sliceUsage, targetEqualUsages);
+          synchronized (children) {
+            node.index = children.size();
+            children.add(node);
+          }
+          return true;
+        };
 
-                                 getValue().processChildren(processor);
-                               }
-                             }
+        getValue().processChildren(processor);
+      }
     );
 
     synchronized (children) {
@@ -173,28 +164,26 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
   }
 
   @Override
+  @RequiredReadAction
   public void navigate(boolean requestFocus) {
     SliceUsage sliceUsage = getValue();
     sliceUsage.navigate(requestFocus);
   }
 
   @Override
+  @RequiredReadAction
   public boolean canNavigate() {
     return getValue().canNavigate();
   }
 
   @Override
+  @RequiredReadAction
   public boolean canNavigateToSource() {
     return getValue().canNavigateToSource();
   }
 
   public boolean isValid() {
-    return ApplicationManager.getApplication().runReadAction(new Supplier<Boolean>() {
-      @Override
-      public Boolean get() {
-        return getValue().isValid();
-      }
-    });
+    return ReadAction.compute(() -> getValue().isValid());
   }
 
   @Override
@@ -218,7 +207,7 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
       renderer.setToolTipText(sliceUsage.getPresentation().getTooltipText());
     }
     else {
-      renderer.append(UsageViewBundle.message("node.invalid") + " ", SliceUsageCellRenderer.ourInvalidAttributes);
+      renderer.append(LocalizeValue.join(UsageLocalize.nodeInvalid(), LocalizeValue.space()), SliceUsageCellRenderer.ourInvalidAttributes);
     }
   }
 
@@ -228,12 +217,6 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
 
   @Override
   public String toString() {
-    return ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
-      @Override
-      public String get() {
-        return getValue() == null ? "<null>" : getValue().toString();
-      }
-    });
+    return ReadAction.compute(() -> getValue() == null ? "<null>" : getValue().toString());
   }
-
 }

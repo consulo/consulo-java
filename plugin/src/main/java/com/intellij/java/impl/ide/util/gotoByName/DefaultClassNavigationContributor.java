@@ -17,6 +17,7 @@ package com.intellij.java.impl.ide.util.gotoByName;
 
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.search.PsiShortNamesCache;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.function.CommonProcessors;
 import consulo.content.scope.SearchScope;
@@ -30,73 +31,79 @@ import consulo.navigation.NavigationItem;
 import consulo.project.Project;
 import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.util.collection.ArrayUtil;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 
 @ExtensionImpl
 public class DefaultClassNavigationContributor implements GotoClassOrTypeContributor {
-  @Override
-  public String[] getNames(Project project, boolean includeNonProjectItems) {
-    if (FileBasedIndex.ourEnableTracingOfKeyHashToVirtualFileMapping) {
-      GlobalSearchScope scope = includeNonProjectItems ? GlobalSearchScope.allScope(project) : GlobalSearchScope.projectScope(project);
-      CommonProcessors.CollectProcessor<String> processor = new CommonProcessors.CollectProcessor<String>();
-      processNames(processor, scope, IdFilter.getProjectIdFilter(project, includeNonProjectItems));
+    @Override
+    public String[] getNames(Project project, boolean includeNonProjectItems) {
+        if (FileBasedIndex.ourEnableTracingOfKeyHashToVirtualFileMapping) {
+            GlobalSearchScope scope = includeNonProjectItems ? GlobalSearchScope.allScope(project) : GlobalSearchScope.projectScope(project);
+            CommonProcessors.CollectProcessor<String> processor = new CommonProcessors.CollectProcessor<>();
+            processNames(processor, scope, IdFilter.getProjectIdFilter(project, includeNonProjectItems));
 
-      return ArrayUtil.toStringArray(processor.getResults());
+            return ArrayUtil.toStringArray(processor.getResults());
+        }
+
+        return PsiShortNamesCache.getInstance(project).getAllClassNames();
     }
 
-    return PsiShortNamesCache.getInstance(project).getAllClassNames();
-  }
-
-  @Override
-  public NavigationItem[] getItemsByName(String name, String pattern, Project project, boolean includeNonProjectItems) {
-    GlobalSearchScope scope = includeNonProjectItems ? GlobalSearchScope.allScope(project) : GlobalSearchScope.projectScope(project);
-    return filterUnshowable(PsiShortNamesCache.getInstance(project).getClassesByName(name, scope), pattern);
-  }
-
-  private static NavigationItem[] filterUnshowable(PsiClass[] items, String pattern) {
-    boolean isAnnotation = pattern.startsWith("@");
-    ArrayList<NavigationItem> list = new ArrayList<NavigationItem>(items.length);
-    for (PsiClass item : items) {
-      if (item.getContainingFile().getVirtualFile() == null) continue;
-      if (isAnnotation && !item.isAnnotationType()) continue;
-      list.add(item);
+    @Override
+    public NavigationItem[] getItemsByName(String name, String pattern, Project project, boolean includeNonProjectItems) {
+        GlobalSearchScope scope = includeNonProjectItems ? GlobalSearchScope.allScope(project) : GlobalSearchScope.projectScope(project);
+        return filterUnshowable(PsiShortNamesCache.getInstance(project).getClassesByName(name, scope), pattern);
     }
-    return list.toArray(new NavigationItem[list.size()]);
-  }
 
-  @Override
-  public String getQualifiedName(NavigationItem item) {
-    if (item instanceof PsiClass) {
-      return getQualifiedNameForClass((PsiClass) item);
+    private static NavigationItem[] filterUnshowable(PsiClass[] items, String pattern) {
+        boolean isAnnotation = pattern.startsWith("@");
+        List<NavigationItem> list = new ArrayList<>(items.length);
+        for (PsiClass item : items) {
+            if (item.getContainingFile().getVirtualFile() == null) {
+                continue;
+            }
+            if (isAnnotation && !item.isAnnotationType()) {
+                continue;
+            }
+            list.add(item);
+        }
+        return list.toArray(new NavigationItem[list.size()]);
     }
-    return null;
-  }
 
-  public static String getQualifiedNameForClass(PsiClass psiClass) {
-    String qName = psiClass.getQualifiedName();
-    if (qName != null) return qName;
+    @Override
+    @RequiredReadAction
+    public String getQualifiedName(NavigationItem item) {
+        return item instanceof PsiClass psiClass ? getQualifiedNameForClass(psiClass) : null;
+    }
 
-    String containerText = SymbolPresentationUtil.getSymbolContainerText(psiClass);
-    return containerText + "." + psiClass.getName();
-  }
+    @RequiredReadAction
+    public static String getQualifiedNameForClass(PsiClass psiClass) {
+        String qName = psiClass.getQualifiedName();
+        if (qName != null) {
+            return qName;
+        }
 
-  @Override
-  public String getQualifiedNameSeparator() {
-    return ".";
-  }
+        String containerText = SymbolPresentationUtil.getSymbolContainerText(psiClass);
+        return containerText + "." + psiClass.getName();
+    }
 
-  @Override
-  public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
-    PsiShortNamesCache.getInstance(((ProjectAwareSearchScope) scope).getProject()).processAllClassNames(processor, (GlobalSearchScope) scope, filter);
-  }
+    @Override
+    public String getQualifiedNameSeparator() {
+        return ".";
+    }
 
-  @Override
-  public void processElementsWithName(String name,
-                                      Predicate<NavigationItem> processor,
-                                      FindSymbolParameters parameters) {
-    PsiShortNamesCache.getInstance(parameters.getProject()).processClassesWithName(name, processor, (GlobalSearchScope) parameters.getSearchScope(), parameters.getIdFilter());
-  }
+    @Override
+    public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+        PsiShortNamesCache.getInstance(((ProjectAwareSearchScope) scope).getProject())
+            .processAllClassNames(processor, (GlobalSearchScope) scope, filter);
+    }
+
+    @Override
+    public void processElementsWithName(String name, Predicate<NavigationItem> processor, FindSymbolParameters parameters) {
+        PsiShortNamesCache.getInstance(parameters.getProject())
+            .processClassesWithName(name, processor, (GlobalSearchScope) parameters.getSearchScope(), parameters.getIdFilter());
+    }
 }

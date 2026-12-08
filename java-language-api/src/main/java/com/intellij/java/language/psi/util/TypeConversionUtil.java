@@ -17,6 +17,7 @@ package com.intellij.java.language.psi.util;
 
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.*;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
@@ -37,8 +38,6 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 public class TypeConversionUtil {
   private static final Logger LOG = Logger.getInstance(TypeConversionUtil.class);
@@ -181,8 +180,8 @@ public class TypeConversionUtil {
         if (fromTypeRank == toTypeRank) {
           return true;
         }
-        if (toType instanceof PsiIntersectionType) {
-          for (PsiType type : ((PsiIntersectionType) toType).getConjuncts()) {
+        if (toType instanceof PsiIntersectionType toIntersectionType) {
+          for (PsiType type : toIntersectionType.getConjuncts()) {
             if (!areTypesConvertible(fromType, type)) {
               return false;
             }
@@ -190,15 +189,15 @@ public class TypeConversionUtil {
           return true;
         }
         // JLS 5.5: A value of a primitive type can be cast to a reference type by boxing conversion(see 5.1.7)
-        if (!(toType instanceof PsiClassType)) {
+        if (!(toType instanceof PsiClassType toClassType)) {
           return false;
         }
-        PsiClass toClass = ((PsiClassType) toType).resolve();
+        PsiClass toClass = toClassType.resolve();
         if (toClass == null || toClass instanceof PsiTypeParameter) {
           return false;
         }
-        PsiClassType boxedType = ((PsiPrimitiveType) fromType).getBoxedType(toClass.getManager(), toType.getResolveScope());
-        return boxedType != null && areTypesConvertible(boxedType, toType);
+        PsiClassType boxedType = ((PsiPrimitiveType) fromType).getBoxedType(toClass.getManager(), toClassType.getResolveScope());
+        return boxedType != null && areTypesConvertible(boxedType, toClassType);
       }
       if (!fromIsPrimitive) {
         // 5.5. Casting Contexts
@@ -206,14 +205,13 @@ public class TypeConversionUtil {
           return false;
         }
 
-        if (fromType instanceof PsiClassType) {
+        if (fromType instanceof PsiClassType fromClassType) {
           if (languageLevel == null) {
-            languageLevel = ((PsiClassType) fromType).getLanguageLevel();
+            languageLevel = fromClassType.getLanguageLevel();
           }
 
           if (languageLevel.isAtLeast(LanguageLevel.JDK_1_7)) {
-            PsiClassType classType = (PsiClassType) fromType;
-            PsiClass psiClass = classType.resolve();
+            PsiClass psiClass = fromClassType.resolve();
             if (psiClass == null) {
               return false;
             }
@@ -253,10 +251,9 @@ public class TypeConversionUtil {
       return false;
     }
     if (toType instanceof PsiArrayType && !(fromType instanceof PsiArrayType)) {
-      if (fromType instanceof PsiClassType) {
-        PsiClass resolved = ((PsiClassType) fromType).resolve();
-        if (resolved instanceof PsiTypeParameter) {
-          for ( PsiClassType boundType : resolved.getExtendsListTypes()) {
+      if (fromType instanceof PsiClassType fromClassType) {
+        if (fromClassType.resolve() instanceof PsiTypeParameter typeParam) {
+          for (PsiClassType boundType : typeParam.getExtendsListTypes()) {
             if (!isNarrowingReferenceConversionAllowed(boundType, toType)) {
               return false;
             }
@@ -264,16 +261,15 @@ public class TypeConversionUtil {
           return true;
         }
       }
-      if (fromType instanceof PsiCapturedWildcardType) {
-        return isNarrowingReferenceConversionAllowed(((PsiCapturedWildcardType) fromType).getUpperBound(), toType);
+      if (fromType instanceof PsiCapturedWildcardType fromCapturedWildcardType) {
+        return isNarrowingReferenceConversionAllowed(fromCapturedWildcardType.getUpperBound(), toType);
       }
       return isAssignable(fromType, toType);
     }
-    if (fromType instanceof PsiArrayType) {
-      if (toType instanceof PsiClassType) {
-        PsiClass resolved = ((PsiClassType) toType).resolve();
-        if (resolved instanceof PsiTypeParameter) {
-          for ( PsiClassType boundType : resolved.getExtendsListTypes()) {
+    if (fromType instanceof PsiArrayType fromArrayType) {
+      if (toType instanceof PsiClassType toClassType) {
+        if (toClassType.resolve() instanceof PsiTypeParameter typeParam) {
+          for (PsiClassType boundType : typeParam.getExtendsListTypes()) {
             if (!areTypesConvertible(fromType, boundType)) {
               return false;
             }
@@ -281,21 +277,22 @@ public class TypeConversionUtil {
           return true;
         }
       }
-      return toType instanceof PsiArrayType && isNarrowingReferenceConversionAllowed(((PsiArrayType) fromType).getComponentType(), ((PsiArrayType) toType).getComponentType());
+      return toType instanceof PsiArrayType toArrayType
+        && isNarrowingReferenceConversionAllowed(fromArrayType.getComponentType(), toArrayType.getComponentType());
     }
     //Done with array types
 
-    if (fromType instanceof PsiIntersectionType) {
-      PsiType[] conjuncts = ((PsiIntersectionType) fromType).getConjuncts();
+    if (fromType instanceof PsiIntersectionType fromIntersectionType) {
+      PsiType[] conjuncts = fromIntersectionType.getConjuncts();
       for (PsiType conjunct : conjuncts) {
         if (isNarrowingReferenceConversionAllowed(conjunct, toType)) {
           return true;
         }
       }
       return false;
-    } else if (toType instanceof PsiIntersectionType) {
-      if (fromType instanceof PsiClassType && ((PsiClassType) fromType).getLanguageLevel().isAtLeast(LanguageLevel.JDK_1_8)) {
-        for (PsiType conjunct : ((PsiIntersectionType) toType).getConjuncts()) {
+    } else if (toType instanceof PsiIntersectionType toIntersectionType) {
+      if (fromType instanceof PsiClassType fromClassType && fromClassType.getLanguageLevel().isAtLeast(LanguageLevel.JDK_1_8)) {
+        for (PsiType conjunct : toIntersectionType.getConjuncts()) {
           if (!isNarrowingReferenceConversionAllowed(fromType, conjunct)) {
             return false;
           }
@@ -305,15 +302,14 @@ public class TypeConversionUtil {
       return false;
     }
 
-    if (fromType instanceof PsiDisjunctionType) {
-      return isNarrowingReferenceConversionAllowed(((PsiDisjunctionType) fromType).getLeastUpperBound(), toType);
+    if (fromType instanceof PsiDisjunctionType fromDisjunctionType) {
+      return isNarrowingReferenceConversionAllowed(fromDisjunctionType.getLeastUpperBound(), toType);
     }
     if (toType instanceof PsiDisjunctionType) {
       return false;
     }
 
-    if (fromType instanceof PsiWildcardType) {
-      PsiWildcardType fromWildcard = (PsiWildcardType) fromType;
+    if (fromType instanceof PsiWildcardType fromWildcard) {
       PsiType bound = fromWildcard.getBound();
       if (bound == null) {
         return true;
@@ -323,8 +319,7 @@ public class TypeConversionUtil {
       }
       return isNarrowingReferenceConversionAllowed(bound, toType);
     }
-    if (toType instanceof PsiWildcardType) {
-      PsiWildcardType toWildcard = (PsiWildcardType) toType;
+    if (toType instanceof PsiWildcardType toWildcard) {
       if (toWildcard.isSuper()) {
         return false;
       }
@@ -332,30 +327,27 @@ public class TypeConversionUtil {
       return bound == null || isNarrowingReferenceConversionAllowed(fromType, bound);
     }
 
-    if (toType instanceof PsiCapturedWildcardType) {
-      return isNarrowingReferenceConversionAllowed(fromType, ((PsiCapturedWildcardType) toType).getUpperBound());
+    if (toType instanceof PsiCapturedWildcardType toCapturedWildcard) {
+      return isNarrowingReferenceConversionAllowed(fromType, toCapturedWildcard.getUpperBound());
     }
-    if (fromType instanceof PsiCapturedWildcardType) {
-      return isNarrowingReferenceConversionAllowed(((PsiCapturedWildcardType) fromType).getUpperBound(), toType);
+    if (fromType instanceof PsiCapturedWildcardType fromCapturedWildcard) {
+      return isNarrowingReferenceConversionAllowed(fromCapturedWildcard.getUpperBound(), toType);
     }
 
     if (isAssignable(fromType, toType)) {
       return true;
     }
 
-    if (!(fromType instanceof PsiClassType) || !(toType instanceof PsiClassType)) {
+    if (!(fromType instanceof PsiClassType fromClassType) || !(toType instanceof PsiClassType toClassType)) {
       return false;
     }
-    PsiClassType fromClassType = (PsiClassType) fromType;
-    PsiClassType toClassType = (PsiClassType) toType;
-
     PsiClassType.ClassResolveResult fromResult = fromClassType.resolveGenerics();
     PsiClass fromClass = fromResult.getElement();
     if (fromClass == null) {
       return false;
     }
-    if (fromClass instanceof PsiTypeParameter) {
-      return isNarrowingReferenceConversionAllowed(obtainSafeSuperType((PsiTypeParameter) fromClass), toType);
+    if (fromClass instanceof PsiTypeParameter fromTypeParam) {
+      return isNarrowingReferenceConversionAllowed(obtainSafeSuperType(fromTypeParam), toType);
     }
 
     PsiClassType.ClassResolveResult toResult = toClassType.resolveGenerics();
@@ -363,8 +355,8 @@ public class TypeConversionUtil {
     if (toClass == null) {
       return false;
     }
-    if (toClass instanceof PsiTypeParameter) {
-      return isNarrowingReferenceConversionAllowed(fromType, obtainSafeSuperType((PsiTypeParameter) toClass));
+    if (toClass instanceof PsiTypeParameter toTypeParam) {
+      return isNarrowingReferenceConversionAllowed(fromType, obtainSafeSuperType(toTypeParam));
     }
     //Done with type parameters
 
@@ -372,8 +364,8 @@ public class TypeConversionUtil {
     LanguageLevel languageLevel = toClassType.getLanguageLevel();
     if (!fromClass.isInterface()) {
       if (toClass.isInterface()) {
-        return (!fromClass.hasModifierProperty(PsiModifier.FINAL) || fromClass.isInheritor(toClass, true)) && checkSuperTypesWithDifferentTypeArguments(toResult, fromClass, manager,
-            fromResult.getSubstitutor(), null, languageLevel);
+        return (!fromClass.isFinal() || fromClass.isInheritor(toClass, true))
+          && checkSuperTypesWithDifferentTypeArguments(toResult, fromClass, manager, fromResult.getSubstitutor(), null, languageLevel);
       } else {
         if (manager.areElementsEquivalent(fromClass, toClass)) {
           return areSameParameterTypes(fromClassType, toClassType);
@@ -388,7 +380,7 @@ public class TypeConversionUtil {
         return false;
       }
     } else if (!toClass.isInterface()) {
-      if (!toClass.hasModifierProperty(PsiModifier.FINAL)) {
+      if (!toClass.isFinal()) {
         return checkSuperTypesWithDifferentTypeArguments(fromResult, toClass, manager, toResult.getSubstitutor(), null, languageLevel);
       } else {
         PsiSubstitutor toSubstitutor = getMaybeSuperClassSubstitutor(fromClass, toClass, toResult.getSubstitutor());
@@ -1079,15 +1071,12 @@ public class TypeConversionUtil {
         @Override
         public Result<Set<String>> compute() {
           JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
-          final Set<String> set = new HashSet<String>();
-          for ( String qname : PsiPrimitiveType.getAllBoxedTypeNames()) {
-            PsiClass boxedClass = facade.findClass(qname, GlobalSearchScope.allScope(project));
-            InheritanceUtil.processSupers(boxedClass, true, new Predicate<PsiClass>() {
-              @Override
-              public boolean test(PsiClass psiClass) {
-                ContainerUtil.addIfNotNull(set, psiClass.getQualifiedName());
-                return true;
-              }
+          Set<String> set = new HashSet<>();
+          for (String qName : PsiPrimitiveType.getAllBoxedTypeNames()) {
+            PsiClass boxedClass = facade.findClass(qName, GlobalSearchScope.allScope(project));
+            InheritanceUtil.processSupers(boxedClass, true, thisClass -> {
+              ContainerUtil.addIfNotNull(set, thisClass.getQualifiedName());
+              return true;
             });
           }
           return Result.create(set, ProjectRootModificationTracker.getInstance(project));
@@ -1183,12 +1172,11 @@ public class TypeConversionUtil {
           return rightWildcard.isExtends() && isAssignable(leftBound, rightWildcard.getBound(), allowUncheckedConversion, false);
         } else { //isSuper
           if (rightWildcard.isSuper()) {
-            Boolean assignable = ourGuard.doPreventingRecursion(rightWildcard, true, new Supplier<Boolean>() {
-              @Override
-              public Boolean get() {
-                return isAssignable(rightWildcard.getBound(), leftBound, allowUncheckedConversion, false);
-              }
-            });
+            Boolean assignable = ourGuard.doPreventingRecursion(
+              rightWildcard,
+              true,
+              () -> isAssignable(rightWildcard.getBound(), leftBound, allowUncheckedConversion, false)
+            );
             if (assignable != null && assignable) {
               return true;
             }
@@ -1199,13 +1187,8 @@ public class TypeConversionUtil {
         if (leftWildcard.isExtends()) {
           return isAssignable(leftBound, typeRight, false, false);
         } else { // isSuper
-          Boolean assignable = ourGuard.doPreventingRecursion(leftWildcard, true, new Supplier<Boolean>() {
-            @Override
-            public Boolean get() {
-              return isAssignable(typeRight, leftBound, false, false);
-            }
-          });
-          return assignable == null || assignable.booleanValue();
+          Boolean assignable = ourGuard.doPreventingRecursion(leftWildcard, true, () -> isAssignable(typeRight, leftBound, false, false));
+          return assignable == null || assignable;
         }
       }
     } else {
@@ -1271,16 +1254,14 @@ public class TypeConversionUtil {
     }
     msg.append("isInheritor: " + InheritanceUtil.isInheritorOrSelf(derivedClass, superClass, true) + " " + derivedClass.isInheritor(superClass, true));
     msg.append("\nhierarchy:\n");
-    InheritanceUtil.processSupers(derivedClass, true, new Predicate<PsiClass>() {
-      @Override
-      public boolean test(PsiClass psiClass) {
-        msg.append("each: " + classInfo(psiClass));
-        return true;
-      }
+    InheritanceUtil.processSupers(derivedClass, true, psiClass -> {
+      msg.append("each: " + classInfo(psiClass));
+      return true;
     });
     LOG.error(msg.toString());
   }
 
+  @RequiredReadAction
   private static String classInfo(PsiClass aClass) {
     String s = aClass.getQualifiedName() + "(" + aClass.getClass().getName() + "; " + PsiUtilCore.getVirtualFile(aClass) + ");\n";
     s += "extends: ";
@@ -1338,7 +1319,7 @@ public class TypeConversionUtil {
     return type;
   }
 
-  private static final Set<String> INTEGER_NUMBER_TYPES = new HashSet<String>(5);
+  private static final Set<String> INTEGER_NUMBER_TYPES = new HashSet<>(5);
 
   static {
     INTEGER_NUMBER_TYPES.add(PsiType.BYTE.getCanonicalText());
@@ -1348,7 +1329,7 @@ public class TypeConversionUtil {
     INTEGER_NUMBER_TYPES.add(PsiType.SHORT.getCanonicalText());
   }
 
-  private static final Set<String> PRIMITIVE_TYPES = new HashSet<String>(9);
+  private static final Set<String> PRIMITIVE_TYPES = new HashSet<>(9);
 
   static {
     PRIMITIVE_TYPES.add(PsiType.VOID.getCanonicalText());
@@ -1362,7 +1343,7 @@ public class TypeConversionUtil {
     PRIMITIVE_TYPES.add(PsiType.BOOLEAN.getCanonicalText());
   }
 
-  private static final Set<String> PRIMITIVE_WRAPPER_TYPES = new HashSet<String>(8);
+  private static final Set<String> PRIMITIVE_WRAPPER_TYPES = new HashSet<>(8);
 
   static {
     PRIMITIVE_WRAPPER_TYPES.add(CommonClassNames.JAVA_LANG_BYTE);
@@ -1415,10 +1396,9 @@ public class TypeConversionUtil {
     PsiClassType[] extendsList = typeParameter.getExtendsList().getReferencedTypes();
     if (extendsList.length > 0) {
       PsiClass psiClass = extendsList[0].resolve();
-      if (psiClass instanceof PsiTypeParameter) {
-        Set<PsiClass> visited = new HashSet<PsiClass>();
+      if (psiClass instanceof PsiTypeParameter boundTypeParameter) {
+        Set<PsiClass> visited = new HashSet<>();
         visited.add(psiClass);
-        PsiTypeParameter boundTypeParameter = (PsiTypeParameter) psiClass;
         if (beforeSubstitutor.getSubstitutionMap().containsKey(boundTypeParameter)) {
           return erasure(beforeSubstitutor.substitute(boundTypeParameter));
         }
@@ -1434,13 +1414,13 @@ public class TypeConversionUtil {
     PsiClassType[] extendsList = typeParameter.getExtendsList().getReferencedTypes();
     if (extendsList.length > 0) {
       PsiClass psiClass = extendsList[0].resolve();
-      if (psiClass instanceof PsiTypeParameter) {
+      if (psiClass instanceof PsiTypeParameter extendsTypeParam) {
         if (!visited.contains(psiClass)) {
           visited.add(psiClass);
-          if (beforeSubstitutor.getSubstitutionMap().containsKey(psiClass)) {
-            return (PsiClassType) erasure(beforeSubstitutor.substitute((PsiTypeParameter) psiClass));
+          if (beforeSubstitutor.getSubstitutionMap().containsKey(extendsTypeParam)) {
+            return (PsiClassType) erasure(beforeSubstitutor.substitute(extendsTypeParam));
           }
-          return typeParameterErasureInner((PsiTypeParameter) psiClass, visited, beforeSubstitutor);
+          return typeParameterErasureInner(extendsTypeParam, visited, beforeSubstitutor);
         }
       } else if (psiClass != null) {
         return JavaPsiFacade.getInstance(typeParameter.getProject()).getElementFactory().createType(psiClass);
@@ -1716,312 +1696,67 @@ public class TypeConversionUtil {
 
   private static final Caster[][] caster = {
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (short) ((Number) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (char) ((Number) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return ((Number) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (long) ((Number) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (float) ((Number) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (double) ((Number) operand).intValue();
-            }
-          }
+          operand -> operand,
+          operand -> (short) (byte) operand,
+          operand -> (char) (byte) operand,
+          operand -> (int) (byte) operand,
+          operand -> (long) (byte) operand,
+          operand -> (float) (byte) operand,
+          operand -> (double) (byte) operand
       },
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (byte) ((Short) operand).shortValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (char) ((Short) operand).shortValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (int) (Short) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (long) (Short) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (float) (Short) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (double) (Short) operand;
-            }
-          }
+          operand -> (byte) (short) operand,
+          operand -> operand,
+          operand -> (char) (short) operand,
+          operand -> (int) (short) operand,
+          operand -> (long) (short) operand,
+          operand -> (float) (short) operand,
+          operand -> (double) (short) operand
       },
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (byte) ((Character) operand).charValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (short) ((Character) operand).charValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (int) (Character) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (long) (Character) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (float) (Character) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (double) (Character) operand;
-            }
-          }
+          operand -> (byte) (char) operand,
+          operand -> (short) (char) operand,
+          operand -> operand,
+          operand -> (int) (char) operand,
+          operand -> (long) (char) operand,
+          operand -> (float) (char) operand,
+          operand -> (double) (char) operand
       },
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (byte) ((Integer) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (short) ((Integer) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (char) ((Integer) operand).intValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (long) (Integer) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (float) (Integer) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (double) (Integer) operand;
-            }
-          }
+          operand -> (byte) (int) operand,
+          operand -> (short) (int) operand,
+          operand -> (char) (int) operand,
+          operand -> operand,
+          operand -> (long) (int) operand,
+          operand -> (float) (int) operand,
+          operand -> (double) (int) operand
       },
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (byte) ((Long) operand).longValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (short) ((Long) operand).longValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (char) ((Long) operand).longValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (int) ((Long) operand).longValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (float) (Long) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (double) (Long) operand;
-            }
-          }
+          operand -> (byte) (long) operand,
+          operand -> (short) (long) operand,
+          operand -> (char) (long) operand,
+          operand -> (int) (long) operand,
+          operand -> operand,
+          operand -> (float) (long) operand,
+          operand -> (double) (long) operand
       },
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (byte) ((Float) operand).floatValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (short) ((Float) operand).floatValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (char) ((Float) operand).floatValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (int) ((Float) operand).floatValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (long) ((Float) operand).floatValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (double) (Float) operand;
-            }
-          }
+          operand -> (byte) (float) operand,
+          operand -> (short) (float) operand,
+          operand -> (char) (float) operand,
+          operand -> (int) (float) operand,
+          operand -> (long) (float) operand,
+          operand -> operand,
+          operand -> (double) (float) operand
       },
       {
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (byte) ((Double) operand).doubleValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (short) ((Double) operand).doubleValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (char) ((Double) operand).doubleValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (int) ((Double) operand).doubleValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (long) ((Double) operand).doubleValue();
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return (float) (double) (Double) operand;
-            }
-          },
-          new Caster() {
-            @Override
-            public Object cast(Object operand) {
-              return operand;
-            }
-          }
+          operand -> (byte) (double) operand,
+          operand -> (short) (double) operand,
+          operand -> (char) (double) operand,
+          operand -> (int) (double) operand,
+          operand -> (long) (double) operand,
+          operand -> (float) (double) operand,
+          operand -> operand
       }
   };
 
@@ -2067,23 +1802,20 @@ public class TypeConversionUtil {
     return true;
   }
 
-  private static final Map<Class, PsiType> WRAPPER_TO_PRIMITIVE = new HashMap<Class, PsiType>(8);
-
-  static {
-    WRAPPER_TO_PRIMITIVE.put(Boolean.class, PsiType.BOOLEAN);
-    WRAPPER_TO_PRIMITIVE.put(Byte.class, PsiType.BYTE);
-    WRAPPER_TO_PRIMITIVE.put(Character.class, PsiType.CHAR);
-    WRAPPER_TO_PRIMITIVE.put(Short.class, PsiType.SHORT);
-    WRAPPER_TO_PRIMITIVE.put(Integer.class, PsiType.INT);
-    WRAPPER_TO_PRIMITIVE.put(Long.class, PsiType.LONG);
-    WRAPPER_TO_PRIMITIVE.put(Float.class, PsiType.FLOAT);
-    WRAPPER_TO_PRIMITIVE.put(Double.class, PsiType.DOUBLE);
-  }
+  private static final Map<Class, PsiType> WRAPPER_TO_PRIMITIVE = Map.of(
+    Boolean.class, PsiType.BOOLEAN,
+    Byte.class, PsiType.BYTE,
+    Character.class, PsiType.CHAR,
+    Short.class, PsiType.SHORT,
+    Integer.class, PsiType.INT,
+    Long.class, PsiType.LONG,
+    Float.class, PsiType.FLOAT,
+    Double.class, PsiType.DOUBLE
+  );
 
   private static PsiType wrapperToPrimitive(Object o) {
     return WRAPPER_TO_PRIMITIVE.get(o.getClass());
   }
-
 
   /**
    * Check if sealed class can be narrowed down to a given class.
@@ -2177,7 +1909,6 @@ public class TypeConversionUtil {
       return false;
     }
     //DON'T use `hasModifierProperty(PsiModifier.NON_SEALED)`, because compiled classes don't have this modifier
-    return !subClass.hasModifierProperty(PsiModifier.FINAL) ||
-           InheritanceUtil.isInheritorOrSelf(subClass, psiClass, true);
+    return !subClass.isFinal() || InheritanceUtil.isInheritorOrSelf(subClass, psiClass, true);
   }
 }

@@ -1,7 +1,7 @@
 package com.intellij.java.impl.psi.impl.source.resolve.reference.impl.providers;
 
-import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiJavaPackage;
+import consulo.language.psi.PsiElement;
 import consulo.util.lang.PatternUtil;
 import org.jspecify.annotations.Nullable;
 
@@ -22,18 +22,15 @@ public class PatternPackageReferenceSet extends PackageReferenceSet {
     if (context == null) return Collections.emptySet();
 
     if (packageName.contains("*")) {
-      final Pattern pattern = PatternUtil.fromMask(packageName);
-      final Set<PsiJavaPackage> packages = new HashSet<PsiJavaPackage>();
+      Pattern pattern = PatternUtil.fromMask(packageName);
+      Set<PsiJavaPackage> packages = new HashSet<>();
 
-      processSubPackages(context, new Predicate<PsiJavaPackage>() {
-        @Override
-        public boolean test(PsiJavaPackage psiPackage) {
-          String name = psiPackage.getName();
-          if (name != null && pattern.matcher(name).matches()) {
-            packages.add(psiPackage);
-          }
-          return true;
+      processSubPackages(context, psiPackage -> {
+        String name = psiPackage.getName();
+        if (name != null && pattern.matcher(name).matches()) {
+          packages.add(psiPackage);
         }
+        return true;
       });
 
       return packages;
@@ -43,7 +40,7 @@ public class PatternPackageReferenceSet extends PackageReferenceSet {
     }
   }
 
-   protected static boolean processSubPackages(PsiJavaPackage pkg, Predicate<PsiJavaPackage> processor) {
+  protected static boolean processSubPackages(PsiJavaPackage pkg, Predicate<PsiJavaPackage> processor) {
     if (!processor.test(pkg)) return false;
     for (PsiJavaPackage aPackage : pkg.getSubPackages()) {
       if (!processSubPackages(aPackage, processor)) return false;

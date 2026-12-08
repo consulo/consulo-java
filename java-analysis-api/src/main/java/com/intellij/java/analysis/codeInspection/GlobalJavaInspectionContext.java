@@ -16,16 +16,16 @@
 package com.intellij.java.analysis.codeInspection;
 
 import com.intellij.java.analysis.codeInspection.ex.EntryPointsManager;
-import consulo.annotation.access.RequiredReadAction;
-import consulo.language.editor.inspection.GlobalInspectionContextExtension;
 import com.intellij.java.analysis.codeInspection.reference.RefClass;
 import com.intellij.java.analysis.codeInspection.reference.RefField;
-import consulo.language.editor.inspection.reference.RefManager;
 import com.intellij.java.analysis.codeInspection.reference.RefMethod;
-import consulo.util.dataholder.Key;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.inspection.GlobalInspectionContextExtension;
+import consulo.language.editor.inspection.reference.RefManager;
 import consulo.language.psi.PsiReference;
+import consulo.util.dataholder.Key;
 
 import java.util.function.Predicate;
 

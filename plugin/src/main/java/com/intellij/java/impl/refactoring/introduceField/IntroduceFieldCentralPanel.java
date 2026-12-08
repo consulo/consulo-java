@@ -19,6 +19,7 @@ import com.intellij.java.impl.refactoring.ui.TypeSelectorManager;
 import com.intellij.java.language.codeInsight.TestFrameworks;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationPropertiesComponent;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.psi.PsiElement;
@@ -27,19 +28,19 @@ import consulo.language.psi.scope.LocalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.logging.Logger;
+import consulo.ui.ex.awt.JBUI;
 import consulo.ui.ex.awt.NonFocusableCheckBox;
 import consulo.ui.ex.awt.StateRestoringCheckBox;
 import org.jetbrains.annotations.TestOnly;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.function.Predicate;
 
 /**
- * User: anna
- * Date: 3/16/11
+ * @author anna
+ * @since 2011-03-16
  */
 public abstract class IntroduceFieldCentralPanel {
    protected static final Logger LOG = Logger.getInstance("#com.intellij.refactoring.introduceField.IntroduceFieldDialog");
@@ -89,15 +90,15 @@ public abstract class IntroduceFieldCentralPanel {
     myTypeSelectorManager = typeSelectorManager;
   }
 
+  @RequiredReadAction
   protected boolean setEnabledInitializationPlaces(PsiElement initializerPart, PsiElement initializer) {
-    if (initializerPart instanceof PsiReferenceExpression) {
-      PsiReferenceExpression refExpr = (PsiReferenceExpression)initializerPart;
+    if (initializerPart instanceof PsiReferenceExpression refExpr) {
       if (refExpr.getQualifierExpression() == null) {
         PsiElement refElement = refExpr.resolve();
         if (refElement == null ||
             (refElement instanceof PsiLocalVariable ||
              refElement instanceof PsiParameter ||
-             (refElement instanceof PsiField && !((PsiField)refElement).hasInitializer())) &&
+             (refElement instanceof PsiField field && !field.hasInitializer())) &&
             !PsiTreeUtil.isAncestor(initializer, refElement, true)) {
           return updateInitializationPlaceModel(initializedInSetUp(refElement));
         }
@@ -114,10 +115,10 @@ public abstract class IntroduceFieldCentralPanel {
     if (refElement instanceof PsiField && hasSetUpChoice()) {
       PsiMethod setUpMethod = TestFrameworks.getInstance().findSetUpMethod(((PsiField)refElement).getContainingClass());
       if (setUpMethod != null) {
+        @RequiredReadAction
         Predicate<PsiReference> initializerSearcher = reference -> {
-          PsiElement referenceElement = reference.getElement();
-          if (referenceElement instanceof PsiExpression) {
-            return !PsiUtil.isAccessedForWriting((PsiExpression)referenceElement);
+          if (reference.getElement() instanceof PsiExpression expr) {
+            return !PsiUtil.isAccessedForWriting(expr);
           }
           return true;
         };
@@ -162,21 +163,15 @@ public abstract class IntroduceFieldCentralPanel {
 
   protected JComponent createCenterPanel() {
 
-    ItemListener itemListener = new ItemListener() {
-      public void itemStateChanged(ItemEvent e) {
-        if (myCbReplaceAll != null && myAllowInitInMethod) {
-          updateInitializerSelection();
-        }
-        if (shouldUpdateTypeSelector()) {
-          updateTypeSelector();
-        }
+    ItemListener itemListener = e -> {
+      if (myCbReplaceAll != null && myAllowInitInMethod) {
+        updateInitializerSelection();
+      }
+      if (shouldUpdateTypeSelector()) {
+        updateTypeSelector();
       }
     };
-    ItemListener finalUpdater = new ItemListener() {
-      public void itemStateChanged(ItemEvent e) {
-        updateCbFinal();
-      }
-    };
+    ItemListener finalUpdater = e -> updateCbFinal();
     JComponent initializerPlacePanel = createInitializerPlacePanel(itemListener, finalUpdater);
     JPanel checkboxes = appendCheckboxes(itemListener);
     JPanel panel = composeWholePanel(initializerPlacePanel, checkboxes);
@@ -196,7 +191,7 @@ public abstract class IntroduceFieldCentralPanel {
   }
 
   protected JPanel appendCheckboxes(ItemListener itemListener) {
-    GridBagConstraints gbConstraints = new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1,1,0,0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, new Insets(0,0,0,0), 0,0);
+    GridBagConstraints gbConstraints = new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1,1,0,0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.emptyInsets(), 0,0);
     JPanel panel = new JPanel(new GridBagLayout());
     myCbFinal = new StateRestoringCheckBox();
     myCbFinal.setFocusable(false);
@@ -209,7 +204,7 @@ public abstract class IntroduceFieldCentralPanel {
     if (myLocalVariable != null) {
       gbConstraints.gridy++;
       if (myCbReplaceAll != null) {
-        gbConstraints.insets = new Insets(0, 8, 0, 0);
+        gbConstraints.insets = JBUI.insetsLeft(8);
       }
       myCbDeleteVariable = new StateRestoringCheckBox();
       myCbDeleteVariable.setText(RefactoringLocalize.deleteVariableDeclaration().get());
@@ -219,13 +214,7 @@ public abstract class IntroduceFieldCentralPanel {
         myCbDeleteVariable.setSelected(true);
       } else if (myCbReplaceAll != null) {
         updateCbDeleteVariable();
-        myCbReplaceAll.addItemListener(
-                new ItemListener() {
-                  public void itemStateChanged(ItemEvent e) {
-                    updateCbDeleteVariable();
-                  }
-                }
-        );
+        myCbReplaceAll.addItemListener(e -> updateCbDeleteVariable());
       }
     }
     return panel;
@@ -295,7 +284,6 @@ public abstract class IntroduceFieldCentralPanel {
   protected void enableFinal(boolean enable){
     myCbFinal.setEnabled(enable);
   }
-
 
   public void saveFinalState() {
     if (myCbFinal != null && myCbFinal.isEnabled()) {

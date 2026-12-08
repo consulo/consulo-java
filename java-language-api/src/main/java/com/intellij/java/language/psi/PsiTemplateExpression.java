@@ -11,7 +11,6 @@ import org.jspecify.annotations.Nullable;
  * @author Bas Leijdekkers
  */
 public interface PsiTemplateExpression extends PsiExpression, PsiCall {
-
   /**
    * @return the template processor expression.
    */
