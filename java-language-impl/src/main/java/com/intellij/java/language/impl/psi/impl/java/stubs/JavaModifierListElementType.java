@@ -24,6 +24,7 @@ import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.ast.LighterAST;
 import consulo.language.ast.LighterASTNode;
+import consulo.language.psi.stub.IStubElementType;
 import consulo.language.psi.stub.IndexSink;
 import consulo.language.psi.stub.StubElement;
 import consulo.language.psi.stub.StubInputStream;
@@ -31,7 +32,6 @@ import consulo.language.psi.stub.StubOutputStream;
 
 import java.io.IOException;
 
-import static com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType.*;
 
 /**
  * @author max
@@ -80,7 +80,9 @@ public class JavaModifierListElementType extends JavaStubElementType<PsiModifier
   }
 
   private static boolean shouldCreateStub(IElementType parentType) {
-    return parentType != null && parentType != LOCAL_VARIABLE && parentType != RESOURCE_VARIABLE && parentType != RESOURCE_LIST;
+    // only the modifier list of a stubbed owner: the one of a local, resource or pattern variable has no parent stub,
+    // and whether its code block is walked at all differs between the light and the full stub builders
+    return parentType instanceof IStubElementType;
   }
 
   @Override
