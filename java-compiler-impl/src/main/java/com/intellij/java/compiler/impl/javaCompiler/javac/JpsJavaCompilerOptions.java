@@ -25,4 +25,13 @@ public class JpsJavaCompilerOptions
 	public boolean DEPRECATION = true;
 	public String ADDITIONAL_OPTIONS_STRING = "";
 	public int MAXIMUM_HEAP_SIZE = 128;
+
+	public void copyFrom(JpsJavaCompilerOptions other)
+	{
+		DEBUGGING_INFO = other.DEBUGGING_INFO;
+		GENERATE_NO_WARNINGS = other.GENERATE_NO_WARNINGS;
+		DEPRECATION = other.DEPRECATION;
+		ADDITIONAL_OPTIONS_STRING = other.ADDITIONAL_OPTIONS_STRING;
+		MAXIMUM_HEAP_SIZE = other.MAXIMUM_HEAP_SIZE;
+	}
 }

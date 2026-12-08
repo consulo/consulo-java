@@ -21,20 +21,13 @@ import consulo.annotation.component.ServiceImpl;
 import consulo.component.persist.PersistentStateComponent;
 import consulo.component.persist.State;
 import consulo.component.persist.Storage;
-import consulo.component.persist.StoragePathMacros;
 import consulo.project.Project;
 import consulo.project.macro.ProjectPathMacroManager;
-import consulo.util.xml.serializer.XmlSerializerUtil;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 @Singleton
-@State(
-  name = "JavacCompilerConfiguration",
-  storages = {
-    @Storage(file = StoragePathMacros.PROJECT_CONFIG_DIR + "/compiler.xml")
-  }
-)
+@State(name = "JavacCompilerConfiguration", storages = @Storage("compiler"))
 @ServiceAPI(ComponentScope.PROJECT)
 @ServiceImpl
 public class JavacCompilerConfiguration implements PersistentStateComponent<JpsJavaCompilerOptions> {
@@ -54,7 +47,7 @@ public class JavacCompilerConfiguration implements PersistentStateComponent<JpsJ
   @Override
   public JpsJavaCompilerOptions getState() {
     JpsJavaCompilerOptions state = new JpsJavaCompilerOptions();
-    XmlSerializerUtil.copyBean(mySettings, state);
+    state.copyFrom(mySettings);
     state.ADDITIONAL_OPTIONS_STRING =
       ProjectPathMacroManager.getInstance(myProject).collapsePathsRecursively(state.ADDITIONAL_OPTIONS_STRING);
     return state;
@@ -62,6 +55,6 @@ public class JavacCompilerConfiguration implements PersistentStateComponent<JpsJ
 
   @Override
   public void loadState(JpsJavaCompilerOptions state) {
-    XmlSerializerUtil.copyBean(state, mySettings);
+    mySettings.copyFrom(state);
   }
 }

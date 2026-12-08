@@ -14,12 +14,10 @@ import consulo.language.util.ModuleUtilCore;
 import consulo.module.Module;
 import consulo.module.ModuleManager;
 import consulo.project.Project;
-import consulo.util.lang.Couple;
-import consulo.util.lang.Pair;
+import consulo.util.io.FileUtil;
 import consulo.util.lang.StringUtil;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.jdom.Element;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -29,16 +27,10 @@ import java.util.*;
 @State(name = "JavaCompilerConfiguration", storages = @Storage("compiler"))
 @ServiceAPI(ComponentScope.PROJECT)
 @ServiceImpl
-public class JavaCompilerConfiguration implements PersistentStateComponent<Element> {
+public class JavaCompilerConfiguration implements PersistentStateComponent<JavaCompilerConfigurationState> {
     public static JavaCompilerConfiguration getInstance(Project project) {
         return project.getInstance(JavaCompilerConfiguration.class);
     }
-
-    public static final String ANNOTATION_PROCESSING = "annotation-processing";
-
-    public static final String ADD_NOTNULL_ASSERTIONS = "add-not-null-assertions";
-    public static final String NAME = "name";
-    public static final String ENABLED = "enabled";
 
     public static final String DEFAULT_COMPILER = "JavacCompiler";
 
@@ -92,147 +84,130 @@ public class JavaCompilerConfiguration implements PersistentStateComponent<Eleme
         return null;
     }
 
-    @Nullable
     @Override
-    public Element getState() {
-        Element parentNode = new Element("state");
+    public JavaCompilerConfigurationState getState() {
+        JavaCompilerConfigurationState state = new JavaCompilerConfigurationState();
+        state.compiler = myBackendCompiler == null ? DEFAULT_COMPILER : myBackendCompiler.getClass().getSimpleName();
+        state.addNotNullAssertions = myAddNotNullAssertions;
 
-        Element annotationProcessingSettings = addChild(parentNode, ANNOTATION_PROCESSING);
-        Element defaultProfileElem = addChild(annotationProcessingSettings, "profile").setAttribute("default", "true");
-        AnnotationProcessorProfileSerializer.writeExternal(myDefaultProcessorsProfile, defaultProfileElem);
+        List<JavaCompilerConfigurationState.Profile> profiles = state.profiles;
+        profiles.add(toState(myDefaultProcessorsProfile, true));
         for (ProcessorConfigProfile profile : myModuleProcessorProfiles) {
-            Element profileElem = addChild(annotationProcessingSettings, "profile").setAttribute("default", "false");
-            AnnotationProcessorProfileSerializer.writeExternal(profile, profileElem);
+            profiles.add(toState(profile, false));
         }
-
-        parentNode.setAttribute(
-            "compiler",
-            myBackendCompiler == null ? DEFAULT_COMPILER : myBackendCompiler.getClass().getSimpleName()
-        );
-        if (myAddNotNullAssertions) {
-            parentNode.setAttribute(ADD_NOTNULL_ASSERTIONS, String.valueOf(Boolean.TRUE));
-        }
-        return parentNode;
-    }
-
-    private static Element addChild(Element parent, String childName) {
-        Element child = new Element(childName);
-        parent.addContent(child);
-        return child;
+        return state;
     }
 
     @Override
-    public void loadState(Element parentNode) {
-        myBackendCompiler = findCompiler(parentNode.getAttributeValue("compiler"));
-        myAddNotNullAssertions = Boolean.parseBoolean(parentNode.getAttributeValue(ADD_NOTNULL_ASSERTIONS, String.valueOf(Boolean.FALSE)));
+    public void loadState(JavaCompilerConfigurationState state) {
+        myBackendCompiler = findCompiler(state.compiler);
+        myAddNotNullAssertions = state.addNotNullAssertions;
 
-        Element annotationProcessingSettings = parentNode.getChild(ANNOTATION_PROCESSING);
-        if (annotationProcessingSettings != null) {
-            List profiles = annotationProcessingSettings.getChildren("profile");
-            if (!profiles.isEmpty()) {
-                for (Object elem : profiles) {
-                    Element profileElement = (Element) elem;
-                    boolean isDefault = "true".equals(profileElement.getAttributeValue("default"));
-                    if (isDefault) {
-                        AnnotationProcessorProfileSerializer.readExternal(myDefaultProcessorsProfile, profileElement);
-                    }
-                    else {
-                        ProcessorConfigProfile profile = new ProcessorConfigProfileImpl("");
-                        AnnotationProcessorProfileSerializer.readExternal(profile, profileElement);
-                        myModuleProcessorProfiles.add(profile);
-                    }
-                }
+        myModuleProcessorProfiles.clear();
+        myProcessorsProfilesMap = null;
+
+        for (JavaCompilerConfigurationState.Profile profileState : state.profiles) {
+            if (profileState.isDefault) {
+                fromState(profileState, myDefaultProcessorsProfile);
             }
             else {
-                // assuming older format
-                loadProfilesFromOldFormat(annotationProcessingSettings);
+                ProcessorConfigProfile profile = new ProcessorConfigProfileImpl("");
+                fromState(profileState, profile);
+                myModuleProcessorProfiles.add(profile);
             }
         }
     }
 
-    private void loadProfilesFromOldFormat(Element processing) {
-        // collect data
-        boolean isEnabled = Boolean.parseBoolean(processing.getAttributeValue(ENABLED, "false"));
-        boolean isUseClasspath = Boolean.parseBoolean(processing.getAttributeValue("useClasspath", "true"));
-        StringBuilder processorPath = new StringBuilder();
-        Set<String> optionPairs = new HashSet<>();
-        Set<String> processors = new HashSet<>();
-        List<Pair<String, String>> modulesToProcess = new ArrayList<>();
+    private static JavaCompilerConfigurationState.Profile toState(ProcessorConfigProfile profile, boolean isDefault) {
+        JavaCompilerConfigurationState.Profile state = new JavaCompilerConfigurationState.Profile();
+        state.isDefault = isDefault;
+        state.name = profile.getName();
+        state.enabled = profile.isEnabled();
 
-        for (Object child : processing.getChildren("processorPath")) {
-            Element pathElement = (Element) child;
-            String path = pathElement.getAttributeValue("value", (String) null);
-            if (path != null) {
-                if (processorPath.length() > 0) {
-                    processorPath.append(File.pathSeparator);
+        String srcDirName = profile.getGeneratedSourcesDirectoryName(false);
+        if (!ProcessorConfigProfile.DEFAULT_PRODUCTION_DIR_NAME.equals(srcDirName)) {
+            state.sourceOutputDir = new JavaCompilerConfigurationState.SourceOutputDir();
+            state.sourceOutputDir.name = srcDirName;
+        }
+
+        String testSrcDirName = profile.getGeneratedSourcesDirectoryName(true);
+        if (!ProcessorConfigProfile.DEFAULT_TESTS_DIR_NAME.equals(testSrcDirName)) {
+            state.sourceTestOutputDir = new JavaCompilerConfigurationState.SourceTestOutputDir();
+            state.sourceTestOutputDir.name = testSrcDirName;
+        }
+
+        if (profile.isOutputRelativeToContentRoot()) {
+            state.outputRelativeToContentRoot = new JavaCompilerConfigurationState.OutputRelativeToContentRoot();
+            state.outputRelativeToContentRoot.value = true;
+        }
+
+        Map<String, String> options = profile.getProcessorOptions();
+        for (String key : sorted(options.keySet())) {
+            state.options.put(key, options.get(key));
+        }
+
+        state.processors.addAll(sorted(profile.getProcessors()));
+
+        state.processorPath.useClasspath = profile.isObtainProcessorsFromClasspath();
+        String path = profile.getProcessorPath();
+        if (!StringUtil.isEmpty(path)) {
+            for (String entry : StringUtil.split(path, File.pathSeparator)) {
+                state.processorPath.entries.add(FileUtil.toSystemIndependentName(entry));
+            }
+        }
+
+        state.modules.addAll(sorted(profile.getModuleNames()));
+        return state;
+    }
+
+    private static void fromState(JavaCompilerConfigurationState.Profile state, ProcessorConfigProfile profile) {
+        profile.setName(state.name);
+        profile.setEnabled(state.enabled);
+
+        profile.setGeneratedSourcesDirectoryName(state.sourceOutputDir != null ? state.sourceOutputDir.name : null, false);
+        profile.setGeneratedSourcesDirectoryName(state.sourceTestOutputDir != null ? state.sourceTestOutputDir.name : null, true);
+        profile.setOutputRelativeToContentRoot(state.outputRelativeToContentRoot != null && state.outputRelativeToContentRoot.value);
+
+        profile.clearProcessorOptions();
+        for (Map.Entry<String, String> entry : state.options.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue();
+            if (!StringUtil.isEmptyOrSpaces(key) && value != null) {
+                profile.setOption(key, value);
+            }
+        }
+
+        profile.clearProcessors();
+        for (String name : state.processors) {
+            if (!StringUtil.isEmptyOrSpaces(name)) {
+                profile.addProcessor(name);
+            }
+        }
+
+        profile.setObtainProcessorsFromClasspath(state.processorPath.useClasspath);
+        StringBuilder pathBuilder = new StringBuilder();
+        for (String path : state.processorPath.entries) {
+            if (!StringUtil.isEmptyOrSpaces(path)) {
+                if (!pathBuilder.isEmpty()) {
+                    pathBuilder.append(File.pathSeparator);
                 }
-                processorPath.append(path);
+                pathBuilder.append(FileUtil.toSystemDependentName(path));
             }
         }
+        profile.setProcessorPath(pathBuilder.toString());
 
-        for (Object child : processing.getChildren("processor")) {
-            Element processorElement = (Element) child;
-            String proc = processorElement.getAttributeValue(NAME, (String) null);
-            if (proc != null) {
-                processors.add(proc);
-            }
-            StringTokenizer tokenizer = new StringTokenizer(processorElement.getAttributeValue("options", ""), " ", false);
-            while (tokenizer.hasMoreTokens()) {
-                String pair = tokenizer.nextToken();
-                optionPairs.add(pair);
+        profile.clearModuleNames();
+        for (String name : state.modules) {
+            if (!StringUtil.isEmptyOrSpaces(name)) {
+                profile.addModuleName(name);
             }
         }
+    }
 
-        for (Object child : processing.getChildren("processModule")) {
-            Element moduleElement = (Element) child;
-            String name = moduleElement.getAttributeValue(NAME, (String) null);
-            if (name == null) {
-                continue;
-            }
-            String dir = moduleElement.getAttributeValue("generatedDirName", (String) null);
-            modulesToProcess.add(Couple.of(name, dir));
-        }
-
-        myDefaultProcessorsProfile.setEnabled(false);
-        myDefaultProcessorsProfile.setObtainProcessorsFromClasspath(isUseClasspath);
-        if (processorPath.length() > 0) {
-            myDefaultProcessorsProfile.setProcessorPath(processorPath.toString());
-        }
-        if (!optionPairs.isEmpty()) {
-            for (String pair : optionPairs) {
-                int index = pair.indexOf("=");
-                if (index > 0) {
-                    myDefaultProcessorsProfile.setOption(pair.substring(0, index), pair.substring(index + 1));
-                }
-            }
-        }
-        for (String processor : processors) {
-            myDefaultProcessorsProfile.addProcessor(processor);
-        }
-
-        Map<String, Set<String>> dirNameToModulesMap = new HashMap<>();
-        for (Pair<String, String> moduleDirPair : modulesToProcess) {
-            String dir = moduleDirPair.getSecond();
-            Set<String> set = dirNameToModulesMap.get(dir);
-            if (set == null) {
-                set = new HashSet<>();
-                dirNameToModulesMap.put(dir, set);
-            }
-            set.add(moduleDirPair.getFirst());
-        }
-
-        int profileIndex = 0;
-        for (Map.Entry<String, Set<String>> entry : dirNameToModulesMap.entrySet()) {
-            String dirName = entry.getKey();
-            ProcessorConfigProfile profile = new ProcessorConfigProfileImpl(myDefaultProcessorsProfile);
-            profile.setName("Profile" + (++profileIndex));
-            profile.setEnabled(isEnabled);
-            profile.setGeneratedSourcesDirectoryName(dirName, false);
-            for (String moduleName : entry.getValue()) {
-                profile.addModuleName(moduleName);
-            }
-            myModuleProcessorProfiles.add(profile);
-        }
+    private static List<String> sorted(Collection<String> values) {
+        List<String> result = new ArrayList<>(values);
+        result.sort(String.CASE_INSENSITIVE_ORDER);
+        return result;
     }
 
     @RequiredReadAction

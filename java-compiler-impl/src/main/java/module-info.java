@@ -46,4 +46,6 @@ module consulo.java.compiler.impl {
     exports com.intellij.java.compiler.impl.options;
     exports com.intellij.java.compiler.impl.util.cls;
     exports consulo.java.compiler.impl.javaCompiler.ui;
+
+    opens com.intellij.java.compiler.impl.javaCompiler to consulo.util.xml.serializer;
 }
