@@ -142,7 +142,7 @@ public class ClsFileImpl extends PsiBinaryFileImpl
     @Override
     @RequiredReadAction
     public PsiPackageStatement getPackageStatement() {
-        @SuppressWarnings("unchecked") final StubElement<PsiPackageStatement> child =
+        @SuppressWarnings("unchecked") StubElement<PsiPackageStatement> child =
             (StubElement<PsiPackageStatement>) getStub().findChildStubByType(JavaStubElementTypes.PACKAGE_STATEMENT);
         return child == null ? null : child.getPsi();
     }

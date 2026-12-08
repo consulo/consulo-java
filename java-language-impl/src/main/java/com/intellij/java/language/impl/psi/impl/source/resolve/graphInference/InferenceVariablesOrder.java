@@ -41,16 +41,16 @@ public class InferenceVariablesOrder {
       if (var.getInstantiation() != PsiType.NULL) {
         continue;
       }
-      final InferenceGraphNode<InferenceVariable> node = nodes.get(var);
-      final Set<InferenceVariable> dependencies = var.getDependencies(session);
+      InferenceGraphNode<InferenceVariable> node = nodes.get(var);
+      Set<InferenceVariable> dependencies = var.getDependencies(session);
       for (InferenceVariable dependentVariable : dependencies) {
-        final InferenceGraphNode<InferenceVariable> dependency = nodes.get(dependentVariable);
+        InferenceGraphNode<InferenceVariable> dependency = nodes.get(dependentVariable);
         if (dependency != null) {
           node.addDependency(dependency);
         }
       }
     }
-    final ArrayList<InferenceGraphNode<InferenceVariable>> acyclicNodes = initNodes(nodes.values());
+    ArrayList<InferenceGraphNode<InferenceVariable>> acyclicNodes = initNodes(nodes.values());
     return ContainerUtil.map(acyclicNodes, new Function<InferenceGraphNode<InferenceVariable>, List<InferenceVariable>>() {
       @Override
       public List<InferenceVariable> apply(InferenceGraphNode<InferenceVariable> node) {
@@ -60,8 +60,8 @@ public class InferenceVariablesOrder {
   }
 
   public static <T> List<List<InferenceGraphNode<T>>> tarjan(Collection<InferenceGraphNode<T>> nodes) {
-    final ArrayList<List<InferenceGraphNode<T>>> result = new ArrayList<List<InferenceGraphNode<T>>>();
-    final Stack<InferenceGraphNode<T>> currentStack = new Stack<InferenceGraphNode<T>>();
+    ArrayList<List<InferenceGraphNode<T>>> result = new ArrayList<List<InferenceGraphNode<T>>>();
+    Stack<InferenceGraphNode<T>> currentStack = new Stack<InferenceGraphNode<T>>();
     int index = 0;
     for (InferenceGraphNode<T> node : nodes) {
       if (node.index == -1) {
@@ -72,8 +72,8 @@ public class InferenceVariablesOrder {
   }
 
   public static <T> ArrayList<InferenceGraphNode<T>> initNodes(Collection<InferenceGraphNode<T>> allNodes) {
-    final List<List<InferenceGraphNode<T>>> nodes = tarjan(allNodes);
-    final ArrayList<InferenceGraphNode<T>> acyclicNodes = new ArrayList<InferenceGraphNode<T>>();
+    List<List<InferenceGraphNode<T>>> nodes = tarjan(allNodes);
+    ArrayList<InferenceGraphNode<T>> acyclicNodes = new ArrayList<InferenceGraphNode<T>>();
     for (List<InferenceGraphNode<T>> cycle : nodes) {
       acyclicNodes.add(InferenceGraphNode.merge(cycle, allNodes));
     }
@@ -104,12 +104,12 @@ public class InferenceVariablesOrder {
     }
 
 
-    private static <T> InferenceGraphNode<T> merge(final List<InferenceGraphNode<T>> cycle, final Collection<InferenceGraphNode<T>> allNodes) {
+    private static <T> InferenceGraphNode<T> merge( List<InferenceGraphNode<T>> cycle, Collection<InferenceGraphNode<T>> allNodes) {
       assert !cycle.isEmpty();
-      final InferenceGraphNode<T> root = cycle.get(0);
+      InferenceGraphNode<T> root = cycle.get(0);
       if (cycle.size() > 1) {
         for (int i = 1; i < cycle.size(); i++) {
-          final InferenceGraphNode<T> cycleNode = cycle.get(i);
+          InferenceGraphNode<T> cycleNode = cycle.get(i);
 
           root.copyFrom(cycleNode);
           root.filterInterCycleDependencies();
@@ -129,7 +129,7 @@ public class InferenceVariablesOrder {
       for (Iterator<InferenceGraphNode<T>> iterator = myDependencies.iterator(); iterator.hasNext(); ) {
         InferenceGraphNode<T> d = iterator.next();
         assert d.myValue.size() >= 1;
-        final T initialNodeValue = d.myValue.get(0);
+        T initialNodeValue = d.myValue.get(0);
         if (myValue.contains(initialNodeValue)) {
           includeSelfDependency = true;
           iterator.remove();
@@ -141,7 +141,7 @@ public class InferenceVariablesOrder {
       }
     }
 
-    private void copyFrom(final InferenceGraphNode<T> cycleNode) {
+    private void copyFrom( InferenceGraphNode<T> cycleNode) {
       myValue.addAll(cycleNode.myValue);
       myDependencies.addAll(cycleNode.myDependencies);
     }
@@ -163,7 +163,7 @@ public class InferenceVariablesOrder {
       }
 
       if (currentNode.lowlink == currentNode.index) {
-        final ArrayList<InferenceGraphNode<T>> arrayList = new ArrayList<InferenceGraphNode<T>>();
+        ArrayList<InferenceGraphNode<T>> arrayList = new ArrayList<InferenceGraphNode<T>>();
         InferenceGraphNode<T> cyclicNode;
         do {
           cyclicNode = currentStack.pop();

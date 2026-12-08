@@ -31,10 +31,10 @@ import org.jspecify.annotations.Nullable;
 public class WrapArrayToArraysAsListFix extends MethodArgumentFix {
   public static final ArgumentFixerActionFactory REGISTAR = new MyFixerActionFactory();
 
-  protected WrapArrayToArraysAsListFix(final PsiExpressionList list,
-                                       final int i,
-                                       final PsiType toType,
-                                       final ArgumentFixerActionFactory fixerActionFactory) {
+  protected WrapArrayToArraysAsListFix( PsiExpressionList list,
+                                       int i,
+                                       PsiType toType,
+                                       ArgumentFixerActionFactory fixerActionFactory) {
     super(list, i, toType, fixerActionFactory);
   }
 
@@ -51,47 +51,47 @@ public class WrapArrayToArraysAsListFix extends MethodArgumentFix {
 
     @Nullable
     @Override
-    protected PsiExpression getModifiedArgument(final PsiExpression expression,
-                                                final PsiType toType) throws IncorrectOperationException {
-      final PsiType exprType = expression.getType();
+    protected PsiExpression getModifiedArgument( PsiExpression expression,
+                                                PsiType toType) throws IncorrectOperationException {
+      PsiType exprType = expression.getType();
       if (!(exprType instanceof PsiArrayType && toType instanceof PsiClassType)) {
         return null;
       }
-      final PsiClass resolvedToType = ((PsiClassType) toType).resolve();
+      PsiClass resolvedToType = ((PsiClassType) toType).resolve();
       if (resolvedToType == null) {
         return null;
       }
-      final PsiClass javaUtilList = getJavaUtilList(expression);
+      PsiClass javaUtilList = getJavaUtilList(expression);
       if (javaUtilList == null || !InheritanceUtil.isInheritorOrSelf(javaUtilList, resolvedToType, true)) {
         return null;
       }
-      final PsiType[] parameters = ((PsiClassType) toType).getParameters();
-      final PsiType arrayComponentType = ((PsiArrayType) exprType).getComponentType();
+      PsiType[] parameters = ((PsiClassType) toType).getParameters();
+      PsiType arrayComponentType = ((PsiArrayType) exprType).getComponentType();
       if (!(parameters.length == 1 && parameters[0].equals(arrayComponentType))) {
         return null;
       }
 
-      final String rawNewExpression = String.format("java.util.Arrays.asList(%s)", expression.getText());
-      final Project project = expression.getProject();
-      final PsiExpression newExpression = JavaPsiFacade.getInstance(project).getElementFactory()
+      String rawNewExpression = String.format("java.util.Arrays.asList(%s)", expression.getText());
+      Project project = expression.getProject();
+      PsiExpression newExpression = JavaPsiFacade.getInstance(project).getElementFactory()
           .createExpressionFromText(rawNewExpression, null);
       return (PsiExpression) JavaCodeStyleManager.getInstance(project).shortenClassReferences(newExpression);
     }
 
     @Nullable
-    private static PsiClass getJavaUtilList(final PsiElement context) {
+    private static PsiClass getJavaUtilList( PsiElement context) {
       return JavaPsiFacade.getInstance(context.getProject()).findClass(CommonClassNames.JAVA_UTIL_LIST, context.getResolveScope());
     }
 
     @Override
-    public boolean areTypesConvertible(final PsiType exprType,
-                                       final PsiType parameterType,
-                                       final PsiElement context) {
+    public boolean areTypesConvertible( PsiType exprType,
+                                       PsiType parameterType,
+                                       PsiElement context) {
       return true;
     }
 
     @Override
-    public MethodArgumentFix createFix(final PsiExpressionList list, final int i, final PsiType toType) {
+    public MethodArgumentFix createFix( PsiExpressionList list, int i, PsiType toType) {
       return new WrapArrayToArraysAsListFix(list, i, toType, this);
     }
   }

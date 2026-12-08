@@ -34,13 +34,13 @@ public class StaticImportResolveProcessor extends BaseScopeProcessor implements 
   private final List<JavaResolveResult> myClassResult = new SmartList<JavaResolveResult>();
   private final List<JavaResolveResult> myResults = new SmartList<JavaResolveResult>();
 
-  public StaticImportResolveProcessor(final PsiImportStaticReferenceElement reference) {
+  public StaticImportResolveProcessor( PsiImportStaticReferenceElement reference) {
     myReference = reference;
     myName = myReference.getReferenceName();
   }
 
   @Override
-  public boolean execute(final PsiElement candidate, final ResolveState state) {
+  public boolean execute( PsiElement candidate, ResolveState state) {
     if (candidate instanceof PsiMember && ((PsiModifierListOwner) candidate).hasModifierProperty(PsiModifier.STATIC)) {
       if (candidate instanceof PsiField) {
         if (checkDomination((PsiMember) candidate, myFieldResults)) return true;
@@ -55,10 +55,10 @@ public class StaticImportResolveProcessor extends BaseScopeProcessor implements 
     return true;
   }
 
-  private static boolean checkDomination(final PsiMember candidate, final List<JavaResolveResult> results) {
+  private static boolean checkDomination( PsiMember candidate, List<JavaResolveResult> results) {
     if (results.size() > 0) {
       for (ListIterator<JavaResolveResult> i = results.listIterator(results.size()); i.hasPrevious(); ) {
-        final Domination domination = dominates(candidate, (PsiMember) i.previous().getElement());
+        Domination domination = dominates(candidate, (PsiMember) i.previous().getElement());
         if (domination == Domination.DOMINATED_BY) {
           return true;
         } else if (domination == Domination.DOMINATES) {
@@ -69,9 +69,9 @@ public class StaticImportResolveProcessor extends BaseScopeProcessor implements 
     return false;
   }
 
-  private static Domination dominates(final PsiMember member1, final PsiMember member2) {
-    final PsiClass class1 = member1.getContainingClass();
-    final PsiClass class2 = member2.getContainingClass();
+  private static Domination dominates( PsiMember member1, PsiMember member2) {
+    PsiClass class1 = member1.getContainingClass();
+    PsiClass class2 = member2.getContainingClass();
     if (class1 != null && class2 != null) {
       if (class1.isInheritor(class2, true)) {
         return Domination.DOMINATES;
@@ -83,12 +83,12 @@ public class StaticImportResolveProcessor extends BaseScopeProcessor implements 
   }
 
   @Override
-  public String getName(final ResolveState state) {
+  public String getName( ResolveState state) {
     return myName;
   }
 
   @Override
-  public <T> T getHint(final Key<T> hintKey) {
+  public <T> T getHint( Key<T> hintKey) {
     if (hintKey == NameHint.KEY) {
       //noinspection unchecked
       return (T) this;
@@ -111,7 +111,7 @@ public class StaticImportResolveProcessor extends BaseScopeProcessor implements 
     return myResults.toArray(new JavaResolveResult[myResults.size()]);
   }
 
-  private static void filterInvalid(final List<JavaResolveResult> resultList) {
+  private static void filterInvalid( List<JavaResolveResult> resultList) {
     if (resultList.isEmpty()) return;
     for (ListIterator<JavaResolveResult> i = resultList.listIterator(resultList.size()); i.hasPrevious(); ) {
       if (!i.previous().isValidResult()) i.remove();
@@ -121,15 +121,15 @@ public class StaticImportResolveProcessor extends BaseScopeProcessor implements 
   private static class OurResolveResult extends CandidateInfo {
     private final PsiImportStaticReferenceElement myReference;
 
-    public OurResolveResult(final PsiElement candidate, final PsiImportStaticReferenceElement reference) {
+    public OurResolveResult( PsiElement candidate, PsiImportStaticReferenceElement reference) {
       super(candidate, PsiSubstitutor.EMPTY);
       myReference = reference;
     }
 
     @Override
     public boolean isAccessible() {
-      final PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(myReference.getProject()).getResolveHelper();
-      final PsiElement element = getElement();
+      PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(myReference.getProject()).getResolveHelper();
+      PsiElement element = getElement();
       return element instanceof PsiMember && resolveHelper.isAccessible((PsiMember) element, myReference, null);
     }
 

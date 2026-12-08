@@ -103,7 +103,7 @@ public class ArrayRendererConfigurable implements UnnamedConfigurable, Configura
 
 			if (showBigRangeWarning && (newEndIndex - newStartIndex > 10000))
 			{
-				final int answer =
+				int answer =
 					Messages.showOkCancelDialog(
 						myPanel.getRootPane(), 
 						DebuggerBundle.message("warning.range.too.big", Application.get().getName()),
@@ -133,8 +133,8 @@ public class ArrayRendererConfigurable implements UnnamedConfigurable, Configura
 		myEndIndex = new JTextField(5);
 		myEntriesLimit = new JTextField(5);
 
-		final FontMetrics fontMetrics = myStartIndex.getFontMetrics(myStartIndex.getFont());
-		final Dimension minSize = new Dimension(myStartIndex.getPreferredSize());
+		FontMetrics fontMetrics = myStartIndex.getFontMetrics(myStartIndex.getFont());
+		Dimension minSize = new Dimension(myStartIndex.getPreferredSize());
 		//noinspection HardCodedStringLiteral
 		minSize.width = fontMetrics.stringWidth("AAAAA");
 		myStartIndex.setMinimumSize(minSize);
@@ -163,11 +163,11 @@ public class ArrayRendererConfigurable implements UnnamedConfigurable, Configura
 		// push other components up
 		myPanel.add(new JLabel(), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 0.0, 1.0, GridBagConstraints.WEST, GridBagConstraints.NONE, JBUI.emptyInsets(), 0, 0));
 
-		final DocumentListener listener = new DocumentListener()
+		DocumentListener listener = new DocumentListener()
 		{
 			private void updateEntriesLimit()
 			{
-				final boolean state = myIndexUpdateEnabled;
+				boolean state = myIndexUpdateEnabled;
 				myIndexUpdateEnabled = false;
 				try
 				{
@@ -206,7 +206,7 @@ public class ArrayRendererConfigurable implements UnnamedConfigurable, Configura
 		{
 			private void updateEndIndex()
 			{
-				final boolean state = myEntriesLimitUpdateEnabled;
+				boolean state = myEntriesLimitUpdateEnabled;
 				myEntriesLimitUpdateEnabled = false;
 				try
 				{
@@ -269,7 +269,7 @@ public class ArrayRendererConfigurable implements UnnamedConfigurable, Configura
 		{
 			return true;
 		}
-		final boolean valuesEqual = (myRenderer.myEndIndex == cloneRenderer.myEndIndex) && (myRenderer.myStartIndex == cloneRenderer.myStartIndex) && (myRenderer.myEntriesLimit == cloneRenderer
+		boolean valuesEqual = (myRenderer.myEndIndex == cloneRenderer.myEndIndex) && (myRenderer.myStartIndex == cloneRenderer.myStartIndex) && (myRenderer.myEntriesLimit == cloneRenderer
 				.myEntriesLimit);
 		return !valuesEqual;
 	}

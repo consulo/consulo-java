@@ -186,11 +186,11 @@ public abstract class DataFlowInspectionBase extends AbstractBaseJavaLocalInspec
       public void visitMethodReferenceExpression(PsiMethodReferenceExpression expression) {
         super.visitMethodReferenceExpression(expression);
         if (!state.REPORT_UNSOUND_WARNINGS) return;
-        final PsiElement resolve = expression.resolve();
+        PsiElement resolve = expression.resolve();
         if (resolve instanceof PsiMethod) {
-          final PsiType methodReturnType = ((PsiMethod)resolve).getReturnType();
+          PsiType methodReturnType = ((PsiMethod)resolve).getReturnType();
           if (TypeConversionUtil.isPrimitiveWrapper(methodReturnType) && NullableNotNullManager.isNullable((PsiMethod)resolve)) {
-            final PsiType returnType = LambdaUtil.getFunctionalInterfaceReturnType(expression);
+            PsiType returnType = LambdaUtil.getFunctionalInterfaceReturnType(expression);
             if (TypeConversionUtil.isPrimitiveAndNotNull(returnType) && !PsiTypes.voidType().equals(returnType)) {
               holder.registerProblem(expression, JavaAnalysisBundle.message("dataflow.message.unboxing.method.reference"));
             }
@@ -304,7 +304,7 @@ public abstract class DataFlowInspectionBase extends AbstractBaseJavaLocalInspec
   }
 
   private void createDescription(DataFlowInspectionStateBase state, ProblemsHolder holder,
-                                 final DataFlowInstructionVisitor visitor,
+                                 DataFlowInstructionVisitor visitor,
                                  PsiElement scope,
                                  Instruction [] instructions) {
     ProblemReporter reporter = new ProblemReporter(holder, scope);
@@ -861,7 +861,7 @@ public abstract class DataFlowInspectionBase extends AbstractBaseJavaLocalInspec
   private void reportNullableReturns(DataFlowInspectionStateBase state, ProblemReporter reporter,
                                      List<NullabilityProblem<?>> problems,
                                      PsiElement block) {
-    final PsiMethod method = getScopeMethod(block);
+    PsiMethod method = getScopeMethod(block);
     if (method == null) return;
     NullableNotNullManager manager = NullableNotNullManager.getInstance(method.getProject());
     NullabilityAnnotationInfo info = manager.findEffectiveNullabilityInfo(method);
@@ -904,13 +904,13 @@ public abstract class DataFlowInspectionBase extends AbstractBaseJavaLocalInspec
     for (NullabilityProblem<PsiExpression> problem : StreamEx.of(problems).map(NullabilityProblemKind.nullableReturn::asMyProblem)
       .nonNull()) {
       if (problem == null) continue;
-      final PsiExpression anchor = problem.getAnchor();
+      PsiExpression anchor = problem.getAnchor();
       PsiExpression expr = problem.getDereferencedExpression();
 
       boolean exactlyNull = problem.isAlwaysNull(state.IGNORE_ASSERT_STATEMENTS);
       if (!state.REPORT_UNSOUND_WARNINGS && !exactlyNull) continue;
       if (nullability == Nullability.NOT_NULL) {
-        final String text;
+        String text;
         if (parametricReturn || anno == null) {
           // The return type is a (parametric) type variable that may be instantiated as non-null:
           // a @Nullable upper bound, an unspecified bound, or a plain unannotated type parameter.
@@ -933,14 +933,14 @@ public abstract class DataFlowInspectionBase extends AbstractBaseJavaLocalInspec
         reporter.registerProblem(expr, text, fixes.toArray(LocalQuickFix.EMPTY_ARRAY));
       }
       else {
-        final String defaultNullable = manager.getDefaultAnnotation(Nullability.NULLABLE, anchor);
+        String defaultNullable = manager.getDefaultAnnotation(Nullability.NULLABLE, anchor);
         if (AnnotationUtil.isAnnotatingApplicable(anchor, defaultNullable)) {
-          final String presentableNullable = StringUtil.getShortName(defaultNullable);
-          final String text = exactlyNull
+          String presentableNullable = StringUtil.getShortName(defaultNullable);
+          String text = exactlyNull
                               ? JavaAnalysisBundle.message("dataflow.message.return.null.from.notnullable", presentableNullable)
                               : JavaAnalysisBundle.message("dataflow.message.return.nullable.from.notnullable", presentableNullable);
           PsiMethod surroundingMethod = PsiTreeUtil.getParentOfType(anchor, PsiMethod.class, true, PsiLambdaExpression.class);
-          final LocalQuickFix fix = surroundingMethod == null ? null :
+          LocalQuickFix fix = surroundingMethod == null ? null :
                                     AddAnnotationPsiFix.createAddNullableFix(surroundingMethod);
           reporter.registerProblem(expr, text, LocalQuickFix.notNullElements(fix));
         }

@@ -33,7 +33,7 @@ public class InstructionParser
 
 	public void parse()
 	{
-		final int codeEnd = myCode.length;
+		int codeEnd = myCode.length;
 		int v = 0;
 		int instructionIndex = 0;
 		while(v < codeEnd)
@@ -50,7 +50,7 @@ public class InstructionParser
 					break;
 				case Bytecodes.IMPLVAR_INSN:
 				{
-					final int varOpcode;
+					int varOpcode;
 					if(opcode > Bytecodes.ISTORE)
 					{
 						opcode -= Bytecodes.ISTORE_0;
@@ -61,7 +61,7 @@ public class InstructionParser
 						opcode -= Bytecodes.ILOAD_0;
 						varOpcode = Bytecodes.ILOAD + (opcode >> 2);
 					}
-					final String signature = getVarInstructionTypeSignature(varOpcode);
+					String signature = getVarInstructionTypeSignature(varOpcode);
 					if(signature != null)
 					{
 						localVariableInstructionFound(varOpcode, opcode & 0x3, signature);
@@ -78,7 +78,7 @@ public class InstructionParser
 				case Bytecodes.WIDE_INSN:
 				{
 					opcode = myCode[v + 1] & 0xFF;
-					final String signature = getVarInstructionTypeSignature(opcode);
+					String signature = getVarInstructionTypeSignature(opcode);
 					if(signature != null)
 					{
 						localVariableInstructionFound(opcode, readUnsignedShort(v + 2), signature);
@@ -100,19 +100,19 @@ public class InstructionParser
 					int min = readInt(v + 4);
 					int max = readInt(v + 8);
 					v += 12;
-					final int length = max - min + 1;
+					int length = max - min + 1;
 					v += 4 * length;
 					break;
 				case Bytecodes.LOOK_INSN:
 					// skips 0 to 3 padding bytes
 					v = v + 4 - (v & 3);
 					// reads instruction
-					final int len = readInt(v + 4);
+					int len = readInt(v + 4);
 					v += 8 * (len + 1);
 					break;
 				case Bytecodes.VAR_INSN:
 				{
-					final String signature = getVarInstructionTypeSignature(opcode);
+					String signature = getVarInstructionTypeSignature(opcode);
 					if(signature != null)
 					{
 						localVariableInstructionFound(opcode, myCode[v + 1] & 0xFF, signature);
@@ -155,7 +155,7 @@ public class InstructionParser
 					break;
 				case Bytecodes.IINC_INSN:
 				{
-					final String signature = getVarInstructionTypeSignature(opcode);
+					String signature = getVarInstructionTypeSignature(opcode);
 					if(signature != null)
 					{
 						localVariableInstructionFound(opcode, myCode[v + 1] & 0xFF, signature);
@@ -171,15 +171,15 @@ public class InstructionParser
 		}
 	}
 
-	private int readUnsignedShort(final int index)
+	private int readUnsignedShort( int index)
 	{
-		final byte[] b = myCode;
+		byte[] b = myCode;
 		return ((b[index] & 0xFF) << 8) | (b[index + 1] & 0xFF);
 	}
 
-	public int readInt(final int index)
+	public int readInt( int index)
 	{
-		final byte[] b = myCode;
+		byte[] b = myCode;
 		return ((b[index] & 0xFF) << 24) | ((b[index + 1] & 0xFF) << 16) | ((b[index + 2] & 0xFF) << 8) | (b[index + 3] & 0xFF);
 	}
 

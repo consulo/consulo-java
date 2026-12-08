@@ -11,13 +11,13 @@ public class StringBufferReplaceableByString {
 
   public void foo1()
   {
-    final StringBuffer buffer = new StringBuffer().append('a');
+    StringBuffer buffer = new StringBuffer().append('a');
     System.out.println(buffer.toString());
   }
 
   public void foo2()
   {
-    final StringBuffer buffer = new StringBuffer("foo").append("bar");
+    StringBuffer buffer = new StringBuffer("foo").append("bar");
     System.out.println(buffer.toString());
   }
 

@@ -63,7 +63,7 @@ public class ExceptionWorker {
     myCache = cache;
   }
 
-  public void execute(final String line, final int textEndOffset) {
+  public void execute( String line, int textEndOffset) {
     myResult = null;
     myInfo = parseExceptionLine(line);
     if (myInfo == null) {
@@ -72,16 +72,16 @@ public class ExceptionWorker {
 
     myMethod = myInfo.getSecond().substring(line);
 
-    final int lparenthIndex = myInfo.third.getStartOffset();
-    final int rparenthIndex = myInfo.third.getEndOffset();
-    final String fileAndLine = line.substring(lparenthIndex + 1, rparenthIndex).trim();
+    int lparenthIndex = myInfo.third.getStartOffset();
+    int rparenthIndex = myInfo.third.getEndOffset();
+    String fileAndLine = line.substring(lparenthIndex + 1, rparenthIndex).trim();
 
-    final int colonIndex = fileAndLine.lastIndexOf(':');
+    int colonIndex = fileAndLine.lastIndexOf(':');
     if (colonIndex < 0) {
       return;
     }
 
-    final int lineNumber = getLineNumber(fileAndLine.substring(colonIndex + 1));
+    int lineNumber = getLineNumber(fileAndLine.substring(colonIndex + 1));
     if (lineNumber < 0) {
       return;
     }
@@ -106,10 +106,10 @@ public class ExceptionWorker {
     if (!file.getName().equalsIgnoreCase(shortFileName)) return null;
     */
 
-    final int textStartOffset = textEndOffset - line.length();
+    int textStartOffset = textEndOffset - line.length();
 
-    final int highlightStartOffset = textStartOffset + lparenthIndex + 1;
-    final int highlightEndOffset = textStartOffset + rparenthIndex;
+    int highlightStartOffset = textStartOffset + lparenthIndex + 1;
+    int highlightEndOffset = textStartOffset + rparenthIndex;
 
     ProjectFileIndex index = ProjectRootManager.getInstance(myProject).getFileIndex();
     List<VirtualFile> virtualFilesInLibraries = new ArrayList<VirtualFile>();
@@ -174,7 +174,7 @@ public class ExceptionWorker {
 
   //todo [roma] regexp
   @Nullable
-  static Trinity<TextRange, TextRange, TextRange> parseExceptionLine(final String line) {
+  static Trinity<TextRange, TextRange, TextRange> parseExceptionLine( String line) {
     int startIdx;
     if (line.startsWith(AT_PREFIX)) {
       startIdx = 0;
@@ -197,12 +197,12 @@ public class ExceptionWorker {
       return null;
     }
 
-    final int lParenIdx = line.lastIndexOf('(', rParenIdx);
+    int lParenIdx = line.lastIndexOf('(', rParenIdx);
     if (lParenIdx < 0) {
       return null;
     }
 
-    final int dotIdx = line.lastIndexOf('.', lParenIdx);
+    int dotIdx = line.lastIndexOf('.', lParenIdx);
     if (dotIdx < 0 || dotIdx < startIdx) {
       return null;
     }
@@ -215,7 +215,7 @@ public class ExceptionWorker {
   private static int handleSpaces(String line, int pos, int delta, boolean skip) {
     int len = line.length();
     while (pos >= 0 && pos < len) {
-      final char c = line.charAt(pos);
+      char c = line.charAt(pos);
       if (skip != Character.isSpaceChar(c)) {
         break;
       }

@@ -76,27 +76,27 @@ public class CodeFragmentFactoryContextWrapper extends CodeFragmentFactory {
     return myDelegate.getEvaluatorBuilder();
   }
 
-  private PsiElement wrapContext(Project project, final PsiElement originalContext) {
+  private PsiElement wrapContext(Project project, PsiElement originalContext) {
     if (project.isDefault()) {
       return originalContext;
     }
     PsiElement context = originalContext;
-    final DebugProcessImpl process = DebuggerManagerEx.getInstanceEx(project).getContext().getDebugProcess();
+    DebugProcessImpl process = DebuggerManagerEx.getInstanceEx(project).getContext().getDebugProcess();
     if (process != null) {
-      final Map<ObjectReference, ValueMarkup> markupMap = ValueDescriptorImpl.getMarkupMap(process);
+      Map<ObjectReference, ValueMarkup> markupMap = ValueDescriptorImpl.getMarkupMap(process);
       if (markupMap != null && markupMap.size() > 0) {
         final Pair<String, Map<String, ObjectReference>> markupVariables = createMarkupVariablesText(markupMap);
         int offset = markupVariables.getFirst().length() - 1;
-        final TextWithImportsImpl textWithImports = new TextWithImportsImpl(CodeFragmentKind.CODE_BLOCK, markupVariables.getFirst(), "", myDelegate.getFileType());
-        final JavaCodeFragment codeFragment = myDelegate.createCodeFragment(textWithImports, context, project);
+        TextWithImportsImpl textWithImports = new TextWithImportsImpl(CodeFragmentKind.CODE_BLOCK, markupVariables.getFirst(), "", myDelegate.getFileType());
+        JavaCodeFragment codeFragment = myDelegate.createCodeFragment(textWithImports, context, project);
         codeFragment.accept(new JavaRecursiveElementVisitor() {
           @Override
           public void visitLocalVariable(PsiLocalVariable variable) {
-            final String name = variable.getName();
+            String name = variable.getName();
             variable.putUserData(LABEL_VARIABLE_VALUE_KEY, markupVariables.getSecond().get(name));
           }
         });
-        final PsiElement newContext = codeFragment.findElementAt(offset);
+        PsiElement newContext = codeFragment.findElementAt(offset);
         if (newContext != null) {
           context = newContext;
         }
@@ -106,18 +106,18 @@ public class CodeFragmentFactoryContextWrapper extends CodeFragmentFactory {
   }
 
   private static Pair<String, Map<String, ObjectReference>> createMarkupVariablesText(Map<ObjectReference, ValueMarkup> markupMap) {
-    final Map<String, ObjectReference> reverseMap = new HashMap<>();
-    final StringBuilder buffer = new StringBuilder();
+    Map<String, ObjectReference> reverseMap = new HashMap<>();
+    StringBuilder buffer = new StringBuilder();
     for (Iterator<Map.Entry<ObjectReference, ValueMarkup>> it = markupMap.entrySet().iterator(); it.hasNext(); ) {
       Map.Entry<ObjectReference, ValueMarkup> entry = it.next();
-      final ObjectReference objectRef = entry.getKey();
-      final ValueMarkup markup = entry.getValue();
+      ObjectReference objectRef = entry.getKey();
+      ValueMarkup markup = entry.getValue();
       String labelName = markup.getText();
       if (!StringUtil.isJavaIdentifier(labelName)) {
         continue;
       }
       try {
-        final String typeName = objectRef.type().name();
+        String typeName = objectRef.type().name();
         labelName += DEBUG_LABEL_SUFFIX;
         if (buffer.length() > 0) {
           buffer.append("\n");

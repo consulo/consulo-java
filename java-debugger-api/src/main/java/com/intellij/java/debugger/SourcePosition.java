@@ -91,7 +91,7 @@ public abstract class SourcePosition implements Navigatable {
         }
 
         @Override
-        public void navigate(final boolean requestFocus) {
+        public void navigate( boolean requestFocus) {
             ApplicationManager.getApplication().invokeLater(() -> {
                 if (!canNavigate()) {
                     return;
@@ -101,17 +101,17 @@ public abstract class SourcePosition implements Navigatable {
         }
 
         @Override
-        public Editor openEditor(final boolean requestFocus) {
-            final PsiFile psiFile = getFile();
-            final Project project = psiFile.getProject();
+        public Editor openEditor( boolean requestFocus) {
+            PsiFile psiFile = getFile();
+            Project project = psiFile.getProject();
             if (project.isDisposed()) {
                 return null;
             }
-            final VirtualFile virtualFile = psiFile.getVirtualFile();
+            VirtualFile virtualFile = psiFile.getVirtualFile();
             if (virtualFile == null || !virtualFile.isValid()) {
                 return null;
             }
-            final int offset = getOffset();
+            int offset = getOffset();
             if (offset < 0) {
                 return null;
             }
@@ -131,7 +131,7 @@ public abstract class SourcePosition implements Navigatable {
             if (myModificationStamp != myFile.getModificationStamp()) {
                 return true;
             }
-            final PsiElement psiElement = myPsiElement;
+            PsiElement psiElement = myPsiElement;
             return psiElement != null && !ReadAction.compute(psiElement::isValid);
         }
 
@@ -163,7 +163,7 @@ public abstract class SourcePosition implements Navigatable {
         }
 
         protected int calcLine() {
-            final PsiFile file = getFile();
+            PsiFile file = getFile();
             Document document = null;
             try {
                 document = PsiDocumentManager.getInstance(file.getProject()).getDocument(file);
@@ -183,8 +183,8 @@ public abstract class SourcePosition implements Navigatable {
         }
 
         protected int calcOffset() {
-            final PsiFile file = getFile();
-            final Document document = PsiDocumentManager.getInstance(file.getProject()).getDocument(file);
+            PsiFile file = getFile();
+            Document document = PsiDocumentManager.getInstance(file.getProject()).getDocument(file);
             if (document != null) {
                 try {
                     return document.getLineStartOffset(calcLine());
@@ -204,7 +204,7 @@ public abstract class SourcePosition implements Navigatable {
                 return psiFile;
             }
 
-            final Document document = PsiDocumentManager.getInstance(psiFile.getProject()).getDocument(psiFile);
+            Document document = PsiDocumentManager.getInstance(psiFile.getProject()).getDocument(psiFile);
             if (document == null) {
                 return null;
             }
@@ -231,7 +231,7 @@ public abstract class SourcePosition implements Navigatable {
 
             PsiElement element;
             while (true) {
-                final CharSequence charsSequence = document.getCharsSequence();
+                CharSequence charsSequence = document.getCharsSequence();
                 for (; startOffset < charsSequence.length(); startOffset++) {
                     char c = charsSequence.charAt(startOffset);
                     if (c != ' ' && c != '\t') {

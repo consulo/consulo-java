@@ -6,6 +6,6 @@ import java.util.HashSet;
 
 public class SetReplaceableByEnumSetInspection {
     public static void main(String[] args) {   
-        final HashSet<MyEnum> myEnums = new HashSet<MyEnum>(); 
+        HashSet<MyEnum> myEnums = new HashSet<MyEnum>();
     }
 }

@@ -37,7 +37,7 @@ public abstract class TreeClassChooserFactory {
     return project.getInstance(TreeClassChooserFactory.class);
   }
 
-  public abstract TreeClassChooser createWithInnerClassesScopeChooser(String title, GlobalSearchScope scope, final ClassFilter classFilter, @Nullable PsiClass initialClass);
+  public abstract TreeClassChooser createWithInnerClassesScopeChooser(String title, GlobalSearchScope scope, ClassFilter classFilter, @Nullable PsiClass initialClass);
 
 
   public abstract TreeClassChooser createNoInnerClassesScopeChooser(String title, GlobalSearchScope scope, ClassFilter classFilter, @Nullable PsiClass initialClass);

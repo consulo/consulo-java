@@ -53,7 +53,7 @@ public abstract class TypeRenderer implements Renderer
 	{
 		try
 		{
-			final TypeRenderer cloned = (TypeRenderer) super.clone();
+			TypeRenderer cloned = (TypeRenderer) super.clone();
 			cloned.myProperties = myProperties.clone();
 			return cloned;
 		}

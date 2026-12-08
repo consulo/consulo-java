@@ -88,7 +88,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
   }
 
   private JComponent createTipContent(String tipText, DebuggerTreeNodeImpl node) {
-    final JToolTip tooltip = new JToolTip();
+    JToolTip tooltip = new JToolTip();
 
     if (tipText == null) {
       tooltip.setTipText(tipText);
@@ -100,16 +100,16 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
       rootSize.height -= (borderInsets.top + borderInsets.bottom) * 2;
 
       StringBuilder tipBuilder = new StringBuilder();
-      final String markupText = node.getMarkupTooltipText();
+      String markupText = node.getMarkupTooltipText();
       if (markupText != null) {
         tipBuilder.append(markupText);
       }
 
       if (!tipText.isEmpty()) {
-        final StringTokenizer tokenizer = new StringTokenizer(tipText, "\n ", true);
+        StringTokenizer tokenizer = new StringTokenizer(tipText, "\n ", true);
 
         while (tokenizer.hasMoreElements()) {
-          final String each = tokenizer.nextElement();
+          String each = tokenizer.nextElement();
           if ("\n".equals(each)) {
             tipBuilder.append("<br>");
           }
@@ -134,7 +134,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
     TreePath path = null;
 
     if (candidate != null) {
-      final Point treePoint = SwingUtilities.convertPoint(candidate.getComponent(), candidate.getPoint(), this);
+      Point treePoint = SwingUtilities.convertPoint(candidate.getComponent(), candidate.getPoint(), this);
       if (GeometryUtil.isWithin(new Rectangle(0, 0, getWidth(), getHeight()), treePoint)) {
         path = getPathForLocation(treePoint.x, treePoint.y);
       }
@@ -148,10 +148,10 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
 
     if (path == null) return null;
 
-    final int row = getRowForPath(path);
+    int row = getRowForPath(path);
     if (row == -1) return null;
 
-    final Rectangle bounds = getRowBounds(row);
+    Rectangle bounds = getRowBounds(row);
 
     return new MouseEvent(this, MouseEvent.MOUSE_MOVED, System.currentTimeMillis(), 0, bounds.x,
                           bounds.y + bounds.height - bounds.height / 4, 0, false);
@@ -159,7 +159,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
 
   @Nullable
   public JComponent createToolTip(MouseEvent e) {
-    final DebuggerTreeNodeImpl node = getNodeToShowTip(e);
+    DebuggerTreeNodeImpl node = getNodeToShowTip(e);
     if (node == null) {
       return null;
     }
@@ -170,30 +170,30 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
 
     myCurrentTooltipNode = node;
 
-    final String toolTipText = getTipText(node);
+    String toolTipText = getTipText(node);
     if (toolTipText == null) {
       return null;
     }
 
-    final JComponent tipContent = createTipContent(toolTipText, node);
-    final JScrollPane scrollPane = ScrollPaneFactory.createScrollPane(tipContent);
+    JComponent tipContent = createTipContent(toolTipText, node);
+    JScrollPane scrollPane = ScrollPaneFactory.createScrollPane(tipContent);
     scrollPane.setBorder(null);
     scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
     scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
 
-    final Point point = e.getPoint();
+    Point point = e.getPoint();
     SwingUtilities.convertPointToScreen(point, e.getComponent());
     Rectangle tipRectangle = new Rectangle(point, tipContent.getPreferredSize());
 
-    final Rectangle screen = ScreenUtil.getScreenRectangle(point.x, point.y);
+    Rectangle screen = ScreenUtil.getScreenRectangle(point.x, point.y);
 
-    final JToolTip toolTip = new JToolTip();
+    JToolTip toolTip = new JToolTip();
 
     tipContent.addMouseListener(new HideTooltip(toolTip));
 
-    final Border tooltipBorder = toolTip.getBorder();
+    Border tooltipBorder = toolTip.getBorder();
     if (tooltipBorder != null) {
-      final Insets borderInsets = tooltipBorder.getBorderInsets(this);
+      Insets borderInsets = tooltipBorder.getBorderInsets(this);
       tipRectangle
         .setSize(tipRectangle.width + borderInsets.left + borderInsets.right, tipRectangle.height + borderInsets.top + borderInsets.bottom);
     }
@@ -206,17 +206,17 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
     tipRectangle.width += scrollPane.getVerticalScrollBar().getPreferredSize().width;
 
 
-    final int maxWidth = (int)(screen.width - screen.width * .25);
+    int maxWidth = (int)(screen.width - screen.width * .25);
     if (tipRectangle.width > maxWidth) {
       tipRectangle.width = maxWidth;
     }
 
-    final Dimension prefSize = tipRectangle.getSize();
+    Dimension prefSize = tipRectangle.getSize();
 
     ScreenUtil.cropRectangleToFitTheScreen(tipRectangle);
 
     if (prefSize.width > tipRectangle.width) {
-      final int delta = prefSize.width - tipRectangle.width;
+      int delta = prefSize.width - tipRectangle.width;
       tipRectangle.x -= delta;
       if (tipRectangle.x < screen.x) {
         tipRectangle.x = screen.x + maxWidth / 2;
@@ -251,7 +251,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
           text = text.substring(1, text.length() - 1);
         }
 
-        final String tipText = prepareToolTipText(text);
+        String tipText = prepareToolTipText(text);
         if (!tipText.isEmpty() &&
             (tipText.indexOf('\n') >= 0 || !getVisibleRect().contains(getRowBounds(getRowForPath(new TreePath(node.getPath())))))) {
           return tipText;
@@ -279,7 +279,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
     if (tabSize < 0) {
       tabSize = 0;
     }
-    final StringBuilder buf = new StringBuilder();
+    StringBuilder buf = new StringBuilder();
     boolean special = false;
     for (int idx = 0; idx < text.length(); idx++) {
       char c = text.charAt(idx);
@@ -314,7 +314,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
 
   @Override
   public void dispose() {
-    final JComponent tooltip = myCurrentTooltip;
+    JComponent tooltip = myCurrentTooltip;
     if (tooltip != null) {
       tooltip.setVisible(false);
     }
@@ -336,7 +336,7 @@ public class DebuggerTreeBase extends DnDAwareTree implements Disposable
     @Override
     public void mouseReleased(MouseEvent e) {
       if (UIUtil.isActionClick(e)) {
-        final Window wnd = SwingUtilities.getWindowAncestor(myToolTip);
+        Window wnd = SwingUtilities.getWindowAncestor(myToolTip);
         if (wnd instanceof JWindow) {
           wnd.setVisible(false);
         }

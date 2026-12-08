@@ -22,7 +22,7 @@ package com.intellij.java.analysis.impl.refactoring.util.duplicates;
 
 
 public class BreakReturnValue extends GotoReturnValue{
-  public boolean isEquivalent(final ReturnValue other) {
+  public boolean isEquivalent( ReturnValue other) {
     return other instanceof BreakReturnValue;
   }
 

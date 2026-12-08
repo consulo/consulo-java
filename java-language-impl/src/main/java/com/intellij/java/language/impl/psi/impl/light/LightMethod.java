@@ -221,7 +221,7 @@ public class LightMethod extends LightElement implements PsiMethod {
   }
 
   @Override
-  public boolean isEquivalentTo(final PsiElement another) {
+  public boolean isEquivalentTo( PsiElement another) {
     return PsiClassImplUtil.isMethodEquivalentTo(this, another);
   }
 

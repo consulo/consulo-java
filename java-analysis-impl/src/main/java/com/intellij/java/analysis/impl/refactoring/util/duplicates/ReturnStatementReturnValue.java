@@ -31,9 +31,9 @@ public class ReturnStatementReturnValue implements ReturnValue {
     return other instanceof ReturnStatementReturnValue;
   }
 
-  public PsiStatement createReplacement(final PsiMethod extractedMethod, final PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getProject());
+  public PsiStatement createReplacement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getProject());
     PsiReturnStatement returnStatement = (PsiReturnStatement)elementFactory.createStatementFromText("return x;", null);
     returnStatement = (PsiReturnStatement) styleManager.reformat(returnStatement);
     returnStatement.getReturnValue().replace(methodCallExpression);

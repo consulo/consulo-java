@@ -39,11 +39,11 @@ public class FieldInfo extends MemberInfo
 
 	public FieldInfo(int name,
 					 int descriptor,
-					 final int genericSignature,
+					 int genericSignature,
 					 int flags,
 					 ConstantValue value,
-					 final AnnotationConstantValue[] runtimeVisibleAnnotations,
-					 final AnnotationConstantValue[] runtimeInvisibleAnnotations)
+					 AnnotationConstantValue[] runtimeVisibleAnnotations,
+					 AnnotationConstantValue[] runtimeInvisibleAnnotations)
 	{
 		super(name, descriptor, genericSignature, flags, runtimeVisibleAnnotations, runtimeInvisibleAnnotations);
 		myConstantValue = value == null ? ConstantValue.EMPTY_CONSTANT_VALUE : value;

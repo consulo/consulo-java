@@ -52,7 +52,7 @@ class QualifyWithThisFix implements SyntheticIntentionAction {
 
   @Override
   public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-    final PsiThisExpression thisExpression =
+    PsiThisExpression thisExpression =
       RefactoringChangeUtil.createThisExpression(PsiManager.getInstance(project), myContainingClass);
     ((PsiReferenceExpression)myExpression).setQualifierExpression(thisExpression);
   }

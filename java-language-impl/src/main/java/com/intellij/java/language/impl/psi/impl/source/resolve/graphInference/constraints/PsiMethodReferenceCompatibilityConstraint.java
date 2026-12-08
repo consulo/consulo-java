@@ -51,29 +51,29 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
       return false;
     }
 
-    final PsiType groundTargetType = FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT);
-    final PsiClassType.ClassResolveResult classResolveResult = PsiUtil.resolveGenericsClassInType(groundTargetType);
-    final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(classResolveResult);
+    PsiType groundTargetType = FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT);
+    PsiClassType.ClassResolveResult classResolveResult = PsiUtil.resolveGenericsClassInType(groundTargetType);
+    PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(classResolveResult);
     if (interfaceMethod == null) {
       session.registerIncompatibleErrorMessage("No valid function type can be found for " + session.getPresentableText(myT));
       return false;
     }
 
-    final PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, classResolveResult);
-    final MethodSignature signature = interfaceMethod.getSignature(substitutor);
-    final PsiParameter[] targetParameters = interfaceMethod.getParameterList().getParameters();
-    final PsiType interfaceMethodReturnType = interfaceMethod.getReturnType();
-    final PsiType returnType = substitutor.substitute(interfaceMethodReturnType);
-    final PsiType[] typeParameters = myExpression.getTypeParameters();
+    PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, classResolveResult);
+    MethodSignature signature = interfaceMethod.getSignature(substitutor);
+    PsiParameter[] targetParameters = interfaceMethod.getParameterList().getParameters();
+    PsiType interfaceMethodReturnType = interfaceMethod.getReturnType();
+    PsiType returnType = substitutor.substitute(interfaceMethodReturnType);
+    PsiType[] typeParameters = myExpression.getTypeParameters();
 
-    final PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult = PsiMethodReferenceUtil.getQualifierResolveResult(myExpression);
+    PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult = PsiMethodReferenceUtil.getQualifierResolveResult(myExpression);
 
     if (myExpression.isExact()) {
-      final PsiMember applicableMember = myExpression.getPotentiallyApplicableMember();
+      PsiMember applicableMember = myExpression.getPotentiallyApplicableMember();
       LOG.assertTrue(applicableMember != null);
 
-      final PsiClass applicableMemberContainingClass = applicableMember.getContainingClass();
-      final PsiClass containingClass = qualifierResolveResult.getContainingClass();
+      PsiClass applicableMemberContainingClass = applicableMember.getContainingClass();
+      PsiClass containingClass = qualifierResolveResult.getContainingClass();
 
       PsiSubstitutor psiSubstitutor = getSubstitutor(signature, qualifierResolveResult, applicableMember, applicableMemberContainingClass, myExpression);
 
@@ -83,12 +83,12 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
           psiSubstitutor = psiSubstitutor.put(param, typeParameters[idx++]);
         }
       }
-      final PsiParameter[] parameters = applicableMember instanceof PsiMethod ? ((PsiMethod) applicableMember).getParameterList().getParameters() : PsiParameter.EMPTY_ARRAY;
+      PsiParameter[] parameters = applicableMember instanceof PsiMethod ? ((PsiMethod) applicableMember).getParameterList().getParameters() : PsiParameter.EMPTY_ARRAY;
       if (targetParameters.length == parameters.length + 1) {
-        final PsiType qualifierType = PsiMethodReferenceUtil.getQualifierType(myExpression);
-        final PsiClass qualifierClass = PsiUtil.resolveClassInType(qualifierType);
+        PsiType qualifierType = PsiMethodReferenceUtil.getQualifierType(myExpression);
+        PsiClass qualifierClass = PsiUtil.resolveClassInType(qualifierType);
         if (qualifierClass != null) {
-          final PsiType pType = signature.getParameterTypes()[0];
+          PsiType pType = signature.getParameterTypes()[0];
           constraints.add(new StrictSubtypingConstraint(session.substituteWithInferenceVariables(qualifierType), pType));
         }
         for (int i = 1; i < targetParameters.length; i++) {
@@ -107,7 +107,7 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
       if (!PsiType.VOID.equals(returnType) && returnType != null) {
         PsiType applicableMethodReturnType = null;
         if (applicableMember instanceof PsiMethod) {
-          final PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(myExpression, (PsiMethod) applicableMember);
+          PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(myExpression, (PsiMethod) applicableMember);
           applicableMethodReturnType = getClassReturnType != null ? getClassReturnType : ((PsiMethod) applicableMember).getReturnType();
         }
 
@@ -123,7 +123,7 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
         }
 
         if (applicableMethodReturnType != null) {
-          final PsiType capturedReturnType = PsiUtil.captureToplevelWildcards(psiSubstitutor.substitute(applicableMethodReturnType), myExpression);
+          PsiType capturedReturnType = PsiUtil.captureToplevelWildcards(psiSubstitutor.substitute(applicableMethodReturnType), myExpression);
           constraints.add(new TypeCompatibilityConstraint(returnType, session.substituteWithInferenceVariables(capturedReturnType)));
         }
       }
@@ -139,9 +139,9 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
       }
     }
 
-    final Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
-    final PsiType added = map.put(myExpression, session.startWithFreshVars(groundTargetType));
-    final JavaResolveResult resolve;
+    Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
+    PsiType added = map.put(myExpression, session.startWithFreshVars(groundTargetType));
+    JavaResolveResult resolve;
     try {
       resolve = myExpression.advancedResolve(true);
     } finally {
@@ -149,7 +149,7 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
         map.remove(myExpression);
       }
     }
-    final PsiElement element = resolve.getElement();
+    PsiElement element = resolve.getElement();
     if (element == null || resolve instanceof MethodCandidateInfo && !((MethodCandidateInfo) resolve).isApplicable()) {
       session.registerIncompatibleErrorMessage("No compile-time declaration for the method reference is found");
       return false;
@@ -160,16 +160,16 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
     }
 
     if (element instanceof PsiMethod) {
-      final PsiMethod method = (PsiMethod) element;
-      final PsiType referencedMethodReturnType;
-      final PsiClass containingClass = method.getContainingClass();
+      PsiMethod method = (PsiMethod) element;
+      PsiType referencedMethodReturnType;
+      PsiClass containingClass = method.getContainingClass();
       LOG.assertTrue(containingClass != null, method);
       PsiSubstitutor psiSubstitutor = getSubstitutor(signature, qualifierResolveResult, method, containingClass, myExpression);
 
       if (method.isConstructor()) {
         referencedMethodReturnType = JavaPsiFacade.getElementFactory(method.getProject()).createType(containingClass, PsiSubstitutor.EMPTY);
       } else {
-        final PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(myExpression, method);
+        PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(myExpression, method);
         referencedMethodReturnType = getClassReturnType != null ? getClassReturnType : method.getReturnType();
       }
       LOG.assertTrue(referencedMethodReturnType != null, method);
@@ -178,7 +178,7 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
       //  ii) the compile-time declaration is a generic method, and
       // iii) the return type of the compile-time declaration mentions at least one of the method's type parameters;
       if (typeParameters.length == 0 && method.getTypeParameters().length > 0) {
-        final PsiClass interfaceClass = classResolveResult.getElement();
+        PsiClass interfaceClass = classResolveResult.getElement();
         LOG.assertTrue(interfaceClass != null);
         if (PsiPolyExpressionUtil.mentionsTypeParameters(referencedMethodReturnType, Set.of(method.getTypeParameters()))) {
           session.initBounds(myExpression, psiSubstitutor, method.getTypeParameters());
@@ -206,7 +206,7 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
         session.initBounds(myExpression, containingClass.getTypeParameters());
       }
 
-      final PsiType capturedReturnType = PsiUtil.captureToplevelWildcards(psiSubstitutor.substitute(referencedMethodReturnType), myExpression);
+      PsiType capturedReturnType = PsiUtil.captureToplevelWildcards(psiSubstitutor.substitute(referencedMethodReturnType), myExpression);
       constraints.add(new TypeCompatibilityConstraint(returnType, session.substituteWithInferenceVariables(capturedReturnType)));
     }
 
@@ -217,8 +217,8 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
                                               PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult,
                                               PsiMember member,
                                               @Nullable PsiClass containingClass,
-                                              final PsiMethodReferenceExpression methodReferenceExpression) {
-    final PsiClass qContainingClass = qualifierResolveResult.getContainingClass();
+                                              PsiMethodReferenceExpression methodReferenceExpression) {
+    PsiClass qContainingClass = qualifierResolveResult.getContainingClass();
     PsiSubstitutor psiSubstitutor = qualifierResolveResult.getSubstitutor();
     if (qContainingClass != null && containingClass != null) {
       // 15.13.1 If the ReferenceType is a raw type, and there exists a parameterization of this type, T, that is a supertype of P1,
@@ -226,15 +226,15 @@ public class PsiMethodReferenceCompatibilityConstraint implements ConstraintForm
       // otherwise, the type to search is the same as the type of the first search. Again, the type arguments, if any, are given by the method reference.
       if (PsiUtil.isRawSubstitutor(qContainingClass, psiSubstitutor)) {
         if (member instanceof PsiMethod && PsiMethodReferenceUtil.isSecondSearchPossible(signature.getParameterTypes(), qualifierResolveResult, methodReferenceExpression)) {
-          final PsiType pType = PsiUtil.captureToplevelWildcards(signature.getParameterTypes()[0], methodReferenceExpression);
+          PsiType pType = PsiUtil.captureToplevelWildcards(signature.getParameterTypes()[0], methodReferenceExpression);
           psiSubstitutor = getParameterizedTypeSubstitutor(qContainingClass, pType);
         } else if (member instanceof PsiMethod && ((PsiMethod) member).isConstructor() || member instanceof PsiClass) {
           //15.13.1
           //If ClassType is a raw type, but is not a non-static member type of a raw type,
           //the candidate notional member methods are those specified in §15.9.3 for a class instance creation expression that uses <>
           //to elide the type arguments to a class.
-          final PsiResolveHelper helper = JavaPsiFacade.getInstance(methodReferenceExpression.getProject()).getResolveHelper();
-          final PsiType[] paramTypes = member instanceof PsiMethod ? ((PsiMethod) member).getSignature(PsiSubstitutor.EMPTY).getParameterTypes() : PsiType.EMPTY_ARRAY;
+          PsiResolveHelper helper = JavaPsiFacade.getInstance(methodReferenceExpression.getProject()).getResolveHelper();
+          PsiType[] paramTypes = member instanceof PsiMethod ? ((PsiMethod) member).getSignature(PsiSubstitutor.EMPTY).getParameterTypes() : PsiType.EMPTY_ARRAY;
           LOG.assertTrue(paramTypes.length == signature.getParameterTypes().length, "expr: " + methodReferenceExpression + "; " +
               paramTypes.length + "; " +
               Arrays.toString(signature.getParameterTypes()));

@@ -236,7 +236,7 @@ public final class JavaMethodContractUtil {
     String text = AnnotationUtil.getStringAttributeValue(contractAnno, null);
     if (text != null) {
       try {
-        final int paramCount = method.getParameterList().getParametersCount();
+        int paramCount = method.getParameterList().getParametersCount();
         List<StandardMethodContract> parsed = StandardMethodContract.parseContract(text);
         if (ContainerUtil.and(parsed, c -> c.getParameterCount() == paramCount)) {
           return parsed;

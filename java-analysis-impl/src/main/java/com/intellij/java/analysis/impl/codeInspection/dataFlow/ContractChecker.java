@@ -153,7 +153,7 @@ final class ContractChecker {
       }
     };
     PsiParameter[] parameters = method.getParameterList().getParameters();
-    final DfaMemoryState initialState = DfaUtil.createStateWithEnabledAssertions(factory);
+    DfaMemoryState initialState = DfaUtil.createStateWithEnabledAssertions(factory);
     for (int i = 0; i < contract.getParameterCount(); i++) {
       ValueConstraint constraint = contract.getParameterConstraint(i);
       DfaValue comparisonValue = constraint.getComparisonValue(factory);

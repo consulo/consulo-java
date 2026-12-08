@@ -41,7 +41,8 @@ final class RegExpEnumReference extends StringLiteralReference {
   }
 
   public Object[] getVariants() {
-    final Set<String> values = getEnumValues();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<String> values = getEnumValues();
     if (values == null || values.size() == 0) {
       return ArrayUtil.EMPTY_OBJECT_ARRAY;
     }
@@ -54,7 +55,8 @@ final class RegExpEnumReference extends StringLiteralReference {
 
   @Nullable
   public PsiElement resolve() {
-    final Set<String> values = getEnumValues();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<String> values = getEnumValues();
     return values != null ? values.contains(getValue()) ? myValue : null : null;
   }
 

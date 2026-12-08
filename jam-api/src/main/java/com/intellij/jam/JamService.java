@@ -73,7 +73,7 @@ public class JamService {
                                     Processor<PsiMember> processor) {
     if (checkClass) {
       if (checkDeep) {
-        for (final PsiClass curClass : getSuperClassList(psiClass)) {
+        for ( PsiClass curClass : getSuperClassList(psiClass)) {
           processor.process(curClass);
         }
       }
@@ -104,7 +104,7 @@ public class JamService {
   public <T extends JamElement> T getJamElement(PsiElement psi,
                                                 JamMemberMeta<? extends PsiModifierListOwner, ? extends T>... metas) {
     for (JamMemberMeta<? extends PsiModifierListOwner, ? extends T> meta : metas) {
-      final JamElement element = mySemService.getSemElement(meta.getJamKey(), psi);
+      JamElement element = mySemService.getSemElement(meta.getJamKey(), psi);
       if (element != null) return (T)element;
     }
     return null;
@@ -138,29 +138,29 @@ public class JamService {
 
   }
 
-  public <T extends JamElement> List<T> getJamClassElements(final JamMemberMeta<? super PsiClass, T> meta,
-                                                            final String anno,
-                                                            final GlobalSearchScope scope) {
+  public <T extends JamElement> List<T> getJamClassElements( JamMemberMeta<? super PsiClass, T> meta,
+                                                            String anno,
+                                                            GlobalSearchScope scope) {
     return getJamClassElements(meta.getJamKey(), anno, scope);
   }
 
-  public <T extends JamElement> List<T> getJamMethodElements(final JamMemberMeta<? super PsiMethod, T> meta,
-                                                             final String anno,
-                                                             final GlobalSearchScope scope) {
+  public <T extends JamElement> List<T> getJamMethodElements( JamMemberMeta<? super PsiMethod, T> meta,
+                                                             String anno,
+                                                             GlobalSearchScope scope) {
     return getJamMethodElements(meta.getJamKey(), anno, scope);
   }
 
-  public <T extends JamElement> List<T> getJamFieldElements(final JamMemberMeta<? super PsiField, T> meta,
-                                                            final String anno,
-                                                            final GlobalSearchScope scope) {
+  public <T extends JamElement> List<T> getJamFieldElements( JamMemberMeta<? super PsiField, T> meta,
+                                                            String anno,
+                                                            GlobalSearchScope scope) {
     return getJamFieldElements(meta.getJamKey(), anno, scope);
   }
 
-  public <T extends JamElement> List<T> getAnnotatedMembersList(final PsiClass psiClass,
-                                                                final boolean checkClass,
-                                                                final boolean checkMethods,
-                                                                final boolean checkFields,
-                                                                final boolean checkDeep,
+  public <T extends JamElement> List<T> getAnnotatedMembersList( PsiClass psiClass,
+                                                                boolean checkClass,
+                                                                boolean checkMethods,
+                                                                boolean checkFields,
+                                                                boolean checkDeep,
                                                                 final JamMemberMeta<? extends PsiMember, ? extends T>... metas) {
     final List<T> result = new ArrayList<>();
     processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Processor<PsiMember>() {
@@ -174,10 +174,10 @@ public class JamService {
     return result;
   }
 
-  public <T extends JamElement> List<T> getJamClassElements(final SemKey<T> c, final String anno, final GlobalSearchScope scope) {
+  public <T extends JamElement> List<T> getJamClassElements(final SemKey<T> c, String anno, GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiClass.class, anno, myPsiManager, scope, new Processor<PsiClass>() {
-      public boolean process(final PsiClass psiMember) {
+      public boolean process( PsiClass psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
         return true;
       }
@@ -185,10 +185,10 @@ public class JamService {
     return result;
   }
 
-  public <T extends JamElement> List<T> getJamMethodElements(final SemKey<T> c, final String anno, final GlobalSearchScope scope) {
+  public <T extends JamElement> List<T> getJamMethodElements(final SemKey<T> c, String anno, GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiMethod.class, anno, myPsiManager, scope, new Processor<PsiMethod>() {
-      public boolean process(final PsiMethod psiMember) {
+      public boolean process( PsiMethod psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
         return true;
       }
@@ -196,10 +196,10 @@ public class JamService {
     return result;
   }
 
-  public <T extends JamElement> List<T> getJamFieldElements(final SemKey<T> c, final String anno, final GlobalSearchScope scope) {
+  public <T extends JamElement> List<T> getJamFieldElements(final SemKey<T> c, String anno, GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiField.class, anno, myPsiManager, scope, new Processor<PsiField>() {
-      public boolean process(final PsiField psiMember) {
+      public boolean process( PsiField psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
         return true;
       }
@@ -208,11 +208,11 @@ public class JamService {
   }
 
   public <T extends JamElement> List<T> getJamParameterElements(final SemKey<T> c,
-                                                                final String anno,
-                                                                final GlobalSearchScope scope) {
+                                                                String anno,
+                                                                GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
     findAnnotatedElements(PsiParameter.class, anno, myPsiManager, scope, new Processor<PsiParameter>() {
-      public boolean process(final PsiParameter psiParameter) {
+      public boolean process( PsiParameter psiParameter) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiParameter));
         return true;
       }
@@ -220,12 +220,12 @@ public class JamService {
     return result;
   }
 
-  public <T extends JamElement> List<T> getAnnotatedMembersList(final PsiClass psiClass,
+  public <T extends JamElement> List<T> getAnnotatedMembersList( PsiClass psiClass,
                                                                 final SemKey<T> clazz,
-                                                                final boolean checkClass,
-                                                                final boolean checkMethods,
-                                                                final boolean checkFields,
-                                                                final boolean checkDeep) {
+                                                                boolean checkClass,
+                                                                boolean checkMethods,
+                                                                boolean checkFields,
+                                                                boolean checkDeep) {
     final List<T> result = new ArrayList<>();
     processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Processor<PsiMember>() {
       public boolean process(PsiMember member) {

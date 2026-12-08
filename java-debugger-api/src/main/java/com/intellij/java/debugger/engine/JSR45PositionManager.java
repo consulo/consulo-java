@@ -59,7 +59,7 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 	protected Matcher myGeneratedClassPatternMatcher;
 	private final Set<LanguageFileType> myFileTypes;
 
-	public JSR45PositionManager(DebugProcess debugProcess, Scope scope, final String stratumId, final LanguageFileType[] acceptedFileTypes, final SourcesFinder<Scope> sourcesFinder)
+	public JSR45PositionManager(DebugProcess debugProcess, Scope scope, String stratumId, LanguageFileType[] acceptedFileTypes, SourcesFinder<Scope> sourcesFinder)
 	{
 		myDebugProcess = debugProcess;
 		myScope = scope;
@@ -92,7 +92,7 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 	}
 
 	@Override
-	public SourcePosition getSourcePosition(final Location location) throws NoDataException
+	public SourcePosition getSourcePosition( Location location) throws NoDataException
 	{
 		SourcePosition sourcePosition = null;
 
@@ -120,12 +120,12 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 		return sourcePosition;
 	}
 
-	protected String getRelativeSourcePathByLocation(final Location location) throws AbsentInformationException
+	protected String getRelativeSourcePathByLocation( Location location) throws AbsentInformationException
 	{
 		return getRelativePath(location.sourcePath(myStratumId));
 	}
 
-	protected int getLineNumber(final Location location)
+	protected int getLineNumber( Location location)
 	{
 		return location.lineNumber(myStratumId);
 	}
@@ -135,16 +135,16 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 	{
 		checkSourcePositionFileType(classPosition);
 
-		final List<ReferenceType> referenceTypes = myDebugProcess.getVirtualMachineProxy().allClasses();
+		List<ReferenceType> referenceTypes = myDebugProcess.getVirtualMachineProxy().allClasses();
 
-		final List<ReferenceType> result = new ArrayList<>();
+		List<ReferenceType> result = new ArrayList<>();
 
-		for(final ReferenceType referenceType : referenceTypes)
+		for( ReferenceType referenceType : referenceTypes)
 		{
 			myGeneratedClassPatternMatcher.reset(referenceType.name());
 			if(myGeneratedClassPatternMatcher.matches())
 			{
-				final List<Location> locations = locationsOfClassAt(referenceType, classPosition);
+				List<Location> locations = locationsOfClassAt(referenceType, classPosition);
 				if(locations != null && locations.size() > 0)
 				{
 					result.add(referenceType);
@@ -161,9 +161,9 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 		return myFileTypes;
 	}
 
-	private void checkSourcePositionFileType(final SourcePosition classPosition) throws NoDataException
+	private void checkSourcePositionFileType( SourcePosition classPosition) throws NoDataException
 	{
-		final FileType fileType = classPosition.getFile().getFileType();
+		FileType fileType = classPosition.getFile().getFileType();
 		if(!myFileTypes.contains(fileType))
 		{
 			throw NoDataException.INSTANCE;
@@ -171,7 +171,7 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 	}
 
 	@Override
-	public List<Location> locationsOfLine(final ReferenceType type, final SourcePosition position) throws NoDataException
+	public List<Location> locationsOfLine( ReferenceType type, SourcePosition position) throws NoDataException
 	{
 		List<Location> locations = locationsOfClassAt(type, position);
 		return locations != null ? locations : Collections.emptyList();
@@ -189,10 +189,10 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 			{
 				try
 				{
-					final List<String> relativePaths = getRelativeSourePathsByType(type);
+					List<String> relativePaths = getRelativeSourePathsByType(type);
 					for(String relativePath : relativePaths)
 					{
-						final PsiFile file = mySourcesFinder.findSourceFile(relativePath, myDebugProcess.getProject(), myScope);
+						PsiFile file = mySourcesFinder.findSourceFile(relativePath, myDebugProcess.getProject(), myScope);
 						if(file != null && file.equals(position.getFile()))
 						{
 							return getLocationsOfLine(type, getSourceName(file.getName(), type), relativePath, position.getLine() + 1);
@@ -211,7 +211,7 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 
 			// Finds exact server file name (from available in type)
 			// This is needed because some servers (e.g. WebSphere) put not exact file name such as 'A.jsp  '
-			private String getSourceName(final String name, final ReferenceType type) throws AbsentInformationException
+			private String getSourceName( String name, ReferenceType type) throws AbsentInformationException
 			{
 				for(String sourceNameFromType : type.sourceNames(myStratumId))
 				{
@@ -225,12 +225,12 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 		});
 	}
 
-	protected List<String> getRelativeSourePathsByType(final ReferenceType type) throws AbsentInformationException
+	protected List<String> getRelativeSourePathsByType( ReferenceType type) throws AbsentInformationException
 	{
 		return type.sourcePaths(myStratumId).stream().map(this::getRelativePath).collect(Collectors.toList());
 	}
 
-	protected List<Location> getLocationsOfLine(final ReferenceType type, final String fileName, final String relativePath, final int lineNumber) throws AbsentInformationException
+	protected List<Location> getLocationsOfLine( ReferenceType type, String fileName, String relativePath, int lineNumber) throws AbsentInformationException
 	{
 		return type.locationsOfLine(myStratumId, fileName, lineNumber);
 	}
@@ -250,7 +250,7 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 		}, GENERATED_CLASS_PATTERN);
 	}
 
-	protected void onClassPrepare(final DebugProcess debuggerProcess, final ReferenceType referenceType, final SourcePosition position, final ClassPrepareRequestor requestor)
+	protected void onClassPrepare( DebugProcess debuggerProcess, ReferenceType referenceType, SourcePosition position, ClassPrepareRequestor requestor)
 	{
 		try
 		{
@@ -271,7 +271,7 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 		{
 			sourcePath = sourcePath.trim();
 			String generatedClassesPackage = getGeneratedClassesPackage();
-			final String prefix = generatedClassesPackage.replace('.', File.separatorChar);
+			String prefix = generatedClassesPackage.replace('.', File.separatorChar);
 
 			if(sourcePath.startsWith(prefix))
 			{

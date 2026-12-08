@@ -74,22 +74,25 @@ public class ClassUtil
 		return null;
 	}
 
-	public static void formatClassName(final PsiClass aClass, final StringBuilder buf)
+	public static void formatClassName( PsiClass aClass, StringBuilder buf)
 	{
-		final String qName = aClass.getQualifiedName();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qName = aClass.getQualifiedName();
 		if(qName != null)
 		{
 			buf.append(qName);
 		}
 		else
 		{
-			final PsiClass parentClass = getContainerClass(aClass);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass parentClass = getContainerClass(aClass);
 			if(parentClass != null)
 			{
 				formatClassName(parentClass, buf);
 				buf.append("$");
 				buf.append(getNonQualifiedClassIdx(aClass));
-				final String name = aClass.getName();
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = aClass.getName();
 				if(name != null)
 				{
 					buf.append(name);
@@ -99,7 +102,7 @@ public class ClassUtil
 	}
 
 	@Nullable
-	private static PsiClass getContainerClass(final PsiClass aClass)
+	private static PsiClass getContainerClass( PsiClass aClass)
 	{
 		PsiElement parent = aClass.getContext();
 		while(parent != null && !(parent instanceof PsiClass))
@@ -112,7 +115,8 @@ public class ClassUtil
 	public static int getNonQualifiedClassIdx(final PsiClass psiClass)
 	{
 		final int[] result = {-1};
-		final PsiClass containingClass = getContainerClass(psiClass);
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = getContainerClass(psiClass);
 		if(containingClass != null)
 		{
 			containingClass.accept(new JavaRecursiveElementVisitor()
@@ -146,12 +150,12 @@ public class ClassUtil
 		return result[0];
 	}
 
-	public static PsiClass findNonQualifiedClassByIndex(final String indexName, final PsiClass containingClass)
+	public static PsiClass findNonQualifiedClassByIndex( String indexName, PsiClass containingClass)
 	{
 		return findNonQualifiedClassByIndex(indexName, containingClass, false);
 	}
 
-	public static PsiClass findNonQualifiedClassByIndex(final String indexName, final PsiClass containingClass, final boolean jvmCompatible)
+	public static PsiClass findNonQualifiedClassByIndex( String indexName, final PsiClass containingClass, final boolean jvmCompatible)
 	{
 		String prefix = getDigitPrefix(indexName);
 		final int idx = prefix.length() > 0 ? Integer.parseInt(prefix) : -1;
@@ -202,7 +206,7 @@ public class ClassUtil
 			}
 
 			@Override
-			public void visitTypeParameter(final PsiTypeParameter classParameter)
+			public void visitTypeParameter( PsiTypeParameter classParameter)
 			{
 				if(!jvmCompatible)
 				{
@@ -222,7 +226,7 @@ public class ClassUtil
 		int i;
 		for(i = 0; i < indexName.length(); i++)
 		{
-			final char c = indexName.charAt(i);
+			char c = indexName.charAt(i);
 			if(!Character.isDigit(c))
 			{
 				break;
@@ -240,21 +244,21 @@ public class ClassUtil
 	 * @return found psiClass
 	 */
 	@Nullable
-	public static PsiClass findPsiClass(final PsiManager psiManager, String externalName)
+	public static PsiClass findPsiClass( PsiManager psiManager, String externalName)
 	{
 		return findPsiClass(psiManager, externalName, null, false);
 	}
 
 	@Nullable
-	public static PsiClass findPsiClass(final PsiManager psiManager, String externalName, PsiClass psiClass, boolean jvmCompatible)
+	public static PsiClass findPsiClass( PsiManager psiManager, String externalName, PsiClass psiClass, boolean jvmCompatible)
 	{
 		return findPsiClass(psiManager, externalName, psiClass, jvmCompatible, GlobalSearchScope.allScope(psiManager.getProject()));
 	}
 
 	@Nullable
-	public static PsiClass findPsiClass(final PsiManager psiManager, String externalName, @Nullable PsiClass psiClass, boolean jvmCompatible, final GlobalSearchScope scope)
+	public static PsiClass findPsiClass( PsiManager psiManager, String externalName, @Nullable PsiClass psiClass, boolean jvmCompatible, GlobalSearchScope scope)
 	{
-		final int topIdx = externalName.indexOf('$');
+		int topIdx = externalName.indexOf('$');
 		if(topIdx > -1)
 		{
 			if(psiClass == null)
@@ -275,12 +279,12 @@ public class ClassUtil
 	}
 
 	@Nullable
-	private static PsiClass findSubclass(final PsiManager psiManager, final String externalName, final PsiClass psiClass, final boolean jvmCompatible)
+	private static PsiClass findSubclass( PsiManager psiManager, String externalName, PsiClass psiClass, boolean jvmCompatible)
 	{
-		final int nextIdx = externalName.indexOf('$');
+		int nextIdx = externalName.indexOf('$');
 		if(nextIdx > -1)
 		{
-			final PsiClass anonymousClass = findNonQualifiedClassByIndex(externalName.substring(0, nextIdx), psiClass, jvmCompatible);
+			PsiClass anonymousClass = findNonQualifiedClassByIndex(externalName.substring(0, nextIdx), psiClass, jvmCompatible);
 			if(anonymousClass == null)
 			{
 				return null;
@@ -296,7 +300,7 @@ public class ClassUtil
 	@Nullable
 	public static String getJVMClassName(PsiClass aClass)
 	{
-		final PsiClass containingClass = aClass.getContainingClass();
+		PsiClass containingClass = aClass.getContainingClass();
 		if(containingClass != null)
 		{
 			String parentName = getJVMClassName(containingClass);
@@ -312,7 +316,7 @@ public class ClassUtil
 
 
 	@Nullable
-	public static PsiClass findPsiClassByJVMName(final PsiManager manager, final String jvmClassName)
+	public static PsiClass findPsiClassByJVMName( PsiManager manager, String jvmClassName)
 	{
 		return findPsiClass(manager, jvmClassName.replace('/', '.'), null, true);
 	}

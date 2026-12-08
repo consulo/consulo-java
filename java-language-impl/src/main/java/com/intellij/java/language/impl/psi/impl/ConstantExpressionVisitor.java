@@ -38,7 +38,7 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
 
   private final PsiConstantEvaluationHelper.AuxEvaluator myAuxEvaluator;
 
-  ConstantExpressionVisitor(Set<PsiVariable> visitedVars, boolean throwExceptionOnOverflow, final PsiConstantEvaluationHelper.AuxEvaluator auxEvaluator) {
+  ConstantExpressionVisitor(Set<PsiVariable> visitedVars, boolean throwExceptionOnOverflow, PsiConstantEvaluationHelper.AuxEvaluator auxEvaluator) {
     myVisitedVars = visitedVars;
     myThrowExceptionOnOverflow = throwExceptionOnOverflow;
     myAuxEvaluator = auxEvaluator;
@@ -70,13 +70,13 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
 
   @Override
   public void visitLiteralExpression(PsiLiteralExpression expression) {
-    final Object value = expression.getValue();
+    Object value = expression.getValue();
     myResult = value instanceof String ? myInterner.intern((String) value) : value;
   }
 
   @Override
   public void visitTypeCastExpression(PsiTypeCastExpression expression) {
-    final PsiTypeElement castTypeElement = expression.getCastType();
+    PsiTypeElement castTypeElement = expression.getCastType();
 
     PsiExpression operand = expression.getOperand();
     Object opValue = getStoredValue(operand);
@@ -156,13 +156,13 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
             value = Float.valueOf(((Number) lOperandValue).floatValue() + ((Number) rOperandValue).floatValue());
             checkRealNumberOverflow(value, lOperandValue, rOperandValue, expression);
           } else if (lOperandValue instanceof Long || rOperandValue instanceof Long) {
-            final long l = ((Number) lOperandValue).longValue();
-            final long r = ((Number) rOperandValue).longValue();
+            long l = ((Number) lOperandValue).longValue();
+            long r = ((Number) rOperandValue).longValue();
             value = Long.valueOf(l + r);
             checkAdditionOverflow(((Long) value).longValue() >= 0, l >= 0, r >= 0, expression);
           } else {
-            final int l = ((Number) lOperandValue).intValue();
-            final int r = ((Number) rOperandValue).intValue();
+            int l = ((Number) lOperandValue).intValue();
+            int r = ((Number) rOperandValue).intValue();
             value = Integer.valueOf(l + r);
             checkAdditionOverflow(((Integer) value).intValue() >= 0, l >= 0, r >= 0, expression);
           }
@@ -179,13 +179,13 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
           value = Float.valueOf(((Number) lOperandValue).floatValue() - ((Number) rOperandValue).floatValue());
           checkRealNumberOverflow(value, lOperandValue, rOperandValue, expression);
         } else if (lOperandValue instanceof Long || rOperandValue instanceof Long) {
-          final long l = ((Number) lOperandValue).longValue();
-          final long r = ((Number) rOperandValue).longValue();
+          long l = ((Number) lOperandValue).longValue();
+          long r = ((Number) rOperandValue).longValue();
           value = Long.valueOf(l - r);
           checkAdditionOverflow(((Long) value).longValue() >= 0, l >= 0, r < 0, expression);
         } else {
-          final int l = ((Number) lOperandValue).intValue();
-          final int r = ((Number) rOperandValue).intValue();
+          int l = ((Number) lOperandValue).intValue();
+          int r = ((Number) rOperandValue).intValue();
           value = Integer.valueOf(l - r);
           checkAdditionOverflow(((Integer) value).intValue() >= 0, l >= 0, r < 0, expression);
         }
@@ -261,13 +261,13 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
           value = Float.valueOf(((Number) lOperandValue).floatValue() * ((Number) rOperandValue).floatValue());
           checkRealNumberOverflow(value, lOperandValue, rOperandValue, expression);
         } else if (lOperandValue instanceof Long || rOperandValue instanceof Long) {
-          final long l = ((Number) lOperandValue).longValue();
-          final long r = ((Number) rOperandValue).longValue();
+          long l = ((Number) lOperandValue).longValue();
+          long r = ((Number) rOperandValue).longValue();
           value = Long.valueOf(l * r);
           checkMultiplicationOverflow(((Long) value).longValue(), l, r, expression);
         } else {
-          final int l = ((Number) lOperandValue).intValue();
-          final int r = ((Number) rOperandValue).intValue();
+          int l = ((Number) lOperandValue).intValue();
+          int r = ((Number) rOperandValue).intValue();
           value = Integer.valueOf(l * r);
           checkMultiplicationOverflow(((Integer) value).intValue(), l, r, expression);
         }
@@ -283,13 +283,13 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
           value = Float.valueOf(((Number) lOperandValue).floatValue() / ((Number) rOperandValue).floatValue());
           checkRealNumberOverflow(value, lOperandValue, rOperandValue, expression);
         } else if (lOperandValue instanceof Long || rOperandValue instanceof Long) {
-          final long r = ((Number) rOperandValue).longValue();
-          final long l = ((Number) lOperandValue).longValue();
+          long r = ((Number) rOperandValue).longValue();
+          long l = ((Number) lOperandValue).longValue();
           checkDivisionOverflow(l, r, Long.MIN_VALUE, expression);
           value = r == 0 ? null : Long.valueOf(l / r);
         } else {
-          final int r = ((Number) rOperandValue).intValue();
-          final int l = ((Number) lOperandValue).intValue();
+          int r = ((Number) rOperandValue).intValue();
+          int l = ((Number) lOperandValue).intValue();
           checkDivisionOverflow(l, r, Integer.MIN_VALUE, expression);
           value = r == 0 ? null : Integer.valueOf(l / r);
         }
@@ -307,13 +307,13 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
           value = Float.valueOf(((Number) lOperandValue).floatValue() % ((Number) rOperandValue).floatValue());
           checkRealNumberOverflow(value, lOperandValue, rOperandValue, expression);
         } else if (lOperandValue instanceof Long || rOperandValue instanceof Long) {
-          final long l = ((Number) lOperandValue).longValue();
-          final long r = ((Number) rOperandValue).longValue();
+          long l = ((Number) lOperandValue).longValue();
+          long r = ((Number) rOperandValue).longValue();
           checkDivisionOverflow(l, r, Long.MIN_VALUE, expression);
           value = r == 0 ? null : Long.valueOf(l % r);
         } else {
-          final int l = ((Number) lOperandValue).intValue();
-          final int r = ((Number) rOperandValue).intValue();
+          int l = ((Number) lOperandValue).intValue();
+          int r = ((Number) rOperandValue).intValue();
           checkDivisionOverflow(l, r, Integer.MIN_VALUE, expression);
           value = r == 0 ? null : Integer.valueOf(l % r);
         }
@@ -450,7 +450,7 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
   }
 
   @Override
-  public void visitMethodCallExpression(final PsiMethodCallExpression expression) {
+  public void visitMethodCallExpression( PsiMethodCallExpression expression) {
     myResult = myAuxEvaluator != null ? myAuxEvaluator.computeExpression(expression, this) : null;
   }
 
@@ -464,7 +464,7 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
       }
 
       PsiReferenceExpression qualifier = (PsiReferenceExpression) qualifierExpression;
-      final PsiElement resolved = qualifier.resolve();
+      PsiElement resolved = qualifier.resolve();
       if (resolved instanceof PsiJavaPackage) break;
       if (!(resolved instanceof PsiClass)) {
         myResult = null;
@@ -504,7 +504,7 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
     return o instanceof Long || o instanceof Integer || o instanceof Short || o instanceof Byte || o instanceof Character;
   }
 
-  private void checkDivisionOverflow(long l, final long r, long minValue, PsiElement expression) {
+  private void checkDivisionOverflow(long l, long r, long minValue, PsiElement expression) {
     if (!myThrowExceptionOnOverflow) return;
     if (r == 0) throw new ConstantEvaluationOverflowException(expression);
     if (r == -1 && l == minValue) throw new ConstantEvaluationOverflowException(expression);
@@ -541,12 +541,12 @@ class ConstantExpressionVisitor extends JavaElementVisitor implements PsiConstan
   }
 
   @Override
-  public Object computeExpression(final PsiExpression expression, final PsiConstantEvaluationHelper.AuxEvaluator auxEvaluator) {
+  public Object computeExpression( PsiExpression expression, PsiConstantEvaluationHelper.AuxEvaluator auxEvaluator) {
     return JavaConstantExpressionEvaluator.computeConstantExpression(expression, myVisitedVars, myThrowExceptionOnOverflow, auxEvaluator);
   }
 
   @Override
-  public ConcurrentMap<PsiElement, Object> getCacheMap(final boolean overflow) {
+  public ConcurrentMap<PsiElement, Object> getCacheMap( boolean overflow) {
     throw new AssertionError("should not be called");
   }
 }

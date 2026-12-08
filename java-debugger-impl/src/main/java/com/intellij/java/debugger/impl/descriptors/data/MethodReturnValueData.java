@@ -49,11 +49,11 @@ public final class MethodReturnValueData extends DescriptorData<MethodReturnValu
   }
 
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final MethodReturnValueData that = (MethodReturnValueData)o;
+    MethodReturnValueData that = (MethodReturnValueData)o;
 
     if (!myMethod.equals(that.myMethod)) return false;
     if (myReturnValue != null ? !myReturnValue.equals(that.myReturnValue) : that.myReturnValue != null) return false;

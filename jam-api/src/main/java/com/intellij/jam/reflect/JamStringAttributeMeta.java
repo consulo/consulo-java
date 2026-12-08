@@ -88,7 +88,7 @@ public abstract class JamStringAttributeMeta<T, JamType> extends JamAttributeMet
       return new JamStringAttributeElement<T>(anno, getAttributeLink().getAttributeName(), myConverter) {
         @Override
         public T getValue() {
-          final T value = super.getValue();
+          T value = super.getValue();
           return value == null ? defaultValue.get() : value;
         }
       };

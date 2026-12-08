@@ -51,27 +51,27 @@ public final class ClassInfo implements Cloneable {
 
   public ClassInfo(ClassFileReader reader, SymbolTable symbolTable) throws CacheCorruptedException {
     try {
-      final int qName = symbolTable.getId(reader.getQualifiedName());
+      int qName = symbolTable.getId(reader.getQualifiedName());
       myQualifiedName = qName;
 
-      final String genericSignature = reader.getGenericSignature();
+      String genericSignature = reader.getGenericSignature();
       myGenericSignature = genericSignature != null ? symbolTable.getId(genericSignature) : -1;
 
       myPath = reader.getPath();
 
-      final String superClass = reader.getSuperClass();
-      final int superQName = "".equals(superClass) ? -1 : symbolTable.getId(superClass);
+      String superClass = reader.getSuperClass();
+      int superQName = "".equals(superClass) ? -1 : symbolTable.getId(superClass);
       mySuperQualifiedName = superQName;
 
       LOG.assertTrue(superQName != qName);
 
-      final String[] superInterfaces = reader.getSuperInterfaces();
+      String[] superInterfaces = reader.getSuperInterfaces();
       mySuperInterfaces = ArrayUtil.newIntArray(superInterfaces.length);
       for (int idx = 0; idx < superInterfaces.length; idx++) {
         mySuperInterfaces[idx] = symbolTable.getId(superInterfaces[idx]);
       }
 
-      final String sourceFileName = reader.getSourceFileName();
+      String sourceFileName = reader.getSourceFileName();
       mySourceFileName = sourceFileName != null ? sourceFileName : "";
 
       myFlags = reader.getAccessFlags();
@@ -79,7 +79,7 @@ public final class ClassInfo implements Cloneable {
       myRuntimeVisibleAnnotations = reader.getRuntimeVisibleAnnotations();
       myRuntimeInvisibleAnnotations = reader.getRuntimeInvisibleAnnotations();
 
-      final Collection<ReferenceInfo> refs = reader.getReferences();
+      Collection<ReferenceInfo> refs = reader.getReferences();
       myReferences = refs.toArray(new ReferenceInfo[refs.size()]);
 
       myFields = reader.getFields();
@@ -97,25 +97,25 @@ public final class ClassInfo implements Cloneable {
     myPath = in.readUTF();
     mySourceFileName = in.readUTF();
 
-    final int ifaceCount = in.readInt();
+    int ifaceCount = in.readInt();
     mySuperInterfaces = new int[ifaceCount];
     for (int idx = 0; idx < ifaceCount; idx++) {
       mySuperInterfaces[idx] = in.readInt();
     }
 
-    final int fieldCount = in.readInt();
+    int fieldCount = in.readInt();
     myFields = new FieldInfo[fieldCount];
     for (int idx = 0; idx < fieldCount; idx++) {
       myFields[idx] = new FieldInfo(in);
     }
 
-    final int methodCount = in.readInt();
+    int methodCount = in.readInt();
     myMethods = new MethodInfo[methodCount];
     for (int idx = 0; idx < methodCount; idx++) {
       myMethods[idx] = new MethodInfo(in);
     }
 
-    final int refCount = in.readInt();
+    int refCount = in.readInt();
     myReferences = refCount > 0 ? new ReferenceInfo[refCount] : EMPTY_REF_ARRAY;
     for (int idx = 0; idx < refCount; idx++) {
       myReferences[idx] = MemberInfoExternalizer.loadReferenceInfo(in);

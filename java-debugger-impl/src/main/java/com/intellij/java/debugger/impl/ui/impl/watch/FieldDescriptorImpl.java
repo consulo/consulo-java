@@ -74,7 +74,7 @@ public class FieldDescriptorImpl extends ValueDescriptorImpl implements FieldDes
 	public void setAncestor(NodeDescriptor oldDescriptor)
 	{
 		super.setAncestor(oldDescriptor);
-		final Boolean isPrimitive = ((FieldDescriptorImpl) oldDescriptor).myIsPrimitive;
+		Boolean isPrimitive = ((FieldDescriptorImpl) oldDescriptor).myIsPrimitive;
 		if(isPrimitive != null)
 		{ // was cached
 			// do not loose cached info
@@ -88,7 +88,7 @@ public class FieldDescriptorImpl extends ValueDescriptorImpl implements FieldDes
 	{
 		if(myIsPrimitive == null)
 		{
-			final Value value = getValue();
+			Value value = getValue();
 			if(value != null)
 			{
 				myIsPrimitive = super.isPrimitive();

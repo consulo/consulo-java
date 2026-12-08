@@ -6,9 +6,9 @@ public class DivideByZeroInspection {
     public void foo()
     {
         double x = Math.sin(3.0);
-        final double v = x / 0.0;
-        final double y = x / Z;
-        final double y2 = x % Z;
+        double v = x / 0.0;
+        double y = x / Z;
+        double y2 = x % Z;
 
          double y3 = 4.0;
          y3 %= 0.0;

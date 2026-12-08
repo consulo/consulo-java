@@ -58,7 +58,7 @@ public class MethodReferenceElementType extends FunctionalExpressionElementType<
 
       @Override
       public int getChildRole(ASTNode child) {
-        final IElementType elType = child.getElementType();
+        IElementType elType = child.getElementType();
         if (elType == JavaTokenType.DOUBLE_COLON) {
           return ChildRole.DOUBLE_COLON;
         } else if (elType == JavaTokenType.IDENTIFIER) {

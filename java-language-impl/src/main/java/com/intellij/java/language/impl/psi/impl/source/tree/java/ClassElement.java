@@ -101,7 +101,7 @@ public class ClassElement extends CompositeElement implements Constants {
           }
         }
         if (!commentsOrWhiteSpaces && (semicolonPlace == null || semicolonPlace.getElementType() != SEMICOLON)) {
-          final LeafElement semicolon = Factory.createSingleLeafElement(SEMICOLON, ";", 0, 1,
+          LeafElement semicolon = Factory.createSingleLeafElement(SEMICOLON, ";", 0, 1,
               SharedImplUtil.findCharTableByTree(this), getManager());
           addInternal(semicolon, semicolon, semicolonPlace, Boolean.FALSE);
           semicolonPlace = semicolon;
@@ -146,13 +146,13 @@ public class ClassElement extends CompositeElement implements Constants {
         }
       }
     } else if (psiClass.isInterface()) {
-      final boolean level8OrHigher = PsiUtil.isLanguageLevel8OrHigher(psiClass);
+      boolean level8OrHigher = PsiUtil.isLanguageLevel8OrHigher(psiClass);
       for (ASTNode child = first; child != afterLast; child = next) {
         next = child.getTreeNext();
-        final IElementType childElementType = child.getElementType();
+        IElementType childElementType = child.getElementType();
         if (childElementType == JavaElementType.METHOD || childElementType == JavaElementType.FIELD) {
           CompositeElement modifierList = (CompositeElement) ((CompositeElement) child).findChildByRole(ChildRole.MODIFIER_LIST);
-          final TokenSet removeModifiersBitSet = level8OrHigher && childElementType == JavaElementType.METHOD
+          TokenSet removeModifiersBitSet = level8OrHigher && childElementType == JavaElementType.METHOD
               ? MODIFIERS_TO_REMOVE_IN_INTERFACE_BIT_SET_18_METHOD
               : MODIFIERS_TO_REMOVE_IN_INTERFACE_BIT_SET;
           while (true) {
@@ -166,11 +166,11 @@ public class ClassElement extends CompositeElement implements Constants {
       }
     }
 
-    final TreeElement firstAdded = super.addInternal(first, last, anchor, before);
+    TreeElement firstAdded = super.addInternal(first, last, anchor, before);
     if (firstAdded.getElementType() == ENUM_CONSTANT) {
-      final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+      CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
       for (ASTNode child = ((ASTNode) first).getTreeNext(); child != null; child = child.getTreeNext()) {
-        final IElementType elementType = child.getElementType();
+        IElementType elementType = child.getElementType();
         if (elementType == COMMA || elementType == SEMICOLON) {
           break;
         }
@@ -182,7 +182,7 @@ public class ClassElement extends CompositeElement implements Constants {
       }
 
       for (ASTNode child = ((ASTNode) first).getTreePrev(); child != null; child = child.getTreePrev()) {
-        final IElementType elementType = child.getElementType();
+        IElementType elementType = child.getElementType();
         if (elementType == COMMA || elementType == SEMICOLON) {
           break;
         }
@@ -203,22 +203,22 @@ public class ClassElement extends CompositeElement implements Constants {
     }
 
     if (child.getElementType() == FIELD) {
-      final ASTNode nextField = TreeUtil.findSibling(child.getTreeNext(), FIELD);
+      ASTNode nextField = TreeUtil.findSibling(child.getTreeNext(), FIELD);
       if (nextField != null && ((PsiField) nextField.getPsi()).getTypeElement().equals(((PsiField) child.getPsi()).getTypeElement())) {
-        final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
-        final ASTNode modifierList = child.findChildByType(MODIFIER_LIST);
+        CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+        ASTNode modifierList = child.findChildByType(MODIFIER_LIST);
         if (modifierList != null) {
           LeafElement whitespace = Factory.createSingleLeafElement(WHITE_SPACE, " ", 0, 1, treeCharTab, getManager());
-          final ASTNode first = nextField.getFirstChildNode();
+          ASTNode first = nextField.getFirstChildNode();
           nextField.addChild(whitespace, first);
-          final ASTNode typeElement = child.findChildByType(TYPE);
+          ASTNode typeElement = child.findChildByType(TYPE);
           if (typeElement == null) {
-            final TreeElement modifierListCopy = ChangeUtil.copyElement((TreeElement) modifierList, treeCharTab);
+            TreeElement modifierListCopy = ChangeUtil.copyElement((TreeElement) modifierList, treeCharTab);
             nextField.addChild(modifierListCopy, whitespace);
           } else {
             ASTNode run = modifierList;
             do {
-              final TreeElement copy = ChangeUtil.copyElement((TreeElement) run, treeCharTab);
+              TreeElement copy = ChangeUtil.copyElement((TreeElement) run, treeCharTab);
               nextField.addChild(copy, whitespace);
               if (run == typeElement) {
                 break;
@@ -236,7 +236,7 @@ public class ClassElement extends CompositeElement implements Constants {
   }
 
   public boolean isEnum() {
-    final ASTNode keyword = findChildByRole(ChildRole.CLASS_OR_INTERFACE_KEYWORD);
+    ASTNode keyword = findChildByRole(ChildRole.CLASS_OR_INTERFACE_KEYWORD);
     return keyword != null && keyword.getElementType() == ENUM_KEYWORD;
   }
 
@@ -319,12 +319,12 @@ public class ClassElement extends CompositeElement implements Constants {
 
   @Nullable
   public ASTNode findEnumConstantListDelimiterPlace() {
-    final ASTNode first = findChildByRole(ChildRole.LBRACE);
+    ASTNode first = findChildByRole(ChildRole.LBRACE);
     if (first == null) {
       return null;
     }
     for (ASTNode child = first.getTreeNext(); child != null; child = child.getTreeNext()) {
-      final IElementType childType = child.getElementType();
+      IElementType childType = child.getElementType();
       if (PsiImplUtil.isWhitespaceOrComment(child) || childType == ERROR_ELEMENT || childType == ENUM_CONSTANT) {
       } else if (childType == COMMA) {
       } else if (childType == SEMICOLON) {

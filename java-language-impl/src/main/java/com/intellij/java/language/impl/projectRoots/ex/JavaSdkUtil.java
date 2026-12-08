@@ -62,7 +62,7 @@ public class JavaSdkUtil {
     return isJdkSupportsLevel(getRelevantJdk(project, module), level);
   }
 
-  private static boolean isJdkSupportsLevel(@Nullable final Sdk jdk, LanguageLevel level) {
+  private static boolean isJdkSupportsLevel(@Nullable Sdk jdk, LanguageLevel level) {
     if (jdk == null) {
       return true;
     }

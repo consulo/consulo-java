@@ -68,8 +68,8 @@ public class NameValuePairElement extends CompositeElement {
 
   @Override
   public TreeElement addInternal(TreeElement first, ASTNode last, ASTNode anchor, Boolean before) {
-    final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
-    final TreeElement treeElement = super.addInternal(first, last, anchor, before);
+    CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+    TreeElement treeElement = super.addInternal(first, last, anchor, before);
     if (first == last && first.getElementType() == JavaTokenType.IDENTIFIER) {
       LeafElement eq = Factory.createSingleLeafElement(JavaTokenType.EQ, "=", 0, 1, treeCharTab, getManager());
       super.addInternal(eq, eq, first, Boolean.FALSE);
@@ -81,7 +81,7 @@ public class NameValuePairElement extends CompositeElement {
   public void deleteChildInternal(ASTNode child) {
     super.deleteChildInternal(child);
     if (child.getElementType() == JavaTokenType.IDENTIFIER) {
-      final ASTNode sign = findChildByRole(ChildRole.OPERATION_SIGN);
+      ASTNode sign = findChildByRole(ChildRole.OPERATION_SIGN);
       if (sign != null) {
         super.deleteChildInternal(sign);
       }

@@ -9,7 +9,7 @@ public class StringConcatenation
 
     public void foo()
     {
-        final String concat = "foo" + "bar";
+        String concat = "foo" + "bar";
         System.out.println("concat = " + concat);
         System.out.println("a" + "b" + "c");
     }

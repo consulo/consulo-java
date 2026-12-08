@@ -176,12 +176,12 @@ public abstract class PsiNameHelper {
     if (referenceText.indexOf('<') < 0) {
       return referenceText;
     }
-    final StringBuilder buffer = new StringBuilder(referenceText.length());
-    final char[] chars = referenceText.toCharArray();
+    StringBuilder buffer = new StringBuilder(referenceText.length());
+    char[] chars = referenceText.toCharArray();
     int gtPos = 0;
     int count = 0;
     for (int i = 0; i < chars.length; i++) {
-      final char aChar = chars[i];
+      char aChar = chars[i];
       switch (aChar) {
         case '<':
           count++;
@@ -221,7 +221,7 @@ public abstract class PsiNameHelper {
       return ArrayUtil.EMPTY_STRING_ARRAY;
     }
     referenceText = removeWhitespace(referenceText);
-    final char[] chars = referenceText.toCharArray();
+    char[] chars = referenceText.toCharArray();
     int afterLastDotIndex = 0;
 
     int level = 0;
@@ -270,11 +270,11 @@ public abstract class PsiNameHelper {
       return ArrayUtil.EMPTY_STRING_ARRAY;
     }
 
-    final String[] result = new String[dim];
+    String[] result = new String[dim];
     dim = 0;
     int ltPos = 0;
     for (int i = afterLastDotIndex; i < chars.length; i++) {
-      final char aChar = chars[i];
+      char aChar = chars[i];
       switch (aChar) {
         case '<':
           level++;

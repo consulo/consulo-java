@@ -49,7 +49,7 @@ public class FileLocalResolver {
    * @return a resolve result corresponding to a local variable, parameter or field that the given reference resolves to.
    */
   public LightResolveResult resolveLocally(LighterASTNode ref) {
-    final String refName = JavaLightTreeUtil.getNameIdentifierText(myTree, ref);
+    String refName = JavaLightTreeUtil.getNameIdentifierText(myTree, ref);
     if (refName == null) {
       return LightResolveResult.UNKNOWN;
     }
@@ -123,7 +123,7 @@ public class FileLocalResolver {
     return children.flatMap(child -> getDeclarations(child, null));
   }
 
-  private static JBIterable<LighterASTNode> before(List<LighterASTNode> children, @Nullable final LighterASTNode lastParent) {
+  private static JBIterable<LighterASTNode> before(List<LighterASTNode> children, @Nullable LighterASTNode lastParent) {
     return JBIterable.from(children).filter(node -> lastParent == null || node.getStartOffset() < lastParent.getStartOffset());
   }
 

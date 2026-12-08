@@ -46,7 +46,7 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
   }
 
   @Override
-  public boolean reduce(final InferenceSession session, List<ConstraintFormula> constraints) {
+  public boolean reduce( InferenceSession session, List<ConstraintFormula> constraints) {
     if (!PsiPolyExpressionUtil.isPolyExpression(myExpression)) {
       return true;
     }
@@ -55,11 +55,11 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
       return true;
     }
     if (myExpression instanceof PsiConditionalExpression) {
-      final PsiExpression thenExpression = ((PsiConditionalExpression) myExpression).getThenExpression();
+      PsiExpression thenExpression = ((PsiConditionalExpression) myExpression).getThenExpression();
       if (thenExpression != null) {
         constraints.add(new CheckedExceptionCompatibilityConstraint(thenExpression, myT));
       }
-      final PsiExpression elseExpression = ((PsiConditionalExpression) myExpression).getElseExpression();
+      PsiExpression elseExpression = ((PsiConditionalExpression) myExpression).getElseExpression();
       if (elseExpression != null) {
         constraints.add(new CheckedExceptionCompatibilityConstraint(elseExpression, myT));
       }
@@ -71,19 +71,19 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
         return false;
       }
 
-      final PsiType groundTargetType = myExpression instanceof PsiLambdaExpression ? FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT, (PsiLambdaExpression) myExpression,
+      PsiType groundTargetType = myExpression instanceof PsiLambdaExpression ? FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT, (PsiLambdaExpression) myExpression,
           false) : FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT);
-      final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(groundTargetType);
+      PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(groundTargetType);
       if (interfaceMethod == null) {
         session.registerIncompatibleErrorMessage("No valid function type can be found for " + session.getPresentableText(myT));
         return false;
       }
 
-      final PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, PsiUtil.resolveGenericsClassInType(myT));
+      PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, PsiUtil.resolveGenericsClassInType(myT));
       if (myExpression instanceof PsiLambdaExpression && !((PsiLambdaExpression) myExpression).hasFormalParameterTypes() || myExpression instanceof PsiMethodReferenceExpression && !(
           (PsiMethodReferenceExpression) myExpression).isExact()) {
         for (PsiParameter parameter : interfaceMethod.getParameterList().getParameters()) {
-          final PsiType type = session.substituteWithInferenceVariables(substitutor.substitute(parameter.getType()));
+          PsiType type = session.substituteWithInferenceVariables(substitutor.substitute(parameter.getType()));
           if (!session.isProperType(type)) {
             session.registerIncompatibleErrorMessage("Parameter type is not yet inferred: " + session.getPresentableText(type));
             return false;
@@ -91,27 +91,27 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
         }
       }
 
-      final PsiType returnType = interfaceMethod.getReturnType();
+      PsiType returnType = interfaceMethod.getReturnType();
       if (myExpression instanceof PsiLambdaExpression || !((PsiMethodReferenceExpression) myExpression).isExact()) {
-        final PsiType type = session.substituteWithInferenceVariables(substitutor.substitute(returnType));
+        PsiType type = session.substituteWithInferenceVariables(substitutor.substitute(returnType));
         if (!session.isProperType(type)) {
           session.registerIncompatibleErrorMessage("Return type is not yet inferred: " + session.getPresentableText(type));
           return false;
         }
       }
 
-      final List<PsiType> expectedThrownTypes = ContainerUtil.map(interfaceMethod.getThrowsList().getReferencedTypes(), type -> session.substituteWithInferenceVariables(substitutor.substitute(type)));
-      final List<PsiType> expectedNonProperThrownTypes = new ArrayList<PsiType>();
+      List<PsiType> expectedThrownTypes = ContainerUtil.map(interfaceMethod.getThrowsList().getReferencedTypes(), type -> session.substituteWithInferenceVariables(substitutor.substitute(type)));
+      List<PsiType> expectedNonProperThrownTypes = new ArrayList<PsiType>();
       for (PsiType type : expectedThrownTypes) {
         if (!session.isProperType(type)) {
           expectedNonProperThrownTypes.add(type);
         }
       }
 
-      final List<PsiType> thrownTypes = new ArrayList<PsiType>();
-      final PsiElement body = myExpression instanceof PsiLambdaExpression ? ((PsiLambdaExpression) myExpression).getBody() : myExpression;
+      List<PsiType> thrownTypes = new ArrayList<PsiType>();
+      PsiElement body = myExpression instanceof PsiLambdaExpression ? ((PsiLambdaExpression) myExpression).getBody() : myExpression;
       if (body != null) {
-        final List<PsiClassType> exceptions = ExceptionUtil.getUnhandledExceptions(new PsiElement[]{body});
+        List<PsiClassType> exceptions = ExceptionUtil.getUnhandledExceptions(new PsiElement[]{body});
         if (exceptions != null) {
           thrownTypes.addAll(ContainerUtil.filter(exceptions, new Condition<PsiClassType>() {
             @Override
@@ -130,7 +130,7 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
           }
         }
       } else {
-        final ArrayList<PsiType> expectedProperTypes = new ArrayList<PsiType>(expectedThrownTypes);
+        ArrayList<PsiType> expectedProperTypes = new ArrayList<PsiType>(expectedThrownTypes);
         expectedProperTypes.removeAll(expectedNonProperThrownTypes);
         for (PsiType thrownType : thrownTypes) {
           if (!isAddressed(expectedProperTypes, thrownType)) {
@@ -141,7 +141,7 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
         }
 
         for (PsiType expectedNonProperThrownType : expectedNonProperThrownTypes) {
-          final InferenceVariable variable = session.getInferenceVariable(expectedNonProperThrownType);
+          InferenceVariable variable = session.getInferenceVariable(expectedNonProperThrownType);
           //could be null for invalid code
           if (variable != null) {
             variable.setThrownBound();

@@ -270,14 +270,14 @@ public class DebuggerTreeNodeExpression
 	 * @return short name if the class could be resolved using short name,
 	 * otherwise returns qualifiedName
 	 */
-	public static String normalize(final String qualifiedName, PsiElement contextElement, Project project)
+	public static String normalize( String qualifiedName, PsiElement contextElement, Project project)
 	{
 		if(contextElement == null)
 		{
 			return qualifiedName;
 		}
 
-		final JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
+		JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
 		PsiClass aClass = facade.findClass(qualifiedName, GlobalSearchScope.allScope(project));
 		if(aClass != null)
 		{
@@ -319,13 +319,13 @@ public class DebuggerTreeNodeExpression
 	public static TextWithImports createEvaluationText(final DebuggerTreeNodeImpl node, final DebuggerContextImpl context) throws EvaluateException
 	{
 		final EvaluateException[] ex = new EvaluateException[]{null};
-		final TextWithImports textWithImports = PsiDocumentManager.getInstance(context.getProject()).commitAndRunReadAction(new Computable<TextWithImports>()
+		TextWithImports textWithImports = PsiDocumentManager.getInstance(context.getProject()).commitAndRunReadAction(new Computable<TextWithImports>()
 		{
 			public TextWithImports compute()
 			{
 				try
 				{
-					final PsiExpression expressionText = getEvaluationExpression(node, context);
+					PsiExpression expressionText = getEvaluationExpression(node, context);
 					if(expressionText != null)
 					{
 						return new TextWithImportsImpl(expressionText);

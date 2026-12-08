@@ -47,8 +47,8 @@ public abstract class MemberInfo {
                        int descriptor,
                        int genericSignature,
                        int flags,
-                       final AnnotationConstantValue[] runtimeVisibleAnnotations,
-                       final AnnotationConstantValue[] runtimeInvisibleAnnotations) {
+                       AnnotationConstantValue[] runtimeVisibleAnnotations,
+                       AnnotationConstantValue[] runtimeInvisibleAnnotations) {
     myDescriptor = descriptor;
     myGenericSignature = genericSignature;
     myName = name;
@@ -127,7 +127,7 @@ public abstract class MemberInfo {
     return myRuntimeInvisibleAnnotations;
   }
 
-  protected final void saveAnnotations(DataOutput out, final AnnotationConstantValue[] annotations) throws IOException {
+  protected final void saveAnnotations(DataOutput out, AnnotationConstantValue[] annotations) throws IOException {
     out.writeInt(annotations.length);
     for (AnnotationConstantValue annotation : annotations) {
       MemberInfoExternalizer.saveConstantValue(out, annotation);
@@ -135,11 +135,11 @@ public abstract class MemberInfo {
   }
 
   protected final AnnotationConstantValue[] loadAnnotations(DataInput in) throws IOException {
-    final int size = in.readInt();
+    int size = in.readInt();
     if (size == 0) {
       return AnnotationConstantValue.EMPTY_ARRAY;
     }
-    final AnnotationConstantValue[] annotations = new AnnotationConstantValue[size];
+    AnnotationConstantValue[] annotations = new AnnotationConstantValue[size];
     for (int idx = 0; idx < size; idx++) {
       annotations[idx] = (AnnotationConstantValue) MemberInfoExternalizer.loadConstantValue(in);
     }

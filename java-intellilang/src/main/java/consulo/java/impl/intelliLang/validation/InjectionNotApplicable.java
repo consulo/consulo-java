@@ -64,12 +64,14 @@ public class InjectionNotApplicable extends LocalInspectionTool {
 
       @Override
       public void visitAnnotation(PsiAnnotation annotation) {
-        final String name = annotation.getQualifiedName();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = annotation.getQualifiedName();
         if (annotationName.equals(name)) {
           checkAnnotation(annotation, holder);
         }
         else if (name != null) {
-          final PsiClass psiClass = JavaPsiFacade.getInstance(annotation.getProject()).findClass(name, annotation.getResolveScope());
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass = JavaPsiFacade.getInstance(annotation.getProject()).findClass(name, annotation.getResolveScope());
           if (psiClass != null && AnnotationUtil.isAnnotated(psiClass, annotationName, false, false)) {
             checkAnnotation(annotation, holder);
           }
@@ -79,15 +81,18 @@ public class InjectionNotApplicable extends LocalInspectionTool {
   }
 
   private void checkAnnotation(PsiAnnotation annotation, ProblemsHolder holder) {
-    final PsiModifierListOwner owner = PsiTreeUtil.getParentOfType(annotation, PsiModifierListOwner.class);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiModifierListOwner owner = PsiTreeUtil.getParentOfType(annotation, PsiModifierListOwner.class);
     if (owner instanceof PsiVariable) {
-      final PsiType type = ((PsiVariable)owner).getType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = ((PsiVariable)owner).getType();
       if (!PsiUtilEx.isStringOrStringArray(type)) {
         registerProblem(annotation, holder);
       }
     }
     else if (owner instanceof PsiMethod) {
-      final PsiType type = ((PsiMethod)owner).getReturnType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = ((PsiMethod)owner).getReturnType();
       if (type == null || !PsiUtilEx.isStringOrStringArray(type)) {
         registerProblem(annotation, holder);
       }

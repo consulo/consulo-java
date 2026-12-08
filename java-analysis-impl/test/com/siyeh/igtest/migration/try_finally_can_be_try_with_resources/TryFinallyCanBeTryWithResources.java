@@ -7,7 +7,7 @@ import java.io.InputStream;
 class TryFinallyCanBeTryWithResources {
 
   public void read1() throws IOException {
-    final InputStream stream = new InputStream() {
+    InputStream stream = new InputStream() {
       @Override
       public int read() throws IOException {
         return 0;
@@ -21,7 +21,7 @@ class TryFinallyCanBeTryWithResources {
   }
 
   public void write2() throws IOException {
-    final InputStream stream = new InputStream() {
+    InputStream stream = new InputStream() {
       @Override
       public int read() throws IOException {
         return 0;

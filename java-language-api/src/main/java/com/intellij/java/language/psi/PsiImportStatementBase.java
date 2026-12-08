@@ -32,7 +32,7 @@ public interface PsiImportStatementBase extends PsiElement {
 
   ArrayFactory<PsiImportStatementBase> ARRAY_FACTORY = new ArrayFactory<PsiImportStatementBase>() {
     @Override
-    public PsiImportStatementBase[] create(final int count) {
+    public PsiImportStatementBase[] create( int count) {
       return count == 0 ? EMPTY_ARRAY : new PsiImportStatementBase[count];
     }
   };

@@ -62,7 +62,7 @@ public class SuppressParameterFix extends AbstractBatchSuppressByNoInspectionCom
   protected void createSuppression(Project project, PsiElement element,
                                    PsiElement cont) throws IncorrectOperationException {
     PsiModifierListOwner container = (PsiModifierListOwner) cont;
-    final PsiModifierList modifierList = container.getModifierList();
+    PsiModifierList modifierList = container.getModifierList();
     if (modifierList != null) {
       JavaSuppressionUtil.addSuppressAnnotation(project, container, container, myID);
     }

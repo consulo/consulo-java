@@ -5,10 +5,10 @@ public class SimplifiableConditionalExpressionInspection {
     {
         boolean a = bar();
         boolean b = bar();
-        final boolean i = a ? b : true;
-        final boolean j = a ? true : b;
-        final boolean k = a ? b : false;
-        final boolean l = a ? false : b;
+        boolean i = a ? b : true;
+        boolean j = a ? true : b;
+        boolean k = a ? b : false;
+        boolean l = a ? false : b;
     }
 
     private boolean bar(){

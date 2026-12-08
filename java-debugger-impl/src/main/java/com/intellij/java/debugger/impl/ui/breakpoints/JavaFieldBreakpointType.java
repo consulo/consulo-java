@@ -93,7 +93,7 @@ public class JavaFieldBreakpointType extends JavaLineBreakpointTypeBase<JavaFiel
         //}
 
         JavaFieldBreakpointProperties properties = breakpoint.getProperties();
-        final String className = properties.myClassName;
+        String className = properties.myClassName;
         return className != null && !className.isEmpty() ? className + "." + properties.myFieldName : properties.myFieldName;
     }
 
@@ -122,7 +122,7 @@ public class JavaFieldBreakpointType extends JavaLineBreakpointTypeBase<JavaFiel
         AddFieldBreakpointDialog dialog = new AddFieldBreakpointDialog(project) {
             @RequiredUIAccess
             protected boolean validateData() {
-                final String className = getClassName();
+                String className = getClassName();
                 if (className.length() == 0) {
                     Messages.showMessageDialog(
                         project,
@@ -132,7 +132,7 @@ public class JavaFieldBreakpointType extends JavaLineBreakpointTypeBase<JavaFiel
                     );
                     return false;
                 }
-                final String fieldName = getFieldName();
+                String fieldName = getFieldName();
                 if (fieldName.length() == 0) {
                     Messages.showMessageDialog(
                         project,
@@ -144,12 +144,12 @@ public class JavaFieldBreakpointType extends JavaLineBreakpointTypeBase<JavaFiel
                 }
                 PsiClass psiClass = JavaPsiFacade.getInstance(project).findClass(className, GlobalSearchScope.allScope(project));
                 if (psiClass != null) {
-                    final PsiFile psiFile = psiClass.getContainingFile();
+                    PsiFile psiFile = psiClass.getContainingFile();
                     Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
                     if (document != null) {
                         PsiField field = psiClass.findFieldByName(fieldName, true);
                         if (field != null) {
-                            final int line = document.getLineNumber(field.getTextOffset());
+                            int line = document.getLineNumber(field.getTextOffset());
                             project.getApplication().runWriteAction(() -> {
                                 XLineBreakpoint<JavaFieldBreakpointProperties> fieldBreakpoint = XDebuggerManager.getInstance(project)
                                     .getBreakpointManager()

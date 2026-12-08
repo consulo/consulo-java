@@ -67,13 +67,13 @@ public class LabelRenderer extends TypeRenderer implements ValueLabelRenderer, O
             return "";
         }
 
-        final Value value = descriptor.getValue();
+        Value value = descriptor.getValue();
 
         String result;
-        final DebugProcess debugProcess = evaluationContext.getDebugProcess();
+        DebugProcess debugProcess = evaluationContext.getDebugProcess();
         if (value != null) {
             try {
-                final ExpressionEvaluator evaluator = myLabelExpression.getEvaluator(debugProcess.getProject());
+                ExpressionEvaluator evaluator = myLabelExpression.getEvaluator(debugProcess.getProject());
 
                 if (!debugProcess.isAttached()) {
                     throw EvaluateExceptionUtil.PROCESS_EXITED;
@@ -82,7 +82,7 @@ public class LabelRenderer extends TypeRenderer implements ValueLabelRenderer, O
                 Value labelValue = evaluator.evaluate(thisEvaluationContext);
                 result = DebuggerUtils.getValueAsString(thisEvaluationContext, labelValue);
             }
-            catch (final EvaluateException ex) {
+            catch ( EvaluateException ex) {
                 throw new EvaluateException(JavaDebuggerLocalize.errorUnableToEvaluateExpression().get() + " " + ex.getMessage(), ex);
             }
         }

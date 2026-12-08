@@ -80,7 +80,7 @@ public class JavaBreakpointHandler extends XBreakpointHandler
 	}
 
 	@Override
-	public void unregisterBreakpoint(final XBreakpoint breakpoint, boolean temporary)
+	public void unregisterBreakpoint( XBreakpoint breakpoint, boolean temporary)
 	{
 		final Breakpoint javaBreakpoint = BreakpointManager.getJavaBreakpoint(breakpoint);
 		if(javaBreakpoint != null)

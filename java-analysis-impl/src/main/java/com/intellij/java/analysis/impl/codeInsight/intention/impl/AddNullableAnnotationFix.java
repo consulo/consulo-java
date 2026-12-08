@@ -37,7 +37,7 @@ public class AddNullableAnnotationFix extends AddNullableNotNullAnnotationFix {
 	}
 
 	private static String[] getNotNulls(PsiModifierListOwner owner) {
-		final List<String> notnulls = NullableNotNullManager.getInstance(owner.getProject()).getNotNulls();
+		List<String> notnulls = NullableNotNullManager.getInstance(owner.getProject()).getNotNulls();
 		return ArrayUtil.toStringArray(notnulls);
 	}
 }

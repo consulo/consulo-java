@@ -60,7 +60,7 @@ public abstract class StaticMemberProcessor {
   public void processStaticMethodsGlobally(PrefixMatcher matcher, Consumer<LookupElement> consumer) {
     GlobalSearchScope scope = myPosition.getResolveScope();
     Collection<String> memberNames = JavaStaticMemberNameIndex.getInstance().getAllKeys(myProject);
-    for (final String memberName : matcher.sortMatching(memberNames)) {
+    for ( String memberName : matcher.sortMatching(memberNames)) {
       Set<PsiClass> classes = new HashSet<>();
       for (PsiMember member : JavaStaticMemberNameIndex.getInstance().getStaticMembers(memberName, myProject, scope)) {
         if (isStaticallyImportable(member)) {

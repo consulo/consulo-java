@@ -44,22 +44,22 @@ public class AnnotationProcessorProfileSerializer {
     profile.setName(element.getAttributeValue(NAME, ""));
     profile.setEnabled(Boolean.valueOf(element.getAttributeValue(ENABLED, "false")));
 
-    final Element srcOutput = element.getChild("sourceOutputDir");
+    Element srcOutput = element.getChild("sourceOutputDir");
     profile.setGeneratedSourcesDirectoryName(srcOutput != null ? srcOutput.getAttributeValue(NAME) : null, false);
 
-    final Element srcTestOutput = element.getChild("sourceTestOutputDir");
+    Element srcTestOutput = element.getChild("sourceTestOutputDir");
     profile.setGeneratedSourcesDirectoryName(srcTestOutput != null ? srcTestOutput.getAttributeValue(NAME) : null, true);
 
-    final Element isRelativeToContentRoot = element.getChild("outputRelativeToContentRoot");
+    Element isRelativeToContentRoot = element.getChild("outputRelativeToContentRoot");
     if (isRelativeToContentRoot != null) {
       profile.setOutputRelativeToContentRoot(Boolean.parseBoolean(isRelativeToContentRoot.getAttributeValue(VALUE)));
     }
 
     profile.clearProcessorOptions();
     for (Object optionElement : element.getChildren(OPTION)) {
-      final Element elem = (Element)optionElement;
-      final String key = elem.getAttributeValue(NAME);
-      final String value = elem.getAttributeValue(VALUE);
+      Element elem = (Element)optionElement;
+      String key = elem.getAttributeValue(NAME);
+      String value = elem.getAttributeValue(VALUE);
       if (!StringUtil.isEmptyOrSpaces(key) && value != null) {
         profile.setOption(key, value);
       }
@@ -67,18 +67,18 @@ public class AnnotationProcessorProfileSerializer {
 
     profile.clearProcessors();
     for (Object procElement : element.getChildren("processor")) {
-      final String name = ((Element)procElement).getAttributeValue(NAME);
+      String name = ((Element)procElement).getAttributeValue(NAME);
       if (!StringUtil.isEmptyOrSpaces(name)) {
         profile.addProcessor(name);
       }
     }
 
-    final Element pathElement = element.getChild("processorPath");
+    Element pathElement = element.getChild("processorPath");
     if (pathElement != null) {
       profile.setObtainProcessorsFromClasspath(Boolean.parseBoolean(pathElement.getAttributeValue("useClasspath", "true")));
-      final StringBuilder pathBuilder = new StringBuilder();
+      StringBuilder pathBuilder = new StringBuilder();
       for (Object entry : pathElement.getChildren(ENTRY)) {
-        final String path = ((Element)entry).getAttributeValue(NAME);
+        String path = ((Element)entry).getAttributeValue(NAME);
         if (!StringUtil.isEmptyOrSpaces(path)) {
           if (pathBuilder.length() > 0) {
             pathBuilder.append(File.pathSeparator);
@@ -91,22 +91,22 @@ public class AnnotationProcessorProfileSerializer {
 
     profile.clearModuleNames();
     for (Object moduleElement : element.getChildren(MODULE)) {
-      final String name = ((Element)moduleElement).getAttributeValue(NAME);
+      String name = ((Element)moduleElement).getAttributeValue(NAME);
       if (!StringUtil.isEmptyOrSpaces(name)) {
         profile.addModuleName(name);
       }
     }
   }
 
-  public static void writeExternal(ProcessorConfigProfile profile, final Element element) {
+  public static void writeExternal(ProcessorConfigProfile profile, Element element) {
     element.setAttribute(NAME, profile.getName());
     element.setAttribute(ENABLED, Boolean.toString(profile.isEnabled()));
 
-    final String srcDirName = profile.getGeneratedSourcesDirectoryName(false);
+    String srcDirName = profile.getGeneratedSourcesDirectoryName(false);
     if (!StringUtil.equals(ProcessorConfigProfile.DEFAULT_PRODUCTION_DIR_NAME, srcDirName)) {
       addChild(element, "sourceOutputDir").setAttribute(NAME, srcDirName);
     }
-    final String testSrcDirName = profile.getGeneratedSourcesDirectoryName(true);
+    String testSrcDirName = profile.getGeneratedSourcesDirectoryName(true);
     if (!StringUtil.equals(ProcessorConfigProfile.DEFAULT_TESTS_DIR_NAME, testSrcDirName)) {
       addChild(element, "sourceTestOutputDir").setAttribute(NAME, testSrcDirName);
     }
@@ -115,38 +115,38 @@ public class AnnotationProcessorProfileSerializer {
       addChild(element, "outputRelativeToContentRoot").setAttribute(VALUE, "true");
     }
 
-    final Map<String, String> options = profile.getProcessorOptions();
+    Map<String, String> options = profile.getProcessorOptions();
     if (!options.isEmpty()) {
-      final List<String> keys = new ArrayList<String>(options.keySet());
+      List<String> keys = new ArrayList<String>(options.keySet());
       Collections.sort(keys, ALPHA_COMPARATOR);
       for (String key : keys) {
         addChild(element, OPTION).setAttribute(NAME, key).setAttribute(VALUE, options.get(key));
       }
     }
 
-    final Set<String> processors = profile.getProcessors();
+    Set<String> processors = profile.getProcessors();
     if (!processors.isEmpty()) {
-      final List<String> processorList = new ArrayList<String>(processors);
+      List<String> processorList = new ArrayList<String>(processors);
       Collections.sort(processorList, ALPHA_COMPARATOR);
       for (String proc : processorList) {
         addChild(element, "processor").setAttribute(NAME, proc);
       }
     }
 
-    final Element pathElement = addChild(element, "processorPath").setAttribute("useClasspath", Boolean.toString(
+    Element pathElement = addChild(element, "processorPath").setAttribute("useClasspath", Boolean.toString(
       profile.isObtainProcessorsFromClasspath()));
-    final String path = profile.getProcessorPath();
+    String path = profile.getProcessorPath();
     if (!StringUtil.isEmpty(path)) {
-      final StringTokenizer tokenizer = new StringTokenizer(path, File.pathSeparator, false);
+      StringTokenizer tokenizer = new StringTokenizer(path, File.pathSeparator, false);
       while (tokenizer.hasMoreTokens()) {
-        final String token = tokenizer.nextToken();
+        String token = tokenizer.nextToken();
         addChild(pathElement, ENTRY).setAttribute(NAME, FileUtil.toSystemIndependentName(token));
       }
     }
 
-    final Set<String> moduleNames = profile.getModuleNames();
+    Set<String> moduleNames = profile.getModuleNames();
     if (!moduleNames.isEmpty()) {
-      final List<String> names = new ArrayList<String>(moduleNames);
+      List<String> names = new ArrayList<String>(moduleNames);
       Collections.sort(names, ALPHA_COMPARATOR);
       for (String name : names) {
         addChild(element, MODULE).setAttribute(NAME, name);
@@ -154,8 +154,8 @@ public class AnnotationProcessorProfileSerializer {
     }
   }
 
-  private static Element addChild(Element parent, final String childName) {
-    final Element child = new Element(childName);
+  private static Element addChild(Element parent, String childName) {
+    Element child = new Element(childName);
     parent.addContent(child);
     return child;
   }

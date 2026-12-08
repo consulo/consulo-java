@@ -11,8 +11,8 @@ public class ObjectEquality
 
     public void fooBar()
     {
-        final Map map1 = new HashMap(5);
-        final Map map2 = new HashMap(5);
+        Map map1 = new HashMap(5);
+        Map map2 = new HashMap(5);
         if (map1 == map2)
         {
 
@@ -30,8 +30,8 @@ public class ObjectEquality
     
     public void fooBarEnum()
     {
-        final MyEnum enum1 = MyEnum.foo;
-        final MyEnum enum2 = MyEnum.bar;
+        MyEnum enum1 = MyEnum.foo;
+        MyEnum enum2 = MyEnum.bar;
         if (enum1 == enum2)
         {
 
@@ -40,8 +40,8 @@ public class ObjectEquality
 
     public void fooBarClass()
     {
-        final Class class1 = String.class;
-        final Class class2 = com.siyeh.igtest.bugs.Object.class;
+        Class class1 = String.class;
+        Class class2 = com.siyeh.igtest.bugs.Object.class;
         if (class1 == class2)
         {
 

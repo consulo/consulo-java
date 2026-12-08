@@ -39,7 +39,7 @@ public class RemoteStateState implements RemoteState {
     myConnection = connection;
   }
 
-  public ExecutionResult execute(final Executor executor, final ProgramRunner runner) throws ExecutionException {
+  public ExecutionResult execute( Executor executor, ProgramRunner runner) throws ExecutionException {
     ConsoleView consoleView = TextConsoleBuilderFactory.getInstance().createBuilder(myProject).getConsole();
     RemoteDebugProcessHandler process = new RemoteDebugProcessHandler(myProject);
     consoleView.attachToProcess(process);

@@ -98,7 +98,7 @@ public class ManifestFileImpl extends PsiFileBase implements ManifestFile {
     if (header == null) {
       return null;
     }
-    final Object value = header.getSimpleConvertedValue();
+    Object value = header.getSimpleConvertedValue();
     return value instanceof String ? (String)value : null;
   }
 

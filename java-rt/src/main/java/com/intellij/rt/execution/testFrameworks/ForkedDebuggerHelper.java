@@ -32,7 +32,8 @@ public class ForkedDebuggerHelper
 	// copied from NetUtils
 	protected static int findAvailableSocketPort() throws IOException
 	{
-		final ServerSocket serverSocket = new ServerSocket(0);
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ServerSocket serverSocket = new ServerSocket(0);
 		try
 		{
 			int port = serverSocket.getLocalPort();
@@ -68,8 +69,10 @@ public class ForkedDebuggerHelper
 			for(int i = 0; i < parameters.size(); i++)
 			{
 				String parameter = (String) parameters.get(i);
-				final String debuggerParam = "transport=dt_socket";
-				final int indexOf = parameter.indexOf(debuggerParam);
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String debuggerParam = "transport=dt_socket";
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int indexOf = parameter.indexOf(debuggerParam);
 				if(indexOf >= 0)
 				{
 					if(debugAddress > -1)
@@ -115,7 +118,8 @@ public class ForkedDebuggerHelper
 			String arg = args[i];
 			if(arg.startsWith(DEBUG_SOCKET))
 			{
-				final List list = new ArrayList(Arrays.asList(args));
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List list = new ArrayList(Arrays.asList(args));
 				list.remove(arg);
 				args = (String[]) list.toArray(new String[list.size()]);
 				myDebugPort = Integer.parseInt(arg.substring(DEBUG_SOCKET.length()));

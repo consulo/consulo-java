@@ -31,7 +31,7 @@ public class LightClass extends AbstractLightClass {
     this(delegate, JavaLanguage.INSTANCE);
   }
 
-  public LightClass(PsiClass delegate, final Language language) {
+  public LightClass(PsiClass delegate, Language language) {
     super(delegate.getManager(), language);
     myDelegate = delegate;
   }

@@ -9,10 +9,10 @@ public abstract class CoverageListener {
   private Object myProjectData;
 
   protected static String sanitize(String className, String methodName) {
-    final StringBuilder result = new StringBuilder();
-    final String fileName = className + "." + methodName;
+    StringBuilder result = new StringBuilder();
+    String fileName = className + "." + methodName;
     for (int i = 0; i < fileName.length(); i++) {
-      final char ch = fileName.charAt(i);
+      char ch = fileName.charAt(i);
 
       if (ch > 0 && ch < 255) {
         if (Character.isLetterOrDigit(ch)) {

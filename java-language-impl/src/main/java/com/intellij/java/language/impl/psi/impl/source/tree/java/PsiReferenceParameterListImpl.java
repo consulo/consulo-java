@@ -116,7 +116,7 @@ public class PsiReferenceParameterListImpl extends CompositePsiElement implement
       }
     }
 
-    final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+    CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
 
     if (getFirstChildNode()== null || getFirstChildNode().getElementType() != JavaTokenType.LT){
       TreeElement lt = Factory.createSingleLeafElement(JavaTokenType.LT, "<", 0, 1, treeCharTab, getManager());
@@ -138,7 +138,7 @@ public class PsiReferenceParameterListImpl extends CompositePsiElement implement
       }
     }
 
-    final TreeElement firstAdded = super.addInternal(first, last, anchor, before);
+    TreeElement firstAdded = super.addInternal(first, last, anchor, before);
 
     if (first == last && first.getElementType() == JavaElementType.TYPE){
       for(ASTNode child = first.getTreeNext(); child != null; child = child.getTreeNext()){

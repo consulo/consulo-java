@@ -37,20 +37,20 @@ public abstract class AbstractPatternBasedConfigurationProducer<T extends JavaTe
 
   @RequiredReadAction
   public boolean isConfiguredFromContext(ConfigurationContext context, Set<String> patterns) {
-    final LinkedHashSet<String> classes = new LinkedHashSet<>();
-    final DataContext dataContext = context.getDataContext();
+    LinkedHashSet<String> classes = new LinkedHashSet<>();
+    DataContext dataContext = context.getDataContext();
     if (TestsUIUtil.isMultipleSelectionImpossible(dataContext)) {
       return false;
     }
-    final PsiElement[] locationElements = collectLocationElements(classes, dataContext);
+    PsiElement[] locationElements = collectLocationElements(classes, dataContext);
     if (locationElements == null) {
       collectContextElements(dataContext, true, false, classes, new PsiElementProcessor.CollectElements<>());
     }
     if (Comparing.equal(classes, patterns)) {
       if (patterns.size() == 1) {
-        final String pattern = patterns.iterator().next();
+        String pattern = patterns.iterator().next();
         if (!pattern.contains(",")) {
-          final PsiMethod method = PsiTreeUtil.getParentOfType(dataContext.getData(PsiElement.KEY), PsiMethod.class);
+          PsiMethod method = PsiTreeUtil.getParentOfType(dataContext.getData(PsiElement.KEY), PsiMethod.class);
           return method != null && isTestMethod(false, method);
         }
       }
@@ -62,11 +62,11 @@ public abstract class AbstractPatternBasedConfigurationProducer<T extends JavaTe
   @RequiredReadAction
   public PsiElement checkPatterns(ConfigurationContext context, LinkedHashSet<String> classes) {
     PsiElement[] result;
-    final DataContext dataContext = context.getDataContext();
+    DataContext dataContext = context.getDataContext();
     if (TestsUIUtil.isMultipleSelectionImpossible(dataContext)) {
       return null;
     }
-    final PsiElement[] locationElements = collectLocationElements(classes, dataContext);
+    PsiElement[] locationElements = collectLocationElements(classes, dataContext);
     PsiElementProcessor.CollectElements<PsiElement> processor = new PsiElementProcessor.CollectElements<>();
     if (locationElements != null) {
       collectTestMembers(locationElements, false, true, processor);

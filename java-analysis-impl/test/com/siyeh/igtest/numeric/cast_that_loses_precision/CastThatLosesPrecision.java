@@ -60,10 +60,10 @@ public class CastThatLosesPrecision
         l = (long) 0.0f;
         System.out.println("l = " + l);
 
-        final double d = (double)0.0f;
+        double d = (double)0.0f;
         System.out.println("d = " + d);
 
-        final float f = (float)0.0;
+        float f = (float)0.0;
         System.out.println("f = " + f);
     }
 

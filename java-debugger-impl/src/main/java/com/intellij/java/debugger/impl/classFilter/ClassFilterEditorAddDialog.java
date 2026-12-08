@@ -53,10 +53,10 @@ class ClassFilterEditorAddDialog extends DialogWrapper {
   }
 
   protected JComponent createCenterPanel() {
-    final JPanel panel = new JPanel(new GridBagLayout());
-    final JLabel header = new JLabel(UILocalize.labelClassFilterEditorAddDialogFilterPattern().get());
+    JPanel panel = new JPanel(new GridBagLayout());
+    JLabel header = new JLabel(UILocalize.labelClassFilterEditorAddDialogFilterPattern().get());
     myClassName = new TextFieldWithBrowseButton(new JTextField(35));
-    final JLabel iconLabel = new JBLabel(UIUtil.getQuestionIcon());
+    JLabel iconLabel = new JBLabel(UIUtil.getQuestionIcon());
     
     panel.add(
       header,
@@ -110,7 +110,7 @@ class ClassFilterEditorAddDialog extends DialogWrapper {
   }
 
   private PsiClass getSelectedClass() {
-    final PsiManager psiManager = PsiManager.getInstance(myProject);
+    PsiManager psiManager = PsiManager.getInstance(myProject);
     String classQName = myClassName.getText();
     if ("".equals(classQName)) {
       return null;

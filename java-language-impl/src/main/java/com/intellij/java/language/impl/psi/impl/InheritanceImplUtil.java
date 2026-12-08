@@ -33,7 +33,7 @@ import java.util.Set;
 public class InheritanceImplUtil {
   private static final Logger LOG = Logger.getInstance(InheritanceImplUtil.class);
 
-  public static boolean isInheritor(final PsiClass candidateClass, PsiClass baseClass, final boolean checkDeep) {
+  public static boolean isInheritor( PsiClass candidateClass, PsiClass baseClass, boolean checkDeep) {
     if (baseClass instanceof PsiAnonymousClass || baseClass.getManager().areElementsEquivalent(baseClass, candidateClass)) {
       return false;
     }
@@ -55,7 +55,7 @@ public class InheritanceImplUtil {
 
   private static boolean isInheritor(PsiManager manager, PsiClass candidateClass, PsiClass baseClass, boolean checkDeep, @Nullable Set<PsiClass> checkedClasses) {
     if (candidateClass instanceof PsiAnonymousClass) {
-      final PsiClass baseCandidateClass = ((PsiAnonymousClass) candidateClass).getBaseClassType().resolve();
+      PsiClass baseCandidateClass = ((PsiAnonymousClass) candidateClass).getBaseClassType().resolve();
       if (baseCandidateClass != null) {
         if (!checkDeep) {
           return manager.areElementsEquivalent(baseCandidateClass, baseClass);
@@ -121,7 +121,7 @@ public class InheritanceImplUtil {
     return isInheritorWithoutCaching(manager, candidateClass, baseClass, checkedClasses);
   }
 
-  private static boolean checkReferenceListWithQualifiedNamesInClsClass(final String baseQName, @Nullable final PsiReferenceList extList, JavaPsiFacade facade) {
+  private static boolean checkReferenceListWithQualifiedNamesInClsClass( String baseQName, @Nullable PsiReferenceList extList, JavaPsiFacade facade) {
     if (extList != null) {
       // in Cls class it's fast
       PsiJavaCodeReferenceElement[] referenceElements = extList.getReferenceElements();
@@ -175,7 +175,7 @@ public class InheritanceImplUtil {
     return isInheritor(manager, aClass, baseClass, true, checkedClasses);
   }
 
-  public static boolean isInheritorDeep(PsiClass candidateClass, PsiClass baseClass, @Nullable final PsiClass classToByPass) {
+  public static boolean isInheritorDeep(PsiClass candidateClass, PsiClass baseClass, @Nullable PsiClass classToByPass) {
     if (baseClass instanceof PsiAnonymousClass) {
       return false;
     }

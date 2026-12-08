@@ -52,8 +52,10 @@ public abstract class EntryPoint implements JDOMExternalizable, Cloneable {
 
   @Override
   public EntryPoint clone() throws CloneNotSupportedException {
-    final EntryPoint clone = (EntryPoint) super.clone();
-    final Element element = new Element("root");
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+EntryPoint clone = (EntryPoint) super.clone();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Element element = new Element("root");
     try {
       writeExternal(element);
       clone.readExternal(element);

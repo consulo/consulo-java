@@ -13,23 +13,23 @@ public class ForCanBeForEach {
 
     public void test(Collection bars){
         for(Iterator<List> it = bars.iterator(); it .hasNext();){
-            final List bar = it.next();
+            List bar = it.next();
             bar.size();
         }
     }
 
     public int foo(){
-        final int[] ints = new int[3];
+        int[] ints = new int[3];
         int total = 0;
         for(int i = 0; i < ints.length; i++){
-            final int j = ints[i];
+            int j = ints[i];
             total += j;
         }
         return total;
     }
 
     public int bar(){
-        final int[] ints = new int[3];
+        int[] ints = new int[3];
         int total = 0;
         for(int i = 0; i < ints.length; i++){
             total += ints[i];
@@ -39,9 +39,9 @@ public class ForCanBeForEach {
 
     public int baz(){
         int total = 0;
-        final List ints = new ArrayList();
+        List ints = new ArrayList();
         for(Iterator iterator = ints.iterator(); iterator.hasNext();){
-            final Integer value = (Integer) iterator.next();
+            Integer value = (Integer) iterator.next();
             total += value.intValue();
         }
         return total;
@@ -49,9 +49,9 @@ public class ForCanBeForEach {
 
     public int bazoom(){
         int total = 0;
-        final List<Integer> ints = new ArrayList<Integer>();
+        List<Integer> ints = new ArrayList<Integer>();
         for(Iterator<Integer> iterator = ints.iterator(); iterator.hasNext();){
-            final Integer value = iterator.next();
+            Integer value = iterator.next();
             total += value.intValue();
         }
         return total;
@@ -59,17 +59,17 @@ public class ForCanBeForEach {
 
     public int wildBazoom(){
         int total = 0;
-        final List<? extends Integer> ints = new ArrayList<Integer>();
+        List<? extends Integer> ints = new ArrayList<Integer>();
         for(Iterator<? extends Integer> iterator = ints.iterator();
             iterator.hasNext();){
-            final Integer value = iterator.next();
+            Integer value = iterator.next();
             total += value.intValue();
         }
         return total;
     }
 
     public static String[] getAttributes(){
-        final String[] result = new String[3];
+        String[] result = new String[3];
         for(int j = 0; j < result.length; j++){
             result[j] = "3"; // can't be foreach
         }
@@ -90,7 +90,7 @@ public class ForCanBeForEach {
     public void boom(){
         Map<String, Boolean> map = null;
 
-        final Set<Map.Entry<String, Boolean>> entries = map.entrySet();
+        Set<Map.Entry<String, Boolean>> entries = map.entrySet();
         for(Iterator<Map.Entry<String, Boolean>> it = entries.iterator();
             it.hasNext();){
             boolean wouldFit = it.next().getValue();
@@ -206,7 +206,7 @@ public class ForCanBeForEach {
 
     int strange() {
         int total = 0;
-        final List ints = new ArrayList();
+        List ints = new ArrayList();
         for (ListIterator l = ints.listIterator(); l.hasNext(); ) {
             System.out.println(l.next());
         }

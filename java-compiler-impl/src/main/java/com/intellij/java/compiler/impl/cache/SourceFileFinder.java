@@ -57,15 +57,15 @@ public class SourceFileFinder {
   }
 
   @Nullable
-  public Path findSourceFile(String qualifiedName, final String srcName, boolean checkIfExcludedFromMake) {
+  public Path findSourceFile(String qualifiedName, String srcName, boolean checkIfExcludedFromMake) {
     // optimization
-    final int dollar = qualifiedName.indexOf('$');
-    final String outerQName = (dollar >= 0)? qualifiedName.substring(0, dollar) : qualifiedName;
-    final PsiClass[] classes = JavaPsiFacade.getInstance(myProject).findClasses(outerQName, GlobalSearchScope.projectScope(myProject));
+    int dollar = qualifiedName.indexOf('$');
+    String outerQName = (dollar >= 0)? qualifiedName.substring(0, dollar) : qualifiedName;
+    PsiClass[] classes = JavaPsiFacade.getInstance(myProject).findClasses(outerQName, GlobalSearchScope.projectScope(myProject));
     for (PsiClass aClass : classes) {
-      final PsiFile file = aClass.getContainingFile();
+      PsiFile file = aClass.getContainingFile();
       if (srcName.equals(file.getName())) {
-        final VirtualFile vFile = file.getVirtualFile();
+        VirtualFile vFile = file.getVirtualFile();
         if (vFile != null && vFile.isInLocalFileSystem()) {
           Path path = vFile.toNioPath();
           if (!checkIfExcludedFromMake || !myCompilerConfiguration.isExcludedFromCompilation(path)) {
@@ -80,9 +80,9 @@ public class SourceFileFinder {
     if (!StringUtil.startsWithChar(relativePath, '/')) {
       relativePath = "/" + relativePath;
     }
-    for (final Map.Entry<Path, String> entry : dirs.entrySet()) {
-      final Path root = entry.getKey();
-      final String prefix = entry.getValue();
+    for ( Map.Entry<Path, String> entry : dirs.entrySet()) {
+      Path root = entry.getKey();
+      String prefix = entry.getValue();
       String path;
       if (prefix.length() > 0) {
         if (FileUtil.startsWith(relativePath, prefix)) {
@@ -110,12 +110,12 @@ public class SourceFileFinder {
       myProjectSourceRoots = new HashMap<Path, String>();
       ApplicationManager.getApplication().runReadAction(new Runnable() {
         public void run() {
-          final ProjectFileIndex fileIndex = ProjectRootManager.getInstance(myProject).getFileIndex();
-          final LocalFileSystem fs = LocalFileSystem.getInstance();
-          final Module[] allModules = ModuleManager.getInstance(myProject).getModules();
+          ProjectFileIndex fileIndex = ProjectRootManager.getInstance(myProject).getFileIndex();
+          LocalFileSystem fs = LocalFileSystem.getInstance();
+          Module[] allModules = ModuleManager.getInstance(myProject).getModules();
           for (Module allModule : allModules) {
-            final Path[] sourceRoots = myCompileContext.getSourceRoots(allModule);
-            for (final Path sourceRoot : sourceRoots) {
+            Path[] sourceRoots = myCompileContext.getSourceRoots(allModule);
+            for ( Path sourceRoot : sourceRoots) {
               VirtualFile rootFile = fs.findFileByNioFile(sourceRoot);
               String packageName = rootFile != null ? fileIndex.getPackageNameByDirectory(rootFile) : null;
               myProjectSourceRoots

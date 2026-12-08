@@ -57,7 +57,8 @@ public class ManifestParserDefinition extends LanguageVersionableParserDefinitio
 
   @Override
   public PsiElement createElement(ASTNode node) {
-    final IElementType type = node.getElementType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType type = node.getElementType();
     if (type instanceof AbstractManifestStubElementType) {
       return ((AbstractManifestStubElementType)type).createPsi(node);
     }

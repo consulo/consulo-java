@@ -63,12 +63,14 @@ public abstract class JamAttributeMeta<JamType> {
   }
 
   protected <T> List<T> getCollectionJam(PsiElementRef<PsiAnnotation> annoRef, Function<PsiAnnotationMemberValue, T> producer) {
-    final PsiAnnotationMemberValue attr = getAttributeLink().findLinkedChild(annoRef.getPsiElement());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue attr = getAttributeLink().findLinkedChild(annoRef.getPsiElement());
     if (attr == null) {
       return Collections.emptyList();
     }
 
-    final ArrayList<T> result = new ArrayList<T>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ArrayList<T> result = new ArrayList<T>();
     if (attr instanceof PsiArrayInitializerMemberValue) {
       for (PsiAnnotationMemberValue value : ((PsiArrayInitializerMemberValue)attr).getInitializers()) {
         ContainerUtil.addIfNotNull(result, producer.apply(value));
@@ -103,12 +105,14 @@ public abstract class JamAttributeMeta<JamType> {
   }
 
   public static <T extends JamElement> JamAnnotationAttributeMeta.Single<T> singleAnno(String attrName, JamAnnotationMeta annoMeta, Class<T> jamClass) {
-    final JamInstantiator<PsiAnnotation, T> instantiator = JamInstantiator.proxied(jamClass);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JamInstantiator<PsiAnnotation, T> instantiator = JamInstantiator.proxied(jamClass);
     return new JamAnnotationAttributeMeta.Single<T>(attrName, annoMeta, instantiator);
   }
 
   public static <T extends JamElement> JamAnnotationAttributeMeta.Collection<T> annoCollection(String attrName, JamAnnotationMeta annoMeta, Class<T> jamClass) {
-    final JamInstantiator<PsiAnnotation, T> instantiator = JamInstantiator.proxied(jamClass);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JamInstantiator<PsiAnnotation, T> instantiator = JamInstantiator.proxied(jamClass);
     return new JamAnnotationAttributeMeta.Collection<T>(attrName, annoMeta, instantiator);
   }
 
@@ -129,9 +133,11 @@ public abstract class JamAttributeMeta<JamType> {
     return new JamTypeAttributeMeta.Collection(attrName);
   }
 
-  protected static PsiAnnotationMemberValue addAttribute(PsiElementRef<PsiAnnotation> annoRef, String valueText, final AnnotationAttributeChildLink link) {
-    final PsiAnnotation annotation = annoRef.ensurePsiElementExists();
-    final PsiElementFactory factory = JavaPsiFacade.getElementFactory(annotation.getProject());
+  protected static PsiAnnotationMemberValue addAttribute(PsiElementRef<PsiAnnotation> annoRef, String valueText, AnnotationAttributeChildLink link) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotation annotation = annoRef.ensurePsiElementExists();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElementFactory factory = JavaPsiFacade.getElementFactory(annotation.getProject());
     PsiAnnotationMemberValue literal = factory.createExpressionFromText(valueText, null);
 
     PsiAnnotationMemberValue attr = link.findLinkedChild(annotation);

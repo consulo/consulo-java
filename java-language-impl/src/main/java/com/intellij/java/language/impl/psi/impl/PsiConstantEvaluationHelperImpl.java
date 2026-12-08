@@ -44,7 +44,7 @@ public class PsiConstantEvaluationHelperImpl extends PsiConstantEvaluationHelper
   }
 
   @Override
-  public Object computeExpression(final PsiExpression expression, final boolean throwExceptionOnOverflow, final AuxEvaluator auxEvaluator) {
+  public Object computeExpression( PsiExpression expression, boolean throwExceptionOnOverflow, AuxEvaluator auxEvaluator) {
     if (expression == null) return null;
     ConstantExpressionEvaluator expressionEvaluator = ConstantExpressionEvaluator.forLanguage(expression.getLanguage());
     assert expressionEvaluator != null;

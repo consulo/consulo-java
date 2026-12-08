@@ -78,7 +78,7 @@ public class InferenceSession {
         return false;
       }
       if (second instanceof PsiCapturedWildcardType && !first.isAssignableFrom(second)) {
-        final PsiClass conjunct = PsiUtil.resolveClassInType(first);
+        PsiClass conjunct = PsiUtil.resolveClassInType(first);
         if (conjunct != null && !conjunct.isInterface()) {
           return false;
         }
@@ -143,7 +143,7 @@ public class InferenceSession {
 
     LOG.assertTrue(leftTypes.length == rightTypes.length);
     for (int i = 0; i < leftTypes.length; i++) {
-      final PsiType rightType = mySiteSubstitutor.substitute(rightTypes[i]);
+      PsiType rightType = mySiteSubstitutor.substitute(rightTypes[i]);
       PsiType t = substituteWithInferenceVariables(leftTypes[i]);
       PsiType s = substituteWithInferenceVariables(rightType);
       if (t != null && s != null) {
@@ -179,16 +179,16 @@ public class InferenceSession {
   }
 
   public static PsiType createTypeParameterTypeWithUpperBound(PsiType upperBound, PsiElement place) {
-    final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(place.getProject());
+    PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(place.getProject());
 
-    final PsiTypeParameter parameter = elementFactory.createTypeParameterFromText("T", place);
+    PsiTypeParameter parameter = elementFactory.createTypeParameterFromText("T", place);
     parameter.putUserData(UPPER_BOUND, upperBound);
 
     return elementFactory.createType(parameter);
   }
 
   public void initExpressionConstraints(PsiParameter[] parameters, PsiExpression[] args, PsiElement parent) {
-    final MethodCandidateInfo.CurrentCandidateProperties currentProperties = getCurrentProperties(parent);
+    MethodCandidateInfo.CurrentCandidateProperties currentProperties = getCurrentProperties(parent);
     initExpressionConstraints(parameters, args, parent, null, currentProperties != null && currentProperties.isVarargs());
   }
 
@@ -197,7 +197,7 @@ public class InferenceSession {
                                         PsiElement parent,
                                         PsiMethod method,
                                         boolean varargs) {
-    final MethodCandidateInfo.CurrentCandidateProperties currentProperties = getCurrentProperties(parent);
+    MethodCandidateInfo.CurrentCandidateProperties currentProperties = getCurrentProperties(parent);
     if (method == null) {
       if (currentProperties != null) {
         method = currentProperties.getMethod();
@@ -223,7 +223,7 @@ public class InferenceSession {
 
   public void initThrowsConstraints(PsiMethod method) {
     for (PsiClassType thrownType : method.getThrowsList().getReferencedTypes()) {
-      final InferenceVariable variable = getInferenceVariable(substituteWithInferenceVariables(thrownType));
+      InferenceVariable variable = getInferenceVariable(substituteWithInferenceVariables(thrownType));
       if (variable != null) {
         variable.setThrownBound();
       }
@@ -258,16 +258,16 @@ public class InferenceSession {
     if (expr instanceof PsiLambdaExpression && ((PsiLambdaExpression)expr).hasFormalParameterTypes() || expr instanceof PsiMethodReferenceExpression && ((PsiMethodReferenceExpression)expr)
       .isExact()) {
       if (method != null) {
-        final PsiElement parent = PsiUtil.skipParenthesizedExprUp(expr.getParent());
+        PsiElement parent = PsiUtil.skipParenthesizedExprUp(expr.getParent());
         PsiType paramType = null;
         if (parent instanceof PsiExpressionList) {
-          final PsiElement gParent = parent.getParent();
+          PsiElement gParent = parent.getParent();
           PsiTypeParameterListOwner owner = getTypeParameterOwner(method, gParent);
           if (owner != null) {
-            final int idx = LambdaUtil.getLambdaIdx(((PsiExpressionList)parent), expr);
-            final PsiParameter[] parameters = method.getParameterList().getParameters();
+            int idx = LambdaUtil.getLambdaIdx(((PsiExpressionList)parent), expr);
+            PsiParameter[] parameters = method.getParameterList().getParameters();
             if (idx > parameters.length - 1) {
-              final PsiType lastParamType = parameters[parameters.length - 1].getType();
+              PsiType lastParamType = parameters[parameters.length - 1].getType();
               paramType =
                 parameters[parameters.length - 1].isVarArgs() ? ((PsiEllipsisType)lastParamType).getComponentType() : lastParamType;
             }
@@ -306,11 +306,11 @@ public class InferenceSession {
       return isPertinentToApplicability(((PsiParenthesizedExpression)expr).getExpression(), method);
     }
     if (expr instanceof PsiConditionalExpression) {
-      final PsiExpression thenExpression = ((PsiConditionalExpression)expr).getThenExpression();
+      PsiExpression thenExpression = ((PsiConditionalExpression)expr).getThenExpression();
       if (!isPertinentToApplicability(thenExpression, method)) {
         return false;
       }
-      final PsiExpression elseExpression = ((PsiConditionalExpression)expr).getElseExpression();
+      PsiExpression elseExpression = ((PsiConditionalExpression)expr).getElseExpression();
       if (!isPertinentToApplicability(elseExpression, method)) {
         return false;
       }
@@ -325,7 +325,7 @@ public class InferenceSession {
       owner = method;
     }
     else if (method.isConstructor() && gParent instanceof PsiNewExpression) {
-      final PsiClass containingClass = method.getContainingClass();
+      PsiClass containingClass = method.getContainingClass();
       if (containingClass != null && containingClass.hasTypeParameters() && PsiDiamondType.hasDiamond((PsiNewExpression)gParent)) {
         owner = containingClass;
       }
@@ -334,7 +334,7 @@ public class InferenceSession {
   }
 
   private static boolean isTypeParameterType(PsiTypeParameterListOwner method, PsiType paramType) {
-    final PsiClass psiClass = PsiUtil.resolveClassInType(paramType); //accept ellipsis here
+    PsiClass psiClass = PsiUtil.resolveClassInType(paramType); //accept ellipsis here
     if (psiClass instanceof PsiTypeParameter && ((PsiTypeParameter)psiClass).getOwner() == method) {
       return true;
     }
@@ -406,12 +406,12 @@ public class InferenceSession {
 
     myCheckApplicabilityPhase = false;
     if (properties != null && !properties.isApplicabilityCheck()) {
-      final PsiMethod method = properties.getMethod();
+      PsiMethod method = properties.getMethod();
       if (parent instanceof PsiCallExpression && PsiPolyExpressionUtil.isMethodCallPolyExpression((PsiExpression)parent, method)) {
-        final PsiType returnType = method.getReturnType();
+        PsiType returnType = method.getReturnType();
         if (!PsiType.VOID.equals(returnType) && returnType != null) {
-          final Ref<String> errorMessage = new Ref<>();
-          final PsiType targetType = getTargetTypeFromParent(parent, errorMessage, false);
+          Ref<String> errorMessage = new Ref<>();
+          PsiType targetType = getTargetTypeFromParent(parent, errorMessage, false);
           if (targetType == null && errorMessage.get() != null) {
             return;
           }
@@ -429,8 +429,8 @@ public class InferenceSession {
       }
 
       if (parameters != null && args != null && !isOverloadCheck()) {
-        final Set<ConstraintFormula> additionalConstraints = new LinkedHashSet<>();
-        final HashSet<ConstraintFormula> ignoredConstraints = new HashSet<>();
+        Set<ConstraintFormula> additionalConstraints = new LinkedHashSet<>();
+        HashSet<ConstraintFormula> ignoredConstraints = new HashSet<>();
         if (parameters.length > 0) {
           collectAdditionalConstraints(parameters,
                                        args,
@@ -457,23 +457,23 @@ public class InferenceSession {
     if (args == null) {
       return Collections.emptyList();
     }
-    final PsiMethod method = properties.getMethod();
-    final PsiParameter[] parameters = method.getParameterList().getParameters();
+    PsiMethod method = properties.getMethod();
+    PsiParameter[] parameters = method.getParameterList().getParameters();
     if (parameters.length == 0) {
       return Collections.emptyList();
     }
-    final HashSet<InferenceVariable> dependencies = new HashSet<>();
+    HashSet<InferenceVariable> dependencies = new HashSet<>();
     for (int i = 0; i < args.length; i++) {
       PsiExpression arg = args[i];
       if (arg instanceof PsiLambdaExpression && !((PsiLambdaExpression)arg).hasFormalParameterTypes() || arg instanceof PsiMethodReferenceExpression && !((PsiMethodReferenceExpression)arg)
         .isExact()) {
-        final PsiSubstitutor nestedSubstitutor = myInferenceSessionContainer.findNestedSubstitutor(arg, myInferenceSubstitution);
-        final PsiType parameterType =
+        PsiSubstitutor nestedSubstitutor = myInferenceSessionContainer.findNestedSubstitutor(arg, myInferenceSubstitution);
+        PsiType parameterType =
           nestedSubstitutor.substitute(getParameterType(parameters, i, mySiteSubstitutor, properties.isVarargs()));
-        final PsiClassType.ClassResolveResult result = PsiUtil.resolveGenericsClassInType(parameterType);
-        final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(result);
+        PsiClassType.ClassResolveResult result = PsiUtil.resolveGenericsClassInType(parameterType);
+        PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(result);
         if (interfaceMethod != null) {
-          final PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, result);
+          PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, result);
           for (PsiParameter parameter : interfaceMethod.getParameterList().getParameters()) {
             collectDependencies(substitutor.substitute(parameter.getType()), dependencies);
           }
@@ -488,7 +488,7 @@ public class InferenceSession {
       for (Object o : MethodCandidateInfo.ourOverloadGuard.currentStack()) {
         //method references do not contain nested arguments anyway
         if (o instanceof PsiExpressionList) {
-          final PsiExpressionList element = (PsiExpressionList)o;
+          PsiExpressionList element = (PsiExpressionList)o;
           for (PsiExpression expression : element.getExpressions()) {
             if (expression == myContext) {
               return true;
@@ -510,10 +510,10 @@ public class InferenceSession {
                                             boolean varargs,
                                             PsiSubstitutor initialSubstitutor) {
     for (int i = 0; i < args.length; i++) {
-      final PsiExpression arg = PsiUtil.skipParenthesizedExprDown(args[i]);
+      PsiExpression arg = PsiUtil.skipParenthesizedExprDown(args[i]);
       if (arg != null) {
-        final PsiSubstitutor nestedSubstitutor = myInferenceSessionContainer.findNestedSubstitutor(arg, myInferenceSubstitution);
-        final PsiType parameterType = nestedSubstitutor.substitute(getParameterType(parameters, i, siteSubstitutor, varargs));
+        PsiSubstitutor nestedSubstitutor = myInferenceSessionContainer.findNestedSubstitutor(arg, myInferenceSubstitution);
+        PsiType parameterType = nestedSubstitutor.substitute(getParameterType(parameters, i, siteSubstitutor, varargs));
         if (!isPertinentToApplicability(arg, parentMethod)) {
           if (arg instanceof PsiLambdaExpression) {
             for (Object expr : MethodCandidateInfo.ourOverloadGuard.currentStack()) {
@@ -535,7 +535,7 @@ public class InferenceSession {
         if (arg instanceof PsiCall) {
           //If the expression is a poly class instance creation expression (15.9) or a poly method invocation expression (15.12),
           //the set contains all constraint formulas that would appear in the set C when determining the poly expression's invocation type.
-          final PsiMethod calledMethod = getCalledMethod((PsiCall)arg);
+          PsiMethod calledMethod = getCalledMethod((PsiCall)arg);
           if (calledMethod != null && PsiPolyExpressionUtil.isMethodCallPolyExpression(arg, calledMethod)) {
             collectAdditionalConstraints(additionalConstraints, ignoredConstraints, (PsiCall)arg, initialSubstitutor);
           }
@@ -553,7 +553,7 @@ public class InferenceSession {
   }
 
   public static PsiMethod getCalledMethod(PsiCall arg) {
-    final PsiExpressionList argumentList = arg.getArgumentList();
+    PsiExpressionList argumentList = arg.getArgumentList();
     if (argumentList == null) {
       return null;
     }
@@ -562,7 +562,7 @@ public class InferenceSession {
     if (properties != null) {
       return properties.getMethod();
     }
-    final JavaResolveResult resolveResult = getResolveResult(arg);
+    JavaResolveResult resolveResult = getResolveResult(arg);
     if (resolveResult instanceof MethodCandidateInfo) {
       return (PsiMethod)resolveResult.getElement();
     }
@@ -577,9 +577,9 @@ public class InferenceSession {
                                              PsiType parameterType,
                                              boolean addConstraint,
                                              PsiSubstitutor initialSubstitutor) {
-    final PsiType interfaceReturnType = LambdaUtil.getFunctionalInterfaceReturnType(parameterType);
+    PsiType interfaceReturnType = LambdaUtil.getFunctionalInterfaceReturnType(parameterType);
     if (interfaceReturnType != null) {
-      final List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions(lambdaExpression);
+      List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions(lambdaExpression);
       for (PsiExpression returnExpression : returnExpressions) {
         processReturnExpression(additionalConstraints,
                                 ignoredConstraints,
@@ -599,7 +599,7 @@ public class InferenceSession {
                                        PsiSubstitutor initialSubstitutor) {
     if (returnExpression instanceof PsiCallExpression) {
       if (addConstraint) {
-        final PsiMethod calledMethod = getCalledMethod((PsiCallExpression)returnExpression);
+        PsiMethod calledMethod = getCalledMethod((PsiCallExpression)returnExpression);
         if (calledMethod != null && PsiPolyExpressionUtil.isMethodCallPolyExpression(returnExpression, calledMethod)) {
           collectAdditionalConstraints(additionalConstraints, ignoredConstraints, (PsiCallExpression)returnExpression, initialSubstitutor);
         }
@@ -640,19 +640,19 @@ public class InferenceSession {
     }
   }
 
-  private void collectAdditionalConstraints(final Set<ConstraintFormula> additionalConstraints,
-                                            final Set<ConstraintFormula> ignoredConstraints,
-                                            final PsiCall callExpression,
+  private void collectAdditionalConstraints( Set<ConstraintFormula> additionalConstraints,
+                                            Set<ConstraintFormula> ignoredConstraints,
+                                            PsiCall callExpression,
                                             PsiSubstitutor initialSubstitutor) {
     PsiExpressionList argumentList = callExpression.getArgumentList();
     if (argumentList != null) {
       MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(argumentList);
-      final JavaResolveResult result = properties != null ? null : getResolveResult(callExpression);
-      final PsiMethod method =
+      JavaResolveResult result = properties != null ? null : getResolveResult(callExpression);
+      PsiMethod method =
         properties != null ? properties.getMethod() : result instanceof MethodCandidateInfo ? ((MethodCandidateInfo)result).getElement() : null;
       if (method != null) {
-        final PsiExpression[] newArgs = argumentList.getExpressions();
-        final PsiParameter[] newParams = method.getParameterList().getParameters();
+        PsiExpression[] newArgs = argumentList.getExpressions();
+        PsiParameter[] newParams = method.getParameterList().getParameters();
         if (newParams.length > 0) {
           collectAdditionalConstraints(newParams,
                                        newArgs,
@@ -675,15 +675,15 @@ public class InferenceSession {
         @Nullable
         @Override
         public Result<JavaResolveResult> compute() {
-          final PsiJavaCodeReferenceElement classReference = ((PsiNewExpression)callExpression).getClassOrAnonymousClassReference();
+          PsiJavaCodeReferenceElement classReference = ((PsiNewExpression)callExpression).getClassOrAnonymousClassReference();
           JavaResolveResult constructor = JavaResolveResult.EMPTY;
           JavaResolveResult resolveResult = null;
           if (classReference != null) {
             resolveResult = classReference.advancedResolve(false);
-            final PsiElement psiClass = resolveResult.getElement();
+            PsiElement psiClass = resolveResult.getElement();
             if (psiClass != null) {
-              final JavaPsiFacade facade = JavaPsiFacade.getInstance(callExpression.getProject());
-              final PsiExpressionList argumentList = callExpression.getArgumentList();
+              JavaPsiFacade facade = JavaPsiFacade.getInstance(callExpression.getProject());
+              PsiExpressionList argumentList = callExpression.getArgumentList();
               if (argumentList != null) {
                 constructor = facade.getResolveHelper()
                                     .resolveConstructor(facade.getElementFactory().createType((PsiClass)psiClass).rawType(),
@@ -716,7 +716,7 @@ public class InferenceSession {
   public PsiSubstitutor getInstantiations(Collection<InferenceVariable> variables) {
     PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
     for (InferenceVariable variable : variables) {
-      final PsiType equalsBound = getEqualsBound(variable, substitutor);
+      PsiType equalsBound = getEqualsBound(variable, substitutor);
       if (equalsBound != null && !PsiType.NULL.equals(equalsBound)) {
         substitutor = substitutor.put(variable.getParameter(), equalsBound);
       }
@@ -728,9 +728,9 @@ public class InferenceSession {
     boolean foundErrorMessage = false;
     Iterator<List<InferenceVariable>> iterator = InferenceVariablesOrder.resolveOrderIterator(myInferenceVariables, this);
     while (iterator.hasNext()) {
-      final List<InferenceVariable> variables = iterator.next();
+      List<InferenceVariable> variables = iterator.next();
       for (InferenceVariable inferenceVariable : variables) {
-        final PsiTypeParameter typeParameter = inferenceVariable.getParameter();
+        PsiTypeParameter typeParameter = inferenceVariable.getParameter();
         PsiType instantiation = inferenceVariable.getInstantiation();
         //failed inference
         if (instantiation == PsiType.NULL) {
@@ -791,7 +791,7 @@ public class InferenceSession {
     return initBounds(context, mySiteSubstitutor, typeParameters);
   }
 
-  public InferenceVariable[] initBounds(PsiElement context, final PsiSubstitutor siteSubstitutor, PsiTypeParameter... typeParameters) {
+  public InferenceVariable[] initBounds(PsiElement context, PsiSubstitutor siteSubstitutor, PsiTypeParameter... typeParameters) {
     List<InferenceVariable> result = new ArrayList<>(typeParameters.length);
     for (PsiTypeParameter parameter : typeParameters) {
       String name = parameter.getName();
@@ -800,7 +800,7 @@ public class InferenceSession {
       }
       InferenceVariable variable = new InferenceVariable(context, parameter, name);
       result.add(variable);
-      final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(parameter.getProject());
+      PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(parameter.getProject());
       myInferenceSubstitution = myInferenceSubstitution.put(parameter, elementFactory.createType(variable));
       myRestoreNameSubstitution = myRestoreNameSubstitution.put(variable, elementFactory.createType(parameter));
       myInferenceVariables.add(variable);
@@ -808,7 +808,7 @@ public class InferenceSession {
     for (InferenceVariable variable : result) {
       PsiTypeParameter parameter = variable.getParameter();
       boolean added = false;
-      final PsiClassType[] extendsListTypes = parameter.getExtendsListTypes();
+      PsiClassType[] extendsListTypes = parameter.getExtendsListTypes();
       for (PsiType classType : extendsListTypes) {
         classType = substituteWithInferenceVariables(siteSubstitutor.substitute(classType));
         if (isProperType(classType)) {
@@ -826,9 +826,9 @@ public class InferenceSession {
   public void registerReturnTypeConstraints(PsiType returnType, PsiType targetType) {
     returnType = substituteWithInferenceVariables(returnType);
     if (myErased) {
-      final InferenceVariable inferenceVariable = getInferenceVariable(returnType);
+      InferenceVariable inferenceVariable = getInferenceVariable(returnType);
       if (inferenceVariable != null) {
-        final PsiSubstitutor substitutor = resolveSubset(Collections.singletonList(inferenceVariable), mySiteSubstitutor);
+        PsiSubstitutor substitutor = resolveSubset(Collections.singletonList(inferenceVariable), mySiteSubstitutor);
         returnType = substitutor.substitute(inferenceVariable);
         if (returnType == null) {
           return;
@@ -837,16 +837,16 @@ public class InferenceSession {
       addConstraint(new TypeCompatibilityConstraint(targetType, TypeConversionUtil.erasure(returnType)));
     }
     else if (FunctionalInterfaceParameterizationUtil.isWildcardParameterized(returnType)) {
-      final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(returnType);
-      final PsiClass psiClass = resolveResult.getElement();
+      PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(returnType);
+      PsiClass psiClass = resolveResult.getElement();
       if (psiClass != null) {
         LOG.assertTrue(returnType instanceof PsiClassType);
         PsiClassType substitutedCapture = (PsiClassType)PsiUtil.captureToplevelWildcards(returnType, myContext);
-        final PsiTypeParameter[] typeParameters = psiClass.getTypeParameters();
-        final PsiType[] parameters = substitutedCapture.getParameters();
-        final InferenceVariable[] copy = initFreshVariablesForCapturedBounds(typeParameters, parameters);
-        final PsiType[] newParameters = new PsiType[parameters.length];
-        final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myManager.getProject());
+        PsiTypeParameter[] typeParameters = psiClass.getTypeParameters();
+        PsiType[] parameters = substitutedCapture.getParameters();
+        InferenceVariable[] copy = initFreshVariablesForCapturedBounds(typeParameters, parameters);
+        PsiType[] newParameters = new PsiType[parameters.length];
+        PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myManager.getProject());
         int idx = 0;
         for (int i = 0; i < parameters.length; i++) {
           newParameters[i] = parameters[i];
@@ -861,10 +861,10 @@ public class InferenceSession {
       }
     }
     else {
-      final InferenceVariable inferenceVariable = shouldResolveAndInstantiate(returnType, targetType);
+      InferenceVariable inferenceVariable = shouldResolveAndInstantiate(returnType, targetType);
       if (inferenceVariable != null) {
-        final PsiSubstitutor substitutor = resolveSubset(Collections.singletonList(inferenceVariable), mySiteSubstitutor);
-        final PsiType substitutedReturnType = substitutor.substitute(inferenceVariable);
+        PsiSubstitutor substitutor = resolveSubset(Collections.singletonList(inferenceVariable), mySiteSubstitutor);
+        PsiType substitutedReturnType = substitutor.substitute(inferenceVariable);
         if (substitutedReturnType != null) {
           addConstraint(new TypeCompatibilityConstraint(targetType, PsiUtil.captureToplevelWildcards(substitutedReturnType, myContext)));
         }
@@ -877,7 +877,7 @@ public class InferenceSession {
 
   private InferenceVariable[] initFreshVariablesForCapturedBounds(PsiTypeParameter[] typeParameters, PsiType[] parameters) {
     if (JAVAC_FRESH_VARIABLES_FOR_CAPTURED_WILDCARDS_ONLY) {
-      final List<PsiTypeParameter> capturedParams = new ArrayList<>();
+      List<PsiTypeParameter> capturedParams = new ArrayList<>();
 
       PsiSubstitutor restParamSubstitution = PsiSubstitutor.EMPTY;
       for (int i = 0; i < parameters.length; i++) {
@@ -895,7 +895,7 @@ public class InferenceSession {
   }
 
   private InferenceVariable shouldResolveAndInstantiate(PsiType returnType, PsiType targetType) {
-    final InferenceVariable inferenceVariable = getInferenceVariable(returnType);
+    InferenceVariable inferenceVariable = getInferenceVariable(returnType);
     if (inferenceVariable != null) {
       if (targetType instanceof PsiPrimitiveType && hasPrimitiveWrapperBound(inferenceVariable)) {
         return inferenceVariable;
@@ -911,13 +911,13 @@ public class InferenceSession {
   }
 
   private static boolean hasPrimitiveWrapperBound(InferenceVariable inferenceVariable) {
-    final InferenceBound[] boundTypes = {
+    InferenceBound[] boundTypes = {
       InferenceBound.UPPER,
       InferenceBound.LOWER,
       InferenceBound.EQ
     };
     for (InferenceBound inferenceBound : boundTypes) {
-      final List<PsiType> bounds = inferenceVariable.getBounds(inferenceBound);
+      List<PsiType> bounds = inferenceVariable.getBounds(inferenceBound);
       for (PsiType bound : bounds) {
         if (PsiPrimitiveType.getUnboxedType(bound) != null) {
           return true;
@@ -929,12 +929,12 @@ public class InferenceSession {
 
   private static boolean hasUncheckedBounds(InferenceVariable inferenceVariable, PsiClassType targetType) {
     if (!targetType.isRaw()) {
-      final InferenceBound[] boundTypes = {
+      InferenceBound[] boundTypes = {
         InferenceBound.EQ,
         InferenceBound.LOWER
       };
       for (InferenceBound inferenceBound : boundTypes) {
-        final List<PsiType> bounds = inferenceVariable.getBounds(inferenceBound);
+        List<PsiType> bounds = inferenceVariable.getBounds(inferenceBound);
         for (PsiType bound : bounds) {
           if (TypeCompatibilityConstraint.isUncheckedConversion(targetType, bound)) {
             return true;
@@ -953,8 +953,8 @@ public class InferenceSession {
    */
   private static boolean hasWildcardParameterization(InferenceVariable inferenceVariable, PsiClassType targetType) {
     if (!FunctionalInterfaceParameterizationUtil.isWildcardParameterized(targetType)) {
-      final List<PsiType> bounds = inferenceVariable.getBounds(InferenceBound.LOWER);
-      final Processor<Pair<PsiType, PsiType>> differentParameterizationProcessor = new Processor<Pair<PsiType, PsiType>>() {
+      List<PsiType> bounds = inferenceVariable.getBounds(InferenceBound.LOWER);
+      Processor<Pair<PsiType, PsiType>> differentParameterizationProcessor = new Processor<Pair<PsiType, PsiType>>() {
         @Override
         public boolean process(Pair<PsiType, PsiType> pair) {
           return pair.first == null || pair.second == null || !TypesDistinctProver.provablyDistinct(pair.first, pair.second);
@@ -963,8 +963,8 @@ public class InferenceSession {
       if (findParameterizationOfTheSameGenericClass(bounds, differentParameterizationProcessor) != null) {
         return true;
       }
-      final List<PsiType> eqBounds = inferenceVariable.getBounds(InferenceBound.EQ);
-      final List<PsiType> boundsToCheck = new ArrayList<>(bounds);
+      List<PsiType> eqBounds = inferenceVariable.getBounds(InferenceBound.EQ);
+      List<PsiType> boundsToCheck = new ArrayList<>(bounds);
       boundsToCheck.addAll(eqBounds);
       for (PsiType lowBound : boundsToCheck) {
         if (FunctionalInterfaceParameterizationUtil.isWildcardParameterized(lowBound)) {
@@ -975,7 +975,7 @@ public class InferenceSession {
     return false;
   }
 
-  public static PsiType getTargetType(final PsiElement context) {
+  public static PsiType getTargetType( PsiElement context) {
     return getTargetTypeFromParent(context, new Ref<>(), true);
   }
 
@@ -984,33 +984,33 @@ public class InferenceSession {
    *                    conditional expression type can't be asked during inference as it is a poly expression and
    *                    {@link ExpressionCompatibilityConstraint} should be created instead
    */
-  private static PsiType getTargetTypeFromParent(final PsiElement context, Ref<String> errorMessage, boolean inferParent) {
+  private static PsiType getTargetTypeFromParent( PsiElement context, Ref<String> errorMessage, boolean inferParent) {
     PsiType targetType = PsiTypesUtil.getExpectedTypeByParent(context);
     if (targetType != null) {
       return targetType;
     }
-    final PsiElement parent = PsiUtil.skipParenthesizedExprUp(context.getParent());
+    PsiElement parent = PsiUtil.skipParenthesizedExprUp(context.getParent());
     if (parent instanceof PsiExpressionList) {
       PsiElement gParent = parent.getParent();
       if (gParent instanceof PsiAnonymousClass) {
         gParent = gParent.getParent();
       }
       if (gParent instanceof PsiCall) {
-        final PsiExpressionList argumentList = ((PsiCall)gParent).getArgumentList();
+        PsiExpressionList argumentList = ((PsiCall)gParent).getArgumentList();
         if (argumentList != null) {
-          final MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(argumentList);
+          MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(argumentList);
           if (properties != null && properties.isApplicabilityCheck()) {
             return getTypeByMethod(context, argumentList, properties.getMethod(), properties.isVarargs(), properties.getSubstitutor());
           }
 
-          final JavaResolveResult result = ((PsiCall)gParent).resolveMethodGenerics();
-          final PsiElement element = result.getElement();
+          JavaResolveResult result = ((PsiCall)gParent).resolveMethodGenerics();
+          PsiElement element = result.getElement();
           if (element == null) {
             errorMessage.set("Overload resolution failed");
             return null;
           }
           if (element instanceof PsiMethod && (inferParent || !((PsiMethod)element).hasTypeParameters())) {
-            final boolean varargs = result instanceof MethodCandidateInfo && ((MethodCandidateInfo)result).isVarargs();
+            boolean varargs = result instanceof MethodCandidateInfo && ((MethodCandidateInfo)result).isVarargs();
             return getTypeByMethod(context, argumentList, result.getElement(), varargs, result.getSubstitutor());
           }
         }
@@ -1034,7 +1034,7 @@ public class InferenceSession {
                                                        Ref<String> errorMessage,
                                                        boolean inferParent) {
     if (lambdaExpression != null) {
-      final PsiType typeTypeByParentCall = getTargetTypeFromParent(lambdaExpression, errorMessage, inferParent);
+      PsiType typeTypeByParentCall = getTargetTypeFromParent(lambdaExpression, errorMessage, inferParent);
       if (typeTypeByParentCall != null) {
         return LambdaUtil.getFunctionalInterfaceReturnType(FunctionalInterfaceParameterizationUtil.getGroundTargetType(typeTypeByParentCall,
                                                                                                                        lambdaExpression));
@@ -1045,7 +1045,7 @@ public class InferenceSession {
       //at this time, types of interface method parameter types must be already calculated
       // that's why walkUp in InferenceSessionContainer stops at this point and
       //that's why we can reuse this type here
-      final PsiType cachedLambdaType = LambdaUtil.getFunctionalTypeMap().get(lambdaExpression);
+      PsiType cachedLambdaType = LambdaUtil.getFunctionalTypeMap().get(lambdaExpression);
       if (cachedLambdaType != null) {
         return LambdaUtil.getFunctionalInterfaceReturnType(FunctionalInterfaceParameterizationUtil.getGroundTargetType(cachedLambdaType,
                                                                                                                        lambdaExpression));
@@ -1064,11 +1064,11 @@ public class InferenceSession {
                                          boolean varargs,
                                          PsiSubstitutor substitutor) {
     if (parentMethod instanceof PsiMethod) {
-      final PsiParameter[] parameters = ((PsiMethod)parentMethod).getParameterList().getParameters();
+      PsiParameter[] parameters = ((PsiMethod)parentMethod).getParameterList().getParameters();
       if (parameters.length == 0) {
         return null;
       }
-      final PsiExpression[] args = argumentList.getExpressions();
+      PsiExpression[] args = argumentList.getExpressions();
       if (!((PsiMethod)parentMethod).isVarArgs() && parameters.length != args.length) {
         return null;
       }
@@ -1076,19 +1076,19 @@ public class InferenceSession {
       while (arg.getParent() instanceof PsiParenthesizedExpression) {
         arg = arg.getParent();
       }
-      final int i = ArrayUtil.find(args, arg);
+      int i = ArrayUtil.find(args, arg);
       if (i < 0) {
         return null;
       }
-      final PsiType parameterType = getParameterType(parameters, i, substitutor, varargs);
-      final boolean isRaw = substitutor != null && PsiUtil.isRawSubstitutor((PsiMethod)parentMethod, substitutor);
+      PsiType parameterType = getParameterType(parameters, i, substitutor, varargs);
+      boolean isRaw = substitutor != null && PsiUtil.isRawSubstitutor((PsiMethod)parentMethod, substitutor);
       return isRaw ? TypeConversionUtil.erasure(parameterType) : parameterType;
     }
     return null;
   }
 
   public InferenceVariable getInferenceVariable(PsiType psiType) {
-    final PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(psiType);
+    PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(psiType);
     return psiClass instanceof InferenceVariable ? getInferenceVariable((PsiTypeParameter)psiClass) : null;
   }
 
@@ -1097,7 +1097,7 @@ public class InferenceSession {
   }
 
   public boolean collectDependencies(@Nullable PsiType type,
-                                     @Nullable final Set<InferenceVariable> dependencies) {
+                                     @Nullable Set<InferenceVariable> dependencies) {
     return collectDependencies(type, dependencies, new Function<PsiClassType, InferenceVariable>() {
       @Override
       public InferenceVariable apply(PsiClassType classType) {
@@ -1112,7 +1112,7 @@ public class InferenceSession {
     if (type == null) {
       return true;
     }
-    final Boolean isProper = type.accept(new PsiTypeVisitor<Boolean>() {
+    Boolean isProper = type.accept(new PsiTypeVisitor<Boolean>() {
       @Nullable
       @Override
       public Boolean visitType(PsiType type) {
@@ -1134,7 +1134,7 @@ public class InferenceSession {
       @Nullable
       @Override
       public Boolean visitWildcardType(PsiWildcardType wildcardType) {
-        final PsiType bound = wildcardType.getBound();
+        PsiType bound = wildcardType.getBound();
         if (bound == null) {
           return true;
         }
@@ -1144,7 +1144,7 @@ public class InferenceSession {
       @Nullable
       @Override
       public Boolean visitClassType(PsiClassType classType) {
-        final InferenceVariable inferenceVariable = fun.apply(classType);
+        InferenceVariable inferenceVariable = fun.apply(classType);
         if (inferenceVariable != null) {
           if (dependencies != null) {
             dependencies.add(inferenceVariable);
@@ -1211,7 +1211,7 @@ public class InferenceSession {
   }
 
   private PsiType substituteNonProperBound(PsiType bound, PsiSubstitutor substitutor) {
-    final HashSet<InferenceVariable> dependencies = new LinkedHashSet<>();
+    HashSet<InferenceVariable> dependencies = new LinkedHashSet<>();
     if (!collectDependencies(bound, dependencies)) {
       return bound;
     }
@@ -1224,20 +1224,20 @@ public class InferenceSession {
     return substitutor.substitute(bound);
   }
 
-  private boolean hasBoundProblems(final List<InferenceVariable> typeParams, final PsiSubstitutor substitutor) {
+  private boolean hasBoundProblems( List<InferenceVariable> typeParams, PsiSubstitutor substitutor) {
     for (InferenceVariable typeParameter : typeParams) {
       if (typeParameter.getInstantiation() != PsiType.NULL) {
         continue;
       }
-      final PsiType type = substitutor.substitute(typeParameter);
+      PsiType type = substitutor.substitute(typeParameter);
       if (type instanceof PsiClassType) {
-        final PsiClass aClass = ((PsiClassType)type).resolve();
+        PsiClass aClass = ((PsiClassType)type).resolve();
         if (aClass instanceof PsiTypeParameter && TypeConversionUtil.isFreshVariable((PsiTypeParameter)aClass)) {
           continue;
         }
       }
-      final List<PsiType> extendsTypes = typeParameter.getBounds(InferenceBound.UPPER);
-      final PsiType[] bounds = extendsTypes.toArray(new PsiType[extendsTypes.size()]);
+      List<PsiType> extendsTypes = typeParameter.getBounds(InferenceBound.UPPER);
+      PsiType[] bounds = extendsTypes.toArray(new PsiType[extendsTypes.size()]);
       if (GenericsUtil.findTypeParameterBoundError(typeParameter, bounds, substitutor, myContext, true) != null) {
         return true;
       }
@@ -1245,14 +1245,14 @@ public class InferenceSession {
     return false;
   }
 
-  private void resolveBounds(final Collection<InferenceVariable> inferenceVariables,
+  private void resolveBounds( Collection<InferenceVariable> inferenceVariables,
                              PsiSubstitutor substitutor) {
-    final Collection<InferenceVariable> allVars = new ArrayList<>(inferenceVariables);
+    Collection<InferenceVariable> allVars = new ArrayList<>(inferenceVariables);
     while (!allVars.isEmpty()) {
-      final List<InferenceVariable> vars = InferenceVariablesOrder.resolveOrder(allVars, this);
+      List<InferenceVariable> vars = InferenceVariablesOrder.resolveOrder(allVars, this);
       List<InferenceVariable> unresolved = new ArrayList<>();
       for (InferenceVariable var : vars) {
-        final PsiType eqBound = getEqualsBound(var, substitutor);
+        PsiType eqBound = getEqualsBound(var, substitutor);
         if (eqBound == PsiType.NULL) {
           unresolved.add(var);
         }
@@ -1288,9 +1288,9 @@ public class InferenceSession {
       myContext.putUserData(ERASED, myErased);
     }
 
-    final Map<PsiTypeParameter, PsiType> map = substitutor.getSubstitutionMap();
+    Map<PsiTypeParameter, PsiType> map = substitutor.getSubstitutionMap();
     for (PsiTypeParameter parameter : map.keySet()) {
-      final PsiType mapping = map.get(parameter);
+      PsiType mapping = map.get(parameter);
       PsiTypeParameter param;
       if (parameter instanceof InferenceVariable) {
         ((InferenceVariable)parameter).setInstantiation(mapping);
@@ -1308,19 +1308,19 @@ public class InferenceSession {
   }
 
   private boolean initFreshVariables(PsiSubstitutor substitutor, List<InferenceVariable> vars) {
-    final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(getManager().getProject());
+    PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(getManager().getProject());
     PsiSubstitutor ySubstitutor = PsiSubstitutor.EMPTY;
-    final PsiTypeParameter[] yVars = new PsiTypeParameter[vars.size()];
+    PsiTypeParameter[] yVars = new PsiTypeParameter[vars.size()];
     for (int i = 0; i < vars.size(); i++) {
       InferenceVariable var = vars.get(i);
-      final PsiTypeParameter parameter = var.getParameter();
+      PsiTypeParameter parameter = var.getParameter();
       yVars[i] = elementFactory.createTypeParameterFromText(parameter.getName(), parameter);
       ySubstitutor = ySubstitutor.put(var, elementFactory.createType(yVars[i]));
     }
     for (int i = 0; i < yVars.length; i++) {
       PsiTypeParameter parameter = yVars[i];
-      final InferenceVariable var = vars.get(i);
-      final PsiType lub = getLowerBound(var, substitutor);
+      InferenceVariable var = vars.get(i);
+      PsiType lub = getLowerBound(var, substitutor);
       if (lub != PsiType.NULL) {
         for (PsiClassType upperBoundType : parameter.getExtendsListTypes()) {
           if (!TypeConversionUtil.isAssignable(upperBoundType, lub)) {
@@ -1341,10 +1341,10 @@ public class InferenceSession {
 
   private PsiSubstitutor resolveSubsetOrdered(Set<InferenceVariable> varsToResolve, PsiSubstitutor siteSubstitutor) {
     PsiSubstitutor substitutor = siteSubstitutor;
-    final Iterator<List<InferenceVariable>> varsIterator = InferenceVariablesOrder.resolveOrderIterator(varsToResolve, this);
+    Iterator<List<InferenceVariable>> varsIterator = InferenceVariablesOrder.resolveOrderIterator(varsToResolve, this);
     while (varsIterator.hasNext()) {
       List<InferenceVariable> vars = varsIterator.next();
-      final PsiSubstitutor resolveSubset = resolveSubset(vars, substitutor);
+      PsiSubstitutor resolveSubset = resolveSubset(vars, substitutor);
       substitutor = substitutor.putAll(resolveSubset);
     }
     return substitutor;
@@ -1358,8 +1358,8 @@ public class InferenceSession {
     }
 
     for (InferenceVariable var : vars) {
-      final PsiType instantiation = var.getInstantiation();
-      final PsiType type = instantiation == PsiType.NULL ? checkBoundsConsistency(substitutor, var) : instantiation;
+      PsiType instantiation = var.getInstantiation();
+      PsiType type = instantiation == PsiType.NULL ? checkBoundsConsistency(substitutor, var) : instantiation;
       if (type != PsiType.NULL) {
         substitutor = substitutor.put(var, type);
       }
@@ -1369,16 +1369,16 @@ public class InferenceSession {
   }
 
   private PsiType checkBoundsConsistency(PsiSubstitutor substitutor, InferenceVariable var) {
-    final PsiType eqBound = getEqualsBound(var, substitutor);
+    PsiType eqBound = getEqualsBound(var, substitutor);
     if (eqBound != PsiType.NULL && eqBound instanceof PsiPrimitiveType) {
       return PsiType.NULL;
     }
-    final PsiType lowerBound = getLowerBound(var, substitutor);
-    final PsiType upperBound = getUpperBound(var, substitutor);
+    PsiType lowerBound = getLowerBound(var, substitutor);
+    PsiType upperBound = getUpperBound(var, substitutor);
     PsiType type;
     if (eqBound != PsiType.NULL && (myErased || eqBound != null)) {
       if (lowerBound != PsiType.NULL && !TypeConversionUtil.isAssignable(eqBound, lowerBound)) {
-        final String incompatibleBoundsMessage =
+        String incompatibleBoundsMessage =
           incompatibleBoundsMessage(var, substitutor, InferenceBound.EQ, EQUALITY_CONSTRAINTS_PRESENTATION, InferenceBound.LOWER,
                                     LOWER_BOUNDS_PRESENTATION);
         registerIncompatibleErrorMessage(incompatibleBoundsMessage);
@@ -1407,7 +1407,7 @@ public class InferenceSession {
       }
 
       if (type instanceof PsiIntersectionType) {
-        final String conflictingConjunctsMessage = ((PsiIntersectionType)type).getConflictingConjunctsMessage();
+        String conflictingConjunctsMessage = ((PsiIntersectionType)type).getConflictingConjunctsMessage();
         if (conflictingConjunctsMessage != null) {
           registerIncompatibleErrorMessage("Type parameter " + var.getParameter()
                                                                   .getName() + " has incompatible upper bounds: " + conflictingConjunctsMessage);
@@ -1446,14 +1446,14 @@ public class InferenceSession {
   }
 
   public String getPresentableText(PsiType psiType) {
-    final PsiType substituted = myRestoreNameSubstitution.substitute(psiType);
+    PsiType substituted = myRestoreNameSubstitution.substitute(psiType);
     return substituted != null ? substituted.getPresentableText() : null;
   }
 
   public void registerIncompatibleErrorMessage(Collection<InferenceVariable> variables, String incompatibleTypesMessage) {
     variables = new ArrayList<>(variables);
     Collections.sort((ArrayList<InferenceVariable>)variables, (v1, v2) -> Comparing.compare(v1.getName(), v2.getName()));
-    final String variablesEnumeration = StringUtil.join(variables, variable -> variable.getParameter().getName(), ", ");
+    String variablesEnumeration = StringUtil.join(variables, variable -> variable.getParameter().getName(), ", ");
     registerIncompatibleErrorMessage("no instance(s) of type variable(s) " + variablesEnumeration + " exist so that " + incompatibleTypesMessage);
   }
 
@@ -1466,16 +1466,16 @@ public class InferenceSession {
     }
   }
 
-  private String incompatibleBoundsMessage(final InferenceVariable var,
+  private String incompatibleBoundsMessage( InferenceVariable var,
                                            final PsiSubstitutor substitutor,
-                                           final InferenceBound lowBound,
-                                           final String lowBoundName,
-                                           final InferenceBound upperBound,
-                                           final String upperBoundName) {
-    final Function<PsiType, String> typePresentation = new Function<PsiType, String>() {
+                                           InferenceBound lowBound,
+                                           String lowBoundName,
+                                           InferenceBound upperBound,
+                                           String upperBoundName) {
+    Function<PsiType, String> typePresentation = new Function<PsiType, String>() {
       @Override
       public String apply(PsiType type) {
-        final PsiType substituted = substituteNonProperBound(type, substitutor);
+        PsiType substituted = substituteNonProperBound(type, substitutor);
         return getPresentableText(substituted != null ? substituted : type);
       }
     };
@@ -1518,7 +1518,7 @@ public class InferenceSession {
                                Function<Pair<PsiType, PsiType>, PsiType> fun,
                                PsiSubstitutor substitutor,
                                boolean includeNonProperBounds) {
-    final List<PsiType> lowerBounds = variable.getBounds(boundType);
+    List<PsiType> lowerBounds = variable.getBounds(boundType);
     PsiType lub = PsiType.NULL;
     for (PsiType lowerBound : lowerBounds) {
       lowerBound = substituteNonProperBound(lowerBound, substitutor);
@@ -1527,7 +1527,7 @@ public class InferenceSession {
           lub = lowerBound;
         }
         else {
-          final Pair<PsiType, PsiType> pair = Pair.create(lub, lowerBound);
+          Pair<PsiType, PsiType> pair = Pair.create(lub, lowerBound);
           lub = fun.apply(pair);
           if (lub == null) {
             return PsiType.NULL;
@@ -1566,21 +1566,21 @@ public class InferenceSession {
     //recursive site substitutors (T -> List<T>) would make additional constraints work with multiple times substituted types, which is incorrect.
     //at the same time, recursive substitutions should not appear during inference but appear rather on site,
     //so the problem should not influence consequence substitution of additional constraints
-    final PsiSubstitutor siteSubstitutor = PsiSubstitutor.EMPTY;
+    PsiSubstitutor siteSubstitutor = PsiSubstitutor.EMPTY;
 
     while (!additionalConstraints.isEmpty()) {
       //extract subset of constraints
-      final Set<ConstraintFormula> subset = buildSubset(additionalConstraints, ignoredConstraints);
+      Set<ConstraintFormula> subset = buildSubset(additionalConstraints, ignoredConstraints);
 
       //collect all input variables of selection
-      final Set<InferenceVariable> varsToResolve = new LinkedHashSet<>();
+      Set<InferenceVariable> varsToResolve = new LinkedHashSet<>();
       for (ConstraintFormula formula : subset) {
         if (formula instanceof InputOutputConstraintFormula) {
           collectVarsToResolve(varsToResolve, (InputOutputConstraintFormula)formula);
         }
       }
 
-      final PsiSubstitutor substitutor = resolveSubsetOrdered(varsToResolve, siteSubstitutor);
+      PsiSubstitutor substitutor = resolveSubsetOrdered(varsToResolve, siteSubstitutor);
       for (ConstraintFormula formula : subset) {
         if (!processOneConstraint(formula, additionalConstraints, substitutor, ignoredConstraints)) {
           return false;
@@ -1591,7 +1591,7 @@ public class InferenceSession {
   }
 
   private void collectVarsToResolve(Set<InferenceVariable> varsToResolve, InputOutputConstraintFormula formula) {
-    final Set<InferenceVariable> inputVariables = formula.getInputVariables(this);
+    Set<InferenceVariable> inputVariables = formula.getInputVariables(this);
     if (inputVariables != null) {
       for (InferenceVariable inputVariable : inputVariables) {
         varsToResolve.addAll(inputVariable.getDependencies(this));
@@ -1635,25 +1635,25 @@ public class InferenceSession {
     return true;
   }
 
-  private Set<ConstraintFormula> buildSubset(final Set<ConstraintFormula> additionalConstraints,
-                                             final Set<ConstraintFormula> ignoredConstraints) {
+  private Set<ConstraintFormula> buildSubset( Set<ConstraintFormula> additionalConstraints,
+                                             Set<ConstraintFormula> ignoredConstraints) {
 
-    final Set<InferenceVariable> outputVariables = getOutputVariables(additionalConstraints);
-    final Set<InferenceVariable> ignoredOutputVariables = getOutputVariables(ignoredConstraints);
+    Set<InferenceVariable> outputVariables = getOutputVariables(additionalConstraints);
+    Set<InferenceVariable> ignoredOutputVariables = getOutputVariables(ignoredConstraints);
 
     Set<ConstraintFormula> subset = new LinkedHashSet<>();
 
     Set<ConstraintFormula> noInputVariables = new LinkedHashSet<>();
     for (ConstraintFormula constraint : additionalConstraints) {
       if (constraint instanceof InputOutputConstraintFormula) {
-        final Set<InferenceVariable> inputVariables = ((InputOutputConstraintFormula)constraint).getInputVariables(this);
+        Set<InferenceVariable> inputVariables = ((InputOutputConstraintFormula)constraint).getInputVariables(this);
         if (inputVariables != null) {
           boolean dependsOnOutput = false;
           for (InferenceVariable inputVariable : inputVariables) {
             if (dependsOnOutput) {
               break;
             }
-            final Set<InferenceVariable> dependencies = inputVariable.getDependencies(this);
+            Set<InferenceVariable> dependencies = inputVariable.getDependencies(this);
             dependencies.add(inputVariable);
             if (!hasCapture(inputVariable)) {
               if (dependsOnOutput(ignoredOutputVariables, dependencies)) {
@@ -1714,11 +1714,11 @@ public class InferenceSession {
   }
 
   private Set<InferenceVariable> getOutputVariables(Set<ConstraintFormula> constraintFormulas) {
-    final Set<InferenceVariable> outputVariables = new HashSet<>();
+    Set<InferenceVariable> outputVariables = new HashSet<>();
     for (ConstraintFormula constraint : constraintFormulas) {
       if (constraint instanceof InputOutputConstraintFormula) {
-        final Set<InferenceVariable> inputVariables = ((InputOutputConstraintFormula)constraint).getInputVariables(this);
-        final Set<InferenceVariable> outputVars = ((InputOutputConstraintFormula)constraint).getOutputVariables(inputVariables, this);
+        Set<InferenceVariable> inputVariables = ((InputOutputConstraintFormula)constraint).getInputVariables(this);
+        Set<InferenceVariable> outputVars = ((InputOutputConstraintFormula)constraint).getOutputVariables(inputVariables, this);
         if (outputVars != null) {
           outputVariables.addAll(outputVars);
         }
@@ -1727,31 +1727,31 @@ public class InferenceSession {
     return outputVariables;
   }
 
-  public PsiSubstitutor collectApplicabilityConstraints(final PsiMethodReferenceExpression reference,
-                                                        final MethodCandidateInfo candidateInfo,
-                                                        final PsiType functionalInterfaceType) {
-    final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
-    final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
+  public PsiSubstitutor collectApplicabilityConstraints( PsiMethodReferenceExpression reference,
+                                                        MethodCandidateInfo candidateInfo,
+                                                        PsiType functionalInterfaceType) {
+    PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
+    PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
     LOG.assertTrue(interfaceMethod != null, myContext);
-    final PsiSubstitutor functionalInterfaceSubstitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
-    final MethodSignature signature = interfaceMethod.getSignature(functionalInterfaceSubstitutor);
+    PsiSubstitutor functionalInterfaceSubstitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
+    MethodSignature signature = interfaceMethod.getSignature(functionalInterfaceSubstitutor);
 
-    final boolean varargs = candidateInfo.isVarargs();
-    final PsiMethod method = candidateInfo.getElement();
-    final PsiClass methodContainingClass = method.getContainingClass();
+    boolean varargs = candidateInfo.isVarargs();
+    PsiMethod method = candidateInfo.getElement();
+    PsiClass methodContainingClass = method.getContainingClass();
 
-    final PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult =
+    PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult =
       PsiMethodReferenceUtil.getQualifierResolveResult(reference);
 
-    final PsiClass containingClass = qualifierResolveResult.getContainingClass();
+    PsiClass containingClass = qualifierResolveResult.getContainingClass();
     if (containingClass == null) {
       return resolveSubset(myInferenceVariables, mySiteSubstitutor);
     }
 
-    final PsiParameter[] functionalMethodParameters = interfaceMethod.getParameterList().getParameters();
-    final PsiParameter[] parameters = method.getParameterList().getParameters();
+    PsiParameter[] functionalMethodParameters = interfaceMethod.getParameterList().getParameters();
+    PsiParameter[] parameters = method.getParameterList().getParameters();
 
-    final boolean isStatic = method.hasModifierProperty(PsiModifier.STATIC);
+    boolean isStatic = method.hasModifierProperty(PsiModifier.STATIC);
     PsiSubstitutor psiSubstitutor = qualifierResolveResult.getSubstitutor();
 
     if (parameters.length == functionalMethodParameters.length && !varargs || isStatic && varargs) {//static methods
@@ -1777,7 +1777,7 @@ public class InferenceSession {
       }
 
       for (int i = 0; i < functionalMethodParameters.length; i++) {
-        final PsiType pType = signature.getParameterTypes()[i];
+        PsiType pType = signature.getParameterTypes()[i];
         addConstraint(new TypeCompatibilityConstraint(substituteWithInferenceVariables(getParameterType(parameters,
                                                                                                         i,
                                                                                                         psiSubstitutor,
@@ -1791,14 +1791,14 @@ public class InferenceSession {
                                                              varargs,
                                                              isStatic,
                                                              parameters.length)) { //instance methods
-      final PsiType pType = signature.getParameterTypes()[0];
+      PsiType pType = signature.getParameterTypes()[0];
 
       // 15.13.1 If the ReferenceType is a raw type, and there exists a parameterization of this type, T, that is a supertype of P1,
       // the type to search is the result of capture conversion (5.1.10) applied to T;
       // otherwise, the type to search is the same as the type of the first search. Again, the type arguments, if any, are given by the method reference.
       if (PsiUtil.isRawSubstitutor(containingClass, psiSubstitutor)) {
         PsiType normalizedPType = PsiUtil.captureToplevelWildcards(pType, myContext);
-        final PsiSubstitutor receiverSubstitutor =
+        PsiSubstitutor receiverSubstitutor =
           PsiMethodReferenceCompatibilityConstraint.getParameterizedTypeSubstitutor(containingClass, normalizedPType);
         if (receiverSubstitutor != null) {
           if (!method.hasTypeParameters()) {
@@ -1809,7 +1809,7 @@ public class InferenceSession {
           mySiteSubstitutor = mySiteSubstitutor.putAll(receiverSubstitutor);
 
           if (methodContainingClass != null) {
-            final PsiSubstitutor superSubstitutor =
+            PsiSubstitutor superSubstitutor =
               JavaClassSupers.getInstance().getSuperClassSubstitutor(methodContainingClass, containingClass, reference.getResolveScope(),
                                                                      receiverSubstitutor);
             LOG.assertTrue(superSubstitutor != null,
@@ -1821,7 +1821,7 @@ public class InferenceSession {
         }
       }
 
-      final PsiType qType = JavaPsiFacade.getElementFactory(method.getProject()).createType(containingClass, psiSubstitutor);
+      PsiType qType = JavaPsiFacade.getElementFactory(method.getProject()).createType(containingClass, psiSubstitutor);
 
       addConstraint(new TypeCompatibilityConstraint(substituteWithInferenceVariables(qType), pType));
 
@@ -1838,7 +1838,7 @@ public class InferenceSession {
       }
 
       for (int i = 0; i < signature.getParameterTypes().length - 1; i++) {
-        final PsiType interfaceParamType = signature.getParameterTypes()[i + 1];
+        PsiType interfaceParamType = signature.getParameterTypes()[i + 1];
         addConstraint(new TypeCompatibilityConstraint(substituteWithInferenceVariables(getParameterType(parameters,
                                                                                                         i,
                                                                                                         psiSubstitutor,
@@ -1897,16 +1897,16 @@ public class InferenceSession {
 
     siteSubstitutor1 = getSiteSubstitutor(siteSubstitutor1, params);
 
-    final InferenceSession session =
+    InferenceSession session =
       new InferenceSession(params.toArray(new PsiTypeParameter[params.size()]), siteSubstitutor1, m2.getManager(), context);
 
-    final PsiParameter[] parameters1 = m1.getParameterList().getParameters();
-    final PsiParameter[] parameters2 = m2.getParameterList().getParameters();
+    PsiParameter[] parameters1 = m1.getParameterList().getParameters();
+    PsiParameter[] parameters2 = m2.getParameterList().getParameters();
     if (!varargs) {
       LOG.assertTrue(parameters1.length == parameters2.length);
     }
 
-    final int paramsLength = !varargs ? parameters1.length : Math.max(parameters1.length, parameters2.length) - 1;
+    int paramsLength = !varargs ? parameters1.length : Math.max(parameters1.length, parameters2.length) - 1;
     for (int i = 0; i < paramsLength; i++) {
       PsiType sType = getParameterType(parameters1, i, siteSubstitutor1, false);
       PsiType tType = session.substituteWithInferenceVariables(getParameterType(parameters2, i, siteSubstitutor1, varargs));
@@ -1956,17 +1956,17 @@ public class InferenceSession {
                                                       PsiType tType,
                                                       @Nullable InferenceSession session,
                                                       PsiExpression... args) {
-    final PsiType capturedSType =
+    PsiType capturedSType =
       sType;//todo capture of Si session != null && sType != null ? PsiUtil.captureToplevelWildcards(sType, session.myContext) : sType;
-    final PsiClassType.ClassResolveResult sResult = PsiUtil.resolveGenericsClassInType(capturedSType);
-    final PsiMethod sInterfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(sResult);
+    PsiClassType.ClassResolveResult sResult = PsiUtil.resolveGenericsClassInType(capturedSType);
+    PsiMethod sInterfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(sResult);
     LOG.assertTrue(sInterfaceMethod != null);
-    final PsiSubstitutor sSubstitutor = LambdaUtil.getSubstitutor(sInterfaceMethod, sResult);
+    PsiSubstitutor sSubstitutor = LambdaUtil.getSubstitutor(sInterfaceMethod, sResult);
 
-    final PsiClassType.ClassResolveResult tResult = PsiUtil.resolveGenericsClassInType(tType);
-    final PsiMethod tInterfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(tResult);
+    PsiClassType.ClassResolveResult tResult = PsiUtil.resolveGenericsClassInType(tType);
+    PsiMethod tInterfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(tResult);
     LOG.assertTrue(tInterfaceMethod != null);
-    final PsiSubstitutor tSubstitutor = LambdaUtil.getSubstitutor(tInterfaceMethod, tResult);
+    PsiSubstitutor tSubstitutor = LambdaUtil.getSubstitutor(tInterfaceMethod, tResult);
 
     for (PsiExpression arg : args) {
       if (!argConstraints(arg, session, sInterfaceMethod, sSubstitutor, tInterfaceMethod, tSubstitutor)) {
@@ -1983,14 +1983,14 @@ public class InferenceSession {
                                           PsiMethod tInterfaceMethod,
                                           PsiSubstitutor tSubstitutor) {
     if (arg instanceof PsiLambdaExpression && ((PsiLambdaExpression)arg).hasFormalParameterTypes()) {
-      final PsiType sReturnType = sSubstitutor.substitute(sInterfaceMethod.getReturnType());
-      final PsiType tReturnType = tSubstitutor.substitute(tInterfaceMethod.getReturnType());
+      PsiType sReturnType = sSubstitutor.substitute(sInterfaceMethod.getReturnType());
+      PsiType tReturnType = tSubstitutor.substitute(tInterfaceMethod.getReturnType());
 
       if (PsiType.VOID.equals(tReturnType)) {
         return true;
       }
 
-      final List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions((PsiLambdaExpression)arg);
+      List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions((PsiLambdaExpression)arg);
 
       if (sReturnType instanceof PsiClassType && tReturnType instanceof PsiClassType &&
         LambdaUtil.isFunctionalType(sReturnType) && LambdaUtil.isFunctionalType(tReturnType) &&
@@ -2007,12 +2007,12 @@ public class InferenceSession {
         }
       }
       else {
-        final boolean sPrimitive = sReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(sReturnType);
-        final boolean tPrimitive = tReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(tReturnType);
+        boolean sPrimitive = sReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(sReturnType);
+        boolean tPrimitive = tReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(tReturnType);
         if (sPrimitive ^ tPrimitive) {
           for (PsiExpression returnExpression : returnExpressions) {
             if (!PsiPolyExpressionUtil.isPolyExpression(returnExpression)) {
-              final PsiType returnExpressionType = returnExpression.getType();
+              PsiType returnExpressionType = returnExpression.getType();
               if (sPrimitive) {
                 if (!(returnExpressionType instanceof PsiPrimitiveType)) {
                   return false;
@@ -2041,13 +2041,13 @@ public class InferenceSession {
     }
 
     if (arg instanceof PsiMethodReferenceExpression && ((PsiMethodReferenceExpression)arg).isExact()) {
-      final PsiParameter[] sParameters = sInterfaceMethod.getParameterList().getParameters();
-      final PsiParameter[] tParameters = tInterfaceMethod.getParameterList().getParameters();
+      PsiParameter[] sParameters = sInterfaceMethod.getParameterList().getParameters();
+      PsiParameter[] tParameters = tInterfaceMethod.getParameterList().getParameters();
       LOG.assertTrue(sParameters.length == tParameters.length,
                      "s: " + sInterfaceMethod.getParameterList().getText() + "; t: " + tInterfaceMethod.getParameterList().getText());
       for (int i = 0; i < tParameters.length; i++) {
-        final PsiType tSubstituted = tSubstitutor.substitute(tParameters[i].getType());
-        final PsiType sSubstituted = sSubstitutor.substitute(sParameters[i].getType());
+        PsiType tSubstituted = tSubstitutor.substitute(tParameters[i].getType());
+        PsiType sSubstituted = sSubstitutor.substitute(sParameters[i].getType());
         if (session != null) {
           session.addConstraint(new TypeEqualityConstraint(tSubstituted, sSubstituted));
         }
@@ -2057,20 +2057,20 @@ public class InferenceSession {
           }
         }
       }
-      final PsiType sReturnType = sSubstitutor.substitute(sInterfaceMethod.getReturnType());
-      final PsiType tReturnType = tSubstitutor.substitute(tInterfaceMethod.getReturnType());
+      PsiType sReturnType = sSubstitutor.substitute(sInterfaceMethod.getReturnType());
+      PsiType tReturnType = tSubstitutor.substitute(tInterfaceMethod.getReturnType());
       if (PsiType.VOID.equals(tReturnType)) {
         return true;
       }
 
-      final boolean sPrimitive = sReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(sReturnType);
-      final boolean tPrimitive = tReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(tReturnType);
+      boolean sPrimitive = sReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(sReturnType);
+      boolean tPrimitive = tReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(tReturnType);
 
       if (sPrimitive ^ tPrimitive) {
-        final PsiMember member = ((PsiMethodReferenceExpression)arg).getPotentiallyApplicableMember();
+        PsiMember member = ((PsiMethodReferenceExpression)arg).getPotentiallyApplicableMember();
         LOG.assertTrue(member != null, arg);
         if (member instanceof PsiMethod) {
-          final PsiType methodReturnType = ((PsiMethod)member).getReturnType();
+          PsiType methodReturnType = ((PsiMethod)member).getReturnType();
           if (sPrimitive && methodReturnType instanceof PsiPrimitiveType && !PsiType.VOID.equals(methodReturnType) || tPrimitive && methodReturnType instanceof PsiClassType) {
             return true;
           }
@@ -2097,8 +2097,8 @@ public class InferenceSession {
     }
 
     if (arg instanceof PsiConditionalExpression) {
-      final PsiExpression thenExpression = ((PsiConditionalExpression)arg).getThenExpression();
-      final PsiExpression elseExpression = ((PsiConditionalExpression)arg).getElseExpression();
+      PsiExpression thenExpression = ((PsiConditionalExpression)arg).getThenExpression();
+      PsiExpression elseExpression = ((PsiConditionalExpression)arg).getElseExpression();
       return argConstraints(thenExpression, session, sInterfaceMethod, sSubstitutor, tInterfaceMethod, tSubstitutor) && argConstraints(
         elseExpression,
         session,
@@ -2119,13 +2119,13 @@ public class InferenceSession {
    * Si is an intersection type and some element of the intersection is a subinterface of I, or a parameterization of a subinterface of I.
    */
   private static boolean relates(PsiType sType, PsiType tType) {
-    final PsiType erasedType = TypeConversionUtil.erasure(tType);
+    PsiType erasedType = TypeConversionUtil.erasure(tType);
     LOG.assertTrue(erasedType != null);
     if (sType instanceof PsiIntersectionType) {
       boolean superRelation = true;
       boolean subRelation = false;
       for (PsiType sConjunct : ((PsiIntersectionType)sType).getConjuncts()) {
-        final PsiType sConjunctErasure = TypeConversionUtil.erasure(sConjunct);
+        PsiType sConjunctErasure = TypeConversionUtil.erasure(sConjunct);
         if (sConjunctErasure != null) {
           superRelation &= TypeConversionUtil.isAssignable(sConjunctErasure, erasedType);
           subRelation |= TypeConversionUtil.isAssignable(erasedType, sConjunctErasure);
@@ -2134,7 +2134,7 @@ public class InferenceSession {
       return superRelation || subRelation;
     }
     if (sType instanceof PsiClassType) {
-      final PsiType sTypeErasure = TypeConversionUtil.erasure(sType);
+      PsiType sTypeErasure = TypeConversionUtil.erasure(sType);
       if (sTypeErasure != null) {
         return TypeConversionUtil.isAssignable(sTypeErasure, erasedType) || TypeConversionUtil.isAssignable(erasedType, sTypeErasure);
       }
@@ -2151,7 +2151,7 @@ public class InferenceSession {
   }
 
   public static boolean wasUncheckedConversionPerformed(PsiElement call) {
-    final Boolean erased = call.getUserData(ERASED);
+    Boolean erased = call.getUserData(ERASED);
     return erased != null && erased.booleanValue();
   }
 
@@ -2190,29 +2190,29 @@ public class InferenceSession {
 
   public static PsiClass findParameterizationOfTheSameGenericClass(List<PsiType> upperBounds, Processor<Pair<PsiType, PsiType>> processor) {
     for (int i = 0; i < upperBounds.size(); i++) {
-      final PsiType sBound = upperBounds.get(i);
-      final PsiClass sClass = PsiUtil.resolveClassInClassTypeOnly(sBound);
+      PsiType sBound = upperBounds.get(i);
+      PsiClass sClass = PsiUtil.resolveClassInClassTypeOnly(sBound);
       if (sClass == null) {
         continue;
       }
-      final LinkedHashSet<PsiClass> superClasses = InheritanceUtil.getSuperClasses(sClass);
+      LinkedHashSet<PsiClass> superClasses = InheritanceUtil.getSuperClasses(sClass);
       superClasses.add(sClass);
       for (int j = i + 1; j < upperBounds.size(); j++) {
-        final PsiType tBound = upperBounds.get(j);
-        final PsiClass tClass = PsiUtil.resolveClassInClassTypeOnly(tBound);
+        PsiType tBound = upperBounds.get(j);
+        PsiClass tClass = PsiUtil.resolveClassInClassTypeOnly(tBound);
         if (tClass != null) {
 
-          final LinkedHashSet<PsiClass> tSupers = InheritanceUtil.getSuperClasses(tClass);
+          LinkedHashSet<PsiClass> tSupers = InheritanceUtil.getSuperClasses(tClass);
           tSupers.add(tClass);
           tSupers.retainAll(superClasses);
 
           for (PsiClass gClass : tSupers) {
-            final PsiSubstitutor sSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(gClass, (PsiClassType)sBound);
-            final PsiSubstitutor tSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(gClass, (PsiClassType)tBound);
+            PsiSubstitutor sSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(gClass, (PsiClassType)sBound);
+            PsiSubstitutor tSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(gClass, (PsiClassType)tBound);
             for (PsiTypeParameter typeParameter : gClass.getTypeParameters()) {
-              final PsiType sType = sSubstitutor.substitute(typeParameter);
-              final PsiType tType = tSubstitutor.substitute(typeParameter);
-              final Pair<PsiType, PsiType> typePair = Pair.create(sType, tType);
+              PsiType sType = sSubstitutor.substitute(typeParameter);
+              PsiType tType = tSubstitutor.substitute(typeParameter);
+              Pair<PsiType, PsiType> typePair = Pair.create(sType, tType);
               if (!processor.process(typePair)) {
                 return gClass;
               }

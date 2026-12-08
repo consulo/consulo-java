@@ -40,7 +40,8 @@ public class JamStringAttributeElement<T> extends JamAttributeElement<T> impleme
   }
 
   public String getStringValue() {
-    final PsiAnnotationMemberValue value = getPsiElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue value = getPsiElement();
     if (value == null) {
       return null;
     }
@@ -49,7 +50,8 @@ public class JamStringAttributeElement<T> extends JamAttributeElement<T> impleme
 
   @Nullable
   public PsiLiteral getPsiLiteral() {
-    final PsiAnnotationMemberValue value = getPsiElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue value = getPsiElement();
     return value instanceof PsiLiteral ? (PsiLiteral) value : null;
   }
 
@@ -62,27 +64,32 @@ public class JamStringAttributeElement<T> extends JamAttributeElement<T> impleme
   }
 
   public void setStringValue(@Nullable String value) {
-    final PsiAnnotationMemberValue existing = getPsiElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue existing = getPsiElement();
     if (value == null && existing == null) {
       return;
     }
 
-    final PsiAnnotation annotation = getParentAnnotationElement().ensurePsiElementExists();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotation annotation = getParentAnnotationElement().ensurePsiElementExists();
     PsiAnnotationSupport support = PsiAnnotationSupport.forLanguage(annotation.getLanguage());
     assert support != null;
 
-    final PsiAnnotationMemberValue valueElement = value == null
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue valueElement = value == null
                                        ? null
                                        : support.createLiteralValue(value, annotation);
 
-    final AnnotationAttributeChildLink attributeLink = getAttributeLink();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+AnnotationAttributeChildLink attributeLink = getAttributeLink();
     if (attributeLink != null) {
       annotation.setDeclaredAttributeValue(attributeLink.getAttributeName(), valueElement);
     } else {
       if (valueElement != null) {
         existing.replace(valueElement);
       } else {
-        final PsiElement parent = existing.getParent();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement parent = existing.getParent();
         (parent instanceof PsiNameValuePair ? parent : existing).delete();
       }
     }

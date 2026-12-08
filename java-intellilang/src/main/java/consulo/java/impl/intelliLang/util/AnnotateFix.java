@@ -56,12 +56,16 @@ public class AnnotateFix implements LocalQuickFix {
     if (!FileModificationService.getInstance().preparePsiElementForWrite(myElement)) {
       return;
     }
-    final PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
     try {
-      final PsiClass psiClass = JavaPsiFacade.getInstance(project).findClass(myAnnotationName, myElement.getResolveScope());
-      final InitializerRequirement requirement = InitializerRequirement.calcInitializerRequirement(psiClass);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass = JavaPsiFacade.getInstance(project).findClass(myAnnotationName, myElement.getResolveScope());
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+InitializerRequirement requirement = InitializerRequirement.calcInitializerRequirement(psiClass);
 
-      final String argList;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String argList;
       if (myArgList == null) {
         switch (requirement) {
           case VALUE_REQUIRED:
@@ -77,13 +81,15 @@ public class AnnotateFix implements LocalQuickFix {
       }
 
       PsiAnnotation annotation = factory.createAnnotationFromText("@" + myAnnotationName + argList, myElement);
-      final PsiModifierList modifierList = myElement.getModifierList();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiModifierList modifierList = myElement.getModifierList();
 
       if (modifierList != null) {
         annotation = (PsiAnnotation)modifierList.addBefore(annotation, modifierList.getFirstChild());
         annotation = (PsiAnnotation)JavaCodeStyleManager.getInstance(project).shortenClassReferences(annotation);
 
-        final PsiAnnotationParameterList list = annotation.getParameterList();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationParameterList list = annotation.getParameterList();
         if (requirement != InitializerRequirement.NONE_REQUIRED && myArgList == null) {
           ((NavigationItem)list).navigate(true);
         }

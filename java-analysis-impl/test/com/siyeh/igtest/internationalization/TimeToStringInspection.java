@@ -11,7 +11,7 @@ public class TimeToStringInspection
 
     public void foo()
     {
-        final Time time = new Time(0L);
+        Time time = new Time(0L);
         time.toString();
     }
 }

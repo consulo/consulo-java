@@ -75,10 +75,10 @@ public class FunctionalInterfaceParameterizationUtil {
    * 18.5.3. Functional Interface Parametrization Inference
    */
   private static PsiType getFunctionalTypeExplicit(PsiType psiClassType, PsiLambdaExpression expr, boolean performFinalCheck) {
-    final PsiParameter[] lambdaParams = expr.getParameterList().getParameters();
+    PsiParameter[] lambdaParams = expr.getParameterList().getParameters();
     if (psiClassType instanceof PsiIntersectionType) {
       for (PsiType psiType : ((PsiIntersectionType) psiClassType).getConjuncts()) {
-        final PsiType functionalType = getFunctionalTypeExplicit(psiType, expr, performFinalCheck);
+        PsiType functionalType = getFunctionalTypeExplicit(psiType, expr, performFinalCheck);
         if (functionalType != null) {
           return functionalType;
         }
@@ -87,13 +87,13 @@ public class FunctionalInterfaceParameterizationUtil {
     }
 
     LOG.assertTrue(psiClassType instanceof PsiClassType, "Unexpected type: " + psiClassType);
-    final PsiType[] parameters = ((PsiClassType) psiClassType).getParameters();
-    final PsiClassType.ClassResolveResult resolveResult = ((PsiClassType) psiClassType).resolveGenerics();
+    PsiType[] parameters = ((PsiClassType) psiClassType).getParameters();
+    PsiClassType.ClassResolveResult resolveResult = ((PsiClassType) psiClassType).resolveGenerics();
     PsiClass psiClass = resolveResult.getElement();
 
     if (psiClass != null) {
 
-      final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
+      PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
       if (interfaceMethod == null) {
         return null;
       }
@@ -102,13 +102,13 @@ public class FunctionalInterfaceParameterizationUtil {
       if (typeParameters.length != parameters.length) {
         return null;
       }
-      final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(psiClass.getProject());
-      final PsiParameter[] targetMethodParams = interfaceMethod.getParameterList().getParameters();
+      PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(psiClass.getProject());
+      PsiParameter[] targetMethodParams = interfaceMethod.getParameterList().getParameters();
       if (targetMethodParams.length != lambdaParams.length) {
         return null;
       }
 
-      final InferenceSession session = new InferenceSession(typeParameters, PsiSubstitutor.EMPTY, expr.getManager(), expr);
+      InferenceSession session = new InferenceSession(typeParameters, PsiSubstitutor.EMPTY, expr.getManager(), expr);
 
       for (int i = 0; i < targetMethodParams.length; i++) {
         session.addConstraint(new TypeEqualityConstraint(lambdaParams[i].getType(), session.substituteWithInferenceVariables(targetMethodParams[i].getType())));
@@ -118,8 +118,8 @@ public class FunctionalInterfaceParameterizationUtil {
         return null;
       }
 
-      final PsiSubstitutor substitutor = session.getInstantiations(session.getInferenceVariables());
-      final PsiType[] newTypeParameters = new PsiType[parameters.length];
+      PsiSubstitutor substitutor = session.getInstantiations(session.getInferenceVariables());
+      PsiType[] newTypeParameters = new PsiType[parameters.length];
       for (int i = 0; i < typeParameters.length; i++) {
         PsiTypeParameter typeParameter = typeParameters[i];
         if (substitutor.getSubstitutionMap().containsKey(typeParameter)) {
@@ -129,7 +129,7 @@ public class FunctionalInterfaceParameterizationUtil {
         }
       }
 
-      final PsiClassType parameterization = elementFactory.createType(psiClass, newTypeParameters);
+      PsiClassType parameterization = elementFactory.createType(psiClass, newTypeParameters);
 
       //If F<A'1, ..., A'm> is not a well-formed type (that is, the type arguments are not within their bounds),
       // or if F<A'1, ..., A'm> is not a subtype of F<A1, ..., Am>, no valid parameterization exists.
@@ -149,7 +149,7 @@ public class FunctionalInterfaceParameterizationUtil {
   }
 
   private static boolean isWellFormed(PsiClass psiClass, PsiTypeParameter[] typeParameters, PsiType[] newTypeParameters) {
-    final PsiSubstitutor substitutor = PsiSubstitutor.EMPTY.putAll(psiClass, newTypeParameters);
+    PsiSubstitutor substitutor = PsiSubstitutor.EMPTY.putAll(psiClass, newTypeParameters);
     for (int i = 0; i < typeParameters.length; i++) {
       for (PsiClassType bound : typeParameters[i].getExtendsListTypes()) {
         if (GenericsUtil.checkNotInBounds(newTypeParameters[i], substitutor.substitute(bound), false)) {
@@ -174,17 +174,17 @@ public class FunctionalInterfaceParameterizationUtil {
    */
   @Nullable
   public static PsiType getNonWildcardParameterization(PsiClassType psiClassType) {
-    final PsiClass psiClass = psiClassType.resolve();
+    PsiClass psiClass = psiClassType.resolve();
     if (psiClass != null) {
-      final PsiTypeParameter[] typeParameters = psiClass.getTypeParameters();
-      final PsiType[] parameters = psiClassType.getParameters();
-      final PsiType[] newParameters = new PsiType[parameters.length];
+      PsiTypeParameter[] typeParameters = psiClass.getTypeParameters();
+      PsiType[] parameters = psiClassType.getParameters();
+      PsiType[] newParameters = new PsiType[parameters.length];
 
       if (parameters.length != typeParameters.length) {
         return null;
       }
 
-      final Set<PsiTypeParameter> typeParametersSet = Set.of(typeParameters);
+      Set<PsiTypeParameter> typeParametersSet = Set.of(typeParameters);
       for (int i = 0; i < parameters.length; i++) {
         PsiType paramType = parameters[i];
         if (paramType instanceof PsiWildcardType) {
@@ -193,7 +193,7 @@ public class FunctionalInterfaceParameterizationUtil {
               return null;
             }
           }
-          final PsiType bound = ((PsiWildcardType) paramType).getBound();
+          PsiType bound = ((PsiWildcardType) paramType).getBound();
           if (((PsiWildcardType) paramType).isSuper()) {
             newParameters[i] = bound;
           } else {
@@ -211,7 +211,7 @@ public class FunctionalInterfaceParameterizationUtil {
         return null;
       }
 
-      final PsiClassType parameterization = JavaPsiFacade.getElementFactory(psiClass.getProject()).createType(psiClass, newParameters);
+      PsiClassType parameterization = JavaPsiFacade.getElementFactory(psiClass.getProject()).createType(psiClass, newParameters);
       if (!psiClassType.isAssignableFrom(parameterization)) {
         return null;
       }

@@ -2,7 +2,7 @@ package com.siyeh.igtest.bitwise.incompatible_mask;
 
 public class IncompatibleMask {
     public static void main(String[] args) {
-        final int i = foo();
+        int i = foo();
         if((i & 0x1) == 0x2)
         {
 
@@ -23,7 +23,7 @@ public class IncompatibleMask {
         {
 
         }
-        final boolean b = (i | 0x1) != 0x2;
+        boolean b = (i | 0x1) != 0x2;
         if(b)
         {
 

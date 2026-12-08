@@ -53,7 +53,7 @@ public class LocalData extends DescriptorData<LocalVariableDescriptorImpl>
 	@Override
 	public DisplayKey<LocalVariableDescriptorImpl> getDisplayKey()
 	{
-		final StringBuilder builder = new StringBuilder();
+		StringBuilder builder = new StringBuilder();
 		return new SimpleDisplayKey<>(builder.append(myLocalVariable.typeName()).append("#").append(myLocalVariable.name()).toString());
 	}
 }

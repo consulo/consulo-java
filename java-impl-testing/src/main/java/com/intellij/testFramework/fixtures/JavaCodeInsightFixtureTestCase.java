@@ -37,9 +37,11 @@ public abstract class JavaCodeInsightFixtureTestCase extends UsefulTestCase {
   protected void setUp() throws Exception {
     super.setUp();
 
-    final TestFixtureBuilder<IdeaProjectTestFixture> projectBuilder = IdeaTestFixtureFactory.getFixtureFactory().createFixtureBuilder(getTestName(false));
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TestFixtureBuilder<IdeaProjectTestFixture> projectBuilder = IdeaTestFixtureFactory.getFixtureFactory().createFixtureBuilder(getTestName(false));
     myFixture = JavaTestFixtureFactory.getFixtureFactory().createCodeInsightFixture(projectBuilder.getFixture());
-    final JavaModuleFixtureBuilder moduleFixtureBuilder = projectBuilder.addModule(JavaModuleFixtureBuilder.class);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JavaModuleFixtureBuilder moduleFixtureBuilder = projectBuilder.addModule(JavaModuleFixtureBuilder.class);
     moduleFixtureBuilder.addSourceContentRoot(myFixture.getTempDirPath());
     tuneFixture(moduleFixtureBuilder);    
 
@@ -75,7 +77,7 @@ public abstract class JavaCodeInsightFixtureTestCase extends UsefulTestCase {
     return ContainerPathManager.get().getHomePath().replace(File.separatorChar, '/') + getBasePath();
   }
 
-  protected void tuneFixture(final JavaModuleFixtureBuilder moduleBuilder) throws Exception {}
+  protected void tuneFixture( JavaModuleFixtureBuilder moduleBuilder) throws Exception {}
 
 
   protected Project getProject() {

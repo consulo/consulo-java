@@ -51,7 +51,7 @@ class ImageObjectRenderer extends ToStringBasedRenderer implements FullValueEval
     private static final Logger LOG = Logger.getInstance(ImageObjectRenderer.class);
 
     @Inject
-    public ImageObjectRenderer(final NodeRendererSettings rendererSettings) {
+    public ImageObjectRenderer( NodeRendererSettings rendererSettings) {
         super(rendererSettings, "Image", null, null);
         setClassName("java.awt.Image");
         setEnabled(true);

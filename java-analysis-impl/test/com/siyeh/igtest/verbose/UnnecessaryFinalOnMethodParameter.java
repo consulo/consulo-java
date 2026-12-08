@@ -2,7 +2,7 @@ package com.siyeh.igtest.verbose;
 
 public  class UnnecessaryFinalOnMethodParameter
 {
-    public void foo(final int bar)
+    public void foo( int bar)
     {
          int baz = bar;
 
@@ -31,7 +31,7 @@ public  class UnnecessaryFinalOnMethodParameter
 
     }
 
-    public void foo3(final int bar)
+    public void foo3( int bar)
     {
         Runnable runnable = new Runnable()
         {

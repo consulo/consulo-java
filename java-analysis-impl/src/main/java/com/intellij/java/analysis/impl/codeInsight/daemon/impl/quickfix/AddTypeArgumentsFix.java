@@ -29,7 +29,7 @@ import consulo.logging.Logger;
 public class AddTypeArgumentsFix extends MethodArgumentFix {
   private static final Logger LOG = Logger.getInstance(AddTypeArgumentsFix.class);
 
-  private AddTypeArgumentsFix(PsiExpressionList list, int i, PsiType toType, final ArgumentFixerActionFactory factory) {
+  private AddTypeArgumentsFix(PsiExpressionList list, int i, PsiType toType, ArgumentFixerActionFactory factory) {
     super(list, i, toType, factory);
   }
 
@@ -44,48 +44,48 @@ public class AddTypeArgumentsFix extends MethodArgumentFix {
 
   private static class MyFixerActionFactory extends ArgumentFixerActionFactory {
     @Override
-    public AddTypeArgumentsFix createFix(final PsiExpressionList list, final int i, final PsiType toType) {
+    public AddTypeArgumentsFix createFix( PsiExpressionList list, int i, PsiType toType) {
       return new AddTypeArgumentsFix(list, i, toType, this);
     }
 
     @Override
-    protected PsiExpression getModifiedArgument(final PsiExpression expression, final PsiType toType) throws IncorrectOperationException {
+    protected PsiExpression getModifiedArgument( PsiExpression expression, PsiType toType) throws IncorrectOperationException {
       if (!PsiUtil.isLanguageLevel5OrHigher(expression)) return null;
 
       if (expression instanceof PsiMethodCallExpression) {
-        final PsiMethodCallExpression methodCall = (PsiMethodCallExpression) expression;
-        final PsiReferenceParameterList list = methodCall.getMethodExpression().getParameterList();
+        PsiMethodCallExpression methodCall = (PsiMethodCallExpression) expression;
+        PsiReferenceParameterList list = methodCall.getMethodExpression().getParameterList();
         if (list == null || list.getTypeArguments().length > 0) return null;
-        final JavaResolveResult resolveResult = methodCall.resolveMethodGenerics();
-        final PsiElement element = resolveResult.getElement();
+        JavaResolveResult resolveResult = methodCall.resolveMethodGenerics();
+        PsiElement element = resolveResult.getElement();
         if (element instanceof PsiMethod) {
-          final PsiMethod method = (PsiMethod) element;
-          final PsiType returnType = method.getReturnType();
+          PsiMethod method = (PsiMethod) element;
+          PsiType returnType = method.getReturnType();
           if (returnType == null) return null;
 
-          final PsiTypeParameter[] typeParameters = method.getTypeParameters();
+          PsiTypeParameter[] typeParameters = method.getTypeParameters();
           if (typeParameters.length > 0) {
             PsiType[] mappings = new PsiType[typeParameters.length];
             PsiResolveHelper helper = JavaPsiFacade.getInstance(expression.getProject()).getResolveHelper();
             LanguageLevel level = PsiUtil.getLanguageLevel(expression);
             for (int i = 0; i < typeParameters.length; i++) {
               PsiTypeParameter typeParameter = typeParameters[i];
-              final PsiType substitution = helper.getSubstitutionForTypeParameter(typeParameter, returnType, toType, false, level);
+              PsiType substitution = helper.getSubstitutionForTypeParameter(typeParameter, returnType, toType, false, level);
               if (substitution == null || PsiType.NULL.equals(substitution)) return null;
               mappings[i] = GenericsUtil.eliminateWildcards(substitution);
             }
 
-            final PsiElementFactory factory = JavaPsiFacade.getInstance(expression.getProject()).getElementFactory();
+            PsiElementFactory factory = JavaPsiFacade.getInstance(expression.getProject()).getElementFactory();
             PsiMethodCallExpression copy = (PsiMethodCallExpression) expression.copy();
-            final PsiReferenceExpression methodExpression = copy.getMethodExpression();
-            final PsiReferenceParameterList parameterList = methodExpression.getParameterList();
+            PsiReferenceExpression methodExpression = copy.getMethodExpression();
+            PsiReferenceParameterList parameterList = methodExpression.getParameterList();
             LOG.assertTrue(parameterList != null);
             for (PsiType mapping : mappings) {
               parameterList.add(factory.createTypeElement(mapping));
             }
             if (methodExpression.getQualifierExpression() == null) {
-              final PsiExpression qualifierExpression;
-              final PsiClass containingClass = method.getContainingClass();
+              PsiExpression qualifierExpression;
+              PsiClass containingClass = method.getContainingClass();
               LOG.assertTrue(containingClass != null);
               if (method.hasModifierProperty(PsiModifier.STATIC)) {
                 qualifierExpression = factory.createReferenceExpression(containingClass);
@@ -104,7 +104,7 @@ public class AddTypeArgumentsFix extends MethodArgumentFix {
     }
 
     @Override
-    public boolean areTypesConvertible(final PsiType exprType, final PsiType parameterType, final PsiElement context) {
+    public boolean areTypesConvertible( PsiType exprType, PsiType parameterType, PsiElement context) {
       return !(exprType instanceof PsiPrimitiveType) &&
           !(parameterType instanceof PsiPrimitiveType);
     }

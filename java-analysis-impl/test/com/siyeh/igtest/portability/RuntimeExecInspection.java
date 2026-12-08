@@ -10,7 +10,7 @@ public class RuntimeExecInspection
 
     public void foo() throws IOException
     {
-        final Runtime runtime = Runtime.getRuntime();
+        Runtime runtime = Runtime.getRuntime();
         runtime.exec("foo");
     }
 }

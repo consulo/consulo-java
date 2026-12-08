@@ -43,11 +43,11 @@ public class PsiClassUtil {
         );
     }
 
-    public static boolean isRunnableClass(final PsiClass aClass, final boolean mustBePublic) {
+    public static boolean isRunnableClass( PsiClass aClass, boolean mustBePublic) {
         return isRunnableClass(aClass, mustBePublic, true);
     }
 
-    public static boolean isRunnableClass(final PsiClass aClass, final boolean mustBePublic, boolean mustNotBeAbstract) {
+    public static boolean isRunnableClass( PsiClass aClass, boolean mustBePublic, boolean mustNotBeAbstract) {
         if (aClass instanceof PsiAnonymousClass) {
             return false;
         }

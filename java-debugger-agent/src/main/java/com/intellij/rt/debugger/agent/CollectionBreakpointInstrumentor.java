@@ -518,11 +518,11 @@ public class CollectionBreakpointInstrumentor {
     }
 
     @Override
-    public MethodVisitor visitMethod(final int access,
-                                     final String name,
-                                     final String desc,
-                                     final String signature,
-                                     final String[] exceptions) {
+    public MethodVisitor visitMethod( int access,
+                                     String name,
+                                     String desc,
+                                     String signature,
+                                     String[] exceptions) {
       MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
 
       boolean isBridgeMethod = (access & Opcodes.ACC_BRIDGE) != 0;

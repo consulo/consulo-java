@@ -39,29 +39,29 @@ public class ByteCodeViewerComponent extends JPanel implements Disposable {
 
     public ByteCodeViewerComponent(Project project, AnAction[] additionalActions) {
         super(new BorderLayout());
-        final EditorFactory factory = EditorFactory.getInstance();
-        final Document doc = factory.createDocument("");
+        EditorFactory factory = EditorFactory.getInstance();
+        Document doc = factory.createDocument("");
         doc.setReadOnly(true);
         myEditor = factory.createEditor(doc, project);
         EditorHighlighterFactory editorHighlighterFactory = EditorHighlighterFactory.getInstance();
-        final SyntaxHighlighter syntaxHighlighter = SyntaxHighlighterFactory.getSyntaxHighlighter(PlainTextFileType.INSTANCE, project, null);
+        SyntaxHighlighter syntaxHighlighter = SyntaxHighlighterFactory.getSyntaxHighlighter(PlainTextFileType.INSTANCE, project, null);
         ((EditorEx) myEditor).setHighlighter(editorHighlighterFactory.createEditorHighlighter(syntaxHighlighter,
             EditorColorsManager.getInstance().getGlobalScheme()));
         ((EditorEx) myEditor).setBackgroundColor(getBackgroundColor(myEditor));
         myEditor.getColorsScheme().setColor(EditorColors.CARET_ROW_COLOR, TargetAWT.from(LightColors.SLIGHTLY_GRAY));
         ((EditorEx) myEditor).setCaretVisible(true);
 
-        final EditorSettings settings = myEditor.getSettings();
+        EditorSettings settings = myEditor.getSettings();
         settings.setLineMarkerAreaShown(false);
         settings.setIndentGuidesShown(false);
         settings.setLineNumbersShown(false);
         settings.setFoldingOutlineShown(false);
 
         add(myEditor.getComponent(), BorderLayout.CENTER);
-        final ActionManager actionManager = ActionManager.getInstance();
-        final DefaultActionGroup actions = new DefaultActionGroup();
+        ActionManager actionManager = ActionManager.getInstance();
+        DefaultActionGroup actions = new DefaultActionGroup();
         if (additionalActions != null) {
-            for (final AnAction action : additionalActions) {
+            for ( AnAction action : additionalActions) {
                 actions.add(action);
             }
         }
@@ -78,14 +78,14 @@ public class ByteCodeViewerComponent extends JPanel implements Disposable {
     }
 
 
-    public void setText(final String bytecode) {
+    public void setText( String bytecode) {
         setText(bytecode, 0);
     }
 
-    public void setText(final String bytecode, PsiElement element) {
+    public void setText( String bytecode, PsiElement element) {
         int offset = 0;
         PsiFile psiFile = element.getContainingFile();
-        final Document document = PsiDocumentManager.getInstance(element.getProject()).getDocument(psiFile);
+        Document document = PsiDocumentManager.getInstance(element.getProject()).getDocument(psiFile);
         if (document != null) {
             int lineNumber = document.getLineNumber(element.getTextOffset());
             VirtualFile file = psiFile.getVirtualFile();

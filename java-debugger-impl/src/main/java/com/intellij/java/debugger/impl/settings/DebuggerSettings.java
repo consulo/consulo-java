@@ -117,7 +117,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
     // transient - custom serialization
     @Transient
     public ClassFilter[] getSteppingFilters() {
-        final ClassFilter[] rv = new ClassFilter[mySteppingFilters.length];
+        ClassFilter[] rv = new ClassFilter[mySteppingFilters.length];
         for (int idx = 0; idx < rv.length; idx++) {
             rv[idx] = mySteppingFilters[idx].clone();
         }
@@ -142,7 +142,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
         }
 
         for (ContentState eachState : myContentStates.values()) {
-            final Element content = new Element("content");
+            Element content = new Element("content");
             if (eachState.write(content)) {
                 state.addContent(content);
             }
@@ -199,7 +199,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
     @Override
     public DebuggerSettings clone() {
         try {
-            final DebuggerSettings cloned = (DebuggerSettings) super.clone();
+            DebuggerSettings cloned = (DebuggerSettings) super.clone();
             cloned.myContentStates = new HashMap<>();
             for (Map.Entry<String, ContentState> entry : myContentStates.entrySet()) {
                 cloned.myContentStates.put(entry.getKey(), entry.getValue().clone());
@@ -257,7 +257,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
         private boolean myHorizontalToolbar;
         private boolean myMaximized;
 
-        public ContentState(final String type) {
+        public ContentState( String type) {
             myType = type;
         }
 
@@ -266,7 +266,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
             myMinimized = "true".equalsIgnoreCase(element.getAttributeValue("minimized"));
             myMaximized = "true".equalsIgnoreCase(element.getAttributeValue("maximized"));
             mySelectedTab = element.getAttributeValue("selected");
-            final String split = element.getAttributeValue("split");
+            String split = element.getAttributeValue("split");
             if (split != null) {
                 mySplitProportion = Double.valueOf(split);
             }
@@ -274,7 +274,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
             myHorizontalToolbar = !"false".equalsIgnoreCase(element.getAttributeValue("horizontal"));
         }
 
-        public boolean write(final Element element) {
+        public boolean write( Element element) {
             element.setAttribute("type", myType);
             element.setAttribute("minimized", Boolean.valueOf(myMinimized).toString());
             element.setAttribute("maximized", Boolean.valueOf(myMaximized).toString());
@@ -299,11 +299,11 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
             return myMinimized;
         }
 
-        public void setMinimized(final boolean minimized) {
+        public void setMinimized( boolean minimized) {
             myMinimized = minimized;
         }
 
-        public void setMaximized(final boolean maximized) {
+        public void setMaximized( boolean maximized) {
             myMaximized = maximized;
         }
 
@@ -311,7 +311,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
             return myMaximized;
         }
 
-        public void setSelectedTab(final String selectedTab) {
+        public void setSelectedTab( String selectedTab) {
             mySelectedTab = selectedTab;
         }
 
@@ -323,7 +323,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
             return mySplitProportion <= 0 || mySplitProportion >= 1 ? defaultValue : mySplitProportion;
         }
 
-        public void setDetached(final boolean detached) {
+        public void setDetached( boolean detached) {
             myDetached = detached;
         }
 
@@ -335,7 +335,7 @@ public class DebuggerSettings implements Cloneable, PersistentStateComponent<Ele
             return myHorizontalToolbar;
         }
 
-        public void setHorizontalToolbar(final boolean horizontalToolbar) {
+        public void setHorizontalToolbar( boolean horizontalToolbar) {
             myHorizontalToolbar = horizontalToolbar;
         }
 

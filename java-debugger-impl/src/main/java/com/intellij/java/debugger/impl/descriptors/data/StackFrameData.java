@@ -56,15 +56,15 @@ public class StackFrameData extends DescriptorData<StackFrameDescriptorImpl>{
   private static class FrameDisplayKey implements DisplayKey<StackFrameDescriptorImpl>{
     private final String myContextKey;
 
-    public FrameDisplayKey(final String contextKey) {
+    public FrameDisplayKey( String contextKey) {
       myContextKey = contextKey;
     }
 
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
       if (this == o) return true;
       if (o == null || getClass() != o.getClass()) return false;
 
-      final FrameDisplayKey that = (FrameDisplayKey)o;
+      FrameDisplayKey that = (FrameDisplayKey)o;
 
       if (!Comparing.equal(myContextKey, that.myContextKey)) return false;
       

@@ -74,13 +74,13 @@ public abstract class BaseInspection extends BaseJavaBatchLocalInspectionTool {
                                                   boolean isOnTheFly,
                                                   LocalInspectionToolSession session,
                                                   Object state) {
-    final PsiFile file = holder.getFile();
+    PsiFile file = holder.getFile();
     assert file.isPhysical();
     if (!shouldInspect(file)) {
       return new PsiElementVisitor() {
       };
     }
-    final BaseInspectionVisitor visitor = buildVisitor();
+    BaseInspectionVisitor visitor = buildVisitor();
     visitor.setProblemsHolder(holder);
     visitor.setOnTheFly(isOnTheFly);
     visitor.setInspection(this);
@@ -98,7 +98,7 @@ public abstract class BaseInspection extends BaseJavaBatchLocalInspectionTool {
   }
 
   protected JFormattedTextField prepareNumberEditor(IntSupplier getter, IntConsumer setter) {
-    final NumberFormat formatter = NumberFormat.getIntegerInstance();
+    NumberFormat formatter = NumberFormat.getIntegerInstance();
     formatter.setParseIntegerOnly(true);
     final JFormattedTextField valueField = new JFormattedTextField(formatter);
     int value = getter.getAsInt();
@@ -109,13 +109,13 @@ public abstract class BaseInspection extends BaseJavaBatchLocalInspectionTool {
     valueField.setMinimumSize(valueField.getPreferredSize());
 
     UIUtil.fixFormattedField(valueField);
-    final Document document = valueField.getDocument();
+    Document document = valueField.getDocument();
     document.addDocumentListener(new DocumentAdapter() {
       @Override
       public void textChanged(DocumentEvent evt) {
         try {
           valueField.commitEdit();
-          final Number number = (Number) valueField.getValue();
+          Number number = (Number) valueField.getValue();
           setter.accept(number.intValue());
         } catch (ParseException e) {
           // No luck this time. Will update the field when correct value is entered.
@@ -127,14 +127,14 @@ public abstract class BaseInspection extends BaseJavaBatchLocalInspectionTool {
 
   @SafeVarargs
   public static void parseString(String string, List<String>... outs) {
-    final List<String> strings = StringUtil.split(string, ",");
+    List<String> strings = StringUtil.split(string, ",");
     for (List<String> out : outs) {
       out.clear();
     }
-    final int iMax = strings.size();
+    int iMax = strings.size();
     for (int i = 0; i < iMax; i += outs.length) {
       for (int j = 0; j < outs.length; j++) {
-        final List<String> out = outs[j];
+        List<String> out = outs[j];
         if (i + j >= iMax) {
           out.add("");
         } else {
@@ -146,8 +146,8 @@ public abstract class BaseInspection extends BaseJavaBatchLocalInspectionTool {
 
   @SafeVarargs
   public static String formatString(List<String>... strings) {
-    final StringBuilder buffer = new StringBuilder();
-    final int size = strings[0].size();
+    StringBuilder buffer = new StringBuilder();
+    int size = strings[0].size();
     if (size > 0) {
       formatString(strings, 0, buffer);
       for (int i = 1; i < size; i++) {

@@ -69,13 +69,13 @@ public class TestDiscoveryExtension extends RunConfigurationExtension {
 
         @Override
         public void onTestFinished(SMTestProxy test) {
-          final SMTestProxy.SMRootTestProxy root = test.getRoot();
+          SMTestProxy.SMRootTestProxy root = test.getRoot();
           if ((root == null || root.getHandler() == handler)) {
-            final String fullTestName = test.getLocationUrl();
+            String fullTestName = test.getLocationUrl();
             if (fullTestName != null && fullTestName.startsWith(JavaTestLocator.TEST_PROTOCOL)) {
               myCompletedMethodNames.add(frameworkPrefix + fullTestName.substring(JavaTestLocator.TEST_PROTOCOL.length() + 3));
               if (myCompletedMethodNames.size() > 50) {
-                final String[] fullTestNames = ArrayUtil.toStringArray(myCompletedMethodNames);
+                String[] fullTestNames = ArrayUtil.toStringArray(myCompletedMethodNames);
                 myCompletedMethodNames.clear();
                 processTracesAlarm.addRequest(() -> processAvailableTraces(fullTestNames, getTracesDirectory(configuration), moduleName, frameworkPrefix, TestDiscoveryIndex
                     .getInstance(configuration.getProject())), 100);
@@ -106,7 +106,7 @@ public class TestDiscoveryExtension extends RunConfigurationExtension {
       return;
     }
     StringBuilder argument = new StringBuilder("-javaagent:");
-    final String agentPath = ClassPathUtil.getJarPathForClass(ProjectData.class);//todo spaces
+    String agentPath = ClassPathUtil.getJarPathForClass(ProjectData.class);//todo spaces
     argument.append(agentPath);
     params.getVMParametersList().add(argument.toString());
     params.getClassPath().add(agentPath);
@@ -125,7 +125,7 @@ public class TestDiscoveryExtension extends RunConfigurationExtension {
   }
 
   @Override
-  protected boolean isApplicableFor(final RunConfigurationBase configuration) {
+  protected boolean isApplicableFor( RunConfigurationBase configuration) {
     return configuration instanceof JavaTestConfigurationBase && TESTDISCOVERY_ENABLED;
   }
 
@@ -136,11 +136,11 @@ public class TestDiscoveryExtension extends RunConfigurationExtension {
   private static final Object ourTracesLock = new Object();
 
   private static void processAvailableTraces(RunConfigurationBase configuration) {
-    final String tracesDirectory = getTracesDirectory(configuration);
-    final TestDiscoveryIndex coverageIndex = TestDiscoveryIndex.getInstance(configuration.getProject());
+    String tracesDirectory = getTracesDirectory(configuration);
+    TestDiscoveryIndex coverageIndex = TestDiscoveryIndex.getInstance(configuration.getProject());
     synchronized (ourTracesLock) {
-      final File tracesDirectoryFile = new File(tracesDirectory);
-      final File[] testMethodTraces = tracesDirectoryFile.listFiles((dir, name) -> name.endsWith(".tr"));
+      File tracesDirectoryFile = new File(tracesDirectory);
+      File[] testMethodTraces = tracesDirectoryFile.listFiles((dir, name) -> name.endsWith(".tr"));
       if (testMethodTraces != null) {
         for (File testMethodTrace : testMethodTraces) {
           try {
@@ -152,7 +152,7 @@ public class TestDiscoveryExtension extends RunConfigurationExtension {
           }
         }
 
-        final String[] filesInTracedDirectories = tracesDirectoryFile.list();
+        String[] filesInTracedDirectories = tracesDirectoryFile.list();
         if (filesInTracedDirectories == null || filesInTracedDirectories.length == 0) {
           FileUtil.delete(tracesDirectoryFile);
         }
@@ -162,17 +162,17 @@ public class TestDiscoveryExtension extends RunConfigurationExtension {
 
   @SuppressWarnings("WeakerAccess")
   // called via reflection from com.intellij.InternalTestDiscoveryListener.flushCurrentTraces()
-  public static void processAvailableTraces(final String[] fullTestNames,
-                                            final String tracesDirectory,
-                                            final String moduleName,
-                                            final String frameworkPrefix,
-                                            final TestDiscoveryIndex discoveryIndex) {
+  public static void processAvailableTraces( String[] fullTestNames,
+                                            String tracesDirectory,
+                                            String moduleName,
+                                            String frameworkPrefix,
+                                            TestDiscoveryIndex discoveryIndex) {
     synchronized (ourTracesLock) {
       for (String fullTestName : fullTestNames) {
-        final String className = StringUtil.getPackageName(fullTestName);
-        final String methodName = StringUtil.getShortName(fullTestName);
+        String className = StringUtil.getPackageName(fullTestName);
+        String methodName = StringUtil.getShortName(fullTestName);
         if (!StringUtil.isEmptyOrSpaces(className) && !StringUtil.isEmptyOrSpaces(methodName)) {
-          final File testMethodTrace = new File(tracesDirectory, className + "-" + methodName + ".tr");
+          File testMethodTrace = new File(tracesDirectory, className + "-" + methodName + ".tr");
           if (testMethodTrace.exists()) {
             try {
               discoveryIndex.updateFromTestTrace(testMethodTrace, moduleName, frameworkPrefix);

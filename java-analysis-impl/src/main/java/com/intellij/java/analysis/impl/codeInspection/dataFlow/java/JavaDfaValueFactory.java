@@ -131,7 +131,7 @@ public final class JavaDfaValueFactory {
                : ThisDescriptor.createThisValue(factory, target);
       }
       default -> {
-        final Object value = JavaConstantExpressionEvaluator.computeConstantExpression(expression, false);
+        Object value = JavaConstantExpressionEvaluator.computeConstantExpression(expression, false);
         if (value != null) {
           PsiType type = expression.getType();
           if (type != null) {
@@ -216,7 +216,7 @@ public final class JavaDfaValueFactory {
     return PsiTreeUtil.getTopmostParentOfType(refExpr, PsiClass.class) == PsiTreeUtil.getTopmostParentOfType(var, PsiClass.class);
   }
 
-  public static @Nullable VariableDescriptor getAccessedVariableOrGetter(final PsiElement target) {
+  public static @Nullable VariableDescriptor getAccessedVariableOrGetter( PsiElement target) {
     return getAccessedVariableOrGetter(target, false);
   }
 
@@ -332,7 +332,7 @@ public final class JavaDfaValueFactory {
     return factory.fromDfType(DfTypes.constant(value, type));
   }
 
-  private static @Nullable Boolean computeJavaLangBooleanFieldReference(final PsiVariable variable) {
+  private static @Nullable Boolean computeJavaLangBooleanFieldReference( PsiVariable variable) {
     if (!(variable instanceof PsiField)) return null;
     PsiClass psiClass = ((PsiField)variable).getContainingClass();
     if (psiClass == null || !CommonClassNames.JAVA_LANG_BOOLEAN.equals(psiClass.getQualifiedName())) return null;

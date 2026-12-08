@@ -37,10 +37,10 @@ public class SuperMethodsSearch extends ExtensibleQueryFactory<MethodSignatureBa
     private final boolean myCheckBases;
     private final boolean myAllowStaticMethod;
 
-    public SearchParameters(final PsiMethod method,
-                            @Nullable final PsiClass aClass,
-                            final boolean checkBases,
-                            final boolean allowStaticMethod) {
+    public SearchParameters( PsiMethod method,
+                            @Nullable PsiClass aClass,
+                            boolean checkBases,
+                            boolean allowStaticMethod) {
       myCheckBases = checkBases;
       myClass = aClass;
       myMethod = method;
@@ -69,8 +69,9 @@ public class SuperMethodsSearch extends ExtensibleQueryFactory<MethodSignatureBa
     super(SuperMethodsSearchExecutor.class);
   }
 
-  public static Query<MethodSignatureBackedByPsiMethod> search(final PsiMethod derivedMethod, @Nullable final PsiClass psiClass, boolean checkBases, boolean allowStaticMethod) {
-    final SearchParameters parameters = new SearchParameters(derivedMethod, psiClass, checkBases, allowStaticMethod);
+  public static Query<MethodSignatureBackedByPsiMethod> search( PsiMethod derivedMethod, @Nullable PsiClass psiClass, boolean checkBases, boolean allowStaticMethod) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+SearchParameters parameters = new SearchParameters(derivedMethod, psiClass, checkBases, allowStaticMethod);
     return INSTANCE.createUniqueResultsQuery(parameters, MethodSignatureUtil.METHOD_BASED_HASHING_STRATEGY);
   }
 

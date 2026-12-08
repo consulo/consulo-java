@@ -181,12 +181,12 @@ public class JavacResourcesReader implements JavacResourcesReaderConstants
 		public final String category;
 		public final String[] keys;
 
-		public BundleKey(final String category, final String key)
+		public BundleKey( String category, String key)
 		{
 			this(category, new String[]{key});
 		}
 
-		public BundleKey(final String category, final String[] composite)
+		public BundleKey( String category, String[] composite)
 		{
 			this.category = category;
 			this.keys = composite;
@@ -198,7 +198,8 @@ public class JavacResourcesReader implements JavacResourcesReaderConstants
 			{
 				return messagesBundle.getString(keys[0]);
 			}
-			final StringBuffer buf = new StringBuffer();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+StringBuffer buf = new StringBuffer();
 			for(int idx = 0; idx < keys.length; idx++)
 			{
 				buf.append(messagesBundle.getString(keys[idx]));
@@ -209,7 +210,7 @@ public class JavacResourcesReader implements JavacResourcesReaderConstants
 
 	private static class IgnoredWarningBundleKey extends BundleKey
 	{
-		public IgnoredWarningBundleKey(final String messageKey)
+		public IgnoredWarningBundleKey( String messageKey)
 		{
 			super(JavacResourcesReader.MSG_IGNORED, new String[]{
 					"compiler.warn.warning",

@@ -35,7 +35,7 @@ public final class StaticFieldData extends DescriptorData<FieldDescriptorImpl>{
     if(!(object instanceof StaticFieldData)) {
       return false;
     }
-    final StaticFieldData fieldData = (StaticFieldData)object;
+    StaticFieldData fieldData = (StaticFieldData)object;
     return (fieldData.myField == myField);
   }
 

@@ -65,12 +65,12 @@ public class ExceptionExFilterFactory implements ExceptionFilterFactory {
   private static class MyFilter implements Filter, FilterMixin {
     private final ExceptionInfoCache myCache;
 
-    public MyFilter(final GlobalSearchScope scope) {
+    public MyFilter( GlobalSearchScope scope) {
       myCache = new ExceptionInfoCache(scope);
     }
 
     @Override
-    public Result applyFilter(final String line, final int textEndOffset) {
+    public Result applyFilter( String line, int textEndOffset) {
       return null;
     }
 
@@ -80,14 +80,14 @@ public class ExceptionExFilterFactory implements ExceptionFilterFactory {
     }
 
     @Override
-    public void applyHeavyFilter(final Document copiedFragment, final int startOffset, int startLineNumber, final Consumer<? super AdditionalHighlight> consumer) {
+    public void applyHeavyFilter( Document copiedFragment, int startOffset, int startLineNumber, Consumer<? super AdditionalHighlight> consumer) {
       Map<String, Trinity<TextRange, TextRange, TextRange>> visited = new HashMap<String, Trinity<TextRange, TextRange, TextRange>>();
-      final Trinity<TextRange, TextRange, TextRange> emptyInfo = Trinity.create(null, null, null);
+      Trinity<TextRange, TextRange, TextRange> emptyInfo = Trinity.create(null, null, null);
 
-      final ExceptionWorker worker = new ExceptionWorker(myCache);
+      ExceptionWorker worker = new ExceptionWorker(myCache);
       for (int i = 0; i < copiedFragment.getLineCount(); i++) {
-        final int lineStartOffset = copiedFragment.getLineStartOffset(i);
-        final int lineEndOffset = copiedFragment.getLineEndOffset(i);
+        int lineStartOffset = copiedFragment.getLineStartOffset(i);
+        int lineEndOffset = copiedFragment.getLineEndOffset(i);
 
         String text = copiedFragment.getText(new TextRange(lineStartOffset, lineEndOffset));
         if (!text.contains(".java:")) {

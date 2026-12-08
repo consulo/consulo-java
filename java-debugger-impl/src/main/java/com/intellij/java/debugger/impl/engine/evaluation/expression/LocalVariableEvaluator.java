@@ -80,7 +80,7 @@ class LocalVariableEvaluator implements Evaluator {
           if (myParameterIndex < 0) {
             throw e;
           }
-          final List<Value> values = frameProxy.getArgumentValues();
+          List<Value> values = frameProxy.getArgumentValues();
           if (values.isEmpty() || myParameterIndex >= values.size()) {
             throw e;
           }
@@ -92,7 +92,7 @@ class LocalVariableEvaluator implements Evaluator {
             threadProxy = frameProxy.threadProxy();
             lastFrameIndex = threadProxy.frameCount() - 1;
           }
-          final int currentFrameIndex = frameProxy.getFrameIndex();
+          int currentFrameIndex = frameProxy.getFrameIndex();
           if (currentFrameIndex < lastFrameIndex) {
             frameProxy = threadProxy.frame(currentFrameIndex + 1);
             continue;

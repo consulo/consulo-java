@@ -97,8 +97,8 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
     if (isMultipleElementsSelected(context)) {
       return false;
     }
-    final RunConfiguration predefinedConfiguration = context.getOriginalConfiguration(getConfigurationType());
-    final Location contextLocation = context.getLocation();
+    RunConfiguration predefinedConfiguration = context.getOriginalConfiguration(getConfigurationType());
+    Location contextLocation = context.getLocation();
     if (contextLocation == null) {
       return false;
     }
@@ -106,13 +106,12 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
     if (location == null) {
       return false;
     }
-    final PsiElement element = location.getPsiElement();
+    PsiElement element = location.getPsiElement();
 
     RunnerAndConfigurationSettings template =
       RunManager.getInstance(location.getProject()).getConfigurationTemplate(getConfigurationFactory());
-    @SuppressWarnings("unchecked")
-    final Module predefinedModule = ((T) template.getConfiguration()).getConfigurationModule().getModule();
-    final String vmParameters = predefinedConfiguration instanceof CommonJavaRunConfigurationParameters runConfigurationParameters
+    @SuppressWarnings("unchecked") Module predefinedModule = ((T) template.getConfiguration()).getConfigurationModule().getModule();
+    String vmParameters = predefinedConfiguration instanceof CommonJavaRunConfigurationParameters runConfigurationParameters
       ? runConfigurationParameters.getVMParameters() : null;
     if (vmParameters != null && !Comparing.strEqual(vmParameters, configuration.getVMParameters())) {
       return false;
@@ -122,7 +121,7 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
     }
 
     if (configuration.isConfiguredByElement(element)) {
-      final Module configurationModule = configuration.getConfigurationModule().getModule();
+      Module configurationModule = configuration.getConfigurationModule().getModule();
       if (Comparing.equal(location.getModule(), configurationModule)) {
         return true;
       }
@@ -148,7 +147,7 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
   public void collectTestMembers(PsiElement[] psiElements, boolean checkAbstract, boolean checkIsTest, PsiElementProcessor.CollectElements<PsiElement> collectingProcessor) {
     for (PsiElement psiElement : psiElements) {
       if (psiElement instanceof PsiClassOwner classOwner) {
-        final PsiClass[] classes = classOwner.getClasses();
+        PsiClass[] classes = classOwner.getClasses();
         for (PsiClass aClass : classes) {
           if ((!checkIsTest && aClass.hasModifierProperty(PsiModifier.PUBLIC) || checkIsTest && isTestClass(aClass))
             && !collectingProcessor.execute(aClass)) {
@@ -165,13 +164,13 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
           return;
         }
         if (!checkIsTest) {
-          final PsiClass containingClass = method.getContainingClass();
+          PsiClass containingClass = method.getContainingClass();
           if (containingClass != null && containingClass.hasModifierProperty(PsiModifier.PUBLIC) && !collectingProcessor.execute(psiElement)) {
             return;
           }
         }
       } else if (psiElement instanceof PsiDirectory directory) {
-        final PsiPackage aPackage = JavaDirectoryService.getInstance().getPackage(directory);
+        PsiPackage aPackage = JavaDirectoryService.getInstance().getPackage(directory);
         if (aPackage != null && !collectingProcessor.execute(aPackage)) {
           return;
         }
@@ -191,14 +190,14 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
     if (elements != null) {
       return collectTestMembers(elements, checkAbstract, checkIsTest, processor, classes);
     } else {
-      final Editor editor = dataContext.getData(Editor.KEY);
+      Editor editor = dataContext.getData(Editor.KEY);
       PsiElement element = null;
       if (editor != null) {
-        final PsiFile editorFile = dataContext.getData(PsiFile.KEY);
-        final List<Caret> allCarets = editor.getCaretModel().getAllCarets();
+        PsiFile editorFile = dataContext.getData(PsiFile.KEY);
+        List<Caret> allCarets = editor.getCaretModel().getAllCarets();
         if (editorFile != null) {
           if (allCarets.size() > 1) {
-            final Set<PsiMethod> methods = new LinkedHashSet<>();
+            Set<PsiMethod> methods = new LinkedHashSet<>();
             for (Caret caret : allCarets) {
               ContainerUtil.addIfNotNull(methods, PsiTreeUtil.getParentOfType(editorFile.findElementAt(caret.getOffset()), PsiMethod.class));
             }
@@ -231,13 +230,13 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
         element = dataContext.getData(PsiElement.KEY);
       }
 
-      final VirtualFile[] files = dataContext.getData(VirtualFile.KEY_OF_ARRAY);
+      VirtualFile[] files = dataContext.getData(VirtualFile.KEY_OF_ARRAY);
       if (files != null) {
         Project project = dataContext.getData(Project.KEY);
         if (project != null) {
-          final PsiManager psiManager = PsiManager.getInstance(project);
+          PsiManager psiManager = PsiManager.getInstance(project);
           for (VirtualFile file : files) {
-            final PsiFile psiFile = psiManager.findFile(file);
+            PsiFile psiFile = psiManager.findFile(file);
             if (psiFile instanceof PsiClassOwner classOwner) {
               PsiClass[] psiClasses = classOwner.getClasses();
               if (element != null && psiClasses.length > 0) {
@@ -270,11 +269,11 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
   }
 
   protected PsiElement[] collectLocationElements(LinkedHashSet<String> classes, DataContext dataContext) {
-    final Location<?>[] locations = dataContext.getData(Location.DATA_KEYS);
+    Location<?>[] locations = dataContext.getData(Location.DATA_KEYS);
     if (locations != null) {
       List<PsiElement> elements = new ArrayList<>();
       for (Location<?> location : locations) {
-        final PsiElement psiElement = location.getPsiElement();
+        PsiElement psiElement = location.getPsiElement();
         if (psiElement instanceof PsiNamedElement) {
           String qName = getQName(psiElement, location);
           if (qName != null) {
@@ -296,7 +295,7 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
     if (psiMember instanceof PsiClass psiClass) {
       return ClassUtil.getJVMClassName(psiClass);
     } else if (psiMember instanceof PsiMember member) {
-      final PsiClass containingClass = location instanceof MethodLocation methodLocation ? methodLocation.getContainingClass()
+      PsiClass containingClass = location instanceof MethodLocation methodLocation ? methodLocation.getContainingClass()
         : location instanceof PsiMemberParameterizedLocation memberParameterizedLocation ? memberParameterizedLocation.getContainingClass()
         : member.getContainingClass();
       assert containingClass != null;
@@ -316,13 +315,13 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
     if (!context.containsMultipleSelection()) {
       return false;
     }
-    final DataContext dataContext = context.getDataContext();
+    DataContext dataContext = context.getDataContext();
     if (TestsUIUtil.isMultipleSelectionImpossible(dataContext)) {
       return false;
     }
-    final LinkedHashSet<String> classes = new LinkedHashSet<>();
-    final PsiElementProcessor.CollectElementsWithLimit<PsiElement> processor = new PsiElementProcessor.CollectElementsWithLimit<>(2);
-    final PsiElement[] locationElements = collectLocationElements(classes, dataContext);
+    LinkedHashSet<String> classes = new LinkedHashSet<>();
+    PsiElementProcessor.CollectElementsWithLimit<PsiElement> processor = new PsiElementProcessor.CollectElementsWithLimit<>(2);
+    PsiElement[] locationElements = collectLocationElements(classes, dataContext);
     if (locationElements != null) {
       collectTestMembers(locationElements, false, false, processor);
     } else {
@@ -333,7 +332,7 @@ public abstract class AbstractJavaTestConfigurationProducer<T extends JavaTestCo
 
   public void setupConfigurationParamName(T configuration, Location contextLocation) {
     if (contextLocation instanceof PsiMemberParameterizedLocation memberParameterizedLocation) {
-      final String paramSetName = memberParameterizedLocation.getParamSetName();
+      String paramSetName = memberParameterizedLocation.getParamSetName();
       if (paramSetName != null) {
         configuration.setProgramParameters(configuration.prepareParameterizedParameter(paramSetName));
       }

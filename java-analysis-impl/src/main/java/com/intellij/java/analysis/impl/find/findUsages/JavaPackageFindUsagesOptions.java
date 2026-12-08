@@ -24,12 +24,12 @@ public class JavaPackageFindUsagesOptions extends JavaFindUsagesOptions {
     }
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (!super.equals(this)) return false;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final JavaPackageFindUsagesOptions that = (JavaPackageFindUsagesOptions)o;
+    JavaPackageFindUsagesOptions that = (JavaPackageFindUsagesOptions)o;
 
     if (isClassesUsages != that.isClassesUsages) return false;
     if (isIncludeSubpackages != that.isIncludeSubpackages) return false;

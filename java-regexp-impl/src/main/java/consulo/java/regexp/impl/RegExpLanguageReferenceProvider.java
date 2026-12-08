@@ -39,20 +39,24 @@ public class RegExpLanguageReferenceProvider extends PsiReferenceContributor {
     final Configuration configuration = Configuration.getInstance();
     registrar.registerReferenceProvider(PsiJavaPatterns.literalExpression().with(new PatternCondition<PsiLiteralExpression>("isStringLiteral") {
       @Override
-      public boolean accepts(final PsiLiteralExpression expression, final ProcessingContext context) {
+      public boolean accepts( PsiLiteralExpression expression, ProcessingContext context) {
         return PsiUtilEx.isStringOrCharacterLiteral(expression);
       }
     }), new PsiReferenceProvider() {
       @Override
       public PsiReference[] getReferencesByElement(PsiElement psiElement, ProcessingContext context) {
-        final PsiLiteralExpression expression = (PsiLiteralExpression)psiElement;
-        final PsiModifierListOwner owner =
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiLiteralExpression expression = (PsiLiteralExpression)psiElement;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiModifierListOwner owner =
           AnnotationUtilEx.getAnnotatedElementFor(expression, AnnotationUtilEx.LookupType.PREFER_DECLARATION);
         if (owner != null && PsiUtilEx.isLanguageAnnotationTarget(owner)) {
-          final PsiAnnotation[] annotations =
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotation[] annotations =
             AnnotationUtilEx.getAnnotationFrom(owner, configuration.getAdvancedConfiguration().getPatternAnnotationPair(), true);
           if (annotations.length > 0) {
-            final String pattern = AnnotationUtilEx.calcAnnotationValue(annotations, "value");
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String pattern = AnnotationUtilEx.calcAnnotationValue(annotations, "value");
             if (pattern != null) {
               return new PsiReference[]{new RegExpEnumReference(expression, pattern)};
             }

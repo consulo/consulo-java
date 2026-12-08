@@ -28,29 +28,29 @@ import java.util.function.Function;
 public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisitor {
   private final StringBuilder myBuf;
 
-  public PsiExpressionTrimRenderer(final StringBuilder buf) {
+  public PsiExpressionTrimRenderer( StringBuilder buf) {
     myBuf = buf;
   }
 
   @Override
-  public void visitExpression(final PsiExpression expression) {
+  public void visitExpression( PsiExpression expression) {
     myBuf.append(expression.getText());
   }
 
   @Override
-  public void visitInstanceOfExpression(final PsiInstanceOfExpression expression) {
+  public void visitInstanceOfExpression( PsiInstanceOfExpression expression) {
     expression.getOperand().accept(this);
     myBuf.append(" ").append(PsiKeyword.INSTANCEOF).append(" ");
-    final PsiTypeElement checkType = expression.getCheckType();
+    PsiTypeElement checkType = expression.getCheckType();
     if (checkType != null) {
       myBuf.append(checkType.getText());
     }
   }
 
   @Override
-  public void visitParenthesizedExpression(final PsiParenthesizedExpression expression) {
+  public void visitParenthesizedExpression( PsiParenthesizedExpression expression) {
     myBuf.append("(");
-    final PsiExpression expr = expression.getExpression();
+    PsiExpression expr = expression.getExpression();
     if (expr != null) {
       expr.accept(this);
     }
@@ -58,22 +58,22 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitTypeCastExpression(final PsiTypeCastExpression expression) {
-    final PsiTypeElement castType = expression.getCastType();
+  public void visitTypeCastExpression( PsiTypeCastExpression expression) {
+    PsiTypeElement castType = expression.getCastType();
     if (castType != null) {
       myBuf.append("(").append(castType.getText()).append(")");
     }
-    final PsiExpression operand = expression.getOperand();
+    PsiExpression operand = expression.getOperand();
     if (operand != null) {
       operand.accept(this);
     }
   }
 
   @Override
-  public void visitArrayAccessExpression(final PsiArrayAccessExpression expression) {
+  public void visitArrayAccessExpression( PsiArrayAccessExpression expression) {
     expression.getArrayExpression().accept(this);
     myBuf.append("[");
-    final PsiExpression indexExpression = expression.getIndexExpression();
+    PsiExpression indexExpression = expression.getIndexExpression();
     if (indexExpression != null) {
       indexExpression.accept(this);
     }
@@ -81,16 +81,16 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitPrefixExpression(final PsiPrefixExpression expression) {
+  public void visitPrefixExpression( PsiPrefixExpression expression) {
     myBuf.append(expression.getOperationSign().getText());
-    final PsiExpression operand = expression.getOperand();
+    PsiExpression operand = expression.getOperand();
     if (operand != null) {
       operand.accept(this);
     }
   }
 
   @Override
-  public void visitPostfixExpression(final PsiPostfixExpression expression) {
+  public void visitPostfixExpression( PsiPostfixExpression expression) {
     expression.getOperand().accept(this);
     myBuf.append(expression.getOperationSign().getText());
   }
@@ -135,35 +135,35 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitConditionalExpression(final PsiConditionalExpression expression) {
+  public void visitConditionalExpression( PsiConditionalExpression expression) {
     expression.getCondition().accept(this);
 
     myBuf.append(" ? ");
-    final PsiExpression thenExpression = expression.getThenExpression();
+    PsiExpression thenExpression = expression.getThenExpression();
     if (thenExpression != null) {
       thenExpression.accept(this);
     }
 
     myBuf.append(" : ");
-    final PsiExpression elseExpression = expression.getElseExpression();
+    PsiExpression elseExpression = expression.getElseExpression();
     if (elseExpression != null) {
       elseExpression.accept(this);
     }
   }
 
   @Override
-  public void visitAssignmentExpression(final PsiAssignmentExpression expression) {
+  public void visitAssignmentExpression( PsiAssignmentExpression expression) {
     expression.getLExpression().accept(this);
     myBuf.append(expression.getOperationSign().getText());
-    final PsiExpression rExpression = expression.getRExpression();
+    PsiExpression rExpression = expression.getRExpression();
     if (rExpression != null) {
       rExpression.accept(this);
     }
   }
 
   @Override
-  public void visitReferenceExpression(final PsiReferenceExpression expr) {
-    final PsiExpression qualifierExpression = expr.getQualifierExpression();
+  public void visitReferenceExpression( PsiReferenceExpression expr) {
+    PsiExpression qualifierExpression = expr.getQualifierExpression();
     if (qualifierExpression != null) {
       qualifierExpression.accept(this);
       myBuf.append(".");
@@ -173,14 +173,14 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitMethodCallExpression(final PsiMethodCallExpression expr) {
+  public void visitMethodCallExpression( PsiMethodCallExpression expr) {
     expr.getMethodExpression().accept(this);
     expr.getArgumentList().accept(this);
   }
 
   @Override
   public void visitMethodReferenceExpression(PsiMethodReferenceExpression expression) {
-    final PsiElement qualifier = expression.getQualifier();
+    PsiElement qualifier = expression.getQualifier();
     if (qualifier != null) {
       qualifier.accept(this);
     }
@@ -189,7 +189,7 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitArrayInitializerExpression(final PsiArrayInitializerExpression expression) {
+  public void visitArrayInitializerExpression( PsiArrayInitializerExpression expression) {
     myBuf.append("{");
     boolean first = true;
     for (PsiExpression expr : expression.getInitializers()) {
@@ -203,8 +203,8 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitExpressionList(final PsiExpressionList list) {
-    final PsiExpression[] args = list.getExpressions();
+  public void visitExpressionList( PsiExpressionList list) {
+    PsiExpression[] args = list.getExpressions();
     if (args.length > 0) {
       myBuf.append("(...)");
     } else {
@@ -213,10 +213,10 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   }
 
   @Override
-  public void visitNewExpression(final PsiNewExpression expr) {
-    final PsiAnonymousClass anonymousClass = expr.getAnonymousClass();
+  public void visitNewExpression( PsiNewExpression expr) {
+    PsiAnonymousClass anonymousClass = expr.getAnonymousClass();
 
-    final PsiExpressionList argumentList = expr.getArgumentList();
+    PsiExpressionList argumentList = expr.getArgumentList();
 
     if (anonymousClass != null) {
       myBuf.append(PsiKeyword.NEW).append(" ").append(anonymousClass.getBaseClassType().getPresentableText());
@@ -225,18 +225,18 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
       }
       myBuf.append(" {...}");
     } else {
-      final PsiJavaCodeReferenceElement reference = expr.getClassReference();
+      PsiJavaCodeReferenceElement reference = expr.getClassReference();
       if (reference != null) {
         myBuf.append(PsiKeyword.NEW).append(" ").append(reference.getText());
 
-        final PsiExpression[] arrayDimensions = expr.getArrayDimensions();
-        final PsiType type = expr.getType();
-        final int dimensions = type != null ? type.getArrayDimensions() : arrayDimensions.length;
+        PsiExpression[] arrayDimensions = expr.getArrayDimensions();
+        PsiType type = expr.getType();
+        int dimensions = type != null ? type.getArrayDimensions() : arrayDimensions.length;
         if (arrayDimensions.length > 0) {
           myBuf.append("[");
         }
         for (int i = 0, arrayDimensionsLength = arrayDimensions.length; i < dimensions; i++) {
-          final PsiExpression dimension = i < arrayDimensionsLength ? arrayDimensions[i] : null;
+          PsiExpression dimension = i < arrayDimensionsLength ? arrayDimensions[i] : null;
           if (i > 0) {
             myBuf.append("][");
           }
@@ -252,7 +252,7 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
           argumentList.accept(this);
         }
 
-        final PsiArrayInitializerExpression arrayInitializer = expr.getArrayInitializer();
+        PsiArrayInitializerExpression arrayInitializer = expr.getArrayInitializer();
         if (arrayInitializer != null) {
           arrayInitializer.accept(this);
         }
@@ -272,7 +272,7 @@ public class PsiExpressionTrimRenderer extends JavaRecursiveElementWalkingVisito
   public static String render(PsiExpression expression) {
     StringBuilder buf = new StringBuilder();
     expression.accept(new PsiExpressionTrimRenderer(buf));
-    final String text = buf.toString();
+    String text = buf.toString();
     int firstNewLinePos = text.indexOf('\n');
     String trimmedText = text.substring(0, firstNewLinePos != -1 ? firstNewLinePos : Math.min(100, text.length()));
     if (trimmedText.length() != text.length()) {

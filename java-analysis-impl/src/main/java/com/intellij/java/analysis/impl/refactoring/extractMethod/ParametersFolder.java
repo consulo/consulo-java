@@ -69,11 +69,11 @@ public class ParametersFolder {
       }
       return false;
     }
-    final PsiExpression psiExpression = myExpressions.get(data.variable);
+    PsiExpression psiExpression = myExpressions.get(data.variable);
     if (psiExpression == null) return true;
     for (PsiVariable variable : myExpressions.keySet()) {
       if (variable != data.variable && !myDeleted.contains(variable)) {
-        final PsiExpression expr = myExpressions.get(variable);
+        PsiExpression expr = myExpressions.get(variable);
         if (expr != null && PsiEquivalenceUtil.areElementsEquivalent(expr, psiExpression)) {
           myDeleted.add(data.variable);
           return true;
@@ -85,20 +85,20 @@ public class ParametersFolder {
 
   public void foldParameterUsagesInBody(VariableData data, PsiElement[] elements, SearchScope scope) {
     if (myDeleted.contains(data.variable)) return;
-    final PsiExpression psiExpression = myExpressions.get(data.variable);
+    PsiExpression psiExpression = myExpressions.get(data.variable);
     if (psiExpression == null) return;
-    final Set<PsiExpression> eqExpressions = new HashSet<PsiExpression>();
+    Set<PsiExpression> eqExpressions = new HashSet<PsiExpression>();
     for (PsiReference reference : ReferencesSearch.search(data.variable, scope)) {
-      final PsiExpression expression = findEquivalent(psiExpression, reference.getElement());
+      PsiExpression expression = findEquivalent(psiExpression, reference.getElement());
       if (expression != null && expression.isValid()) {
         eqExpressions.add(expression);
       }
     }
 
     for (PsiExpression expression : eqExpressions) {
-      final PsiExpression refExpression =
+      PsiExpression refExpression =
         JavaPsiFacade.getElementFactory(expression.getProject()).createExpressionFromText(data.variable.getName(), expression);
-      final PsiElement replaced = expression.replace(refExpression);
+      PsiElement replaced = expression.replace(refExpression);
       for (int i = 0, psiElementsLength = elements.length; i < psiElementsLength; i++) {
         PsiElement psiElement = elements[i];
         if (expression == psiElement) {
@@ -111,8 +111,8 @@ public class ParametersFolder {
 
   public boolean isParameterFoldable(VariableData data,
                                      LocalSearchScope scope,
-                                     final List<? extends PsiVariable> inputVariables) {
-    final List<PsiExpression> mentionedInExpressions = getMentionedExpressions(data.variable, scope, inputVariables);
+                                     List<? extends PsiVariable> inputVariables) {
+    List<PsiExpression> mentionedInExpressions = getMentionedExpressions(data.variable, scope, inputVariables);
     if (mentionedInExpressions == null) return false;
 
     int currentRank = 0;
@@ -126,7 +126,7 @@ public class ParametersFolder {
           break;
         }
       }
-      final int r = findUsedVariables(data, inputVariables, expression).size();
+      int r = findUsedVariables(data, inputVariables, expression).size();
       if (currentRank < r) {
         currentRank = r;
         mostRanked = expression;
@@ -136,8 +136,8 @@ public class ParametersFolder {
     if (mostRanked != null) {
       myExpressions.put(data.variable, mostRanked);
       data.type = mostRanked.getType();
-      final JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(mostRanked.getProject());
-      final SuggestedNameInfo nameInfo = codeStyleManager.suggestVariableName(VariableKind.PARAMETER, null, mostRanked, data.type);
+      JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(mostRanked.getProject());
+      SuggestedNameInfo nameInfo = codeStyleManager.suggestVariableName(VariableKind.PARAMETER, null, mostRanked, data.type);
       if (nameInfo.names.length > 0) {
         data.name = nameInfo.names[0];
       }
@@ -149,7 +149,7 @@ public class ParametersFolder {
 
   private static boolean isConditional(PsiElement expr, LocalSearchScope scope) {
     while (expr != null) {
-      final PsiElement parent = expr.getParent();
+      PsiElement parent = expr.getParent();
       if (parent != null && scope.containsRange(parent.getContainingFile(), parent.getTextRange())) {
         if (parent instanceof PsiIfStatement) {
           if (((PsiIfStatement)parent).getCondition() != expr) return true;
@@ -196,9 +196,9 @@ public class ParametersFolder {
   }
 
   @Nullable
-  private List<PsiExpression> getMentionedExpressions(PsiVariable var, LocalSearchScope scope, final List<? extends PsiVariable> inputVariables) {
+  private List<PsiExpression> getMentionedExpressions(PsiVariable var, LocalSearchScope scope, List<? extends PsiVariable> inputVariables) {
     if (myMentionedInExpressions.containsKey(var)) return myMentionedInExpressions.get(var);
-    final PsiElement[] scopeElements = scope.getScope();
+    PsiElement[] scopeElements = scope.getScope();
     List<PsiExpression> expressions = null;
     for (PsiReference reference : ReferencesSearch.search(var, scope)) {
       PsiElement expression = reference.getElement();
@@ -214,7 +214,7 @@ public class ParametersFolder {
           }
           if (expression == null) break;
 
-          final PsiType expressionType = ((PsiExpression)expression).getType();
+          PsiType expressionType = ((PsiExpression)expression).getType();
           if (expressionType != null && !PsiType.VOID.equals(expressionType) && !(expression.getParent() instanceof PsiExpressionStatement)) {
             if (dependsOnLocals(expression, inputVariables)) {
               break;
@@ -256,14 +256,14 @@ public class ParametersFolder {
     return exprWithWriteAccessInside[0] != null;
   }
 
-  private static boolean dependsOnLocals(final PsiElement expression, final List<? extends PsiVariable> inputVariables) {
+  private static boolean dependsOnLocals( PsiElement expression, final List<? extends PsiVariable> inputVariables) {
     final boolean[] localVarsUsed = new boolean[]{false};
     expression.accept(new JavaRecursiveElementWalkingVisitor(){
       @Override
       public void visitReferenceExpression(PsiReferenceExpression expression) {
-        final PsiElement resolved = expression.resolve();
+        PsiElement resolved = expression.resolve();
         if (resolved instanceof PsiVariable) {
-          final PsiVariable variable = (PsiVariable)resolved;
+          PsiVariable variable = (PsiVariable)resolved;
           if (!inputVariables.contains(variable)) {
             localVarsUsed[0] = true;
             return;
@@ -280,9 +280,9 @@ public class ParametersFolder {
   }
 
   public boolean annotateWithParameter(VariableData data, PsiElement element) {
-    final PsiExpression psiExpression = myExpressions.get(data.variable);
+    PsiExpression psiExpression = myExpressions.get(data.variable);
     if (psiExpression != null) {
-      final PsiExpression expression = findEquivalent(psiExpression, element);
+      PsiExpression expression = findEquivalent(psiExpression, element);
       if (expression != null) {
         expression.putUserData(DuplicatesFinder.PARAMETER, Pair.create(data.variable, expression.getType()));
         return true;

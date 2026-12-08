@@ -31,7 +31,7 @@ public abstract class IGQuickFixesTestCase extends JavaCodeInsightFixtureTestCas
   protected String myRelativePath = null;
 
   @Override
-  protected void tuneFixture(final JavaModuleFixtureBuilder builder) throws Exception {
+  protected void tuneFixture( JavaModuleFixtureBuilder builder) throws Exception {
     builder.setLanguageLevel(LanguageLevel.JDK_1_7);
   }
 
@@ -42,18 +42,18 @@ public abstract class IGQuickFixesTestCase extends JavaCodeInsightFixtureTestCas
 
   protected void doTest() {
     assertNotNull(myDefaultHint);
-    final String testName = getTestName(false);
+    String testName = getTestName(false);
     doTest(testName, myDefaultHint);
   }
 
   protected void doTest(String hint) {
-    final String testName = getTestName(false);
+    String testName = getTestName(false);
     doTest(testName, hint);
   }
 
-  protected void doTest(final String testName, final String hint) {
+  protected void doTest( String testName, String hint) {
     myFixture.configureByFile(getRelativePath() + "/" + testName + ".java");
-    final IntentionAction action = myFixture.findSingleIntention(hint);
+    IntentionAction action = myFixture.findSingleIntention(hint);
     assertNotNull(action);
     myFixture.launchAction(action);
     myFixture.checkResultByFile(getRelativePath() + "/" + testName + ".after.java");

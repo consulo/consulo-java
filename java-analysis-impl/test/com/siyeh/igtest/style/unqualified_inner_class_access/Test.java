@@ -11,7 +11,7 @@ public class Test<T> {
     }
 
     public Test(int i) {
-        final String test = Inner.TEST;
+        String test = Inner.TEST;
     }
     static class Inner {
         public static final String TEST = "test";

@@ -35,10 +35,10 @@ import java.util.List;
 
 public class SpecialAnnotationsUtilBase {
   public static LocalQuickFix createAddToSpecialAnnotationsListQuickFix(final LocalizeValue text,
-                                                                        final LocalizeValue family,
+                                                                        LocalizeValue family,
                                                                         final List<String> targetList,
                                                                         final String qualifiedName,
-                                                                        final PsiElement context) {
+                                                                        PsiElement context) {
     return new LocalQuickFix() {
       @Override
       public LocalizeValue getName() {
@@ -46,7 +46,7 @@ public class SpecialAnnotationsUtilBase {
       }
 
       @Override
-      public void applyFix(final Project project, final ProblemDescriptor descriptor) {
+      public void applyFix( Project project, ProblemDescriptor descriptor) {
         doQuickFixInternal(project, targetList, qualifiedName);
       }
     };
@@ -55,7 +55,7 @@ public class SpecialAnnotationsUtilBase {
   public static void doQuickFixInternal(Project project, List<String> targetList, String qualifiedName) {
     targetList.add(qualifiedName);
     Collections.sort(targetList);
-    final InspectionProfile inspectionProfile = InspectionProjectProfileManager.getInstance(project).getInspectionProfile();
+    InspectionProfile inspectionProfile = InspectionProjectProfileManager.getInstance(project).getInspectionProfile();
     //correct save settings
 
     //TODO lesya
@@ -72,11 +72,11 @@ public class SpecialAnnotationsUtilBase {
   }
 
   public static void createAddToSpecialAnnotationFixes(PsiModifierListOwner owner, Processor<String> processor) {
-    final PsiModifierList modifierList = owner.getModifierList();
+    PsiModifierList modifierList = owner.getModifierList();
     if (modifierList != null) {
-      final PsiAnnotation[] psiAnnotations = modifierList.getAnnotations();
+      PsiAnnotation[] psiAnnotations = modifierList.getAnnotations();
       for (PsiAnnotation psiAnnotation : psiAnnotations) {
-        final String name = psiAnnotation.getQualifiedName();
+        String name = psiAnnotation.getQualifiedName();
         if (name == null) continue;
         if (name.startsWith("java.") || name.startsWith("javax.") ||
             name.startsWith("org.jetbrains.") && AnnotationUtil.isJetbrainsAnnotation(StringUtil.getShortName(name)))

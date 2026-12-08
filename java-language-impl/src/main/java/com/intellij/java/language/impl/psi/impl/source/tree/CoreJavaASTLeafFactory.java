@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class CoreJavaASTLeafFactory implements Constants, ASTLeafFactory {
   @Override
-  public LeafElement createLeaf(final IElementType type, LanguageVersion languageVersion, final CharSequence text) {
+  public LeafElement createLeaf( IElementType type, LanguageVersion languageVersion, CharSequence text) {
     if (type == JavaTokenType.C_STYLE_COMMENT || type == JavaTokenType.END_OF_LINE_COMMENT) {
       return new PsiCoreCommentImpl(type, text);
     } else if (type == JavaTokenType.IDENTIFIER) {

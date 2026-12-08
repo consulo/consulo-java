@@ -46,7 +46,7 @@ public class JavaAnonymousClassBaseRefOccurenceIndex extends StringStubIndexExte
   }
 
   @Override
-  public Collection<PsiAnonymousClass> get(final String s, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiAnonymousClass> get( String s, Project project, ProjectAwareSearchScope scope) {
     return super.get(s, project, new JavaSourceFilterScope(scope));
   }
 }

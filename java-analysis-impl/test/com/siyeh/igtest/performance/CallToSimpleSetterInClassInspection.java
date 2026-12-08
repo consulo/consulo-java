@@ -13,7 +13,7 @@ public class CallToSimpleSetterInClassInspection {
 
     public void doSetIntVal(int x)
     {
-        final CallToSimpleSetterInClassInspection foo = new CallToSimpleSetterInClassInspection();
+        CallToSimpleSetterInClassInspection foo = new CallToSimpleSetterInClassInspection();
         setIntVal(x);
         foo.setIntVal(x);
     }

@@ -46,13 +46,13 @@ public class JavaAnnotationIndex extends StringStubIndexExtension<PsiAnnotation>
   }
 
   @Override
-  public Collection<PsiAnnotation> get(final String s, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiAnnotation> get( String s, Project project, ProjectAwareSearchScope scope) {
     return StubIndex.getElements(getKey(), s, project, new JavaSourceFilterScope(scope), PsiAnnotation.class);
   }
 
-  public Collection<PsiAnnotation> getAnnotations(final String s,
-                                                  final Project project,
-                                                  final GlobalSearchScope scope) {
+  public Collection<PsiAnnotation> getAnnotations( String s,
+                                                  Project project,
+                                                  GlobalSearchScope scope) {
     return StubIndex.getElements(getKey(), s, project, new JavaSourceFilterScope(scope), PsiAnnotation.class);
   }
 }

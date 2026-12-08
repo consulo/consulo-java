@@ -33,7 +33,7 @@ import jakarta.inject.Inject;
 public class ColorObjectRenderer extends ToStringBasedRenderer
 {
 	@Inject
-	public ColorObjectRenderer(final NodeRendererSettings rendererSettings)
+	public ColorObjectRenderer( NodeRendererSettings rendererSettings)
 	{
 		super(rendererSettings, "Color", null, null);
 		setClassName("java.awt.Color");
@@ -45,13 +45,13 @@ public class ColorObjectRenderer extends ToStringBasedRenderer
 							   EvaluationContext evaluationContext,
 							   DescriptorLabelListener listener) throws EvaluateException
 	{
-		final Value value = descriptor.getValue();
+		Value value = descriptor.getValue();
 		if(value instanceof ObjectReference)
 		{
 			try
 			{
-				final ObjectReference objRef = (ObjectReference) value;
-				final ReferenceType refType = objRef.referenceType();
+				ObjectReference objRef = (ObjectReference) value;
+				ReferenceType refType = objRef.referenceType();
 
 				Integer intValue = getFieldValue(refType, objRef, "value");
 				if(intValue != null)
@@ -69,10 +69,10 @@ public class ColorObjectRenderer extends ToStringBasedRenderer
 
 	public static Integer getFieldValue(ReferenceType refType, ObjectReference objRef, String fieldName) throws EvaluateException
 	{
-		final Field valueField = refType.fieldByName(fieldName);
+		Field valueField = refType.fieldByName(fieldName);
 		if(valueField != null)
 		{
-			final Value rgbValue = objRef.getValue(valueField);
+			Value rgbValue = objRef.getValue(valueField);
 			if(rgbValue instanceof IntegerValue)
 			{
 				return ((IntegerValue) rgbValue).value();

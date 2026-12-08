@@ -58,7 +58,7 @@ public final class ControlFlowUtil {
         return false;
       }
 
-      final SSAInstructionState ssaInstructionState = (SSAInstructionState) o;
+      SSAInstructionState ssaInstructionState = (SSAInstructionState) o;
 
       if (myInstructionIdx != ssaInstructionState.myInstructionIdx) {
         return false;
@@ -94,12 +94,12 @@ public final class ControlFlowUtil {
     variables:
     for (PsiVariable psiVariable : writtenVariables) {
       PsiManager psiManager = psiVariable.getManager();
-      final List<SSAInstructionState> queue = new ArrayList<>();
+      List<SSAInstructionState> queue = new ArrayList<>();
       queue.add(new SSAInstructionState(0, from));
       Set<SSAInstructionState> processedStates = new HashSet<>();
 
       while (!queue.isEmpty()) {
-        final SSAInstructionState state = queue.remove(0);
+        SSAInstructionState state = queue.remove(0);
         if (state.getWriteCount() > 1) {
           continue variables;
         }
@@ -209,7 +209,7 @@ public final class ControlFlowUtil {
     return visitor.getResult().booleanValue();
   }
 
-  public static Collection<PsiVariable> getWrittenVariables(ControlFlow flow, int start, int end, final boolean ignoreNotReachingWrites) {
+  public static Collection<PsiVariable> getWrittenVariables(ControlFlow flow, int start, int end, boolean ignoreNotReachingWrites) {
     Set<PsiVariable> set = new HashSet<>();
     getWrittenVariables(flow, start, end, ignoreNotReachingWrites, set);
     return set;
@@ -218,7 +218,7 @@ public final class ControlFlowUtil {
   public static void getWrittenVariables(ControlFlow flow,
                                          int start,
                                          int end,
-                                         final boolean ignoreNotReachingWrites,
+                                         boolean ignoreNotReachingWrites,
                                          Collection<? super PsiVariable> set) {
     List<Instruction> instructions = flow.getInstructions();
     for (int i = start; i < end; i++) {
@@ -324,19 +324,19 @@ public final class ControlFlowUtil {
     PsiManager psiManager = variable.getManager();
     for (PsiElement element = startElement; element != null && element != enclosingCodeFragment; element = element.getParent()) {
       if (element instanceof PsiCodeBlock) {
-        final PsiElement parent = element.getParent();
+        PsiElement parent = element.getParent();
         if (parent instanceof PsiTryStatement) {
-          final PsiTryStatement tryStatement = (PsiTryStatement) parent;
+          PsiTryStatement tryStatement = (PsiTryStatement) parent;
           if (tryStatement.getTryBlock() == element) {
-            final PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
+            PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
             if (finallyBlock != null) {
-              final List<Instruction> instructions = flow.getInstructions();
-              final int startOffset = flow.getStartOffset(finallyBlock);
-              final int endOffset = flow.getEndOffset(finallyBlock);
+              List<Instruction> instructions = flow.getInstructions();
+              int startOffset = flow.getStartOffset(finallyBlock);
+              int endOffset = flow.getEndOffset(finallyBlock);
               LOG.assertTrue(startOffset >= 0, "flow start");
               LOG.assertTrue(endOffset <= instructions.size(), "flow end");
               for (int i = startOffset; i < endOffset; i++) {
-                final Instruction instruction = instructions.get(i);
+                Instruction instruction = instructions.get(i);
                 if (instruction instanceof ReadVariableInstruction && psiManager.areElementsEquivalent(((ReadVariableInstruction) instruction).variable, variable)) {
                   return true;
                 }
@@ -440,7 +440,7 @@ public final class ControlFlowUtil {
                                   IntList exitPoints,
                                   Collection<? super PsiStatement> exitStatements,
                                   BranchingInstruction instruction,
-                                  final PsiStatement statement, Class<? extends PsiStatement>... classesFilter) {
+                                  PsiStatement statement, Class<? extends PsiStatement>... classesFilter) {
     if (statement == null) {
       return;
     }
@@ -456,7 +456,7 @@ public final class ControlFlowUtil {
         processGotoStatement(exitStatements, statement, classesFilter);
       } else {
         boolean isReturn = instruction instanceof GoToInstruction && ((GoToInstruction) instruction).isReturn;
-        final Instruction gotoInstruction = flow.getInstructions().get(gotoOffset);
+        Instruction gotoInstruction = flow.getInstructions().get(gotoOffset);
         isReturn |= gotoInstruction instanceof GoToInstruction && ((GoToInstruction) gotoInstruction).isReturn;
         if (isReturn) {
           processGotoStatement(exitStatements, statement, classesFilter);
@@ -547,11 +547,11 @@ public final class ControlFlowUtil {
     final List<Instruction> instructions = flow.getInstructions();
     class Worker {
       private Map<PsiVariable, IntList> getWritesOffsets() {
-        final Map<PsiVariable, IntList> writeOffsets = new HashMap<>();
+        Map<PsiVariable, IntList> writeOffsets = new HashMap<>();
         for (int i = flowStart; i < flowEnd; i++) {
           Instruction instruction = instructions.get(i);
           if (instruction instanceof WriteVariableInstruction) {
-            final PsiVariable variable = ((WriteVariableInstruction) instruction).variable;
+            PsiVariable variable = ((WriteVariableInstruction) instruction).variable;
             if (variable instanceof PsiLocalVariable || variable instanceof PsiParameter) {
               IntList offsets = writeOffsets.get(variable);
               if (offsets == null) {
@@ -566,7 +566,7 @@ public final class ControlFlowUtil {
       }
 
       private Map<PsiVariable, IntList> getVisibleReadsOffsets(Map<PsiVariable, IntList> writeOffsets, PsiCodeBlock tryBlock) {
-        final Map<PsiVariable, IntList> visibleReadOffsets = new HashMap<>();
+        Map<PsiVariable, IntList> visibleReadOffsets = new HashMap<>();
         for (PsiVariable variable : writeOffsets.keySet()) {
           if (!PsiTreeUtil.isAncestor(tryBlock, variable, true)) {
             visibleReadOffsets.put(variable, IntLists.newArrayList());
@@ -577,10 +577,10 @@ public final class ControlFlowUtil {
         }
 
         for (int i = 0; i < instructions.size(); i++) {
-          final Instruction instruction = instructions.get(i);
+          Instruction instruction = instructions.get(i);
           if (instruction instanceof ReadVariableInstruction) {
-            final PsiVariable variable = ((ReadVariableInstruction) instruction).variable;
-            final IntList readOffsets = visibleReadOffsets.get(variable);
+            PsiVariable variable = ((ReadVariableInstruction) instruction).variable;
+            IntList readOffsets = visibleReadOffsets.get(variable);
             if (readOffsets != null) {
               readOffsets.add(i);
             }
@@ -592,13 +592,13 @@ public final class ControlFlowUtil {
 
       private Map<PsiVariable, Set<PsiElement>> getReachableAfterWrite(Map<PsiVariable, IntList> writeOffsets,
                                                                        Map<PsiVariable, IntList> visibleReadOffsets) {
-        final Map<PsiVariable, Set<PsiElement>> afterWrite = new HashMap<>();
+        Map<PsiVariable, Set<PsiElement>> afterWrite = new HashMap<>();
         for (PsiVariable variable : visibleReadOffsets.keySet()) {
-          final Function<Integer, BitSet> calculator = getReachableInstructionsCalculator();
-          final BitSet collectedOffsets = new BitSet(flowEnd);
+          Function<Integer, BitSet> calculator = getReachableInstructionsCalculator();
+          BitSet collectedOffsets = new BitSet(flowEnd);
           for (int writeOffset : writeOffsets.get(variable).toArray()) {
             LOG.assertTrue(writeOffset >= flowStart, "writeOffset");
-            final BitSet reachableOffsets = calculator.apply(writeOffset);
+            BitSet reachableOffsets = calculator.apply(writeOffset);
             collectedOffsets.or(reachableOffsets);
           }
           Set<PsiElement> throwSources = afterWrite.get(variable);
@@ -610,7 +610,7 @@ public final class ControlFlowUtil {
               throwSources.add(flow.getElement(i));
             }
           }
-          final List<PsiElement> subordinates = new ArrayList<>();
+          List<PsiElement> subordinates = new ArrayList<>();
           for (PsiElement element : throwSources) {
             if (throwSources.contains(element.getParent())) {
               subordinates.add(element);
@@ -623,9 +623,9 @@ public final class ControlFlowUtil {
       }
 
       private IntList getCatchOrFinallyOffsets(List<? extends PsiTryStatement> tryStatements, List<? extends PsiClassType> thrownExceptions) {
-        final IntList catchOrFinallyOffsets = IntLists.newArrayList();
+        IntList catchOrFinallyOffsets = IntLists.newArrayList();
         for (PsiTryStatement tryStatement : tryStatements) {
-          final PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
+          PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
           if (finallyBlock != null) {
             int offset = flow.getStartOffset(finallyBlock);
             if (offset >= 0) {
@@ -633,8 +633,8 @@ public final class ControlFlowUtil {
             }
           }
           for (PsiCatchSection catchSection : tryStatement.getCatchSections()) {
-            final PsiCodeBlock catchBlock = catchSection.getCatchBlock();
-            final PsiParameter parameter = catchSection.getParameter();
+            PsiCodeBlock catchBlock = catchSection.getCatchBlock();
+            PsiParameter parameter = catchSection.getParameter();
             if (catchBlock != null && parameter != null) {
               for (PsiClassType throwType : thrownExceptions) {
                 if (isCaughtExceptionType(throwType, parameter.getType())) {
@@ -652,7 +652,7 @@ public final class ControlFlowUtil {
 
       private boolean isAnyReadOffsetReachableFrom(@Nullable IntList readOffsets, IntList fromOffsets) {
         if (readOffsets != null && !readOffsets.isEmpty()) {
-          final int[] readOffsetsArray = readOffsets.toArray();
+          int[] readOffsetsArray = readOffsets.toArray();
           for (int j = 0; j < fromOffsets.size(); j++) {
             int fromOffset = fromOffsets.get(j);
             if (areInstructionsReachable(flow, readOffsetsArray, fromOffset)) {
@@ -665,7 +665,7 @@ public final class ControlFlowUtil {
       }
 
       private Function<Integer, BitSet> getReachableInstructionsCalculator() {
-        final ControlFlowGraph graph = new ControlFlowGraph(flow.getSize()) {
+        ControlFlowGraph graph = new ControlFlowGraph(flow.getSize()) {
           @Override
           void addArc(int offset, int nextOffset) {
             nextOffset = promoteThroughGotoChain(flow, nextOffset);
@@ -684,39 +684,39 @@ public final class ControlFlowUtil {
       }
     }
 
-    final Worker worker = new Worker();
-    final Map<PsiVariable, IntList> writeOffsets = worker.getWritesOffsets();
+    Worker worker = new Worker();
+    Map<PsiVariable, IntList> writeOffsets = worker.getWritesOffsets();
     if (writeOffsets.isEmpty()) {
       return false;
     }
 
-    final PsiElement commonParent = elements.length != 1 ? PsiTreeUtil.findCommonParent(elements) : elements[0].getParent();
-    final List<PsiTryStatement> tryStatements = collectTryStatementStack(commonParent, enclosingCodeFragment);
+    PsiElement commonParent = elements.length != 1 ? PsiTreeUtil.findCommonParent(elements) : elements[0].getParent();
+    List<PsiTryStatement> tryStatements = collectTryStatementStack(commonParent, enclosingCodeFragment);
     if (tryStatements.isEmpty()) {
       return false;
     }
-    final PsiCodeBlock tryBlock = tryStatements.get(0).getTryBlock();
+    PsiCodeBlock tryBlock = tryStatements.get(0).getTryBlock();
     if (tryBlock == null) {
       return false;
     }
 
-    final Map<PsiVariable, IntList> visibleReadOffsets = worker.getVisibleReadsOffsets(writeOffsets, tryBlock);
+    Map<PsiVariable, IntList> visibleReadOffsets = worker.getVisibleReadsOffsets(writeOffsets, tryBlock);
     if (visibleReadOffsets.isEmpty()) {
       return false;
     }
 
-    final Map<PsiVariable, Set<PsiElement>> afterWrite = worker.getReachableAfterWrite(writeOffsets, visibleReadOffsets);
+    Map<PsiVariable, Set<PsiElement>> afterWrite = worker.getReachableAfterWrite(writeOffsets, visibleReadOffsets);
     if (afterWrite.isEmpty()) {
       return false;
     }
 
     for (Map.Entry<PsiVariable, Set<PsiElement>> entry : afterWrite.entrySet()) {
-      final PsiVariable variable = entry.getKey();
-      final PsiElement[] psiElements = entry.getValue().toArray(PsiElement.EMPTY_ARRAY);
-      final List<PsiClassType> thrownExceptions = ExceptionUtil.getThrownExceptions(psiElements);
+      PsiVariable variable = entry.getKey();
+      PsiElement[] psiElements = entry.getValue().toArray(PsiElement.EMPTY_ARRAY);
+      List<PsiClassType> thrownExceptions = ExceptionUtil.getThrownExceptions(psiElements);
 
       if (!thrownExceptions.isEmpty()) {
-        final IntList catchOrFinallyOffsets = worker.getCatchOrFinallyOffsets(tryStatements, thrownExceptions);
+        IntList catchOrFinallyOffsets = worker.getCatchOrFinallyOffsets(tryStatements, thrownExceptions);
         if (worker.isAnyReadOffsetReachableFrom(visibleReadOffsets.get(variable), catchOrFinallyOffsets)) {
           return true;
         }
@@ -730,9 +730,9 @@ public final class ControlFlowUtil {
                                                                               PsiElement enclosingCodeFragment) {
     for (PsiElement element = startElement; element != null && element != enclosingCodeFragment; element = element.getParent()) {
       if (element instanceof PsiCodeBlock) {
-        final PsiElement parent = element.getParent();
+        PsiElement parent = element.getParent();
         if (parent instanceof PsiTryStatement) {
-          final PsiTryStatement tryStatement = (PsiTryStatement) parent;
+          PsiTryStatement tryStatement = (PsiTryStatement) parent;
           if (tryStatement.getTryBlock() == element &&
               (tryStatement.getFinallyBlock() != null || tryStatement.getCatchBlocks().length != 0)) {
             return tryStatement;
@@ -745,7 +745,7 @@ public final class ControlFlowUtil {
 
   private static List<PsiTryStatement> collectTryStatementStack(@Nullable PsiElement startElement,
                                                                 PsiElement enclosingCodeFragment) {
-    final List<PsiTryStatement> stack = new ArrayList<>();
+    List<PsiTryStatement> stack = new ArrayList<>();
     for (PsiTryStatement tryStatement = getEnclosingTryStatementHavingCatchOrFinally(startElement, enclosingCodeFragment);
          tryStatement != null;
          tryStatement = getEnclosingTryStatementHavingCatchOrFinally(tryStatement, enclosingCodeFragment)) {
@@ -772,8 +772,8 @@ public final class ControlFlowUtil {
   }
 
   private static boolean checkReferenceExpressionScope(PsiReferenceExpression ref, PsiElement targetClassMember) {
-    final JavaResolveResult resolveResult = ref.advancedResolve(false);
-    final PsiElement def = resolveResult.getElement();
+    JavaResolveResult resolveResult = ref.advancedResolve(false);
+    PsiElement def = resolveResult.getElement();
     if (def != null) {
       PsiElement parent = def.getParent();
       PsiElement commonParent = parent == null ? null : PsiTreeUtil.findCommonParent(parent, targetClassMember);
@@ -781,7 +781,7 @@ public final class ControlFlowUtil {
         parent = resolveResult.getCurrentFileResolveScope();
       }
       if (parent instanceof PsiClass) {
-        final PsiClass clss = (PsiClass) parent;
+        PsiClass clss = (PsiClass) parent;
         if (PsiTreeUtil.isAncestor(targetClassMember, clss, false)) {
           return false;
         }
@@ -812,7 +812,7 @@ public final class ControlFlowUtil {
   public static boolean collectOuterLocals(List<? super PsiVariable> array, PsiElement scope, PsiElement member,
                                            PsiElement targetClassMember) {
     if (scope instanceof PsiMethodCallExpression) {
-      final PsiMethodCallExpression call = (PsiMethodCallExpression) scope;
+      PsiMethodCallExpression call = (PsiMethodCallExpression) scope;
       if (!checkReferenceExpressionScope(call.getMethodExpression(), targetClassMember)) {
         return false;
       }
@@ -824,9 +824,9 @@ public final class ControlFlowUtil {
 
     if (scope instanceof PsiJavaCodeReferenceElement) {
 
-      final PsiJavaCodeReferenceElement ref = (PsiJavaCodeReferenceElement) scope;
-      final JavaResolveResult result = ref.advancedResolve(false);
-      final PsiElement refElement = result.getElement();
+      PsiJavaCodeReferenceElement ref = (PsiJavaCodeReferenceElement) scope;
+      JavaResolveResult result = ref.advancedResolve(false);
+      PsiElement refElement = result.getElement();
 
       if (refElement != null) {
 
@@ -885,7 +885,7 @@ public final class ControlFlowUtil {
   }
 
   public static boolean processReturns(ControlFlow flow, ReturnStatementsVisitor afterVisitor) throws IncorrectOperationException {
-    final ConvertReturnClientVisitor instructionsVisitor = new ConvertReturnClientVisitor(flow, afterVisitor);
+    ConvertReturnClientVisitor instructionsVisitor = new ConvertReturnClientVisitor(flow, afterVisitor);
 
     depthFirstSearch(flow, instructionsVisitor);
 
@@ -904,13 +904,13 @@ public final class ControlFlowUtil {
     }
 
     @Override
-    public void visitGoToInstruction(final GoToInstruction instruction, final int offset, final int nextOffset) {
+    public void visitGoToInstruction( GoToInstruction instruction, int offset, int nextOffset) {
       super.visitGoToInstruction(instruction, offset, nextOffset);
 
       if (instruction.isReturn) {
-        final PsiElement element = myFlow.getElement(offset);
+        PsiElement element = myFlow.getElement(offset);
         if (element instanceof PsiReturnStatement) {
-          final PsiReturnStatement returnStatement = (PsiReturnStatement) element;
+          PsiReturnStatement returnStatement = (PsiReturnStatement) element;
           myAffectedReturns.add(returnStatement);
         }
       }
@@ -983,7 +983,7 @@ public final class ControlFlowUtil {
 
       private MyVisitor() {
         int i;
-        final int length = flow.getSize();
+        int length = flow.getSize();
         for (i = 0; i < startOffset; i++) {
           isNormalCompletion[i] = true;
         }
@@ -1064,7 +1064,7 @@ public final class ControlFlowUtil {
         if (offset > endOffset) {
           return;
         }
-        final boolean isNormal = isLeaf(nextOffset) || isNormalCompletion[nextOffset];
+        boolean isNormal = isLeaf(nextOffset) || isNormalCompletion[nextOffset];
         isNormalCompletion[offset] |= isNormal;
       }
 
@@ -1073,7 +1073,7 @@ public final class ControlFlowUtil {
         return !isNormalCompletion[startOffset];
       }
     }
-    final MyVisitor visitor = new MyVisitor();
+    MyVisitor visitor = new MyVisitor();
     depthFirstSearch(flow, visitor, startOffset, endOffset);
     return visitor.getResult().booleanValue();
   }
@@ -1179,7 +1179,7 @@ public final class ControlFlowUtil {
         return canCompleteNormally[startOffset];
       }
     }
-    final MyVisitor visitor = new MyVisitor();
+    MyVisitor visitor = new MyVisitor();
     depthFirstSearch(flow, visitor, startOffset, endOffset);
     return visitor.getResult().booleanValue();
   }
@@ -1188,7 +1188,7 @@ public final class ControlFlowUtil {
    * @return any unreachable statement or null
    */
   public static PsiElement getUnreachableStatement(ControlFlow flow) {
-    final InstructionClientVisitor<PsiElement> visitor = new UnreachableStatementClientVisitor(flow);
+    InstructionClientVisitor<PsiElement> visitor = new UnreachableStatementClientVisitor(flow);
     depthFirstSearch(flow, visitor);
     return visitor.getResult();
   }
@@ -1206,7 +1206,7 @@ public final class ControlFlowUtil {
         if (!processedInstructions[i]) {
           PsiElement element = myFlow.getElement(i);
 
-          final PsiElement unreachableParent = getUnreachableExpressionParent(element);
+          PsiElement unreachableParent = getUnreachableExpressionParent(element);
           if (unreachableParent != null) {
             return unreachableParent;
           }
@@ -1228,16 +1228,16 @@ public final class ControlFlowUtil {
             continue;
           }
           //filter out generated statements
-          final int endOffset = myFlow.getEndOffset(element);
+          int endOffset = myFlow.getEndOffset(element);
           if (endOffset != i + 1) {
             continue;
           }
-          final int startOffset = myFlow.getStartOffset(element);
+          int startOffset = myFlow.getStartOffset(element);
           // this offset actually is a part of reachable statement
           if (0 <= startOffset && startOffset < processedInstructions.length && processedInstructions[startOffset]) {
             continue;
           }
-          final PsiElement enclosingStatement = getEnclosingUnreachableStatement(element);
+          PsiElement enclosingStatement = getEnclosingUnreachableStatement(element);
           return enclosingStatement != null ? enclosingStatement : element;
         }
       }
@@ -1247,9 +1247,9 @@ public final class ControlFlowUtil {
     @Nullable
     private static PsiElement getUnreachableExpressionParent(@Nullable PsiElement element) {
       if (element instanceof PsiExpression) {
-        final PsiElement expression = PsiTreeUtil.findFirstParent(element, e -> !(e.getParent() instanceof PsiParenthesizedExpression));
+        PsiElement expression = PsiTreeUtil.findFirstParent(element, e -> !(e.getParent() instanceof PsiParenthesizedExpression));
         if (expression != null) {
-          final PsiElement parent = expression.getParent();
+          PsiElement parent = expression.getParent();
           if (parent instanceof PsiExpressionStatement) {
             return getUnreachableStatementParent(parent);
           }
@@ -1266,14 +1266,14 @@ public final class ControlFlowUtil {
 
     @Nullable
     private static PsiElement getEnclosingUnreachableStatement(PsiElement statement) {
-      final PsiElement parent = statement.getParent();
+      PsiElement parent = statement.getParent();
       if (parent instanceof PsiDoWhileStatement && ((PsiDoWhileStatement) parent).getBody() == statement) {
         return parent;
       }
       if (parent instanceof PsiCodeBlock && PsiTreeUtil.getNextSiblingOfType(parent.getFirstChild(), PsiStatement.class) == statement) {
-        final PsiBlockStatement blockStatement = ObjectUtil.tryCast(parent.getParent(), PsiBlockStatement.class);
+        PsiBlockStatement blockStatement = ObjectUtil.tryCast(parent.getParent(), PsiBlockStatement.class);
         if (blockStatement != null) {
-          final PsiElement blockParent = blockStatement.getParent();
+          PsiElement blockParent = blockStatement.getParent();
           if (blockParent instanceof PsiDoWhileStatement && ((PsiDoWhileStatement) blockParent).getBody() == blockStatement) {
             return blockParent;
           }
@@ -1284,7 +1284,7 @@ public final class ControlFlowUtil {
 
     @Nullable
     private static PsiElement getUnreachableStatementParent(PsiElement statement) {
-      final PsiElement parent = statement.getParent();
+      PsiElement parent = statement.getParent();
       if (parent instanceof PsiForStatement && ((PsiForStatement) parent).getInitialization() == statement) {
         return parent;
       }
@@ -1293,7 +1293,7 @@ public final class ControlFlowUtil {
   }
 
   private static PsiReferenceExpression getEnclosingReferenceExpression(PsiElement element, PsiVariable variable) {
-    final PsiReferenceExpression reference = findReferenceTo(element, variable);
+    PsiReferenceExpression reference = findReferenceTo(element, variable);
     if (reference != null) {
       return reference;
     }
@@ -1316,7 +1316,7 @@ public final class ControlFlowUtil {
       return (PsiReferenceExpression) element;
     }
     for (PsiElement child = element.getFirstChild(); child != null; child = child.getNextSibling()) {
-      final PsiReferenceExpression reference = findReferenceTo(child, variable);
+      PsiReferenceExpression reference = findReferenceTo(child, variable);
       if (reference != null) {
         return reference;
       }
@@ -1355,9 +1355,9 @@ public final class ControlFlowUtil {
     return !visitor.getResult();
   }
 
-  public static boolean isVariableDefinitelyAssigned(final PsiVariable variable, final ControlFlow flow) {
+  public static boolean isVariableDefinitelyAssigned( PsiVariable variable, ControlFlow flow) {
     PsiElement parent = variable.getParent();
-    final int variableDeclarationOffset = parent == null ? -1 : flow.getStartOffset(parent);
+    int variableDeclarationOffset = parent == null ? -1 : flow.getStartOffset(parent);
     int offset = variableDeclarationOffset > -1 ? variableDeclarationOffset : 0;
     boolean[] unassignedOffsets = getVariablePossiblyUnassignedOffsets(variable, flow);
     return !unassignedOffsets[offset];
@@ -1648,15 +1648,15 @@ public final class ControlFlowUtil {
         nextOffset:
         for (int i = sourceOffset; i < exitPoints.length; i++) {
           IntSet exitPointSet = exitPoints[i];
-          final int size = exitPointSet == null ? 0 : exitPointSet.size();
+          int size = exitPointSet == null ? 0 : exitPointSet.size();
           if (size > maxExitPoints) {
             // this offset should be reachable from all other references
             for (PsiElement element : references) {
-              final PsiElement statement = PsiUtil.getEnclosingStatement(element);
+              PsiElement statement = PsiUtil.getEnclosingStatement(element);
               if (statement == null) {
                 continue;
               }
-              final int endOffset = flow.getEndOffset(statement);
+              int endOffset = flow.getEndOffset(statement);
               if (endOffset == -1) {
                 continue;
               }
@@ -1761,8 +1761,8 @@ public final class ControlFlowUtil {
       }
     };
     while (!walkThroughStack.isEmpty()) {
-      final int offset = walkThroughStack.peekOldOffset();
-      final int newOffset = walkThroughStack.popNewOffset();
+      int offset = walkThroughStack.peekOldOffset();
+      int newOffset = walkThroughStack.popNewOffset();
 
       if (offset >= endOffset) {
         continue;
@@ -1880,7 +1880,7 @@ public final class ControlFlowUtil {
     public CopyOnWriteList add(VariableInfo value) {
       CopyOnWriteList newList = new CopyOnWriteList();
       List<VariableInfo> list = getList();
-      for (final VariableInfo variableInfo : list) {
+      for ( VariableInfo variableInfo : list) {
         if (!value.equals(variableInfo)) {
           newList.list.add(variableInfo);
         }
@@ -1892,7 +1892,7 @@ public final class ControlFlowUtil {
     public CopyOnWriteList remove(VariableInfo value) {
       CopyOnWriteList newList = new CopyOnWriteList();
       List<VariableInfo> list = getList();
-      for (final VariableInfo variableInfo : list) {
+      for ( VariableInfo variableInfo : list) {
         if (!value.equals(variableInfo)) {
           newList.list.add(variableInfo);
         }
@@ -1921,7 +1921,7 @@ public final class ControlFlowUtil {
       List<VariableInfo> list = getList();
       newList.list.addAll(list);
       List<VariableInfo> toAdd = addList.getList();
-      for (final VariableInfo variableInfo : toAdd) {
+      for ( VariableInfo variableInfo : toAdd) {
         if (!newList.list.contains(variableInfo)) {
           // no copy
           newList.list.add(variableInfo);
@@ -1964,7 +1964,7 @@ public final class ControlFlowUtil {
    * @return list of PsiReferenceExpression of usages of non-initialized local variables
    */
   public static List<PsiReferenceExpression> getReadBeforeWriteLocals(ControlFlow flow) {
-    final InstructionClientVisitor<List<PsiReferenceExpression>> visitor = new ReadBeforeWriteClientVisitor(flow, true);
+    InstructionClientVisitor<List<PsiReferenceExpression>> visitor = new ReadBeforeWriteClientVisitor(flow, true);
     depthFirstSearch(flow, visitor);
     return visitor.getResult();
   }
@@ -1977,7 +1977,7 @@ public final class ControlFlowUtil {
     if (startOffset < 0 || startOffset >= flow.getSize()) {
       return Collections.emptyList();
     }
-    final ReadBeforeWriteClientVisitor visitor = new ReadBeforeWriteClientVisitor(flow, false);
+    ReadBeforeWriteClientVisitor visitor = new ReadBeforeWriteClientVisitor(flow, false);
     depthFirstSearch(flow, visitor);
     return visitor.getResult(startOffset);
   }
@@ -1997,9 +1997,9 @@ public final class ControlFlowUtil {
     @Override
     public void visitReadVariableInstruction(ReadVariableInstruction instruction, int offset, int nextOffset) {
       CopyOnWriteList readVars = readVariables[Math.min(nextOffset, myFlow.getSize())];
-      final PsiVariable variable = instruction.variable;
+      PsiVariable variable = instruction.variable;
       if (!localVariablesOnly || !isImplicitlyInitialized(variable)) {
-        final PsiReferenceExpression expression = getEnclosingReferenceExpression(myFlow.getElement(offset), variable);
+        PsiReferenceExpression expression = getEnclosingReferenceExpression(myFlow.getElement(offset), variable);
         if (expression != null) {
           readVars = CopyOnWriteList.add(readVars, new VariableInfo(variable, expression));
         }
@@ -2014,7 +2014,7 @@ public final class ControlFlowUtil {
         return;
       }
 
-      final PsiVariable variable = instruction.variable;
+      PsiVariable variable = instruction.variable;
       if (!localVariablesOnly || !isImplicitlyInitialized(variable)) {
         readVars = readVars.remove(new VariableInfo(variable, null));
       }
@@ -2027,7 +2027,7 @@ public final class ControlFlowUtil {
 
     private static boolean isMethodParameter(PsiVariable variable) {
       if (variable instanceof PsiParameter) {
-        final PsiParameter parameter = (PsiParameter) variable;
+        PsiParameter parameter = (PsiParameter) variable;
         return !(parameter.getDeclarationScope() instanceof PsiForeachStatement);
       }
       return false;
@@ -2052,14 +2052,14 @@ public final class ControlFlowUtil {
     }
 
     public List<PsiReferenceExpression> getResult(int startOffset) {
-      final CopyOnWriteList topReadVariables = readVariables[startOffset];
+      CopyOnWriteList topReadVariables = readVariables[startOffset];
       if (topReadVariables == null) {
         return Collections.emptyList();
       }
 
-      final List<PsiReferenceExpression> result = new ArrayList<>();
+      List<PsiReferenceExpression> result = new ArrayList<>();
       List<VariableInfo> list = topReadVariables.getList();
-      for (final VariableInfo variableInfo : list) {
+      for ( VariableInfo variableInfo : list) {
         result.add((PsiReferenceExpression) variableInfo.expression);
       }
       return result;
@@ -2082,12 +2082,12 @@ public final class ControlFlowUtil {
       public void visitInstruction(Instruction instruction, int offset, int nextOffset) {
         boolean ret = nextOffset < endOffset && returnCalled[nextOffset];
         boolean normal = nextOffset < endOffset && normalCompletion[nextOffset];
-        final PsiElement element = flow.getElement(offset);
+        PsiElement element = flow.getElement(offset);
         boolean goToReturn = instruction instanceof GoToInstruction && ((GoToInstruction) instruction).isReturn;
         if (goToReturn || isInsideReturnStatement(element)) {
           ret = true;
         } else if (instruction instanceof ConditionalThrowToInstruction) {
-          final int throwOffset = ((ConditionalThrowToInstruction) instruction).offset;
+          int throwOffset = ((ConditionalThrowToInstruction) instruction).offset;
           boolean normalWhenThrow = throwOffset < endOffset && normalCompletion[throwOffset];
           boolean normalWhenNotThrow = offset == endOffset - 1 || normalCompletion[offset + 1];
           normal = normalWhenThrow || normalWhenNotThrow;
@@ -2133,7 +2133,7 @@ public final class ControlFlowUtil {
     private final ControlFlow myFlow;
     private final int myStartOffset;
 
-    InitializedTwiceClientVisitor(ControlFlow flow, final int startOffset) {
+    InitializedTwiceClientVisitor(ControlFlow flow, int startOffset) {
       myFlow = flow;
       myStartOffset = startOffset;
       writtenVariables = new CopyOnWriteList[myFlow.getSize() + 1];
@@ -2142,17 +2142,17 @@ public final class ControlFlowUtil {
 
     @Override
     public void visitInstruction(Instruction instruction, int offset, int nextOffset) {
-      final int safeNextOffset = Math.min(nextOffset, myFlow.getSize());
+      int safeNextOffset = Math.min(nextOffset, myFlow.getSize());
 
       CopyOnWriteList writeVars = writtenVariables[safeNextOffset];
       CopyOnWriteList writeTwiceVars = writtenTwiceVariables[safeNextOffset];
       if (instruction instanceof WriteVariableInstruction) {
-        final PsiVariable variable = ((WriteVariableInstruction) instruction).variable;
+        PsiVariable variable = ((WriteVariableInstruction) instruction).variable;
 
-        final PsiElement latestWriteVarExpression = getLatestWriteVarExpression(writeVars, variable);
+        PsiElement latestWriteVarExpression = getLatestWriteVarExpression(writeVars, variable);
 
         if (latestWriteVarExpression == null) {
-          final PsiElement expression = getExpression(myFlow.getElement(offset));
+          PsiElement expression = getExpression(myFlow.getElement(offset));
           writeVars = CopyOnWriteList.add(writeVars, new VariableInfo(variable, expression));
         } else {
           writeTwiceVars = CopyOnWriteList.add(writeTwiceVars, new VariableInfo(variable, latestWriteVarExpression));
@@ -2186,7 +2186,7 @@ public final class ControlFlowUtil {
       }
 
       PsiManager psiManager = variable.getManager();
-      for (final VariableInfo variableInfo : writeVars.getList()) {
+      for ( VariableInfo variableInfo : writeVars.getList()) {
         if (psiManager.areElementsEquivalent(variableInfo.variable, variable)) {
           return variableInfo.expression;
         }
@@ -2196,7 +2196,7 @@ public final class ControlFlowUtil {
 
     @Override
     public Collection<VariableInfo> getResult() {
-      final CopyOnWriteList writtenTwiceVariable = writtenTwiceVariables[myStartOffset];
+      CopyOnWriteList writtenTwiceVariable = writtenTwiceVariables[myStartOffset];
       if (writtenTwiceVariable == null) {
         return Collections.emptyList();
       }
@@ -2213,7 +2213,7 @@ public final class ControlFlowUtil {
   public static Map<PsiElement, PsiVariable> getWritesBeforeReads(ControlFlow flow,
                                                                   Set<? extends PsiVariable> writeVars,
                                                                   Set<? extends PsiVariable> readVars,
-                                                                  final int stopPoint) {
+                                                                  int stopPoint) {
     Map<PsiElement, PsiVariable> writes = new HashMap<>();
     List<Instruction> instructions = flow.getInstructions();
 
@@ -2241,9 +2241,9 @@ public final class ControlFlowUtil {
    *
    * @return true if it was read
    */
-  private static boolean readBeforeStopPoint(final ControlFlow flow,
+  private static boolean readBeforeStopPoint( ControlFlow flow,
                                              Set<? extends PsiVariable> readVars,
-                                             final int startOffset,
+                                             int startOffset,
                                              final int stopPoint) {
     class MyVisitor extends InstructionClientVisitor<Boolean> {
 
@@ -2284,13 +2284,13 @@ public final class ControlFlowUtil {
   /**
    * @return true if instruction at 'instructionOffset' is reachable from offset 'startOffset'
    */
-  public static boolean isInstructionReachable(final ControlFlow flow, final int instructionOffset, final int startOffset) {
+  public static boolean isInstructionReachable( ControlFlow flow, int instructionOffset, int startOffset) {
     return areInstructionsReachable(flow, new int[]{instructionOffset}, startOffset);
   }
 
-  private static boolean areInstructionsReachable(final ControlFlow flow,
+  private static boolean areInstructionsReachable( ControlFlow flow,
                                                   final int[] instructionOffsets,
-                                                  final int startOffset) {
+                                                  int startOffset) {
     class MyVisitor extends InstructionClientVisitor<Boolean> {
       private boolean reachable;
 
@@ -2394,11 +2394,11 @@ public final class ControlFlowUtil {
       return s.toString();
     }
 
-    boolean depthFirstSearch(final int startOffset) {
+    boolean depthFirstSearch( int startOffset) {
       return depthFirstSearch(startOffset, new BitSet(size()));
     }
 
-    boolean depthFirstSearch(final int startOffset, BitSet visitedOffsets) {
+    boolean depthFirstSearch( int startOffset, BitSet visitedOffsets) {
       // traverse the graph starting with the startOffset
       IntStack walkThroughStack = new IntStack(Math.max(size() / 2, 2));
       visitedOffsets.clear();
@@ -2439,7 +2439,7 @@ public final class ControlFlowUtil {
 
   private static boolean areInstructionsReachableWithCalls(final ControlFlow flow,
                                                            final int[] instructionOffsets,
-                                                           final int startOffset) {
+                                                           int startOffset) {
     ControlFlowGraph graph = new ControlFlowGraph(flow.getSize()) {
       @Override
       boolean isComplete(int offset, int nextOffset) {
@@ -2465,17 +2465,17 @@ public final class ControlFlowUtil {
     }
     PsiVariable variable = (PsiVariable) resolved;
 
-    final PsiElement codeBlock = PsiUtil.getVariableCodeBlock(variable, expression);
+    PsiElement codeBlock = PsiUtil.getVariableCodeBlock(variable, expression);
     if (codeBlock == null) {
       return false;
     }
-    final ControlFlow flow;
+    ControlFlow flow;
     try {
       flow = ControlFlowFactory.getInstance(codeBlock.getProject()).getControlFlow(codeBlock, LocalsOrMyInstanceFieldsControlFlowPolicy.getInstance(), true);
     } catch (AnalysisCanceledException e) {
       return false;
     }
-    final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression.getParent();
+    PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression.getParent();
     int startOffset = flow.getStartOffset(assignmentExpression);
     return startOffset != -1 && isInstructionReachable(flow, startOffset, startOffset);
   }
@@ -2484,7 +2484,7 @@ public final class ControlFlowUtil {
     return catchType.isAssignableFrom(throwType) || mightBeAssignableFromSubclass(throwType, catchType);
   }
 
-  private static boolean mightBeAssignableFromSubclass(final PsiClassType throwType, PsiType catchType) {
+  private static boolean mightBeAssignableFromSubclass( PsiClassType throwType, PsiType catchType) {
     if (catchType instanceof PsiDisjunctionType) {
       for (PsiType catchDisjunction : ((PsiDisjunctionType) catchType).getDisjunctions()) {
         if (throwType.isAssignableFrom(catchDisjunction)) {

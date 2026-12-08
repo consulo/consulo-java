@@ -68,7 +68,7 @@ public class BatchEvaluator {
   @SuppressWarnings({"HardCodedStringLiteral"}) public boolean hasBatchEvaluator(EvaluationContext evaluationContext) {
     if (!myBatchEvaluatorChecked) {
       myBatchEvaluatorChecked = true;
-      final Boolean isRemote = myDebugProcess.getUserData(REMOTE_SESSION_KEY);
+      Boolean isRemote = myDebugProcess.getUserData(REMOTE_SESSION_KEY);
       if (isRemote != null && isRemote.booleanValue()) {
         // optimization: for remote sessions the BatchEvaluator is not there for sure
         return false;
@@ -172,7 +172,7 @@ public class BatchEvaluator {
       List<Value> values = new ArrayList<Value>();
       for (Iterator<ToStringCommand> iterator = requests.iterator(); iterator.hasNext();) {
         ToStringCommand toStringCommand = iterator.next();
-        final Value value = toStringCommand.getValue();
+        Value value = toStringCommand.getValue();
         values.add(value instanceof ObjectReference? ((ObjectReference)value) : value);
       }
 
@@ -193,13 +193,13 @@ public class BatchEvaluator {
                                               myBatchEvaluatorMethod, argList);
       if (value instanceof ArrayReference) {
         ((SuspendContextImpl)evaluationContext.getSuspendContext()).keep((ArrayReference)value); // to avoid ObjectCollectedException for both the array and its elements
-        final ArrayReference strings = (ArrayReference)value;
-        final List<Value> allValuesArray = strings.getValues();
-        final Value[] allValues = allValuesArray.toArray(new Value[allValuesArray.size()]);
+        ArrayReference strings = (ArrayReference)value;
+        List<Value> allValuesArray = strings.getValues();
+        Value[] allValues = allValuesArray.toArray(new Value[allValuesArray.size()]);
         int idx = 0;
         for (Iterator<ToStringCommand> iterator = requests.iterator(); iterator.hasNext(); idx++) {
           ToStringCommand request = iterator.next();
-          final Value strValue = allValues[idx];
+          Value strValue = allValues[idx];
           if(strValue == null || strValue instanceof StringReference){
             try {
               String str = (strValue == null)? null : ((StringReference)strValue).value();

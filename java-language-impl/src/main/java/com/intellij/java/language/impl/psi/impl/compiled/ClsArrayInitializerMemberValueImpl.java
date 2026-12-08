@@ -38,7 +38,7 @@ public class ClsArrayInitializerMemberValueImpl extends ClsElementImpl implement
 
   @Override
   public String getText() {
-    final StringBuilder buffer = new StringBuilder();
+    StringBuilder buffer = new StringBuilder();
     appendMirrorText(0, buffer);
     return buffer.toString();
   }

@@ -48,35 +48,35 @@ public class JavaTypeParameterElementType extends JavaStubElementType<PsiTypePar
   }
 
   @Override
-  public PsiTypeParameter createPsi(final PsiTypeParameterStub stub) {
+  public PsiTypeParameter createPsi( PsiTypeParameterStub stub) {
     return getPsiFactory(stub).createTypeParameter(stub);
   }
 
   @Override
-  public PsiTypeParameter createPsi(final ASTNode node) {
+  public PsiTypeParameter createPsi( ASTNode node) {
     return new PsiTypeParameterImpl(node);
   }
 
   @Override
-  public PsiTypeParameterStub createStub(final LighterAST tree, final LighterASTNode node, final StubElement parentStub) {
-    final LighterASTNode id = LightTreeUtil.requiredChildOfType(tree, node, JavaTokenType.IDENTIFIER);
-    final String name = RecordUtil.intern(tree.getCharTable(), id);
+  public PsiTypeParameterStub createStub( LighterAST tree, LighterASTNode node, StubElement parentStub) {
+    LighterASTNode id = LightTreeUtil.requiredChildOfType(tree, node, JavaTokenType.IDENTIFIER);
+    String name = RecordUtil.intern(tree.getCharTable(), id);
     return new PsiTypeParameterStubImpl(parentStub, name);
   }
 
   @Override
-  public void serialize(final PsiTypeParameterStub stub, final StubOutputStream dataStream) throws IOException {
+  public void serialize( PsiTypeParameterStub stub, StubOutputStream dataStream) throws IOException {
     String name = stub.getName();
     dataStream.writeName(name);
   }
 
   @Override
-  public PsiTypeParameterStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException {
+  public PsiTypeParameterStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException {
     String name = StringRef.toString(dataStream.readName());
     return new PsiTypeParameterStubImpl(parentStub, name);
   }
 
   @Override
-  public void indexStub(final PsiTypeParameterStub stub, final IndexSink sink) {
+  public void indexStub( PsiTypeParameterStub stub, IndexSink sink) {
   }
 }

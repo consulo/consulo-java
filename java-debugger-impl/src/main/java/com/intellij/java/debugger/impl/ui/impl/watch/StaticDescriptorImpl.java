@@ -72,7 +72,7 @@ public class StaticDescriptorImpl extends NodeDescriptorImpl implements StaticDe
     @Override
     protected LocalizeValue calcRepresentation(EvaluationContextImpl context, DescriptorLabelListener descriptorLabelListener) throws EvaluateException {
         DebuggerManagerThreadImpl.assertIsManagerThread();
-        final ClassRenderer classRenderer = NodeRendererSettings.getInstance().getClassRenderer();
+        ClassRenderer classRenderer = NodeRendererSettings.getInstance().getClassRenderer();
         return LocalizeValue.of(getName() + " = " + classRenderer.renderTypeName(myType.name()));
     }
 }

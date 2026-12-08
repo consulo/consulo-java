@@ -60,7 +60,7 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
         this(LOCAL_VARIABLE);
     }
 
-    protected PsiLocalVariableImpl(final IElementType type) {
+    protected PsiLocalVariableImpl( IElementType type) {
         super(type);
     }
 
@@ -72,7 +72,7 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
 
     @Override
     public final PsiIdentifier getNameIdentifier() {
-        final PsiElement element = findChildByRoleAsPsiElement(ChildRole.NAME);
+        PsiElement element = findChildByRoleAsPsiElement(ChildRole.NAME);
         assert element instanceof PsiIdentifier : getText();
         return (PsiIdentifier) element;
     }
@@ -109,9 +109,9 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
             return typeElement;
         }
 
-        final PsiElement parent = getParent();
+        PsiElement parent = getParent();
         assert parent != null : "no parent; " + this + "; [" + getText() + "]";
-        final PsiLocalVariable localVariable = PsiTreeUtil.getChildOfType(parent, PsiLocalVariable.class);
+        PsiLocalVariable localVariable = PsiTreeUtil.getChildOfType(parent, PsiLocalVariable.class);
         assert localVariable != null : "no local variable in " + Arrays.toString(parent.getChildren());
         typeElement = PsiTreeUtil.getChildOfType(localVariable, PsiTypeElement.class);
         assert typeElement != null : "no type element in " + Arrays.toString(localVariable.getChildren());
@@ -120,17 +120,17 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
 
     @Override
     public PsiModifierList getModifierList() {
-        final CompositeElement parent = getTreeParent();
+        CompositeElement parent = getTreeParent();
         if (parent == null) {
             return null;
         }
-        final CompositeElement first = (CompositeElement) parent.findChildByType(LOCAL_VARIABLE);
+        CompositeElement first = (CompositeElement) parent.findChildByType(LOCAL_VARIABLE);
         return first != null ? (PsiModifierList) first.findChildByRoleAsPsiElement(ChildRole.MODIFIER_LIST) : null;
     }
 
     @Override
     public boolean hasModifierProperty(String name) {
-        final PsiModifierList modifierList = getModifierList();
+        PsiModifierList modifierList = getModifierList();
         return modifierList != null && modifierList.hasModifierProperty(name);
     }
 
@@ -176,15 +176,15 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
     @Override
     public void normalizeDeclaration() throws IncorrectOperationException {
         CheckUtil.checkWritable(this);
-        final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+        CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
 
-        final CompositeElement statement = getTreeParent();
-        final PsiElement psiElement = SourceTreeToPsiMap.treeElementToPsi(statement);
-        final PsiElement[] variables = psiElement instanceof PsiDeclarationStatement
+        CompositeElement statement = getTreeParent();
+        PsiElement psiElement = SourceTreeToPsiMap.treeElementToPsi(statement);
+        PsiElement[] variables = psiElement instanceof PsiDeclarationStatement
             ? ((PsiDeclarationStatement) psiElement).getDeclaredElements() : PsiElement.EMPTY_ARRAY;
         if (variables.length > 1) {
-            final PsiModifierList modifierList = getModifierList();
-            final PsiTypeElement typeElement = getTypeElement();
+            PsiModifierList modifierList = getModifierList();
+            PsiTypeElement typeElement = getTypeElement();
             assert modifierList != null : getText();
             ASTNode last = statement;
             for (int i = 1; i < variables.length; i++) {
@@ -198,7 +198,7 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
                 }
 
                 CodeEditUtil.removeChild(statement, variable);
-                final CharTable charTableByTree = SharedImplUtil.findCharTableByTree(statement);
+                CharTable charTableByTree = SharedImplUtil.findCharTableByTree(statement);
                 CompositeElement statement1 = Factory.createCompositeElement(DECLARATION_STATEMENT, charTableByTree, getManager());
                 statement1.addChild(variable, null);
 
@@ -313,7 +313,7 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
         if (lastParent.getParent() != this) {
             return true;
         }
-        final ASTNode lastParentTree = SourceTreeToPsiMap.psiElementToTree(lastParent);
+        ASTNode lastParentTree = SourceTreeToPsiMap.psiElementToTree(lastParent);
 
         return getChildRole(lastParentTree) != ChildRole.INITIALIZER ||
             processor.execute(this, state);
@@ -333,7 +333,7 @@ public class PsiLocalVariableImpl extends CompositePsiElement implements PsiLoca
         if (isUnnamed()) {
             return LocalSearchScope.EMPTY;
         }
-        final PsiElement parentElement = getParent();
+        PsiElement parentElement = getParent();
         if (parentElement instanceof PsiDeclarationStatement) {
             return new LocalSearchScope(parentElement.getParent());
         }

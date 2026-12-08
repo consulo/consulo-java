@@ -194,13 +194,13 @@ public class CompoundNodeRenderer extends NodeRendererImpl implements FullValueE
 		super.writeExternal(element);
 		if(myLabelRenderer != null)
 		{
-			final Element labelRendererElement = myRendererSettings.writeRenderer(myLabelRenderer);
+			Element labelRendererElement = myRendererSettings.writeRenderer(myLabelRenderer);
 			labelRendererElement.setAttribute("role", "label");
 			element.addContent(labelRendererElement);
 		}
 		if(myChildrenRenderer != null)
 		{
-			final Element childrenRendererElement = myRendererSettings.writeRenderer(myChildrenRenderer);
+			Element childrenRendererElement = myRendererSettings.writeRenderer(myChildrenRenderer);
 			childrenRendererElement.setAttribute("role", "children");
 			element.addContent(childrenRendererElement);
 		}

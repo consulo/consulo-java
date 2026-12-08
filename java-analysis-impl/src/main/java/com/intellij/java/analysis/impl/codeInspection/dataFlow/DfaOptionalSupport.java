@@ -29,11 +29,11 @@ import org.jspecify.annotations.Nullable;
 public final class DfaOptionalSupport {
 
   public static @Nullable LocalQuickFix registerReplaceOptionalOfWithOfNullableFix(PsiExpression qualifier) {
-    final PsiMethodCallExpression call = findCallExpression(qualifier);
-    final PsiMethod method = call == null ? null : call.resolveMethod();
-    final PsiClass containingClass = method == null ? null : method.getContainingClass();
+    PsiMethodCallExpression call = findCallExpression(qualifier);
+    PsiMethod method = call == null ? null : call.resolveMethod();
+    PsiClass containingClass = method == null ? null : method.getContainingClass();
     if (containingClass != null && "of".equals(method.getName())) {
-      final String qualifiedName = containingClass.getQualifiedName();
+      String qualifiedName = containingClass.getQualifiedName();
       if (CommonClassNames.JAVA_UTIL_OPTIONAL.equals(qualifiedName)) {
         return new ReplaceOptionalCallFix("ofNullable", false);
       }
@@ -45,9 +45,9 @@ public final class DfaOptionalSupport {
   }
 
   private static PsiMethodCallExpression findCallExpression(PsiElement anchor) {
-    final PsiElement argList = PsiUtil.skipParenthesizedExprUp(anchor).getParent();
+    PsiElement argList = PsiUtil.skipParenthesizedExprUp(anchor).getParent();
     if (argList instanceof PsiExpressionList) {
-      final PsiElement parent = argList.getParent();
+      PsiElement parent = argList.getParent();
       if (parent instanceof PsiMethodCallExpression) {
         return (PsiMethodCallExpression)parent;
       }
@@ -56,14 +56,14 @@ public final class DfaOptionalSupport {
   }
 
   public static @Nullable LocalQuickFix createReplaceOptionalOfNullableWithEmptyFix(PsiElement anchor) {
-    final PsiMethodCallExpression parent = findCallExpression(anchor);
+    PsiMethodCallExpression parent = findCallExpression(anchor);
     if (parent == null) return null;
     boolean jdkOptional = OptionalUtil.JDK_OPTIONAL_OF_NULLABLE.test(parent);
     return new ReplaceOptionalCallFix(jdkOptional ? "empty" : "absent", true);
   }
 
   public static @Nullable LocalQuickFix createReplaceOptionalOfNullableWithOfFix(PsiElement anchor) {
-    final PsiMethodCallExpression parent = findCallExpression(anchor);
+    PsiMethodCallExpression parent = findCallExpression(anchor);
     if (parent == null) return null;
     return new ReplaceOptionalCallFix("of", false);
   }
@@ -82,7 +82,7 @@ public final class DfaOptionalSupport {
     private final String myTargetMethodName;
     private final boolean myClearArguments;
 
-    ReplaceOptionalCallFix(final String targetMethodName, boolean clearArguments) {
+    ReplaceOptionalCallFix( String targetMethodName, boolean clearArguments) {
       myTargetMethodName = targetMethodName;
       myClearArguments = clearArguments;
     }
@@ -95,7 +95,7 @@ public final class DfaOptionalSupport {
     @Override
     @RequiredReadAction
     public void applyFix(Project project, ProblemDescriptor descriptor) {
-      final PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), PsiMethodCallExpression.class);
+      PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), PsiMethodCallExpression.class);
       if (methodCallExpression != null) {
         ExpressionUtils.bindCallTo(methodCallExpression, myTargetMethodName);
         if (myClearArguments) {

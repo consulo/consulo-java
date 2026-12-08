@@ -59,7 +59,7 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
     if (!(element instanceof PsiJavaFile) || quick || !isFoldingsOn()) {
       return FoldingDescriptor.EMPTY;
     }
-    final PsiJavaFile file = (PsiJavaFile) element;
+    PsiJavaFile file = (PsiJavaFile) element;
     final Project project = file.getProject();
     final List<FoldingDescriptor> result = new ArrayList<>();
     //hack here because JspFile PSI elements are not threaded correctly via nextSibling/prevSibling
@@ -80,20 +80,20 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
   @RequiredReadAction
   private static void checkLiteral(Project project, PsiLiteralExpression expression, List<FoldingDescriptor> result, Document document) {
     if (isI18nProperty(expression)) {
-      final IProperty property = getI18nProperty(project, expression);
-      final HashSet<Object> set = new HashSet<>();
+      IProperty property = getI18nProperty(project, expression);
+      HashSet<Object> set = new HashSet<>();
       if (property != null) {
         set.add(property);
       }
-      final String msg = formatI18nProperty(expression, property);
+      String msg = formatI18nProperty(expression, property);
 
-      final PsiElement parent = expression.getParent();
+      PsiElement parent = expression.getParent();
       if (!msg.equals(expression.getText()) &&
           parent instanceof PsiExpressionList &&
           ((PsiExpressionList) parent).getExpressions()[0] == expression) {
-        final PsiExpressionList expressions = (PsiExpressionList) parent;
-        final int count = JavaPropertiesUtil.getPropertyValueParamsMaxCount(expression);
-        final PsiExpression[] args = expressions.getExpressions();
+        PsiExpressionList expressions = (PsiExpressionList) parent;
+        int count = JavaPropertiesUtil.getPropertyValueParamsMaxCount(expression);
+        PsiExpression[] args = expressions.getExpressions();
         PsiElement elementToFold = parent.getParent();
         if (args.length == 1 + count && elementToFold instanceof PsiMethodCallExpression) {
           boolean ok = true;
@@ -128,7 +128,7 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
 
   @Override
   public String getPlaceholderText(ASTNode node) {
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(node);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(node);
     if (element instanceof PsiLiteralExpression) {
       return getI18nMessage(element.getProject(), (PsiLiteralExpression) element);
     } else if (element instanceof PsiMethodCallExpression) {
@@ -138,10 +138,10 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
   }
 
   private static String formatMethodCallExpression(Project project, PsiMethodCallExpression methodCallExpression) {
-    final PsiExpression[] args = methodCallExpression.getArgumentList().getExpressions();
+    PsiExpression[] args = methodCallExpression.getArgumentList().getExpressions();
     if (args.length > 0 && args[0] instanceof PsiLiteralExpression && args[0].isValid() && isI18nProperty(
       (PsiLiteralExpression) args[0])) {
-      final int count = JavaPropertiesUtil.getPropertyValueParamsMaxCount((PsiLiteralExpression) args[0]);
+      int count = JavaPropertiesUtil.getPropertyValueParamsMaxCount((PsiLiteralExpression) args[0]);
       if (args.length == 1 + count) {
         String text = getI18nMessage(project, (PsiLiteralExpression) args[0]);
         for (int i = 1; i < count + 1; i++) {
@@ -169,13 +169,13 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
   }
 
   private static String getI18nMessage(Project project, PsiLiteralExpression literal) {
-    final IProperty property = getI18nProperty(project, literal);
+    IProperty property = getI18nProperty(project, literal);
     return property == null ? literal.getText() : formatI18nProperty(literal, property);
   }
 
   @Nullable
   private static IProperty getI18nProperty(Project project, PsiLiteralExpression literal) {
-    final Object value = literal.getUserData(CACHE);
+    Object value = literal.getUserData(CACHE);
     if (value == ObjectUtil.NULL) {
       return null;
     }
@@ -185,12 +185,12 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
     }
 
     if (isI18nProperty(literal)) {
-      final PsiReference[] references = literal.getReferences();
+      PsiReference[] references = literal.getReferences();
       for (PsiReference reference : references) {
         if (reference instanceof PsiPolyVariantReference) {
-          final ResolveResult[] results = ((PsiPolyVariantReference) reference).multiResolve(false);
+          ResolveResult[] results = ((PsiPolyVariantReference) reference).multiResolve(false);
           for (ResolveResult result : results) {
-            final PsiElement element = result.getElement();
+            PsiElement element = result.getElement();
             if (element instanceof IProperty) {
               IProperty p = (IProperty) element;
               literal.putUserData(CACHE, p);
@@ -198,7 +198,7 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
             }
           }
         } else {
-          final PsiElement element = reference.resolve();
+          PsiElement element = reference.resolve();
           if (element instanceof IProperty) {
             IProperty p = (IProperty) element;
             literal.putUserData(CACHE, p);
@@ -232,7 +232,7 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
       return false;
     }
     
-    final Object value = expr.getUserData(CACHE);
+    Object value = expr.getUserData(CACHE);
     if (value == ObjectUtil.NULL) {
       return false;
     }
@@ -241,9 +241,9 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
       return true;
     }
 
-    final Map<String, Object> annotationParams = new HashMap<>();
+    Map<String, Object> annotationParams = new HashMap<>();
     annotationParams.put(AnnotationUtil.PROPERTY_KEY_RESOURCE_BUNDLE_PARAMETER, null);
-    final boolean isI18n = JavaI18nUtil.mustBePropertyKey(expr.getProject(), expr, annotationParams);
+    boolean isI18n = JavaI18nUtil.mustBePropertyKey(expr.getProject(), expr, annotationParams);
     if (!isI18n) {
       expr.putUserData(CACHE, ObjectUtil.NULL);
     }
@@ -251,7 +251,7 @@ public class PropertyFoldingBuilder extends FoldingBuilderEx {
   }
 
   private static boolean isStringLiteral(PsiLiteralExpression expr) {
-    final String text;
+    String text;
     if (expr == null || (text = expr.getText()) == null) {
       return false;
     }

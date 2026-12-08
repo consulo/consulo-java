@@ -40,8 +40,8 @@ public class TooBroadScope
     }
 
     private int foo() {
-        final int flim;
-        final boolean bar = new Random().nextBoolean();
+        int flim;
+        boolean bar = new Random().nextBoolean();
         if(bar) {
             flim = 42;
         } else {
@@ -94,7 +94,7 @@ public class TooBroadScope
     }
 
     void switchLabel() {
-        final int other = 4;
+        int other = 4;
         switch (2)
         {
             case other:

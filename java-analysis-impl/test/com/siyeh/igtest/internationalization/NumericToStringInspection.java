@@ -8,17 +8,17 @@ public class NumericToStringInspection
 
     public void foo()
     {
-        final Integer j = new Integer(0);
+        Integer j = new Integer(0);
         j.toString();
-        final Short k = new Short((short) 0);
+        Short k = new Short((short) 0);
         k.toString();
-        final Long m = new Long(0);
+        Long m = new Long(0);
         m.toString();
-        final Double d = new Double(0);
+        Double d = new Double(0);
         d.toString();
-        final Float f = new Float(0);
+        Float f = new Float(0);
         f.toString();
-        final Object g = new Float(0);
+        Object g = new Float(0);
         g.toString();
     }
 }

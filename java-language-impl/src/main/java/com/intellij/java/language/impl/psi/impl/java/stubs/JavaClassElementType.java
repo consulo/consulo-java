@@ -29,12 +29,12 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
   }
 
   @Override
-  public PsiClass createPsi(final PsiClassStub stub) {
+  public PsiClass createPsi( PsiClassStub stub) {
     return getPsiFactory(stub).createClass(stub);
   }
 
   @Override
-  public PsiClass createPsi(final ASTNode node) {
+  public PsiClass createPsi( ASTNode node) {
     if (node instanceof EnumConstantInitializerElement) {
       return new PsiEnumConstantInitializerImpl(node);
     }
@@ -46,9 +46,9 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
   }
 
   @Override
-  public PsiClassStub createStub(final LighterAST tree,
-                                 final LighterASTNode node,
-                                 final StubElement parentStub) {
+  public PsiClassStub createStub( LighterAST tree,
+                                 LighterASTNode node,
+                                 StubElement parentStub) {
     boolean isDeprecatedByComment = false;
     boolean isInterface = false;
     boolean isEnum = false;
@@ -75,8 +75,8 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
       baseRef = ((PsiClassStub<?>)parentStub.getParentStub()).getName();
     }
 
-    for (final LighterASTNode child : tree.getChildren(node)) {
-      final IElementType type = child.getTokenType();
+    for ( LighterASTNode child : tree.getChildren(node)) {
+      IElementType type = child.getTokenType();
       if (JavaDocElementType.DOC_COMMENT_TOKENS.contains(type)) {
         hasDocComment = true;
         isDeprecatedByComment = RecordUtil.isDeprecatedByDocComment(tree, child);
@@ -112,18 +112,18 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
 
     if (name != null) {
       if (parentStub instanceof PsiJavaFileStub) {
-        final String pkg = ((PsiJavaFileStub)parentStub).getPackageName();
+        String pkg = ((PsiJavaFileStub)parentStub).getPackageName();
         if (!pkg.isEmpty()) qualifiedName = pkg + '.' + name;
         else qualifiedName = name;
       }
       else if (parentStub instanceof PsiClassStub) {
-        final String parentFqn = ((PsiClassStub<?>)parentStub).getQualifiedName();
+        String parentFqn = ((PsiClassStub<?>)parentStub).getQualifiedName();
         qualifiedName = parentFqn != null ? parentFqn + '.' + name : null;
       }
     }
 
     if (isAnonymous) {
-      final LighterASTNode parent = tree.getParent(node);
+      LighterASTNode parent = tree.getParent(node);
       if (parent != null && parent.getTokenType() == JavaElementType.NEW_EXPRESSION) {
         isInQualifiedNew = LightTreeUtil.firstChildOfType(tree, parent, JavaTokenType.DOT) != null;
       }
@@ -131,7 +131,7 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
 
 
     boolean isImplicit = node.getTokenType() == JavaElementType.IMPLICIT_CLASS;
-    final short flags = PsiClassStubImpl.packFlags(isDeprecatedByComment,
+    short flags = PsiClassStubImpl.packFlags(isDeprecatedByComment,
                                                    isInterface,
                                                    isEnum,
                                                    isEnumConst,
@@ -145,11 +145,11 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
                                                    isRecord,
                                                    isImplicit,
                                                    false);
-    final JavaClassElementType type = typeForClass(isAnonymous, isEnumConst, isImplicit);
+    JavaClassElementType type = typeForClass(isAnonymous, isEnumConst, isImplicit);
     return new PsiClassStubImpl<>(type, parentStub, qualifiedName, name, baseRef, flags);
   }
 
-  private static JavaClassElementType typeForClass(final boolean anonymous, final boolean enumConst, final boolean implicitClass) {
+  private static JavaClassElementType typeForClass( boolean anonymous, boolean enumConst, boolean implicitClass) {
     return enumConst
       ? JavaStubElementTypes.ENUM_CONSTANT_INITIALIZER
       : implicitClass ? JavaStubElementTypes.IMPLICIT_CLASS
@@ -206,12 +206,12 @@ public abstract class JavaClassElementType extends JavaStubElementType<PsiClassS
       }
     }
     else {
-      final String shortName = stub.getName();
+      String shortName = stub.getName();
       if (shortName != null && (!(stub instanceof PsiClassStubImpl) || !((PsiClassStubImpl)stub).isAnonymousInner())) {
         sink.occurrence(JavaStubIndexKeys.CLASS_SHORT_NAMES, shortName);
       }
 
-      final String fqn = stub.getQualifiedName();
+      String fqn = stub.getQualifiedName();
       if (fqn != null) {
         sink.occurrence(JavaStubIndexKeys.CLASS_FQN, fqn.hashCode());
       }

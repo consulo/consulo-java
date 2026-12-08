@@ -48,7 +48,7 @@ public class PropertyUtil {
   }
 
   @SuppressWarnings("HardCodedStringLiteral")
-  public static boolean hasGetterName(final PsiMethod method) {
+  public static boolean hasGetterName( PsiMethod method) {
     if (method == null) {
       return false;
     }
@@ -102,7 +102,7 @@ public class PropertyUtil {
       return false;
     }
 
-    final PsiType returnType = method.getReturnType();
+    PsiType returnType = method.getReturnType();
 
     if (returnType == null || PsiType.VOID.equals(returnType)) {
       return true;
@@ -132,16 +132,16 @@ public class PropertyUtil {
     return Introspector.decapitalize(methodName.substring(3));
   }
 
-  public static Map<String, PsiMethod> getAllProperties(final PsiClass psiClass, final boolean acceptSetters, final boolean acceptGetters) {
+  public static Map<String, PsiMethod> getAllProperties( PsiClass psiClass, boolean acceptSetters, boolean acceptGetters) {
     return getAllProperties(psiClass, acceptSetters, acceptGetters, true);
   }
 
-  public static Map<String, PsiMethod> getAllProperties(final PsiClass psiClass, final boolean acceptSetters, final boolean acceptGetters, final boolean includeSuperClass) {
+  public static Map<String, PsiMethod> getAllProperties( PsiClass psiClass, boolean acceptSetters, boolean acceptGetters, boolean includeSuperClass) {
     return getAllProperties(acceptSetters, acceptGetters, includeSuperClass ? psiClass.getAllMethods() : psiClass.getMethods());
   }
 
-  public static Map<String, PsiMethod> getAllProperties(final boolean acceptSetters, final boolean acceptGetters, PsiMethod[] methods) {
-    final Map<String, PsiMethod> map = new HashMap<String, PsiMethod>();
+  public static Map<String, PsiMethod> getAllProperties( boolean acceptSetters, boolean acceptGetters, PsiMethod[] methods) {
+    Map<String, PsiMethod> map = new HashMap<String, PsiMethod>();
 
     for (PsiMethod method : methods) {
       if (filterMethods(method)) {
@@ -155,7 +155,7 @@ public class PropertyUtil {
   }
 
 
-  private static boolean filterMethods(final PsiMethod method) {
+  private static boolean filterMethods( PsiMethod method) {
     if (method.hasModifierProperty(PsiModifier.STATIC) || !method.hasModifierProperty(PsiModifier.PUBLIC)) {
       return true;
     }
@@ -164,14 +164,14 @@ public class PropertyUtil {
     if (psiClass == null) {
       return false;
     }
-    final String className = psiClass.getQualifiedName();
+    String className = psiClass.getQualifiedName();
     return CommonClassNames.JAVA_LANG_OBJECT.equals(className);
   }
 
-  public static List<PsiMethod> getSetters(final PsiClass psiClass, final String propertyName) {
-    final String setterName = suggestSetterName(propertyName);
-    final PsiMethod[] psiMethods = psiClass.findMethodsByName(setterName, true);
-    final ArrayList<PsiMethod> list = new ArrayList<PsiMethod>(psiMethods.length);
+  public static List<PsiMethod> getSetters( PsiClass psiClass, String propertyName) {
+    String setterName = suggestSetterName(propertyName);
+    PsiMethod[] psiMethods = psiClass.findMethodsByName(setterName, true);
+    ArrayList<PsiMethod> list = new ArrayList<PsiMethod>(psiMethods.length);
     for (PsiMethod method : psiMethods) {
       if (filterMethods(method)) {
         continue;
@@ -183,11 +183,11 @@ public class PropertyUtil {
     return list;
   }
 
-  public static List<PsiMethod> getGetters(final PsiClass psiClass, final String propertyName) {
-    final String[] names = suggestGetterNames(propertyName);
-    final ArrayList<PsiMethod> list = new ArrayList<PsiMethod>();
+  public static List<PsiMethod> getGetters( PsiClass psiClass, String propertyName) {
+    String[] names = suggestGetterNames(propertyName);
+    ArrayList<PsiMethod> list = new ArrayList<PsiMethod>();
     for (String name : names) {
-      final PsiMethod[] psiMethods = psiClass.findMethodsByName(name, true);
+      PsiMethod[] psiMethods = psiClass.findMethodsByName(name, true);
       for (PsiMethod method : psiMethods) {
         if (filterMethods(method)) {
           continue;
@@ -200,7 +200,7 @@ public class PropertyUtil {
     return list;
   }
 
-  public static List<PsiMethod> getAccessors(final PsiClass psiClass, final String propertyName) {
+  public static List<PsiMethod> getAccessors( PsiClass psiClass, String propertyName) {
     return ContainerUtil.concat(getGetters(psiClass, propertyName), getSetters(psiClass, propertyName));
   }
 
@@ -339,7 +339,7 @@ public class PropertyUtil {
   }
 
   public static String[] suggestGetterNames(String propertyName) {
-    final String str = StringUtil.capitalizeWithJavaBeanConvention(StringUtil.sanitizeJavaIdentifier(propertyName));
+    String str = StringUtil.capitalizeWithJavaBeanConvention(StringUtil.sanitizeJavaIdentifier(propertyName));
     return new String[]{
         IS_PREFIX + str,
         "get" + str
@@ -351,7 +351,7 @@ public class PropertyUtil {
   }
 
   public static String suggestSetterName(String propertyName, String setterPrefix) {
-    final String sanitizeJavaIdentifier = StringUtil.sanitizeJavaIdentifier(propertyName);
+    String sanitizeJavaIdentifier = StringUtil.sanitizeJavaIdentifier(propertyName);
     if (StringUtil.isEmpty(setterPrefix)) {
       return sanitizeJavaIdentifier;
     }
@@ -539,7 +539,7 @@ public class PropertyUtil {
   }
 
   @Nullable
-  public static String getPropertyName(final PsiMember member) {
+  public static String getPropertyName( PsiMember member) {
     if (member instanceof PsiMethod) {
       return getPropertyName((PsiMethod) member);
     }
@@ -550,12 +550,12 @@ public class PropertyUtil {
   }
 
   @Nullable
-  public static PsiType getPropertyType(final PsiMember member) {
+  public static PsiType getPropertyType( PsiMember member) {
     if (member instanceof PsiField) {
       return ((PsiField) member).getType();
     }
     if (member instanceof PsiMethod) {
-      final PsiMethod psiMethod = (PsiMethod) member;
+      PsiMethod psiMethod = (PsiMethod) member;
       if (isSimplePropertyGetter(psiMethod)) {
         return psiMethod.getReturnType();
       } else if (isSimplePropertySetter(psiMethod)) {
@@ -566,12 +566,12 @@ public class PropertyUtil {
   }
 
   @Nullable
-  public static PsiTypeElement getPropertyTypeElement(final PsiMember member) {
+  public static PsiTypeElement getPropertyTypeElement( PsiMember member) {
     if (member instanceof PsiField) {
       return ((PsiField) member).getTypeElement();
     }
     if (member instanceof PsiMethod) {
-      final PsiMethod psiMethod = (PsiMethod) member;
+      PsiMethod psiMethod = (PsiMethod) member;
       if (isSimplePropertyGetter(psiMethod)) {
         return psiMethod.getReturnTypeElement();
       } else if (isSimplePropertySetter(psiMethod)) {
@@ -582,7 +582,7 @@ public class PropertyUtil {
   }
 
   @Nullable
-  public static PsiIdentifier getPropertyNameIdentifier(final PsiMember member) {
+  public static PsiIdentifier getPropertyNameIdentifier( PsiMember member) {
     if (member instanceof PsiField) {
       return ((PsiField) member).getNameIdentifier();
     }
@@ -593,29 +593,29 @@ public class PropertyUtil {
   }
 
   @Nullable
-  public static PsiField findPropertyFieldByMember(final PsiMember psiMember) {
+  public static PsiField findPropertyFieldByMember( PsiMember psiMember) {
     if (psiMember instanceof PsiField) {
       return (PsiField) psiMember;
     }
     if (psiMember instanceof PsiMethod) {
-      final PsiMethod psiMethod = (PsiMethod) psiMember;
-      final PsiType returnType = psiMethod.getReturnType();
+      PsiMethod psiMethod = (PsiMethod) psiMember;
+      PsiType returnType = psiMethod.getReturnType();
       if (returnType == null) {
         return null;
       }
-      final PsiCodeBlock body = psiMethod.getBody();
-      final PsiStatement[] statements = body == null ? null : body.getStatements();
-      final PsiStatement statement = statements == null || statements.length != 1 ? null : statements[0];
-      final PsiElement target;
+      PsiCodeBlock body = psiMethod.getBody();
+      PsiStatement[] statements = body == null ? null : body.getStatements();
+      PsiStatement statement = statements == null || statements.length != 1 ? null : statements[0];
+      PsiElement target;
       if (PsiType.VOID.equals(returnType)) {
-        final PsiExpression expression = statement instanceof PsiExpressionStatement ? ((PsiExpressionStatement) statement).getExpression() : null;
+        PsiExpression expression = statement instanceof PsiExpressionStatement ? ((PsiExpressionStatement) statement).getExpression() : null;
         target = expression instanceof PsiAssignmentExpression ? ((PsiAssignmentExpression) expression).getLExpression() : null;
       } else {
         target = statement instanceof PsiReturnStatement ? ((PsiReturnStatement) statement).getReturnValue() : null;
       }
-      final PsiElement resolved = target instanceof PsiReferenceExpression ? ((PsiReferenceExpression) target).resolve() : null;
+      PsiElement resolved = target instanceof PsiReferenceExpression ? ((PsiReferenceExpression) target).resolve() : null;
       if (resolved instanceof PsiField) {
-        final PsiField field = (PsiField) resolved;
+        PsiField field = (PsiField) resolved;
         if (psiMember.getContainingClass() == field.getContainingClass() || psiMember.getContainingClass().isInheritor(field.getContainingClass(), true)) {
           return field;
         }
@@ -625,16 +625,16 @@ public class PropertyUtil {
   }
 
   public static PsiMethod findSetterForField(PsiField field) {
-    final PsiClass containingClass = field.getContainingClass();
-    final String propertyName = suggestPropertyName(field);
-    final boolean isStatic = field.hasModifierProperty(PsiModifier.STATIC);
+    PsiClass containingClass = field.getContainingClass();
+    String propertyName = suggestPropertyName(field);
+    boolean isStatic = field.hasModifierProperty(PsiModifier.STATIC);
     return findPropertySetter(containingClass, propertyName, isStatic, true);
   }
 
   public static PsiMethod findGetterForField(PsiField field) {
-    final PsiClass containingClass = field.getContainingClass();
-    final String propertyName = suggestPropertyName(field);
-    final boolean isStatic = field.hasModifierProperty(PsiModifier.STATIC);
+    PsiClass containingClass = field.getContainingClass();
+    String propertyName = suggestPropertyName(field);
+    boolean isStatic = field.hasModifierProperty(PsiModifier.STATIC);
     return findPropertyGetter(containingClass, propertyName, isStatic, true);
   }
 
@@ -656,12 +656,12 @@ public class PropertyUtil {
 
   @Nullable
   public static PsiExpression getSingleReturnValue(PsiMethod method) {
-    final PsiCodeBlock body = method.getBody();
+    PsiCodeBlock body = method.getBody();
     if (body == null) {
       return null;
     }
-    final PsiStatement[] statements = body.getStatements();
-    final PsiStatement statement = statements.length != 1 ? null : statements[0];
+    PsiStatement[] statements = body.getStatements();
+    PsiStatement statement = statements.length != 1 ? null : statements[0];
     return statement instanceof PsiReturnStatement ? ((PsiReturnStatement) statement).getReturnValue() : null;
   }
 
@@ -669,7 +669,7 @@ public class PropertyUtil {
   public static PsiField getFieldOfGetter(PsiMethod method) {
     PsiField field = getSimplyReturnedField(method, getGetterReturnExpression(method));
     if (field != null) {
-      final PsiType returnType = method.getReturnType();
+      PsiType returnType = method.getReturnType();
       if (returnType != null && field.getType().equalsToText(returnType.getCanonicalText())) {
         return field;
       }
@@ -683,22 +683,22 @@ public class PropertyUtil {
       return null;
     }
 
-    final PsiReferenceExpression reference = (PsiReferenceExpression) value;
+    PsiReferenceExpression reference = (PsiReferenceExpression) value;
     if (hasSubstantialQualifier(reference)) {
       return null;
     }
 
-    final PsiElement referent = reference.resolve();
+    PsiElement referent = reference.resolve();
     if (!(referent instanceof PsiField)) {
       return null;
     }
 
-    final PsiField field = (PsiField) referent;
+    PsiField field = (PsiField) referent;
     return InheritanceUtil.isInheritorOrSelf(method.getContainingClass(), field.getContainingClass(), true) ? field : null;
   }
 
   private static boolean hasSubstantialQualifier(PsiReferenceExpression reference) {
-    final PsiExpression qualifier = reference.getQualifierExpression();
+    PsiExpression qualifier = reference.getQualifierExpression();
     if (qualifier == null) {
       return false;
     }
@@ -722,84 +722,84 @@ public class PropertyUtil {
     if (method == null) {
       return null;
     }
-    final PsiParameterList parameterList = method.getParameterList();
+    PsiParameterList parameterList = method.getParameterList();
     if (parameterList.getParametersCount() != 1) {
       return null;
     }
-    final String name = method.getName();
+    String name = method.getName();
     if (!name.startsWith("set")) {
       return null;
     }
     if (method.hasModifierProperty(PsiModifier.SYNCHRONIZED)) {
       return null;
     }
-    final PsiCodeBlock body = method.getBody();
+    PsiCodeBlock body = method.getBody();
     if (body == null) {
       return null;
     }
-    final PsiStatement[] statements = body.getStatements();
+    PsiStatement[] statements = body.getStatements();
     if (statements.length != 1) {
       return null;
     }
-    final PsiStatement statement = statements[0];
+    PsiStatement statement = statements[0];
     if (!(statement instanceof PsiExpressionStatement)) {
       return null;
     }
-    final PsiExpressionStatement possibleAssignmentStatement = (PsiExpressionStatement) statement;
-    final PsiExpression possibleAssignment = possibleAssignmentStatement.getExpression();
+    PsiExpressionStatement possibleAssignmentStatement = (PsiExpressionStatement) statement;
+    PsiExpression possibleAssignment = possibleAssignmentStatement.getExpression();
     if (!(possibleAssignment instanceof PsiAssignmentExpression)) {
       return null;
     }
-    final PsiAssignmentExpression assignment = (PsiAssignmentExpression) possibleAssignment;
+    PsiAssignmentExpression assignment = (PsiAssignmentExpression) possibleAssignment;
     if (!JavaTokenType.EQ.equals(assignment.getOperationTokenType())) {
       return null;
     }
-    final PsiExpression lhs = assignment.getLExpression();
+    PsiExpression lhs = assignment.getLExpression();
     if (!(lhs instanceof PsiReferenceExpression)) {
       return null;
     }
-    final PsiReferenceExpression reference = (PsiReferenceExpression) lhs;
-    final PsiExpression qualifier = reference.getQualifierExpression();
+    PsiReferenceExpression reference = (PsiReferenceExpression) lhs;
+    PsiExpression qualifier = reference.getQualifierExpression();
     if (qualifier instanceof PsiReferenceExpression) {
-      final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) qualifier;
-      final PsiElement target = referenceExpression.resolve();
+      PsiReferenceExpression referenceExpression = (PsiReferenceExpression) qualifier;
+      PsiElement target = referenceExpression.resolve();
       if (!(target instanceof PsiClass)) {
         return null;
       }
     } else if (qualifier != null && !(qualifier instanceof PsiThisExpression) && !(qualifier instanceof PsiSuperExpression)) {
       return null;
     }
-    final PsiElement referent = reference.resolve();
+    PsiElement referent = reference.resolve();
     if (referent == null) {
       return null;
     }
     if (!(referent instanceof PsiField)) {
       return null;
     }
-    final PsiField field = (PsiField) referent;
-    final PsiClass fieldContainingClass = field.getContainingClass();
-    final PsiClass methodContainingClass = method.getContainingClass();
+    PsiField field = (PsiField) referent;
+    PsiClass fieldContainingClass = field.getContainingClass();
+    PsiClass methodContainingClass = method.getContainingClass();
     if (!InheritanceUtil.isInheritorOrSelf(methodContainingClass, fieldContainingClass, true)) {
       return null;
     }
-    final PsiExpression rhs = assignment.getRExpression();
+    PsiExpression rhs = assignment.getRExpression();
     if (!(rhs instanceof PsiReferenceExpression)) {
       return null;
     }
-    final PsiReferenceExpression rReference = (PsiReferenceExpression) rhs;
-    final PsiExpression rQualifier = rReference.getQualifierExpression();
+    PsiReferenceExpression rReference = (PsiReferenceExpression) rhs;
+    PsiExpression rQualifier = rReference.getQualifierExpression();
     if (rQualifier != null) {
       return null;
     }
-    final PsiElement rReferent = rReference.resolve();
+    PsiElement rReferent = rReference.resolve();
     if (rReferent == null) {
       return null;
     }
     if (!(rReferent instanceof PsiParameter)) {
       return null;
     }
-    final PsiType fieldType = field.getType();
-    final PsiType parameterType = ((PsiVariable) rReferent).getType();
+    PsiType fieldType = field.getType();
+    PsiType parameterType = ((PsiVariable) rReferent).getType();
     if (fieldType.equalsToText(parameterType.getCanonicalText())) {
       return field;
     }
@@ -815,12 +815,12 @@ public class PropertyUtil {
     if (propertyMethod == null) {
       return null;
     }
-    final PsiClass aClass = propertyMethod.getContainingClass();
+    PsiClass aClass = propertyMethod.getContainingClass();
     if (aClass == null) {
       return null;
     }
-    final String methodName = propertyMethod.getName();
-    final String prefix;
+    String methodName = propertyMethod.getName();
+    String prefix;
     if (methodName.startsWith("get")) {
       prefix = "get";
     } else if (methodName.startsWith(IS_PREFIX)) {
@@ -830,13 +830,13 @@ public class PropertyUtil {
     } else {
       return null;
     }
-    final String name = methodName.substring(prefix.length());
-    final PsiField field = prefix.equals("set") ? getFieldOfSetter(propertyMethod) : getFieldOfGetter(propertyMethod);
+    String name = methodName.substring(prefix.length());
+    PsiField field = prefix.equals("set") ? getFieldOfSetter(propertyMethod) : getFieldOfGetter(propertyMethod);
     if (field == null) {
       return null;
     }
     if (prefix.equals("set")) {
-      final PsiMethod result = findPropertyMethod(aClass, "get", name, field);
+      PsiMethod result = findPropertyMethod(aClass, "get", name, field);
       if (result != null) {
         return result;
       }
@@ -847,9 +847,9 @@ public class PropertyUtil {
   }
 
   private static PsiMethod findPropertyMethod(PsiClass aClass, String prefix, String propertyName, PsiField field1) {
-    final PsiMethod[] methods = aClass.findMethodsByName(prefix + propertyName, true);
+    PsiMethod[] methods = aClass.findMethodsByName(prefix + propertyName, true);
     for (PsiMethod method : methods) {
-      final PsiField field2 = prefix.equals("set") ? getFieldOfSetter(method) : getFieldOfGetter(method);
+      PsiField field2 = prefix.equals("set") ? getFieldOfSetter(method) : getFieldOfGetter(method);
       if (field1.equals(field2)) {
         return method;
       }

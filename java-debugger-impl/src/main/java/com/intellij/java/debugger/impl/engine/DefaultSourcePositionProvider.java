@@ -85,9 +85,9 @@ public class DefaultSourcePositionProvider extends SourcePositionProvider {
                                                    Project project,
                                                    DebuggerContextImpl context,
                                                    boolean nearest) {
-    final ReferenceType type = descriptor.getField().declaringType();
-    final JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
-    final String fieldName = descriptor.getField().name();
+    ReferenceType type = descriptor.getField().declaringType();
+    JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
+    String fieldName = descriptor.getField().name();
     if (fieldName.startsWith(FieldDescriptorImpl.OUTER_LOCAL_VAR_FIELD_PREFIX)) {
       // this field actually mirrors a local variable in the outer class
       String varName = fieldName.substring(fieldName.lastIndexOf('$') + 1);
@@ -114,19 +114,19 @@ public class DefaultSourcePositionProvider extends SourcePositionProvider {
       return SourcePosition.createFromElement(psiVariable);
     }
     else {
-      final DebuggerSession session = context.getDebuggerSession();
-      final GlobalSearchScope scope = session != null ? session.getSearchScope() : GlobalSearchScope.allScope(project);
+      DebuggerSession session = context.getDebuggerSession();
+      GlobalSearchScope scope = session != null ? session.getSearchScope() : GlobalSearchScope.allScope(project);
       PsiClass aClass = facade.findClass(type.name().replace('$', '.'), scope);
       if (aClass == null) {
         // trying to search, assuming declaring class is an anonymous class
-        final DebugProcessImpl debugProcess = context.getDebugProcess();
+        DebugProcessImpl debugProcess = context.getDebugProcess();
         if (debugProcess != null) {
           try {
-            final List<Location> locations = type.allLineLocations();
+            List<Location> locations = type.allLineLocations();
             if (!locations.isEmpty()) {
               // important: use the last location to be sure the position will be within the anonymous class
-              final Location lastLocation = locations.get(locations.size() - 1);
-              final SourcePosition position = debugProcess.getPositionManager().getSourcePosition(lastLocation);
+              Location lastLocation = locations.get(locations.size() - 1);
+              SourcePosition position = debugProcess.getPositionManager().getSourcePosition(lastLocation);
               aClass = JVMNameUtil.getClassAt(position);
             }
           }

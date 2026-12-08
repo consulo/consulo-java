@@ -51,21 +51,21 @@ public class JavaSuppressionUtil {
   public static final String SUPPRESS_INSPECTIONS_ANNOTATION_NAME = "java.lang.SuppressWarnings";
 
   public static boolean alreadyHas14Suppressions(PsiDocCommentOwner commentOwner) {
-    final PsiDocComment docComment = commentOwner.getDocComment();
+    PsiDocComment docComment = commentOwner.getDocComment();
     return docComment != null && docComment.findTagByName(SuppressionUtil.SUPPRESS_INSPECTIONS_TAG_NAME) != null;
   }
 
   @Nullable
   public static String getInspectionIdSuppressedInAnnotationAttribute(PsiElement element) {
     if (element instanceof PsiLiteralExpression) {
-      final Object value = ((PsiLiteralExpression) element).getValue();
+      Object value = ((PsiLiteralExpression) element).getValue();
       if (value instanceof String) {
         return (String) value;
       }
     } else if (element instanceof PsiReferenceExpression) {
-      final PsiElement psiElement = ((PsiReferenceExpression) element).resolve();
+      PsiElement psiElement = ((PsiReferenceExpression) element).resolve();
       if (psiElement instanceof PsiVariableEx) {
-        final Object val = ((PsiVariableEx) psiElement).computeConstantValue(new HashSet<PsiVariable>());
+        Object val = ((PsiVariableEx) psiElement).computeConstantValue(new HashSet<PsiVariable>());
         if (val instanceof String) {
           return (String) val;
         }
@@ -74,31 +74,31 @@ public class JavaSuppressionUtil {
     return null;
   }
 
-  public static Collection<String> getInspectionIdsSuppressedInAnnotation(final PsiModifierList modifierList) {
+  public static Collection<String> getInspectionIdsSuppressedInAnnotation( PsiModifierList modifierList) {
     if (modifierList == null) {
       return Collections.emptyList();
     }
-    final PsiModifierListOwner owner = (PsiModifierListOwner) modifierList.getParent();
+    PsiModifierListOwner owner = (PsiModifierListOwner) modifierList.getParent();
     PsiAnnotation annotation = AnnotationUtil.findAnnotation(owner, SUPPRESS_INSPECTIONS_ANNOTATION_NAME);
     if (annotation == null) {
       return Collections.emptyList();
     }
-    final PsiNameValuePair[] attributes = annotation.getParameterList().getAttributes();
+    PsiNameValuePair[] attributes = annotation.getParameterList().getAttributes();
     if (attributes.length == 0) {
       return Collections.emptyList();
     }
-    final PsiAnnotationMemberValue attributeValue = attributes[0].getValue();
+    PsiAnnotationMemberValue attributeValue = attributes[0].getValue();
     Collection<String> result = new ArrayList<String>();
     if (attributeValue instanceof PsiArrayInitializerMemberValue) {
-      final PsiAnnotationMemberValue[] initializers = ((PsiArrayInitializerMemberValue) attributeValue).getInitializers();
+      PsiAnnotationMemberValue[] initializers = ((PsiArrayInitializerMemberValue) attributeValue).getInitializers();
       for (PsiAnnotationMemberValue annotationMemberValue : initializers) {
-        final String id = getInspectionIdSuppressedInAnnotationAttribute(annotationMemberValue);
+        String id = getInspectionIdSuppressedInAnnotationAttribute(annotationMemberValue);
         if (id != null) {
           result.add(id);
         }
       }
     } else {
-      final String id = getInspectionIdSuppressedInAnnotationAttribute(attributeValue);
+      String id = getInspectionIdSuppressedInAnnotationAttribute(attributeValue);
       if (id != null) {
         result.add(id);
       }
@@ -125,7 +125,7 @@ public class JavaSuppressionUtil {
   }
 
   public static PsiElement getAnnotationMemberSuppressedIn(PsiModifierListOwner owner, String inspectionToolID) {
-    final PsiAnnotation generatedAnnotation = AnnotationUtil.findAnnotation(owner, CommonClassNames.JAVAX_ANNOTATION_GENERATED);
+    PsiAnnotation generatedAnnotation = AnnotationUtil.findAnnotation(owner, CommonClassNames.JAVAX_ANNOTATION_GENERATED);
     if (generatedAnnotation != null) return generatedAnnotation;
     PsiModifierList modifierList = owner.getModifierList();
     Collection<String> suppressedIds = getInspectionIdsSuppressedInAnnotation(modifierList);
@@ -140,7 +140,7 @@ public class JavaSuppressionUtil {
   public static PsiElement getDocCommentToolSuppressedIn(PsiDocCommentOwner owner, String inspectionToolID) {
     PsiDocComment docComment = owner.getDocComment();
     if (docComment == null && owner.getParent() instanceof PsiDeclarationStatement) {
-      final PsiElement el = PsiTreeUtil.skipSiblingsBackward(owner.getParent(), PsiWhiteSpace.class);
+      PsiElement el = PsiTreeUtil.skipSiblingsBackward(owner.getParent(), PsiWhiteSpace.class);
       if (el instanceof PsiDocComment) {
         docComment = (PsiDocComment) el;
       }
@@ -148,7 +148,7 @@ public class JavaSuppressionUtil {
     if (docComment != null) {
       PsiDocTag inspectionTag = docComment.findTagByName(SuppressionUtil.SUPPRESS_INSPECTIONS_TAG_NAME);
       if (inspectionTag != null) {
-        final PsiElement[] dataElements = inspectionTag.getDataElements();
+        PsiElement[] dataElements = inspectionTag.getDataElements();
         for (PsiElement dataElement : dataElements) {
           String valueText = dataElement.getText();
           if (SuppressionUtil.isInspectionToolIdMentioned(valueText, inspectionToolID)) {
@@ -200,7 +200,7 @@ public class JavaSuppressionUtil {
       @Override
       @Nullable
       public PsiElement compute() {
-        final PsiElement statement = SuppressionUtil.getStatementToolSuppressedIn(place, toolId, PsiStatement.class);
+        PsiElement statement = SuppressionUtil.getStatementToolSuppressedIn(place, toolId, PsiStatement.class);
         if (statement != null) {
           return statement;
         }
@@ -233,16 +233,16 @@ public class JavaSuppressionUtil {
   }
 
   public static void addSuppressAnnotation(Project project,
-                                           final PsiElement container,
-                                           final PsiModifierListOwner modifierOwner,
+                                           PsiElement container,
+                                           PsiModifierListOwner modifierOwner,
                                            String id) throws IncorrectOperationException {
     PsiAnnotation annotation = AnnotationUtil.findAnnotation(modifierOwner, SUPPRESS_INSPECTIONS_ANNOTATION_NAME);
-    final PsiAnnotation newAnnotation = createNewAnnotation(project, container, annotation, id);
+    PsiAnnotation newAnnotation = createNewAnnotation(project, container, annotation, id);
     if (newAnnotation != null) {
       if (annotation != null && annotation.isPhysical()) {
         annotation.replace(newAnnotation);
       } else {
-        final PsiNameValuePair[] attributes = newAnnotation.getParameterList().getAttributes();
+        PsiNameValuePair[] attributes = newAnnotation.getParameterList().getAttributes();
         new AddAnnotationPsiFix(SUPPRESS_INSPECTIONS_ANNOTATION_NAME, modifierOwner, attributes).applyFix();
       }
     }
@@ -256,20 +256,20 @@ public class JavaSuppressionUtil {
       return JavaPsiFacade.getInstance(project).getElementFactory()
           .createAnnotationFromText("@" + SUPPRESS_INSPECTIONS_ANNOTATION_NAME + "(\"" + id + "\")", container);
     }
-    final String currentSuppressedId = "\"" + id + "\"";
+    String currentSuppressedId = "\"" + id + "\"";
     if (!annotation.getText().contains("{")) {
-      final PsiNameValuePair[] attributes = annotation.getParameterList().getAttributes();
+      PsiNameValuePair[] attributes = annotation.getParameterList().getAttributes();
       if (attributes.length == 1) {
-        final String suppressedWarnings = attributes[0].getText();
+        String suppressedWarnings = attributes[0].getText();
         if (suppressedWarnings.contains(currentSuppressedId)) return null;
         return JavaPsiFacade.getInstance(project).getElementFactory().createAnnotationFromText(
             "@" + SUPPRESS_INSPECTIONS_ANNOTATION_NAME + "({" + suppressedWarnings + ", " + currentSuppressedId + "})", container);
 
       }
     } else {
-      final int curlyBraceIndex = annotation.getText().lastIndexOf("}");
+      int curlyBraceIndex = annotation.getText().lastIndexOf("}");
       if (curlyBraceIndex > 0) {
-        final String oldSuppressWarning = annotation.getText().substring(0, curlyBraceIndex);
+        String oldSuppressWarning = annotation.getText().substring(0, curlyBraceIndex);
         if (oldSuppressWarning.contains(currentSuppressedId)) return null;
         return JavaPsiFacade.getInstance(project).getElementFactory().createAnnotationFromText(
             oldSuppressWarning + ", " + currentSuppressedId + "})", container);
@@ -281,13 +281,13 @@ public class JavaSuppressionUtil {
   }
 
   public static boolean canHave15Suppressions(PsiElement file) {
-    final Module module = ModuleUtilCore.findModuleForPsiElement(file);
+    Module module = ModuleUtilCore.findModuleForPsiElement(file);
     if (module == null) return false;
-    final Sdk jdk = ModuleUtilCore.getSdk(module, JavaModuleExtension.class);
+    Sdk jdk = ModuleUtilCore.getSdk(module, JavaModuleExtension.class);
     if (jdk == null) return false;
     JavaSdkVersion version = getVersion(jdk);
     if (version == null) return false;
-    final boolean is_1_5 = version.isAtLeast(JavaSdkVersion.JDK_1_5);
+    boolean is_1_5 = version.isAtLeast(JavaSdkVersion.JDK_1_5);
     return DaemonCodeAnalyzerSettings.getInstance().isSuppressWarnings() && is_1_5 && PsiUtil.isLanguageLevel5OrHigher(file);
   }
 
@@ -301,11 +301,11 @@ public class JavaSuppressionUtil {
   @Nullable
   public static PsiElement getElementToAnnotate(PsiElement element, PsiElement container) {
     if (container instanceof PsiDeclarationStatement && canHave15Suppressions(element)) {
-      final PsiDeclarationStatement declarationStatement = (PsiDeclarationStatement) container;
-      final PsiElement[] declaredElements = declarationStatement.getDeclaredElements();
+      PsiDeclarationStatement declarationStatement = (PsiDeclarationStatement) container;
+      PsiElement[] declaredElements = declarationStatement.getDeclaredElements();
       for (PsiElement declaredElement : declaredElements) {
         if (declaredElement instanceof PsiLocalVariable) {
-          final PsiModifierList modifierList = ((PsiLocalVariable) declaredElement).getModifierList();
+          PsiModifierList modifierList = ((PsiLocalVariable) declaredElement).getModifierList();
           if (modifierList != null) {
             return declaredElement;
           }

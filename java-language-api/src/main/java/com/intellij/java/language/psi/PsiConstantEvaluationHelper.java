@@ -51,11 +51,11 @@ public abstract class PsiConstantEvaluationHelper {
   public abstract Object computeConstantExpression(PsiElement expression, boolean throwExceptionOnOverflow);
 
   public abstract Object computeExpression(PsiExpression expression, boolean throwExceptionOnOverflow,
-                                           @Nullable final AuxEvaluator auxEvaluator);
+                                           @Nullable AuxEvaluator auxEvaluator);
 
   public interface AuxEvaluator {
-    Object computeExpression(final PsiExpression expression, final AuxEvaluator auxEvaluator);
+    Object computeExpression( PsiExpression expression, AuxEvaluator auxEvaluator);
 
-    ConcurrentMap<PsiElement, Object> getCacheMap(final boolean overflow);
+    ConcurrentMap<PsiElement, Object> getCacheMap( boolean overflow);
   }
 }

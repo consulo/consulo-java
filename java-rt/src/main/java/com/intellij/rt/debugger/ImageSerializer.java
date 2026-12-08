@@ -86,10 +86,14 @@ public class ImageSerializer
 		}
 		else
 		{
-			final int w = icon.getIconWidth();
-			final int h = icon.getIconHeight();
-			final BufferedImage image = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().createCompatibleImage(w, h, Transparency.TRANSLUCENT);
-			final Graphics2D g = image.createGraphics();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int w = icon.getIconWidth();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int h = icon.getIconHeight();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BufferedImage image = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration().createCompatibleImage(w, h, Transparency.TRANSLUCENT);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Graphics2D g = image.createGraphics();
 			icon.paintIcon(null, g, 0, 0);
 			g.dispose();
 			return image;

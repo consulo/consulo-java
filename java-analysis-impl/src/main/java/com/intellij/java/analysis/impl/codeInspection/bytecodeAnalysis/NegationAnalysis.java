@@ -143,8 +143,8 @@ final class NegationAnalysis
 
 	final Equation contractEquation(int i, Value inValue, boolean stable)
 	{
-		final EKey key = new EKey(method, new Direction.InOut(i, inValue), stable);
-		final Result result;
+		EKey key = new EKey(method, new Direction.InOut(i, inValue), stable);
+		Result result;
 		HashSet<EKey> keys = new HashSet<>();
 		for(int argI = 0; argI < conditionValue.args.size(); argI++)
 		{

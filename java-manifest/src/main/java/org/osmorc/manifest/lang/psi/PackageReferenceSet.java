@@ -34,11 +34,11 @@ import consulo.language.psi.ReferenceSetBase;
  */
 public class PackageReferenceSet extends ReferenceSetBase<PackageReference> {
 
-  public PackageReferenceSet(final String str, final PsiElement element, final int startInElement) {
+  public PackageReferenceSet( String str, PsiElement element, int startInElement) {
     super(str, element, startInElement, '.');
   }
 
-  protected PackageReference createReference(final TextRange range, final int index) {
+  protected PackageReference createReference( TextRange range, int index) {
     return new PackageReference(this, range, index);
   }
 }

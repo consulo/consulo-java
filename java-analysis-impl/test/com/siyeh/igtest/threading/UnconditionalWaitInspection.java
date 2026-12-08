@@ -3,7 +3,7 @@ package com.siyeh.igtest.threading;
 public class UnconditionalWaitInspection
 {
     public void foo() throws InterruptedException {
-        final Object bar = new Object();
+        Object bar = new Object();
         synchronized (this) {
             bar.toString();
             bar.wait();

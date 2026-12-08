@@ -122,7 +122,7 @@ public class CoreJavaCodeStyleManager extends JavaCodeStyleManager {
             try {
               run.accept(new JavaRecursiveElementWalkingVisitor() {
                 @Override
-                public void visitAnonymousClass(final PsiAnonymousClass aClass) {
+                public void visitAnonymousClass( PsiAnonymousClass aClass) {
                 }
 
                 @Override
@@ -152,11 +152,11 @@ public class CoreJavaCodeStyleManager extends JavaCodeStyleManager {
                                                      PsiElement place,
                                                      boolean ignorePlaceName,
                                                      boolean lookForward) {
-    final String[] names = baseNameInfo.names;
+    String[] names = baseNameInfo.names;
     final LinkedHashSet<String> uniqueNames = new LinkedHashSet<String>(names.length);
     for (String name : names) {
       if (ignorePlaceName && place instanceof PsiNamedElement) {
-        final String placeName = ((PsiNamedElement) place).getName();
+        String placeName = ((PsiNamedElement) place).getName();
         if (Comparing.strEqual(placeName, name)) {
           uniqueNames.add(name);
           continue;

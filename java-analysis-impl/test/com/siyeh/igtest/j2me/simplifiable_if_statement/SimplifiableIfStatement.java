@@ -4,25 +4,25 @@ public class SimplifiableIfStatement {
     public void foo() {
         boolean a = bar();
         boolean b = bar();
-        final boolean i;
+        boolean i;
         if (a) {
             i = b;
         } else {
             i = true;
         }
-        final boolean j;
+        boolean j;
         if (a) {
             j = true;
         } else {
             j = b;
         }
-        final boolean k;
+        boolean k;
         if (a) {
             k = b;
         } else {
             k = false;
         }
-        final boolean l;
+        boolean l;
         if (a) {
             l = false;
         } else {

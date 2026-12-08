@@ -10,14 +10,14 @@ public class UnnecessaryUnboxing {
                        Byte shortValue, Double doubleValue,
                        Float floatValue, Long byteValue,
                        Boolean booleanValue, Character character) {
-        final int bareIntValue = intValue.intValue();
-        final long bareLongValue = longValue.longValue();
-        final short bareShortValue = shortValue.shortValue();
-        final double bareDoubleValue = doubleValue.doubleValue();
-        final float bareFloatValue = floatValue.floatValue();
-        final byte bareByteValue = byteValue.byteValue();
-        final boolean bareBooleanValue = booleanValue.booleanValue();
-        final char bareCharValue = character.charValue();
+        int bareIntValue = intValue.intValue();
+        long bareLongValue = longValue.longValue();
+        short bareShortValue = shortValue.shortValue();
+        double bareDoubleValue = doubleValue.doubleValue();
+        float bareFloatValue = floatValue.floatValue();
+        byte bareByteValue = byteValue.byteValue();
+        boolean bareBooleanValue = booleanValue.booleanValue();
+        char bareCharValue = character.charValue();
     }
 
     Integer foo2(String foo, Integer bar) {

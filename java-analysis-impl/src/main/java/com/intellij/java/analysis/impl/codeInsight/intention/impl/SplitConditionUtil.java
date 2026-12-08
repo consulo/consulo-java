@@ -62,7 +62,7 @@ public final class SplitConditionUtil {
 
   public static PsiExpression getROperands(PsiPolyadicExpression expression, PsiJavaToken separator, CommentTracker ct) {
     PsiElement next = PsiTreeUtil.skipWhitespacesAndCommentsForward(separator);
-    final int offsetInParent;
+    int offsetInParent;
     if (next == null) {
       offsetInParent = separator.getStartOffsetInParent() + separator.getTextLength();
     } else {
@@ -222,7 +222,7 @@ public final class SplitConditionUtil {
   private static String createIfString(String condition,
                                                 String thenBranch,
                                                 @Nullable String elseBranch) {
-    final String elsePart = elseBranch != null ? "\n " + PsiKeyword.ELSE + " " + elseBranch : "";
+    String elsePart = elseBranch != null ? "\n " + PsiKeyword.ELSE + " " + elseBranch : "";
     return PsiKeyword.IF + " (" + condition + ")\n" + thenBranch + elsePart;
   }
 

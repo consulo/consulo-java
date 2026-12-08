@@ -8,13 +8,13 @@ public class IOResourceInspection {
     }
 
     public void foo2() throws FileNotFoundException {
-        final FileInputStream str = new FileInputStream("bar");
+        FileInputStream str = new FileInputStream("bar");
 
     }
 
     public void foo25() throws FileNotFoundException {
         try {
-            final FileInputStream str = new FileInputStream("bar");
+            FileInputStream str = new FileInputStream("bar");
         } finally {
         }
 
@@ -22,14 +22,14 @@ public class IOResourceInspection {
 
     public void foo26() throws FileNotFoundException {
         try {
-            final ByteArrayInputStream str = new ByteArrayInputStream(new byte[1024]);
+            ByteArrayInputStream str = new ByteArrayInputStream(new byte[1024]);
         } finally {
         }
 
     }
 
     public void foo3() throws IOException {
-        final FileInputStream str = new FileInputStream("bar");
+        FileInputStream str = new FileInputStream("bar");
         str.close();
     }
 
@@ -114,12 +114,12 @@ public class IOResourceInspection {
     }
 
     void test1() throws IOException {
-        final FileInputStream in = new FileInputStream("");
+        FileInputStream in = new FileInputStream("");
         in.close();
     }
 
     void test2() throws IOException {
-        final FileInputStream in = new FileInputStream("");
+        FileInputStream in = new FileInputStream("");
         if (in != null) {
             try {
                 in.close();
@@ -128,7 +128,7 @@ public class IOResourceInspection {
     }
 
     void test3() throws FileNotFoundException {
-        final FileInputStream in = new FileInputStream("");
+        FileInputStream in = new FileInputStream("");
         try {
 
         } finally {

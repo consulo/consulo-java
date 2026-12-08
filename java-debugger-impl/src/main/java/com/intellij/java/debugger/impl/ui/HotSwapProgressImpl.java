@@ -59,8 +59,8 @@ public class HotSwapProgressImpl extends HotSwapProgress {
     public void finished() {
         super.finished();
 
-        final List<String> errors = getMessages(MessageCategory.ERROR);
-        final List<String> warnings = getMessages(MessageCategory.WARNING);
+        List<String> errors = getMessages(MessageCategory.ERROR);
+        List<String> warnings = getMessages(MessageCategory.WARNING);
         if (!errors.isEmpty()) {
             NOTIFICATION_GROUP.createNotification(DebuggerBundle.message("status.hot.swap.completed.with.errors"), buildMessage(errors),
                 NotificationType.ERROR, null).notify(getProject());
@@ -79,7 +79,7 @@ public class HotSwapProgressImpl extends HotSwapProgress {
     }
 
     private List<String> getMessages(int category) {
-        final List<String> messages = myMessages.get(category);
+        List<String> messages = myMessages.get(category);
         return messages == null ? Collections.<String>emptyList() : messages;
     }
 
@@ -88,19 +88,19 @@ public class HotSwapProgressImpl extends HotSwapProgress {
     }
 
     @Override
-    public void addMessage(DebuggerSession session, final int type, final String text) {
+    public void addMessage(DebuggerSession session, int type, String text) {
         List<String> messages = myMessages.get(type);
         if (messages == null) {
             messages = new ArrayList<>();
             myMessages.put(type, messages);
         }
-        final StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new StringBuilder();
         builder.append(session.getSessionName()).append(": ").append(text).append(";");
         messages.add(builder.toString());
     }
 
     @Override
-    public void setText(final String text) {
+    public void setText( String text) {
         DebuggerInvocationUtil.invokeLater(getProject(), () -> {
             if (!myProgressIndicator.isCanceled() && myProgressIndicator.isRunning()) {
                 myProgressIndicator.setText2(text);
@@ -110,7 +110,7 @@ public class HotSwapProgressImpl extends HotSwapProgress {
     }
 
     @Override
-    public void setTitle(final String text) {
+    public void setTitle( String text) {
         DebuggerInvocationUtil.invokeLater(getProject(), () -> {
             if (!myProgressIndicator.isCanceled() && myProgressIndicator.isRunning()) {
                 myProgressIndicator.setText(text);
@@ -120,7 +120,7 @@ public class HotSwapProgressImpl extends HotSwapProgress {
     }
 
     @Override
-    public void setFraction(final double v) {
+    public void setFraction( double v) {
         DebuggerInvocationUtil.invokeLater(getProject(), () -> {
             if (!myProgressIndicator.isCanceled() && myProgressIndicator.isRunning()) {
                 myProgressIndicator.setFraction(v);

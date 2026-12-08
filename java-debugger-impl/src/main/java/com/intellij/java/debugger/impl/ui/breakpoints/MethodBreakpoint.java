@@ -337,8 +337,8 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
 
     @Override
     public String getEventMessage(LocatableEvent event) {
-        final Location location = event.location();
-        final String locationQName = DebuggerUtilsEx.getLocationMethodQName(location);
+        Location location = event.location();
+        String locationQName = DebuggerUtilsEx.getLocationMethodQName(location);
         String locationFileName;
         try {
             locationFileName = location.sourceName();
@@ -346,15 +346,15 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
         catch (AbsentInformationException e) {
             locationFileName = getFileName();
         }
-        final int locationLine = location.lineNumber();
+        int locationLine = location.lineNumber();
         if (event instanceof MethodEntryEvent) {
             MethodEntryEvent entryEvent = (MethodEntryEvent) event;
-            final Method method = entryEvent.method();
+            Method method = entryEvent.method();
             return DebuggerBundle.message("status.method.entry.breakpoint.reached", method.declaringType().name() + "." + method.name() + "()", locationQName, locationFileName, locationLine);
         }
         if (event instanceof MethodExitEvent) {
             MethodExitEvent exitEvent = (MethodExitEvent) event;
-            final Method method = exitEvent.method();
+            Method method = exitEvent.method();
             return DebuggerBundle.message("status.method.exit.breakpoint.reached", method.declaringType().name() + "." + method.name() + "()", locationQName, locationFileName, locationLine);
         }
         return "";
@@ -367,7 +367,7 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
 
     @Override
     protected Image getDisabledIcon(boolean isMuted) {
-        final Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
+        Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
         if (master != null) {
             return isMuted ? ExecutionDebugIconGroup.breakpointBreakpointmethodmuteddependent() : ExecutionDebugIconGroup.breakpointBreakpointmethoddependent();
         }
@@ -391,10 +391,10 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
 
     @Override
     public String getDisplayName() {
-        final StringBuilder buffer = new StringBuilder();
+        StringBuilder buffer = new StringBuilder();
         if (isValid()) {
-            final String className = getClassName();
-            final boolean classNameExists = className != null && className.length() > 0;
+            String className = getClassName();
+            boolean classNameExists = className != null && className.length() > 0;
             if (classNameExists) {
                 buffer.append(className);
             }
@@ -419,20 +419,20 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
         return super.evaluateCondition(context, event);
     }
 
-    public boolean matchesEvent(final LocatableEvent event, final DebugProcessImpl process) throws EvaluateException {
+    public boolean matchesEvent( LocatableEvent event, DebugProcessImpl process) throws EvaluateException {
         if (isEmulated()) {
             return true;
         }
         if (getMethodName() == null || mySignature == null) {
             return false;
         }
-        final Method method = event.location().method();
+        Method method = event.location().method();
         return method != null && method.name().equals(getMethodName()) && method.signature().equals(mySignature.getName(process));
     }
 
     @Nullable
     public static MethodBreakpoint create(Project project, XBreakpoint xBreakpoint) {
-        final MethodBreakpoint breakpoint = new MethodBreakpoint(project, xBreakpoint);
+        MethodBreakpoint breakpoint = new MethodBreakpoint(project, xBreakpoint);
         return (MethodBreakpoint) breakpoint.init();
     }
 
@@ -445,23 +445,23 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
      * finds FQ method's class name and method's signature
      */
     @Nullable
-    private static MethodDescriptor getMethodDescriptor(final Project project, final PsiFile psiJavaFile, final SourcePosition sourcePosition) {
-        final PsiDocumentManager docManager = PsiDocumentManager.getInstance(project);
-        final Document document = docManager.getDocument(psiJavaFile);
+    private static MethodDescriptor getMethodDescriptor( Project project, PsiFile psiJavaFile, SourcePosition sourcePosition) {
+        PsiDocumentManager docManager = PsiDocumentManager.getInstance(project);
+        Document document = docManager.getDocument(psiJavaFile);
         if (document == null) {
             return null;
         }
         //final int endOffset = document.getLineEndOffset(sourcePosition);
         //final MethodDescriptor descriptor = docManager.commitAndRunReadAction(new Computable<MethodDescriptor>() {
         // conflicts with readAction on initial breakpoints creation
-        final MethodDescriptor descriptor = ReadAction.compute(() ->
+        MethodDescriptor descriptor = ReadAction.compute(() ->
         {
             //PsiMethod method = DebuggerUtilsEx.findPsiMethod(psiJavaFile, endOffset);
             PsiMethod method = PositionUtil.getPsiElementAt(project, PsiMethod.class, sourcePosition);
             if (method == null) {
                 return null;
             }
-            final int methodOffset = method.getTextOffset();
+            int methodOffset = method.getTextOffset();
             if (methodOffset < 0) {
                 return null;
             }
@@ -469,9 +469,9 @@ public class MethodBreakpoint extends BreakpointWithHighlighter<JavaMethodBreakp
                 return null;
             }
 
-            final PsiIdentifier identifier = method.getNameIdentifier();
+            PsiIdentifier identifier = method.getNameIdentifier();
             int methodNameOffset = identifier != null ? identifier.getTextOffset() : methodOffset;
-            final MethodDescriptor res = new MethodDescriptor();
+            MethodDescriptor res = new MethodDescriptor();
             res.methodName = JVMNameUtil.getJVMMethodName(method);
             try {
                 res.methodSignature = JVMNameUtil.getJVMSignature(method);

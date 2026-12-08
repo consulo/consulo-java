@@ -37,8 +37,8 @@ import java.util.Collections;
 public class JavaNullMethodArgumentUtil {
   private static final Logger LOG = Logger.getInstance(JavaNullMethodArgumentUtil.class);
 
-  public static boolean hasNullArgument(PsiMethod method, final int argumentIdx) {
-    final boolean[] result = {false};
+  public static boolean hasNullArgument(PsiMethod method, int argumentIdx) {
+    boolean[] result = {false};
     searchNullArgument(method, argumentIdx, expression ->
     {
       result[0] = true;
@@ -47,8 +47,8 @@ public class JavaNullMethodArgumentUtil {
     return result[0];
   }
 
-  public static void searchNullArgument(PsiMethod method, final int argumentIdx, Processor<PsiExpression> nullArgumentProcessor) {
-    final PsiParameter parameter = method.getParameterList().getParameters()[argumentIdx];
+  public static void searchNullArgument(PsiMethod method, int argumentIdx, Processor<PsiExpression> nullArgumentProcessor) {
+    PsiParameter parameter = method.getParameterList().getParameters()[argumentIdx];
     if (parameter.getType() instanceof PsiEllipsisType) {
       return;
     }
@@ -99,8 +99,8 @@ public class JavaNullMethodArgumentUtil {
   }
 
   private static Collection<VirtualFile> getFilesWithPotentialNullPassingCalls(PsiMethod method, int parameterIndex) {
-    final FileBasedIndex fileBasedIndex = FileBasedIndex.getInstance();
-    final CommonProcessors.CollectProcessor<VirtualFile> collector = new CommonProcessors.CollectProcessor<>(new ArrayList<>());
+    FileBasedIndex fileBasedIndex = FileBasedIndex.getInstance();
+    CommonProcessors.CollectProcessor<VirtualFile> collector = new CommonProcessors.CollectProcessor<>(new ArrayList<>());
     GlobalSearchScope searchScope = GlobalSearchScopeUtil.toGlobalSearchScope(method.getUseScope(), method.getProject());
     searchScope = searchScope.intersectWith(GlobalSearchScopesCore.projectProductionScope(method.getProject()));
     fileBasedIndex.getFilesWithKey(JavaNullMethodArgumentIndex.INDEX_ID, Collections.singleton(new JavaNullMethodArgumentIndex.MethodCallData(method.getName(), parameterIndex)), collector,

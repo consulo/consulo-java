@@ -38,11 +38,11 @@ public abstract class GenericsInspectionToolBase<State> extends BaseJavaBatchLoc
 
   @Override
   public ProblemDescriptor[] checkClass(PsiClass aClass, InspectionManager manager, boolean isOnTheFly, State state) {
-    final PsiClassInitializer[] initializers = aClass.getInitializers();
+    PsiClassInitializer[] initializers = aClass.getInitializers();
     if (initializers.length == 0) return null;
     List<ProblemDescriptor> descriptors = new ArrayList<ProblemDescriptor>();
     for (PsiClassInitializer initializer : initializers) {
-      final ProblemDescriptor[] localDescriptions = getDescriptions(initializer, manager, isOnTheFly, state);
+      ProblemDescriptor[] localDescriptions = getDescriptions(initializer, manager, isOnTheFly, state);
       if (localDescriptions != null) {
         ContainerUtil.addAll(descriptors, localDescriptions);
       }
@@ -53,7 +53,7 @@ public abstract class GenericsInspectionToolBase<State> extends BaseJavaBatchLoc
 
   @Override
   public ProblemDescriptor[] checkField(PsiField field, InspectionManager manager, boolean isOnTheFly, State state) {
-    final PsiExpression initializer = field.getInitializer();
+    PsiExpression initializer = field.getInitializer();
     if (initializer != null) {
       return getDescriptions(initializer, manager, isOnTheFly, state);
     }
@@ -65,7 +65,7 @@ public abstract class GenericsInspectionToolBase<State> extends BaseJavaBatchLoc
 
   @Override
   public ProblemDescriptor[] checkMethod(PsiMethod psiMethod, InspectionManager manager, boolean isOnTheFly, State state) {
-    final PsiCodeBlock body = psiMethod.getBody();
+    PsiCodeBlock body = psiMethod.getBody();
     if (body != null) {
       return getDescriptions(body, manager, isOnTheFly, state);
     }

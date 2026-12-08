@@ -13,9 +13,9 @@ public class LoopStatementsThatDontLoopInspection
     {
     }
 
-    public static boolean isContainingHash( final String s )
+    public static boolean isContainingHash( String s )
     {
-        final char[] c = s.toCharArray();
+        char[] c = s.toCharArray();
 
         for( int i = 0; i < c.length; i++ )
         {

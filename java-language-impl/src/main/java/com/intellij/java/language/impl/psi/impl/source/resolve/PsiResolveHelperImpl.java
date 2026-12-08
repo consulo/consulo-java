@@ -63,10 +63,10 @@ public class PsiResolveHelperImpl implements PsiResolveHelper {
     if (aClass == null) {
       return JavaResolveResult.EMPTY_ARRAY;
     }
-    final MethodResolverProcessor processor;
+    MethodResolverProcessor processor;
     PsiSubstitutor substitutor = classResolveResult.getSubstitutor();
     if (argumentList.getParent() instanceof PsiAnonymousClass) {
-      final PsiAnonymousClass anonymous = (PsiAnonymousClass) argumentList.getParent();
+      PsiAnonymousClass anonymous = (PsiAnonymousClass) argumentList.getParent();
       processor = new MethodResolverProcessor(anonymous, argumentList, place, place.getContainingFile());
       aClass = anonymous.getBaseClassType().resolve();
       if (aClass == null) {
@@ -87,10 +87,10 @@ public class PsiResolveHelperImpl implements PsiResolveHelper {
   }
 
   @Override
-  public PsiClass resolveReferencedClass(final String referenceText, final PsiElement context) {
-    final PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(myManager.getProject()).getParserFacade();
+  public PsiClass resolveReferencedClass( String referenceText, PsiElement context) {
+    PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(myManager.getProject()).getParserFacade();
     try {
-      final PsiJavaCodeReferenceElement ref = parserFacade.createReferenceFromText(referenceText, context);
+      PsiJavaCodeReferenceElement ref = parserFacade.createReferenceFromText(referenceText, context);
       PsiFile containingFile = ref.getContainingFile();
       LOG.assertTrue(containingFile.isValid(), referenceText);
       return ResolveClassUtil.resolveClass(ref, containingFile);
@@ -106,16 +106,16 @@ public class PsiResolveHelperImpl implements PsiResolveHelper {
 
   @Override
   public PsiVariable resolveAccessibleReferencedVariable(String referenceText, PsiElement context) {
-    final boolean[] problemWithAccess = new boolean[1];
+    boolean[] problemWithAccess = new boolean[1];
     PsiVariable variable = resolveVar(referenceText, context, problemWithAccess);
     return problemWithAccess[0] ? null : variable;
   }
 
   @Nullable
-  private PsiVariable resolveVar(String referenceText, final PsiElement context, final boolean[] problemWithAccess) {
-    final PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(myManager.getProject()).getParserFacade();
+  private PsiVariable resolveVar(String referenceText, PsiElement context, boolean[] problemWithAccess) {
+    PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(myManager.getProject()).getParserFacade();
     try {
-      final PsiJavaCodeReferenceElement ref = parserFacade.createReferenceFromText(referenceText, context);
+      PsiJavaCodeReferenceElement ref = parserFacade.createReferenceFromText(referenceText, context);
       return ResolveVariableUtil.resolveVariable(ref, problemWithAccess, null);
     } catch (IncorrectOperationException e) {
       return null;
@@ -144,7 +144,7 @@ public class PsiResolveHelperImpl implements PsiResolveHelper {
   @Override
   public CandidateInfo[] getReferencedMethodCandidates(PsiCallExpression expr, boolean dummyImplicitConstructor, final boolean checkVarargs) {
     PsiFile containingFile = expr.getContainingFile();
-    final MethodCandidatesProcessor processor = new MethodCandidatesProcessor(expr, containingFile) {
+    MethodCandidatesProcessor processor = new MethodCandidatesProcessor(expr, containingFile) {
       @Override
       protected boolean acceptVarargs() {
         return checkVarargs;

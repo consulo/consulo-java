@@ -25,5 +25,5 @@ import consulo.language.psi.PsiElement;
  * @see CodeFragmentFactory
  */
 public interface EvaluatorBuilder {
-  ExpressionEvaluator build(PsiElement codeFragment, final SourcePosition position) throws EvaluateException;
+  ExpressionEvaluator build(PsiElement codeFragment, SourcePosition position) throws EvaluateException;
 }

@@ -41,7 +41,7 @@ public class PsiAnnotationStubImpl extends StubBase<PsiAnnotation> implements Ps
   private final String myText;
   private SoftReference<PsiAnnotation> myParsedFromRepository;
 
-  public PsiAnnotationStubImpl(final StubElement parent, final String text) {
+  public PsiAnnotationStubImpl( StubElement parent, String text) {
     super(parent, JavaStubElementTypes.ANNOTATION);
     CharSequence interned = CharTableImpl.getStaticInterned(text);
     myText = interned == null ? text : interned.toString();
@@ -68,7 +68,7 @@ public class PsiAnnotationStubImpl extends StubBase<PsiAnnotation> implements Ps
       }
     }
 
-    final String text = getText();
+    String text = getText();
     try {
       PsiJavaParserFacade facade = JavaPsiFacade.getInstance(getProject()).getParserFacade();
       PsiAnnotation annotation = facade.createAnnotationFromText(text, getPsi());

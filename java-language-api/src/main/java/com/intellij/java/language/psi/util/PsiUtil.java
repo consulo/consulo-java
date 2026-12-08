@@ -1732,7 +1732,7 @@ public final class PsiUtil extends PsiUtilCore {
      * result is a type parameter with an upper bound, then the upper bound is returned, otherwise the initial resolve result.
      */
     private static PsiClassType.@Nullable ClassResolveResult getDerivedClassTypeResolveResult(@Nullable PsiType derivedType) {
-        final PsiClassType.ClassResolveResult resolveResult = resolveClass(derivedType);
+        PsiClassType.ClassResolveResult resolveResult = resolveClass(derivedType);
         if (resolveResult == PsiClassType.ClassResolveResult.EMPTY) return null;
         PsiClass derivedClass = resolveResult.getElement();
         if (derivedClass instanceof PsiTypeParameter) {

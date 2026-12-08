@@ -71,7 +71,7 @@ import static consulo.java.impl.intelliLang.config.MethodParameterInjection.*;
 public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSupport {
     public static final String JAVA_SUPPORT_ID = "java";
 
-    private static boolean isMine(final PsiLanguageInjectionHost psiElement) {
+    private static boolean isMine( PsiLanguageInjectionHost psiElement) {
         return PsiUtilEx.isStringOrCharacterLiteral(psiElement);
     }
 
@@ -83,7 +83,7 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return new Class[]{PsiJavaPatterns.class};
     }
 
-    public Configurable[] createSettings(final Project project, final Configuration configuration) {
+    public Configurable[] createSettings( Project project, Configuration configuration) {
         return new Configurable[]{new AdvancedSettingsUI(project, configuration)};
     }
 
@@ -92,32 +92,32 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return host instanceof PsiLiteralExpression;
     }
 
-    public boolean addInjectionInPlace(final Language language, final PsiLanguageInjectionHost psiElement) {
+    public boolean addInjectionInPlace( Language language, PsiLanguageInjectionHost psiElement) {
         if (!isMine(psiElement)) {
             return false;
         }
         return doInjectInJava(psiElement.getProject(), psiElement, psiElement, language.getID());
     }
 
-    public boolean removeInjectionInPlace(final PsiLanguageInjectionHost psiElement) {
+    public boolean removeInjectionInPlace( PsiLanguageInjectionHost psiElement) {
         if (!isMine(psiElement)) {
             return false;
         }
-        final HashMap<BaseInjection, Pair<PsiMethod, Integer>> injectionsMap = new HashMap<BaseInjection, Pair<PsiMethod, Integer>>();
-        final ArrayList<PsiElement> annotations = new ArrayList<PsiElement>();
-        final PsiLiteralExpression host = (PsiLiteralExpression) psiElement;
-        final Project project = host.getProject();
-        final Configuration configuration = Configuration.getProjectInstance(project);
+        HashMap<BaseInjection, Pair<PsiMethod, Integer>> injectionsMap = new HashMap<BaseInjection, Pair<PsiMethod, Integer>>();
+        ArrayList<PsiElement> annotations = new ArrayList<PsiElement>();
+        PsiLiteralExpression host = (PsiLiteralExpression) psiElement;
+        Project project = host.getProject();
+        Configuration configuration = Configuration.getProjectInstance(project);
         collectInjections(host, configuration, this, injectionsMap, annotations);
 
         if (injectionsMap.isEmpty() && annotations.isEmpty()) {
             return false;
         }
-        final ArrayList<BaseInjection> originalInjections = new ArrayList<BaseInjection>(injectionsMap.keySet());
-        final List<BaseInjection> newInjections = ContainerUtil.mapNotNull(originalInjections, injection -> {
-            final Pair<PsiMethod, Integer> pair = injectionsMap.get(injection);
-            final String placeText = getPatternStringForJavaPlace(pair.first, pair.second);
-            final BaseInjection newInjection = injection.copy();
+        ArrayList<BaseInjection> originalInjections = new ArrayList<BaseInjection>(injectionsMap.keySet());
+        List<BaseInjection> newInjections = ContainerUtil.mapNotNull(originalInjections, injection -> {
+            Pair<PsiMethod, Integer> pair = injectionsMap.get(injection);
+            String placeText = getPatternStringForJavaPlace(pair.first, pair.second);
+            BaseInjection newInjection = injection.copy();
             newInjection.setPlaceEnabled(placeText, false);
             return InjectorUtils.canBeRemoved(newInjection) ? null : newInjection;
         });
@@ -125,25 +125,25 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return true;
     }
 
-    public boolean editInjectionInPlace(final PsiLanguageInjectionHost psiElement) {
+    public boolean editInjectionInPlace( PsiLanguageInjectionHost psiElement) {
         if (!isMine(psiElement)) {
             return false;
         }
-        final HashMap<BaseInjection, Pair<PsiMethod, Integer>> injectionsMap = new HashMap<BaseInjection, Pair<PsiMethod, Integer>>();
-        final ArrayList<PsiElement> annotations = new ArrayList<PsiElement>();
-        final PsiLiteralExpression host = (PsiLiteralExpression) psiElement;
-        final Project project = host.getProject();
-        final Configuration configuration = Configuration.getProjectInstance(project);
+        HashMap<BaseInjection, Pair<PsiMethod, Integer>> injectionsMap = new HashMap<BaseInjection, Pair<PsiMethod, Integer>>();
+        ArrayList<PsiElement> annotations = new ArrayList<PsiElement>();
+        PsiLiteralExpression host = (PsiLiteralExpression) psiElement;
+        Project project = host.getProject();
+        Configuration configuration = Configuration.getProjectInstance(project);
         collectInjections(host, configuration, this, injectionsMap, annotations);
         if (injectionsMap.isEmpty() || !annotations.isEmpty()) {
             return false;
         }
 
-        final BaseInjection originalInjection = injectionsMap.keySet().iterator().next();
-        final MethodParameterInjection methodParameterInjection = createFrom(psiElement.getProject(), originalInjection,
+        BaseInjection originalInjection = injectionsMap.keySet().iterator().next();
+        MethodParameterInjection methodParameterInjection = createFrom(psiElement.getProject(), originalInjection,
             injectionsMap.get(originalInjection).first, false);
-        final MethodParameterInjection copy = methodParameterInjection.copy();
-        final BaseInjection newInjection = showInjectionUI(project, methodParameterInjection);
+        MethodParameterInjection copy = methodParameterInjection.copy();
+        BaseInjection newInjection = showInjectionUI(project, methodParameterInjection);
         if (newInjection != null) {
             newInjection.mergeOriginalPlacesFrom(copy, false);
             newInjection.mergeOriginalPlacesFrom(originalInjection, true);
@@ -154,7 +154,7 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
 
     }
 
-    private static BaseInjection showInjectionUI(final Project project, final MethodParameterInjection methodParameterInjection) {
+    private static BaseInjection showInjectionUI( Project project, MethodParameterInjection methodParameterInjection) {
         final AbstractInjectionPanel panel = new MethodParameterPanel(methodParameterInjection, project);
         panel.reset();
         final DialogBuilder builder = new DialogBuilder(project);
@@ -175,7 +175,7 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return null;
     }
 
-    public BaseInjection createInjection(final Element element) {
+    public BaseInjection createInjection( Element element) {
         if (element.getName().equals(MethodParameterInjection.class.getSimpleName())) {
             return new MethodParameterInjection();
         }
@@ -184,12 +184,12 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         }
     }
 
-    private static boolean doInjectInJava(final Project project,
-                                          final PsiElement psiElement,
+    private static boolean doInjectInJava( Project project,
+                                          PsiElement psiElement,
                                           PsiLanguageInjectionHost host,
-                                          final String languageId) {
-        final PsiElement target = ContextComputationProcessor.getTopLevelInjectionTarget(psiElement);
-        final PsiElement parent = target.getParent();
+                                          String languageId) {
+        PsiElement target = ContextComputationProcessor.getTopLevelInjectionTarget(psiElement);
+        PsiElement parent = target.getParent();
         if (parent instanceof PsiReturnStatement ||
             parent instanceof PsiMethod ||
             parent instanceof PsiNameValuePair) {
@@ -199,9 +199,9 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
             return doInjectInJavaMethod(project, findPsiMethod(parent), findParameterIndex(target, (PsiExpressionList) parent), host, languageId);
         }
         else if (parent instanceof PsiAssignmentExpression) {
-            final PsiExpression psiExpression = ((PsiAssignmentExpression) parent).getLExpression();
+            PsiExpression psiExpression = ((PsiAssignmentExpression) parent).getLExpression();
             if (psiExpression instanceof PsiReferenceExpression) {
-                final PsiElement element = ((PsiReferenceExpression) psiExpression).resolve();
+                PsiElement element = ((PsiReferenceExpression) psiExpression).resolve();
                 if (element != null) {
                     return doInjectInJava(project, element, host, languageId);
                 }
@@ -220,14 +220,14 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return false;
     }
 
-    public static boolean doAddLanguageAnnotation(final Project project,
+    public static boolean doAddLanguageAnnotation( Project project,
                                                   final PsiModifierListOwner modifierListOwner,
                                                   PsiLanguageInjectionHost host,
                                                   final String languageId) {
         if (modifierListOwner.getModifierList() == null || !PsiUtil.isLanguageLevel5OrHigher(modifierListOwner)) {
             return false;
         }
-        final Configuration.AdvancedConfiguration configuration = Configuration.getProjectInstance(project).getAdvancedConfiguration();
+        Configuration.AdvancedConfiguration configuration = Configuration.getProjectInstance(project).getAdvancedConfiguration();
         if (!configuration.isSourceModificationAllowed()) {
             // todo add languageId comment
             host.putUserData(LanguageInjectionSupport.FIX_KEY, host1 -> {
@@ -245,15 +245,15 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         }
 
         new WriteCommandAction(modifierListOwner.getProject(), modifierListOwner.getContainingFile()) {
-            protected void run(final Result result) throws Throwable {
+            protected void run( Result result) throws Throwable {
                 JVMElementFactory factory = JVMElementFactories.getFactory(modifierListOwner.getLanguage(), modifierListOwner.getProject());
                 if (factory == null) {
                     factory = JavaPsiFacade.getElementFactory(modifierListOwner.getProject());
                 }
-                final PsiAnnotation annotation = factory.createAnnotationFromText("@" + AnnotationUtil.LANGUAGE + "(\"" + languageId + "\")", modifierListOwner);
-                final PsiModifierList list = modifierListOwner.getModifierList();
+                PsiAnnotation annotation = factory.createAnnotationFromText("@" + AnnotationUtil.LANGUAGE + "(\"" + languageId + "\")", modifierListOwner);
+                PsiModifierList list = modifierListOwner.getModifierList();
                 assert list != null;
-                final PsiAnnotation existingAnnotation = list.findAnnotation(AnnotationUtil.LANGUAGE);
+                PsiAnnotation existingAnnotation = list.findAnnotation(AnnotationUtil.LANGUAGE);
                 if (existingAnnotation != null) {
                     existingAnnotation.replace(annotation);
                 }
@@ -266,10 +266,10 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return true;
     }
 
-    public static boolean doInjectInJavaMethod(final Project project,
-                                               @Nullable final PsiMethod psiMethod,
-                                               final int parameterIndex,
-                                               PsiLanguageInjectionHost host, final String languageId) {
+    public static boolean doInjectInJavaMethod( Project project,
+                                               @Nullable PsiMethod psiMethod,
+                                               int parameterIndex,
+                                               PsiLanguageInjectionHost host, String languageId) {
         if (psiMethod == null) {
             return false;
         }
@@ -279,25 +279,25 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         if (parameterIndex >= psiMethod.getParameterList().getParametersCount()) {
             return false;
         }
-        final PsiModifierList methodModifiers = psiMethod.getModifierList();
+        PsiModifierList methodModifiers = psiMethod.getModifierList();
         if (methodModifiers.hasModifierProperty(PsiModifier.PRIVATE) || methodModifiers.hasModifierProperty(PsiModifier.PACKAGE_LOCAL)) {
             return doAddLanguageAnnotation(project, parameterIndex >= 0 ? psiMethod.getParameterList().getParameters()[parameterIndex] : psiMethod,
                 host, languageId);
         }
-        final PsiClass containingClass = psiMethod.getContainingClass();
+        PsiClass containingClass = psiMethod.getContainingClass();
         assert containingClass != null;
-        final PsiModifierList classModifiers = containingClass.getModifierList();
+        PsiModifierList classModifiers = containingClass.getModifierList();
         if (classModifiers != null && (classModifiers.hasModifierProperty(PsiModifier.PRIVATE) || classModifiers.hasModifierProperty(PsiModifier.PACKAGE_LOCAL))) {
             return doAddLanguageAnnotation(project, parameterIndex >= 0 ? psiMethod.getParameterList().getParameters()[parameterIndex] : psiMethod,
                 host, languageId);
         }
 
-        final String className = containingClass.getQualifiedName();
+        String className = containingClass.getQualifiedName();
         assert className != null;
-        final MethodParameterInjection injection = new MethodParameterInjection();
+        MethodParameterInjection injection = new MethodParameterInjection();
         injection.setInjectedLanguageId(languageId);
         injection.setClassName(className);
-        final MethodInfo info = createMethodInfo(psiMethod);
+        MethodInfo info = createMethodInfo(psiMethod);
         if (parameterIndex < 0) {
             info.setReturnFlag(true);
         }
@@ -310,21 +310,21 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return true;
     }
 
-    static int findParameterIndex(final PsiElement target, final PsiExpressionList parent) {
-        final int idx = Arrays.<PsiElement>asList(parent.getExpressions()).indexOf(target);
+    static int findParameterIndex( PsiElement target, PsiExpressionList parent) {
+        int idx = Arrays.<PsiElement>asList(parent.getExpressions()).indexOf(target);
         return idx < 0 ? -2 : idx;
     }
 
     @Nullable
-    static PsiMethod findPsiMethod(final PsiElement parent) {
+    static PsiMethod findPsiMethod( PsiElement parent) {
         if (parent instanceof PsiNameValuePair) {
-            final PsiAnnotation annotation = PsiTreeUtil.getParentOfType(parent, PsiAnnotation.class);
+            PsiAnnotation annotation = PsiTreeUtil.getParentOfType(parent, PsiAnnotation.class);
             if (annotation != null) {
-                final PsiJavaCodeReferenceElement referenceElement = annotation.getNameReferenceElement();
+                PsiJavaCodeReferenceElement referenceElement = annotation.getNameReferenceElement();
                 if (referenceElement != null) {
                     PsiElement resolved = referenceElement.resolve();
                     if (resolved != null) {
-                        final String name = ((PsiNameValuePair) parent).getName();
+                        String name = ((PsiNameValuePair) parent).getName();
                         PsiMethod[] methods = ((PsiClass) resolved).findMethodsByName(name == null ? PsiAnnotation.DEFAULT_REFERENCED_METHOD_NAME : name, false);
                         if (methods.length == 1) {
                             return methods[0];
@@ -333,7 +333,7 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
                 }
             }
         }
-        final PsiMethod first;
+        PsiMethod first;
         if (parent.getParent() instanceof PsiCallExpression) {
             first = ((PsiCallExpression) parent.getParent()).resolveMethod();
         }
@@ -343,11 +343,11 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         if (first == null || first.getContainingClass() == null) {
             return null;
         }
-        final LinkedList<PsiMethod> methods = new LinkedList<PsiMethod>();
+        LinkedList<PsiMethod> methods = new LinkedList<PsiMethod>();
         methods.add(first);
         while (!methods.isEmpty()) {
-            final PsiMethod method = methods.removeFirst();
-            final PsiClass psiClass = method.getContainingClass();
+            PsiMethod method = methods.removeFirst();
+            PsiClass psiClass = method.getContainingClass();
             if (psiClass != null && psiClass.getQualifiedName() != null) {
                 return method;
             }
@@ -358,19 +358,19 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return null;
     }
 
-    private static void doEditInjection(final Project project, final MethodParameterInjection template, final PsiMethod contextMethod) {
-        final Configuration configuration = InjectorUtils.getEditableInstance(project);
-        final BaseInjection baseTemplate = new BaseInjection(template.getSupportId()).copyFrom(template);
-        final MethodParameterInjection allMethodParameterInjection = createFrom(project, baseTemplate, contextMethod, true);
+    private static void doEditInjection( Project project, MethodParameterInjection template, PsiMethod contextMethod) {
+        Configuration configuration = InjectorUtils.getEditableInstance(project);
+        BaseInjection baseTemplate = new BaseInjection(template.getSupportId()).copyFrom(template);
+        MethodParameterInjection allMethodParameterInjection = createFrom(project, baseTemplate, contextMethod, true);
         // find existing injection for this class.
-        final BaseInjection originalInjection = configuration.findExistingInjection(allMethodParameterInjection);
-        final MethodParameterInjection methodParameterInjection;
+        BaseInjection originalInjection = configuration.findExistingInjection(allMethodParameterInjection);
+        MethodParameterInjection methodParameterInjection;
         if (originalInjection == null) {
             methodParameterInjection = template;
         }
         else {
-            final BaseInjection originalCopy = originalInjection.copy();
-            final InjectionPlace currentPlace = template.getInjectionPlaces()[0];
+            BaseInjection originalCopy = originalInjection.copy();
+            InjectionPlace currentPlace = template.getInjectionPlaces()[0];
             originalCopy.mergeOriginalPlacesFrom(template, true);
             originalCopy.setPlaceEnabled(currentPlace.getText(), true);
             methodParameterInjection = createFrom(project, originalCopy, contextMethod, false);
@@ -381,7 +381,7 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
                 return;
             }
 
-            final BaseInjection newInjection = new BaseInjection(methodParameterInjection.getSupportId()).copyFrom(methodParameterInjection);
+            BaseInjection newInjection = new BaseInjection(methodParameterInjection.getSupportId()).copyFrom(methodParameterInjection);
             if (originalInjection != null) {
                 newInjection.mergeOriginalPlacesFrom(originalInjection, true);
             }
@@ -419,31 +419,31 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         }.processInjections();
     }
 
-    private static MethodParameterInjection createFrom(final Project project,
-                                                       final BaseInjection injection,
-                                                       final PsiMethod contextMethod,
-                                                       final boolean includeAllPlaces) {
-        final PsiClass[] classes;
-        final String className;
+    private static MethodParameterInjection createFrom( Project project,
+                                                       BaseInjection injection,
+                                                       PsiMethod contextMethod,
+                                                       boolean includeAllPlaces) {
+        PsiClass[] classes;
+        String className;
         if (contextMethod != null) {
-            final PsiClass psiClass = contextMethod.getContainingClass();
+            PsiClass psiClass = contextMethod.getContainingClass();
             className = psiClass == null ? "" : StringUtil.notNullize(psiClass.getQualifiedName());
             classes = psiClass == null ? PsiClass.EMPTY_ARRAY : new PsiClass[]{psiClass};
         }
         else {
             String found = null;
-            final Pattern pattern = Pattern.compile(".*definedInClass\\(\"([^\"]*)\"\\)+");
+            Pattern pattern = Pattern.compile(".*definedInClass\\(\"([^\"]*)\"\\)+");
             for (InjectionPlace place : injection.getInjectionPlaces()) {
-                final Matcher matcher = pattern.matcher(place.getText());
+                Matcher matcher = pattern.matcher(place.getText());
                 if (matcher.matches()) {
                     found = matcher.group(1);
                 }
             }
             if (found == null) {
                 // hack to guess at least the class name
-                final Matcher matcher = ourPresentationPattern.matcher(injection.getDisplayName());
+                Matcher matcher = ourPresentationPattern.matcher(injection.getDisplayName());
                 if (matcher.matches()) {
-                    final String pkg = matcher.group(2);
+                    String pkg = matcher.group(2);
                     found = pkg.substring(1, pkg.length() - 1) + "." + matcher.group(1);
                 }
             }
@@ -451,41 +451,41 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
                 .allScope(project)) : PsiClass.EMPTY_ARRAY;
             className = StringUtil.notNullize(classes.length == 0 ? found : classes[0].getQualifiedName());
         }
-        final MethodParameterInjection result = new MethodParameterInjection();
+        MethodParameterInjection result = new MethodParameterInjection();
         result.copyFrom(injection);
         result.setInjectionPlaces(InjectionPlace.EMPTY_ARRAY);
         result.setClassName(className);
-        final ArrayList<MethodInfo> infos = new ArrayList<MethodInfo>();
+        ArrayList<MethodInfo> infos = new ArrayList<MethodInfo>();
         if (classes.length > 0) {
-            final Set<String> visitedSignatures = new HashSet<String>();
-            final PatternCompiler<PsiElement> compiler = injection.getCompiler();
+            Set<String> visitedSignatures = new HashSet<String>();
+            PatternCompiler<PsiElement> compiler = injection.getCompiler();
             for (PsiClass psiClass : classes) {
                 for (PsiMethod method : psiClass.getMethods()) {
-                    final PsiModifierList modifiers = method.getModifierList();
+                    PsiModifierList modifiers = method.getModifierList();
                     if (modifiers.hasModifierProperty(PsiModifier.PRIVATE) || modifiers.hasModifierProperty(PsiModifier.PACKAGE_LOCAL)) {
                         continue;
                     }
                     boolean add = false;
-                    final MethodInfo methodInfo = createMethodInfo(method);
+                    MethodInfo methodInfo = createMethodInfo(method);
                     if (!visitedSignatures.add(methodInfo.getMethodSignature())) {
                         continue;
                     }
                     if (isInjectable(method.getReturnType(), method.getProject())) {
-                        final int parameterIndex = -1;
+                        int parameterIndex = -1;
                         int index = ArrayUtil.find(injection.getInjectionPlaces(), new InjectionPlace(
                             compiler.compileElementPattern(getPatternStringForJavaPlace(method, parameterIndex)), true));
-                        final InjectionPlace place = index > -1 ? injection.getInjectionPlaces()[index] : null;
+                        InjectionPlace place = index > -1 ? injection.getInjectionPlaces()[index] : null;
                         methodInfo.setReturnFlag(place != null && place.isEnabled() || includeAllPlaces);
                         add = true;
                     }
-                    final PsiParameter[] parameters = method.getParameterList().getParameters();
+                    PsiParameter[] parameters = method.getParameterList().getParameters();
                     for (int i = 0; i < parameters.length; i++) {
-                        final PsiParameter p = parameters[i];
+                        PsiParameter p = parameters[i];
                         if (isInjectable(p.getType(), p.getProject())) {
                             int index = ArrayUtil.find(injection.getInjectionPlaces(),
                                 new InjectionPlace(compiler.compileElementPattern(getPatternStringForJavaPlace(method, i)),
                                     true));
-                            final InjectionPlace place = index > -1 ? injection.getInjectionPlaces()[index] : null;
+                            InjectionPlace place = index > -1 ? injection.getInjectionPlaces()[index] : null;
                             methodInfo.getParamFlags()[i] = place != null && place.isEnabled() || includeAllPlaces;
                             add = true;
                         }
@@ -510,10 +510,10 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return result;
     }
 
-    public static String getPatternStringForJavaPlace(final PsiMethod method, final int parameterIndex) {
-        final PsiClass psiClass = method.getContainingClass();
-        final String className = psiClass == null ? "" : StringUtil.notNullize(psiClass.getQualifiedName());
-        final String signature = createMethodInfo(method).getMethodSignature();
+    public static String getPatternStringForJavaPlace( PsiMethod method, int parameterIndex) {
+        PsiClass psiClass = method.getContainingClass();
+        String className = psiClass == null ? "" : StringUtil.notNullize(psiClass.getQualifiedName());
+        String signature = createMethodInfo(method).getMethodSignature();
         return MethodParameterInjection.getPatternStringForJavaPlace(method.getName(), getParameterTypesString(signature), parameterIndex, className);
     }
 
@@ -522,8 +522,8 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         return new AnAction[]{
             new AnAction("Java Parameter", null, AllIcons.Nodes.Parameter) {
                 @Override
-                public void actionPerformed(final AnActionEvent e) {
-                    final BaseInjection injection = showInjectionUI(project, new MethodParameterInjection());
+                public void actionPerformed( AnActionEvent e) {
+                    BaseInjection injection = showInjectionUI(project, new MethodParameterInjection());
                     if (injection != null) {
                         consumer.accept(injection);
                     }
@@ -536,13 +536,13 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
     public AnAction createEditAction(final Project project, final Supplier<BaseInjection> producer) {
         return new AnAction() {
             @Override
-            public void actionPerformed(final AnActionEvent e) {
-                final BaseInjection originalInjection = producer.get();
-                final MethodParameterInjection injection = createFrom(project, originalInjection, null, false);
+            public void actionPerformed( AnActionEvent e) {
+                BaseInjection originalInjection = producer.get();
+                MethodParameterInjection injection = createFrom(project, originalInjection, null, false);
                 if (injection != null) {
-                    final boolean mergeEnabled = !project.isInitialized() ||
+                    boolean mergeEnabled = !project.isInitialized() ||
                         JavaPsiFacade.getInstance(project).findClass(injection.getClassName(), GlobalSearchScope.allScope(project)) == null;
-                    final BaseInjection newInjection = showInjectionUI(project, injection);
+                    BaseInjection newInjection = showInjectionUI(project, injection);
                     if (newInjection != null) {
                         newInjection.mergeOriginalPlacesFrom(originalInjection, mergeEnabled);
                         originalInjection.copyFrom(newInjection);
@@ -558,8 +558,8 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
     private final static Pattern ourPresentationPattern = Pattern.compile("(.+)(\\(\\S+(?:\\.\\S+)+\\))");
 
     @Override
-    public void setupPresentation(final BaseInjection injection, final SimpleColoredText presentation, final boolean isSelected) {
-        final Matcher matcher = ourPresentationPattern.matcher(injection.getDisplayName());
+    public void setupPresentation( BaseInjection injection, SimpleColoredText presentation, boolean isSelected) {
+        Matcher matcher = ourPresentationPattern.matcher(injection.getDisplayName());
         if (matcher.matches()) {
             presentation.append(matcher.group(1), SimpleTextAttributes.REGULAR_ATTRIBUTES);
             presentation.append(matcher.group(2), isSelected ? SimpleTextAttributes.REGULAR_ATTRIBUTES : SimpleTextAttributes.GRAY_ATTRIBUTES);

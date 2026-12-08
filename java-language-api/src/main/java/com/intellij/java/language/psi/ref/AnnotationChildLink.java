@@ -45,13 +45,15 @@ public class AnnotationChildLink extends PsiChildLink<PsiModifierListOwner, PsiA
   public PsiAnnotation findLinkedChild(@Nullable PsiModifierListOwner member) {
     if (member == null) return null;
 
-    final PsiModifierList modifierList = member.getModifierList();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiModifierList modifierList = member.getModifierList();
     return modifierList != null ? modifierList.findAnnotation(myAnnoFqn) : null;
   }
 
   @Override
   public PsiAnnotation createChild(PsiModifierListOwner member) throws IncorrectOperationException {
-    final PsiModifierList modifierList = member.getModifierList();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiModifierList modifierList = member.getModifierList();
     assert modifierList != null;
     return modifierList.addAnnotation(myAnnoFqn);
   }

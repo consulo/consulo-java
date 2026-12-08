@@ -168,11 +168,11 @@ public class PsiTryStatementImpl extends CompositePsiElement implements PsiTrySt
   }
 
   @Override
-  public boolean processDeclarations(final PsiScopeProcessor processor,
-                                     final ResolveState state,
-                                     final PsiElement lastParent,
-                                     final PsiElement place) {
-    final PsiResourceList resourceList = getResourceList();
+  public boolean processDeclarations( PsiScopeProcessor processor,
+                                     ResolveState state,
+                                     PsiElement lastParent,
+                                     PsiElement place) {
+    PsiResourceList resourceList = getResourceList();
     if (resourceList != null && lastParent instanceof PsiCodeBlock && lastParent == getTryBlock()) {
       return PsiImplUtil.processDeclarationsInResourceList(resourceList, processor, state, lastParent);
     }

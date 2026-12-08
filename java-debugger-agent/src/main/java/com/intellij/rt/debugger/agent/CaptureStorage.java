@@ -131,7 +131,7 @@ public final class CaptureStorage {
 
   @SuppressWarnings("unused")
   public static void captureThrowable(final Throwable throwable) {
-    final ThreadLocalContext context = CURRENT_CONTEXT.get();
+    ThreadLocalContext context = CURRENT_CONTEXT.get();
     if (!ENABLED || context.throwableCaptureDisabled) {
       return;
     }
@@ -268,7 +268,7 @@ public final class CaptureStorage {
     T call();
   }
 
-  private static boolean runWithOverheadTrackingAndWithoutThrowableCapture(ThreadLocalContext context, final Runnable runnable) {
+  private static boolean runWithOverheadTrackingAndWithoutThrowableCapture(ThreadLocalContext context, Runnable runnable) {
   // It's better to disable throwable instrumentation inside our own code for ease of debugging.
     boolean oldValue = context.throwableCaptureDisabled;
     context.throwableCaptureDisabled = true;
@@ -279,7 +279,7 @@ public final class CaptureStorage {
     }
   }
 
-  private static void runWithoutThrowableCapture(ThreadLocalContext context, final Runnable runnable) {
+  private static void runWithoutThrowableCapture(ThreadLocalContext context, Runnable runnable) {
     // It's better to disable throwable instrumentation inside our own code for ease of debugging.
     boolean oldValue = context.throwableCaptureDisabled;
     context.throwableCaptureDisabled = true;

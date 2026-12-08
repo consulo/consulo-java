@@ -74,8 +74,8 @@ public class UnBoxingEvaluator implements Evaluator
 		}
 		if(value instanceof ObjectReference)
 		{
-			final String valueTypeName = ((ObjectReference) value).type().name();
-			final Couple<String> pair = TYPES_TO_CONVERSION_METHOD_MAP.get(valueTypeName);
+			String valueTypeName = ((ObjectReference) value).type().name();
+			Couple<String> pair = TYPES_TO_CONVERSION_METHOD_MAP.get(valueTypeName);
 			if(pair != null)
 			{
 				return convertToPrimitive(context, (ObjectReference) value, pair.getFirst(), pair.getSecond());
@@ -84,7 +84,7 @@ public class UnBoxingEvaluator implements Evaluator
 		return value;
 	}
 
-	private static Value convertToPrimitive(EvaluationContextImpl context, ObjectReference value, final String conversionMethodName, String conversionMethodSignature) throws EvaluateException
+	private static Value convertToPrimitive(EvaluationContextImpl context, ObjectReference value, String conversionMethodName, String conversionMethodSignature) throws EvaluateException
 	{
 		// for speedup first try value field
 		Value primitiveValue = getInnerPrimitiveValue(value);

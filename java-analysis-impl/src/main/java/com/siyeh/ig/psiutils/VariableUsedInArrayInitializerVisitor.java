@@ -46,8 +46,8 @@ class VariableUsedInArrayInitializerVisitor extends JavaRecursiveElementVisitor 
       return;
     }
     super.visitArrayInitializerExpression(expression);
-    final PsiExpression[] initializers = expression.getInitializers();
-    for (final PsiExpression initializer : initializers) {
+    PsiExpression[] initializers = expression.getInitializers();
+    for ( PsiExpression initializer : initializers) {
       if (VariableAccessUtils.mayEvaluateToVariable(initializer, variable)) {
         passed = true;
       }

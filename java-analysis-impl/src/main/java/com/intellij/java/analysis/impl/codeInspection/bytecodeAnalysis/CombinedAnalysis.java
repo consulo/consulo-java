@@ -99,8 +99,8 @@ final class CombinedAnalysis
 
 	final Equation notNullParamEquation(int i, boolean stable)
 	{
-		final EKey key = new EKey(method, new Direction.In(i, false), stable);
-		final Result result;
+		EKey key = new EKey(method, new Direction.In(i, false), stable);
+		Result result;
 		if(interpreter.dereferencedParams[i])
 		{
 			result = Value.NotNull;
@@ -127,8 +127,8 @@ final class CombinedAnalysis
 
 	final Equation nullableParamEquation(int i, boolean stable)
 	{
-		final EKey key = new EKey(method, new In(i, true), stable);
-		final Result result;
+		EKey key = new EKey(method, new In(i, true), stable);
+		Result result;
 		if(interpreter.dereferencedParams[i] || interpreter.notNullableParams[i] || returnValue instanceof NthParamValue && ((NthParamValue) returnValue).n == i)
 		{
 			result = Value.Top;
@@ -156,9 +156,9 @@ final class CombinedAnalysis
 	@Nullable
 	final Equation contractEquation(int i, Value inValue, boolean stable)
 	{
-		final InOut direction = new InOut(i, inValue);
-		final EKey key = new EKey(method, direction, stable);
-		final Result result;
+		InOut direction = new InOut(i, inValue);
+		EKey key = new EKey(method, direction, stable);
+		Result result;
 		if(exception || (inValue == Value.Null && interpreter.dereferencedParams[i]))
 		{
 			result = Value.Bot;
@@ -210,8 +210,8 @@ final class CombinedAnalysis
 	@Nullable
 	final Equation failEquation(boolean stable)
 	{
-		final EKey key = new EKey(method, Throw, stable);
-		final Result result;
+		EKey key = new EKey(method, Throw, stable);
+		Result result;
 		if(exception)
 		{
 			result = Value.Fail;
@@ -232,9 +232,9 @@ final class CombinedAnalysis
 	@Nullable
 	final Equation failEquation(int i, Value inValue, boolean stable)
 	{
-		final InThrow direction = new InThrow(i, inValue);
-		final EKey key = new EKey(method, direction, stable);
-		final Result result;
+		InThrow direction = new InThrow(i, inValue);
+		EKey key = new EKey(method, direction, stable);
+		Result result;
 		if(exception)
 		{
 			result = Value.Fail;
@@ -274,8 +274,8 @@ final class CombinedAnalysis
 	@Nullable
 	private static Equation outEquation(boolean exception, Member member, BasicValue returnValue, boolean stable)
 	{
-		final EKey key = new EKey(member, Out, stable);
-		final Result result;
+		EKey key = new EKey(member, Out, stable);
+		Result result;
 		if(exception)
 		{
 			result = Value.Bot;
@@ -312,8 +312,8 @@ final class CombinedAnalysis
 
 	final Equation nullableResultEquation(boolean stable)
 	{
-		final EKey key = new EKey(method, NullableOut, stable);
-		final Result result;
+		EKey key = new EKey(method, NullableOut, stable);
+		Result result;
 		if(exception ||
 				returnValue instanceof Trackable && interpreter.dereferencedValues[((Trackable) returnValue).getOriginInsnIndex()])
 		{

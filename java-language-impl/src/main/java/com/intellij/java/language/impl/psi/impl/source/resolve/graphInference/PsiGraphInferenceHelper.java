@@ -42,11 +42,11 @@ public class PsiGraphInferenceHelper implements PsiInferenceHelper {
                                                  PsiSubstitutor partialSubstitutor,
                                                  @Nullable PsiElement parent,
                                                  ParameterTypeInferencePolicy policy) {
-    final PsiSubstitutor substitutor;
+    PsiSubstitutor substitutor;
     if (parent != null) {
       substitutor = inferTypeArguments(new PsiTypeParameter[]{typeParameter}, parameters, arguments, partialSubstitutor, parent, policy, PsiUtil.getLanguageLevel(parent));
     } else {
-      final InferenceSession inferenceSession = new InferenceSession(new PsiTypeParameter[]{typeParameter}, partialSubstitutor, myManager, null);
+      InferenceSession inferenceSession = new InferenceSession(new PsiTypeParameter[]{typeParameter}, partialSubstitutor, myManager, null);
       inferenceSession.initExpressionConstraints(parameters, arguments, null);
       substitutor = inferenceSession.infer();
     }
@@ -102,8 +102,8 @@ public class PsiGraphInferenceHelper implements PsiInferenceHelper {
     if (arg == null) {
       return PsiType.NULL;
     }
-    final PsiType[] leftTypes;
-    final PsiType[] rightTypes;
+    PsiType[] leftTypes;
+    PsiType[] rightTypes;
     if (isContraVariantPosition) {
       leftTypes = new PsiType[]{param};
       rightTypes = new PsiType[]{arg};
@@ -111,9 +111,9 @@ public class PsiGraphInferenceHelper implements PsiInferenceHelper {
       leftTypes = new PsiType[]{arg};
       rightTypes = new PsiType[]{param};
     }
-    final PsiTypeParameterListOwner owner = typeParam.getOwner();
-    final PsiTypeParameter[] typeParams = owner != null ? owner.getTypeParameters() : new PsiTypeParameter[]{typeParam};
-    final InferenceSession inferenceSession = new InferenceSession(typeParams, leftTypes, rightTypes, PsiSubstitutor.EMPTY, myManager, null);
+    PsiTypeParameterListOwner owner = typeParam.getOwner();
+    PsiTypeParameter[] typeParams = owner != null ? owner.getTypeParameters() : new PsiTypeParameter[]{typeParam};
+    InferenceSession inferenceSession = new InferenceSession(typeParams, leftTypes, rightTypes, PsiSubstitutor.EMPTY, myManager, null);
     if (inferenceSession.isProperType(inferenceSession.substituteWithInferenceVariables(param)) && inferenceSession.isProperType(inferenceSession.substituteWithInferenceVariables(arg))) {
       boolean proceed = false;
       for (PsiClassType classType : typeParam.getExtendsListTypes()) {
@@ -126,7 +126,7 @@ public class PsiGraphInferenceHelper implements PsiInferenceHelper {
         return PsiType.NULL;
       }
     }
-    final PsiSubstitutor substitutor = inferenceSession.infer();
+    PsiSubstitutor substitutor = inferenceSession.infer();
     return substitutor.substitute(typeParam);
   }
 }

@@ -89,7 +89,7 @@ public class PsiInlineDocTagImpl extends CompositePsiElement implements PsiInlin
 
   @Override
   public String getName() {
-    final PsiElement nameElement = getNameElement();
+    PsiElement nameElement = getNameElement();
     if (nameElement == null) {
       return "";
     }

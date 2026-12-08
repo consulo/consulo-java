@@ -51,9 +51,9 @@ public class CompoundTypeRenderer extends CompoundNodeRenderer
 
 	public void setLabelRenderer(ValueLabelRenderer labelRenderer)
 	{
-		final ValueLabelRenderer prevRenderer = getLabelRenderer();
+		ValueLabelRenderer prevRenderer = getLabelRenderer();
 		super.setLabelRenderer(isBaseRenderer(labelRenderer) ? null : labelRenderer);
-		final ValueLabelRenderer currentRenderer = getLabelRenderer();
+		ValueLabelRenderer currentRenderer = getLabelRenderer();
 		if(prevRenderer != currentRenderer)
 		{
 			if(currentRenderer instanceof TypeRenderer)
@@ -65,9 +65,9 @@ public class CompoundTypeRenderer extends CompoundNodeRenderer
 
 	public void setChildrenRenderer(ChildrenRenderer childrenRenderer)
 	{
-		final ChildrenRenderer prevRenderer = getChildrenRenderer();
+		ChildrenRenderer prevRenderer = getChildrenRenderer();
 		super.setChildrenRenderer(isBaseRenderer(childrenRenderer) ? null : childrenRenderer);
-		final ChildrenRenderer currentRenderer = getChildrenRenderer();
+		ChildrenRenderer currentRenderer = getChildrenRenderer();
 		if(prevRenderer != currentRenderer)
 		{
 			if(currentRenderer instanceof TypeRenderer)
@@ -79,7 +79,7 @@ public class CompoundTypeRenderer extends CompoundNodeRenderer
 
 	public ChildrenRenderer getChildrenRenderer()
 	{
-		final ChildrenRenderer childrenRenderer = super.getChildrenRenderer();
+		ChildrenRenderer childrenRenderer = super.getChildrenRenderer();
 		return childrenRenderer != null ? childrenRenderer : getDefaultRenderer();
 	}
 
@@ -95,21 +95,21 @@ public class CompoundTypeRenderer extends CompoundNodeRenderer
 
 	public ValueLabelRenderer getLabelRenderer()
 	{
-		final ValueLabelRenderer labelRenderer = super.getLabelRenderer();
+		ValueLabelRenderer labelRenderer = super.getLabelRenderer();
 		return labelRenderer != null ? labelRenderer : getDefaultRenderer();
 	}
 
 	private ChildrenRenderer getRawChildrenRenderer()
 	{
 		NodeRenderer classRenderer = getDefaultRenderer();
-		final ChildrenRenderer originalRenderer = super.getChildrenRenderer();
+		ChildrenRenderer originalRenderer = super.getChildrenRenderer();
 		return originalRenderer == classRenderer ? null : originalRenderer;
 	}
 
 	private ValueLabelRenderer getRawLabelRenderer()
 	{
 		NodeRenderer classRenderer = getDefaultRenderer();
-		final ValueLabelRenderer originalRenderer = super.getLabelRenderer();
+		ValueLabelRenderer originalRenderer = super.getLabelRenderer();
 		return originalRenderer == classRenderer ? null : originalRenderer;
 	}
 
@@ -133,7 +133,7 @@ public class CompoundTypeRenderer extends CompoundNodeRenderer
 		myProperties.setClassName(name);
 		if(getRawLabelRenderer() != null)
 		{
-			final ValueLabelRenderer originalLabelRenderer = super.getLabelRenderer();
+			ValueLabelRenderer originalLabelRenderer = super.getLabelRenderer();
 			if(originalLabelRenderer instanceof TypeRenderer)
 			{
 				((TypeRenderer) originalLabelRenderer).setClassName(name);
@@ -142,7 +142,7 @@ public class CompoundTypeRenderer extends CompoundNodeRenderer
 
 		if(getRawChildrenRenderer() != null)
 		{
-			final ChildrenRenderer originalChildrenRenderer = super.getChildrenRenderer();
+			ChildrenRenderer originalChildrenRenderer = super.getChildrenRenderer();
 			if(originalChildrenRenderer instanceof TypeRenderer)
 			{
 				((TypeRenderer) originalChildrenRenderer).setClassName(name);

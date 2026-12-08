@@ -64,7 +64,7 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
       annos = new ArrayList<>();
       Collections.addAll(annos, STANDARD_ANNOS);
       for (EntryPointProvider<?> extension : Application.get().getExtensionList(EntryPointProvider.class)) {
-        final String[] ignoredAnnotations = extension.getIgnoreAnnotations();
+        String[] ignoredAnnotations = extension.getIgnoreAnnotations();
         if (ignoredAnnotations != null) {
           ContainerUtil.addAll(annos, ignoredAnnotations);
         }
@@ -100,12 +100,12 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
   public void loadState(Element element) {
     Element entryPointsElement = element.getChild("entry_points");
     if (entryPointsElement != null) {
-      final String version = entryPointsElement.getAttributeValue(VERSION_ATTR);
+      String version = entryPointsElement.getAttributeValue(VERSION_ATTR);
       if (!Comparing.strEqual(version, VERSION)) {
         convert(entryPointsElement, myPersistentEntryPoints);
       } else {
         List content = entryPointsElement.getChildren();
-        for (final Object aContent : content) {
+        for ( Object aContent : content) {
           Element entryElement = (Element) aContent;
           if (ENTRY_POINT_ATTR.equals(entryElement.getName())) {
             SmartRefElementPointerImpl entryPoint = new SmartRefElementPointerImpl(entryElement);
@@ -131,7 +131,7 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     return element;
   }
 
-  public static void writeExternal(final Element element, final Map<String, SmartRefElementPointer> persistentEntryPoints, final JDOMExternalizableStringList additional_annotations) {
+  public static void writeExternal( Element element, Map<String, SmartRefElementPointer> persistentEntryPoints, JDOMExternalizableStringList additional_annotations) {
     Element entryPointsElement = new Element("entry_points");
     entryPointsElement.setAttribute(VERSION_ATTR, VERSION);
     for (SmartRefElementPointer entryPoint : persistentEntryPoints.values()) {
@@ -207,12 +207,12 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
       ((RefElementImpl) newEntryPoint).setEntry(true);
     } else {
       if (myPersistentEntryPoints.get(newEntryPoint.getExternalName()) == null) {
-        final SmartRefElementPointerImpl entry = new SmartRefElementPointerImpl(newEntryPoint, true);
+        SmartRefElementPointerImpl entry = new SmartRefElementPointerImpl(newEntryPoint, true);
         myPersistentEntryPoints.put(entry.getFQName(), entry);
         ((RefElementImpl) newEntryPoint).setEntry(true);
         ((RefElementImpl) newEntryPoint).setPermanentEntry(true);
         if (entry.isPersistent()) { //do save entry points
-          final EntryPointsManager entryPointsManager = getInstance(newEntryPoint.getElement().getProject());
+          EntryPointsManager entryPointsManager = getInstance(newEntryPoint.getElement().getProject());
           if (this != entryPointsManager) {
             entryPointsManager.addEntryPoint(newEntryPoint, true);
           }
@@ -252,8 +252,8 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     }
 
     if (anEntryPoint.isPermanentEntry() && anEntryPoint.isValid()) {
-      final Project project = anEntryPoint.getElement().getProject();
-      final EntryPointsManager entryPointsManager = getInstance(project);
+      Project project = anEntryPoint.getElement().getProject();
+      EntryPointsManager entryPointsManager = getInstance(project);
       if (this != entryPointsManager) {
         entryPointsManager.removeEntryPoint(anEntryPoint);
       }
@@ -266,7 +266,7 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     List<RefElement> entries = new ArrayList<RefElement>();
     Collection<SmartRefElementPointer> collection = myPersistentEntryPoints.values();
     for (SmartRefElementPointer refElementPointer : collection) {
-      final RefEntity elt = refElementPointer.getRefElement();
+      RefEntity elt = refElementPointer.getRefElement();
       if (elt instanceof RefElement) {
         entries.add((RefElement) elt);
       }
@@ -294,7 +294,7 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
         }
       }
 
-      final Iterator<RefElement> it = myTemporaryEntryPoints.iterator();
+      Iterator<RefElement> it = myTemporaryEntryPoints.iterator();
       while (it.hasNext()) {
         RefElement refElement = it.next();
         if (!refElement.isValid()) {
@@ -322,13 +322,13 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     myPersistentEntryPoints.putAll(manager.myPersistentEntryPoints);
   }
 
-  public static void convert(Element element, final Map<String, SmartRefElementPointer> persistentEntryPoints) {
+  public static void convert(Element element, Map<String, SmartRefElementPointer> persistentEntryPoints) {
     List content = element.getChildren();
-    for (final Object aContent : content) {
+    for ( Object aContent : content) {
       Element entryElement = (Element) aContent;
       if (ENTRY_POINT_ATTR.equals(entryElement.getName())) {
         String fqName = entryElement.getAttributeValue(SmartRefElementPointerImpl.FQNAME_ATTR);
-        final String type = entryElement.getAttributeValue(SmartRefElementPointerImpl.TYPE_ATTR);
+        String type = entryElement.getAttributeValue(SmartRefElementPointerImpl.TYPE_ATTR);
         if (Comparing.strEqual(type, RefJavaManager.METHOD)) {
 
           int spaceIdx = fqName.indexOf(' ');
@@ -345,12 +345,12 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
             notype = true;
           }
 
-          final String className = fqName.substring(notype ? 0 : spaceIdx + 1, lastDotIdx);
-          final String methodSignature = notype ? fqName.substring(lastDotIdx + 1) : fqName.substring(0, spaceIdx) + ' ' + fqName.substring(lastDotIdx + 1);
+          String className = fqName.substring(notype ? 0 : spaceIdx + 1, lastDotIdx);
+          String methodSignature = notype ? fqName.substring(lastDotIdx + 1) : fqName.substring(0, spaceIdx) + ' ' + fqName.substring(lastDotIdx + 1);
 
           fqName = className + " " + methodSignature;
         } else if (Comparing.strEqual(type, RefJavaManager.FIELD)) {
-          final int lastDotIdx = fqName.lastIndexOf('.');
+          int lastDotIdx = fqName.lastIndexOf('.');
           if (lastDotIdx > 0 && lastDotIdx < fqName.length() - 2) {
             String className = fqName.substring(0, lastDotIdx);
             String fieldName = fqName.substring(lastDotIdx + 1);
@@ -365,7 +365,7 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     }
   }
 
-  public void setAddNonJavaEntries(final boolean addNonJavaEntries) {
+  public void setAddNonJavaEntries( boolean addNonJavaEntries) {
     myAddNonJavaEntries = addNonJavaEntries;
   }
 

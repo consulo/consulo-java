@@ -144,7 +144,7 @@ public class RunToCursorBreakpoint extends LineBreakpoint<JavaLineBreakpointProp
 	}
 
 	@Override
-	protected boolean isMuted(final DebugProcessImpl debugProcess)
+	protected boolean isMuted( DebugProcessImpl debugProcess)
 	{
 		return false;  // always enabled
 	}

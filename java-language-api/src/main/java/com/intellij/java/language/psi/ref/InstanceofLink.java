@@ -35,7 +35,8 @@ public class InstanceofLink<Parent extends PsiElement, Child extends PsiElement,
 
   @Override
   public CastTo findLinkedChild(@Nullable Parent parent) {
-    final Child existing = myDelegate.findLinkedChild(parent);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Child existing = myDelegate.findLinkedChild(parent);
     return myCastTo.isInstance(existing) ? (CastTo) existing : null;
   }
 

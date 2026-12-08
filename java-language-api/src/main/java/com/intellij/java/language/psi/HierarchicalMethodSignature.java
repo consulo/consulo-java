@@ -32,8 +32,8 @@ public abstract class HierarchicalMethodSignature extends MethodSignatureBackedB
   }
 
   private static PsiType[] getParameterTypes(PsiMethod method) {
-    final PsiParameter[] parameters = method.getParameterList().getParameters();
-    final PsiType[] paramTypes = new PsiType[parameters.length];
+    PsiParameter[] parameters = method.getParameterList().getParameters();
+    PsiType[] paramTypes = new PsiType[parameters.length];
     for (int i = 0; i < paramTypes.length; i++) {
       paramTypes[i] = parameters[i].getType();
     }

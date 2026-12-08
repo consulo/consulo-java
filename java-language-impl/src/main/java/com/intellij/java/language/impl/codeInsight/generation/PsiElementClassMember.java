@@ -32,11 +32,11 @@ public abstract class PsiElementClassMember<T extends PsiDocCommentOwner> extend
   private final T myPsiMember;
   private PsiSubstitutor mySubstitutor;
 
-  protected PsiElementClassMember(final T psiMember, String text) {
+  protected PsiElementClassMember( T psiMember, String text) {
     this(psiMember, PsiSubstitutor.EMPTY, text);
   }
 
-  protected PsiElementClassMember(final T psiMember, final PsiSubstitutor substitutor, String text) {
+  protected PsiElementClassMember( T psiMember, PsiSubstitutor substitutor, String text) {
     super(psiMember, text, IconDescriptorUpdaters.getIcon(psiMember, Iconable.ICON_FLAG_VISIBILITY));
     myPsiMember = psiMember;
     mySubstitutor = substitutor;
@@ -57,8 +57,8 @@ public abstract class PsiElementClassMember<T extends PsiDocCommentOwner> extend
 
   @Override
   public MemberChooserObject getParentNodeDelegate() {
-    final PsiClass psiClass = getContainingClass();
-    final String text = PsiFormatUtil.formatClass(psiClass, PsiFormatUtilBase.SHOW_NAME | PsiFormatUtilBase.SHOW_FQ_NAME);
+    PsiClass psiClass = getContainingClass();
+    String text = PsiFormatUtil.formatClass(psiClass, PsiFormatUtilBase.SHOW_NAME | PsiFormatUtilBase.SHOW_FQ_NAME);
     return new PsiDocCommentOwnerMemberChooserObject(psiClass, text, IconDescriptorUpdaters.getIcon(psiClass, 0));
   }
 

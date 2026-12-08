@@ -128,8 +128,8 @@ public class VirtualMachineProxyImpl extends UserDataHolderBase implements JdiTi
 			}
 			if(!list.isEmpty())
 			{
-				final Set<ReferenceType> candidates = new HashSet<ReferenceType>();
-				final ClassLoaderReference outerLoader = refType.classLoader();
+				Set<ReferenceType> candidates = new HashSet<ReferenceType>();
+				ClassLoaderReference outerLoader = refType.classLoader();
 				for(ReferenceType nested : list)
 				{
 					try
@@ -147,8 +147,8 @@ public class VirtualMachineProxyImpl extends UserDataHolderBase implements JdiTi
 				if(!candidates.isEmpty())
 				{
 					// keep only direct nested types
-					final Set<ReferenceType> nested2 = new HashSet<ReferenceType>();
-					for(final ReferenceType candidate : candidates)
+					Set<ReferenceType> nested2 = new HashSet<ReferenceType>();
+					for( ReferenceType candidate : candidates)
 					{
 						nested2.addAll(nestedTypes(candidate));
 					}
@@ -205,10 +205,10 @@ public class VirtualMachineProxyImpl extends UserDataHolderBase implements JdiTi
 		{
 			myAllThreadsDirty = false;
 
-			final List<ThreadReference> currentThreads = myVirtualMachine.allThreads();
-			final Map<ThreadReference, ThreadReferenceProxyImpl> result = new HashMap<ThreadReference, ThreadReferenceProxyImpl>();
+			List<ThreadReference> currentThreads = myVirtualMachine.allThreads();
+			Map<ThreadReference, ThreadReferenceProxyImpl> result = new HashMap<ThreadReference, ThreadReferenceProxyImpl>();
 
-			for(final ThreadReference threadReference : currentThreads)
+			for( ThreadReference threadReference : currentThreads)
 			{
 				ThreadReferenceProxyImpl proxy = myAllThreads.get(threadReference);
 				if(proxy == null)
@@ -232,8 +232,8 @@ public class VirtualMachineProxyImpl extends UserDataHolderBase implements JdiTi
 			{
 				DebuggerManagerThreadImpl.assertIsManagerThread();
 				// same cache contract as allThreads(): keep known proxies, drop proxies of threads that are gone
-				final Map<ThreadReference, ThreadReferenceProxyImpl> result = new HashMap<>();
-				for(final ThreadReference threadReference : threads)
+				Map<ThreadReference, ThreadReferenceProxyImpl> result = new HashMap<>();
+				for( ThreadReference threadReference : threads)
 				{
 					ThreadReferenceProxyImpl proxy = myAllThreads.get(threadReference);
 					if(proxy == null)
@@ -254,7 +254,7 @@ public class VirtualMachineProxyImpl extends UserDataHolderBase implements JdiTi
 	public void threadStarted(ThreadReference thread)
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
-		final Map<ThreadReference, ThreadReferenceProxyImpl> allThreads = myAllThreads;
+		Map<ThreadReference, ThreadReferenceProxyImpl> allThreads = myAllThreads;
 		if(!allThreads.containsKey(thread))
 		{
 			allThreads.put(thread, new ThreadReferenceProxyImpl(this, thread));

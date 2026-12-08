@@ -47,10 +47,10 @@ public final class ControlFlowFactory implements Disposable {
     cachedFlows.clear();
   }
 
-  void registerSubRange(final PsiElement codeFragment,
-                        final ControlFlowSubRange flow,
-                        final ControlFlowOptions options,
-                        final ControlFlowPolicy policy) {
+  void registerSubRange( PsiElement codeFragment,
+                        ControlFlowSubRange flow,
+                        ControlFlowOptions options,
+                        ControlFlowPolicy policy) {
     registerControlFlow(codeFragment, flow, options, policy);
   }
 
@@ -73,7 +73,7 @@ public final class ControlFlowFactory implements Disposable {
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
       if (this == o) {
         return true;
       }
@@ -81,7 +81,7 @@ public final class ControlFlowFactory implements Disposable {
         return false;
       }
 
-      final ControlFlowContext that = (ControlFlowContext)o;
+      ControlFlowContext that = (ControlFlowContext)o;
 
       return isFor(that);
     }
@@ -137,7 +137,7 @@ public final class ControlFlowFactory implements Disposable {
     if (!element.isPhysical()) {
       return new ControlFlowAnalyzer(element, policy, options).buildControlFlow();
     }
-    final long modificationCount = element.getManager().getModificationTracker().getModificationCount();
+    long modificationCount = element.getManager().getModificationTracker().getModificationCount();
     ConcurrentList<ControlFlowContext> cached = getOrCreateCachedFlowsForElement(element);
     for (ControlFlowContext context : cached) {
       if (context.isFor(policy, options, modificationCount)) {
@@ -153,7 +153,7 @@ public final class ControlFlowFactory implements Disposable {
   private static ControlFlowContext createContext(ControlFlowOptions options,
                                                   ControlFlowPolicy policy,
                                                   ControlFlow controlFlow,
-                                                  final long modificationCount) {
+                                                  long modificationCount) {
     return new ControlFlowContext(options, policy, modificationCount, controlFlow);
   }
 
@@ -161,7 +161,7 @@ public final class ControlFlowFactory implements Disposable {
                                    ControlFlow flow,
                                    ControlFlowOptions options,
                                    ControlFlowPolicy policy) {
-    final long modificationCount = element.getManager().getModificationTracker().getModificationCount();
+    long modificationCount = element.getManager().getModificationTracker().getModificationCount();
     ControlFlowContext controlFlowContext = createContext(options, policy, flow, modificationCount);
 
     ConcurrentList<ControlFlowContext> cached = getOrCreateCachedFlowsForElement(element);

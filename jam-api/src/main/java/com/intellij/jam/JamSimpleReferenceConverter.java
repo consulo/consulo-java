@@ -36,7 +36,8 @@ import java.util.function.Function;
 public abstract class JamSimpleReferenceConverter<T> extends JamConverter<T>{
   @Override
   public PsiReference[] createReferences(JamStringAttributeElement<T> context) {
-    final PsiLiteral literal = context.getPsiLiteral();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiLiteral literal = context.getPsiLiteral();
     if (literal == null) return PsiReference.EMPTY_ARRAY;
 
     return new PsiReference[]{createReference(context)};
@@ -61,7 +62,8 @@ public abstract class JamSimpleReferenceConverter<T> extends JamConverter<T>{
     if (name != null) {
       return LookupElementBuilder.create(name);
     }
-    final PsiElement psiElement = getPsiElementFor(target);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement psiElement = getPsiElementFor(target);
     if (psiElement instanceof PsiNamedElement) {
       return LookupElementBuilder.create((PsiNamedElement)psiElement).withIcon(ElementPresentationManager.getIcon(target));
     }

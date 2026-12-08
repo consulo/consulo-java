@@ -55,7 +55,7 @@ public class PsiArrayInitializerExpressionImpl extends ExpressionPsiElement impl
     else if (getTreeParent() instanceof PsiArrayInitializerExpression){
       PsiType parentType = ((PsiArrayInitializerExpression)getTreeParent()).getType();
       if (!(parentType instanceof PsiArrayType)) return null;
-      final PsiType componentType = ((PsiArrayType)parentType).getComponentType();
+      PsiType componentType = ((PsiArrayType)parentType).getComponentType();
       return componentType instanceof PsiArrayType ? componentType : null;
     }
     else if (getTreeParent() instanceof FieldElement){
@@ -128,10 +128,10 @@ public class PsiArrayInitializerExpressionImpl extends ExpressionPsiElement impl
       }
     }
 
-    final TreeElement firstAdded = super.addInternal(first, last, anchor, before);
+    TreeElement firstAdded = super.addInternal(first, last, anchor, before);
 
     if (ElementType.EXPRESSION_BIT_SET.contains(first.getElementType())) {
-     final CharTable charTab = SharedImplUtil.findCharTableByTree(this);
+     CharTable charTab = SharedImplUtil.findCharTableByTree(this);
       for (ASTNode child = first.getTreeNext(); child != null; child = child.getTreeNext()) {
         if (child.getElementType() == COMMA) break;
         if (ElementType.EXPRESSION_BIT_SET.contains(child.getElementType())) {

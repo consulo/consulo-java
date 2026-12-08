@@ -120,7 +120,8 @@ public class CandidateInfo implements JavaResolveResult
 		{
 			if(myPlace != null && myCandidate instanceof PsiMember)
 			{
-				final PsiMember member = (PsiMember) myCandidate;
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMember member = (PsiMember) myCandidate;
 				accessible = JavaPsiFacade.getInstance(myPlace.getProject()).getResolveHelper().isAccessible(member, member.getModifierList(), myPlace, myAccessClass, myCurrentFileResolveContext);
 				if(accessible && member.hasModifierProperty(PsiModifier.PRIVATE) && myPlace instanceof PsiReferenceExpression && JavaVersionService.getInstance().isAtLeast(myPlace, JavaSdkVersion
 						.JDK_1_7))
@@ -139,15 +140,20 @@ public class CandidateInfo implements JavaResolveResult
 
 	private boolean isAccessedThroughTypeParameterBound()
 	{
-		final PsiExpression qualifierExpression = ((PsiReferenceExpression) myPlace).getQualifierExpression();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression qualifierExpression = ((PsiReferenceExpression) myPlace).getQualifierExpression();
 		if(qualifierExpression instanceof PsiMethodCallExpression)
 		{
-			final JavaResolveResult resolveResult = ((PsiMethodCallExpression) qualifierExpression).resolveMethodGenerics();
-			final PsiElement element = resolveResult.getElement();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JavaResolveResult resolveResult = ((PsiMethodCallExpression) qualifierExpression).resolveMethodGenerics();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = resolveResult.getElement();
 			if(element instanceof PsiMethod)
 			{
-				final PsiType returnType = ((PsiMethod) element).getReturnType();
-				final PsiType substitutedReturnType = resolveResult.getSubstitutor().substitute(returnType);
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType returnType = ((PsiMethod) element).getReturnType();
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType substitutedReturnType = resolveResult.getSubstitutor().substitute(returnType);
 				if(substitutedReturnType instanceof PsiCapturedWildcardType || substitutedReturnType instanceof PsiWildcardType)
 				{
 					return true;
@@ -169,7 +175,7 @@ public class CandidateInfo implements JavaResolveResult
 		return myCurrentFileResolveContext;
 	}
 
-	public boolean equals(final Object o)
+	public boolean equals( Object o)
 	{
 		if(this == o)
 		{
@@ -180,7 +186,8 @@ public class CandidateInfo implements JavaResolveResult
 			return false;
 		}
 
-		final CandidateInfo that = (CandidateInfo) o;
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+CandidateInfo that = (CandidateInfo) o;
 
 		if(myPackagePrefixPackageReference != that.myPackagePrefixPackageReference)
 		{

@@ -131,12 +131,12 @@ public class AnnotationUtil {
         return skipExternal ? null : findNonCodeAnnotation(listOwner, annotationNames);
     }
 
-    private static PsiAnnotation findOwnAnnotation(final PsiModifierListOwner listOwner, Collection<String> annotationNames) {
+    private static PsiAnnotation findOwnAnnotation( PsiModifierListOwner listOwner, Collection<String> annotationNames) {
         Map<Collection<String>, PsiAnnotation> map = LanguageCachedValueUtil.getCachedValue(listOwner, () ->
         {
             Map<Collection<String>, PsiAnnotation> value = ConcurrentFactoryMap.createMap(annotationNames1 ->
             {
-                final PsiModifierList list =
+                PsiModifierList list =
                     listOwner.getModifierList();
                 if (list == null) {
                     return null;
@@ -153,17 +153,17 @@ public class AnnotationUtil {
         return map.get(annotationNames);
     }
 
-    private static PsiAnnotation findNonCodeAnnotation(final PsiModifierListOwner listOwner, Collection<String> annotationNames) {
+    private static PsiAnnotation findNonCodeAnnotation( PsiModifierListOwner listOwner, Collection<String> annotationNames) {
         Map<Collection<String>, PsiAnnotation> map = LanguageCachedValueUtil.getCachedValue(listOwner, () ->
         {
             Map<Collection<String>, PsiAnnotation> value = ConcurrentFactoryMap.createMap(annotationNames1 ->
             {
                 PsiUtilCore.ensureValid(listOwner);
-                final Project project = listOwner.getProject();
-                final ExternalAnnotationsManager annotationsManager =
+                Project project = listOwner.getProject();
+                ExternalAnnotationsManager annotationsManager =
                     ExternalAnnotationsManager.getInstance(project);
                 for (String annotationName : annotationNames1) {
-                    final PsiAnnotation annotation =
+                    PsiAnnotation annotation =
                         annotationsManager.findExternalAnnotation(
                             listOwner,
                             annotationName);
@@ -171,11 +171,11 @@ public class AnnotationUtil {
                         return annotation;
                     }
                 }
-                final InferredAnnotationsManager
+                InferredAnnotationsManager
                     inferredAnnotationsManager =
                     InferredAnnotationsManager.getInstance(project);
                 for (String annotationName : annotationNames1) {
-                    final PsiAnnotation annotation =
+                    PsiAnnotation annotation =
                         inferredAnnotationsManager.findInferredAnnotation(
                             listOwner,
                             annotationName);
@@ -196,13 +196,13 @@ public class AnnotationUtil {
         if (modifierListOwner == null) {
             return PsiAnnotation.EMPTY_ARRAY;
         }
-        final PsiModifierList modifierList = modifierListOwner.getModifierList();
+        PsiModifierList modifierList = modifierListOwner.getModifierList();
         if (modifierList == null) {
             return PsiAnnotation.EMPTY_ARRAY;
         }
-        final PsiAnnotation[] annotations = modifierList.getAnnotations();
+        PsiAnnotation[] annotations = modifierList.getAnnotations();
         ArrayList<PsiAnnotation> result = null;
-        for (final PsiAnnotation psiAnnotation : annotations) {
+        for ( PsiAnnotation psiAnnotation : annotations) {
             if (annotationNames.contains(psiAnnotation.getQualifiedName())) {
                 if (result == null) {
                     result = new ArrayList<>();
@@ -242,7 +242,7 @@ public class AnnotationUtil {
 
 
     @Nullable
-    public static PsiAnnotation findAnnotationInHierarchy(final PsiModifierListOwner listOwner,
+    public static PsiAnnotation findAnnotationInHierarchy( PsiModifierListOwner listOwner,
                                                           Set<String> annotationNames, boolean skipExternal) {
         PsiAnnotation directAnnotation = findAnnotation(listOwner, annotationNames, skipExternal);
         if (directAnnotation != null) {
@@ -259,17 +259,17 @@ public class AnnotationUtil {
     }
 
     @Nullable
-    public static PsiAnnotation findAnnotationInHierarchy(final PsiModifierListOwner listOwner,
+    public static PsiAnnotation findAnnotationInHierarchy( PsiModifierListOwner listOwner,
                                                           Set<String> annotationNames) {
         return findAnnotationInHierarchy(listOwner, annotationNames, false);
     }
 
-    private static void collectSuperParameters(final Set<PsiModifierListOwner> result, PsiParameter parameter) {
+    private static void collectSuperParameters( Set<PsiModifierListOwner> result, PsiParameter parameter) {
         PsiElement parent = parameter.getParent();
         if (!(parent instanceof PsiParameterList)) {
             return;
         }
-        final int index = ((PsiParameterList) parent).getParameterIndex(parameter);
+        int index = ((PsiParameterList) parent).getParameterIndex(parameter);
         Consumer<PsiMethod> forEachSuperMethod = method ->
         {
             PsiParameter[] superParameters = method.getParameterList().getParameters();
@@ -299,8 +299,8 @@ public class AnnotationUtil {
                                             HierarchicalMethodSignature signature,
                                             PsiElement place,
                                             PsiResolveHelper resolveHelper) {
-        for (final HierarchicalMethodSignature superSignature : signature.getSuperSignatures()) {
-            final PsiMethod superMethod = superSignature.getMethod();
+        for ( HierarchicalMethodSignature superSignature : signature.getSuperSignatures()) {
+            PsiMethod superMethod = superSignature.getMethod();
             if (!resolveHelper.isAccessible(superMethod, place, null)) {
                 continue;
             }
@@ -418,7 +418,7 @@ public class AnnotationUtil {
     }
 
     public static boolean isAnnotatingApplicable(PsiElement elt, String annotationFQN) {
-        final Project project = elt.getProject();
+        Project project = elt.getProject();
         return PsiUtil.isLanguageLevel5OrHigher(elt) && JavaPsiFacade.getInstance(project)
             .findClass(annotationFQN, elt.getResolveScope()) != null;
     }
@@ -433,7 +433,7 @@ public class AnnotationUtil {
      */
     @Contract("null,_ -> false")
     public static boolean checkAnnotatedUsingPatterns(@Nullable PsiModifierListOwner owner, Collection<String> annotations) {
-        final PsiModifierList modList;
+        PsiModifierList modList;
         if (owner == null || (modList = owner.getModifierList()) == null) {
             return false;
         }
@@ -447,9 +447,9 @@ public class AnnotationUtil {
             else if (isPattern) {
                 if (fqns == null) {
                     fqns = new ArrayList<>();
-                    final PsiAnnotation[] ownAnnotations = modList.getAnnotations();
+                    PsiAnnotation[] ownAnnotations = modList.getAnnotations();
                     for (PsiAnnotation anno : ownAnnotations) {
-                        final String qName = anno.getQualifiedName();
+                        String qName = anno.getQualifiedName();
                         if (qName != null) {
                             fqns.add(qName);
                         }
@@ -471,17 +471,17 @@ public class AnnotationUtil {
 
     @Nullable
     public static PsiMethod getAnnotationMethod(PsiNameValuePair pair) {
-        final PsiAnnotation annotation = PsiTreeUtil.getParentOfType(pair.getParent(), PsiAnnotation.class);
+        PsiAnnotation annotation = PsiTreeUtil.getParentOfType(pair.getParent(), PsiAnnotation.class);
         assert annotation != null;
 
-        final String fqn = annotation.getQualifiedName();
+        String fqn = annotation.getQualifiedName();
         if (fqn == null) {
             return null;
         }
 
-        final PsiClass psiClass = JavaPsiFacade.getInstance(pair.getProject()).findClass(fqn, pair.getResolveScope());
+        PsiClass psiClass = JavaPsiFacade.getInstance(pair.getProject()).findClass(fqn, pair.getResolveScope());
         if (psiClass != null && psiClass.isAnnotationType()) {
-            final String name = pair.getName();
+            String name = pair.getName();
             return ArrayUtil.getFirstElement(psiClass.findMethodsByName(name != null ? name : "value", false));
         }
         return null;
@@ -497,19 +497,19 @@ public class AnnotationUtil {
                                                     boolean inHierarchy,
                                                     @Nullable Set<PsiModifierListOwner> visited,
                                                     boolean withInferred) {
-        final PsiModifierList list = owner.getModifierList();
+        PsiModifierList list = owner.getModifierList();
         PsiAnnotation[] annotations = PsiAnnotation.EMPTY_ARRAY;
         if (list != null) {
             annotations = list.getAnnotations();
         }
 
-        final Project project = owner.getProject();
-        final PsiAnnotation[] externalAnnotations = ExternalAnnotationsManager.getInstance(project).findExternalAnnotations(owner);
+        Project project = owner.getProject();
+        PsiAnnotation[] externalAnnotations = ExternalAnnotationsManager.getInstance(project).findExternalAnnotations(owner);
         if (externalAnnotations != null) {
             annotations = ArrayUtil.mergeArrays(annotations, externalAnnotations, PsiAnnotation.ARRAY_FACTORY);
         }
         if (withInferred) {
-            final PsiAnnotation[] inferredAnnotations = InferredAnnotationsManager.getInstance(project).findInferredAnnotations(owner);
+            PsiAnnotation[] inferredAnnotations = InferredAnnotationsManager.getInstance(project).findInferredAnnotations(owner);
             annotations = ArrayUtil.mergeArrays(annotations, inferredAnnotations, PsiAnnotation.ARRAY_FACTORY);
         }
 
@@ -530,10 +530,10 @@ public class AnnotationUtil {
                 if (aClass != null) {
                     HierarchicalMethodSignature methodSignature = method.getHierarchicalMethodSignature();
 
-                    final List<HierarchicalMethodSignature> superSignatures = methodSignature.getSuperSignatures();
+                    List<HierarchicalMethodSignature> superSignatures = methodSignature.getSuperSignatures();
                     PsiResolveHelper resolveHelper = PsiResolveHelper.getInstance(aClass.getProject());
-                    for (final HierarchicalMethodSignature superSignature : superSignatures) {
-                        final PsiMethod superMethod = superSignature.getMethod();
+                    for ( HierarchicalMethodSignature superSignature : superSignatures) {
+                        PsiMethod superMethod = superSignature.getMethod();
                         if (visited == null) {
                             visited = new HashSet<>();
                         }
@@ -558,10 +558,10 @@ public class AnnotationUtil {
                         int index = ((PsiParameterList) parent).getParameterIndex(parameter);
                         HierarchicalMethodSignature methodSignature = method.getHierarchicalMethodSignature();
 
-                        final List<HierarchicalMethodSignature> superSignatures = methodSignature.getSuperSignatures();
+                        List<HierarchicalMethodSignature> superSignatures = methodSignature.getSuperSignatures();
                         PsiResolveHelper resolveHelper = PsiResolveHelper.getInstance(aClass.getProject());
-                        for (final HierarchicalMethodSignature superSignature : superSignatures) {
-                            final PsiMethod superMethod = superSignature.getMethod();
+                        for ( HierarchicalMethodSignature superSignature : superSignatures) {
+                            PsiMethod superMethod = superSignature.getMethod();
                             if (visited == null) {
                                 visited = new HashSet<>();
                             }
@@ -605,28 +605,28 @@ public class AnnotationUtil {
     }
 
     @Nullable
-    public static String getStringAttributeValue(PsiAnnotation anno, @Nullable final String attributeName) {
+    public static String getStringAttributeValue(PsiAnnotation anno, @Nullable String attributeName) {
         PsiAnnotationMemberValue attrValue = anno.findAttributeValue(attributeName);
         Object constValue = JavaPsiFacade.getInstance(anno.getProject()).getConstantEvaluationHelper().computeConstantExpression(attrValue);
         return constValue instanceof String ? (String) constValue : null;
     }
 
     @Nullable
-    public static Boolean getBooleanAttributeValue(PsiAnnotation anno, @Nullable final String attributeName) {
+    public static Boolean getBooleanAttributeValue(PsiAnnotation anno, @Nullable String attributeName) {
         PsiAnnotationMemberValue attrValue = anno.findAttributeValue(attributeName);
         Object constValue = JavaPsiFacade.getInstance(anno.getProject()).getConstantEvaluationHelper().computeConstantExpression(attrValue);
         return constValue instanceof Boolean ? (Boolean) constValue : null;
     }
 
     @Nullable
-    public static Long getLongAttributeValue(PsiAnnotation anno, @Nullable final String attributeName) {
+    public static Long getLongAttributeValue(PsiAnnotation anno, @Nullable String attributeName) {
         PsiAnnotationMemberValue attrValue = anno.findAttributeValue(attributeName);
         Object constValue = JavaPsiFacade.getInstance(anno.getProject()).getConstantEvaluationHelper().computeConstantExpression(attrValue);
         return constValue instanceof Number ? ((Number) constValue).longValue() : null;
     }
 
     @Nullable
-    public static String getDeclaredStringAttributeValue(PsiAnnotation anno, @Nullable final String attributeName) {
+    public static String getDeclaredStringAttributeValue(PsiAnnotation anno, @Nullable String attributeName) {
         PsiAnnotationMemberValue attrValue = anno.findDeclaredAttributeValue(attributeName);
         Object constValue = JavaPsiFacade.getInstance(anno.getProject()).getConstantEvaluationHelper().computeConstantExpression(attrValue);
         return constValue instanceof String ? (String) constValue : null;
@@ -654,7 +654,7 @@ public class AnnotationUtil {
             attributeName = null;
         }
         for (PsiNameValuePair attribute : annotation.getParameterList().getAttributes()) {
-            final String name = attribute.getName();
+            String name = attribute.getName();
             if (Comparing.equal(name, attributeName) || attributeName == null && PsiAnnotation.DEFAULT_REFERENCED_METHOD_NAME.equals(name)) {
                 return attribute;
             }
@@ -669,12 +669,12 @@ public class AnnotationUtil {
         if (b == null) {
             return false;
         }
-        final String name = a.getQualifiedName();
+        String name = a.getQualifiedName();
         if (name == null || !name.equals(b.getQualifiedName())) {
             return false;
         }
-        final Map<String, PsiAnnotationMemberValue> valueMap1 = new HashMap<>(2);
-        final Map<String, PsiAnnotationMemberValue> valueMap2 = new HashMap<>(2);
+        Map<String, PsiAnnotationMemberValue> valueMap1 = new HashMap<>(2);
+        Map<String, PsiAnnotationMemberValue> valueMap2 = new HashMap<>(2);
         if (!fillValueMap(a.getParameterList(), valueMap1) || !fillValueMap(b.getParameterList(),
             valueMap2) || valueMap1.size() != valueMap2.size()) {
             return false;
@@ -688,23 +688,23 @@ public class AnnotationUtil {
     }
 
     private static boolean fillValueMap(PsiAnnotationParameterList parameterList, Map<String, PsiAnnotationMemberValue> valueMap) {
-        final PsiNameValuePair[] attributes1 = parameterList.getAttributes();
+        PsiNameValuePair[] attributes1 = parameterList.getAttributes();
         for (PsiNameValuePair attribute : attributes1) {
-            final PsiReference reference = attribute.getReference();
+            PsiReference reference = attribute.getReference();
             if (reference == null) {
                 return false;
             }
-            final PsiElement target = reference.resolve();
+            PsiElement target = reference.resolve();
             if (!(target instanceof PsiAnnotationMethod)) {
                 return false;
             }
-            final PsiAnnotationMethod annotationMethod = (PsiAnnotationMethod) target;
-            final PsiAnnotationMemberValue defaultValue = annotationMethod.getDefaultValue();
-            final PsiAnnotationMemberValue value = attribute.getValue();
+            PsiAnnotationMethod annotationMethod = (PsiAnnotationMethod) target;
+            PsiAnnotationMemberValue defaultValue = annotationMethod.getDefaultValue();
+            PsiAnnotationMemberValue value = attribute.getValue();
             if (equal(value, defaultValue)) {
                 continue;
             }
-            final String name1 = attribute.getName();
+            String name1 = attribute.getName();
             valueMap.put(name1 == null ? PsiAnnotation.DEFAULT_REFERENCED_METHOD_NAME : name1, value);
         }
         return true;
@@ -712,8 +712,8 @@ public class AnnotationUtil {
 
     public static boolean equal(PsiAnnotationMemberValue value1, PsiAnnotationMemberValue value2) {
         if (value1 instanceof PsiArrayInitializerMemberValue && value2 instanceof PsiArrayInitializerMemberValue) {
-            final PsiAnnotationMemberValue[] initializers1 = ((PsiArrayInitializerMemberValue) value1).getInitializers();
-            final PsiAnnotationMemberValue[] initializers2 = ((PsiArrayInitializerMemberValue) value2).getInitializers();
+            PsiAnnotationMemberValue[] initializers1 = ((PsiArrayInitializerMemberValue) value1).getInitializers();
+            PsiAnnotationMemberValue[] initializers2 = ((PsiArrayInitializerMemberValue) value2).getInitializers();
             if (initializers1.length != initializers2.length) {
                 return false;
             }
@@ -725,10 +725,10 @@ public class AnnotationUtil {
             return true;
         }
         if (value1 != null && value2 != null) {
-            final PsiConstantEvaluationHelper constantEvaluationHelper =
+            PsiConstantEvaluationHelper constantEvaluationHelper =
                 JavaPsiFacade.getInstance(value1.getProject()).getConstantEvaluationHelper();
-            final Object const1 = constantEvaluationHelper.computeConstantExpression(value1);
-            final Object const2 = constantEvaluationHelper.computeConstantExpression(value2);
+            Object const1 = constantEvaluationHelper.computeConstantExpression(value1);
+            Object const2 = constantEvaluationHelper.computeConstantExpression(value2);
             return const1 != null && const1.equals(const2);
         }
         return false;
@@ -738,8 +738,8 @@ public class AnnotationUtil {
      * Ignores Override and SuppressWarnings annotations.
      */
     public static boolean equal(PsiAnnotation[] annotations1, PsiAnnotation[] annotations2) {
-        final Map<String, PsiAnnotation> map1 = buildAnnotationMap(annotations1);
-        final Map<String, PsiAnnotation> map2 = buildAnnotationMap(annotations2);
+        Map<String, PsiAnnotation> map1 = buildAnnotationMap(annotations1);
+        Map<String, PsiAnnotation> map2 = buildAnnotationMap(annotations2);
         if (map1.size() != map2.size()) {
             return false;
         }
@@ -752,7 +752,7 @@ public class AnnotationUtil {
     }
 
     private static Map<String, PsiAnnotation> buildAnnotationMap(PsiAnnotation[] annotations) {
-        final Map<String, PsiAnnotation> map = new HashMap<>();
+        Map<String, PsiAnnotation> map = new HashMap<>();
         for (PsiAnnotation annotation : annotations) {
             map.put(annotation.getQualifiedName(), annotation);
         }

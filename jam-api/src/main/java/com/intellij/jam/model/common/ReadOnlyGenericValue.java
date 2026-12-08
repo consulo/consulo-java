@@ -49,12 +49,13 @@ public abstract class ReadOnlyGenericValue<T> implements GenericValue<T> {
       };
     }
 
-  public final void setStringValue(final String value) {
+  public final void setStringValue( String value) {
     throw new UnsupportedOperationException("Model is read-only");
   }
 
   public String getStringValue() {
-    final T value = getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T value = getValue();
     if (value == null) return null;
     if (value instanceof String) return (String)value;
     if (value instanceof PsiClass) return ((PsiClass)value).getQualifiedName();
@@ -63,7 +64,7 @@ public abstract class ReadOnlyGenericValue<T> implements GenericValue<T> {
     return value.toString();
   }
 
-  public final void setValue(final T value) {
+  public final void setValue( T value) {
     throw new UnsupportedOperationException("Model is read-only");
   }
 
@@ -72,16 +73,20 @@ public abstract class ReadOnlyGenericValue<T> implements GenericValue<T> {
   }
 
   @Override
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final Object value1 = ((ReadOnlyGenericValue)o).getValue();
-    final Object value = getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object value1 = ((ReadOnlyGenericValue)o).getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object value = getValue();
     if (value != null ? !value.equals(value1) : value1 != null) return false;
 
-    final Object str1 = ((ReadOnlyGenericValue)o).getStringValue();
-    final Object str = getStringValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object str1 = ((ReadOnlyGenericValue)o).getStringValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object str = getStringValue();
     if (str != null ? !str.equals(str1) : str1 != null) return false;
 
     return true;
@@ -89,10 +94,12 @@ public abstract class ReadOnlyGenericValue<T> implements GenericValue<T> {
 
   @Override
   public int hashCode() {
-    final Object value = getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object value = getValue();
     if (value != null) return value.hashCode();
 
-    final String str = getStringValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String str = getStringValue();
     return str != null ? str.hashCode() : 0;
   }
 }

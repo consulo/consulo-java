@@ -21,7 +21,7 @@ package com.intellij.java.debugger.impl.engine.evaluation.expression;
  */
 public class SuperEvaluator extends ThisEvaluator{
 
-  public SuperEvaluator(final int iterations) {
+  public SuperEvaluator( int iterations) {
     super(iterations);
   }
 }

@@ -38,11 +38,11 @@ public class VariableReturnValue implements ReturnValue {
     return myVariable;
   }
 
-  public PsiStatement createReplacement(final PsiMethod extractedMethod, final PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
-    final PsiDeclarationStatement statement;
+  public PsiStatement createReplacement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
+    PsiDeclarationStatement statement;
 
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getProject());
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getProject());
     statement = (PsiDeclarationStatement)styleManager.reformat(
       elementFactory.createVariableDeclarationStatement(myVariable.getName(), myVariable.getType(), methodCallExpression)
     );

@@ -28,7 +28,7 @@ import consulo.annotation.UsedInPlugin;
 @UsedInPlugin
 public class LocationUtil
 {
-	public static boolean isJarAttached(Location location, final PsiJavaPackage aPackage, final String... fqn)
+	public static boolean isJarAttached(Location location, PsiJavaPackage aPackage, String... fqn)
 	{
 		return isJarAttached(location, aPackage.getDirectories(), fqn);
 	}
@@ -42,10 +42,10 @@ public class LocationUtil
 		return isJarAttached(location, directories, fqn);
 	}
 
-	public static boolean isJarAttached(Location location, final PsiDirectory[] directories, final String... fqns)
+	public static boolean isJarAttached(Location location, PsiDirectory[] directories, String... fqns)
 	{
-		final JavaPsiFacade facade = JavaPsiFacade.getInstance(location.getProject());
-		final Module locationModule = location.getModule();
+		JavaPsiFacade facade = JavaPsiFacade.getInstance(location.getProject());
+		Module locationModule = location.getModule();
 		if(locationModule != null)
 		{
 			for(String fqn : fqns)
@@ -60,7 +60,7 @@ public class LocationUtil
 		{
 			for(PsiDirectory directory : directories)
 			{
-				final Module module = ModuleUtilCore.findModuleForFile(directory.getVirtualFile(), location.getProject());
+				Module module = ModuleUtilCore.findModuleForFile(directory.getVirtualFile(), location.getProject());
 				if(module != null)
 				{
 					GlobalSearchScope scope = GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module, true);

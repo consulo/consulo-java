@@ -97,7 +97,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
 
     @Override
     public PsiClass[] getClasses() {
-        final StubElement<?> stub = getStub();
+        StubElement<?> stub = getStub();
         if (stub != null) {
             return stub.getChildrenByType(JavaStubElementTypes.CLASS, PsiClass.ARRAY_FACTORY);
         }
@@ -132,12 +132,12 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
     }
 
     @Override
-    public void setPackageName(final String packageName) throws IncorrectOperationException {
-        final PsiPackageStatement packageStatement = getPackageStatement();
-        final PsiElementFactory factory = JavaPsiFacade.getInstance(getProject()).getElementFactory();
+    public void setPackageName( String packageName) throws IncorrectOperationException {
+        PsiPackageStatement packageStatement = getPackageStatement();
+        PsiElementFactory factory = JavaPsiFacade.getInstance(getProject()).getElementFactory();
         if (packageStatement != null) {
             if (packageName.length() > 0) {
-                final PsiJavaCodeReferenceElement reference = packageStatement.getPackageReference();
+                PsiJavaCodeReferenceElement reference = packageStatement.getPackageReference();
                 reference.replace(factory.createReferenceFromText(packageName, packageStatement));
             }
             else {
@@ -186,7 +186,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         if (includeImplicit) {
             PsiJavaCodeReferenceElement[] implicitRefs = getImplicitlyImportedPackageReferences();
             for (PsiJavaCodeReferenceElement implicitRef : implicitRefs) {
-                final PsiElement resolved = implicitRef.resolve();
+                PsiElement resolved = implicitRef.resolve();
                 if (resolved != null) {
                     array.add(resolved);
                 }
@@ -243,19 +243,19 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         private final Collection<String> myHiddenNames = new HashSet<String>();
         private final Collection<PsiElement> myCollectedElements = new HashSet<PsiElement>();
 
-        public StaticImportFilteringProcessor(final PsiScopeProcessor delegate) {
+        public StaticImportFilteringProcessor( PsiScopeProcessor delegate) {
             myDelegate = delegate;
         }
 
         @Override
-        public <T> T getHint(final Key<T> hintKey) {
+        public <T> T getHint( Key<T> hintKey) {
             return myDelegate.getHint(hintKey);
         }
 
         @Override
-        public void handleEvent(final Event event, final Object associated) {
+        public void handleEvent( Event event, Object associated) {
             if (JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT.equals(event) && associated instanceof PsiImportStaticStatement) {
-                final PsiImportStaticStatement importStaticStatement = (PsiImportStaticStatement) associated;
+                PsiImportStaticStatement importStaticStatement = (PsiImportStaticStatement) associated;
                 myIsProcessingOnDemand = importStaticStatement.isOnDemand();
                 if (!myIsProcessingOnDemand) {
                     myHiddenNames.add(importStaticStatement.getReferenceName());
@@ -265,10 +265,10 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         }
 
         @Override
-        public boolean execute(final PsiElement element, final ResolveState state) {
+        public boolean execute( PsiElement element, ResolveState state) {
             if (element instanceof PsiModifierListOwner && ((PsiModifierListOwner) element).hasModifierProperty(PsiModifier.STATIC)) {
                 if (element instanceof PsiNamedElement && myIsProcessingOnDemand) {
-                    final String name = ((PsiNamedElement) element).getName();
+                    String name = ((PsiNamedElement) element).getName();
                     if (myHiddenNames.contains(name)) {
                         return true;
                     }
@@ -282,13 +282,13 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
     }
 
     @Override
-    public boolean processDeclarations(final PsiScopeProcessor processor, final ResolveState state, PsiElement lastParent, PsiElement place) {
+    public boolean processDeclarations( PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place) {
         assert isValid();
 
         if (processor instanceof ClassResolverProcessor &&
             isPhysical() &&
             (getUserData(PsiFileEx.BATCH_REFERENCE_PROCESSING) == Boolean.TRUE || myResolveCache.hasUpToDateValue())) {
-            final ClassResolverProcessor hint = (ClassResolverProcessor) processor;
+            ClassResolverProcessor hint = (ClassResolverProcessor) processor;
             String name = hint.getName(state);
             MostlySingularMultiMap<String, SymbolCollectingProcessor.ResultWithContext> cache = myResolveCache.getValue();
             MyResolveCacheProcessor cacheProcessor = new MyResolveCacheProcessor(processor, state);
@@ -300,35 +300,35 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
 
     private boolean processDeclarationsNoGuess(PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place) {
         processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, this);
-        final ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
-        final NameHint nameHint = processor.getHint(NameHint.KEY);
-        final String name = nameHint != null ? nameHint.getName(state) : null;
-        final PsiImportList importList = getImportList();
+        ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
+        NameHint nameHint = processor.getHint(NameHint.KEY);
+        String name = nameHint != null ? nameHint.getName(state) : null;
+        PsiImportList importList = getImportList();
 
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS)) {
-            final PsiClass[] classes = getClasses();
+            PsiClass[] classes = getClasses();
             for (PsiClass aClass : classes) {
                 if (!processor.execute(aClass, state)) {
                     return false;
                 }
             }
 
-            final PsiImportStatement[] importStatements = importList.getImportStatements();
+            PsiImportStatement[] importStatements = importList.getImportStatements();
 
             // single-type processing
             for (PsiImportStatement statement : importStatements) {
                 if (!statement.isOnDemand()) {
                     if (name != null) {
-                        final String refText = statement.getQualifiedName();
+                        String refText = statement.getQualifiedName();
                         if (refText == null || !refText.endsWith(name)) {
                             continue;
                         }
                     }
 
-                    final PsiElement resolved = statement.resolve();
+                    PsiElement resolved = statement.resolve();
                     if (resolved instanceof PsiClass) {
                         processor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, statement);
-                        final PsiClass containingClass = ((PsiClass) resolved).getContainingClass();
+                        PsiClass containingClass = ((PsiClass) resolved).getContainingClass();
                         if (containingClass != null && containingClass.hasTypeParameters()) {
                             if (!processor.execute(resolved, state.put(PsiSubstitutor.KEY, createRawSubstitutor(containingClass)))) {
                                 return false;
@@ -343,7 +343,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
             processor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, null);
 
             // check in current package
-            final PsiPackage aPackage = JavaPsiFacade.getInstance(getProject()).findPackage(getPackageName());
+            PsiPackage aPackage = JavaPsiFacade.getInstance(getProject()).findPackage(getPackageName());
             if (aPackage != null) {
                 if (!aPackage.processDeclarations(processor, state, null, place)) {
                     return false;
@@ -353,7 +353,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
             // on-demand processing
             for (PsiImportStatement statement : importStatements) {
                 if (statement.isOnDemand()) {
-                    final PsiElement resolved = statement.resolve();
+                    PsiElement resolved = statement.resolve();
                     if (resolved != null) {
                         processor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, statement);
                         processOnDemandTarget(resolved, processor, state, place);
@@ -362,18 +362,18 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
             }
         }
 
-        final PsiImportStaticStatement[] importStaticStatements = importList.getImportStaticStatements();
+        PsiImportStaticStatement[] importStaticStatements = importList.getImportStaticStatements();
         if (importStaticStatements.length > 0) {
-            final StaticImportFilteringProcessor staticImportProcessor = new StaticImportFilteringProcessor(processor);
+            StaticImportFilteringProcessor staticImportProcessor = new StaticImportFilteringProcessor(processor);
 
             // single member processing
             for (PsiImportStaticStatement importStaticStatement : importStaticStatements) {
                 if (importStaticStatement.isOnDemand()) {
                     continue;
                 }
-                final PsiJavaCodeReferenceElement reference = importStaticStatement.getImportReference();
+                PsiJavaCodeReferenceElement reference = importStaticStatement.getImportReference();
                 if (reference != null) {
-                    final JavaResolveResult[] results = reference.multiResolve(false);
+                    JavaResolveResult[] results = reference.multiResolve(false);
                     if (results.length > 0) {
                         staticImportProcessor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, importStaticStatement);
                         for (JavaResolveResult result : results) {
@@ -390,7 +390,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
                 if (!importStaticStatement.isOnDemand()) {
                     continue;
                 }
-                final PsiClass targetElement = importStaticStatement.resolveTargetClass();
+                PsiClass targetElement = importStaticStatement.resolveTargetClass();
                 if (targetElement != null) {
                     staticImportProcessor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, importStaticStatement);
                     if (!targetElement.processDeclarations(staticImportProcessor, state, lastParent, place)) {
@@ -401,9 +401,9 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         }
 
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS)) {
-            final PsiImportModuleStatement[] importModuleStatements = importList.getImportModuleStatements();
+            PsiImportModuleStatement[] importModuleStatements = importList.getImportModuleStatements();
             for (PsiImportModuleStatement statement : importModuleStatements) {
-                final PsiElement resolved = statement.resolve();
+                PsiElement resolved = statement.resolve();
                 if (resolved != null) {
                     processor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, statement);
                     if (!processOnDemandTarget(resolved, processor, state, place)) {
@@ -416,9 +416,9 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS)) {
             processor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, null);
 
-            final PsiJavaCodeReferenceElement[] implicitlyImported = getImplicitlyImportedPackageReferences();
+            PsiJavaCodeReferenceElement[] implicitlyImported = getImplicitlyImportedPackageReferences();
             for (PsiJavaCodeReferenceElement aImplicitlyImported : implicitlyImported) {
-                final PsiElement resolved = aImplicitlyImported.resolve();
+                PsiElement resolved = aImplicitlyImported.resolve();
                 if (resolved != null) {
                     if (!processOnDemandTarget(resolved, processor, state, place)) {
                         return false;
@@ -530,7 +530,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         if (myOriginalFile instanceof PsiJavaFile) {
             return ((PsiJavaFile) myOriginalFile).getLanguageLevel();
         }
-        final LanguageLevel forcedLanguageLevel = getUserData(PsiUtil.FILE_LANGUAGE_LEVEL_KEY);
+        LanguageLevel forcedLanguageLevel = getUserData(PsiUtil.FILE_LANGUAGE_LEVEL_KEY);
         if (forcedLanguageLevel != null) {
             return forcedLanguageLevel;
         }
@@ -540,33 +540,33 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
             virtualFile = getUserData(IndexingDataKeys.VIRTUAL_FILE);
         }
 
-        final Project project = getProject();
+        Project project = getProject();
         if (virtualFile == null) {
-            final PsiFile originalFile = getOriginalFile();
+            PsiFile originalFile = getOriginalFile();
             if (originalFile instanceof PsiJavaFile && originalFile != this) {
                 return ((PsiJavaFile) originalFile).getLanguageLevel();
             }
 
-            final Module moduleForPsiElement = ModuleUtilCore.findModuleForPsiElement(originalFile);
+            Module moduleForPsiElement = ModuleUtilCore.findModuleForPsiElement(originalFile);
             if (moduleForPsiElement != null) {
                 return EffectiveLanguageLevelUtil.getEffectiveLanguageLevel(moduleForPsiElement);
             }
         }
         else {
-            final VirtualFile folder = virtualFile.getParent();
+            VirtualFile folder = virtualFile.getParent();
             if (folder != null) {
-                final LanguageLevel level = folder.getUserData(LanguageLevel.KEY);
+                LanguageLevel level = folder.getUserData(LanguageLevel.KEY);
                 if (level != null) {
                     return level;
                 }
 
-                final LanguageLevel persisted = JavaLanguageLevelPersistence.getPersistedLanguageLevel(folder);
+                LanguageLevel persisted = JavaLanguageLevelPersistence.getPersistedLanguageLevel(folder);
                 if (persisted != null) {
                     return persisted;
                 }
             }
 
-            final LanguageLevel classesLanguageLevel = JavaPsiImplementationHelper.getInstance(project).getClassesLanguageLevel(virtualFile);
+            LanguageLevel classesLanguageLevel = JavaPsiImplementationHelper.getInstance(project).getClassesLanguageLevel(virtualFile);
             if (classesLanguageLevel != null) {
                 return classesLanguageLevel;
             }
@@ -601,12 +601,12 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
 
         @Override
         public boolean process(SymbolCollectingProcessor.ResultWithContext result) {
-            final PsiElement context = result.getFileContext();
+            PsiElement context = result.getFileContext();
             myProcessor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, context);
-            final PsiNamedElement element = result.getElement();
+            PsiNamedElement element = result.getElement();
 
             if (element instanceof PsiClass && context instanceof PsiImportStatement) {
-                final PsiClass containingClass = ((PsiClass) element).getContainingClass();
+                PsiClass containingClass = ((PsiClass) element).getContainingClass();
                 if (containingClass != null && containingClass.hasTypeParameters()) {
                     return myProcessor.execute(element, myState.put(PsiSubstitutor.KEY, createRawSubstitutor(containingClass)));
                 }

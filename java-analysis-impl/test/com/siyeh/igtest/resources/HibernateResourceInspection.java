@@ -14,19 +14,19 @@ import java.net.ServerSocket;
 
 public class HibernateResourceInspection {
     public void foo() {
-        final SessionFactory factory = null;
+        SessionFactory factory = null;
         factory.openSession();
     }
     public void foo2()
     {
-        final SessionFactory factory = null;
-        final Session session = factory.openSession();
+        SessionFactory factory = null;
+        Session session = factory.openSession();
     }
 
     public void foo3()
     {
-        final SessionFactory factory = null;
-        final Session session = factory.openSession();
+        SessionFactory factory = null;
+        Session session = factory.openSession();
         session.close();
     }
 

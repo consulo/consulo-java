@@ -10,20 +10,20 @@ public class StreamOpenCloseInspection {
     }
 
     public void foo2() throws FileNotFoundException {
-        final FileInputStream str = new FileInputStream("bar");
+        FileInputStream str = new FileInputStream("bar");
 
     }
 
     public void foo25() throws FileNotFoundException {
         try {
-            final FileInputStream str = new FileInputStream("bar");
+            FileInputStream str = new FileInputStream("bar");
         } finally {
         }
 
     }
 
     public void foo3() throws IOException {
-        final FileInputStream str = new FileInputStream("bar");
+        FileInputStream str = new FileInputStream("bar");
         str.close();
     }
 

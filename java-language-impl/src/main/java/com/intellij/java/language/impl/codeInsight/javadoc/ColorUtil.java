@@ -30,27 +30,27 @@ public class ColorUtil {
   private ColorUtil() {
   }
 
-  public static String generatePreviewHtml(final Color color) {
+  public static String generatePreviewHtml( Color color) {
     return String.format("<div style=\"padding: 1px; width: 52px; height: 32px; background-color: #555555;\"><div style=\"width: 50px; height: 30px; background-color: #%s;\">&nbsp;</div></div>", consulo.ui.ex.awt.util.ColorUtil.toHex(color));
   }
 
-  public static void appendColorPreview(final PsiVariable variable, final StringBuilder buffer) {
-    final PsiExpression initializer = variable.getInitializer();
+  public static void appendColorPreview( PsiVariable variable, StringBuilder buffer) {
+    PsiExpression initializer = variable.getInitializer();
     if (initializer != null) {
-      final PsiType type = initializer.getType();
+      PsiType type = initializer.getType();
       if (type != null && "java.awt.Color".equals(type.getCanonicalText())) {
         if (initializer instanceof PsiNewExpression) {
-          final PsiExpressionList argumentList = ((PsiNewExpression) initializer).getArgumentList();
+          PsiExpressionList argumentList = ((PsiNewExpression) initializer).getArgumentList();
           if (argumentList != null) {
-            final PsiExpression[] expressions = argumentList.getExpressions();
+            PsiExpression[] expressions = argumentList.getExpressions();
             int[] values = ArrayUtil.newIntArray(expressions.length);
             float[] values2 = new float[expressions.length];
             int i = 0;
             int j = 0;
 
-            final PsiConstantEvaluationHelper helper = JavaPsiFacade.getInstance(initializer.getProject()).getConstantEvaluationHelper();
-            for (final PsiExpression each : expressions) {
-              final Object o = helper.computeConstantExpression(each);
+            PsiConstantEvaluationHelper helper = JavaPsiFacade.getInstance(initializer.getProject()).getConstantEvaluationHelper();
+            for ( PsiExpression each : expressions) {
+              Object o = helper.computeConstantExpression(each);
               if (o instanceof Integer) {
                 values[i] = ((Integer) o).intValue();
                 values[i] = values[i] > 255 && expressions.length > 1 ? 255 : values[i] < 0 ? 0 : values[i];
@@ -95,15 +95,15 @@ public class ColorUtil {
             }
           }
         } else if (initializer instanceof PsiReferenceExpression) {
-          final PsiReference reference = initializer.getReference();
+          PsiReference reference = initializer.getReference();
           if (reference != null) {
-            final PsiElement psiElement = reference.resolve();
+            PsiElement psiElement = reference.resolve();
             if (psiElement instanceof PsiField) {
-              final PsiClass psiClass = ((PsiField) psiElement).getContainingClass();
+              PsiClass psiClass = ((PsiField) psiElement).getContainingClass();
               if (psiClass != null && "java.awt.Color".equals(psiClass.getQualifiedName())) {
                 try {
                   Field field = Class.forName("java.awt.Color").getField(((PsiField)psiElement).getName());
-                  final Color c = (Color) field.get(null);
+                  Color c = (Color) field.get(null);
                   buffer.append(generatePreviewHtml(c));
                 } catch (Exception e) {
                   // nothing

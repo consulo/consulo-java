@@ -43,5 +43,5 @@ abstract class KeyedMethodVisitor extends ClassVisitor
 	}
 
 	@Nullable
-	abstract MethodVisitor visitMethod(final MethodNode node, Member method, final EKey key);
+	abstract MethodVisitor visitMethod( MethodNode node, Member method, EKey key);
 }

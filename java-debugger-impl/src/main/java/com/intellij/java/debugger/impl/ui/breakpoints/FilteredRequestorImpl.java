@@ -109,7 +109,7 @@ public class FilteredRequestorImpl implements JDOMExternalizable, FilteredReques
 
 	protected void addInstanceFilter(long l)
 	{
-		final InstanceFilter[] filters = new InstanceFilter[myInstanceFilters.length + 1];
+		InstanceFilter[] filters = new InstanceFilter[myInstanceFilters.length + 1];
 		System.arraycopy(myInstanceFilters, 0, filters, 0, myInstanceFilters.length);
 		filters[myInstanceFilters.length] = InstanceFilter.create(String.valueOf(l));
 		myInstanceFilters = filters;
@@ -184,8 +184,8 @@ public class FilteredRequestorImpl implements JDOMExternalizable, FilteredReques
 		myClassFilters = DebuggerUtilsEx.readFilters(parentNode.getChildren(FILTER_OPTION_NAME));
 		myClassExclusionFilters = DebuggerUtilsEx.readFilters(parentNode.getChildren(EXCLUSION_FILTER_OPTION_NAME));
 
-		final ClassFilter[] instanceFilters = DebuggerUtilsEx.readFilters(parentNode.getChildren(INSTANCE_ID_OPTION_NAME));
-		final List<InstanceFilter> iFilters = new ArrayList<InstanceFilter>(instanceFilters.length);
+		ClassFilter[] instanceFilters = DebuggerUtilsEx.readFilters(parentNode.getChildren(INSTANCE_ID_OPTION_NAME));
+		List<InstanceFilter> iFilters = new ArrayList<InstanceFilter>(instanceFilters.length);
 
 		for(ClassFilter instanceFilter : instanceFilters)
 		{

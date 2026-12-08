@@ -79,12 +79,12 @@ public class BlockUtils {
     if (statement instanceof PsiBlockStatement) {
       return statement;
     }
-    final PsiBlockStatement blockStatement = (PsiBlockStatement)
+    PsiBlockStatement blockStatement = (PsiBlockStatement)
         JavaPsiFacade.getElementFactory(statement.getProject()).createStatementFromText("{\n}", statement);
     blockStatement.getCodeBlock().add(statement);
-    final PsiBlockStatement result = (PsiBlockStatement) statement.replace(blockStatement);
+    PsiBlockStatement result = (PsiBlockStatement) statement.replace(blockStatement);
 
-    final PsiElement sibling = result.getNextSibling();
+    PsiElement sibling = result.getNextSibling();
     if (sibling instanceof PsiWhiteSpace && PsiUtil.isJavaToken(sibling.getNextSibling(), JavaTokenType.ELSE_KEYWORD)) {
       sibling.delete();
     }
@@ -95,7 +95,7 @@ public class BlockUtils {
   @Nullable
   public static PsiElement getBody(PsiElement element) {
     if (element instanceof PsiLoopStatement) {
-      final PsiStatement loopBody = ((PsiLoopStatement) element).getBody();
+      PsiStatement loopBody = ((PsiLoopStatement) element).getBody();
       return loopBody instanceof PsiBlockStatement ? ((PsiBlockStatement) loopBody).getCodeBlock() : loopBody;
     } else if (element instanceof PsiParameterListOwner) {
       return ((PsiParameterListOwner) element).getBody();
@@ -116,10 +116,10 @@ public class BlockUtils {
     if (tryBlock == null) {
       return;
     }
-    final PsiElement parent = tryStatement.getParent();
+    PsiElement parent = tryStatement.getParent();
     boolean singleStatement = false;
     if (parent instanceof PsiStatement) {
-      final PsiStatement[] statements = tryBlock.getStatements();
+      PsiStatement[] statements = tryBlock.getStatements();
       if (statements.length == 1 && !(statements[0] instanceof PsiDeclarationStatement)) {
         singleStatement = true;
       } else {
@@ -135,8 +135,8 @@ public class BlockUtils {
 
     tryBlock = tryStatement.getTryBlock();
     assert tryBlock != null;
-    final PsiElement first = singleStatement ? skip(tryBlock.getFirstBodyElement(), true) : tryBlock.getFirstBodyElement();
-    final PsiElement last = singleStatement ? skip(tryBlock.getLastBodyElement(), false) : tryBlock.getLastBodyElement();
+    PsiElement first = singleStatement ? skip(tryBlock.getFirstBodyElement(), true) : tryBlock.getFirstBodyElement();
+    PsiElement last = singleStatement ? skip(tryBlock.getLastBodyElement(), false) : tryBlock.getLastBodyElement();
     assert first != null && last != null;
     tryStatement.getParent().addRangeBefore(first, last, tryStatement);
     tryStatement.delete();
@@ -150,33 +150,33 @@ public class BlockUtils {
   }
 
   public static boolean containsConflictingDeclarations(PsiCodeBlock block, PsiCodeBlock parentBlock) {
-    final PsiStatement[] statements = block.getStatements();
+    PsiStatement[] statements = block.getStatements();
     if (statements.length == 0) {
       return false;
     }
-    final int endOffset = block.getTextRange().getEndOffset();
-    final List<PsiCodeBlock> affectedBlocks =
+    int endOffset = block.getTextRange().getEndOffset();
+    List<PsiCodeBlock> affectedBlocks =
         SyntaxTraverser.psiTraverser(parentBlock)
             .filter(PsiCodeBlock.class)
             .filter(cb -> cb.getTextRange().getEndOffset() > endOffset)
             .addAllTo(new SmartList<>());
-    final Project project = block.getProject();
-    final JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
-    final PsiResolveHelper resolveHelper = facade.getResolveHelper();
-    for (final PsiStatement statement : statements) {
+    Project project = block.getProject();
+    JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
+    PsiResolveHelper resolveHelper = facade.getResolveHelper();
+    for ( PsiStatement statement : statements) {
       if (!(statement instanceof PsiDeclarationStatement)) {
         continue;
       }
-      final PsiDeclarationStatement declaration = (PsiDeclarationStatement) statement;
-      final PsiElement[] variables = declaration.getDeclaredElements();
+      PsiDeclarationStatement declaration = (PsiDeclarationStatement) statement;
+      PsiElement[] variables = declaration.getDeclaredElements();
       for (PsiElement variable : variables) {
         if (!(variable instanceof PsiLocalVariable)) {
           continue;
         }
-        final PsiLocalVariable localVariable = (PsiLocalVariable) variable;
-        final String variableName = localVariable.getName();
+        PsiLocalVariable localVariable = (PsiLocalVariable) variable;
+        String variableName = localVariable.getName();
         for (PsiCodeBlock codeBlock : affectedBlocks) {
-          final PsiVariable target = resolveHelper.resolveAccessibleReferencedVariable(variableName, codeBlock);
+          PsiVariable target = resolveHelper.resolveAccessibleReferencedVariable(variableName, codeBlock);
           if (target instanceof PsiLocalVariable) {
             return true;
           }
@@ -200,14 +200,14 @@ public class BlockUtils {
       return;
     }
 
-    final PsiElement[] children = codeBlock.getChildren();
+    PsiElement[] children = codeBlock.getChildren();
     if (children.length > 2) {
-      final PsiElement added =
+      PsiElement added =
           orig.getParent().addRangeBefore(
               children[1],
               children[children.length - 2],
               orig);
-      final CodeStyleManager codeStyleManager = CodeStyleManager.getInstance(orig.getManager());
+      CodeStyleManager codeStyleManager = CodeStyleManager.getInstance(orig.getManager());
       codeStyleManager.reformat(added);
     }
     orig.delete();

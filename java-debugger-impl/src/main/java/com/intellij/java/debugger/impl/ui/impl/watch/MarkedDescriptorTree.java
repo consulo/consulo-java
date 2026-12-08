@@ -45,7 +45,7 @@ public class MarkedDescriptorTree {
     if(parent == null) {
       return (T)myRootChildren.get(key);
     }
-    final Map<DescriptorKey<? extends NodeDescriptor>, NodeDescriptor> map = myChildrenMap.get(parent);
+    Map<DescriptorKey<? extends NodeDescriptor>, NodeDescriptor> map = myChildrenMap.get(parent);
     return (T)(map != null ? map.get(key) : null);
   }
 

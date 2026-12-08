@@ -45,7 +45,7 @@ public class JavaFullClassNameIndex extends IntStubIndexExtension<PsiClass> {
   }
 
   @Override
-  public Collection<PsiClass> get(final Integer integer, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiClass> get( Integer integer, Project project, ProjectAwareSearchScope scope) {
     return StubIndex.getElements(getKey(), integer, project, new JavaSourceFilterScope(scope), PsiClass.class);
   }
 }

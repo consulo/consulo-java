@@ -242,7 +242,7 @@ public class Config
 			return false;
 		}
 
-		final Config config = (Config) o;
+		Config config = (Config) o;
 
 		if(addImplementSerializable != config.addImplementSerializable)
 		{

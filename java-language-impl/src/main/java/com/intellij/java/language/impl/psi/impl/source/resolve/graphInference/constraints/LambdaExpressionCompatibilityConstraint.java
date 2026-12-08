@@ -31,17 +31,17 @@ public class LambdaExpressionCompatibilityConstraint implements ConstraintFormul
       return false;
     }
 
-    final PsiType groundTargetType = FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT, myExpression, false);
-    final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(groundTargetType);
-    final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
+    PsiType groundTargetType = FunctionalInterfaceParameterizationUtil.getGroundTargetType(myT, myExpression, false);
+    PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(groundTargetType);
+    PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
     if (interfaceMethod == null) {
       session.registerIncompatibleErrorMessage("No valid function type can be found for " + session.getPresentableText(myT));
       return false;
     }
-    final PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
-    final PsiParameter[] parameters = interfaceMethod.getParameterList().getParameters();
+    PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
+    PsiParameter[] parameters = interfaceMethod.getParameterList().getParameters();
 
-    final PsiParameter[] lambdaParameters = myExpression.getParameterList().getParameters();
+    PsiParameter[] lambdaParameters = myExpression.getParameterList().getParameters();
     if (lambdaParameters.length != parameters.length) {
       session.registerIncompatibleErrorMessage("Incompatible parameter types in lambda expression");
       return false;
@@ -53,7 +53,7 @@ public class LambdaExpressionCompatibilityConstraint implements ConstraintFormul
       constraints.add(new StrictSubtypingConstraint(myT, groundTargetType));
     } else {
       for (PsiParameter parameter : parameters) {
-        final PsiType type = session.substituteWithInferenceVariables(substitutor.substitute(parameter.getType()));
+        PsiType type = session.substituteWithInferenceVariables(substitutor.substitute(parameter.getType()));
         if (!session.isProperType(type)) {
           //session.registerIncompatibleErrorMessage("Parameter type in not yet inferred: " + session.getPresentableText(type));
           return false;
@@ -63,8 +63,8 @@ public class LambdaExpressionCompatibilityConstraint implements ConstraintFormul
 
     PsiType returnType = interfaceMethod.getReturnType();
     if (returnType != null) {
-      final List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions(myExpression);
-      final PsiElement lambdaBody = myExpression.getBody();
+      List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions(myExpression);
+      PsiElement lambdaBody = myExpression.getBody();
       if (returnType.equals(PsiType.VOID)) {
         if (!(lambdaBody instanceof PsiCodeBlock && myExpression.isVoidCompatible()) && !LambdaUtil.isExpressionStatementExpression(lambdaBody)) {
           session.registerIncompatibleErrorMessage("Incompatible types: expected void but the lambda body is neither a statement expression nor a void-compatible block");
@@ -80,7 +80,7 @@ public class LambdaExpressionCompatibilityConstraint implements ConstraintFormul
         boolean isProperType = InferenceSession.collectDependencies(returnType, null, new Function<PsiClassType, InferenceVariable>() {
           @Override
           public InferenceVariable apply(PsiClassType type) {
-            final PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
+            PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
             return psiClass instanceof InferenceVariable && nestedSubstitutor.getSubstitutionMap().containsValue(type) ? (InferenceVariable) psiClass : null;
           }
         });
@@ -92,7 +92,7 @@ public class LambdaExpressionCompatibilityConstraint implements ConstraintFormul
           for (PsiExpression returnExpression : returnExpressions) {
             if (!PsiPolyExpressionUtil.isPolyExpression(returnExpression)) {
               if (!TypeConversionUtil.areTypesAssignmentCompatible(returnType, returnExpression)) {
-                final PsiType type = returnExpression.getType();
+                PsiType type = returnExpression.getType();
                 if (type != null) {
                   session.registerIncompatibleErrorMessage("Bad return type in lambda expression: " + session.getPresentableText(type) + " cannot be converted to " + session
                       .getPresentableText(returnType));

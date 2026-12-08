@@ -46,10 +46,10 @@ public class ReadableExternalAnnotationsManager extends BaseExternalAnnotationsM
   private synchronized Set<VirtualFile> initRoots() {
     if (myAnnotationsRoots == null) {
       myAnnotationsRoots = new HashSet<VirtualFile>();
-      final Module[] modules = ModuleManager.getInstance(myPsiManager.getProject()).getModules();
+      Module[] modules = ModuleManager.getInstance(myPsiManager.getProject()).getModules();
       for (Module module : modules) {
         for (OrderEntry entry : ModuleRootManager.getInstance(module).getOrderEntries()) {
-          final VirtualFile[] files = AnnotationOrderRootType.getFiles(entry);
+          VirtualFile[] files = AnnotationOrderRootType.getFiles(entry);
           if (files.length > 0) {
             Collections.addAll(myAnnotationsRoots, files);
           }

@@ -6,7 +6,7 @@ public class SubtractionInCompareTo
 
     public int compareTo(Object foo)
     {
-        final int temp = m_foo + ((SubtractionInCompareTo)foo).m_foo;
+        int temp = m_foo + ((SubtractionInCompareTo)foo).m_foo;
         return m_foo - ((SubtractionInCompareTo)foo).m_foo;
     }
 }

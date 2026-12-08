@@ -109,8 +109,8 @@ public class PsiArrayType extends PsiType.Stub implements JvmArrayType {
 
     @Override
     public PsiType [] getSuperTypes() {
-        final PsiType[] superTypes = myComponentType.getSuperTypes();
-        final PsiType[] result = createArray(superTypes.length);
+        PsiType[] superTypes = myComponentType.getSuperTypes();
+        PsiType[] result = createArray(superTypes.length);
         for (int i = 0; i < superTypes.length; i++) {
             result[i] = superTypes[i].createArrayType();
         }

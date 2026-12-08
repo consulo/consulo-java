@@ -71,20 +71,20 @@ public class HotSwapManager {
     return myTimeStamps;
   }
 
-  private Map<String, HotSwapFile> scanForModifiedClasses(final DebuggerSession session, final HotSwapProgress progress) {
+  private Map<String, HotSwapFile> scanForModifiedClasses( DebuggerSession session, HotSwapProgress progress) {
     DebuggerManagerThreadImpl.assertIsManagerThread();
 
-    final long timeStamp = getTimeStamp(session);
-    final Map<String, HotSwapFile> modifiedClasses = new HashMap<>();
+    long timeStamp = getTimeStamp(session);
+    Map<String, HotSwapFile> modifiedClasses = new HashMap<>();
 
     List<File> outputRoots = Application.get().runReadAction((Supplier<List<File>>)() -> {
-      final List<VirtualFile> allDirs =
+      List<VirtualFile> allDirs =
         OrderEnumerator.orderEntries(session.getProject()).withoutSdk().withoutLibraries().getPathsList().getRootDirs();
       return allDirs.stream().map(VirtualFileUtil::virtualToIoFile).collect(Collectors.toList());
     });
 
     for (File root : outputRoots) {
-      final String rootPath = FileUtil.toCanonicalPath(root.getPath());
+      String rootPath = FileUtil.toCanonicalPath(root.getPath());
       collectModifiedClasses(root, rootPath, rootPath + "/", modifiedClasses, progress, timeStamp);
     }
 
@@ -102,7 +102,7 @@ public class HotSwapManager {
     if (progress.isCancelled()) {
       return false;
     }
-    final File[] files = file.listFiles();
+    File[] files = file.listFiles();
     if (files != null) {
       for (File child : files) {
         if (!collectModifiedClasses(child, path + "/" + child.getName(), rootPath, container, progress, timeStamp)) {
@@ -119,7 +119,7 @@ public class HotSwapManager {
         if (file.lastModified() > timeStamp) {
           progress.setText(DebuggerBundle.message("progress.hotswap.scanning.path", path));
           //noinspection HardCodedStringLiteral
-          final String qualifiedName =
+          String qualifiedName =
             path.substring(rootPath.length(), path.length() - CLASS_EXTENSION.length()).replace('/', '.');
           container.put(qualifiedName, new HotSwapFile(file.toPath()));
         }
@@ -129,7 +129,7 @@ public class HotSwapManager {
   }
 
   private void reloadClasses(DebuggerSession session, Map<String, HotSwapFile> classesToReload, HotSwapProgress progress) {
-    final long newSwapTime = System.currentTimeMillis();
+    long newSwapTime = System.currentTimeMillis();
     new ReloadClassesWorker(session, progress).reloadClasses(classesToReload);
     setTimeStamp(session, newSwapTime);
   }
@@ -138,24 +138,24 @@ public class HotSwapManager {
     List<DebuggerSession> sessions,
     Map<String, List<String>> generatedPaths
   ) {
-    final Map<DebuggerSession, Map<String, HotSwapFile>> result = new HashMap<>();
+    Map<DebuggerSession, Map<String, HotSwapFile>> result = new HashMap<>();
     List<Pair<DebuggerSession, Long>> sessionWithStamps = new ArrayList<>();
     for (DebuggerSession session : sessions) {
       sessionWithStamps.add(new Pair<>(session, getInstance(session.getProject()).getTimeStamp(session)));
     }
     for (Map.Entry<String, List<String>> entry : generatedPaths.entrySet()) {
-      final Path root = Path.of(entry.getKey());
+      Path root = Path.of(entry.getKey());
       for (String relativePath : entry.getValue()) {
         if (Platform.current().fs().isCaseSensitive() ? StringUtil.endsWith(relativePath, CLASS_EXTENSION) : StringUtil.endsWithIgnoreCase
           (relativePath, CLASS_EXTENSION)) {
-          final String qualifiedName =
+          String qualifiedName =
             relativePath.substring(0, relativePath.length() - CLASS_EXTENSION.length()).replace('/', '.');
-          final HotSwapFile hotswapFile = new HotSwapFile(root.resolve(relativePath));
+          HotSwapFile hotswapFile = new HotSwapFile(root.resolve(relativePath));
           try {
-            final FileTime fileStamp = Files.getLastModifiedTime(hotswapFile.file);
+            FileTime fileStamp = Files.getLastModifiedTime(hotswapFile.file);
 
             for (Pair<DebuggerSession, Long> pair : sessionWithStamps) {
-              final DebuggerSession session = pair.first;
+              DebuggerSession session = pair.first;
               if (fileStamp.toMillis() > pair.second) {
                 Map<String, HotSwapFile> container = result.get(session);
                 if (container == null) {
@@ -176,12 +176,12 @@ public class HotSwapManager {
   }
 
   public static Map<DebuggerSession, Map<String, HotSwapFile>> scanForModifiedClasses(
-    final List<DebuggerSession> sessions,
+    List<DebuggerSession> sessions,
     final HotSwapProgress swapProgress
   ) {
     final Map<DebuggerSession, Map<String, HotSwapFile>> modifiedClasses = new HashMap<>();
 
-    final MultiProcessCommand scanClassesCommand = new MultiProcessCommand();
+    MultiProcessCommand scanClassesCommand = new MultiProcessCommand();
 
     swapProgress.setCancelWorker(scanClassesCommand::cancel);
 
@@ -191,7 +191,7 @@ public class HotSwapManager {
           @Override
           protected void action() throws Exception {
             swapProgress.setDebuggerSession(debuggerSession);
-            final Map<String, HotSwapFile> sessionClasses =
+            Map<String, HotSwapFile> sessionClasses =
               getInstance(swapProgress.getProject()).scanForModifiedClasses(debuggerSession, swapProgress);
             if (!sessionClasses.isEmpty()) {
               modifiedClasses.put(debuggerSession, sessionClasses);
@@ -211,7 +211,7 @@ public class HotSwapManager {
     final Map<DebuggerSession, Map<String, HotSwapFile>> modifiedClasses,
     final HotSwapProgress reloadClassesProgress
   ) {
-    final MultiProcessCommand reloadClassesCommand = new MultiProcessCommand();
+    MultiProcessCommand reloadClassesCommand = new MultiProcessCommand();
 
     reloadClassesProgress.setCancelWorker(reloadClassesCommand::cancel);
 

@@ -169,7 +169,7 @@ public class MacroUtil {
             return false;
           }
           //exclude variables that are initialized in 'place'
-          final PsiExpression initializer = ((PsiVariable) pe).getInitializer();
+          PsiExpression initializer = ((PsiVariable) pe).getInitializer();
           if (initializer != null && PsiTreeUtil.isAncestor(initializer, place, false)) {
             return true;
           }

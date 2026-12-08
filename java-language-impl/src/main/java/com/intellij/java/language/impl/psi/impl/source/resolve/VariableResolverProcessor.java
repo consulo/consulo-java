@@ -36,12 +36,12 @@ public class VariableResolverProcessor extends ConflictFilterProcessor implement
     PsiClass access = null;
     PsiElement qualifier = place.getQualifier();
     if (qualifier instanceof PsiExpression) {
-      final JavaResolveResult accessClass = PsiUtil.getAccessObjectClass((PsiExpression) qualifier);
-      final PsiElement element = accessClass.getElement();
+      JavaResolveResult accessClass = PsiUtil.getAccessObjectClass((PsiExpression) qualifier);
+      PsiElement element = accessClass.getElement();
       if (element instanceof PsiTypeParameter) {
         PsiElementFactory factory = JavaPsiFacade.getElementFactory(placeFile.getProject());
-        final PsiClassType type = factory.createType((PsiTypeParameter) element);
-        final PsiType accessType = accessClass.getSubstitutor().substitute(type);
+        PsiClassType type = factory.createType((PsiTypeParameter) element);
+        PsiType accessType = accessClass.getSubstitutor().substitute(type);
         if (accessType instanceof PsiArrayType) {
           LanguageLevel languageLevel = PsiUtil.getLanguageLevel(placeFile);
           access = factory.getArrayClass(languageLevel);
@@ -86,7 +86,7 @@ public class VariableResolverProcessor extends ConflictFilterProcessor implement
 
   @Override
   public void add(PsiElement element, PsiSubstitutor substitutor) {
-    final boolean staticProblem = myStaticScopeFlag &&
+    boolean staticProblem = myStaticScopeFlag &&
         !((PsiModifierListOwner) element).hasModifierProperty(PsiModifier.STATIC) &&
         (element instanceof PsiField || !(element instanceof PsiVariable && PsiUtil.isCompileTimeConstant((PsiVariable) element)));
     add(new CandidateInfo(element, substitutor, myPlace, myAccessClass, staticProblem, myCurrentFileContext));

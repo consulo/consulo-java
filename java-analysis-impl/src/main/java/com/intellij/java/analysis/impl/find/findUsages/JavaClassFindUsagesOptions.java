@@ -38,12 +38,12 @@ public class JavaClassFindUsagesOptions extends JavaFindUsagesOptions {
     }
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (!super.equals(this)) return false;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final JavaClassFindUsagesOptions that = (JavaClassFindUsagesOptions)o;
+    JavaClassFindUsagesOptions that = (JavaClassFindUsagesOptions)o;
 
     if (isCheckDeepInheritance != that.isCheckDeepInheritance) return false;
     if (isDerivedClasses != that.isDerivedClasses) return false;

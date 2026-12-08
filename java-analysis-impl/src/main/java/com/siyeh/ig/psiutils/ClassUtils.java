@@ -126,7 +126,7 @@ public class ClassUtils {
     if (TypeConversionUtil.isPrimitiveAndNotNull(type)) {
       return true;
     }
-    final PsiClass aClass = PsiUtil.resolveClassInClassTypeOnly(type);
+    PsiClass aClass = PsiUtil.resolveClassInClassTypeOnly(type);
     if (aClass == null) {
       return false;
     }
@@ -147,25 +147,25 @@ public class ClassUtils {
     if (element1 == null || element2 == null) {
       return false;
     }
-    final PsiFile containingFile1 = element1.getContainingFile();
+    PsiFile containingFile1 = element1.getContainingFile();
     if (!(containingFile1 instanceof PsiClassOwner)) {
       return false;
     }
-    final PsiClassOwner containingJavaFile1 =
+    PsiClassOwner containingJavaFile1 =
         (PsiClassOwner) containingFile1;
-    final String packageName1 = containingJavaFile1.getPackageName();
-    final PsiFile containingFile2 = element2.getContainingFile();
+    String packageName1 = containingJavaFile1.getPackageName();
+    PsiFile containingFile2 = element2.getContainingFile();
     if (!(containingFile2 instanceof PsiClassOwner)) {
       return false;
     }
-    final PsiClassOwner containingJavaFile2 =
+    PsiClassOwner containingJavaFile2 =
         (PsiClassOwner) containingFile2;
-    final String packageName2 = containingJavaFile2.getPackageName();
+    String packageName2 = containingJavaFile2.getPackageName();
     return packageName1.equals(packageName2);
   }
 
   public static boolean isFieldVisible(PsiField field, PsiClass fromClass) {
-    final PsiClass fieldClass = field.getContainingClass();
+    PsiClass fieldClass = field.getContainingClass();
     if (fieldClass == null) {
       return false;
     }
@@ -187,7 +187,7 @@ public class ClassUtils {
   }
 
   public static boolean isInnerClass(PsiClass aClass) {
-    final PsiClass parentClass = getContainingClass(aClass);
+    PsiClass parentClass = getContainingClass(aClass);
     return parentClass != null;
   }
 
@@ -199,7 +199,7 @@ public class ClassUtils {
   public static PsiClass getOutermostContainingClass(PsiClass aClass) {
     PsiClass outerClass = aClass;
     while (true) {
-      final PsiClass containingClass = getContainingClass(outerClass);
+      PsiClass containingClass = getContainingClass(outerClass);
       if (containingClass != null) {
         outerClass = containingClass;
       } else {
@@ -227,14 +227,14 @@ public class ClassUtils {
     if (aClass instanceof PsiAnonymousClass) {
       return true;
     }
-    final PsiElement parent = aClass.getParent();
+    PsiElement parent = aClass.getParent();
     if (parent == null || parent instanceof PsiFile) {
       return false;
     }
     if (!(parent instanceof PsiClass)) {
       return true;
     }
-    final PsiClass parentClass = (PsiClass) parent;
+    PsiClass parentClass = (PsiClass) parent;
     return !parentClass.isInterface();
   }
 

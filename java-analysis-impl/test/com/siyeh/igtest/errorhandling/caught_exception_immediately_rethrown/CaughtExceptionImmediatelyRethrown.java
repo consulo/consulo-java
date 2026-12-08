@@ -46,7 +46,7 @@ public class CaughtExceptionImmediatelyRethrown {
 		} catch (NoSuchMethodException e) {
 			// hmm -- OK, try doXxx instead
 			try {
-				final String altMethodName = "do" + methodName.substring(0, 1).toUpperCase() + methodName.substring(1);
+				String altMethodName = "do" + methodName.substring(0, 1).toUpperCase() + methodName.substring(1);
 				method = actionClass.getMethod(altMethodName);
 			} catch (NoSuchMethodException e1) {
 				// throw the original one

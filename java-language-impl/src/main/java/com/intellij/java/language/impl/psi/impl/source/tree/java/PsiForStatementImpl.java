@@ -86,7 +86,7 @@ public class PsiForStatementImpl extends CompositePsiElement implements PsiForSt
         return findChildByType(LPARENTH);
 
       case ChildRole.FOR_INITIALIZATION:
-        final ASTNode initialization = PsiImplUtil.findStatementChild(this);
+        ASTNode initialization = PsiImplUtil.findStatementChild(this);
         // should be inside parens
         ASTNode paren = findChildByRole(ChildRole.LPARENTH);
         for (ASTNode child = paren; child != null; child = child.getTreeNext()) {
@@ -169,11 +169,11 @@ public class PsiForStatementImpl extends CompositePsiElement implements PsiForSt
 
   @Override
   public void deleteChildInternal(ASTNode child) {
-    final boolean isForInitialization = getChildRole(child) == ChildRole.FOR_INITIALIZATION;
+    boolean isForInitialization = getChildRole(child) == ChildRole.FOR_INITIALIZATION;
 
     if (isForInitialization) {
       try {
-        final PsiStatement emptyStatement = JavaPsiFacade.getInstance(getProject()).getElementFactory().createStatementFromText(";", null);
+        PsiStatement emptyStatement = JavaPsiFacade.getInstance(getProject()).getElementFactory().createStatementFromText(";", null);
         super.replaceChildInternal(child, (TreeElement) SourceTreeToPsiMap.psiElementToTree(emptyStatement));
       } catch (IncorrectOperationException e) {
         LOG.error(e);

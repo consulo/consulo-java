@@ -122,7 +122,7 @@ public abstract class TreeBuilder implements TreeModel {
   }
 
   public void removeNodeFromParent(TreeBuilderNode node) {
-    final TreeBuilderNode parent = (TreeBuilderNode)node.getParent();
+    TreeBuilderNode parent = (TreeBuilderNode)node.getParent();
     if (parent != null) {
       parent.remove(node);
     }

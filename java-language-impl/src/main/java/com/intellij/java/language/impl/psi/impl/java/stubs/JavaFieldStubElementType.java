@@ -33,12 +33,12 @@ public abstract class JavaFieldStubElementType extends JavaStubElementType<PsiFi
   }
 
   @Override
-  public PsiField createPsi(final PsiFieldStub stub) {
+  public PsiField createPsi( PsiFieldStub stub) {
     return getPsiFactory(stub).createField(stub);
   }
 
   @Override
-  public PsiField createPsi(final ASTNode node) {
+  public PsiField createPsi( ASTNode node) {
     if (node instanceof EnumConstantElement) {
       return new PsiEnumConstantImpl(node);
     } else {
@@ -47,8 +47,8 @@ public abstract class JavaFieldStubElementType extends JavaStubElementType<PsiFi
   }
 
   @Override
-  public PsiFieldStub createStub(final LighterAST tree, final LighterASTNode node, final StubElement parentStub) {
-    final TypeInfo typeInfo = TypeInfo.create(tree, node, parentStub);
+  public PsiFieldStub createStub( LighterAST tree, LighterASTNode node, StubElement parentStub) {
+    TypeInfo typeInfo = TypeInfo.create(tree, node, parentStub);
 
     boolean isDeprecatedByComment = false;
     boolean hasDeprecatedAnnotation = false;
@@ -57,8 +57,8 @@ public abstract class JavaFieldStubElementType extends JavaStubElementType<PsiFi
     String initializer = null;
 
     boolean expectingInit = false;
-    for (final LighterASTNode child : tree.getChildren(node)) {
-      final IElementType type = child.getTokenType();
+    for ( LighterASTNode child : tree.getChildren(node)) {
+      IElementType type = child.getTokenType();
       if (JavaDocElementType.DOC_COMMENT_TOKENS.contains(type)) {
         hasDocComment = true;
         isDeprecatedByComment = RecordUtil.isDeprecatedByDocComment(tree, child);
@@ -74,14 +74,14 @@ public abstract class JavaFieldStubElementType extends JavaStubElementType<PsiFi
       }
     }
 
-    final boolean isEnumConst = node.getTokenType() == JavaElementType.ENUM_CONSTANT;
-    final byte flags = PsiFieldStubImpl.packFlags(isEnumConst, isDeprecatedByComment, hasDeprecatedAnnotation, hasDocComment);
+    boolean isEnumConst = node.getTokenType() == JavaElementType.ENUM_CONSTANT;
+    byte flags = PsiFieldStubImpl.packFlags(isEnumConst, isDeprecatedByComment, hasDeprecatedAnnotation, hasDocComment);
 
     return new PsiFieldStubImpl(parentStub, name, typeInfo, initializer, flags);
   }
 
-  private static String encodeInitializer(final LighterAST tree, final LighterASTNode initializer) {
-    final IElementType type = initializer.getTokenType();
+  private static String encodeInitializer( LighterAST tree, LighterASTNode initializer) {
+    IElementType type = initializer.getTokenType();
     if (type == JavaElementType.NEW_EXPRESSION || type == JavaElementType.METHOD_CALL_EXPRESSION) {
       return PsiFieldStub.INITIALIZER_NOT_STORED;
     }

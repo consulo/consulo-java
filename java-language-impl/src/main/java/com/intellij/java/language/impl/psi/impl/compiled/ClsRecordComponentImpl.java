@@ -54,7 +54,7 @@ public final class ClsRecordComponentImpl extends ClsRepositoryPsiElement<PsiRec
 
   @Override
   public PsiModifierList getModifierList() {
-    final StubElement<PsiModifierList> child = getStub().findChildStubByType(JavaStubElementTypes.MODIFIER_LIST);
+    StubElement<PsiModifierList> child = getStub().findChildStubByType(JavaStubElementTypes.MODIFIER_LIST);
     assert child != null;
     return child.getPsi();
   }

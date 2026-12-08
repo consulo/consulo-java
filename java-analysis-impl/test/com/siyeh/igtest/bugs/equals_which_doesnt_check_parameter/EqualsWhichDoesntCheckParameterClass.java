@@ -8,7 +8,7 @@ public class EqualsWhichDoesntCheckParameterClass {
         //if (o instanceof EqualsWhichDoesntCheckParameterClassInspection) return false;
         //if (getClass() != o.getClass()) return false;
 
-        final EqualsWhichDoesntCheckParameterClass equalsWhichDoesntCheckParameterClass = (EqualsWhichDoesntCheckParameterClass) o;
+        EqualsWhichDoesntCheckParameterClass equalsWhichDoesntCheckParameterClass = (EqualsWhichDoesntCheckParameterClass) o;
 
         if (foo != equalsWhichDoesntCheckParameterClass.foo) return false;
 

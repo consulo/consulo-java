@@ -56,15 +56,15 @@ public class ChannelResourceInspection {
             throws IOException {
         if (from.getCanonicalPath().equals(to.getCanonicalPath()))
             return;
-        final FileInputStream inStream = new FileInputStream(from);
+        FileInputStream inStream = new FileInputStream(from);
         try {
             boolean success = false;
             try {
-                final FileOutputStream outStream = new FileOutputStream(to);
+                FileOutputStream outStream = new FileOutputStream(to);
                 try {
-                    final FileChannel inChannel = inStream.getChannel();
+                    FileChannel inChannel = inStream.getChannel();
                     try {
-                        final FileChannel outChannel = outStream.getChannel();
+                        FileChannel outChannel = outStream.getChannel();
                         try {
                             inChannel.transferTo(0, inChannel.size(), outChannel);
                         }
@@ -113,9 +113,9 @@ public class ChannelResourceInspection {
 
     public static void copyFile2(File source, File target)
             throws IOException {
-        final FileInputStream sourceStream = new FileInputStream(source);
+        FileInputStream sourceStream = new FileInputStream(source);
         try {
-            final FileOutputStream targetStream =
+            FileOutputStream targetStream =
                     new FileOutputStream(target);
             try {
                 copy(sourceStream, targetStream);

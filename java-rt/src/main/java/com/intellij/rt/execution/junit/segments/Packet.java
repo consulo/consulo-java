@@ -100,8 +100,9 @@ public class Packet extends PacketWriter implements PacketConstants {
     return this;
   }
 
-  private static String throwableToString(final Throwable throwable) {
-    final String tostring = throwable.toString();
+  private static String throwableToString( Throwable throwable) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String tostring = throwable.toString();
     return tostring == null ? throwable.getClass().getName() : tostring;
   }
 
@@ -130,7 +131,8 @@ public class Packet extends PacketWriter implements PacketConstants {
       for (int j = 0; j < ourSymbolsToEncode.length; j++) {
         if (ourSymbolsToEncode[j] == chr) {
           buffer.append(ourSpecialSymbol);
-          final String code = String.valueOf((int)chr);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String code = String.valueOf((int)chr);
           for (int count = CODE_LENGTH - code.length(); count > 0; count--) {
             buffer.append("0");
           }

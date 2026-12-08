@@ -80,7 +80,8 @@ public abstract class AbstractAssignmentExpression extends ManifestElementBase<A
 
   @Override
   public void setValue(String value) {
-    final String oldValue = getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String oldValue = getValue();
     String dummyTemplate;
     if(oldValue.endsWith("\n")) {
       dummyTemplate = "Dummy: dummy;%s:=%s\n";

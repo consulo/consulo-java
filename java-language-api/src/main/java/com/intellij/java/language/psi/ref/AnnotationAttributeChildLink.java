@@ -44,17 +44,19 @@ public class AnnotationAttributeChildLink extends PsiChildLink<PsiAnnotation, Ps
 
   @Override
   public PsiAnnotationMemberValue createChild(PsiAnnotation psiAnnotation) throws IncorrectOperationException {
-    final PsiExpression nullValue = JavaPsiFacade.getElementFactory(psiAnnotation.getProject()).createExpressionFromText(PsiKeyword.NULL, null);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression nullValue = JavaPsiFacade.getElementFactory(psiAnnotation.getProject()).createExpressionFromText(PsiKeyword.NULL, null);
     psiAnnotation.setDeclaredAttributeValue(myAttributeName, nullValue);
     return ObjectUtil.assertNotNull(psiAnnotation.findDeclaredAttributeValue(myAttributeName));
   }
 
   @Override
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final AnnotationAttributeChildLink link = (AnnotationAttributeChildLink)o;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+AnnotationAttributeChildLink link = (AnnotationAttributeChildLink)o;
 
     if (!myAttributeName.equals(link.myAttributeName)) return false;
 

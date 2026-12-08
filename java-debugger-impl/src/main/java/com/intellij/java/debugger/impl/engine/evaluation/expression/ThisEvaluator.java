@@ -69,10 +69,10 @@ public class ThisEvaluator implements Evaluator {
       return null;
     }
     List<Field> list = objRef.referenceType().fields();
-    for (final Field field : list) {
-      final String name = field.name();
+    for ( Field field : list) {
+      String name = field.name();
       if (name != null && name.startsWith("this$")) {
-        final ObjectReference rv = (ObjectReference)objRef.getValue(field);
+        ObjectReference rv = (ObjectReference)objRef.getValue(field);
         if (rv != null) {
           return rv;
         }

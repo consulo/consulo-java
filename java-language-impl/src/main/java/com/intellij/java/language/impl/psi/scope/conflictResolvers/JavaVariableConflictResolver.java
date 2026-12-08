@@ -34,21 +34,21 @@ import java.util.List;
 public class JavaVariableConflictResolver implements PsiConflictResolver{
   @Override
   public CandidateInfo resolveConflict(List<CandidateInfo> conflicts){
-    final int size = conflicts.size();
+    int size = conflicts.size();
     if (size == 1){
       return conflicts.get(0);
     }
     if (size == 0) {
       return null;
     }
-    final CandidateInfo[] uncheckedResult = conflicts.toArray(new CandidateInfo[size]);
+    CandidateInfo[] uncheckedResult = conflicts.toArray(new CandidateInfo[size]);
     CandidateInfo currentResult = uncheckedResult[0];
 
     PsiElement currentElement = currentResult.getElement();
     if (currentElement instanceof PsiField currentField) {
       for (int i = 1; i < uncheckedResult.length; i++) {
-        final CandidateInfo candidate = uncheckedResult[i];
-        final PsiElement otherElement = candidate.getElement();
+        CandidateInfo candidate = uncheckedResult[i];
+        PsiElement otherElement = candidate.getElement();
         if (otherElement == null) continue;
 
         if (!(otherElement instanceof PsiField)) {
@@ -62,10 +62,10 @@ public class JavaVariableConflictResolver implements PsiConflictResolver{
           }
         }
 
-        final PsiClass newClass = ((PsiField)otherElement).getContainingClass();
-        final PsiClass oldClass = currentField.getContainingClass();
+        PsiClass newClass = ((PsiField)otherElement).getContainingClass();
+        PsiClass oldClass = currentField.getContainingClass();
 
-        final PsiElement scope = currentResult.getCurrentFileResolveScope();
+        PsiElement scope = currentResult.getCurrentFileResolveScope();
         Boolean oldClassIsInheritor = null;
         if (newClass != null && oldClass != null) {
           if (newClass.isInheritor(oldClass, true)) {

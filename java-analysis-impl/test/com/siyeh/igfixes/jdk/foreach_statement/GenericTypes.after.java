@@ -10,7 +10,7 @@ class GenericTypes<K, V> implements Iterable<V> {
   }
 
   public void test() {
-    final GenericTypes<String, Integer> test = new GenericTypes<String, Integer>();
+    GenericTypes<String, Integer> test = new GenericTypes<String, Integer>();
       for (Iterator<Integer> iterator = test.iterator(); iterator.hasNext(); ) {
           Integer integer = iterator.next();
 

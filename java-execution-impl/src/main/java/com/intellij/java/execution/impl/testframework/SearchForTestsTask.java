@@ -41,7 +41,7 @@ public abstract class SearchForTestsTask extends Task.Backgroundable {
   private ServerSocket myServerSocket;
   private ProgressIndicator myProcessIndicator;
 
-  public SearchForTestsTask(@Nullable final Project project, final ServerSocket socket) {
+  public SearchForTestsTask(@Nullable Project project, ServerSocket socket) {
     super(project, ExecutionLocalize.searchingTestProgressTitle().get(), true);
     myServerSocket = socket;
   }
@@ -76,13 +76,13 @@ public abstract class SearchForTestsTask extends Task.Backgroundable {
   public void attachTaskToProcess(final ProcessHandler handler) {
     handler.addProcessListener(new ProcessAdapter() {
       @Override
-      public void processTerminated(final ProcessEvent event) {
+      public void processTerminated( ProcessEvent event) {
         handler.removeProcessListener(this);
         ensureFinished();
       }
 
       @Override
-      public void startNotified(final ProcessEvent event) {
+      public void startNotified( ProcessEvent event) {
         startSearch();
       }
     });
@@ -93,7 +93,7 @@ public abstract class SearchForTestsTask extends Task.Backgroundable {
     try {
       myProcessIndicator = indicator;
       mySocket = myServerSocket.accept();
-      final ExecutionException[] ex = new ExecutionException[1];
+      ExecutionException[] ex = new ExecutionException[1];
       Runnable runnable = () ->
       {
         try {

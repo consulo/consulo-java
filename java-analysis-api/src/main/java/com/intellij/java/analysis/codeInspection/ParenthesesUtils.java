@@ -110,7 +110,8 @@ public class ParenthesesUtils {
   @Contract("null -> null")
   public static PsiExpression stripParentheses(@Nullable PsiExpression expression) {
     while (expression instanceof PsiParenthesizedExpression) {
-      final PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
       expression = parenthesizedExpression.getExpression();
     }
     return expression;
@@ -122,9 +123,12 @@ public class ParenthesesUtils {
   }
 
   public static boolean isAssociativeOperation(PsiPolyadicExpression expression) {
-    final IElementType tokenType = expression.getOperationTokenType();
-    final PsiType type = expression.getType();
-    final PsiPrimitiveType primitiveType;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType tokenType = expression.getOperationTokenType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = expression.getType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPrimitiveType primitiveType;
     if (type instanceof PsiClassType) {
       primitiveType = PsiPrimitiveType.getUnboxedType(type);
       if (primitiveType == null) {
@@ -153,7 +157,8 @@ public class ParenthesesUtils {
       return LITERAL_PRECEDENCE;
     }
     if (expression instanceof PsiReferenceExpression) {
-      final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
       if (referenceExpression.getQualifier() != null) {
         return METHOD_CALL_PRECEDENCE;
       } else {
@@ -173,7 +178,8 @@ public class ParenthesesUtils {
       return POSTFIX_PRECEDENCE;
     }
     if (expression instanceof PsiPolyadicExpression) {
-      final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
       return getPrecedenceForOperator(polyadicExpression.getOperationTokenType());
     }
     if (expression instanceof PsiInstanceOfExpression) {
@@ -192,7 +198,8 @@ public class ParenthesesUtils {
   }
 
   public static int getPrecedenceForOperator(IElementType operator) {
-    final Integer precedence = s_binaryOperatorPrecedence.get(operator);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Integer precedence = s_binaryOperatorPrecedence.get(operator);
     if (precedence == null) {
       throw new IllegalArgumentException("unknown operator: " + operator);
     }
@@ -201,112 +208,145 @@ public class ParenthesesUtils {
 
   public static void removeParentheses(PsiExpression expression, boolean ignoreClarifyingParentheses) {
     if (expression instanceof PsiMethodCallExpression) {
-      final PsiMethodCallExpression methodCall = (PsiMethodCallExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethodCallExpression methodCall = (PsiMethodCallExpression) expression;
       removeParensFromMethodCallExpression(methodCall, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiReferenceExpression) {
-      final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
       removeParensFromReferenceExpression(referenceExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiNewExpression) {
-      final PsiNewExpression newExpression = (PsiNewExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiNewExpression newExpression = (PsiNewExpression) expression;
       removeParensFromNewExpression(newExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiAssignmentExpression) {
-      final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression;
       removeParensFromAssignmentExpression(assignmentExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiArrayInitializerExpression) {
-      final PsiArrayInitializerExpression arrayInitializerExpression = (PsiArrayInitializerExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiArrayInitializerExpression arrayInitializerExpression = (PsiArrayInitializerExpression) expression;
       removeParensFromArrayInitializerExpression(arrayInitializerExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiTypeCastExpression) {
-      final PsiTypeCastExpression typeCastExpression = (PsiTypeCastExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiTypeCastExpression typeCastExpression = (PsiTypeCastExpression) expression;
       removeParensFromTypeCastExpression(typeCastExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiArrayAccessExpression) {
-      final PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) expression;
       removeParensFromArrayAccessExpression(arrayAccessExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiPrefixExpression) {
-      final PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
       removeParensFromPrefixExpression(prefixExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiPostfixExpression) {
-      final PsiPostfixExpression postfixExpression = (PsiPostfixExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPostfixExpression postfixExpression = (PsiPostfixExpression) expression;
       removeParensFromPostfixExpression(postfixExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiPolyadicExpression) {
-      final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
       removeParensFromPolyadicExpression(polyadicExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiInstanceOfExpression) {
-      final PsiInstanceOfExpression instanceofExpression = (PsiInstanceOfExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiInstanceOfExpression instanceofExpression = (PsiInstanceOfExpression) expression;
       removeParensFromInstanceOfExpression(instanceofExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiConditionalExpression) {
-      final PsiConditionalExpression conditionalExpression = (PsiConditionalExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiConditionalExpression conditionalExpression = (PsiConditionalExpression) expression;
       removeParensFromConditionalExpression(conditionalExpression, ignoreClarifyingParentheses);
     }
     if (expression instanceof PsiParenthesizedExpression) {
-      final PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
       removeParensFromParenthesizedExpression(parenthesizedExpression, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromReferenceExpression(PsiReferenceExpression referenceExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression qualifier = referenceExpression.getQualifierExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression qualifier = referenceExpression.getQualifierExpression();
     if (qualifier != null) {
       removeParentheses(qualifier, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromParenthesizedExpression(PsiParenthesizedExpression parenthesizedExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression body = parenthesizedExpression.getExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression body = parenthesizedExpression.getExpression();
     if (body == null) {
       parenthesizedExpression.delete();
       return;
     }
-    final PsiElement parent = parenthesizedExpression.getParent();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement parent = parenthesizedExpression.getParent();
     if (!(parent instanceof PsiExpression) || parent instanceof PsiParenthesizedExpression || parent instanceof PsiArrayInitializerExpression || parent instanceof PsiLambdaExpression) {
-      final PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
       removeParentheses(newExpression, ignoreClarifyingParentheses);
       return;
     } else if (parent instanceof PsiArrayAccessExpression) {
-      final PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) parent;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) parent;
       if (parenthesizedExpression == arrayAccessExpression.getIndexExpression()) {
         // use addAfter() + delete() instead of replace() to
         // workaround automatic insertion of parentheses by psi
-        final PsiExpression newExpression = (PsiExpression) parent.addAfter(body, parenthesizedExpression);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpression = (PsiExpression) parent.addAfter(body, parenthesizedExpression);
         parenthesizedExpression.delete();
         removeParentheses(newExpression, ignoreClarifyingParentheses);
         return;
       }
     }
-    final PsiExpression parentExpression = (PsiExpression) parent;
-    final int parentPrecedence = getPrecedence(parentExpression);
-    final int childPrecedence = getPrecedence(body);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression parentExpression = (PsiExpression) parent;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int parentPrecedence = getPrecedence(parentExpression);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int childPrecedence = getPrecedence(body);
     if (parentPrecedence < childPrecedence) {
-      final PsiElement bodyParent = body.getParent();
-      final PsiParenthesizedExpression newParenthesizedExpression = (PsiParenthesizedExpression) parenthesizedExpression.replace(bodyParent);
-      final PsiExpression expression = newParenthesizedExpression.getExpression();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement bodyParent = body.getParent();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParenthesizedExpression newParenthesizedExpression = (PsiParenthesizedExpression) parenthesizedExpression.replace(bodyParent);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression expression = newParenthesizedExpression.getExpression();
       if (expression != null) {
         removeParentheses(expression, ignoreClarifyingParentheses);
       }
     } else if (parentPrecedence == childPrecedence) {
       if (parentExpression instanceof PsiPolyadicExpression && body instanceof PsiPolyadicExpression) {
-        final PsiPolyadicExpression parentPolyadicExpression = (PsiPolyadicExpression) parentExpression;
-        final IElementType parentOperator = parentPolyadicExpression.getOperationTokenType();
-        final PsiPolyadicExpression bodyPolyadicExpression = (PsiPolyadicExpression) body;
-        final IElementType bodyOperator = bodyPolyadicExpression.getOperationTokenType();
-        final PsiType parentType = parentPolyadicExpression.getType();
-        final PsiType bodyType = body.getType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression parentPolyadicExpression = (PsiPolyadicExpression) parentExpression;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType parentOperator = parentPolyadicExpression.getOperationTokenType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression bodyPolyadicExpression = (PsiPolyadicExpression) body;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType bodyOperator = bodyPolyadicExpression.getOperationTokenType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType parentType = parentPolyadicExpression.getType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType bodyType = body.getType();
         if (parentType != null && parentType.equals(bodyType) && parentOperator.equals(bodyOperator)) {
-          final PsiExpression[] parentOperands = parentPolyadicExpression.getOperands();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression[] parentOperands = parentPolyadicExpression.getOperands();
           if (PsiTreeUtil.isAncestor(parentOperands[0], body, true) || isCommutativeOperator(bodyOperator)) {
             // use addAfter() + delete() instead of replace() to
             // workaround automatic insertion of parentheses by psi
-            final PsiExpression newExpression = (PsiExpression) parent.addAfter(body, parenthesizedExpression);
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpression = (PsiExpression) parent.addAfter(body, parenthesizedExpression);
             parenthesizedExpression.delete();
             removeParentheses(newExpression, ignoreClarifyingParentheses);
             return;
@@ -317,38 +357,45 @@ public class ParenthesesUtils {
             removeParentheses(body, ignoreClarifyingParentheses);
           }
         } else {
-          final PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
           removeParentheses(newExpression, ignoreClarifyingParentheses);
         }
       } else {
-        final PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
         removeParentheses(newExpression, ignoreClarifyingParentheses);
       }
     } else {
       if (ignoreClarifyingParentheses && parent instanceof PsiPolyadicExpression && (body instanceof PsiPolyadicExpression || body instanceof PsiInstanceOfExpression)) {
         removeParentheses(body, ignoreClarifyingParentheses);
       } else {
-        final PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpression = (PsiExpression) parenthesizedExpression.replace(body);
         removeParentheses(newExpression, ignoreClarifyingParentheses);
       }
     }
   }
 
   private static void removeParensFromConditionalExpression(PsiConditionalExpression conditionalExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression condition = conditionalExpression.getCondition();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression condition = conditionalExpression.getCondition();
     removeParentheses(condition, ignoreClarifyingParentheses);
-    final PsiExpression thenBranch = conditionalExpression.getThenExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression thenBranch = conditionalExpression.getThenExpression();
     if (thenBranch != null) {
       removeParentheses(thenBranch, ignoreClarifyingParentheses);
     }
-    final PsiExpression elseBranch = conditionalExpression.getElseExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression elseBranch = conditionalExpression.getElseExpression();
     if (elseBranch != null) {
       removeParentheses(elseBranch, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromInstanceOfExpression(PsiInstanceOfExpression instanceofExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression operand = instanceofExpression.getOperand();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression operand = instanceofExpression.getOperand();
     removeParentheses(operand, ignoreClarifyingParentheses);
   }
 
@@ -359,43 +406,51 @@ public class ParenthesesUtils {
   }
 
   private static void removeParensFromPostfixExpression(PsiPostfixExpression postfixExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression operand = postfixExpression.getOperand();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression operand = postfixExpression.getOperand();
     removeParentheses(operand, ignoreClarifyingParentheses);
   }
 
   private static void removeParensFromPrefixExpression(PsiPrefixExpression prefixExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression operand = prefixExpression.getOperand();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression operand = prefixExpression.getOperand();
     if (operand != null) {
       removeParentheses(operand, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromArrayAccessExpression(PsiArrayAccessExpression arrayAccessExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression arrayExpression = arrayAccessExpression.getArrayExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression arrayExpression = arrayAccessExpression.getArrayExpression();
     removeParentheses(arrayExpression, ignoreClarifyingParentheses);
-    final PsiExpression indexExpression = arrayAccessExpression.getIndexExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression indexExpression = arrayAccessExpression.getIndexExpression();
     if (indexExpression != null) {
       removeParentheses(indexExpression, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromTypeCastExpression(PsiTypeCastExpression typeCastExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression operand = typeCastExpression.getOperand();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression operand = typeCastExpression.getOperand();
     if (operand != null) {
       removeParentheses(operand, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromArrayInitializerExpression(PsiArrayInitializerExpression arrayInitializerExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression[] initializers = arrayInitializerExpression.getInitializers();
-    for (final PsiExpression initializer : initializers) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression[] initializers = arrayInitializerExpression.getInitializers();
+    for ( PsiExpression initializer : initializers) {
       removeParentheses(initializer, ignoreClarifyingParentheses);
     }
   }
 
   private static void removeParensFromAssignmentExpression(PsiAssignmentExpression assignment, boolean ignoreClarifyingParentheses) {
-    final PsiExpression lhs = assignment.getLExpression();
-    final PsiExpression rhs = assignment.getRExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression lhs = assignment.getLExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression rhs = assignment.getRExpression();
     removeParentheses(lhs, ignoreClarifyingParentheses);
     if (rhs != null) {
       removeParentheses(rhs, ignoreClarifyingParentheses);
@@ -403,21 +458,26 @@ public class ParenthesesUtils {
   }
 
   private static void removeParensFromNewExpression(PsiNewExpression newExpression, boolean ignoreClarifyingParentheses) {
-    final PsiExpression[] dimensions = newExpression.getArrayDimensions();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression[] dimensions = newExpression.getArrayDimensions();
     for (PsiExpression dimension : dimensions) {
       removeParentheses(dimension, ignoreClarifyingParentheses);
     }
-    final PsiExpression qualifier = newExpression.getQualifier();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression qualifier = newExpression.getQualifier();
     if (qualifier != null) {
       removeParentheses(qualifier, ignoreClarifyingParentheses);
     }
-    final PsiExpression arrayInitializer = newExpression.getArrayInitializer();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression arrayInitializer = newExpression.getArrayInitializer();
     if (arrayInitializer != null) {
       removeParentheses(arrayInitializer, ignoreClarifyingParentheses);
     }
-    final PsiExpressionList argumentList = newExpression.getArgumentList();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpressionList argumentList = newExpression.getArgumentList();
     if (argumentList != null) {
-      final PsiExpression[] arguments = argumentList.getExpressions();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression[] arguments = argumentList.getExpressions();
       for (PsiExpression argument : arguments) {
         removeParentheses(argument, ignoreClarifyingParentheses);
       }
@@ -425,30 +485,37 @@ public class ParenthesesUtils {
   }
 
   private static void removeParensFromMethodCallExpression(PsiMethodCallExpression methodCallExpression, boolean ignoreClarifyingParentheses) {
-    final PsiReferenceExpression target = methodCallExpression.getMethodExpression();
-    final PsiExpressionList argumentList = methodCallExpression.getArgumentList();
-    final PsiExpression[] arguments = argumentList.getExpressions();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiReferenceExpression target = methodCallExpression.getMethodExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpressionList argumentList = methodCallExpression.getArgumentList();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression[] arguments = argumentList.getExpressions();
     removeParentheses(target, ignoreClarifyingParentheses);
-    for (final PsiExpression argument : arguments) {
+    for ( PsiExpression argument : arguments) {
       removeParentheses(argument, ignoreClarifyingParentheses);
     }
   }
 
   public static boolean areParenthesesNeeded(PsiParenthesizedExpression expression, boolean ignoreClarifyingParentheses) {
-    final PsiElement parent = expression.getParent();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement parent = expression.getParent();
     if (parent instanceof PsiLambdaExpression) {
       return false;
     }
     if (!(parent instanceof PsiExpression)) {
       return false;
     }
-    final PsiExpression child = expression.getExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression child = expression.getExpression();
     if (child == null) {
       return true;
     }
     if (parent instanceof PsiArrayAccessExpression) {
-      final PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) parent;
-      final PsiExpression indexExpression = arrayAccessExpression.getIndexExpression();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) parent;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression indexExpression = arrayAccessExpression.getIndexExpression();
       if (expression == indexExpression) {
         return false;
       }
@@ -460,8 +527,10 @@ public class ParenthesesUtils {
     if (parentExpression instanceof PsiParenthesizedExpression || parentExpression instanceof PsiArrayInitializerExpression) {
       return false;
     }
-    final int parentPrecedence = getPrecedence(parentExpression);
-    final int childPrecedence = getPrecedence(expression);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int parentPrecedence = getPrecedence(parentExpression);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int childPrecedence = getPrecedence(expression);
     if (parentPrecedence > childPrecedence) {
       if (ignoreClarifyingParentheses) {
         if (expression instanceof PsiPolyadicExpression) {
@@ -475,47 +544,51 @@ public class ParenthesesUtils {
       return false;
     }
     if (parentExpression instanceof PsiPolyadicExpression && expression instanceof PsiPolyadicExpression) {
-      final PsiPolyadicExpression parentPolyadicExpression = (PsiPolyadicExpression) parentExpression;
-      final PsiType parentType = parentPolyadicExpression.getType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression parentPolyadicExpression = (PsiPolyadicExpression) parentExpression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType parentType = parentPolyadicExpression.getType();
       if (parentType == null) {
         return true;
       }
-      final PsiPolyadicExpression childPolyadicExpression = (PsiPolyadicExpression) expression;
-      final PsiType childType = childPolyadicExpression.getType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression childPolyadicExpression = (PsiPolyadicExpression) expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType childType = childPolyadicExpression.getType();
       if (!parentType.equals(childType)) {
         return true;
       }
       if (childType.equalsToText(CommonClassNames.JAVA_LANG_STRING) && !PsiTreeUtil.isAncestor(parentPolyadicExpression.getOperands()[0], childPolyadicExpression, true)) {
-        final PsiExpression[] operands = childPolyadicExpression.getOperands();
+        PsiExpression[] operands = childPolyadicExpression.getOperands();
         for (PsiExpression operand : operands) {
           if (!childType.equals(operand.getType())) {
             return true;
           }
         }
       } else if (childType.equals(PsiType.BOOLEAN)) {
-        final PsiExpression[] operands = childPolyadicExpression.getOperands();
+        PsiExpression[] operands = childPolyadicExpression.getOperands();
         for (PsiExpression operand : operands) {
           if (!PsiType.BOOLEAN.equals(operand.getType())) {
             return true;
           }
         }
       }
-      final IElementType parentOperator = parentPolyadicExpression.getOperationTokenType();
-      final IElementType childOperator = childPolyadicExpression.getOperationTokenType();
+      IElementType parentOperator = parentPolyadicExpression.getOperationTokenType();
+      IElementType childOperator = childPolyadicExpression.getOperationTokenType();
       if (ignoreClarifyingParentheses) {
         if (!childOperator.equals(parentOperator)) {
           return true;
         }
       }
-      final PsiExpression[] parentOperands = parentPolyadicExpression.getOperands();
+      PsiExpression[] parentOperands = parentPolyadicExpression.getOperands();
       if (!PsiTreeUtil.isAncestor(parentOperands[0], expression, false)) {
         if (!isAssociativeOperation(parentPolyadicExpression) || JavaTokenType.DIV == childOperator || JavaTokenType.PERC == childOperator) {
           return true;
         }
       }
     } else if (parentExpression instanceof PsiConditionalExpression && expression instanceof PsiConditionalExpression) {
-      final PsiConditionalExpression conditionalExpression = (PsiConditionalExpression) parentExpression;
-      final PsiExpression condition = conditionalExpression.getCondition();
+      PsiConditionalExpression conditionalExpression = (PsiConditionalExpression) parentExpression;
+      PsiExpression condition = conditionalExpression.getCondition();
       return PsiTreeUtil.isAncestor(condition, expression, true);
     }
     return parentPrecedence < childPrecedence;
@@ -523,11 +596,11 @@ public class ParenthesesUtils {
 
   public static boolean areParenthesesNeeded(PsiJavaToken sign, PsiExpression rhs) {
     if (rhs instanceof PsiPolyadicExpression) {
-      final PsiPolyadicExpression binaryExpression = (PsiPolyadicExpression) rhs;
-      final int precedence1 = getPrecedenceForOperator(binaryExpression.getOperationTokenType());
-      final IElementType signTokenType = sign.getTokenType();
-      final IElementType newOperatorToken = tokenMap.get(signTokenType);
-      final int precedence2 = getPrecedenceForOperator(newOperatorToken);
+      PsiPolyadicExpression binaryExpression = (PsiPolyadicExpression) rhs;
+      int precedence1 = getPrecedenceForOperator(binaryExpression.getOperationTokenType());
+      IElementType signTokenType = sign.getTokenType();
+      IElementType newOperatorToken = tokenMap.get(signTokenType);
+      int precedence2 = getPrecedenceForOperator(newOperatorToken);
       return precedence1 >= precedence2 || !isCommutativeOperator(newOperatorToken);
     } else {
       return rhs instanceof PsiConditionalExpression;

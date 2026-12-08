@@ -21,5 +21,5 @@ package com.intellij.java.compiler.impl;
  *         Date: Sep 24, 2005
  */
 public abstract class ParserAction {
-  public abstract boolean execute(String line, final OutputParser.Callback callback);
+  public abstract boolean execute(String line, OutputParser.Callback callback);
 }

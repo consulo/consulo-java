@@ -82,7 +82,7 @@ public class ManifestEditor extends UserDataHolderBase implements FileEditor {
 
         myManifestFile = (ManifestFile) psiFile;
 
-        final FileTableModel fileTableModel = new FileTableModel(myManifestFile);
+        FileTableModel fileTableModel = new FileTableModel(myManifestFile);
         final JBTable headersTable = new JBTable(fileTableModel);
         headersTable.getColumnModel().getColumn(0).setCellEditor(new AbstractTableCellEditor() {
             private TextFieldWithAutoCompletion<String> myTextField;
@@ -150,7 +150,7 @@ public class ManifestEditor extends UserDataHolderBase implements FileEditor {
             return;
         }
 
-        final String key = header.getName();
+        String key = header.getName();
         final HeaderParser headerParser = HeaderUtil.getHeaderParser(key);
         if (headerParser.isSimpleHeader()) {
             final TextFieldWithAutoCompletion<Object> textField = new TextFieldWithAutoCompletion<Object>(myProject, new HeaderValueCompletionProvider(header, headerParser), false, null);
@@ -168,11 +168,11 @@ public class ManifestEditor extends UserDataHolderBase implements FileEditor {
                     ApplicationManager.getApplication().runWriteAction(new Runnable() {
                         @Override
                         public void run() {
-                            final Clause[] clauses = header.getClauses();
+                            Clause[] clauses = header.getClauses();
                             if (clauses.length != 1) {
                                 return;
                             }
-                            final HeaderValuePart value = clauses[0].getValue();
+                            HeaderValuePart value = clauses[0].getValue();
                             if (value != null) {
                                 value.setText(textField.getText());
                             }
@@ -188,7 +188,7 @@ public class ManifestEditor extends UserDataHolderBase implements FileEditor {
             splitter.setSplitterProportionKey(getClass().getName() + "#" + key);
 
             final HeaderTableModel valueListModel = new HeaderTableModel(header, headerParser, myIsReadonlyFile);
-            final JBTable valueList = new JBTable(valueListModel);
+            JBTable valueList = new JBTable(valueListModel);
             valueList.getColumnModel().getColumn(0).setCellEditor(new AbstractTableCellEditor() {
 
                 private TextFieldWithAutoCompletion<Object> myTextField;
@@ -221,7 +221,7 @@ public class ManifestEditor extends UserDataHolderBase implements FileEditor {
             splitter.setFirstComponent(valueDecorator.createPanel());
 
             final ClauseTableModel model = new ClauseTableModel(myIsReadonlyFile);
-            final JBTable propertiesList = new JBTable(model);
+            JBTable propertiesList = new JBTable(model);
             propertiesList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
             valueList.getSelectionModel().addListSelectionListener(new ListSelectionListener() {

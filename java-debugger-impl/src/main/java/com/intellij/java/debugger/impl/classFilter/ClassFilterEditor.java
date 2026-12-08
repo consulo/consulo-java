@@ -67,7 +67,7 @@ public class ClassFilterEditor extends JPanel implements ComponentWithEmptyText 
     myPatternsHelpId = patternsHelpId;
     myTable = new JBTable();
 
-    final ToolbarDecorator decorator = ToolbarDecorator.createDecorator(myTable)
+    ToolbarDecorator decorator = ToolbarDecorator.createDecorator(myTable)
       .addExtraAction(new AnActionButton(getAddButtonText(), getAddButtonIcon()) {
         @Override
         @RequiredUIAccess
@@ -254,7 +254,7 @@ public class ClassFilterEditor extends JPanel implements ComponentWithEmptyText 
       return isEnabled() && (columnIndex == CHECK_MARK);
     }
 
-    public void removeRow(final int idx) {
+    public void removeRow( int idx) {
       myFilters.remove(idx);
       fireTableDataChanged();
     }
@@ -352,7 +352,7 @@ public class ClassFilterEditor extends JPanel implements ComponentWithEmptyText 
   private static String getJvmClassName(PsiClass aClass) {
     PsiClass parentClass = PsiTreeUtil.getParentOfType(aClass, PsiClass.class, true);
     if (parentClass != null) {
-      final String parentName = getJvmClassName(parentClass);
+      String parentName = getJvmClassName(parentClass);
       if (parentName == null) {
         return null;
       }

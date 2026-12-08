@@ -254,7 +254,8 @@ public class CreateSwitchBranchesUtil {
    */
   public static List<String> generateStatements(String caseLabelName, PsiSwitchBlock switchBlock,
                                                         boolean isRuleBasedFormat, boolean isPatternsGenerated) {
-    final String patternVariableName =
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String patternVariableName =
       isPatternsGenerated ? " " + new VariableNameGenerator(switchBlock, VariableKind.PARAMETER).byName(
         StringUtil.getShortName(caseLabelName)).generate(false) : "";
     if (switchBlock instanceof PsiSwitchExpression) {

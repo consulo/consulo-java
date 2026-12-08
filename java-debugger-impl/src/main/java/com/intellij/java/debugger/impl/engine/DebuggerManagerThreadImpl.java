@@ -94,7 +94,7 @@ public class DebuggerManagerThreadImpl extends InvokeAndWaitThread<DebuggerComma
 
     @Override
     public boolean pushBack(DebuggerCommandImpl managerCommand) {
-        final boolean pushed = super.pushBack(managerCommand);
+        boolean pushed = super.pushBack(managerCommand);
         if (!pushed) {
             managerCommand.notifyCancelled();
         }
@@ -103,7 +103,7 @@ public class DebuggerManagerThreadImpl extends InvokeAndWaitThread<DebuggerComma
 
     @Override
     public boolean schedule(DebuggerCommandImpl managerCommand) {
-        final boolean scheduled = super.schedule(managerCommand);
+        boolean scheduled = super.schedule(managerCommand);
         if (!scheduled) {
             managerCommand.notifyCancelled();
         }
@@ -116,7 +116,7 @@ public class DebuggerManagerThreadImpl extends InvokeAndWaitThread<DebuggerComma
      * calls terminateCommand
      */
     public void terminateAndInvoke(DebuggerCommandImpl command, int terminateTimeoutMillis) {
-        final DebuggerCommandImpl currentCommand = myEvents.getCurrentEvent();
+        DebuggerCommandImpl currentCommand = myEvents.getCurrentEvent();
 
         invoke(command);
 

@@ -80,7 +80,7 @@ public class EventQueue<E> {
     return true;
   }
 
-  private LinkedList<E> getEventsList(final int priority) {
+  private LinkedList<E> getEventsList( int priority) {
     return (LinkedList<E>) myEvents[priority];
   }
 
@@ -102,7 +102,7 @@ public class EventQueue<E> {
           throw new EventQueueClosedException();
         }
         for (int i = 0; i < myEvents.length; i++) {
-          final E event = getEventsList(i).poll();
+          E event = getEventsList(i).poll();
           if (event != null) {
             return event;
           }
@@ -132,9 +132,9 @@ public class EventQueue<E> {
   }
 
   public List<E> clearQueue() {
-    final List<E> allEvents = new ArrayList<E>();
+    List<E> allEvents = new ArrayList<E>();
     for (int i = 0; i < myEvents.length; i++) {
-      final LinkedList<E> eventList = getEventsList(i);
+      LinkedList<E> eventList = getEventsList(i);
       for (E event = eventList.poll(); event != null; event = eventList.poll()) {
         allEvents.add(event);
       }

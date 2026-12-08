@@ -47,24 +47,24 @@ public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompi
       final Pair<String, ? extends Set<String>> patternAnnotation =
         Configuration.getProjectInstance(project).getAdvancedConfiguration().getPatternAnnotationPair();
 
-      final GlobalSearchScope scope = GlobalSearchScope.allScope(project);
-      final PsiClass psiClass = JavaPsiFacade.getInstance(project).findClass(patternAnnotation.first, scope);
+      GlobalSearchScope scope = GlobalSearchScope.allScope(project);
+      PsiClass psiClass = JavaPsiFacade.getInstance(project).findClass(patternAnnotation.first, scope);
 
       if (psiClass == null) {
         // annotation is not present in project's classpath, nothing to instrument
         return ArrayUtil.EMPTY_STRING_ARRAY;
       }
 
-      final Query<PsiMember> query = AnnotatedMembersSearch.search(psiClass, GlobalSearchScope.allScope(project));
+      Query<PsiMember> query = AnnotatedMembersSearch.search(psiClass, GlobalSearchScope.allScope(project));
 
       query.forEach(new Processor<PsiMember>() {
         public boolean process(PsiMember psiMember) {
           if (psiMember instanceof PsiClass) {
-            final PsiClass clazz = (PsiClass)psiMember;
+            PsiClass clazz = (PsiClass)psiMember;
             if (clazz.isAnnotationType()) {
-              final PsiAnnotation annotation = AnnotationUtil.findAnnotation(clazz, patternAnnotation.second);
+              PsiAnnotation annotation = AnnotationUtil.findAnnotation(clazz, patternAnnotation.second);
               if (annotation != null) {
-                final String s = AnnotationUtilEx.calcAnnotationValue(annotation, "value");
+                String s = AnnotationUtilEx.calcAnnotationValue(annotation, "value");
                 if (s != null) {
                   myAnnotations.put(clazz.getQualifiedName(), s);
                 }
@@ -77,19 +77,19 @@ public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompi
 
       myAnnotations.put(patternAnnotation.first, null);
 
-      final Set<String> names = myAnnotations.keySet();
+      Set<String> names = myAnnotations.keySet();
       return ArrayUtil.toStringArray(names);
     }
   }
 
   protected boolean isEnabled() {
-    final Configuration.InstrumentationType option = Configuration.getInstance().getAdvancedConfiguration().getInstrumentation();
+    Configuration.InstrumentationType option = Configuration.getInstance().getAdvancedConfiguration().getInstrumentation();
     return option == Configuration.InstrumentationType.ASSERT || option == Configuration.InstrumentationType.EXCEPTION;
   }
 
   protected Instrumenter createInstrumenter(ClassWriter classwriter) {
     synchronized (myAnnotations) {
-      final Configuration.InstrumentationType instrumentation = Configuration.getInstance().getAdvancedConfiguration().getInstrumentation();
+      Configuration.InstrumentationType instrumentation = Configuration.getInstance().getAdvancedConfiguration().getInstrumentation();
       return new PatternValidationInstrumenter(new HashMap<String, String>(myAnnotations), classwriter, instrumentation);
     }
   }

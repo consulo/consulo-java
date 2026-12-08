@@ -53,15 +53,21 @@ class InstrumentationAdapter extends MethodVisitor implements Opcodes {
   }
 
   public AnnotationVisitor visitParameterAnnotation(int parameter, String desc, boolean visible) {
-    final AnnotationVisitor annotationvisitor = mv.visitParameterAnnotation(parameter, desc, visible);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+AnnotationVisitor annotationvisitor = mv.visitParameterAnnotation(parameter, desc, visible);
 
     if (myArgTypes[parameter].getSort() == Type.OBJECT) {
-      final String key = Type.getType(desc).getClassName();
-      final HashMap<String, String> annotations = myInstrumenter.getAnnotations();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String key = Type.getType(desc).getClassName();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+HashMap<String, String> annotations = myInstrumenter.getAnnotations();
       if (annotations.containsKey(key)) {
-        final String pattern = annotations.get(key);
-        final String[] strings = key.split("\\.");
-        final PatternValue patternValue = new PatternValue(parameter, strings[strings.length - 1], pattern);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String pattern = annotations.get(key);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String[] strings = key.split("\\.");
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PatternValue patternValue = new PatternValue(parameter, strings[strings.length - 1], pattern);
         myParameterPatterns.add(patternValue);
 
         // dig into the annotation and get the "value" element if pattern isn't present yet
@@ -72,14 +78,19 @@ class InstrumentationAdapter extends MethodVisitor implements Opcodes {
   }
 
   public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
-    final AnnotationVisitor annotationvisitor = mv.visitAnnotation(desc, visible);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+AnnotationVisitor annotationvisitor = mv.visitAnnotation(desc, visible);
 
     if (myReturnType.getSort() == Type.OBJECT) {
-      final String key = Type.getType(desc).getClassName();
-      final HashMap<String, String> annotations = myInstrumenter.getAnnotations();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String key = Type.getType(desc).getClassName();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+HashMap<String, String> annotations = myInstrumenter.getAnnotations();
       if (annotations.containsKey(key)) {
-        final String pattern = annotations.get(key);
-        final String[] strings = key.split("\\.");
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String pattern = annotations.get(key);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String[] strings = key.split("\\.");
         myMethodPattern = new PatternValue(-1, strings[strings.length - 1], pattern);
 
         return pattern == null ? new MyAnnotationVisitor(annotationvisitor, myMethodPattern) : annotationvisitor;
@@ -110,7 +121,8 @@ class InstrumentationAdapter extends MethodVisitor implements Opcodes {
         j += myArgTypes[l].getSize();
       }
 
-      final Label checked = new Label();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Label checked = new Label();
 
       addPatternTest(parameter.patternIndex, checked, j);
 
@@ -138,13 +150,15 @@ class InstrumentationAdapter extends MethodVisitor implements Opcodes {
     if (myAssertLabel != null) {
 
       // next index for synthetic variable that holds return value
-      final int var = maxLocals + 1;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int var = maxLocals + 1;
 
       mv.visitLabel(myAssertLabel);
 
       mv.visitVarInsn(Opcodes.ASTORE, var);
 
-      final Label end = new Label();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Label end = new Label();
       addPatternTest(myMethodPattern.patternIndex, end, var);
 
       addPatternAssertion(MessageFormat.format("Return value of method {0}.{1} annotated as @{2} does not match pattern {3}",

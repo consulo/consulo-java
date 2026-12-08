@@ -37,9 +37,9 @@ public class MethodTextOccurrenceProcessor extends RequestResultProcessor {
   protected final PsiClass myContainingClass;
   protected final boolean myStrictSignatureSearch;
 
-  public MethodTextOccurrenceProcessor(final PsiClass aClass,
-                                       final boolean strictSignatureSearch,
-                                       final PsiMethod... methods) {
+  public MethodTextOccurrenceProcessor( PsiClass aClass,
+                                       boolean strictSignatureSearch,
+                                       PsiMethod... methods) {
     super(strictSignatureSearch, Arrays.asList(methods));
     myMethods = methods;
     myContainingClass = aClass;
@@ -50,7 +50,7 @@ public class MethodTextOccurrenceProcessor extends RequestResultProcessor {
   @Override
   public final boolean processTextOccurrence(PsiElement element,
                                              int offsetInElement,
-                                             final Predicate<? super PsiReference> consumer) {
+                                             Predicate<? super PsiReference> consumer) {
     for (PsiReference ref : myReferenceService.getReferences(element, new PsiReferenceService.Hints(myMethods[0],
                                                                                                     offsetInElement))) {
       if (ReferenceRange.containsOffsetInElement(ref, offsetInElement) && !processReference(consumer, ref)) {

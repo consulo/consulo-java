@@ -76,10 +76,10 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
             presentation.setEnabled(e.getData(Project.KEY) != null);
         }, presentation -> {
             boolean enabled = false;
-            final Project project = e.getRequiredData(Project.KEY);
+            Project project = e.getRequiredData(Project.KEY);
             Editor editor = e.getData(EditorKeys.EDITOR_SNAPSHOT);
 
-            final PsiElement psiElement = getPsiElement(e.getDataContext(), project, editor);
+            PsiElement psiElement = getPsiElement(e.getDataContext(), project, editor);
             if (psiElement != null) {
                 if (psiElement.getContainingFile() instanceof PsiClassOwner
                     && ByteCodeViewerManager.getContainingClass(psiElement) != null) {
@@ -155,7 +155,7 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                         Messages.showErrorDialog(project, "Unable to parse class file for '" + psiElementTitle + "'.", "Byte Code not Found");
                         return;
                     }
-                    final ByteCodeViewerComponent component = new ByteCodeViewerComponent(project, null);
+                    ByteCodeViewerComponent component = new ByteCodeViewerComponent(project, null);
                     component.setText(myByteCode, targetElement);
                     Processor<JBPopup> pinCallback = new Processor<JBPopup>() {
                         @Override
@@ -166,7 +166,7 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                         }
                     };
 
-                    final JBPopup popup = JBPopupFactory.getInstance()
+                    JBPopup popup = JBPopupFactory.getInstance()
                         .createComponentPopupBuilder(component, null)
                         .setProject(project)
                         .setDimensionServiceKey(project, "ByteCodeViewer", false)
@@ -192,8 +192,8 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
             psiElement = dataContext.getData(PsiElement.KEY);
         }
         else {
-            final PsiFile file = PsiUtilBase.getPsiFileInEditor(editor, project);
-            final Editor injectedEditor = InjectedEditorManager.getInstance(project).getEditorForInjectedLanguageNoCommit(editor, file);
+            PsiFile file = PsiUtilBase.getPsiFileInEditor(editor, project);
+            Editor injectedEditor = InjectedEditorManager.getInstance(project).getEditorForInjectedLanguageNoCommit(editor, file);
             if (injectedEditor != null) {
                 PsiFile psiFile = PsiUtilBase.getPsiFileInEditor(injectedEditor, project);
                 psiElement = psiFile != null ? psiFile.findElementAt(injectedEditor.getCaretModel().getOffset()) : null;

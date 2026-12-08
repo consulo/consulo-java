@@ -26,7 +26,7 @@ import consulo.language.psi.stub.StubBase;
 import consulo.language.psi.stub.StubElement;
 
 public class PsiParameterListStubImpl extends StubBase<PsiParameterList> implements PsiParameterListStub {
-  public PsiParameterListStubImpl(final StubElement parent) {
+  public PsiParameterListStubImpl( StubElement parent) {
     super(parent, JavaStubElementTypes.PARAMETER_LIST);
   }
 

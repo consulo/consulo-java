@@ -87,8 +87,8 @@ public class JavaParserDefinition implements ParserDefinition {
 
   @RequiredReadAction
   @Override
-  public PsiElement createElement(final ASTNode node) {
-    final IElementType type = node.getElementType();
+  public PsiElement createElement( ASTNode node) {
+    IElementType type = node.getElementType();
     if (type instanceof JavaStubElementType) {
       return ((JavaStubElementType) type).createPsi(node);
     }
@@ -97,14 +97,14 @@ public class JavaParserDefinition implements ParserDefinition {
   }
 
   @Override
-  public PsiFile createFile(final FileViewProvider viewProvider) {
+  public PsiFile createFile( FileViewProvider viewProvider) {
     return new PsiJavaFileImpl(viewProvider);
   }
 
   @Override
   public SpaceRequirements spaceExistanceTypeBetweenTokens(ASTNode left, ASTNode right) {
-    final PsiFile containingFile = left.getTreeParent().getPsi().getContainingFile();
-    final Lexer lexer;
+    PsiFile containingFile = left.getTreeParent().getPsi().getContainingFile();
+    Lexer lexer;
     if (containingFile instanceof PsiJavaFile) {
       lexer = new JavaLexer(((PsiJavaFile) containingFile).getLanguageLevel());
     } else {
@@ -116,7 +116,7 @@ public class JavaParserDefinition implements ParserDefinition {
     if (left.getElementType() == JavaDocTokenType.DOC_TAG_VALUE_SHARP_TOKEN) {
       return SpaceRequirements.MUST_NOT;
     }
-    final SpaceRequirements spaceRequirements = LanguageUtil.canStickTokensTogetherByLexer(left, right, lexer);
+    SpaceRequirements spaceRequirements = LanguageUtil.canStickTokensTogetherByLexer(left, right, lexer);
     if (left.getElementType() == JavaTokenType.END_OF_LINE_COMMENT) {
       return SpaceRequirements.MUST_LINE_BREAK;
     }

@@ -61,12 +61,13 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
     return false;
   }
 
-  protected Pair<String, Boolean> parseActionHintImpl(final PsiFile file, String contents) {
+  protected Pair<String, Boolean> parseActionHintImpl( PsiFile file, String contents) {
     return parseActionHint(file, contents);
   }
 
   private static void doTestFor(final String testName, final QuickFixTestCase quickFixTestCase) {
-    final String relativePath = notNull(quickFixTestCase.getBasePath(), "") + "/" + BEFORE_PREFIX + testName;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String relativePath = notNull(quickFixTestCase.getBasePath(), "") + "/" + BEFORE_PREFIX + testName;
     final String testFullPath = quickFixTestCase.getTestDataPath().replace(File.separatorChar, '/') + relativePath;
     final File testFile = new File(testFullPath);
     CommandProcessor.getInstance().executeCommand(quickFixTestCase.getProject(), new Runnable() {
@@ -77,9 +78,12 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
           String contents = StringUtil.convertLineSeparators(FileUtil.loadFile(testFile, CharsetToolkit.UTF8));
           quickFixTestCase.configureFromFileText(testFile.getName(), contents);
           quickFixTestCase.bringRealEditorBack();
-          final Pair<String, Boolean> pair = quickFixTestCase.parseActionHintImpl(quickFixTestCase.getFile(), contents);
-          final String text = pair.getFirst();
-          final boolean actionShouldBeAvailable = pair.getSecond().booleanValue();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Pair<String, Boolean> pair = quickFixTestCase.parseActionHintImpl(quickFixTestCase.getFile(), contents);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String text = pair.getFirst();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean actionShouldBeAvailable = pair.getSecond().booleanValue();
 
           quickFixTestCase.beforeActionStarted(testName, contents);
 
@@ -103,20 +107,21 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
     }, "", "");
   }
 
-  protected void afterActionCompleted(final String testName, final String contents) {
+  protected void afterActionCompleted( String testName, String contents) {
   }
 
-  protected void beforeActionStarted(final String testName, final String contents) {
+  protected void beforeActionStarted( String testName, String contents) {
   }
 
-  public static Pair<String, Boolean> parseActionHint(final PsiFile file, String contents) {
+  public static Pair<String, Boolean> parseActionHint( PsiFile file, String contents) {
     return parseActionHint(file, contents, " \"(.*)\" \"(true|false)\".*");
   }
 
-  public static Pair<String, Boolean> parseActionHint(final PsiFile file, String contents, @RegExp String actionPattern) {
+  public static Pair<String, Boolean> parseActionHint( PsiFile file, String contents, @RegExp String actionPattern) {
     PsiFile hostFile = InjectedLanguageManager.getInstance(LightPlatformTestCase.getProject()).getTopLevelFile(file);
 
-    final Commenter commenter = LanguageCommenters.INSTANCE.forLanguage(hostFile.getLanguage());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Commenter commenter = LanguageCommenters.INSTANCE.forLanguage(hostFile.getLanguage());
     String comment = commenter.getLineCommentPrefix();
     if (comment == null) {
       comment = commenter.getBlockCommentPrefix();
@@ -127,8 +132,10 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
     Pattern pattern = Pattern.compile("^" + comment.replace("*", "\\*") + actionPattern, Pattern.DOTALL);
     Matcher matcher = pattern.matcher(contents);
     assertTrue("No comment found in "+file.getVirtualFile(), matcher.matches());
-    final String text = matcher.group(1);
-    final Boolean actionShouldBeAvailable = Boolean.valueOf(matcher.group(2));
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String text = matcher.group(1);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Boolean actionShouldBeAvailable = Boolean.valueOf(matcher.group(2));
     return Pair.create(text, actionShouldBeAvailable);
   }
 
@@ -158,7 +165,8 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
       UIUtil.dispatchAllInvocationEvents();
       UIUtil.dispatchAllInvocationEvents();
       if (!quickFix.shouldBeAvailableAfterExecution()) {
-        final IntentionAction afterAction = quickFix.findActionWithText(text);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IntentionAction afterAction = quickFix.findActionWithText(text);
         if (afterAction != null) {
           fail("Action '" + text + "' is still available after its invocation in test " + testFullPath);
         }
@@ -168,14 +176,16 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
     }
   }
 
-  protected void doAction(final String text, final boolean actionShouldBeAvailable, final String testFullPath, final String testName)
+  protected void doAction( String text, boolean actionShouldBeAvailable, String testFullPath, String testName)
     throws Exception {
     doAction(text, actionShouldBeAvailable, testFullPath, testName, myWrapper);
   }
 
-  protected void doAction(final String actionName) {
-    final List<IntentionAction> available = getAvailableActions();
-    final IntentionAction action = findActionWithText(available, actionName);
+  protected void doAction( String actionName) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<IntentionAction> available = getAvailableActions();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IntentionAction action = findActionWithText(available, actionName);
     assertNotNull("Action '" + actionName + "' not found among " + available.toString(), action);
     invoke(action);
   }
@@ -184,11 +194,11 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
     ShowIntentionActionsHandler.chooseActionAndInvoke(LightPlatformCodeInsightTestCase.getFile(), LightPlatformCodeInsightTestCase.getEditor(), action, action.getText());
   }
 
-  protected IntentionAction findActionWithText(final String text) {
+  protected IntentionAction findActionWithText( String text) {
     return findActionWithText(getAvailableActions(), text);
   }
 
-  public static IntentionAction findActionWithText(final List<IntentionAction> actions, final String text) {
+  public static IntentionAction findActionWithText( List<IntentionAction> actions, String text) {
     for (IntentionAction action : actions) {
       if (text.equals(action.getText())) {
         return action;
@@ -200,9 +210,11 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
   public static void doAllTests(QuickFixTestCase testCase) {
     assertNotNull("getBasePath() should not return null!", testCase.getBasePath());
 
-    final String testDirPath = testCase.getTestDataPath().replace(File.separatorChar, '/') + testCase.getBasePath();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String testDirPath = testCase.getTestDataPath().replace(File.separatorChar, '/') + testCase.getBasePath();
     File testDir = new File(testDirPath);
-    final File[] files = testDir.listFiles(new FilenameFilter() {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+File[] files = testDir.listFiles(new FilenameFilter() {
       @Override
       public boolean accept(File dir, String name) {
         return name.startsWith(BEFORE_PREFIX);
@@ -214,7 +226,8 @@ public abstract class LightQuickFixTestCase extends LightDaemonAnalyzerTestCase 
     }
 
     for (File file : files) {
-      final String testName = file.getName().substring(BEFORE_PREFIX.length());
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String testName = file.getName().substring(BEFORE_PREFIX.length());
       doTestFor(testName, testCase);
     }
     assertTrue("Test files not found in "+testDirPath,files.length != 0);

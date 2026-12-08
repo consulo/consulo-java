@@ -63,7 +63,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public PsiTypeElement getQualifierType() {
-    final PsiElement qualifier = getQualifier();
+    PsiElement qualifier = getQualifier();
     return qualifier instanceof PsiTypeElement ? (PsiTypeElement)qualifier : null;
   }
 
@@ -85,13 +85,13 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
   }
 
   @Override
-  public boolean isPotentiallyCompatible(final PsiType functionalInterfaceType) {
-    final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(functionalInterfaceType);
+  public boolean isPotentiallyCompatible( PsiType functionalInterfaceType) {
+    PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(functionalInterfaceType);
     if (interfaceMethod == null) {
       return false;
     }
 
-    final MethodReferenceResolver resolver = new MethodReferenceResolver() {
+    MethodReferenceResolver resolver = new MethodReferenceResolver() {
       @Override
       protected PsiConflictResolver createResolver(PsiMethodReferenceExpressionImpl referenceExpression,
                                                    PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult,
@@ -101,9 +101,9 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
       }
     };
 
-    final Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
-    final PsiType added = map.put(this, functionalInterfaceType);
-    final ResolveResult[] result;
+    Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
+    PsiType added = map.put(this, functionalInterfaceType);
+    ResolveResult[] result;
     try {
       result = resolver.resolve(this, getContainingFile(), false);
     }
@@ -113,13 +113,13 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
       }
     }
 
-    final PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult = PsiMethodReferenceUtil.getQualifierResolveResult(this);
-    final int interfaceArity = interfaceMethod.getParameterList().getParametersCount();
+    PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult = PsiMethodReferenceUtil.getQualifierResolveResult(this);
+    int interfaceArity = interfaceMethod.getParameterList().getParametersCount();
     for (ResolveResult resolveResult : result) {
-      final PsiElement element = resolveResult.getElement();
+      PsiElement element = resolveResult.getElement();
       if (element instanceof PsiMethod) {
-        final boolean isStatic = ((PsiMethod)element).hasModifierProperty(PsiModifier.STATIC);
-        final int parametersCount = ((PsiMethod)element).getParameterList().getParametersCount();
+        boolean isStatic = ((PsiMethod)element).hasModifierProperty(PsiModifier.STATIC);
+        int parametersCount = ((PsiMethod)element).getParameterList().getParametersCount();
         if (qualifierResolveResult.isReferenceTypeQualified() && getReferenceNameElement() instanceof PsiIdentifier) {
           if (parametersCount == interfaceArity && isStatic) {
             return true;
@@ -153,16 +153,16 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
   }
 
   private PsiMember getPotentiallyApplicableMemberInternal() {
-    final PsiElement element = getReferenceNameElement();
-    final PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult = PsiMethodReferenceUtil.getQualifierResolveResult(this);
-    final PsiClass containingClass = qualifierResolveResult.getContainingClass();
+    PsiElement element = getReferenceNameElement();
+    PsiMethodReferenceUtil.QualifierResolveResult qualifierResolveResult = PsiMethodReferenceUtil.getQualifierResolveResult(this);
+    PsiClass containingClass = qualifierResolveResult.getContainingClass();
     if (containingClass == null) {
       return null;
     }
 
     //If the method reference expression has the form ReferenceType::[TypeArguments]Identifier or ClassType::[TypeArguments]new,
     //then ReferenceType does not denote a raw type.
-    final PsiElement qualifier = getQualifier();
+    PsiElement qualifier = getQualifier();
     if (qualifier instanceof PsiReferenceExpression) {
       PsiElement resolve = ((PsiReferenceExpression)qualifier).resolve();
       if (resolve instanceof PsiClass && ((PsiClass)resolve).hasTypeParameters()) {
@@ -172,8 +172,8 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
     PsiMethod[] methods = null;
     if (element instanceof PsiIdentifier) {
-      final String identifierName = element.getText();
-      final List<PsiMethod> result = new ArrayList<>();
+      String identifierName = element.getText();
+      List<PsiMethod> result = new ArrayList<>();
       for (HierarchicalMethodSignature signature : containingClass.getVisibleSignatures()) {
         if (identifierName.equals(signature.getName())) {
           result.add(signature.getMethod());
@@ -186,14 +186,14 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
       methods = result.toArray(new PsiMethod[result.size()]);
     }
     else if (isConstructor()) {
-      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(getProject());
-      final PsiClass arrayClass = factory.getArrayClass(PsiUtil.getLanguageLevel(this));
+      PsiElementFactory factory = JavaPsiFacade.getElementFactory(getProject());
+      PsiClass arrayClass = factory.getArrayClass(PsiUtil.getLanguageLevel(this));
       if (arrayClass == containingClass) {
-        final PsiTypeParameter[] typeParameters = arrayClass.getTypeParameters();
+        PsiTypeParameter[] typeParameters = arrayClass.getTypeParameters();
         if (typeParameters.length != 1) {
           return null;
         }
-        final PsiType componentType = qualifierResolveResult.getSubstitutor().substitute(typeParameters[0]);
+        PsiType componentType = qualifierResolveResult.getSubstitutor().substitute(typeParameters[0]);
         LOG.assertTrue(componentType != null, qualifierResolveResult.getSubstitutor());
         //15.13.1 A method reference expression of the form ArrayType :: new is always exact.
         return factory.createMethodFromText("public " + componentType.createArrayType()
@@ -227,7 +227,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
         //If this method/constructor is generic (§8.4.4), then the method reference expression provides TypeArguments.
         if (psiMethod.getTypeParameters().length > 0) {
-          final PsiReferenceParameterList parameterList = getParameterList();
+          PsiReferenceParameterList parameterList = getParameterList();
           return parameterList != null && parameterList.getTypeParameterElements().length > 0 ? psiMethod : null;
         }
       }
@@ -238,7 +238,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public PsiExpression getQualifierExpression() {
-    final PsiElement qualifier = getQualifier();
+    PsiElement qualifier = getQualifier();
     return qualifier instanceof PsiExpression ? (PsiExpression)qualifier : null;
   }
 
@@ -249,13 +249,13 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public PsiElement getReferenceNameElement() {
-    final PsiElement element = getLastChild();
+    PsiElement element = getLastChild();
     return element instanceof PsiIdentifier || PsiUtil.isJavaToken(element, JavaTokenType.NEW_KEYWORD) ? element : null;
   }
 
   @Override
-  public void processVariants(final PsiScopeProcessor processor) {
-    final FilterScopeProcessor proc = new FilterScopeProcessor(ElementClassFilter.METHOD, processor);
+  public void processVariants( PsiScopeProcessor processor) {
+    FilterScopeProcessor proc = new FilterScopeProcessor(ElementClassFilter.METHOD, processor);
     PsiScopesUtil.resolveAndWalk(proc, this, null, true);
   }
 
@@ -265,12 +265,12 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
       LOG.error("Forbidden null qualifier");
       return;
     }
-    final PsiExpression expression = getQualifierExpression();
+    PsiExpression expression = getQualifierExpression();
     if (expression != null) {
       expression.replace(newQualifier);
     }
     else {
-      final PsiElement qualifier = getQualifier();
+      PsiElement qualifier = getQualifier();
       if (qualifier != null) {
         qualifier.replace(newQualifier);
       }
@@ -284,20 +284,20 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public PsiElement getQualifier() {
-    final PsiElement element = getFirstChild();
+    PsiElement element = getFirstChild();
     return element instanceof PsiExpression || element instanceof PsiTypeElement ? element : null;
   }
 
   @Override
   public TextRange getRangeInElement() {
-    final PsiElement element = getReferenceNameElement();
+    PsiElement element = getReferenceNameElement();
     if (element != null) {
-      final int offsetInParent = element.getStartOffsetInParent();
+      int offsetInParent = element.getStartOffsetInParent();
       return new TextRange(offsetInParent, offsetInParent + element.getTextLength());
     }
-    final PsiElement colons = findChildByType(JavaTokenType.DOUBLE_COLON);
+    PsiElement colons = findChildByType(JavaTokenType.DOUBLE_COLON);
     if (colons != null) {
-      final int offsetInParent = colons.getStartOffsetInParent();
+      int offsetInParent = colons.getStartOffsetInParent();
       return new TextRange(offsetInParent, offsetInParent + colons.getTextLength());
     }
     LOG.error(getText());
@@ -310,13 +310,13 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
   }
 
   @Override
-  public boolean isReferenceTo(final PsiElement element) {
+  public boolean isReferenceTo( PsiElement element) {
     if (!(element instanceof PsiMethod)) {
       return false;
     }
-    final PsiMethod method = (PsiMethod)element;
+    PsiMethod method = (PsiMethod)element;
 
-    final PsiElement nameElement = getReferenceNameElement();
+    PsiElement nameElement = getReferenceNameElement();
     if (nameElement instanceof PsiIdentifier) {
       if (!nameElement.getText().equals(method.getName())) {
         return false;
@@ -332,7 +332,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
   }
 
   @Override
-  public void accept(final PsiElementVisitor visitor) {
+  public void accept( PsiElementVisitor visitor) {
     if (visitor instanceof JavaElementVisitor) {
       ((JavaElementVisitor)visitor).visitMethodReferenceExpression(this);
     }
@@ -368,7 +368,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
     if (oldIdentifier == null) {
       throw new IncorrectOperationException();
     }
-    final String oldRefName = oldIdentifier.getText();
+    String oldRefName = oldIdentifier.getText();
     if (PsiKeyword.THIS.equals(oldRefName) || PsiKeyword.SUPER.equals(oldRefName) || PsiKeyword.NEW.equals(oldRefName) || Comparing.strEqual(
       oldRefName,
       newElementName)) {
@@ -381,7 +381,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public boolean isConstructor() {
-    final PsiElement element = getReferenceNameElement();
+    PsiElement element = getReferenceNameElement();
     return element instanceof PsiKeyword && PsiKeyword.NEW.equals(element.getText());
   }
 
@@ -401,12 +401,12 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
       return false;
     }
 
-    final PsiExpressionList argsList = PsiTreeUtil.getParentOfType(this, PsiExpressionList.class);
-    final boolean isExact = isExact();
+    PsiExpressionList argsList = PsiTreeUtil.getParentOfType(this, PsiExpressionList.class);
+    boolean isExact = isExact();
     if (MethodCandidateInfo.ourOverloadGuard.currentStack().contains(argsList)) {
-      final MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(argsList);
+      MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(argsList);
       if (candidateProperties != null) {
-        final PsiMethod method = candidateProperties.getMethod();
+        PsiMethod method = candidateProperties.getMethod();
         if (isExact && !InferenceSession.isPertinentToApplicability(this, method)) {
           return true;
         }
@@ -437,7 +437,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
     //        where R is the target type that may be used to infer R'; neither R nor R' is void; and R' is compatible with R in an assignment context.
 
     Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
-    final JavaResolveResult result;
+    JavaResolveResult result;
     try {
       if (map.put(this, left) != null) {
         return false;
@@ -452,7 +452,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
       return false;
     }
 
-    final PsiElement resolve = result.getElement();
+    PsiElement resolve = result.getElement();
     if (resolve == null) {
       return false;
     }
@@ -461,7 +461,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
   }
 
   @Override
-  public PsiElement bindToElementViaStaticImport(final PsiClass qualifierClass) throws IncorrectOperationException {
+  public PsiElement bindToElementViaStaticImport( PsiClass qualifierClass) throws IncorrectOperationException {
     throw new IncorrectOperationException();
   }
 
@@ -487,13 +487,13 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public JavaResolveResult advancedResolve(boolean incompleteCode) {
-    final JavaResolveResult[] results = multiResolve(incompleteCode);
+    JavaResolveResult[] results = multiResolve(incompleteCode);
     return results.length == 1 ? results[0] : JavaResolveResult.EMPTY;
   }
 
   @Override
   public String getReferenceName() {
-    final PsiElement element = getReferenceNameElement();
+    PsiElement element = getReferenceNameElement();
     return element != null ? element.getText() : null;
   }
 
@@ -504,7 +504,7 @@ public class PsiMethodReferenceExpressionImpl extends JavaStubPsiElement<Functio
 
   @Override
   public PsiType[] getTypeParameters() {
-    final PsiReferenceParameterList parameterList = getParameterList();
+    PsiReferenceParameterList parameterList = getParameterList();
     return parameterList != null ? parameterList.getTypeArguments() : PsiType.EMPTY_ARRAY;
   }
 

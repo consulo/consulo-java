@@ -55,7 +55,7 @@ public class PsiTypeCastExpressionImpl extends ExpressionPsiElement implements P
 	@Nullable
 	public PsiType getType()
 	{
-		final PsiTypeElement castType = getCastType();
+		PsiTypeElement castType = getCastType();
 		if(castType == null)
 		{
 			return null;

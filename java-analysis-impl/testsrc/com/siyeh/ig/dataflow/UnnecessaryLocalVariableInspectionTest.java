@@ -23,7 +23,7 @@ import com.intellij.java.language.LanguageLevel;
 public class UnnecessaryLocalVariableInspectionTest extends IGInspectionTestCase {
   @Override
   protected Sdk getTestProjectSdk() {
-    final Sdk sdk = IdeaTestUtil.getMockJdk17();
+    Sdk sdk = IdeaTestUtil.getMockJdk17();
     LanguageLevelProjectExtension.getInstance(getProject()).setLanguageLevel(LanguageLevel.JDK_1_7);
     return sdk;
   }

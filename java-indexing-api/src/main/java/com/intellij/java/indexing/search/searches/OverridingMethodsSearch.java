@@ -39,7 +39,7 @@ public class OverridingMethodsSearch extends ExtensibleQueryFactory<PsiMethod, O
     private final SearchScope myScope;
     private final boolean myCheckDeep;
 
-    public SearchParameters(final PsiMethod aClass, SearchScope scope, final boolean checkDeep) {
+    public SearchParameters( PsiMethod aClass, SearchScope scope, boolean checkDeep) {
       myMethod = aClass;
       myScope = scope;
       myCheckDeep = checkDeep;
@@ -62,13 +62,14 @@ public class OverridingMethodsSearch extends ExtensibleQueryFactory<PsiMethod, O
     super(OverridingMethodsSearchExecutor.class);
   }
 
-  public static Query<PsiMethod> search(final PsiMethod method, SearchScope scope, final boolean checkDeep) {
+  public static Query<PsiMethod> search( PsiMethod method, SearchScope scope, boolean checkDeep) {
     if (ApplicationManager.getApplication().runReadAction((Computable<Boolean>) () -> cannotBeOverriden(method))) return EmptyQuery.getEmptyQuery(); // Optimization
     return INSTANCE.createUniqueResultsQuery(new SearchParameters(method, scope, checkDeep));
   }
 
-  private static boolean cannotBeOverriden(final PsiMethod method) {
-    final PsiClass parentClass = method.getContainingClass();
+  private static boolean cannotBeOverriden( PsiMethod method) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass parentClass = method.getContainingClass();
     return parentClass == null
            || method.isConstructor()
            || method.hasModifierProperty(PsiModifier.STATIC)
@@ -78,7 +79,7 @@ public class OverridingMethodsSearch extends ExtensibleQueryFactory<PsiMethod, O
            || parentClass.hasModifierProperty(PsiModifier.FINAL);
   }
 
-  public static Query<PsiMethod> search(final PsiMethod method, final boolean checkDeep) {
+  public static Query<PsiMethod> search(final PsiMethod method, boolean checkDeep) {
     return search(method, ApplicationManager.getApplication().runReadAction(new Supplier<>() {
       @Override
       public SearchScope get() {
@@ -87,7 +88,7 @@ public class OverridingMethodsSearch extends ExtensibleQueryFactory<PsiMethod, O
     }), checkDeep);
   }
 
-  public static Query<PsiMethod> search(final PsiMethod method) {
+  public static Query<PsiMethod> search( PsiMethod method) {
     return search(method, true);
   }
 }

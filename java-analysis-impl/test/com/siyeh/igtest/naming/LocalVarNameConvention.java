@@ -8,8 +8,8 @@ public class LocalVarNameConvention
 
     public int foobar()
     {
-        final int x32 = 0;
-        final int loooooooooooooooooooooooooooooooooooooooooooooooongvarName = x32;
+        int x32 = 0;
+        int loooooooooooooooooooooooooooooooooooooooooooooooongvarName = x32;
         return loooooooooooooooooooooooooooooooooooooooooooooooongvarName;
     }
 }

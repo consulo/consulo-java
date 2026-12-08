@@ -62,19 +62,26 @@ public class UnknownLanguageID extends LocalInspectionTool {
 
       @Override
       public void visitNameValuePair(PsiNameValuePair valuePair) {
-        final PsiAnnotation annotation = PsiTreeUtil.getParentOfType(valuePair, PsiAnnotation.class);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotation annotation = PsiTreeUtil.getParentOfType(valuePair, PsiAnnotation.class);
         if (annotation != null) {
-          final String qualifiedName = annotation.getQualifiedName();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = annotation.getQualifiedName();
           if (annotationName.equals(qualifiedName)) {
-            final String name = valuePair.getName();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = valuePair.getName();
             if (name == null || "value".equals(name)) {
-              final PsiAnnotationMemberValue value = valuePair.getValue();
+              //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue value = valuePair.getValue();
               if (value instanceof PsiExpression) {
-                final PsiExpression expression = (PsiExpression)value;
-                final Object id = JavaPsiFacade.getInstance(expression.getProject()).
+                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression expression = (PsiExpression)value;
+                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object id = JavaPsiFacade.getInstance(expression.getProject()).
                   getConstantEvaluationHelper().computeConstantExpression(expression);
                 if (id instanceof String) {
-                  final Language language = InjectorUtils.getLanguageByString((String)id);
+                  //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Language language = InjectorUtils.getLanguageByString((String)id);
                   if (language == null) {
                     holder.registerProblem(expression, "Unknown language '" + id + "'", ProblemHighlightType.LIKE_UNKNOWN_SYMBOL);
                   }

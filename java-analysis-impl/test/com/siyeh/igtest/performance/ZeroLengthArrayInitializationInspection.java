@@ -6,6 +6,6 @@ public class ZeroLengthArrayInitializationInspection
 
     public void getTabName()
     {
-        final int[] ints = new int[0];
+        int[] ints = new int[0];
     }
 }

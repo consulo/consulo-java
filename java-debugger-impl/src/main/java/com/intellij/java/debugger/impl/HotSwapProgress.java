@@ -35,7 +35,7 @@ public abstract class HotSwapProgress {
     return myProject;
   }
 
-  public abstract void addMessage(DebuggerSession session, final int type, final String text);
+  public abstract void addMessage(DebuggerSession session, int type, String text);
 
   public abstract void setText(String text);
 

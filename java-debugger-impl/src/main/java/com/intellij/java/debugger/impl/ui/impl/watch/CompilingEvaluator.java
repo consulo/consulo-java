@@ -62,7 +62,7 @@ public abstract class CompilingEvaluator implements ExpressionEvaluator
 	}   */
 
 	@Override
-	public Value evaluate(final EvaluationContext evaluationContext) throws EvaluateException
+	public Value evaluate( EvaluationContext evaluationContext) throws EvaluateException
 	{
 	/*	DebugProcess process = evaluationContext.getDebugProcess();
 

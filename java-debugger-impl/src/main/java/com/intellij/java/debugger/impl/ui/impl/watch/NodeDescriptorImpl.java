@@ -111,7 +111,7 @@ public abstract class NodeDescriptorImpl implements NodeDescriptor {
   @Override
   public void displayAs(NodeDescriptor descriptor) {
     if (descriptor instanceof NodeDescriptorImpl) {
-      final NodeDescriptorImpl that = (NodeDescriptorImpl)descriptor;
+      NodeDescriptorImpl that = (NodeDescriptorImpl)descriptor;
       myIsExpanded = that.myIsExpanded;
       myIsSelected = that.myIsSelected;
       myIsVisible  = that.myIsVisible;
@@ -162,7 +162,7 @@ public abstract class NodeDescriptorImpl implements NodeDescriptor {
   }
 
   @Nullable
-  public static Map<ObjectReference, ValueMarkup> getMarkupMap(final DebugProcess process) {
+  public static Map<ObjectReference, ValueMarkup> getMarkupMap( DebugProcess process) {
     if (process == null) {
       return null;
     }

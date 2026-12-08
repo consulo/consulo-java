@@ -23,7 +23,7 @@ public class CompareToUsesNonFinalVariableInspection implements Comparable
             return false;
         }
 
-        final CompareToUsesNonFinalVariableInspection nonFinalFieldReferencedInEquals = (CompareToUsesNonFinalVariableInspection) o;
+        CompareToUsesNonFinalVariableInspection nonFinalFieldReferencedInEquals = (CompareToUsesNonFinalVariableInspection) o;
 
         if(bar != nonFinalFieldReferencedInEquals.bar)
         {

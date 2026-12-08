@@ -40,8 +40,8 @@ public class ControlFlowSubRange implements ControlFlow
 	{
 		if(myInstructions == null)
 		{
-			final List<Instruction> list = new ArrayList<>(myEnd - myStart);
-			final List<Instruction> oldList = myControlFlow.getInstructions();
+			List<Instruction> list = new ArrayList<>(myEnd - myStart);
+			List<Instruction> oldList = myControlFlow.getInstructions();
 			for(int i = myStart; i < myEnd; i++)
 			{
 				Instruction instruction = oldList.get(i).clone();
@@ -52,13 +52,13 @@ public class ControlFlowSubRange implements ControlFlow
 				}
 				if(instruction instanceof CallInstruction)
 				{
-					final CallInstruction callInstruction = (CallInstruction) instruction;
+					CallInstruction callInstruction = (CallInstruction) instruction;
 					callInstruction.procBegin = patchOffset(callInstruction.procBegin);
 					callInstruction.procEnd = patchOffset(callInstruction.procEnd);
 				}
 				if(instruction instanceof ReturnInstruction)
 				{
-					final ReturnInstruction returnInstruction = (ReturnInstruction) instruction;
+					ReturnInstruction returnInstruction = (ReturnInstruction) instruction;
 					CallInstruction callInstruction = new CallInstruction(patchOffset(returnInstruction.getProcBegin()), patchOffset(returnInstruction.getProcEnd()));
 					returnInstruction.setCallInstruction(callInstruction);
 				}
@@ -125,7 +125,7 @@ public class ControlFlowSubRange implements ControlFlow
 				append(myEnd).
 				append("]\n");
 
-		final List<Instruction> instructions = getInstructions();
+		List<Instruction> instructions = getInstructions();
 		for(int i = 0; i < instructions.size(); i++)
 		{
 			Instruction instruction = instructions.get(i);

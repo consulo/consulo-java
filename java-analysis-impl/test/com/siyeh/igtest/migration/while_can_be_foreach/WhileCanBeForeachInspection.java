@@ -6,7 +6,7 @@ public class WhileCanBeForeachInspection {
 
     public int baz() {
         int total = 0;
-        final List ints = new ArrayList();
+        List ints = new ArrayList();
         Iterator iterator = ints.iterator();
         while ( iterator.hasNext()) {
             total += (Integer) iterator.next();
@@ -16,7 +16,7 @@ public class WhileCanBeForeachInspection {
 
     public int bas() {
         int total = 0;
-        final List ints = new ArrayList();
+        List ints = new ArrayList();
         Iterator iterator = ints.iterator();
         while ( iterator.hasNext()) {
             total += (Integer) iterator.next();
@@ -27,7 +27,7 @@ public class WhileCanBeForeachInspection {
 
     public int xxx() {
         int total = 0;
-        final List ints = new ArrayList();
+        List ints = new ArrayList();
         Iterator<Integer> iterator = ints.iterator();
         while (iterator.hasNext()) {
             total += iterator.next();
@@ -37,12 +37,12 @@ public class WhileCanBeForeachInspection {
     }
 
     void no(Collection pbps, Map tracksToPBP) {
-        final Iterator pbpsIt = pbps.iterator();
+        Iterator pbpsIt = pbps.iterator();
         while (pbpsIt.hasNext()) {
-            final String pbp = (String) pbpsIt.next();
-            final Iterator trackIt = it();
+            String pbp = (String) pbpsIt.next();
+            Iterator trackIt = it();
             while (trackIt.hasNext()) {
-                final String trackElement = (String) trackIt.next();
+                String trackElement = (String) trackIt.next();
                 tracksToPBP.put(trackElement, pbp);
             }
         }
@@ -68,20 +68,20 @@ public class WhileCanBeForeachInspection {
 
   int strange() {
     int total = 0;
-    final List ints = new ArrayList();
+    List ints = new ArrayList();
     ListIterator iterator = ints.listIterator();
     while ( iterator.hasNext()) {
-      final Object next = iterator.next();
+      Object next = iterator.next();
       total += (Integer) next;
     }
     return total;
   }
 
     void foo(List<String> list, String newCd) {
-        final ListIterator<String> iter = list.listIterator();
+        ListIterator<String> iter = list.listIterator();
         while( iter.hasNext() )
         {
-            final String cd = iter.next();
+            String cd = iter.next();
             if( cd.getBytes().equals( newCd.getBytes() ) )
             {
                 iter.add( newCd );

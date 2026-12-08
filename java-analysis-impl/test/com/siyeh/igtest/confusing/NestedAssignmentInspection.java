@@ -9,7 +9,7 @@ public class NestedAssignmentInspection
 
     public void foo()
     {
-        final int[] baz = new int[3];
+        int[] baz = new int[3];
          int i;
          int val = baz[i=2];
         System.out.println("i = " + i);

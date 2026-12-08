@@ -55,7 +55,7 @@ public class ConcurrencyAnnotationsManager {
     myImmutableList.add("com.google.auto.value.AutoValue");
   }
 
-  private static void fillDefaults(List<? super String> list, final String annoName) {
+  private static void fillDefaults(List<? super String> list, String annoName) {
     list.addAll(ContainerUtil.map(FRAMEWORKS, framework -> framework + "." + annoName));
   }
 

@@ -220,7 +220,7 @@ public class PsiIfStatementImpl extends CompositePsiElement implements PsiIfStat
         else {
           conditionProcessor = (element, s) -> {
             LOG.assertTrue(element instanceof PsiPatternVariable);
-            final NameHint hint = processor.getHint(NameHint.KEY);
+            NameHint hint = processor.getHint(NameHint.KEY);
             if (hint != null && !((PsiPatternVariable)element).getName().equals(hint.getName(s))) {
               return true;
             }

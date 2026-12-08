@@ -45,7 +45,7 @@ public class PsiLiteralExpressionImpl
 
   @Override
   public PsiType getType() {
-    final IElementType type = getLiteralElementType();
+    IElementType type = getLiteralElementType();
     if (type == JavaTokenType.INTEGER_LITERAL) {
       return PsiType.INT;
     }
@@ -105,7 +105,7 @@ public class PsiLiteralExpressionImpl
 
   @Override
   public Object getValue() {
-    final IElementType type = getLiteralElementType();
+    IElementType type = getLiteralElementType();
     if (type == JavaTokenType.TRUE_KEYWORD) {
       return Boolean.TRUE;
     }
@@ -121,7 +121,7 @@ public class PsiLiteralExpressionImpl
     }
 
     String text = NUMERIC_LITERALS.contains(type) ? StringUtil.toLowerCase(getCanonicalText()) : getCanonicalText();
-    final int textLength = text.length();
+    int textLength = text.length();
 
     if (type == JavaTokenType.INTEGER_LITERAL) {
       return PsiLiteralUtil.parseInteger(text);
@@ -155,11 +155,11 @@ public class PsiLiteralExpressionImpl
   }
 
   @Nullable
-  private static String internedParseStringCharacters(final String chars) {
+  private static String internedParseStringCharacters( String chars) {
     if (chars == null) {
       return null;
     }
-    final CharSequence outChars = CodeInsightUtilCore.parseStringCharacters(chars, null);
+    CharSequence outChars = CodeInsightUtilCore.parseStringCharacters(chars, null);
     return outChars == null ? null : outChars.toString();
   }
 
@@ -195,7 +195,7 @@ public class PsiLiteralExpressionImpl
   }
 
   @Override
-  public PsiLanguageInjectionHost updateText(final String text) {
+  public PsiLanguageInjectionHost updateText( String text) {
     ASTNode valueNode = getNode().getFirstChildNode();
     assert valueNode instanceof LeafElement;
     ((LeafElement) valueNode).replaceWithText(text);

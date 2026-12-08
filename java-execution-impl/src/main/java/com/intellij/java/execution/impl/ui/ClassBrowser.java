@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 public abstract class ClassBrowser extends BrowseModuleValueActionListener {
   private final String myTitle;
 
-  public ClassBrowser(final Project project, final String title) {
+  public ClassBrowser( Project project, String title) {
     super(project);
     myTitle = title;
   }
@@ -49,18 +49,18 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
 
   @Nullable
   public String chooseClass(@Nullable String currentClassName) {
-    final ClassFilter.ClassFilterWithScope classFilter;
+    ClassFilter.ClassFilterWithScope classFilter;
     try {
       classFilter = getFilter();
     } catch (NoFilterException e) {
-      final MessagesEx.MessageInfo info = e.getMessageInfo();
+      MessagesEx.MessageInfo info = e.getMessageInfo();
       info.showNow();
       return null;
     }
-    final TreeClassChooser dialog = createClassChooser(classFilter);
+    TreeClassChooser dialog = createClassChooser(classFilter);
     configureDialog(dialog, currentClassName);
     dialog.showDialog();
-    final PsiClass psiClass = dialog.getSelected();
+    PsiClass psiClass = dialog.getSelected();
     if (psiClass == null) return null;
     onClassChoosen(psiClass);
     return JavaExecutionUtil.getRuntimeQualifiedName(psiClass);
@@ -73,14 +73,14 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
 
   protected abstract ClassFilter.ClassFilterWithScope getFilter() throws NoFilterException;
 
-  protected void onClassChoosen(final PsiClass psiClass) {
+  protected void onClassChoosen( PsiClass psiClass) {
   }
 
-  private void configureDialog(final TreeClassChooser dialog, @Nullable String className) {
+  private void configureDialog( TreeClassChooser dialog, @Nullable String className) {
     if (className == null) return;
-    final PsiClass psiClass = findClass(className);
+    PsiClass psiClass = findClass(className);
     if (psiClass == null) return;
-    final PsiDirectory directory = psiClass.getContainingFile().getContainingDirectory();
+    PsiDirectory directory = psiClass.getContainingFile().getContainingDirectory();
     if (directory != null) dialog.selectDirectory(directory);
     dialog.select(psiClass);
   }
@@ -91,18 +91,18 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
                                                            final BaseConfigurationModuleSelector moduleSelector) {
     final ClassFilter applicationClass = new ClassFilter() {
       @Override
-      public boolean isAccepted(final PsiClass aClass) {
+      public boolean isAccepted( PsiClass aClass) {
         return ConfigurationUtil.MAIN_CLASS.test(aClass) && findMainMethod(aClass) != null;
       }
 
       @Nullable
-      private PsiMethod findMainMethod(final PsiClass aClass) {
+      private PsiMethod findMainMethod( PsiClass aClass) {
         return ReadAction.compute(() -> PsiMethodUtil.findMainMethod(aClass));
       }
     };
     return new MainClassBrowser(project, moduleSelector, ExecutionLocalize.chooseMainClassDialogTitle().get()) {
       @Override
-      protected ClassFilter createFilter(final Module module) {
+      protected ClassFilter createFilter( Module module) {
         return applicationClass;
       }
     };
@@ -113,10 +113,10 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
     return new MainClassBrowser(project, moduleSelector, title) {
       @Override
       protected TreeClassChooser createClassChooser(ClassFilter.ClassFilterWithScope classFilter) {
-        final Module module = moduleSelector.getModule();
-        final GlobalSearchScope scope =
+        Module module = moduleSelector.getModule();
+        GlobalSearchScope scope =
             module == null ? GlobalSearchScope.allScope(myProject) : GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module);
-        final PsiClass appletClass = JavaPsiFacade.getInstance(project).findClass("java.applet.Applet", scope);
+        PsiClass appletClass = JavaPsiFacade.getInstance(project).findClass("java.applet.Applet", scope);
         return TreeClassChooserFactory.getInstance(getProject())
             .createInheritanceClassChooser(title, classFilter.getScope(), appletClass, false, false,
                 ConfigurationUtil.PUBLIC_INSTANTIATABLE_CLASS);
@@ -128,20 +128,20 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
     protected final Project myProject;
     private final BaseConfigurationModuleSelector myModuleSelector;
 
-    public MainClassBrowser(final Project project,
-                            final BaseConfigurationModuleSelector moduleSelector,
-                            final String title) {
+    public MainClassBrowser( Project project,
+                            BaseConfigurationModuleSelector moduleSelector,
+                            String title) {
       super(project, title);
       myProject = project;
       myModuleSelector = moduleSelector;
     }
 
-    protected PsiClass findClass(final String className) {
+    protected PsiClass findClass( String className) {
       return myModuleSelector.findClass(className);
     }
 
     protected ClassFilter.ClassFilterWithScope getFilter() throws NoFilterException {
-      final Module module = myModuleSelector.getModule();
+      Module module = myModuleSelector.getModule();
       final GlobalSearchScope scope;
       if (module == null) {
         scope = GlobalSearchScope.allScope(myProject);
@@ -154,13 +154,13 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
           return scope;
         }
 
-        public boolean isAccepted(final PsiClass aClass) {
+        public boolean isAccepted( PsiClass aClass) {
           return filter == null || filter.isAccepted(aClass);
         }
       };
     }
 
-    protected ClassFilter createFilter(final Module module) {
+    protected ClassFilter createFilter( Module module) {
       return null;
     }
   }
@@ -168,7 +168,7 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
   public static class NoFilterException extends Exception {
     private final MessagesEx.MessageInfo myMessageInfo;
 
-    public NoFilterException(final MessagesEx.MessageInfo messageInfo) {
+    public NoFilterException( MessagesEx.MessageInfo messageInfo) {
       super(messageInfo.getMessage());
       myMessageInfo = messageInfo;
     }
@@ -177,7 +177,7 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
       return myMessageInfo;
     }
 
-    public static NoFilterException noJUnitInModule(final Module module) {
+    public static NoFilterException noJUnitInModule( Module module) {
       return new NoFilterException(new MessagesEx.MessageInfo(
         module.getProject(),
         ExecutionLocalize.junitNotFoundInModuleErrorMessage(module.getName()).get(),
@@ -185,9 +185,9 @@ public abstract class ClassBrowser extends BrowseModuleValueActionListener {
       ));
     }
 
-    public static NoFilterException moduleDoesntExist(final BaseConfigurationModuleSelector moduleSelector) {
-      final Project project = moduleSelector.getProject();
-      final String moduleName = moduleSelector.getModuleName();
+    public static NoFilterException moduleDoesntExist( BaseConfigurationModuleSelector moduleSelector) {
+      Project project = moduleSelector.getProject();
+      String moduleName = moduleSelector.getModuleName();
       return new NoFilterException(new MessagesEx.MessageInfo(
         project,
         moduleName.isEmpty() ? "No module selected" : ExecutionLocalize.moduleDoesNotExists(moduleName, project.getName()).get(),

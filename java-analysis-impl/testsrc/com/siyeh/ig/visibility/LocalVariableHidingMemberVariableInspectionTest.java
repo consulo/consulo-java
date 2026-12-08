@@ -20,7 +20,7 @@ import com.siyeh.ig.IGInspectionTestCase;
 public class LocalVariableHidingMemberVariableInspectionTest extends IGInspectionTestCase {
 
   public void test() throws Exception {
-    final LocalVariableHidingMemberVariableInspection inspection = new LocalVariableHidingMemberVariableInspection();
+    LocalVariableHidingMemberVariableInspection inspection = new LocalVariableHidingMemberVariableInspection();
     inspection.m_ignoreStaticMethods = true;
     doTest("com/siyeh/igtest/visibility/local_variable_hiding_member_variable", inspection);
   }

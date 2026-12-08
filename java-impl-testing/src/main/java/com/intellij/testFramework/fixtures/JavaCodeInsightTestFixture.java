@@ -27,7 +27,7 @@ import com.intellij.java.language.impl.psi.impl.JavaPsiFacadeEx;
 public interface JavaCodeInsightTestFixture extends CodeInsightTestFixture {
   JavaPsiFacadeEx getJavaFacade();
 
-  PsiClass addClass(@Nonnull final String classText);
+  PsiClass addClass(@Nonnull String classText);
 
   @Nonnull
   PsiClass findClass(@Nonnull String name);

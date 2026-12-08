@@ -86,7 +86,8 @@ public class HeaderValuePartImpl extends ManifestElementBase<HeaderValuePartStub
 
   @Override
   public void setText(String text) {
-    final String dummyTemplate;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String dummyTemplate;
     if (getText().endsWith("\n")) {
       dummyTemplate = "Dummy: %s\n";
     }
@@ -98,12 +99,14 @@ public class HeaderValuePartImpl extends ManifestElementBase<HeaderValuePartStub
       .createFileFromText("DUMMY.MF", ManifestFileType.INSTANCE, String.format(dummyTemplate, text));
 
 
-    final Clause clause = PsiTreeUtil.findChildOfAnyType(fromText, Clause.class);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Clause clause = PsiTreeUtil.findChildOfAnyType(fromText, Clause.class);
     if(clause == null) {
       return;
     }
 
-    final HeaderValuePart value = clause.getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+HeaderValuePart value = clause.getValue();
     if (value != null) {
       replace(value);
     }

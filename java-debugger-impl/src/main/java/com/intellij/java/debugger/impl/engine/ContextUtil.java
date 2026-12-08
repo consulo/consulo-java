@@ -45,7 +45,7 @@ public class ContextUtil
 	private static final Logger LOG = Logger.getInstance("#com.intellij.java.debugger.impl.PositionUtil");
 
 	@Nullable
-	public static SourcePosition getSourcePosition(@Nullable final StackFrameContext context)
+	public static SourcePosition getSourcePosition(@Nullable StackFrameContext context)
 	{
 		if(context == null)
 		{
@@ -56,7 +56,7 @@ public class ContextUtil
 		{
 			return null;
 		}
-		final StackFrameProxy frameProxy = context.getFrameProxy();
+		StackFrameProxy frameProxy = context.getFrameProxy();
 		if(frameProxy == null)
 		{
 			return null;
@@ -78,23 +78,23 @@ public class ContextUtil
 	}
 
 	@Nullable
-	public static PsiElement getContextElement(final StackFrameContext context)
+	public static PsiElement getContextElement( StackFrameContext context)
 	{
 		return getContextElement(context, getSourcePosition(context));
 	}
 
 	@Nullable
-	public static PsiElement getContextElement(final StackFrameContext context, final SourcePosition position)
+	public static PsiElement getContextElement( StackFrameContext context, SourcePosition position)
 	{
 		if(LOG.isDebugEnabled())
 		{
-			final SourcePosition sourcePosition = getSourcePosition(context);
+			SourcePosition sourcePosition = getSourcePosition(context);
 			LOG.assertTrue(Comparing.equal(sourcePosition, position));
 		}
 
 		return ReadAction.compute(() ->
 		{
-			final PsiElement element = getContextElement(position);
+			PsiElement element = getContextElement(position);
 
 			if(element == null)
 			{
@@ -107,7 +107,7 @@ public class ContextUtil
 				return element;
 			}
 
-			final StackFrameProxyImpl frameProxy = (StackFrameProxyImpl) context.getFrameProxy();
+			StackFrameProxyImpl frameProxy = (StackFrameProxyImpl) context.getFrameProxy();
 
 			if(frameProxy == null)
 			{
@@ -122,7 +122,7 @@ public class ContextUtil
 				StringBuilder buf = null;
 				for(LocalVariableProxyImpl localVariable : list)
 				{
-					final String varName = localVariable.name();
+					String varName = localVariable.name();
 					if(resolveHelper.resolveReferencedVariable(varName, element) == null)
 					{
 						if(buf == null)
@@ -139,10 +139,10 @@ public class ContextUtil
 
 				buf.append('}');
 
-				final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(element.getProject()).getElementFactory();
-				final PsiCodeBlock codeBlockFromText = elementFactory.createCodeBlockFromText(buf.toString(), element);
+				PsiElementFactory elementFactory = JavaPsiFacade.getInstance(element.getProject()).getElementFactory();
+				PsiCodeBlock codeBlockFromText = elementFactory.createCodeBlockFromText(buf.toString(), element);
 
-				final PsiStatement[] statements = codeBlockFromText.getStatements();
+				PsiStatement[] statements = codeBlockFromText.getStatements();
 				for(PsiStatement statement : statements)
 				{
 					if(statement instanceof PsiDeclarationStatement)

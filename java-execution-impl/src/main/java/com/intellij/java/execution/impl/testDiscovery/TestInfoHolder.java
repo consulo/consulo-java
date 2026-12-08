@@ -53,7 +53,7 @@ final class TestInfoHolder {
 
   TestInfoHolder(Path basePath, boolean readOnly, Object lock) {
     myLock = lock;
-    final Path versionFile = getVersionFile(basePath);
+    Path versionFile = getVersionFile(basePath);
     try {
       PathKt.createDirectories(basePath);
     } catch (IOException e) {
@@ -61,11 +61,11 @@ final class TestInfoHolder {
     }
     final Path methodQNameToTestNameFile = basePath.resolve("methodQNameToTestName.data");
     final Path testNameToUsedClassesAndMethodMapFile = basePath.resolve("testToCalledMethodNames.data");
-    final Path classNameEnumeratorFile = basePath.resolve("classNameEnumerator.data");
-    final Path methodNameEnumeratorFile = basePath.resolve("methodNameEnumerator.data");
-    final Path testNameEnumeratorFile = basePath.resolve("testNameEnumerator.data");
-    final Path moduleNameEnumeratorFile = basePath.resolve("moduleNameEnumerator.data");
-    final Path testNameToNearestModuleFile = basePath.resolve("testNameToNearestModule.data");
+    Path classNameEnumeratorFile = basePath.resolve("classNameEnumerator.data");
+    Path methodNameEnumeratorFile = basePath.resolve("methodNameEnumerator.data");
+    Path testNameEnumeratorFile = basePath.resolve("testNameEnumerator.data");
+    Path moduleNameEnumeratorFile = basePath.resolve("moduleNameEnumerator.data");
+    Path testNameToNearestModuleFile = basePath.resolve("testNameToNearestModule.data");
 
     try {
       int version = readVersion(versionFile);
@@ -217,7 +217,7 @@ final class TestInfoHolder {
 
   private static final int REMOVED_MARKER = -1;
 
-  void doUpdateFromDiff(final int testNameId,
+  void doUpdateFromDiff( int testNameId,
                         @Nullable IntObjectMap<IntList> classData,
                         @Nullable IntObjectMap<IntList> previousClassData,
                         @Nullable Integer moduleId) throws IOException {
@@ -294,9 +294,9 @@ final class TestInfoHolder {
   }
 
   private static class ClassesAndMethodsMapDataExternalizer implements DataExternalizer<IntObjectMap<IntList>> {
-    public void save(final DataOutput dataOutput, IntObjectMap<IntList> classAndMethodsMap) throws IOException {
+    public void save( DataOutput dataOutput, IntObjectMap<IntList> classAndMethodsMap) throws IOException {
       DataInputOutputUtil.writeINT(dataOutput, classAndMethodsMap.size());
-      final int[] classNameIds = classAndMethodsMap.keys();
+      int[] classNameIds = classAndMethodsMap.keys();
       Arrays.sort(classNameIds);
 
       int prevClassNameId = 0;
@@ -305,7 +305,7 @@ final class TestInfoHolder {
         IntList value = classAndMethodsMap.get(classNameId);
         DataInputOutputUtil.writeINT(dataOutput, value.size());
 
-        final int[] methodNameIds = value.toArray();
+        int[] methodNameIds = value.toArray();
         Arrays.sort(methodNameIds);
         int prevMethodNameId = 0;
         for (int methodNameId : methodNameIds) {
@@ -328,7 +328,7 @@ final class TestInfoHolder {
 
         int prevMethodNameId = 0;
         while (numberOfMethods-- > 0) {
-          final int methodNameId = DataInputOutputUtil.readINT(dataInput) + prevMethodNameId;
+          int methodNameId = DataInputOutputUtil.readINT(dataInput) + prevMethodNameId;
           methodNameIds.add(methodNameId);
           prevMethodNameId = methodNameId;
         }
@@ -384,9 +384,9 @@ final class TestInfoHolder {
               continue;
             }
 
-            final int[] previousMethodIds = previousMethods.toArray();
+            int[] previousMethodIds = previousMethods.toArray();
             IntSet previousMethodsSet = IntSets.newHashSet(previousMethodIds);
-            final int[] currentMethodIds = currentMethods.toArray();
+            int[] currentMethodIds = currentMethods.toArray();
             IntSet currentMethodsSet = IntSets.newHashSet(currentMethodIds);
             currentMethodsSet.removeAll(previousMethodIds);
             previousMethodsSet.removeAll(currentMethodIds);

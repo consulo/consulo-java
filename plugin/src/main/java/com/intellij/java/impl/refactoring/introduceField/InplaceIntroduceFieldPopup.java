@@ -59,11 +59,11 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
         PsiExpression initializerExpression,
         TypeSelectorManagerImpl typeSelectorManager,
         Editor editor,
-        final boolean allowInitInMethod,
+        boolean allowInitInMethod,
         boolean allowInitInMethodIfAll,
-        final PsiElement anchorElement,
-        final PsiElement anchorElementIfAll,
-        final OccurrenceManager occurrenceManager, Project project
+        PsiElement anchorElement,
+        PsiElement anchorElementIfAll,
+        OccurrenceManager occurrenceManager, Project project
     ) {
         super(
             project,
@@ -142,10 +142,10 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
 
     public static SuggestedNameInfo suggestFieldName(
         @Nullable PsiType defaultType,
-        @Nullable final PsiLocalVariable localVariable,
-        final PsiExpression initializer,
-        final boolean forStatic,
-        final PsiClass parentClass
+        @Nullable PsiLocalVariable localVariable,
+        PsiExpression initializer,
+        boolean forStatic,
+        PsiClass parentClass
     ) {
         return IntroduceFieldDialog.
             createGenerator(forStatic, localVariable, initializer, localVariable != null, null, parentClass, parentClass.getProject()).
@@ -168,7 +168,8 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
         }
         else {
 
-            final PsiExpression initializer = variable.getInitializer();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression initializer = variable.getInitializer();
             assert initializer != null;
             String text = variable.getText().replace(variable.getName(), value);
             text = text.replace(initializer.getText(), PsiExpressionTrimRenderer.render(initializer));
@@ -256,7 +257,8 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
             @Override
             protected void run(Result result) throws Throwable {
                 if (getLocalVariable() != null) {
-                    final LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable =
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable =
                         new LocalToFieldHandler.IntroduceFieldRunnable(
                             false,
                             (PsiLocalVariable) getLocalVariable(),
@@ -268,7 +270,8 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
                     fieldRunnable.run();
                 }
                 else {
-                    final BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
                         new BaseExpressionToFieldHandler.ConvertToFieldRunnable(myExpr, settings, settings.getForcedType(),
                             myOccurrences, myOccurrenceManager,
                             getAnchorElementIfAll(),

@@ -48,7 +48,7 @@ class VariableReturnedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitReturnStatement(returnStatement);
-    final PsiExpression returnValue = returnStatement.getReturnValue();
+    PsiExpression returnValue = returnStatement.getReturnValue();
     if (VariableAccessUtils.mayEvaluateToVariable(returnValue, variable, myBuilderPattern)) {
       returned = true;
     }

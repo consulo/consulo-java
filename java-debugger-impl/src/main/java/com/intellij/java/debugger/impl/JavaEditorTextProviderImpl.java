@@ -100,7 +100,7 @@ public class JavaEditorTextProviderImpl implements EditorTextProvider {
       expression = element;
     }
     else if (parent instanceof PsiReferenceExpression) {
-      final PsiElement pparent = parent.getParent();
+      PsiElement pparent = parent.getParent();
       if (pparent instanceof PsiCallExpression) {
         parent = pparent;
       }
@@ -141,8 +141,8 @@ public class JavaEditorTextProviderImpl implements EditorTextProvider {
   @Nullable
   private static String qualifyEnumConstant(PsiElement resolved, @Nullable String def) {
     if (resolved instanceof PsiEnumConstant) {
-      final PsiEnumConstant enumConstant = (PsiEnumConstant)resolved;
-      final PsiClass enumClass = enumConstant.getContainingClass();
+      PsiEnumConstant enumConstant = (PsiEnumConstant)resolved;
+      PsiClass enumClass = enumConstant.getContainingClass();
       if (enumClass != null) {
         return enumClass.getName() + "." + enumConstant.getName();
       }

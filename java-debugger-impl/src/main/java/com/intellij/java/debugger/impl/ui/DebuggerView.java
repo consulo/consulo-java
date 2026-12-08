@@ -24,5 +24,5 @@ public interface DebuggerView
 
 	boolean isRefreshNeeded();
 
-	void rebuildIfVisible(final DebuggerSession.Event eventContext);
+	void rebuildIfVisible( DebuggerSession.Event eventContext);
 }

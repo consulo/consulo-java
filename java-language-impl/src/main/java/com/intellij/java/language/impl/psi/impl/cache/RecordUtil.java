@@ -47,13 +47,13 @@ public class RecordUtil {
   }
 
   public static boolean isDeprecatedByAnnotation(LighterAST tree, LighterASTNode modList) {
-    for (final LighterASTNode child : tree.getChildren(modList)) {
+    for ( LighterASTNode child : tree.getChildren(modList)) {
       if (child.getTokenType() == JavaElementType.ANNOTATION) {
-        final LighterASTNode ref = LightTreeUtil.firstChildOfType(tree, child, JavaElementType.JAVA_CODE_REFERENCE);
+        LighterASTNode ref = LightTreeUtil.firstChildOfType(tree, child, JavaElementType.JAVA_CODE_REFERENCE);
         if (ref != null) {
-          final LighterASTNode id = LightTreeUtil.firstChildOfType(tree, ref, JavaTokenType.IDENTIFIER);
+          LighterASTNode id = LightTreeUtil.firstChildOfType(tree, ref, JavaTokenType.IDENTIFIER);
           if (id != null) {
-            final String name = intern(tree.getCharTable(), id);
+            String name = intern(tree.getCharTable(), id);
             if (DEPRECATED_ANNOTATION_NAME.equals(name)) {
               return true;
             }
@@ -87,7 +87,7 @@ public class RecordUtil {
 
   public static int packModifierList(LighterAST tree, LighterASTNode modList) {
     int packed = 0;
-    for (final LighterASTNode child : tree.getChildren(modList)) {
+    for ( LighterASTNode child : tree.getChildren(modList)) {
       packed |= ModifierFlags.KEYWORD_TO_MODIFIER_FLAG_MAP.getInt(child.getTokenType());
     }
     return packed;

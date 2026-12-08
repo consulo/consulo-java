@@ -4,7 +4,7 @@ public class NakedNotifyInspection
 {
     public void foo()
     {
-        final Object bar = new Object();
+        Object bar = new Object();
         synchronized (this) {
             bar.toString();
             bar.notify();

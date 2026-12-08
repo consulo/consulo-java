@@ -29,14 +29,14 @@ public class LiteralFormatUtil
 	{
 	}
 
-	public static String removeUnderscores(final String text)
+	public static String removeUnderscores( String text)
 	{
 		return StringUtil.strip(text, UNDERSCORES_FILTER);
 	}
 
-	public static String format(final String original, @Nullable final PsiType type)
+	public static String format( String original, @Nullable PsiType type)
 	{
-		final boolean isFP = PsiType.FLOAT.equals(type) || PsiType.DOUBLE.equals(type);
+		boolean isFP = PsiType.FLOAT.equals(type) || PsiType.DOUBLE.equals(type);
 
 		String text = original;
 		String prefix = "";
@@ -55,10 +55,10 @@ public class LiteralFormatUtil
 			return original;
 		}
 
-		final char last = text.charAt(text.length() - 1);
+		char last = text.charAt(text.length() - 1);
 		if(StringUtil.containsChar("Ll", last) || (isFP && StringUtil.containsChar("FfDd", last)))
 		{
-			final int pos = text.length() - 1;
+			int pos = text.length() - 1;
 			suffix = text.substring(pos);
 			text = text.substring(0, pos);
 		}
@@ -92,7 +92,7 @@ public class LiteralFormatUtil
 			}
 		}
 
-		final StringBuilder buffer = new StringBuilder();
+		StringBuilder buffer = new StringBuilder();
 		buffer.append(prefix);
 		appendFromEnd(buffer, text, groupSize);
 		if(isFP)
@@ -109,9 +109,9 @@ public class LiteralFormatUtil
 		return buffer.toString();
 	}
 
-	private static void appendFromEnd(final StringBuilder buffer, final String original, final int groupSize)
+	private static void appendFromEnd( StringBuilder buffer, String original, int groupSize)
 	{
-		final int position = buffer.length();
+		int position = buffer.length();
 		int pointer = original.length();
 		while(pointer > groupSize)
 		{
@@ -126,7 +126,7 @@ public class LiteralFormatUtil
 		}
 	}
 
-	private static void appendFromStart(final StringBuilder buffer, final String original, final int groupSize)
+	private static void appendFromStart( StringBuilder buffer, String original, int groupSize)
 	{
 		int pointer = 0;
 		while(pointer + groupSize < original.length())

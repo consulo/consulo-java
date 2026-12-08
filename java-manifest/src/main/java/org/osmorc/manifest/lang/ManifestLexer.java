@@ -197,7 +197,8 @@ public class ManifestLexer extends LexerBase {
   }
 
   public IElementType getToken(int position) {
-    final char c = myBuffer.charAt(position);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+char c = myBuffer.charAt(position);
     switch (c) {
       case ':':
         if((position + 1) < myEndOffset && getToken(position + 1) == ManifestTokenType.EQUALS) {

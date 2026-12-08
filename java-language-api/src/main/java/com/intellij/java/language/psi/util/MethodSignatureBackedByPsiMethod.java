@@ -79,7 +79,8 @@ public class MethodSignatureBackedByPsiMethod extends MethodSignatureBase {
     
     assert substitutor.isValid();
 
-    final PsiParameter[] parameters = method.getParameterList().getParameters();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter[] parameters = method.getParameterList().getParameters();
     PsiType[] parameterTypes = new PsiType[parameters.length];
     for (int i = 0; i < parameterTypes.length; i++) {
       PsiType type = parameters[i].getType();

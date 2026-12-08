@@ -31,38 +31,38 @@ import consulo.language.util.CharTable;
 
 public class JavaDummyHolderFactory implements HolderFactory {
   @Override
-  public DummyHolder createHolder(final PsiManager manager, final TreeElement contentElement, final PsiElement context) {
+  public DummyHolder createHolder( PsiManager manager, TreeElement contentElement, PsiElement context) {
     return new JavaDummyHolder(manager, contentElement, context);
   }
 
   @Override
-  public DummyHolder createHolder(final PsiManager manager,
-                                  final TreeElement contentElement, final PsiElement context, final CharTable table) {
+  public DummyHolder createHolder( PsiManager manager,
+                                  TreeElement contentElement, PsiElement context, CharTable table) {
     return new JavaDummyHolder(manager, contentElement, context, table);
   }
 
   @Override
-  public DummyHolder createHolder(final PsiManager manager, final PsiElement context) {
+  public DummyHolder createHolder( PsiManager manager, PsiElement context) {
     return new JavaDummyHolder(manager, context);
   }
 
   @Override
-  public DummyHolder createHolder(final PsiManager manager, final Language language, final PsiElement context) {
+  public DummyHolder createHolder( PsiManager manager, Language language, PsiElement context) {
     return language == JavaLanguage.INSTANCE ? new JavaDummyHolder(manager, context) : new DummyHolder(manager, language, context);
   }
 
   @Override
-  public DummyHolder createHolder(final PsiManager manager, final PsiElement context, final CharTable table) {
+  public DummyHolder createHolder( PsiManager manager, PsiElement context, CharTable table) {
     return new JavaDummyHolder(manager, context, table);
   }
 
   @Override
-  public DummyHolder createHolder(final PsiManager manager, final CharTable table, final Language language) {
+  public DummyHolder createHolder( PsiManager manager, CharTable table, Language language) {
     return new JavaDummyHolder(manager, table);
   }
 
   @Override
-  public DummyHolder createHolder(final PsiManager manager, final CharTable table, final boolean validity) {
+  public DummyHolder createHolder( PsiManager manager, CharTable table, boolean validity) {
     return new JavaDummyHolder(manager, table, validity);
   }
 }

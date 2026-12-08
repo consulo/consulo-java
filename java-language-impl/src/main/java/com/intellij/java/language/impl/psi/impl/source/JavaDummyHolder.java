@@ -58,7 +58,7 @@ public class JavaDummyHolder extends DummyHolder implements PsiImportHolder {
     super(manager, null, context, table, null, language(context, JavaLanguage.INSTANCE));
   }
 
-  public JavaDummyHolder(PsiManager manager, final CharTable table) {
+  public JavaDummyHolder(PsiManager manager, CharTable table) {
     super(manager, null, null, table, null, JavaLanguage.INSTANCE);
   }
 
@@ -66,7 +66,7 @@ public class JavaDummyHolder extends DummyHolder implements PsiImportHolder {
   public boolean importClass(PsiClass aClass) {
     PsiElement context = getContext();
     if (context != null) {
-      final PsiClass resolved = JavaPsiFacade.getInstance(getProject()).getResolveHelper().resolveReferencedClass(aClass.getName(), context);
+      PsiClass resolved = JavaPsiFacade.getInstance(getProject()).getResolveHelper().resolveReferencedClass(aClass.getName(), context);
       if (resolved != null) {
         return getManager().areElementsEquivalent(aClass, resolved);
       }
@@ -90,8 +90,8 @@ public class JavaDummyHolder extends DummyHolder implements PsiImportHolder {
   public boolean processDeclarations(PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place) {
     ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
     if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS)) {
-      final NameHint nameHint = processor.getHint(NameHint.KEY);
-      final String name = nameHint != null ? nameHint.getName(state) : null;
+      NameHint nameHint = processor.getHint(NameHint.KEY);
+      String name = nameHint != null ? nameHint.getName(state) : null;
       //"pseudo-imports"
       if (name != null) {
         PsiClass imported = myPseudoImports.get(name);
@@ -120,7 +120,7 @@ public class JavaDummyHolder extends DummyHolder implements PsiImportHolder {
   public boolean isSamePackage(PsiElement other) {
     PsiElement myContext = getContext();
     if (other instanceof DummyHolder) {
-      final PsiElement otherContext = other.getContext();
+      PsiElement otherContext = other.getContext();
       if (myContext == null) {
         return otherContext == null;
       }
@@ -130,7 +130,7 @@ public class JavaDummyHolder extends DummyHolder implements PsiImportHolder {
       if (myContext != null) {
         return JavaPsiFacade.getInstance(myContext.getProject()).arePackagesTheSame(myContext, other);
       }
-      final String packageName = ((PsiJavaFile) other).getPackageName();
+      String packageName = ((PsiJavaFile) other).getPackageName();
       return packageName.isEmpty();
     }
     return false;
@@ -145,7 +145,7 @@ public class JavaDummyHolder extends DummyHolder implements PsiImportHolder {
   }
 
   @Override
-  public void setOriginalFile(final PsiFile originalFile) {
+  public void setOriginalFile( PsiFile originalFile) {
     super.setOriginalFile(originalFile);
     putUserData(PsiUtil.FILE_LANGUAGE_LEVEL_KEY, PsiUtil.getLanguageLevel(originalFile));
   }

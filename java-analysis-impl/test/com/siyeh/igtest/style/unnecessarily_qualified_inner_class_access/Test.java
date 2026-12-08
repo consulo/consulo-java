@@ -8,7 +8,7 @@ public class Test<T> {
     }
 
     public Test() {
-        final String test = Test.Inner.TEST;
+        String test = Test.Inner.TEST;
     }
     public static class Inner {
         public static final String TEST = "test";

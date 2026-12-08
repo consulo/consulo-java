@@ -127,7 +127,7 @@ abstract class AddFieldBreakpointDialog extends DialogWrapper {
   }
 
   private PsiClass getSelectedClass() {
-    final PsiManager psiManager = PsiManager.getInstance(myProject);
+    PsiManager psiManager = PsiManager.getInstance(myProject);
     String classQName = myClassChooser.getText();
     if ("".equals(classQName)) {
       return null;

@@ -35,11 +35,11 @@ import consulo.logging.Logger;
 public class PsiTypeParameterListImpl extends JavaStubPsiElement<PsiTypeParameterListStub> implements PsiTypeParameterList {
   private static final Logger LOG = Logger.getInstance(PsiTypeParameterListImpl.class);
 
-  public PsiTypeParameterListImpl(final PsiTypeParameterListStub stub) {
+  public PsiTypeParameterListImpl( PsiTypeParameterListStub stub) {
     super(stub, JavaStubElementTypes.TYPE_PARAMETER_LIST);
   }
 
-  public PsiTypeParameterListImpl(final ASTNode node) {
+  public PsiTypeParameterListImpl( ASTNode node) {
     super(node);
   }
 
@@ -56,8 +56,8 @@ public class PsiTypeParameterListImpl extends JavaStubPsiElement<PsiTypeParamete
 
   @Override
   public boolean processDeclarations(PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place) {
-    final PsiTypeParameter[] parameters = getTypeParameters();
-    for (final PsiTypeParameter parameter : parameters) {
+    PsiTypeParameter[] parameters = getTypeParameters();
+    for ( PsiTypeParameter parameter : parameters) {
       if (!processor.execute(parameter, state)) return false;
     }
     return true;

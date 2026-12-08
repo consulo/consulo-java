@@ -37,14 +37,14 @@ class ArrayContentsAssignedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitAssignmentExpression(assignment);
-    final PsiExpression lhs = assignment.getLExpression();
-    final PsiExpression arrayExpression = getDeepArrayExpression(lhs);
+    PsiExpression lhs = assignment.getLExpression();
+    PsiExpression arrayExpression = getDeepArrayExpression(lhs);
     if (!(arrayExpression instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)arrayExpression;
-    final PsiElement referent = referenceExpression.resolve();
+    PsiElement referent = referenceExpression.resolve();
     if (referent == null) {
       return;
     }
@@ -60,19 +60,19 @@ class ArrayContentsAssignedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitPrefixExpression(expression);
-    final IElementType tokenType = expression.getOperationTokenType();
+    IElementType tokenType = expression.getOperationTokenType();
     if (!(tokenType.equals(JavaTokenType.PLUSPLUS) ||
           tokenType.equals(JavaTokenType.MINUSMINUS))) {
       return;
     }
-    final PsiExpression operand = expression.getOperand();
-    final PsiExpression arrayExpression = getDeepArrayExpression(operand);
+    PsiExpression operand = expression.getOperand();
+    PsiExpression arrayExpression = getDeepArrayExpression(operand);
     if (!(arrayExpression instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)arrayExpression;
-    final PsiElement referent = referenceExpression.resolve();
+    PsiElement referent = referenceExpression.resolve();
     if (referent == null) {
       return;
     }
@@ -88,19 +88,19 @@ class ArrayContentsAssignedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitPostfixExpression(expression);
-    final IElementType tokenType = expression.getOperationTokenType();
+    IElementType tokenType = expression.getOperationTokenType();
     if (!(tokenType.equals(JavaTokenType.PLUSPLUS) ||
           tokenType.equals(JavaTokenType.MINUSMINUS))) {
       return;
     }
-    final PsiExpression operand = expression.getOperand();
-    final PsiExpression arrayExpression = getDeepArrayExpression(operand);
+    PsiExpression operand = expression.getOperand();
+    PsiExpression arrayExpression = getDeepArrayExpression(operand);
     if (!(arrayExpression instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)arrayExpression;
-    final PsiElement referent = referenceExpression.resolve();
+    PsiElement referent = referenceExpression.resolve();
     if (referent == null) {
       return;
     }
@@ -118,7 +118,7 @@ class ArrayContentsAssignedVisitor extends JavaRecursiveElementVisitor {
     PsiExpression arrayExpression =
       ((PsiArrayAccessExpression)expression).getArrayExpression();
     while (arrayExpression instanceof PsiArrayAccessExpression) {
-      final PsiArrayAccessExpression arrayAccessExpression =
+      PsiArrayAccessExpression arrayAccessExpression =
         (PsiArrayAccessExpression)arrayExpression;
       arrayExpression = arrayAccessExpression.getArrayExpression();
     }

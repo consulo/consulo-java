@@ -64,9 +64,9 @@ public class ObjectReferenceProxyImpl extends JdiProxy {
   }
 
   public String toString() {
-    final ObjectReference objectReference = getObjectReference();
+    ObjectReference objectReference = getObjectReference();
     //noinspection HardCodedStringLiteral
-    final String objRefString = objectReference != null? objectReference.toString() : "[referenced object collected]";
+    String objRefString = objectReference != null? objectReference.toString() : "[referenced object collected]";
     return "ObjectReferenceProxyImpl: " + objRefString + " " + super.toString();
   }
 

@@ -81,7 +81,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 	{
 		try
 		{
-			final int line = position.getLine() + 1;
+			int line = position.getLine() + 1;
 			return type.locationsOfLine(DebugProcess.JAVA_STRATUM, null, line);
 		}
 		catch(AbsentInformationException ignored)
@@ -91,7 +91,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 	}
 
 	@Override
-	public ClassPrepareRequest createPrepareRequest(final ClassPrepareRequestor requestor, final SourcePosition position) throws NoDataException
+	public ClassPrepareRequest createPrepareRequest( ClassPrepareRequestor requestor, SourcePosition position) throws NoDataException
 	{
 		throw new IllegalStateException("This class implements MultiRequestPositionManager, corresponding createPrepareRequests version should be used");
 	}
@@ -108,12 +108,12 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 				String classPattern = JVMNameUtil.getNonAnonymousClassName(psiClass);
 				if(classPattern == null)
 				{
-					final PsiClass parent = JVMNameUtil.getTopLevelParentClass(psiClass);
+					PsiClass parent = JVMNameUtil.getTopLevelParentClass(psiClass);
 					if(parent == null)
 					{
 						continue;
 					}
-					final String parentQName = JVMNameUtil.getNonAnonymousClassName(parent);
+					String parentQName = JVMNameUtil.getNonAnonymousClassName(parent);
 					if(parentQName == null)
 					{
 						continue;
@@ -143,7 +143,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 
 	@Override
 	@Nullable
-	public SourcePosition getSourcePosition(final Location location) throws NoDataException
+	public SourcePosition getSourcePosition( Location location) throws NoDataException
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
 		if(location == null)
@@ -185,7 +185,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 			sourcePosition = calcLineMappedSourcePosition(psiFile, lineNumber);
 		}
 
-		final Method method = DebuggerUtilsEx.getMethod(location);
+		Method method = DebuggerUtilsEx.getMethod(location);
 
 		if(sourcePosition == null && (psiFile instanceof PsiCompiledElement || lineNumber < 0))
 		{
@@ -295,7 +295,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 		}
 
 		@Override
-		public SourcePosition mapDelegate(final SourcePosition original)
+		public SourcePosition mapDelegate( SourcePosition original)
 		{
 			return ReadAction.compute(() ->
 			{
@@ -390,7 +390,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 		};
 	}
 
-	private static Set<PsiClass> getLineClasses(final PsiFile file, int lineNumber)
+	private static Set<PsiClass> getLineClasses( PsiFile file, int lineNumber)
 	{
 		ApplicationManager.getApplication().assertReadAccessAllowed();
 		Set<PsiClass> res = new HashSet<>();
@@ -406,13 +406,13 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 	}
 
 	@Nullable
-	protected PsiFile getPsiFileByLocation(final Project project, final Location location)
+	protected PsiFile getPsiFileByLocation( Project project, Location location)
 	{
 		if(location == null)
 		{
 			return null;
 		}
-		final ReferenceType refType = location.declaringType();
+		ReferenceType refType = location.declaringType();
 		if(refType == null)
 		{
 			return null;
@@ -424,7 +424,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 		//  return null;
 		//}
 
-		final String originalQName = refType.name();
+		String originalQName = refType.name();
 
 		Ref<PsiFile> altSource = new Ref<>();
 		PsiClass psiClass = findPsiClassByName(originalQName, c -> altSource.set(findAlternativeJreSourceFile(c)));
@@ -539,7 +539,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 	}
 
 	@Override
-	public List<ReferenceType> getAllClasses(final SourcePosition position) throws NoDataException
+	public List<ReferenceType> getAllClasses( SourcePosition position) throws NoDataException
 	{
 		return ReadAction.compute(() ->
 		{
@@ -552,7 +552,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 		});
 	}
 
-	private List<ReferenceType> getClassReferences(final PsiClass psiClass, SourcePosition position)
+	private List<ReferenceType> getClassReferences( PsiClass psiClass, SourcePosition position)
 	{
 		ApplicationManager.getApplication().assertReadAccessAllowed();
 		boolean isLocalOrAnonymous = false;
@@ -566,7 +566,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 			PsiClass topLevelClass = enclosing.first;
 			if(topLevelClass != null)
 			{
-				final String parentClassName = JVMNameUtil.getNonAnonymousClassName(topLevelClass);
+				String parentClassName = JVMNameUtil.getNonAnonymousClassName(topLevelClass);
 				if(parentClassName != null)
 				{
 					requiredDepth = enclosing.second;
@@ -575,7 +575,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 			}
 			else
 			{
-				final StringBuilder sb = new StringBuilder();
+				StringBuilder sb = new StringBuilder();
 				PsiTreeUtil.treeWalkUp(psiClass, null, (element, element2) ->
 				{
 					sb.append('\n').append(element);
@@ -595,7 +595,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 			return myDebugProcess.getVirtualMachineProxy().classesByName(className);
 		}
 
-		final int depth = requiredDepth;
+		int depth = requiredDepth;
 		// the name is a parent class for a local or anonymous class
 		return myDebugProcess.getVirtualMachineProxy().classesByName(className).stream().map(outer -> findNested(outer, 0, psiClass, depth, position)).filter(it -> it != null).collect(Collectors
 				.toList());
@@ -658,18 +658,18 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 	}
 
 	@Nullable
-	private ReferenceType findNested(final ReferenceType fromClass, final int currentDepth, final PsiClass classToFind, final int requiredDepth, final SourcePosition position)
+	private ReferenceType findNested( ReferenceType fromClass, int currentDepth, PsiClass classToFind, int requiredDepth, SourcePosition position)
 	{
 		ApplicationManager.getApplication().assertReadAccessAllowed();
-		final VirtualMachineProxyImpl vmProxy = myDebugProcess.getVirtualMachineProxy();
+		VirtualMachineProxyImpl vmProxy = myDebugProcess.getVirtualMachineProxy();
 		if(fromClass.isPrepared())
 		{
 			if(currentDepth < requiredDepth)
 			{
-				final List<ReferenceType> nestedTypes = vmProxy.nestedTypes(fromClass);
+				List<ReferenceType> nestedTypes = vmProxy.nestedTypes(fromClass);
 				for(ReferenceType nested : nestedTypes)
 				{
-					final ReferenceType found = findNested(nested, currentDepth + 1, classToFind, requiredDepth, position);
+					ReferenceType found = findNested(nested, currentDepth + 1, classToFind, requiredDepth, position);
 					if(found != null)
 					{
 						return found;
@@ -682,7 +682,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 			int rangeEnd = Integer.MIN_VALUE;
 			for(Location location : DebuggerUtilsEx.allLineLocations(fromClass))
 			{
-				final int lnumber = DebuggerUtilsEx.getLineNumber(location, false);
+				int lnumber = DebuggerUtilsEx.getLineNumber(location, false);
 				if(lnumber <= 1)
 				{
 					// should be a native method, skipping
@@ -690,7 +690,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 					// such locations are hardly correspond to real lines in code, so skipping them too
 					continue;
 				}
-				final Method method = DebuggerUtilsEx.getMethod(location);
+				Method method = DebuggerUtilsEx.getMethod(location);
 				if(method == null || DebuggerUtils.isSynthetic(method) || method.isBridge())
 				{
 					// do not take into account synthetic stuff
@@ -710,7 +710,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 				rangeEnd = Math.max(rangeEnd, locationLine);
 			}
 
-			final int positionLine = position.getLine();
+			int positionLine = position.getLine();
 			if(positionLine >= rangeBegin && positionLine <= rangeEnd)
 			{
 				// Now we use the last line to find the class, previously it was:
@@ -763,7 +763,7 @@ public class PositionManagerImpl implements PositionManager, MultiRequestPositio
 		private final String myMethodSignature;
 		private PsiMethod myCompiledMethod;
 
-		public MethodFinder(final String className, final String methodName, final String methodSignature)
+		public MethodFinder( String className, String methodName, String methodSignature)
 		{
 			myClassName = className;
 			myMethodName = methodName;

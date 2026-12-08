@@ -31,10 +31,10 @@ import java.util.Collection;
  * @author Alexey
  */
 public interface I18nQuickFixHandler {
-  void checkApplicability(final PsiFile psiFile,
-                          final Editor editor) throws IncorrectOperationException;
-  void performI18nization(final PsiFile psiFile,
-                          final Editor editor,
+  void checkApplicability( PsiFile psiFile,
+                          Editor editor) throws IncorrectOperationException;
+  void performI18nization( PsiFile psiFile,
+                          Editor editor,
                           PsiLiteralExpression literalExpression,
                           Collection<PropertiesFile> propertiesFiles,
                           String key,

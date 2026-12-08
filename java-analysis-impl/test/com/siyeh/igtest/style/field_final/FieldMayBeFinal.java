@@ -295,7 +295,7 @@ class InspectionTest2
 class ActionMenu {
     private boolean myMnemonicEnabled;
 
-    public ActionMenu(final boolean enableMnemonics) {
+    public ActionMenu( boolean enableMnemonics) {
         myMnemonicEnabled = enableMnemonics;
     }
 

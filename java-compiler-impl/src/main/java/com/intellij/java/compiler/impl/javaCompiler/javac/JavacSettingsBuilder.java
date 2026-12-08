@@ -48,9 +48,9 @@ public class JavacSettingsBuilder {
       options.add("-nowarn");
     }
     boolean isEncodingSet = false;
-    final StringTokenizer tokenizer = new StringTokenizer(getOptions().ADDITIONAL_OPTIONS_STRING, " \t\r\n");
+    StringTokenizer tokenizer = new StringTokenizer(getOptions().ADDITIONAL_OPTIONS_STRING, " \t\r\n");
     while(tokenizer.hasMoreTokens()) {
-      final String token = tokenizer.nextToken();
+      String token = tokenizer.nextToken();
       if(!acceptUserOption(token)) {
         continue;
       }
@@ -60,7 +60,7 @@ public class JavacSettingsBuilder {
       }
     }
     if (!isEncodingSet && acceptEncoding()) {
-      final Charset charset = CompilerEncodingService.getPreferredModuleEncoding(chunk);
+      Charset charset = CompilerEncodingService.getPreferredModuleEncoding(chunk);
       if (charset != null) {
         options.add("-encoding");
         options.add(charset.name());
@@ -77,8 +77,8 @@ public class JavacSettingsBuilder {
     return true;
   }
 
-  public String getOptionsString(final ModuleChunk chunk) {
-    final StringBuilder options = new StringBuilder();
+  public String getOptionsString( ModuleChunk chunk) {
+    StringBuilder options = new StringBuilder();
     for (String option : getOptions(chunk)) {
       if (options.length() > 0) {
         options.append(" ");

@@ -48,13 +48,16 @@ final class LanguageReference extends StringLiteralReference {
   }
 
   public Object[] getVariants() {
-    final String[] ids = InjectedLanguage.getAvailableLanguageIDs();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String[] ids = InjectedLanguage.getAvailableLanguageIDs();
     return ContainerUtil.map2Array(ids, LookupElement.class, new Function<String, LookupElement>() {
       public LookupElement apply(String s) {
-        final Language l = InjectedLanguage.findLanguageById(s);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Language l = InjectedLanguage.findLanguageById(s);
         assert l != null;
 
-        final FileType ft = l.getAssociatedFileType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+FileType ft = l.getAssociatedFileType();
         if (ft != null) {
           return LookupElementBuilder.create(s).withIcon(ft.getIcon()).withTypeText(ft.getDescription().get());
 //                } else if (l == StdLanguages.EL) {

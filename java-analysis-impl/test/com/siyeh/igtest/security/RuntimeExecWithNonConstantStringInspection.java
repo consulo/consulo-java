@@ -11,7 +11,7 @@ public class RuntimeExecWithNonConstantStringInspection
     public void foo() throws IOException
     {
         String i = bar();
-        final Runtime runtime = Runtime.getRuntime();
+        Runtime runtime = Runtime.getRuntime();
         runtime.exec("foo" + i);
         runtime.exec("foo");
     }

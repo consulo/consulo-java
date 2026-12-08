@@ -41,17 +41,17 @@ import java.io.IOException;
  * @author max
  */
 public abstract class JavaImportStatementElementType extends JavaStubElementType<PsiImportStatementStub, PsiImportStatementBase> {
-  public JavaImportStatementElementType(final String id) {
+  public JavaImportStatementElementType( String id) {
     super(id);
   }
 
   @Override
-  public PsiImportStatementBase createPsi(final PsiImportStatementStub stub) {
+  public PsiImportStatementBase createPsi( PsiImportStatementStub stub) {
     return getPsiFactory(stub).createImportStatement(stub);
   }
 
   @Override
-  public PsiImportStatementBase createPsi(final ASTNode node) {
+  public PsiImportStatementBase createPsi( ASTNode node) {
     if (node instanceof ImportStaticStatementElement) {
       return new PsiImportStaticStatementImpl(node);
     } else if (node instanceof ImportModuleStatementElement) {
@@ -84,19 +84,19 @@ public abstract class JavaImportStatementElementType extends JavaStubElementType
   }
 
   @Override
-  public void serialize(final PsiImportStatementStub stub, final StubOutputStream dataStream) throws IOException {
+  public void serialize( PsiImportStatementStub stub, StubOutputStream dataStream) throws IOException {
     dataStream.writeByte(((PsiImportStatementStubImpl) stub).getFlags());
     dataStream.writeName(stub.getImportReferenceText());
   }
 
   @Override
-  public PsiImportStatementStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException {
-    final byte flags = dataStream.readByte();
-    final StringRef refText = dataStream.readName();
+  public PsiImportStatementStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException {
+    byte flags = dataStream.readByte();
+    StringRef refText = dataStream.readName();
     return new PsiImportStatementStubImpl(parentStub, StringRef.toString(refText), flags);
   }
 
   @Override
-  public void indexStub(final PsiImportStatementStub stub, final IndexSink sink) {
+  public void indexStub( PsiImportStatementStub stub, IndexSink sink) {
   }
 }

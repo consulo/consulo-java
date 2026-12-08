@@ -62,7 +62,8 @@ public abstract class JamTypeAttributeMeta<JamType> extends JamAttributeMeta<Jam
       return new JamTypeAttributeElement(anno, getAttributeLink().getAttributeName()) {
         @Override
         public PsiType getValue() {
-          final PsiType psiType = super.getValue();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType psiType = super.getValue();
           return psiType == null ? defaultValue.get() : psiType;
         }
       };

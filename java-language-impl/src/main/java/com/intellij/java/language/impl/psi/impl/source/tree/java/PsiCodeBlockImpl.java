@@ -67,17 +67,17 @@ public class PsiCodeBlockImpl extends LazyParseablePsiElement implements PsiCode
 
   @Override
   public PsiElement getFirstBodyElement() {
-    final PsiJavaToken lBrace = getLBrace();
+    PsiJavaToken lBrace = getLBrace();
     if (lBrace == null) return null;
-    final PsiElement nextSibling = lBrace.getNextSibling();
+    PsiElement nextSibling = lBrace.getNextSibling();
     return nextSibling == getRBrace() ? null : nextSibling;
   }
 
   @Override
   public PsiElement getLastBodyElement() {
-    final PsiJavaToken rBrace = getRBrace();
+    PsiJavaToken rBrace = getRBrace();
     if (rBrace != null) {
-      final PsiElement prevSibling = rBrace.getPrevSibling();
+      PsiElement prevSibling = rBrace.getPrevSibling();
       return prevSibling == getLBrace() ? null : prevSibling;
     }
     return getLastChild();
@@ -105,21 +105,21 @@ public class PsiCodeBlockImpl extends LazyParseablePsiElement implements PsiCode
     Set<String> set2 = myVariablesSet;
     boolean wasConflict = myConflict;
     if (set1 == null || set2 == null) {
-      final Set<String> localsSet = new HashSet<String>();
-      final Set<String> classesSet = new HashSet<String>();
-      final Ref<Boolean> conflict = new Ref<Boolean>(Boolean.FALSE);
+      Set<String> localsSet = new HashSet<String>();
+      Set<String> classesSet = new HashSet<String>();
+      Ref<Boolean> conflict = new Ref<Boolean>(Boolean.FALSE);
       PsiScopesUtil.walkChildrenScopes(this, (element, state) -> {
         if (element instanceof PsiLocalVariable || element instanceof PsiPatternVariable) {
-          final PsiVariable variable = (PsiVariable) element;
-          final String name = variable.getName();
+          PsiVariable variable = (PsiVariable) element;
+          String name = variable.getName();
           if (!localsSet.add(name)) {
             conflict.set(Boolean.TRUE);
             localsSet.clear();
             classesSet.clear();
           }
         } else if (element instanceof PsiClass) {
-          final PsiClass psiClass = (PsiClass) element;
-          final String name = psiClass.getName();
+          PsiClass psiClass = (PsiClass) element;
+          String name = psiClass.getName();
           if (!classesSet.add(name)) {
             conflict.set(Boolean.TRUE);
             localsSet.clear();
@@ -164,7 +164,7 @@ public class PsiCodeBlockImpl extends LazyParseablePsiElement implements PsiCode
   }
 
   private static boolean isNonJavaStatement(ASTNode anchor) {
-    final PsiElement psi = anchor.getPsi();
+    PsiElement psi = anchor.getPsi();
     return psi instanceof PsiStatement && psi.getLanguage() != JavaLanguage.INSTANCE;
   }
 
@@ -219,12 +219,12 @@ public class PsiCodeBlockImpl extends LazyParseablePsiElement implements PsiCode
     }
     Pair<Set<String>, Set<String>> pair = buildMaps();
     boolean conflict = pair == null;
-    final Set<String> classesSet = conflict ? null : pair.getFirst();
-    final Set<String> variablesSet = conflict ? null : pair.getSecond();
-    final NameHint hint = processor.getHint(NameHint.KEY);
+    Set<String> classesSet = conflict ? null : pair.getFirst();
+    Set<String> variablesSet = conflict ? null : pair.getSecond();
+    NameHint hint = processor.getHint(NameHint.KEY);
     if (hint != null && !conflict) {
-      final ElementClassHint elementClassHint = processor.getHint(ElementClassHint.KEY);
-      final String name = hint.getName(state);
+      ElementClassHint elementClassHint = processor.getHint(ElementClassHint.KEY);
+      String name = hint.getName(state);
       if ((elementClassHint == null || elementClassHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS)) && classesSet.contains(name)) {
         return PsiScopesUtil.walkChildrenScopes(this, processor, state, lastParent, place);
       }

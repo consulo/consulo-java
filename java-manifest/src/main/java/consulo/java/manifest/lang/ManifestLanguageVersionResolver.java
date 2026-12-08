@@ -25,7 +25,8 @@ public class ManifestLanguageVersionResolver implements LanguageVersionResolver 
     if (element == null) {
       return ManifestLanguageVersion.Manifest;
     }
-    final PsiFile containingFile = element.getContainingFile();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiFile containingFile = element.getContainingFile();
     if (containingFile == null) {
       return ManifestLanguageVersion.Manifest;
     }

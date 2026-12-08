@@ -57,15 +57,15 @@ public class PsiSwitchLabeledRuleStatementImpl extends PsiSwitchLabelStatementBa
   }
 
   private boolean shouldProcess() {
-    final PsiCaseLabelElementList elementList = getCaseLabelElementList();
+    PsiCaseLabelElementList elementList = getCaseLabelElementList();
     if (elementList == null) return false;
 
-    final PsiCaseLabelElement[] elements = elementList.getElements();
+    PsiCaseLabelElement[] elements = elementList.getElements();
     if (elements.length == 1) return true;
     else if (elements.length > 2 || elements.length == 0) return false;
 
-    final PsiElement first = stripParensIfNecessary(elements[0]);
-    final PsiElement second = stripParensIfNecessary(elements[1]);
+    PsiElement first = stripParensIfNecessary(elements[0]);
+    PsiElement second = stripParensIfNecessary(elements[1]);
 
     if (first == null || second == null) return true;
 

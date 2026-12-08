@@ -135,9 +135,9 @@ public abstract class JavaTestFramework implements TestFramework {
   public abstract char getMnemonic();
 
   public PsiMethod createSetUpPatternMethod(JVMElementFactory factory) {
-    final FileTemplate template =
+    FileTemplate template =
       FileTemplateManager.getDefaultInstance().getCodeTemplate(getSetUpMethodFileTemplateDescriptor().getFileName());
-    final String templateText = StringUtil.replace(StringUtil.replace(template.getText(), "${BODY}\n", ""), "${NAME}", "setUp");
+    String templateText = StringUtil.replace(StringUtil.replace(template.getText(), "${BODY}\n", ""), "${NAME}", "setUp");
     return factory.createMethodFromText(templateText, null);
   }
 

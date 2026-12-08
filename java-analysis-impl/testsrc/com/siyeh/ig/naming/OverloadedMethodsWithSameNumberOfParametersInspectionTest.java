@@ -10,7 +10,7 @@ public class OverloadedMethodsWithSameNumberOfParametersInspectionTest extends I
   }
 
   public void testReportAll() throws Exception {
-    final OverloadedMethodsWithSameNumberOfParametersInspection inspection = new OverloadedMethodsWithSameNumberOfParametersInspection();
+    OverloadedMethodsWithSameNumberOfParametersInspection inspection = new OverloadedMethodsWithSameNumberOfParametersInspection();
     inspection.ignoreInconvertibleTypes = false;
     doTest(inspection);
   }

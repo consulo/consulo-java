@@ -51,7 +51,7 @@ public class MethodParameterInjection extends BaseInjection {
     myClassName = className;
   }
 
-  public void setMethodInfos(final Collection<MethodInfo> newInfos) {
+  public void setMethodInfos( Collection<MethodInfo> newInfos) {
     myParameterMap.clear();
     for (MethodInfo methodInfo : newInfos) {
       myParameterMap.put(methodInfo.getMethodSignature(), methodInfo);
@@ -65,7 +65,8 @@ public class MethodParameterInjection extends BaseInjection {
   public MethodParameterInjection copyFrom(BaseInjection o) {
     super.copyFrom(o);
     if (o instanceof MethodParameterInjection) {
-      final MethodParameterInjection other = (MethodParameterInjection)o;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MethodParameterInjection other = (MethodParameterInjection)o;
       myClassName = other.getClassName();
       myParameterMap.clear();
       for (MethodInfo info : other.myParameterMap.values()) {
@@ -80,17 +81,20 @@ public class MethodParameterInjection extends BaseInjection {
       setClassName(JDOMExternalizer.readString(e, "CLASS"));
       //setApplyInHierarchy(JDOMExternalizer.readBoolean(e, "APPLY_IN_HIERARCHY"));
       readOldFormat(e);
-      final Map<String, String> map = new HashMap<String, String>();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Map<String, String> map = new HashMap<String, String>();
       JDOMExternalizer.readMap(e, map, null, "SIGNATURES");
       for (String s : map.keySet()) {
-        final String fixedSignature = fixSignature(s, false);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String fixedSignature = fixSignature(s, false);
         myParameterMap.put(fixedSignature, new MethodInfo(fixedSignature, map.get(s)));
       }
     }
   }
 
-  private void readOldFormat(final Element e) {
-    final JDOMExternalizableStringList list = new JDOMExternalizableStringList();
+  private void readOldFormat( Element e) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JDOMExternalizableStringList list = new JDOMExternalizableStringList();
     try {
       list.readExternal(e);
     }
@@ -98,11 +102,13 @@ public class MethodParameterInjection extends BaseInjection {
       // nothing
     }
     if (list.isEmpty()) return;
-    final boolean[] selection = new boolean[list.size()];
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean[] selection = new boolean[list.size()];
     for (int i = 0; i < list.size(); i++) {
       selection[i] = Boolean.parseBoolean(list.get(i));
     }
-    final String methodSignature = fixSignature(JDOMExternalizer.readString(e, "METHOD"), false);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String methodSignature = fixSignature(JDOMExternalizer.readString(e, "METHOD"), false);
     myParameterMap.put(methodSignature, new MethodInfo(methodSignature, selection, false));
   }
 
@@ -114,7 +120,8 @@ public class MethodParameterInjection extends BaseInjection {
 
   @Override
   public void generatePlaces() {
-    final PatternCompiler<PsiElement> compiler = getCompiler();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PatternCompiler<PsiElement> compiler = getCompiler();
     List<String> patternString = getPatternString(this);
     InjectionPlace[] places = InjectionPlace.ARRAY_FACTORY.create(patternString.size());
     for (int i = 0, patternStringSize = patternString.size(); i < patternStringSize; i++) {
@@ -130,7 +137,7 @@ public class MethodParameterInjection extends BaseInjection {
     if (o == null || getClass() != o.getClass()) return false;
     if (!super.equals(o)) return false;
 
-    final MethodParameterInjection that = (MethodParameterInjection)o;
+    MethodParameterInjection that = (MethodParameterInjection)o;
 
     if (!myClassName.equals(that.myClassName)) return false;
     if (!myParameterMap.equals(that.myParameterMap)) return false;
@@ -146,7 +153,7 @@ public class MethodParameterInjection extends BaseInjection {
   }
 
   public String getDisplayName() {
-    final String className = getClassName();
+    String className = getClassName();
     if (StringUtil.isEmpty(className)) return "<unnamed>";
     MethodInfo singleInfo = null;
     for (MethodInfo info : myParameterMap.values()) {
@@ -160,20 +167,20 @@ public class MethodParameterInjection extends BaseInjection {
         }
       }
     }
-    final String name = singleInfo != null
+    String name = singleInfo != null
                         ? StringUtil.getShortName(className) + "." + singleInfo.methodName
                         : StringUtil.getShortName(className);
     return /*"["+getInjectedLanguageId()+"] " +*/ name + " ("+StringUtil.getPackageName(className)+")";
   }
 
-  public static String fixSignature(final String signature, final boolean parameterNames) {
-    final StringBuilder sb = new StringBuilder();
-    final StringTokenizer st = new StringTokenizer(signature, "(,)");
+  public static String fixSignature( String signature, boolean parameterNames) {
+    StringBuilder sb = new StringBuilder();
+    StringTokenizer st = new StringTokenizer(signature, "(,)");
     //noinspection ForLoopThatDoesntUseLoopVariable
     for (int i = 0; st.hasMoreTokens(); i++) {
-      final String token = st.nextToken().trim();
+      String token = st.nextToken().trim();
       if (i > 1) sb.append(", ");
-      final int idx;
+      int idx;
       if (i == 0) {
         sb.append(token).append("(");
       }
@@ -201,16 +208,16 @@ public class MethodParameterInjection extends BaseInjection {
                                       PsiFormatUtil.SHOW_TYPE | PsiFormatUtil.SHOW_FQ_CLASS_NAMES | PsiFormatUtil.SHOW_RAW_TYPE);
   }
 
-  public static MethodInfo createMethodInfo(final PsiMethod method) {
-    final String signature = buildSignature(method);
+  public static MethodInfo createMethodInfo( PsiMethod method) {
+    String signature = buildSignature(method);
     return new MethodInfo(signature, new boolean[method.getParameterList().getParametersCount()], false);
   }
 
-  public static boolean isInjectable(@Nullable final PsiType type, final Project project) {
+  public static boolean isInjectable(@Nullable PsiType type, Project project) {
     if (type == null) return false;
     if (type instanceof PsiPrimitiveType) return false;
     if (project.isDefault()) {
-      final String text = type.getPresentableText();
+      String text = type.getPresentableText();
       if (text == null) return false;
       return text.equals(CommonClassNames.JAVA_LANG_STRING) || text.equals("java.lang.String...") || text.equals("java.lang.String[]");
     }
@@ -220,7 +227,7 @@ public class MethodParameterInjection extends BaseInjection {
   }
 
   @Nullable
-  public static PsiMethod makeMethod(final Project project, final String signature) {
+  public static PsiMethod makeMethod( Project project, String signature) {
     if (StringUtil.isEmpty(signature)) return null;
     try {
       return JavaPsiFacade.getInstance(project).getElementFactory().
@@ -232,14 +239,14 @@ public class MethodParameterInjection extends BaseInjection {
     return null;
   }
 
-  public static String getParameterTypesString(final String signature) {
-    final StringBuilder sb = new StringBuilder();
-    final StringTokenizer st = new StringTokenizer(signature, "(,)");
+  public static String getParameterTypesString( String signature) {
+    StringBuilder sb = new StringBuilder();
+    StringTokenizer st = new StringTokenizer(signature, "(,)");
     //noinspection ForLoopThatDoesntUseLoopVariable
     for (int i = 0; st.hasMoreTokens(); i++) {
-      final String token = st.nextToken().trim();
+      String token = st.nextToken().trim();
       if (i > 1) sb.append(", ");
-      final int idx;
+      int idx;
       if (i == 0) {
         // nothing
       }
@@ -257,8 +264,8 @@ public class MethodParameterInjection extends BaseInjection {
     return sb.toString();
   }
 
-  public static String getPatternStringForJavaPlace(final String methodName, final String parametersStrings, final int parameterIndex, final String className) {
-    final StringBuilder sb = new StringBuilder();
+  public static String getPatternStringForJavaPlace( String methodName, String parametersStrings, int parameterIndex, String className) {
+    StringBuilder sb = new StringBuilder();
     if (parameterIndex >= 0) {
       sb.append("psiParameter().ofMethod(").append(parameterIndex).append(", ");
     }
@@ -278,16 +285,16 @@ public class MethodParameterInjection extends BaseInjection {
 
     boolean returnFlag;
 
-    public MethodInfo(final String methodSignature, final boolean[] paramFlags, final boolean returnFlag) {
+    public MethodInfo( String methodSignature, boolean[] paramFlags, boolean returnFlag) {
       this.methodSignature = methodSignature;
       this.paramFlags = paramFlags;
       this.returnFlag = returnFlag;
       methodName = calcMethodName(methodSignature);
     }
 
-    public MethodInfo(final String methodSignature, final String paramFlags) {
+    public MethodInfo( String methodSignature, String paramFlags) {
       this.methodSignature = methodSignature;
-      final Pair<boolean[], Boolean> flags = parseFlags(paramFlags);
+      Pair<boolean[], Boolean> flags = parseFlags(paramFlags);
       returnFlag = flags.second.booleanValue();
       this.paramFlags = flags.first;
       methodName = calcMethodName(methodSignature);
@@ -309,7 +316,7 @@ public class MethodParameterInjection extends BaseInjection {
       return returnFlag;
     }
 
-    public void setReturnFlag(final boolean returnFlag) {
+    public void setReturnFlag( boolean returnFlag) {
       this.returnFlag = returnFlag;
     }
 
@@ -321,24 +328,24 @@ public class MethodParameterInjection extends BaseInjection {
       return false;
     }
 
-    private static Pair<boolean[], Boolean> parseFlags(final String string) {
-      final int returnIdx = string.indexOf(':');
+    private static Pair<boolean[], Boolean> parseFlags( String string) {
+      int returnIdx = string.indexOf(':');
       boolean returnFlag = returnIdx != -1 && Boolean.parseBoolean(string.substring(0, returnIdx));
-      final StringTokenizer st = new StringTokenizer(string.substring(returnIdx+1), ",");
-      final boolean[] result = new boolean[st.countTokens()];
+      StringTokenizer st = new StringTokenizer(string.substring(returnIdx+1), ",");
+      boolean[] result = new boolean[st.countTokens()];
       for (int i = 0; i < result.length; i++) {
         result[i] = Boolean.parseBoolean(st.nextToken());
       }
       return Pair.create(result, returnFlag);
     }
 
-    private static String calcMethodName(final String methodSignature) {
-      final String s = StringUtil.split(methodSignature, "(").get(0);
+    private static String calcMethodName( String methodSignature) {
+      String s = StringUtil.split(methodSignature, "(").get(0);
       return s.length() == 0 ? "<none>" : s;
     }
 
     public String getFlagsString() {
-      final StringBuilder result = new StringBuilder();
+      StringBuilder result = new StringBuilder();
       result.append(returnFlag).append(':');
       boolean first = true;
       for (boolean b : paramFlags) {
@@ -353,11 +360,11 @@ public class MethodParameterInjection extends BaseInjection {
       return new MethodInfo(methodSignature, paramFlags.clone(), returnFlag);
     }
 
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
       if (this == o) return true;
       if (o == null || getClass() != o.getClass()) return false;
 
-      final MethodInfo that = (MethodInfo)o;
+      MethodInfo that = (MethodInfo)o;
 
       if (returnFlag != that.returnFlag) return false;
       if (!methodName.equals(that.methodName)) return false;
@@ -377,14 +384,14 @@ public class MethodParameterInjection extends BaseInjection {
     }
   }
 
-  public static List<String> getPatternString(final MethodParameterInjection injection) {
-    final ArrayList<String> list = new ArrayList<String>();
-    final String className = injection.getClassName();
+  public static List<String> getPatternString( MethodParameterInjection injection) {
+    ArrayList<String> list = new ArrayList<String>();
+    String className = injection.getClassName();
     for (MethodParameterInjection.MethodInfo info : injection.getMethodInfos()) {
-      final boolean[] paramFlags = info.getParamFlags();
-      final int paramFlagsLength = paramFlags.length;
-      final String methodName = info.getMethodName();
-      final String typesString = getParameterTypesString(info.getMethodSignature());
+      boolean[] paramFlags = info.getParamFlags();
+      int paramFlagsLength = paramFlags.length;
+      String methodName = info.getMethodName();
+      String typesString = getParameterTypesString(info.getMethodSignature());
       if (info.isReturnFlag()) {
         list.add(getPatternStringForJavaPlace(methodName, typesString, -1, className));
       }

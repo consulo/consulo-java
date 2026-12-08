@@ -30,7 +30,7 @@ public class AnnotatedElementsSearch extends ExtensibleQueryFactory<PsiModifierL
     private final SearchScope myScope;
     private final Class<? extends PsiModifierListOwner>[] myTypes;
 
-    public Parameters(final PsiClass annotationClass, final SearchScope scope, Class<? extends PsiModifierListOwner>... types) {
+    public Parameters( PsiClass annotationClass, SearchScope scope, Class<? extends PsiModifierListOwner>... types) {
       myAnnotationClass = annotationClass;
       myScope = scope;
       myTypes = types;

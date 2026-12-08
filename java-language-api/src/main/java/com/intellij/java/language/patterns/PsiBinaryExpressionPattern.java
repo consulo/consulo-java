@@ -31,7 +31,7 @@ public class PsiBinaryExpressionPattern extends PsiExpressionPattern<PsiBinaryEx
 
   public PsiBinaryExpressionPattern left(final ElementPattern pattern) {
     return with(new PatternCondition<PsiBinaryExpression>("left") {
-      public boolean accepts(final PsiBinaryExpression psiBinaryExpression, final ProcessingContext context) {
+      public boolean accepts( PsiBinaryExpression psiBinaryExpression, ProcessingContext context) {
         return pattern.getCondition().accepts(psiBinaryExpression.getLOperand(), context);
       }
     });
@@ -39,7 +39,7 @@ public class PsiBinaryExpressionPattern extends PsiExpressionPattern<PsiBinaryEx
 
   public PsiBinaryExpressionPattern right(final ElementPattern pattern) {
     return with(new PatternCondition<PsiBinaryExpression>("right") {
-      public boolean accepts(final PsiBinaryExpression psiBinaryExpression, final ProcessingContext context) {
+      public boolean accepts( PsiBinaryExpression psiBinaryExpression, ProcessingContext context) {
         return pattern.getCondition().accepts(psiBinaryExpression.getROperand(), context);
       }
     });
@@ -47,7 +47,7 @@ public class PsiBinaryExpressionPattern extends PsiExpressionPattern<PsiBinaryEx
 
   public PsiBinaryExpressionPattern operation(final ElementPattern pattern) {
     return with(new PatternCondition<PsiBinaryExpression>("operation") {
-      public boolean accepts(final PsiBinaryExpression psiBinaryExpression, final ProcessingContext context) {
+      public boolean accepts( PsiBinaryExpression psiBinaryExpression, ProcessingContext context) {
         return pattern.getCondition().accepts(psiBinaryExpression.getOperationSign(), context);
       }
     });

@@ -28,7 +28,7 @@ import consulo.language.psi.stub.StubElement;
 public class PsiModifierListStubImpl extends StubBase<PsiModifierList> implements PsiModifierListStub {
   private final int myMask;
 
-  public PsiModifierListStubImpl(final StubElement parent, final int mask) {
+  public PsiModifierListStubImpl( StubElement parent, int mask) {
     super(parent, JavaStubElementTypes.MODIFIER_LIST);
     myMask = mask;
   }

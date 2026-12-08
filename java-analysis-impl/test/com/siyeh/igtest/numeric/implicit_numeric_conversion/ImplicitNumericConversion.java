@@ -8,10 +8,10 @@ public class ImplicitNumericConversion
 
     public void fooBar()
     {
-        final int i = 0;
-        final char ch = (char) 0;
-        final long l = 0L;
-        final double d = 0.0;
+        int i = 0;
+        char ch = (char) 0;
+        long l = 0L;
+        double d = 0.0;
         float f = (float)1.0;
 
         f = f+1;

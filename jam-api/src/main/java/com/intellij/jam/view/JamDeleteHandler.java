@@ -26,17 +26,17 @@ import java.util.Collection;
  */
 public abstract class JamDeleteHandler {
 
-  public void addModelElements(final CommonModelElement element, final Collection<CommonModelElement> result) {
+  public void addModelElements( CommonModelElement element, Collection<CommonModelElement> result) {
   }
 
-  public void addPsiElements(final CommonModelElement element, final Collection<PsiElement> result) {
+  public void addPsiElements( CommonModelElement element, Collection<PsiElement> result) {
   }
 
-  public boolean onChildrenDelete(final DomElement domElement) {
+  public boolean onChildrenDelete( DomElement domElement) {
     return false;
   }
 
-  public boolean onChildrenDelete(final PsiElement psiElement) {
+  public boolean onChildrenDelete( PsiElement psiElement) {
     return false;
   }
 

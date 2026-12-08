@@ -59,12 +59,12 @@ public class LambdaUtil {
 
   @Nullable
   public static PsiType getFunctionalInterfaceReturnType(@Nullable PsiType functionalInterfaceType) {
-    final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
-    final PsiClass psiClass = resolveResult.getElement();
+    PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
+    PsiClass psiClass = resolveResult.getElement();
     if (psiClass != null) {
-      final MethodSignature methodSignature = getFunction(psiClass);
+      MethodSignature methodSignature = getFunction(psiClass);
       if (methodSignature != null) {
-        final PsiType returnType = getReturnType(psiClass, methodSignature);
+        PsiType returnType = getReturnType(psiClass, methodSignature);
         return resolveResult.getSubstitutor().substitute(returnType);
       }
     }
@@ -79,7 +79,7 @@ public class LambdaUtil {
 
   public static PsiMethod getFunctionalInterfaceMethod(@Nullable PsiElement element) {
     if (element instanceof PsiFunctionalExpression) {
-      final PsiType samType = ((PsiFunctionalExpression) element).getFunctionalInterfaceType();
+      PsiType samType = ((PsiFunctionalExpression) element).getFunctionalInterfaceType();
       return getFunctionalInterfaceMethod(samType);
     }
     return null;
@@ -93,7 +93,7 @@ public class LambdaUtil {
   @Contract("null -> null")
   @Nullable
   public static PsiMethod getFunctionalInterfaceMethod(PsiClass aClass) {
-    final MethodSignature methodSignature = getFunction(aClass);
+    MethodSignature methodSignature = getFunction(aClass);
     if (methodSignature != null) {
       return getMethod(aClass, methodSignature);
     }
@@ -101,15 +101,15 @@ public class LambdaUtil {
   }
 
   public static PsiSubstitutor getSubstitutor(PsiMethod method, PsiClassType.ClassResolveResult resolveResult) {
-    final PsiClass derivedClass = resolveResult.getElement();
+    PsiClass derivedClass = resolveResult.getElement();
     LOG.assertTrue(derivedClass != null);
 
-    final PsiClass methodContainingClass = method.getContainingClass();
+    PsiClass methodContainingClass = method.getContainingClass();
     LOG.assertTrue(methodContainingClass != null);
     PsiSubstitutor initialSubst = resolveResult.getSubstitutor();
-    final PsiSubstitutor superClassSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(methodContainingClass, derivedClass, PsiSubstitutor.EMPTY);
+    PsiSubstitutor superClassSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(methodContainingClass, derivedClass, PsiSubstitutor.EMPTY);
     for (PsiTypeParameter param : superClassSubstitutor.getSubstitutionMap().keySet()) {
-      final PsiType substitute = superClassSubstitutor.substitute(param);
+      PsiType substitute = superClassSubstitutor.substitute(param);
       if (substitute != null) {
         initialSubst = initialSubst.put(param, initialSubst.substitute(substitute));
       }
@@ -176,7 +176,7 @@ public class LambdaUtil {
   }
 
   public static boolean isLambdaFullyInferred(PsiLambdaExpression expression, PsiType functionalInterfaceType) {
-    final boolean hasParams = expression.getParameterList().getParametersCount() > 0;
+    boolean hasParams = expression.getParameterList().getParametersCount() > 0;
     if (hasParams || !PsiType.VOID.equals(getFunctionalInterfaceReturnType(functionalInterfaceType))) {   //todo check that void lambdas without params check
 
       return !dependsOnTypeParams(functionalInterfaceType, functionalInterfaceType, expression);
@@ -208,7 +208,7 @@ public class LambdaUtil {
       return null;
     }
 
-    final List<HierarchicalMethodSignature> functions = findFunctionCandidates(psiClass);
+    List<HierarchicalMethodSignature> functions = findFunctionCandidates(psiClass);
     return functions != null && functions.size() == 1 ? functions.get(0) : null;
   }
 
@@ -251,10 +251,10 @@ public class LambdaUtil {
   }
 
   private static boolean overridesPublicObjectMethod(HierarchicalMethodSignature psiMethod) {
-    final List<HierarchicalMethodSignature> signatures = psiMethod.getSuperSignatures();
+    List<HierarchicalMethodSignature> signatures = psiMethod.getSuperSignatures();
     if (signatures.isEmpty()) {
-      final PsiMethod method = psiMethod.getMethod();
-      final PsiClass containingClass = method.getContainingClass();
+      PsiMethod method = psiMethod.getMethod();
+      PsiClass containingClass = method.getContainingClass();
       if (containingClass != null && CommonClassNames.JAVA_LANG_OBJECT.equals(containingClass.getQualifiedName())) {
         if (method.hasModifierProperty(PsiModifier.PUBLIC)) {
           return true;
@@ -270,7 +270,7 @@ public class LambdaUtil {
   }
 
   private static MethodSignature getMethodSignature(PsiMethod method, PsiClass psiClass, PsiClass containingClass) {
-    final MethodSignature methodSignature;
+    MethodSignature methodSignature;
     if (containingClass != null && containingClass != psiClass) {
       methodSignature = method.getSignature(TypeConversionUtil.getSuperClassSubstitutor(containingClass, psiClass, PsiSubstitutor.EMPTY));
     } else {
@@ -307,23 +307,23 @@ public class LambdaUtil {
 
   @Contract("null -> null")
   @Nullable
-  public static List<HierarchicalMethodSignature> findFunctionCandidates(@Nullable final PsiClass psiClass) {
+  public static List<HierarchicalMethodSignature> findFunctionCandidates(@Nullable PsiClass psiClass) {
     if (!isPlainInterface(psiClass)) {
       return null;
     }
 
-    final List<HierarchicalMethodSignature> methods = new ArrayList<HierarchicalMethodSignature>();
-    final Map<MethodSignature, Set<PsiMethod>> overrideEquivalents = PsiSuperMethodUtil.collectOverrideEquivalents(psiClass);
-    final Collection<HierarchicalMethodSignature> visibleSignatures = psiClass.getVisibleSignatures();
+    List<HierarchicalMethodSignature> methods = new ArrayList<HierarchicalMethodSignature>();
+    Map<MethodSignature, Set<PsiMethod>> overrideEquivalents = PsiSuperMethodUtil.collectOverrideEquivalents(psiClass);
+    Collection<HierarchicalMethodSignature> visibleSignatures = psiClass.getVisibleSignatures();
     for (HierarchicalMethodSignature signature : visibleSignatures) {
-      final PsiMethod psiMethod = signature.getMethod();
+      PsiMethod psiMethod = signature.getMethod();
       if (!psiMethod.hasModifierProperty(PsiModifier.ABSTRACT)) {
         continue;
       }
       if (psiMethod.hasModifierProperty(PsiModifier.STATIC)) {
         continue;
       }
-      final Set<PsiMethod> equivalentMethods = overrideEquivalents.get(signature);
+      Set<PsiMethod> equivalentMethods = overrideEquivalents.get(signature);
       if (equivalentMethods != null && equivalentMethods.size() > 1) {
         boolean hasNonAbstractOverrideEquivalent = false;
         for (PsiMethod method : equivalentMethods) {
@@ -347,9 +347,9 @@ public class LambdaUtil {
 
   @Nullable
   private static PsiType getReturnType(PsiClass psiClass, MethodSignature methodSignature) {
-    final PsiMethod method = getMethod(psiClass, methodSignature);
+    PsiMethod method = getMethod(psiClass, methodSignature);
     if (method != null) {
-      final PsiClass containingClass = method.getContainingClass();
+      PsiClass containingClass = method.getContainingClass();
       if (containingClass == null) {
         return null;
       }
@@ -365,7 +365,7 @@ public class LambdaUtil {
       return ((MethodSignatureBackedByPsiMethod) methodSignature).getMethod();
     }
 
-    final PsiMethod[] methodsByName = psiClass.findMethodsByName(methodSignature.getName(), true);
+    PsiMethod[] methodsByName = psiClass.findMethodsByName(methodSignature.getName(), true);
     for (PsiMethod psiMethod : methodsByName) {
       if (MethodSignatureUtil.areSignaturesEqual(getMethodSignature(psiMethod, psiClass, psiMethod.getContainingClass()), methodSignature)) {
         return psiMethod;
@@ -374,7 +374,7 @@ public class LambdaUtil {
     return null;
   }
 
-  public static int getLambdaIdx(PsiExpressionList expressionList, final PsiElement element) {
+  public static int getLambdaIdx(PsiExpressionList expressionList, PsiElement element) {
     PsiExpression[] expressions = expressionList.getExpressions();
     for (int i = 0; i < expressions.length; i++) {
       PsiExpression expression = expressions[i];
@@ -393,7 +393,7 @@ public class LambdaUtil {
     if (!visitor.startedInference()) {
       return false;
     }
-    final Boolean accept = type.accept(visitor);
+    Boolean accept = type.accept(visitor);
     if (param2Check.length > 0) {
       return visitor.used(param2Check);
     }
@@ -401,7 +401,7 @@ public class LambdaUtil {
   }
 
   @Nullable
-  public static PsiType getFunctionalInterfaceType(PsiElement expression, final boolean tryToSubstitute) {
+  public static PsiType getFunctionalInterfaceType(PsiElement expression, boolean tryToSubstitute) {
     PsiElement parent = expression.getParent();
     PsiElement element = expression;
     while (parent instanceof PsiParenthesizedExpression || parent instanceof PsiConditionalExpression) {
@@ -412,16 +412,16 @@ public class LambdaUtil {
       parent = parent.getParent();
     }
 
-    final Map<PsiElement, PsiType> map = ourFunctionTypes.get();
+    Map<PsiElement, PsiType> map = ourFunctionTypes.get();
     if (map != null) {
-      final PsiType type = map.get(expression);
+      PsiType type = map.get(expression);
       if (type != null) {
         return type;
       }
     }
 
     if (parent instanceof PsiArrayInitializerExpression) {
-      final PsiType psiType = ((PsiArrayInitializerExpression) parent).getType();
+      PsiType psiType = ((PsiArrayInitializerExpression) parent).getType();
       if (psiType instanceof PsiArrayType) {
         return ((PsiArrayType) psiType).getComponentType();
       }
@@ -430,10 +430,10 @@ public class LambdaUtil {
       //Casts can be used to explicitly "tag" a lambda expression or a method reference expression with a particular target type.
       //To provide an appropriate degree of flexibility, the target type may be a list of types denoting an intersection type,
       // provided the intersection induces a functional interface (§9.8).
-      final PsiTypeElement castTypeElement = ((PsiTypeCastExpression) parent).getCastType();
-      final PsiType castType = castTypeElement != null ? castTypeElement.getType() : null;
+      PsiTypeElement castTypeElement = ((PsiTypeCastExpression) parent).getCastType();
+      PsiType castType = castTypeElement != null ? castTypeElement.getType() : null;
       if (castType instanceof PsiIntersectionType) {
-        final PsiType conjunct = extractFunctionalConjunct((PsiIntersectionType) castType);
+        PsiType conjunct = extractFunctionalConjunct((PsiIntersectionType) castType);
         if (conjunct != null) {
           return conjunct;
         }
@@ -442,11 +442,11 @@ public class LambdaUtil {
     } else if (parent instanceof PsiVariable) {
       return ((PsiVariable) parent).getType();
     } else if (parent instanceof PsiAssignmentExpression && expression instanceof PsiExpression && !PsiUtil.isOnAssignmentLeftHand((PsiExpression) expression)) {
-      final PsiExpression lExpression = ((PsiAssignmentExpression) parent).getLExpression();
+      PsiExpression lExpression = ((PsiAssignmentExpression) parent).getLExpression();
       return lExpression.getType();
     } else if (parent instanceof PsiExpressionList) {
-      final PsiExpressionList expressionList = (PsiExpressionList) parent;
-      final int lambdaIdx = getLambdaIdx(expressionList, expression);
+      PsiExpressionList expressionList = (PsiExpressionList) parent;
+      int lambdaIdx = getLambdaIdx(expressionList, expression);
       if (lambdaIdx > -1) {
 
         PsiElement gParent = expressionList.getParent();
@@ -456,16 +456,16 @@ public class LambdaUtil {
         }
 
         if (gParent instanceof PsiCall) {
-          final PsiCall contextCall = (PsiCall) gParent;
-          final MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(contextCall.getArgumentList());
+          PsiCall contextCall = (PsiCall) gParent;
+          MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(contextCall.getArgumentList());
           if (properties != null && properties.isApplicabilityCheck()) { //todo simplification
-            final PsiParameter[] parameters = properties.getMethod().getParameterList().getParameters();
-            final int finalLambdaIdx = adjustLambdaIdx(lambdaIdx, properties.getMethod(), parameters);
+            PsiParameter[] parameters = properties.getMethod().getParameterList().getParameters();
+            int finalLambdaIdx = adjustLambdaIdx(lambdaIdx, properties.getMethod(), parameters);
             if (finalLambdaIdx < parameters.length) {
               return properties.getSubstitutor().substitute(getNormalizedType(parameters[finalLambdaIdx]));
             }
           }
-          final JavaResolveResult resolveResult = properties != null ? properties.getInfo() : contextCall.resolveMethodGenerics();
+          JavaResolveResult resolveResult = properties != null ? properties.getInfo() : contextCall.resolveMethodGenerics();
           return getSubstitutedType(expression, tryToSubstitute, lambdaIdx, resolveResult);
         }
       }
@@ -479,7 +479,7 @@ public class LambdaUtil {
 
   @Nullable
   private static PsiType getSubstitutedType(PsiElement expression, boolean tryToSubstitute, int lambdaIdx, final JavaResolveResult resolveResult) {
-    final PsiElement resolve = resolveResult.getElement();
+    PsiElement resolve = resolveResult.getElement();
     if (resolve instanceof PsiMethod) {
       final PsiParameter[] parameters = ((PsiMethod) resolve).getParameterList().getParameters();
       final int finalLambdaIdx = adjustLambdaIdx(lambdaIdx, (PsiMethod) resolve, parameters);
@@ -490,7 +490,7 @@ public class LambdaUtil {
         return PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, !MethodCandidateInfo.isOverloadCheck(), new Computable<PsiType>() {
           @Override
           public PsiType compute() {
-            final PsiType normalizedType = getNormalizedType(parameters[finalLambdaIdx]);
+            PsiType normalizedType = getNormalizedType(parameters[finalLambdaIdx]);
             if (resolveResult instanceof MethodCandidateInfo && ((MethodCandidateInfo) resolveResult).isRawSubstitution()) {
               return TypeConversionUtil.erasure(normalizedType);
             } else {
@@ -503,7 +503,7 @@ public class LambdaUtil {
     return null;
   }
 
-  public static boolean processParentOverloads(PsiFunctionalExpression functionalExpression, final Consumer<PsiType> overloadProcessor) {
+  public static boolean processParentOverloads(PsiFunctionalExpression functionalExpression, Consumer<PsiType> overloadProcessor) {
     LOG.assertTrue(PsiTypesUtil.getExpectedTypeByParent(functionalExpression) == null);
     PsiElement parent = functionalExpression.getParent();
     PsiElement expr = functionalExpression;
@@ -515,8 +515,8 @@ public class LambdaUtil {
       parent = parent.getParent();
     }
     if (parent instanceof PsiExpressionList) {
-      final PsiExpressionList expressionList = (PsiExpressionList) parent;
-      final int lambdaIdx = getLambdaIdx(expressionList, functionalExpression);
+      PsiExpressionList expressionList = (PsiExpressionList) parent;
+      int lambdaIdx = getLambdaIdx(expressionList, functionalExpression);
       if (lambdaIdx > -1) {
 
         PsiElement gParent = expressionList.getParent();
@@ -526,10 +526,10 @@ public class LambdaUtil {
         }
 
         if (gParent instanceof PsiMethodCallExpression) {
-          final Set<PsiType> types = new HashSet<PsiType>();
-          final JavaResolveResult[] results = ((PsiMethodCallExpression) gParent).getMethodExpression().multiResolve(true);
+          Set<PsiType> types = new HashSet<PsiType>();
+          JavaResolveResult[] results = ((PsiMethodCallExpression) gParent).getMethodExpression().multiResolve(true);
           for (JavaResolveResult result : results) {
-            final PsiType functionalExpressionType = getSubstitutedType(functionalExpression, true, lambdaIdx, result);
+            PsiType functionalExpressionType = getSubstitutedType(functionalExpression, true, lambdaIdx, result);
             if (functionalExpressionType != null && types.add(functionalExpressionType)) {
               overloadProcessor.accept(functionalExpressionType);
             }
@@ -545,7 +545,7 @@ public class LambdaUtil {
   private static PsiType extractFunctionalConjunct(PsiIntersectionType type) {
     PsiType conjunct = null;
     for (PsiType conjunctType : type.getConjuncts()) {
-      final PsiMethod interfaceMethod = getFunctionalInterfaceMethod(conjunctType);
+      PsiMethod interfaceMethod = getFunctionalInterfaceMethod(conjunctType);
       if (interfaceMethod != null) {
         if (conjunct != null && !conjunct.equals(conjunctType)) {
           return null;
@@ -557,12 +557,12 @@ public class LambdaUtil {
   }
 
   private static PsiType getFunctionalInterfaceTypeByContainingLambda(PsiLambdaExpression parentLambda) {
-    final PsiType parentInterfaceType = parentLambda.getFunctionalInterfaceType();
+    PsiType parentInterfaceType = parentLambda.getFunctionalInterfaceType();
     return parentInterfaceType != null ? getFunctionalInterfaceReturnType(parentInterfaceType) : null;
   }
 
   private static int adjustLambdaIdx(int lambdaIdx, PsiMethod resolve, PsiParameter[] parameters) {
-    final int finalLambdaIdx;
+    int finalLambdaIdx;
     if (resolve.isVarArgs() && lambdaIdx >= parameters.length) {
       finalLambdaIdx = parameters.length - 1;
     } else {
@@ -572,7 +572,7 @@ public class LambdaUtil {
   }
 
   private static PsiType getNormalizedType(PsiParameter parameter) {
-    final PsiType type = parameter.getType();
+    PsiType type = parameter.getType();
     if (type instanceof PsiEllipsisType) {
       return ((PsiEllipsisType) type).getComponentType();
     }
@@ -585,24 +585,24 @@ public class LambdaUtil {
   }
 
   public static boolean isLambdaReturnExpression(PsiElement element) {
-    final PsiElement parent = element.getParent();
+    PsiElement parent = element.getParent();
     return parent instanceof PsiLambdaExpression || parent instanceof PsiReturnStatement && PsiTreeUtil.getParentOfType(parent, PsiLambdaExpression.class, true, PsiMethod.class) != null;
   }
 
   public static PsiReturnStatement[] getReturnStatements(PsiLambdaExpression lambdaExpression) {
-    final PsiElement body = lambdaExpression.getBody();
+    PsiElement body = lambdaExpression.getBody();
     return body instanceof PsiCodeBlock ? PsiUtil.findReturnStatements((PsiCodeBlock) body) : PsiReturnStatement.EMPTY_ARRAY;
   }
 
   public static List<PsiExpression> getReturnExpressions(PsiLambdaExpression lambdaExpression) {
-    final PsiElement body = lambdaExpression.getBody();
+    PsiElement body = lambdaExpression.getBody();
     if (body instanceof PsiExpression) {
       //if (((PsiExpression)body).getType() != PsiType.VOID) return Collections.emptyList();
       return Collections.singletonList((PsiExpression) body);
     }
-    final List<PsiExpression> result = new ArrayList<PsiExpression>();
+    List<PsiExpression> result = new ArrayList<PsiExpression>();
     for (PsiReturnStatement returnStatement : getReturnStatements(lambdaExpression)) {
-      final PsiExpression returnValue = returnStatement.getReturnValue();
+      PsiExpression returnValue = returnStatement.getReturnValue();
       if (returnValue != null) {
         result.add(returnValue);
       }
@@ -622,8 +622,8 @@ public class LambdaUtil {
                                                                         PsiReferenceExpression methodReferenceExpression,
                                                                         @Nullable PsiElement scope,
                                                                         LanguageLevel languageLevel) {
-    final PsiExpression qualifierExpression = methodReferenceExpression.getQualifierExpression();
-    final PsiClass containingClass = method.getContainingClass();
+    PsiExpression qualifierExpression = methodReferenceExpression.getQualifierExpression();
+    PsiClass containingClass = method.getContainingClass();
     if (containingClass != null && containingClass.isInterface() && method.hasModifierProperty(PsiModifier.STATIC)) {
       if (!languageLevel.isAtLeast(LanguageLevel.JDK_1_8)) {
         return "Static interface method invocations are not supported at this language level";
@@ -633,15 +633,15 @@ public class LambdaUtil {
         return null;
       }
       if (qualifierExpression instanceof PsiReferenceExpression) {
-        final PsiElement resolve = ((PsiReferenceExpression) qualifierExpression).resolve();
+        PsiElement resolve = ((PsiReferenceExpression) qualifierExpression).resolve();
         if (resolve == containingClass) {
           return null;
         }
 
         if (resolve instanceof PsiTypeParameter) {
-          final Set<PsiClass> classes = new HashSet<PsiClass>();
+          Set<PsiClass> classes = new HashSet<PsiClass>();
           for (PsiClassType type : ((PsiTypeParameter) resolve).getExtendsListTypes()) {
-            final PsiClass aClass = type.resolve();
+            PsiClass aClass = type.resolve();
             if (aClass != null) {
               classes.add(aClass);
             }
@@ -670,7 +670,7 @@ public class LambdaUtil {
     if (body instanceof PsiExpression) {
       expression = (PsiExpression) body;
     } else if (body instanceof PsiCodeBlock) {
-      final PsiStatement[] statements = ((PsiCodeBlock) body).getStatements();
+      PsiStatement[] statements = ((PsiCodeBlock) body).getStatements();
       if (statements.length == 1) {
         if (statements[0] instanceof PsiReturnStatement) {
           expression = ((PsiReturnStatement) statements[0]).getReturnValue();
@@ -693,17 +693,17 @@ public class LambdaUtil {
   // if the type variable is a type parameter of the candidate method.
   public static boolean isPotentiallyCompatibleWithTypeParameter(PsiFunctionalExpression expression, PsiExpressionList argsList, PsiMethod method) {
     if (!JDK8042508_BUG_FIXED) {
-      final PsiCallExpression callExpression = PsiTreeUtil.getParentOfType(argsList, PsiCallExpression.class);
+      PsiCallExpression callExpression = PsiTreeUtil.getParentOfType(argsList, PsiCallExpression.class);
       if (callExpression == null || callExpression.getTypeArguments().length > 0) {
         return false;
       }
     }
 
-    final int lambdaIdx = getLambdaIdx(argsList, expression);
+    int lambdaIdx = getLambdaIdx(argsList, expression);
     if (lambdaIdx >= 0) {
-      final PsiParameter[] parameters = method.getParameterList().getParameters();
-      final PsiParameter lambdaParameter = parameters[Math.min(lambdaIdx, parameters.length - 1)];
-      final PsiClass paramClass = PsiUtil.resolveClassInType(lambdaParameter.getType());
+      PsiParameter[] parameters = method.getParameterList().getParameters();
+      PsiParameter lambdaParameter = parameters[Math.min(lambdaIdx, parameters.length - 1)];
+      PsiClass paramClass = PsiUtil.resolveClassInType(lambdaParameter.getType());
       if (paramClass instanceof PsiTypeParameter && ((PsiTypeParameter) paramClass).getOwner() == method) {
         return true;
       }
@@ -723,13 +723,13 @@ public class LambdaUtil {
   public static Map<PsiElement, String> checkReturnTypeCompatible(PsiLambdaExpression lambdaExpression, PsiType functionalInterfaceReturnType) {
     Map<PsiElement, String> errors = new LinkedHashMap<PsiElement, String>();
     if (PsiType.VOID.equals(functionalInterfaceReturnType)) {
-      final PsiElement body = lambdaExpression.getBody();
+      PsiElement body = lambdaExpression.getBody();
       if (body instanceof PsiCodeBlock) {
         for (PsiExpression expression : getReturnExpressions(lambdaExpression)) {
           errors.put(expression, "Unexpected return value");
         }
       } else if (body instanceof PsiExpression) {
-        final PsiType type = ((PsiExpression) body).getType();
+        PsiType type = ((PsiExpression) body).getType();
         try {
           if (!PsiUtil.isStatement(JavaPsiFacade.getElementFactory(body.getProject()).createStatementFromText(body.getText(), body))) {
             if (PsiType.VOID.equals(type)) {
@@ -743,9 +743,9 @@ public class LambdaUtil {
         }
       }
     } else if (functionalInterfaceReturnType != null) {
-      final List<PsiExpression> returnExpressions = getReturnExpressions(lambdaExpression);
+      List<PsiExpression> returnExpressions = getReturnExpressions(lambdaExpression);
       for (final PsiExpression expression : returnExpressions) {
-        final PsiType expressionType = PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, true, new Computable<PsiType>() {
+        PsiType expressionType = PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, true, new Computable<PsiType>() {
           @Override
           public PsiType compute() {
             return expression.getType();
@@ -756,10 +756,10 @@ public class LambdaUtil {
               .getPresentableText());
         }
       }
-      final PsiReturnStatement[] returnStatements = getReturnStatements(lambdaExpression);
+      PsiReturnStatement[] returnStatements = getReturnStatements(lambdaExpression);
       if (returnStatements.length > returnExpressions.size()) {
         for (PsiReturnStatement statement : returnStatements) {
-          final PsiExpression value = statement.getReturnValue();
+          PsiExpression value = statement.getReturnValue();
           if (value == null) {
             errors.put(statement, "Missing return value");
           }
@@ -773,10 +773,10 @@ public class LambdaUtil {
 
   @Nullable
   public static PsiType getLambdaParameterFromType(PsiType functionalInterfaceType, int parameterIndex) {
-    final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
-    final PsiMethod method = getFunctionalInterfaceMethod(functionalInterfaceType);
+    PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
+    PsiMethod method = getFunctionalInterfaceMethod(functionalInterfaceType);
     if (method != null) {
-      final PsiParameter[] parameters = method.getParameterList().getParameters();
+      PsiParameter[] parameters = method.getParameterList().getParameters();
       if (parameterIndex < parameters.length) {
         return getSubstitutor(method, resolveResult).substitute(parameters[parameterIndex].getType());
       }
@@ -797,7 +797,7 @@ public class LambdaUtil {
         break;
       }
 
-      final PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(parent, PsiLambdaExpression.class);
+      PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(parent, PsiLambdaExpression.class);
       if (parent instanceof PsiCodeBlock) {
         if (lambdaExpression == null) {
           break;
@@ -825,11 +825,11 @@ public class LambdaUtil {
         break;
       }
 
-      final PsiCall psiCall = PsiTreeUtil.getParentOfType(parent, PsiCall.class, false, PsiMember.class);
+      PsiCall psiCall = PsiTreeUtil.getParentOfType(parent, PsiCall.class, false, PsiMember.class);
       if (psiCall == null) {
         break;
       }
-      final MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(psiCall.getArgumentList());
+      MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(psiCall.getArgumentList());
       if (properties != null) {
         if (properties.isApplicabilityCheck() || lambdaExpression != null && lambdaExpression.hasFormalParameterTypes()) {
           break;
@@ -848,7 +848,7 @@ public class LambdaUtil {
       return null;
     }
 
-    final PsiExpressionList argumentList = top.getArgumentList();
+    PsiExpressionList argumentList = top.getArgumentList();
     if (argumentList == null) {
       return null;
     }
@@ -879,15 +879,15 @@ public class LambdaUtil {
     return copyCall;
   }
 
-  public static <T> T performWithSubstitutedParameterBounds(final PsiTypeParameter[] typeParameters, final PsiSubstitutor substitutor, final Supplier<T> producer) {
+  public static <T> T performWithSubstitutedParameterBounds( PsiTypeParameter[] typeParameters, PsiSubstitutor substitutor, Supplier<T> producer) {
     try {
       for (PsiTypeParameter parameter : typeParameters) {
-        final PsiClassType[] types = parameter.getExtendsListTypes();
+        PsiClassType[] types = parameter.getExtendsListTypes();
         if (types.length > 0) {
-          final List<PsiType> conjuncts = ContainerUtil.map(types, type -> substitutor.substitute(type));
+          List<PsiType> conjuncts = ContainerUtil.map(types, type -> substitutor.substitute(type));
           //don't glb to avoid flattening = Object&Interface would be preserved
           //otherwise methods with different signatures could get same erasure
-          final PsiType upperBound = PsiIntersectionType.createIntersection(false, conjuncts.toArray(new PsiType[conjuncts.size()]));
+          PsiType upperBound = PsiIntersectionType.createIntersection(false, conjuncts.toArray(new PsiType[conjuncts.size()]));
           getFunctionalTypeMap().put(parameter, upperBound);
         }
       }
@@ -922,14 +922,14 @@ public class LambdaUtil {
   public static PsiElement copyWithExpectedType(PsiElement expression, PsiType type) {
     String canonicalText = type.getCanonicalText();
     if (!PsiUtil.isLanguageLevel8OrHigher(expression)) {
-      final String arrayInitializer = "new " + canonicalText + "[]{0}";
+      String arrayInitializer = "new " + canonicalText + "[]{0}";
       PsiNewExpression newExpr = (PsiNewExpression) createExpressionFromText(arrayInitializer, expression);
-      final PsiArrayInitializerExpression initializer = newExpr.getArrayInitializer();
+      PsiArrayInitializerExpression initializer = newExpr.getArrayInitializer();
       LOG.assertTrue(initializer != null);
       return initializer.getInitializers()[0].replace(expression);
     }
 
-    final String callableWithExpectedType = "(java.util.concurrent.Callable<" + canonicalText + ">)() -> x";
+    String callableWithExpectedType = "(java.util.concurrent.Callable<" + canonicalText + ">)() -> x";
     PsiTypeCastExpression typeCastExpr = (PsiTypeCastExpression) createExpressionFromText(callableWithExpectedType, expression);
     PsiLambdaExpression lambdaExpression = (PsiLambdaExpression) typeCastExpr.getOperand();
     LOG.assertTrue(lambdaExpression != null);
@@ -949,19 +949,19 @@ public class LambdaUtil {
   public static String createLambdaParameterListWithFormalTypes(PsiType functionalInterfaceType,
                                                                 PsiLambdaExpression lambdaExpression,
                                                                 boolean checkApplicability) {
-    final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
-    final StringBuilder buf = new StringBuilder();
+    PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
+    StringBuilder buf = new StringBuilder();
     buf.append("(");
-    final PsiMethod interfaceMethod = getFunctionalInterfaceMethod(functionalInterfaceType);
+    PsiMethod interfaceMethod = getFunctionalInterfaceMethod(functionalInterfaceType);
     if (interfaceMethod == null) {
       return null;
     }
-    final PsiParameter[] parameters = interfaceMethod.getParameterList().getParameters();
-    final PsiParameter[] lambdaParameters = lambdaExpression.getParameterList().getParameters();
+    PsiParameter[] parameters = interfaceMethod.getParameterList().getParameters();
+    PsiParameter[] lambdaParameters = lambdaExpression.getParameterList().getParameters();
     if (parameters.length != lambdaParameters.length) {
       return null;
     }
-    final PsiSubstitutor substitutor = getSubstitutor(interfaceMethod, resolveResult);
+    PsiSubstitutor substitutor = getSubstitutor(interfaceMethod, resolveResult);
     for (int i = 0; i < parameters.length; i++) {
       PsiParameter lambdaParameter = lambdaParameters[i];
       PsiTypeElement origTypeElement = lambdaParameter.getTypeElement();
@@ -1024,9 +1024,9 @@ public class LambdaUtil {
         parent = parent.getParent();
       }
       if (parent instanceof PsiExpressionList) {
-        final PsiElement gParent = parent.getParent();
+        PsiElement gParent = parent.getParent();
         if (gParent instanceof PsiCall) {
-          final MethodCandidateInfo.CurrentCandidateProperties pair = MethodCandidateInfo.getCurrentMethod(parent);
+          MethodCandidateInfo.CurrentCandidateProperties pair = MethodCandidateInfo.getCurrentMethod(parent);
           myMethod = pair != null ? pair.getMethod() : null;
           if (myMethod == null) {
             myMethod = ((PsiCall) gParent).resolveMethod();
@@ -1046,12 +1046,12 @@ public class LambdaUtil {
     public Boolean visitClassType(PsiClassType classType) {
       boolean used = false;
       for (PsiType paramType : classType.getParameters()) {
-        final Boolean paramAccepted = paramType.accept(this);
+        Boolean paramAccepted = paramType.accept(this);
         used |= paramAccepted != null && paramAccepted.booleanValue();
       }
-      final PsiClass resolve = classType.resolve();
+      PsiClass resolve = classType.resolve();
       if (resolve instanceof PsiTypeParameter) {
-        final PsiTypeParameter typeParameter = (PsiTypeParameter) resolve;
+        PsiTypeParameter typeParameter = (PsiTypeParameter) resolve;
         if (check(typeParameter)) {
           myUsedTypeParams.add(typeParameter);
           return true;
@@ -1063,7 +1063,7 @@ public class LambdaUtil {
     @Nullable
     @Override
     public Boolean visitWildcardType(PsiWildcardType wildcardType) {
-      final PsiType bound = wildcardType.getBound();
+      PsiType bound = wildcardType.getBound();
       if (bound != null) {
         return bound.accept(this);
       }
@@ -1094,7 +1094,7 @@ public class LambdaUtil {
     }
 
     private boolean check(PsiTypeParameter check) {
-      final PsiTypeParameterListOwner owner = check.getOwner();
+      PsiTypeParameterListOwner owner = check.getOwner();
       if (owner == myMethod || owner == myClass) {
         return true;
       }

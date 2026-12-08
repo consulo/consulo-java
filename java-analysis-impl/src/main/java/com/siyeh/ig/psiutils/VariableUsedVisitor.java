@@ -45,7 +45,7 @@ class VariableUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitReferenceExpression(referenceExpression);
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (target == null) {
       return;
     }

@@ -31,7 +31,7 @@ import consulo.util.lang.function.Condition;
 
 
 public abstract class MethodBrowser extends BrowseModuleValueActionListener {
-  public MethodBrowser(final Project project) {
+  public MethodBrowser( Project project) {
     super(project);
   }
 
@@ -42,7 +42,7 @@ public abstract class MethodBrowser extends BrowseModuleValueActionListener {
   protected abstract Condition<PsiMethod> getFilter(PsiClass testClass);
 
   protected String showDialog() {
-    final String className = getClassName();
+    String className = getClassName();
     if (className.trim().length() == 0) {
       Messages.showMessageDialog(
         getField(),
@@ -52,7 +52,7 @@ public abstract class MethodBrowser extends BrowseModuleValueActionListener {
       );
       return null;
     }
-    final PsiClass testClass = getModuleSelector().findClass(className);
+    PsiClass testClass = getModuleSelector().findClass(className);
     if (testClass == null) {
       Messages.showMessageDialog(
         getField(),
@@ -62,9 +62,9 @@ public abstract class MethodBrowser extends BrowseModuleValueActionListener {
       );
       return null;
     }
-    final MethodListDlg dlg = new MethodListDlg(testClass, getFilter(testClass), getField());
+    MethodListDlg dlg = new MethodListDlg(testClass, getFilter(testClass), getField());
     if (dlg.showAndGet()) {
-      final PsiMethod method = dlg.getSelected();
+      PsiMethod method = dlg.getSelected();
       if (method != null) {
         return method.getName();
       }
@@ -76,15 +76,15 @@ public abstract class MethodBrowser extends BrowseModuleValueActionListener {
     new TextFieldCompletionProvider() {
       @Override
       public void addCompletionVariants(String text, int offset, String prefix, CompletionResultSet result) {
-        final String className = getClassName();
+        String className = getClassName();
         if (className.trim().length() == 0) {
           return;
         }
-        final PsiClass testClass = getModuleSelector().findClass(className);
+        PsiClass testClass = getModuleSelector().findClass(className);
         if (testClass == null) {
           return;
         }
-        final Condition<PsiMethod> filter = getFilter(testClass);
+        Condition<PsiMethod> filter = getFilter(testClass);
         for (PsiMethod psiMethod : testClass.getAllMethods()) {
           if (filter.value(psiMethod)) {
             result.addElement(LookupElementBuilder.create(psiMethod.getName()));

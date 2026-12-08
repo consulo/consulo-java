@@ -105,10 +105,10 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
 
     @Override
     public PsiType substituteWithBoundsPromotion(PsiTypeParameter typeParameter) {
-        final PsiType substituted = substitute(typeParameter);
+        PsiType substituted = substitute(typeParameter);
         if (substituted instanceof PsiWildcardType && !((PsiWildcardType) substituted).isSuper()) {
-            final PsiWildcardType wildcardType = (PsiWildcardType) substituted;
-            final PsiType glb = PsiCapturedWildcardType.captureUpperBound(typeParameter, wildcardType, this);
+            PsiWildcardType wildcardType = (PsiWildcardType) substituted;
+            PsiType glb = PsiCapturedWildcardType.captureUpperBound(typeParameter, wildcardType, this);
             if (glb instanceof PsiWildcardType) {
                 return glb;
             }
@@ -125,7 +125,7 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
         if (this == o) return true;
         return o instanceof PsiSubstitutorImpl && mySubstitutionMap.equals(((PsiSubstitutorImpl) o).mySubstitutionMap);
     }
@@ -136,7 +136,7 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
     }
 
     private PsiType rawTypeForTypeParameter(PsiTypeParameter typeParameter) {
-        final PsiClassType[] extendsTypes = typeParameter.getExtendsListTypes();
+        PsiClassType[] extendsTypes = typeParameter.getExtendsListTypes();
         if (extendsTypes.length > 0) {
             // First bound
             return RecursionManager.doPreventingRecursion(extendsTypes[0], true, () -> substitute(extendsTypes[0]));
@@ -159,18 +159,18 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
 
         @Override
         public PsiType visitWildcardType(PsiWildcardType wildcardType) {
-            final PsiType bound = wildcardType.getBound();
+            PsiType bound = wildcardType.getBound();
             if (bound == null) {
                 return wildcardType;
             }
             else {
-                final PsiType newBound = bound.accept(this);
+                PsiType newBound = bound.accept(this);
                 if (newBound == null) {
                     return null;
                 }
                 assert newBound.isValid() : newBound.getClass() + "; " + bound.isValid();
                 if (newBound instanceof PsiWildcardType) {
-                    final PsiType newBoundBound = ((PsiWildcardType) newBound).getBound();
+                    PsiType newBoundBound = ((PsiWildcardType) newBound).getBound();
                     return !((PsiWildcardType) newBound).isBounded() ? PsiWildcardType.createUnbounded(wildcardType.getManager())
                         : rebound(wildcardType, newBoundBound);
                 }
@@ -194,14 +194,14 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
         }
 
         @Override
-        public PsiType visitClassType(final PsiClassType classType) {
-            final PsiClassType.ClassResolveResult resolveResult = classType.resolveGenerics();
-            final PsiClass aClass = resolveResult.getElement();
+        public PsiType visitClassType( PsiClassType classType) {
+            PsiClassType.ClassResolveResult resolveResult = classType.resolveGenerics();
+            PsiClass aClass = resolveResult.getElement();
             if (aClass == null) return classType;
 
             PsiUtilCore.ensureValid(aClass);
             if (aClass instanceof PsiTypeParameter) {
-                final PsiTypeParameter typeParameter = (PsiTypeParameter) aClass;
+                PsiTypeParameter typeParameter = (PsiTypeParameter) aClass;
                 PsiType result = getFromMap(typeParameter);
                 if (PsiTypes.voidType().equals(result)) {
                     return classType;
@@ -223,8 +223,8 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
         private PsiSubstitutor processClass(PsiClass resolve, PsiSubstitutor originalSubstitutor) {
             UnmodifiableHashMap<PsiTypeParameter, PsiType> substMap = EMPTY_MAP;
             while (true) {
-                final PsiTypeParameter[] params = resolve.getTypeParameters();
-                for (final PsiTypeParameter param : params) {
+                PsiTypeParameter[] params = resolve.getTypeParameters();
+                for ( PsiTypeParameter param : params) {
                     PsiType original = originalSubstitutor.substitute(param);
                     if (original != null && original.getNullability().equals(TypeNullability.UNKNOWN)) {
                         original = original.withNullability(TypeNullability.ofTypeParameter(param));
@@ -232,7 +232,7 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
                     PsiType mapping = original == null ? null : original.accept(this);
                     substMap = substMap.with(param, mapping);
                 }
-                final PsiClass containingClass = resolve.hasModifierProperty(PsiModifier.STATIC) ? null : resolve.getContainingClass();
+                PsiClass containingClass = resolve.hasModifierProperty(PsiModifier.STATIC) ? null : resolve.getContainingClass();
                 if (containingClass == null) break;
                 resolve = containingClass;
             }
@@ -285,7 +285,7 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
     private static UnmodifiableHashMap<PsiTypeParameter, PsiType> putAllInternal(UnmodifiableHashMap<PsiTypeParameter, PsiType> originalMap,
                                                                                           PsiClass parentClass,
                                                                                           PsiType[] mappings) {
-        final PsiTypeParameter[] params = parentClass.getTypeParameters();
+        PsiTypeParameter[] params = parentClass.getTypeParameters();
         if (params.length == 0) return originalMap;
         UnmodifiableHashMap<PsiTypeParameter, PsiType> newMap = originalMap;
 
@@ -316,7 +316,7 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
         if (another instanceof EmptySubstitutor) {
             return this;
         }
-        final PsiSubstitutorImpl anotherImpl = (PsiSubstitutorImpl) another;
+        PsiSubstitutorImpl anotherImpl = (PsiSubstitutorImpl) another;
         return putAll(anotherImpl.mySubstitutionMap);
     }
 
@@ -329,11 +329,11 @@ public final class PsiSubstitutorImpl implements PsiSubstitutor {
     @Override
     public String toString() {
         @NonNls StringBuilder buffer = new StringBuilder();
-        final Set<Map.Entry<PsiTypeParameter, PsiType>> set = mySubstitutionMap.entrySet();
+        Set<Map.Entry<PsiTypeParameter, PsiType>> set = mySubstitutionMap.entrySet();
         for (Map.Entry<PsiTypeParameter, PsiType> entry : set) {
-            final PsiTypeParameter typeParameter = entry.getKey();
+            PsiTypeParameter typeParameter = entry.getKey();
             buffer.append(typeParameter.getName());
-            final PsiElement owner = typeParameter.getOwner();
+            PsiElement owner = typeParameter.getOwner();
             if (owner instanceof PsiClass) {
                 buffer.append(" of ");
                 buffer.append(((PsiClass) owner).getQualifiedName());

@@ -99,7 +99,7 @@ class ExpressionRange
 	@Override
 	public String toString()
 	{
-		final StringBuilder sb = new StringBuilder("ExpressionRange{");
+		StringBuilder sb = new StringBuilder("ExpressionRange{");
 		sb.append("startOffset=").append(startOffset);
 		sb.append(", endOffset=").append(endOffset);
 		sb.append('}');

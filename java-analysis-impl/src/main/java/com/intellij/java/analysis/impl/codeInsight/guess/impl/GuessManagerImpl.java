@@ -312,7 +312,7 @@ public final class GuessManagerImpl extends GuessManager {
     assert scope.isValid();
     PsiElement lastScope = scope;
     while (true) {
-      final PsiCodeBlock lastCodeBlock = PsiTreeUtil.getParentOfType(lastScope, PsiCodeBlock.class, true);
+      PsiCodeBlock lastCodeBlock = PsiTreeUtil.getParentOfType(lastScope, PsiCodeBlock.class, true);
       if (lastCodeBlock == null) {
         break;
       }

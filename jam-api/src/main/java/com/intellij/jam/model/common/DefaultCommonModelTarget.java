@@ -41,8 +41,9 @@ public class DefaultCommonModelTarget extends DelegatePsiTarget implements PomRe
     return getNavigationElement().isWritable();
   }
 
-  public Object setName(final String newName) {
-    final PsiElement element = getNavigationElement();
+  public Object setName( String newName) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = getNavigationElement();
     if (element instanceof PomRenameableTarget) {
       return ((PomRenameableTarget)element).setName(newName);
     }

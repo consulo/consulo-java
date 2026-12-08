@@ -7,20 +7,20 @@ public class SafeLockInspection{
 
     public void test1()
     {
-        final Lock lock = new ReentrantLock();
+        Lock lock = new ReentrantLock();
         lock.lock();
     }
 
     public void test2()
     {
-        final Lock lock = new ReentrantLock();
+        Lock lock = new ReentrantLock();
         lock.lock();
         lock.unlock();
     }
 
     public void test3()
     {
-        final Lock lock = new ReentrantLock();
+        Lock lock = new ReentrantLock();
         lock.lock();
         try{
         } finally{

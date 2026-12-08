@@ -52,29 +52,29 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
     PsiSubstitutor substitutor = qualifierResolveResult.getSubstitutor();
 
     if (containingClass != null) {
-      final PsiElement element = reference.getReferenceNameElement();
-      final boolean isConstructor = reference.isConstructor();
+      PsiElement element = reference.getReferenceNameElement();
+      boolean isConstructor = reference.isConstructor();
       if (element instanceof PsiIdentifier || isConstructor) {
         if (isConstructor && !canBeConstructed(containingClass)) {
           return JavaResolveResult.EMPTY_ARRAY;
         }
         final PsiType functionalInterfaceType = getInterfaceType(reference);
-        final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
+        PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionalInterfaceType);
         final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
-        final PsiSubstitutor functionalInterfaceSubstitutor = interfaceMethod != null ? LambdaUtil.getSubstitutor(interfaceMethod, resolveResult) : null;
+        PsiSubstitutor functionalInterfaceSubstitutor = interfaceMethod != null ? LambdaUtil.getSubstitutor(interfaceMethod, resolveResult) : null;
         final MethodSignature signature = interfaceMethod != null ? interfaceMethod.getSignature(functionalInterfaceSubstitutor) : null;
         final PsiType interfaceMethodReturnType = LambdaUtil.getFunctionalInterfaceReturnType(functionalInterfaceType);
         if (isConstructor && containingClass.getConstructors().length == 0) {
           if (interfaceMethod != null) {
-            final PsiClassType returnType = composeReturnType(containingClass, substitutor);
-            final InferenceSession session = new InferenceSession(containingClass.getTypeParameters(), substitutor, reference.getManager(), null);
+            PsiClassType returnType = composeReturnType(containingClass, substitutor);
+            InferenceSession session = new InferenceSession(containingClass.getTypeParameters(), substitutor, reference.getManager(), null);
             if (!(session.isProperType(session.substituteWithInferenceVariables(returnType)) && session.isProperType(interfaceMethodReturnType))) {
               session.registerReturnTypeConstraints(returnType, interfaceMethodReturnType);
               substitutor = session.infer();
             }
           }
           ClassCandidateInfo candidateInfo = null;
-          final boolean isArray = PsiEquivalenceUtil.areElementsEquivalent(containingClass, JavaPsiFacade.getElementFactory(reference.getProject()).getArrayClass(PsiUtil.getLanguageLevel
+          boolean isArray = PsiEquivalenceUtil.areElementsEquivalent(containingClass, JavaPsiFacade.getElementFactory(reference.getProject()).getArrayClass(PsiUtil.getLanguageLevel
               (reference)));
           if (signature == null ||
               !isArray && (containingClass.getContainingClass() == null || !isLocatedInStaticContext(containingClass, reference)) && signature.getParameterTypes().length == 0 ||
@@ -85,7 +85,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
         }
 
         final PsiConflictResolver conflictResolver = createResolver(reference, qualifierResolveResult, interfaceMethod, signature);
-        final MethodCandidatesProcessor processor = new MethodCandidatesProcessor(reference, containingFile, new PsiConflictResolver[]{conflictResolver}, new SmartList<CandidateInfo>()) {
+        MethodCandidatesProcessor processor = new MethodCandidatesProcessor(reference, containingFile, new PsiConflictResolver[]{conflictResolver}, new SmartList<CandidateInfo>()) {
           @Override
           protected boolean acceptVarargs() {
             return true;
@@ -115,9 +115,9 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
                 if (interfaceMethod == null) {
                   return substitutor;
                 }
-                final InferenceSession session = new InferenceSession(method.getTypeParameters(), substitutor, reference.getManager(), reference);
+                InferenceSession session = new InferenceSession(method.getTypeParameters(), substitutor, reference.getManager(), reference);
                 session.initThrowsConstraints(method);
-                final PsiSubstitutor psiSubstitutor = session.collectApplicabilityConstraints(reference, this, functionalInterfaceType);
+                PsiSubstitutor psiSubstitutor = session.collectApplicabilityConstraints(reference, this, functionalInterfaceType);
                 if (psiSubstitutor != null) {
                   return psiSubstitutor;
                 }
@@ -127,7 +127,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
                 }
 
                 if (includeReturnConstraint && !PsiType.VOID.equals(interfaceMethodReturnType) && interfaceMethodReturnType != null) {
-                  final PsiType returnType = method.isConstructor() ? composeReturnType(containingClass, substitutor) : substitutor.substitute(method.getReturnType());
+                  PsiType returnType = method.isConstructor() ? composeReturnType(containingClass, substitutor) : substitutor.substitute(method.getReturnType());
                   if (returnType != null) {
                     session.registerReturnTypeConstraints(returnType, interfaceMethodReturnType);
                   }
@@ -140,7 +140,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
                 if (signature == null) {
                   return false;
                 }
-                final PsiType[] argTypes = signature.getParameterTypes();
+                PsiType[] argTypes = signature.getParameterTypes();
                 boolean hasReceiver = PsiMethodReferenceUtil.isSecondSearchPossible(argTypes, qualifierResolveResult, reference);
 
                 return MethodReferenceConflictResolver.isApplicableByFirstSearch(this, argTypes, hasReceiver, reference, interfaceMethod.isVarArgs()) != null;
@@ -150,7 +150,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
         };
         processor.setIsConstructor(isConstructor);
         processor.setName(isConstructor ? containingClass.getName() : element.getText());
-        final PsiExpression expression = reference.getQualifierExpression();
+        PsiExpression expression = reference.getQualifierExpression();
         if (expression == null || !(expression.getType() instanceof PsiArrayType)) {
           processor.setAccessClass(containingClass);
         }
@@ -171,7 +171,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
   }
 
   private static boolean isLocatedInStaticContext(PsiClass containingClass, PsiMethodReferenceExpression reference) {
-    final PsiClass gContainingClass = containingClass.getContainingClass();
+    PsiClass gContainingClass = containingClass.getContainingClass();
     if (gContainingClass == null || !containingClass.hasModifierProperty(PsiModifier.STATIC)) {
       PsiClass aClass = null;
       if (PsiTreeUtil.isAncestor(gContainingClass != null ? gContainingClass : containingClass, reference, false)) {
@@ -196,7 +196,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
   }
 
   private static PsiClassType composeReturnType(PsiClass containingClass, PsiSubstitutor substitutor) {
-    final boolean isRawSubst = PsiUtil.isRawSubstitutor(containingClass, substitutor);
+    boolean isRawSubst = PsiUtil.isRawSubstitutor(containingClass, substitutor);
     return JavaPsiFacade.getElementFactory(containingClass.getProject()).createType(containingClass, isRawSubst ? PsiSubstitutor.EMPTY : substitutor);
   }
 
@@ -246,17 +246,17 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
         return conflicts.get(0);
       }
 
-      final PsiType[] argTypes = mySignature.getParameterTypes();
+      PsiType[] argTypes = mySignature.getParameterTypes();
       boolean hasReceiver = PsiMethodReferenceUtil.isSecondSearchPossible(argTypes, myQualifierResolveResult, myReferenceExpression);
 
-      final List<CandidateInfo> firstCandidates = new ArrayList<CandidateInfo>();
-      final List<CandidateInfo> secondCandidates = new ArrayList<CandidateInfo>();
+      List<CandidateInfo> firstCandidates = new ArrayList<CandidateInfo>();
+      List<CandidateInfo> secondCandidates = new ArrayList<CandidateInfo>();
 
       for (CandidateInfo conflict : conflicts) {
         if (!(conflict instanceof MethodCandidateInfo)) {
           continue;
         }
-        final Boolean applicableByFirstSearch = isApplicableByFirstSearch(conflict, argTypes, hasReceiver, myReferenceExpression, myFunctionalMethodVarArgs);
+        Boolean applicableByFirstSearch = isApplicableByFirstSearch(conflict, argTypes, hasReceiver, myReferenceExpression, myFunctionalMethodVarArgs);
         if (applicableByFirstSearch != null) {
           (applicableByFirstSearch ? firstCandidates : secondCandidates).add(conflict);
         }
@@ -300,12 +300,12 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
                                                      PsiMethodReferenceExpression referenceExpression,
                                                      boolean functionalMethodVarArgs) {
 
-      final PsiMethod psiMethod = ((MethodCandidateInfo) conflict).getElement();
+      PsiMethod psiMethod = ((MethodCandidateInfo) conflict).getElement();
 
-      final PsiSubstitutor substitutor = ((MethodCandidateInfo) conflict).getSubstitutor(false);
-      final PsiType[] parameterTypes = psiMethod.getSignature(substitutor).getParameterTypes();
+      PsiSubstitutor substitutor = ((MethodCandidateInfo) conflict).getSubstitutor(false);
+      PsiType[] parameterTypes = psiMethod.getSignature(substitutor).getParameterTypes();
 
-      final boolean varargs = ((MethodCandidateInfo) conflict).isVarargs();
+      boolean varargs = ((MethodCandidateInfo) conflict).isVarargs();
       if (varargs && (!psiMethod.isVarArgs() || functionalMethodVarArgs)) {
         return null;
       }
@@ -329,10 +329,10 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
                                                PsiMethodReferenceExpression referenceExpression,
                                                CandidateInfo conflict,
                                                int offset) {
-      final int min = Math.min(parameterTypes.length, functionalInterfaceParamTypes.length - offset);
+      int min = Math.min(parameterTypes.length, functionalInterfaceParamTypes.length - offset);
       for (int i = 0; i < min; i++) {
-        final PsiType argType = PsiUtil.captureToplevelWildcards(functionalInterfaceParamTypes[i + offset], referenceExpression);
-        final PsiType parameterType = parameterTypes[i];
+        PsiType argType = PsiUtil.captureToplevelWildcards(functionalInterfaceParamTypes[i + offset], referenceExpression);
+        PsiType parameterType = parameterTypes[i];
         if (varargs && i == parameterTypes.length - 1) {
           if (!TypeConversionUtil.isAssignable(parameterType, argType) && !TypeConversionUtil.isAssignable(((PsiArrayType) parameterType).getComponentType(), argType)) {
             reportParameterConflict(referenceExpression, conflict, argType, parameterType);
@@ -356,10 +356,10 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
 
     private boolean resolveConflicts(List<CandidateInfo> firstCandidates, List<CandidateInfo> secondCandidates, int applicabilityLevel) {
 
-      final int firstApplicability = checkApplicability(firstCandidates);
+      int firstApplicability = checkApplicability(firstCandidates);
       checkSpecifics(firstCandidates, applicabilityLevel, myLanguageLevel);
 
-      final int secondApplicability = checkApplicability(secondCandidates);
+      int secondApplicability = checkApplicability(secondCandidates);
       checkSpecifics(secondCandidates, applicabilityLevel, myLanguageLevel);
 
       if (firstApplicability < secondApplicability) {
@@ -393,15 +393,15 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
      */
     private static CandidateInfo filterStaticCorrectCandidates(List<CandidateInfo> firstCandidates, List<CandidateInfo> secondCandidates, boolean shouldBeStatic) {
       if (firstCandidates.size() == 1) {
-        final CandidateInfo candidateInfo = firstCandidates.get(0);
-        final PsiElement element = candidateInfo.getElement();
+        CandidateInfo candidateInfo = firstCandidates.get(0);
+        PsiElement element = candidateInfo.getElement();
         if (element instanceof PsiMethod) {
-          final boolean isStatic = ((PsiMethod) element).hasModifierProperty(PsiModifier.STATIC);
+          boolean isStatic = ((PsiMethod) element).hasModifierProperty(PsiModifier.STATIC);
           if (shouldBeStatic && isStatic || !shouldBeStatic && !isStatic) {
             for (CandidateInfo secondCandidate : secondCandidates) {
-              final PsiElement psiElement = secondCandidate.getElement();
+              PsiElement psiElement = secondCandidate.getElement();
               if (psiElement instanceof PsiMethod) {
-                final boolean oppositeStatic = ((PsiMethod) psiElement).hasModifierProperty(PsiModifier.STATIC);
+                boolean oppositeStatic = ((PsiMethod) psiElement).hasModifierProperty(PsiModifier.STATIC);
                 if (shouldBeStatic && !oppositeStatic || !shouldBeStatic && oppositeStatic) {
                   return null;
                 }
@@ -416,7 +416,7 @@ public class MethodReferenceResolver implements ResolveCache.PolyVariantContextR
   }
 
   private static boolean arrayCreationSignature(MethodSignature signature) {
-    final PsiType[] parameterTypes = signature.getParameterTypes();
+    PsiType[] parameterTypes = signature.getParameterTypes();
     if (parameterTypes.length == 1 && parameterTypes[0] != null && TypeConversionUtil.isAssignable(PsiType.INT, parameterTypes[0])) {
       return true;
     }

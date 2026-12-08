@@ -52,7 +52,7 @@ public final class BasicRendererProperties implements Cloneable
 		return myName;
 	}
 
-	public void setName(final String name)
+	public void setName( String name)
 	{
 		myName = name;
 	}
@@ -62,7 +62,7 @@ public final class BasicRendererProperties implements Cloneable
 		return myEnabled;
 	}
 
-	public void setEnabled(final boolean enabled)
+	public void setEnabled( boolean enabled)
 	{
 		myEnabled = enabled;
 	}
@@ -72,7 +72,7 @@ public final class BasicRendererProperties implements Cloneable
 		return myClassName;
 	}
 
-	public void setClassName(final String className)
+	public void setClassName( String className)
 	{
 		myClassName = className;
 	}
@@ -93,7 +93,7 @@ public final class BasicRendererProperties implements Cloneable
 		myClassName = null;
 		for(Element option : element.getChildren("option"))
 		{
-			final String optionName = option.getAttributeValue("name");
+			String optionName = option.getAttributeValue("name");
 			switch(optionName)
 			{
 				case NAME_OPTION:

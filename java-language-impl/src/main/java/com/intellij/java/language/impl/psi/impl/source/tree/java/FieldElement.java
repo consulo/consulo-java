@@ -117,8 +117,8 @@ public class FieldElement extends CompositeElement {
 
   @Override
   public ASTNode copyElement() {
-    final CharTable table = SharedImplUtil.findCharTableByTree(this);
-    final PsiClass psiClass = ((PsiField) getPsi()).getContainingClass();
+    CharTable table = SharedImplUtil.findCharTableByTree(this);
+    PsiClass psiClass = ((PsiField) getPsi()).getContainingClass();
     return psiClass != null ? ChangeUtil.copyElement(this, psiClass.getTypeParameterList(), table) : super.copyElement();
   }
 }

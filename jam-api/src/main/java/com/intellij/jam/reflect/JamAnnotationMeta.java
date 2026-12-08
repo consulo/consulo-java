@@ -55,7 +55,7 @@ public class JamAnnotationMeta extends JamAnnotationArchetype implements SemElem
   }
 
   public JamAnnotationMeta(String annoName, @Nullable JamAnnotationArchetype archetype,
-                           final SemKey<JamAnnotationMeta> metaKey) {
+                           SemKey<JamAnnotationMeta> metaKey) {
     super(archetype);
     myAnnotationChildLink = new AnnotationChildLink(annoName);
     myMetaKey = metaKey;
@@ -103,7 +103,7 @@ public class JamAnnotationMeta extends JamAnnotationArchetype implements SemElem
 
   public <T extends PsiModifierListOwner> void registerTopLevelSem(SemRegistrar registrar, final ElementPattern<? extends T> parentPattern, final JamMemberMeta<T,?> parentMeta) {
     final boolean isPackage = parentMeta instanceof JamPackageMeta;
-    final PsiAnnotationPattern annoPattern =
+    PsiAnnotationPattern annoPattern =
       psiAnnotation().qName(myAnnotationChildLink.getAnnotationQualifiedName()).withSuperParent(
         2, isPackage ? PsiJavaPatterns.psiJavaElement(PsiPackageStatement.class).with(new PatternCondition<PsiPackageStatement>("package") {
         @Override
@@ -113,8 +113,8 @@ public class JamAnnotationMeta extends JamAnnotationArchetype implements SemElem
       }) : parentPattern);
     registrar.registerSemElementProvider(myMetaKey, annoPattern, new Function<PsiAnnotation, JamAnnotationMeta>() {
       public JamAnnotationMeta apply(PsiAnnotation annotation) {
-        final PsiElement parent = annotation.getParent().getParent();
-        final T element = (isPackage && parent instanceof PsiPackageStatement? (T)((PsiPackageStatement)parent).getPackageReference().resolve() : (T)parent);
+        PsiElement parent = annotation.getParent().getParent();
+        T element = (isPackage && parent instanceof PsiPackageStatement? (T)((PsiPackageStatement)parent).getPackageReference().resolve() : (T)parent);
         if (SemService.getSemService(element.getProject()).getSemElement(parentMeta.getMetaKey(), element) == parentMeta) {
           return JamAnnotationMeta.this;
         }
@@ -128,7 +128,7 @@ public class JamAnnotationMeta extends JamAnnotationArchetype implements SemElem
   public void registerNestedSem(SemRegistrar registrar, ElementPattern<PsiAnnotation> annoPattern, final JamAnnotationMeta parentMeta) {
     registrar.registerSemElementProvider(myMetaKey, annoPattern, new Function<PsiAnnotation, JamAnnotationMeta>() {
       public JamAnnotationMeta apply(PsiAnnotation annotation) {
-        final PsiAnnotation parentAnno = PsiTreeUtil.getParentOfType(annotation, PsiAnnotation.class, true);
+        PsiAnnotation parentAnno = PsiTreeUtil.getParentOfType(annotation, PsiAnnotation.class, true);
         assert parentAnno != null;
         if (SemService.getSemService(annotation.getProject()).getSemElement(parentMeta.getMetaKey(), parentAnno) == parentMeta) {
           return JamAnnotationMeta.this;

@@ -21,5 +21,5 @@ import consulo.language.util.IncorrectOperationException;
 import java.util.List;
 
 public interface ReturnStatementsVisitor {
-  void visit(final List<PsiReturnStatement> returnStatements) throws IncorrectOperationException;
+  void visit( List<PsiReturnStatement> returnStatements) throws IncorrectOperationException;
 }

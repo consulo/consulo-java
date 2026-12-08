@@ -70,7 +70,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
 
   @Override
   public PsiElement getBody() {
-    final PsiElement element = getLastChild();
+    PsiElement element = getLastChild();
     return element instanceof PsiExpression || element instanceof PsiCodeBlock ? element : null;
   }
 
@@ -83,7 +83,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
 
   @Override
   public boolean isVoidCompatible() {
-    final PsiElement body = getBody();
+    PsiElement body = getBody();
     if (body instanceof PsiCodeBlock) {
       for (PsiReturnStatement statement : PsiUtil.findReturnStatements((PsiCodeBlock) body)) {
         if (statement.getReturnValue() != null) {
@@ -98,7 +98,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
   public boolean isValueCompatible() {
     //it could be called when functional type of lambda expression is not yet defined (during lambda expression compatibility constraint reduction)
     //thus inferred results for calls inside could be wrong and should not be cached
-    final Boolean result = MethodCandidateInfo.ourOverloadGuard.doPreventingRecursion(this, false, new Computable<Boolean>() {
+    Boolean result = MethodCandidateInfo.ourOverloadGuard.doPreventingRecursion(this, false, new Computable<Boolean>() {
       @Override
       public Boolean compute() {
         return isValueCompatibleNoCache();
@@ -108,7 +108,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
   }
 
   private boolean isValueCompatibleNoCache() {
-    final PsiElement body = getBody();
+    PsiElement body = getBody();
     if (body instanceof PsiCodeBlock) {
       try {
         ControlFlow controlFlow = ControlFlowFactory.getControlFlow(body, ourPolicy, ControlFlowOptions.NO_CONST_EVALUATE);
@@ -138,7 +138,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
   }
 
   @Override
-  public void accept(final PsiElementVisitor visitor) {
+  public void accept( PsiElementVisitor visitor) {
     if (visitor instanceof JavaElementVisitor) {
       ((JavaElementVisitor) visitor).visitLambdaExpression(this);
     } else {
@@ -147,7 +147,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
   }
 
   @Override
-  public boolean processDeclarations(final PsiScopeProcessor processor, final ResolveState state, final PsiElement lastParent, final PsiElement place) {
+  public boolean processDeclarations( PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place) {
     return PsiImplUtil.processDeclarationsInLambda(this, processor, state, lastParent, place);
   }
 
@@ -158,7 +158,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
 
   @Override
   public boolean hasFormalParameterTypes() {
-    final PsiParameter[] parameters = getParameterList().getParameters();
+    PsiParameter[] parameters = getParameterList().getParameters();
     for (PsiParameter parameter : parameters) {
       if (parameter.getTypeElement() == null) {
         return false;
@@ -177,12 +177,12 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
       }
       return false;
     }
-    final PsiExpressionList argsList = PsiTreeUtil.getParentOfType(this, PsiExpressionList.class);
+    PsiExpressionList argsList = PsiTreeUtil.getParentOfType(this, PsiExpressionList.class);
 
     if (MethodCandidateInfo.ourOverloadGuard.currentStack().contains(argsList)) {
-      final MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(argsList);
+      MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(argsList);
       if (candidateProperties != null) {
-        final PsiMethod method = candidateProperties.getMethod();
+        PsiMethod method = candidateProperties.getMethod();
         if (hasFormalParameterTypes() && !InferenceSession.isPertinentToApplicability(this, method)) {
           return true;
         }
@@ -202,8 +202,8 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
       return true;
     }
 
-    final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(leftType);
-    final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
+    PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(leftType);
+    PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
     if (interfaceMethod == null) {
       return false;
     }
@@ -212,17 +212,17 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
       return false;
     }
 
-    final PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
+    PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
 
     if (hasFormalParameterTypes()) {
-      final PsiParameter[] lambdaParameters = getParameterList().getParameters();
-      final PsiType[] parameterTypes = interfaceMethod.getSignature(substitutor).getParameterTypes();
+      PsiParameter[] lambdaParameters = getParameterList().getParameters();
+      PsiType[] parameterTypes = interfaceMethod.getSignature(substitutor).getParameterTypes();
       for (int lambdaParamIdx = 0, length = lambdaParameters.length; lambdaParamIdx < length; lambdaParamIdx++) {
         PsiParameter parameter = lambdaParameters[lambdaParamIdx];
-        final PsiTypeElement typeElement = parameter.getTypeElement();
+        PsiTypeElement typeElement = parameter.getTypeElement();
         if (typeElement != null) {
-          final PsiType lambdaFormalType = toArray(parameter.getType());
-          final PsiType methodParameterType = toArray(parameterTypes[lambdaParamIdx]);
+          PsiType lambdaFormalType = toArray(parameter.getType());
+          PsiType methodParameterType = toArray(parameterTypes[lambdaParamIdx]);
           if (!lambdaFormalType.equals(methodParameterType)) {
             return false;
           }
@@ -247,7 +247,7 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
 
   @Override
   public boolean isPotentiallyCompatible(PsiType left) {
-    final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(left);
+    PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(left);
     if (interfaceMethod == null) {
       return false;
     }
@@ -255,8 +255,8 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
     if (getParameterList().getParametersCount() != interfaceMethod.getParameterList().getParametersCount()) {
       return false;
     }
-    final PsiType methodReturnType = interfaceMethod.getReturnType();
-    final PsiElement body = getBody();
+    PsiType methodReturnType = interfaceMethod.getReturnType();
+    PsiElement body = getBody();
     if (PsiType.VOID.equals(methodReturnType)) {
       if (body instanceof PsiCodeBlock) {
         return isVoidCompatible();

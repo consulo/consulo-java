@@ -35,12 +35,14 @@ public class JamSimpleReference<T> extends PsiReferenceBase<PsiLiteral> {
   }
 
   public PsiElement resolve() {
-    final T result = myConverter.fromString(getValue(), myContext);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T result = myConverter.fromString(getValue(), myContext);
     if (result == null) {
       return null;
     }
 
-    final PsiElement element = myConverter.getPsiElementFor(result);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = myConverter.getPsiElementFor(result);
     return element == null? myContext.getPsiLiteral() : element;
   }
 

@@ -412,7 +412,7 @@ public class StatementParser {
   }
 
   @Contract(pure = true)
-  private boolean isRecordPatternInForEach(final PsiBuilder builder) {
+  private boolean isRecordPatternInForEach( PsiBuilder builder) {
     PsiBuilder.Marker patternStart = myParser.getPatternParser().preParsePattern(builder, false);
     if (patternStart == null) {
       return false;

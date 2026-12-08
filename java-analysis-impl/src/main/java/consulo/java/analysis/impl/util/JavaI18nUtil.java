@@ -48,7 +48,7 @@ public class JavaI18nUtil {
   }
 
   @Nullable
-  public static TextRange getSelectedRange(Editor editor, final PsiFile psiFile) {
+  public static TextRange getSelectedRange(Editor editor, PsiFile psiFile) {
     if (editor == null) return null;
     String selectedText = editor.getSelectionModel().getSelectedText();
     if (selectedText != null) {
@@ -62,9 +62,9 @@ public class JavaI18nUtil {
   public static boolean mustBePropertyKey(Project project,
                                           PsiLiteralExpression expression,
                                           Map<String, Object> annotationAttributeValues) {
-    final PsiElement parent = expression.getParent();
+    PsiElement parent = expression.getParent();
     if (parent instanceof PsiVariable) {
-      final PsiAnnotation annotation = AnnotationUtil.findAnnotation((PsiVariable)parent, AnnotationUtil.PROPERTY_KEY);
+      PsiAnnotation annotation = AnnotationUtil.findAnnotation((PsiVariable)parent, AnnotationUtil.PROPERTY_KEY);
       if (annotation != null) {
         return processAnnotationAttributes(annotationAttributeValues, annotation);
       }
@@ -74,15 +74,15 @@ public class JavaI18nUtil {
 
   public static boolean isPassedToAnnotatedParam(Project project,
                                                  PsiExpression expression,
-                                                 final String annFqn,
+                                                 String annFqn,
                                                  @Nullable Map<String, Object> annotationAttributeValues,
-                                                 @Nullable final Set<PsiModifierListOwner> nonNlsTargets) {
+                                                 @Nullable Set<PsiModifierListOwner> nonNlsTargets) {
     expression = getToplevelExpression(project, expression);
-    final PsiElement parent = expression.getParent();
+    PsiElement parent = expression.getParent();
 
     if (!(parent instanceof PsiExpressionList)) return false;
     int idx = -1;
-    final PsiExpression[] args = ((PsiExpressionList)parent).getExpressions();
+    PsiExpression[] args = ((PsiExpressionList)parent).getExpressions();
     for (int i = 0; i < args.length; i++) {
       PsiExpression arg = args[i];
       if (PsiTreeUtil.isAncestor(arg, expression, false)) {
@@ -129,7 +129,7 @@ public class JavaI18nUtil {
       }
     };
 
-  public static PsiExpression getToplevelExpression(final Project project, final PsiExpression expression) {
+  public static PsiExpression getToplevelExpression( Project project, PsiExpression expression) {
     if (expression instanceof PsiBinaryExpression || expression.getParent() instanceof PsiBinaryExpression) {  //can be large, cache
       return CachedValuesManager.getManager(project).getParameterizedCachedValue(expression, TOP_LEVEL_EXPRESSION, TOP_LEVEL_PROVIDER, true,
                                                                                  Pair.create(project, expression));
@@ -141,7 +141,7 @@ public class JavaI18nUtil {
     int i = 0;
     while (expression.getParent() instanceof PsiExpression) {
       i++;
-      final PsiExpression parent = (PsiExpression)expression.getParent();
+      PsiExpression parent = (PsiExpression)expression.getParent();
       if (parent instanceof PsiConditionalExpression &&
         ((PsiConditionalExpression)parent).getCondition() == expression) break;
       expression = parent;
@@ -156,12 +156,12 @@ public class JavaI18nUtil {
     return expression;
   }
 
-  public static boolean isMethodParameterAnnotatedWith(final PsiMethod method,
-                                                       final int idx,
+  public static boolean isMethodParameterAnnotatedWith( PsiMethod method,
+                                                       int idx,
                                                        @Nullable Collection<PsiMethod> processed,
-                                                       final String annFqn,
+                                                       String annFqn,
                                                        @Nullable Map<String, Object> annotationAttributeValues,
-                                                       @Nullable final Set<PsiModifierListOwner> nonNlsTargets) {
+                                                       @Nullable Set<PsiModifierListOwner> nonNlsTargets) {
     if (processed != null) {
       if (processed.contains(method)) return false;
     }
@@ -170,7 +170,7 @@ public class JavaI18nUtil {
     }
     processed.add(method);
 
-    final PsiParameter[] params = method.getParameterList().getParameters();
+    PsiParameter[] params = method.getParameterList().getParameters();
     PsiParameter param;
     if (idx >= params.length) {
       if (params.length == 0) {
@@ -187,7 +187,7 @@ public class JavaI18nUtil {
     else {
       param = params[idx];
     }
-    final PsiAnnotation annotation = AnnotationUtil.findAnnotation(param, annFqn);
+    PsiAnnotation annotation = AnnotationUtil.findAnnotation(param, annFqn);
     if (annotation != null) {
       return processAnnotationAttributes(annotationAttributeValues, annotation);
     }
@@ -195,7 +195,7 @@ public class JavaI18nUtil {
       nonNlsTargets.add(param);
     }
 
-    final PsiMethod[] superMethods = method.findSuperMethods();
+    PsiMethod[] superMethods = method.findSuperMethods();
     for (PsiMethod superMethod : superMethods) {
       if (isMethodParameterAnnotatedWith(superMethod, idx, processed, annFqn, annotationAttributeValues, null))
         return true;
@@ -207,10 +207,10 @@ public class JavaI18nUtil {
   private static boolean processAnnotationAttributes(@Nullable Map<String, Object> annotationAttributeValues,
                                                      PsiAnnotation annotation) {
     if (annotationAttributeValues != null) {
-      final PsiAnnotationParameterList parameterList = annotation.getParameterList();
-      final PsiNameValuePair[] attributes = parameterList.getAttributes();
+      PsiAnnotationParameterList parameterList = annotation.getParameterList();
+      PsiNameValuePair[] attributes = parameterList.getAttributes();
       for (PsiNameValuePair attribute : attributes) {
-        final String name = attribute.getName();
+        String name = attribute.getName();
         if (annotationAttributeValues.containsKey(name)) {
           annotationAttributeValues.put(name, attribute.getValue());
         }
@@ -219,7 +219,7 @@ public class JavaI18nUtil {
     return true;
   }
 
-  public static Set<String> suggestExpressionOfType(final PsiClassType type, final PsiLiteralExpression context) {
+  public static Set<String> suggestExpressionOfType( PsiClassType type, PsiLiteralExpression context) {
     PsiVariable[] variables = MacroUtil.getVariablesVisibleAt(context, "");
     Set<String> result = new LinkedHashSet<String>();
     for (PsiVariable var : variables) {
@@ -240,7 +240,7 @@ public class JavaI18nUtil {
   }
 
   private static void addAvailableMethodsOfType(final PsiClassType type,
-                                                final PsiLiteralExpression context,
+                                                PsiLiteralExpression context,
                                                 final Collection<String> result) {
     PsiScopesUtil.treeWalkUp(new PsiScopeProcessor() {
       @Override

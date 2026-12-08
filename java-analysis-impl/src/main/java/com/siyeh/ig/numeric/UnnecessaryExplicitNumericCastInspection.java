@@ -62,7 +62,7 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
 
   @Override
   protected String buildErrorString(Object... infos) {
-    final PsiExpression expression = (PsiExpression) infos[0];
+    PsiExpression expression = (PsiExpression) infos[0];
     return InspectionGadgetsLocalize.unnecessaryExplicitNumericCastProblemDescriptor(expression.getText()).get();
   }
 
@@ -80,16 +80,16 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
 
     @Override
     protected void doFix(Project project, ProblemDescriptor descriptor) {
-      final PsiElement element = descriptor.getPsiElement();
-      final PsiElement parent = element.getParent();
+      PsiElement element = descriptor.getPsiElement();
+      PsiElement parent = element.getParent();
       if (!(parent instanceof PsiTypeCastExpression)) {
         return;
       }
-      final PsiTypeCastExpression typeCastExpression = (PsiTypeCastExpression) parent;
+      PsiTypeCastExpression typeCastExpression = (PsiTypeCastExpression) parent;
       if (isPrimitiveNumericCastNecessary(typeCastExpression)) {
         return;
       }
-      final PsiExpression operand = typeCastExpression.getOperand();
+      PsiExpression operand = typeCastExpression.getOperand();
       if (operand == null) {
         typeCastExpression.delete();
       } else {
@@ -108,22 +108,22 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
     @Override
     public void visitTypeCastExpression(PsiTypeCastExpression expression) {
       super.visitTypeCastExpression(expression);
-      final PsiType castType = expression.getType();
+      PsiType castType = expression.getType();
       if (!ClassUtils.isPrimitiveNumericType(castType)) {
         return;
       }
-      final PsiExpression operand = expression.getOperand();
+      PsiExpression operand = expression.getOperand();
       if (operand == null) {
         return;
       }
-      final PsiType operandType = operand.getType();
+      PsiType operandType = operand.getType();
       if (operandType == null || operandType.equals(castType)) {
         return;
       }
       if (isPrimitiveNumericCastNecessary(expression)) {
         return;
       }
-      final PsiTypeElement typeElement = expression.getCastType();
+      PsiTypeElement typeElement = expression.getCastType();
       if (typeElement != null) {
         registerError(typeElement, ProblemHighlightType.LIKE_UNUSED_SYMBOL, operand);
       }
@@ -131,31 +131,31 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
   }
 
   public static boolean isPrimitiveNumericCastNecessary(PsiTypeCastExpression expression) {
-    final PsiType castType = expression.getType();
+    PsiType castType = expression.getType();
     if (castType == null) {
       return true;
     }
-    final PsiExpression operand = expression.getOperand();
+    PsiExpression operand = expression.getOperand();
     if (operand == null) {
       return true;
     }
-    final PsiType operandType = operand.getType();
+    PsiType operandType = operand.getType();
     PsiElement parent = expression.getParent();
     while (parent instanceof PsiParenthesizedExpression) {
       parent = parent.getParent();
     }
     if (parent instanceof PsiPolyadicExpression) {
-      final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) parent;
-      final IElementType tokenType = polyadicExpression.getOperationTokenType();
+      PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) parent;
+      IElementType tokenType = polyadicExpression.getOperationTokenType();
       if (binaryPromotionOperators.contains(tokenType)) {
         if (PsiType.INT.equals(castType)) {
           return PsiType.LONG.equals(operandType) || PsiType.FLOAT.equals(operandType) || PsiType.DOUBLE.equals(operandType);
         }
         if (PsiType.LONG.equals(castType) || PsiType.FLOAT.equals(castType) || PsiType.DOUBLE.equals(castType)) {
-          final PsiExpression[] operands = polyadicExpression.getOperands();
+          PsiExpression[] operands = polyadicExpression.getOperands();
           for (PsiExpression operand1 : operands) {
             if (!PsiTreeUtil.isAncestor(operand1, expression, false)) {
-              final PsiType type = operand1.getType();
+              PsiType type = operand1.getType();
               if (castType.equals(type)) {
                 return false;
               }
@@ -163,7 +163,7 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
           }
         }
       } else if (JavaTokenType.GTGT.equals(tokenType) || JavaTokenType.GTGTGT.equals(tokenType) || JavaTokenType.LTLT.equals(tokenType)) {
-        final PsiExpression firstOperand = polyadicExpression.getOperands()[0];
+        PsiExpression firstOperand = polyadicExpression.getOperands()[0];
         if (!PsiTreeUtil.isAncestor(firstOperand, expression, false)) {
           return false;
         }
@@ -171,33 +171,33 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
       }
       return true;
     } else if (parent instanceof PsiAssignmentExpression) {
-      final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) parent;
-      final PsiType lhsType = assignmentExpression.getType();
+      PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) parent;
+      PsiType lhsType = assignmentExpression.getType();
       return !castType.equals(lhsType) || !isLegalAssignmentConversion(operand, lhsType);
     } else if (parent instanceof PsiVariable) {
-      final PsiVariable variable = (PsiVariable) parent;
-      final PsiType lhsType = variable.getType();
+      PsiVariable variable = (PsiVariable) parent;
+      PsiType lhsType = variable.getType();
       return !castType.equals(lhsType) || !isLegalAssignmentConversion(operand, lhsType);
     } else if (parent instanceof PsiExpressionList) {
-      final PsiExpressionList expressionList = (PsiExpressionList) parent;
-      final PsiElement grandParent = expressionList.getParent();
+      PsiExpressionList expressionList = (PsiExpressionList) parent;
+      PsiElement grandParent = expressionList.getParent();
       if (!(grandParent instanceof PsiCallExpression)) {
         return true;
       }
-      final PsiCallExpression callExpression = (PsiCallExpression) grandParent;
-      final PsiMethod targetMethod = callExpression.resolveMethod();
+      PsiCallExpression callExpression = (PsiCallExpression) grandParent;
+      PsiMethod targetMethod = callExpression.resolveMethod();
       if (targetMethod == null) {
         return true;
       }
-      final PsiElement[] children = callExpression.getChildren();
-      final StringBuilder newMethodCallText = new StringBuilder();
+      PsiElement[] children = callExpression.getChildren();
+      StringBuilder newMethodCallText = new StringBuilder();
       for (PsiElement child : children) {
         if (child != expressionList) {
           newMethodCallText.append(child.getText());
           continue;
         }
         newMethodCallText.append('(');
-        final PsiExpression[] arguments = expressionList.getExpressions();
+        PsiExpression[] arguments = expressionList.getExpressions();
         boolean comma = false;
         for (PsiExpression argument : arguments) {
           if (comma) {
@@ -213,21 +213,21 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
         }
         newMethodCallText.append(')');
       }
-      final Project project = expression.getProject();
-      final JavaPsiFacade javaPsiFacade = JavaPsiFacade.getInstance(project);
-      final PsiElementFactory factory = javaPsiFacade.getElementFactory();
-      final PsiCallExpression newMethodCall = (PsiCallExpression)
+      Project project = expression.getProject();
+      JavaPsiFacade javaPsiFacade = JavaPsiFacade.getInstance(project);
+      PsiElementFactory factory = javaPsiFacade.getElementFactory();
+      PsiCallExpression newMethodCall = (PsiCallExpression)
           factory.createExpressionFromText(newMethodCallText.toString(), expression);
       if (targetMethod != newMethodCall.resolveMethod()) {
         return true;
       }
     }
-    final PsiType expectedType = ExpectedTypeUtils.findExpectedType(expression, false);
+    PsiType expectedType = ExpectedTypeUtils.findExpectedType(expression, false);
     return !castType.equals(expectedType) || !isLegalWideningConversion(operand, castType);
   }
 
   static boolean isLegalWideningConversion(PsiExpression expression, PsiType requiredType) {
-    final PsiType operandType = expression.getType();
+    PsiType operandType = expression.getType();
     if (PsiType.DOUBLE.equals(requiredType)) {
       if (PsiType.FLOAT.equals(operandType) ||
           PsiType.LONG.equals(operandType) ||
@@ -264,16 +264,16 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
 
   static boolean isLegalAssignmentConversion(PsiExpression expression, PsiType assignmentType) {
     // JLS 5.2 Assignment Conversion
-    final PsiType operandType = expression.getType();
+    PsiType operandType = expression.getType();
     if (isLegalWideningConversion(expression, assignmentType)) {
       return true;
     } else if (PsiType.SHORT.equals(assignmentType)) {
       if (PsiType.INT.equals(operandType)) {
-        final Object constant = ExpressionUtils.computeConstantExpression(expression);
+        Object constant = ExpressionUtils.computeConstantExpression(expression);
         if (!(constant instanceof Integer)) {
           return false;
         }
-        final int i = ((Integer) constant).intValue();
+        int i = ((Integer) constant).intValue();
         if (i >= Short.MIN_VALUE && i <= Short.MAX_VALUE) {
           // narrowing
           return true;
@@ -281,11 +281,11 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
       }
     } else if (PsiType.CHAR.equals(assignmentType)) {
       if (PsiType.INT.equals(operandType)) {
-        final Object constant = ExpressionUtils.computeConstantExpression(expression);
+        Object constant = ExpressionUtils.computeConstantExpression(expression);
         if (!(constant instanceof Integer)) {
           return false;
         }
-        final int i = ((Integer) constant).intValue();
+        int i = ((Integer) constant).intValue();
         if (i >= Character.MIN_VALUE && i <= Character.MAX_VALUE) {
           // narrowing
           return true;
@@ -293,11 +293,11 @@ public abstract class UnnecessaryExplicitNumericCastInspection extends BaseInspe
       }
     } else if (PsiType.BYTE.equals(assignmentType)) {
       if (PsiType.INT.equals(operandType)) {
-        final Object constant = ExpressionUtils.computeConstantExpression(expression);
+        Object constant = ExpressionUtils.computeConstantExpression(expression);
         if (!(constant instanceof Integer)) {
           return false;
         }
-        final int i = ((Integer) constant).intValue();
+        int i = ((Integer) constant).intValue();
         if (i >= Byte.MIN_VALUE && i <= Byte.MAX_VALUE) {
           // narrowing
           return true;

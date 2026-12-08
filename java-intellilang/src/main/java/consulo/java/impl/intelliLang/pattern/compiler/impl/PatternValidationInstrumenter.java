@@ -68,7 +68,7 @@ public class PatternValidationInstrumenter extends Instrumenter implements Opcod
     }
   }
 
-  public FieldVisitor visitField(final int access, final String name, final String desc, final String signature, final Object value) {
+  public FieldVisitor visitField( int access, String name, String desc, String signature, Object value) {
     if (name.equals(ASSERTIONS_DISABLED_NAME)) {
       myHasAssertions = true;
     } else if (name.equals(PATTERN_CACHE_NAME)) {
@@ -97,12 +97,14 @@ public class PatternValidationInstrumenter extends Instrumenter implements Opcod
   }
 
   private void addField(String name, int modifiers, String type) {
-    final FieldVisitor fv = cv.visitField(modifiers, name, type, null, null);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+FieldVisitor fv = cv.visitField(modifiers, name, type, null, null);
     fv.visitEnd();
   }
 
   private void createStaticInitializer() {
-    final MethodVisitor mv = cv.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MethodVisitor mv = cv.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
     mv.visitCode();
 
     patchStaticInitializer(mv);
@@ -159,7 +161,7 @@ public class PatternValidationInstrumenter extends Instrumenter implements Opcod
     mv.visitFieldInsn(Opcodes.PUTSTATIC, myClassName, ASSERTIONS_DISABLED_NAME, "Z");
   }
 
-  public MethodVisitor visitMethod(final int access, final String name, String desc, String signature, String[] exceptions) {
+  public MethodVisitor visitMethod( int access, String name, String desc, String signature, String[] exceptions) {
     final MethodVisitor methodvisitor = cv.visitMethod(access, name, desc, signature, exceptions);
 
     // patch static initializer
@@ -174,8 +176,10 @@ public class PatternValidationInstrumenter extends Instrumenter implements Opcod
       };
     }
 
-    final Type[] argTypes = Type.getArgumentTypes(desc);
-    final Type returnType = Type.getReturnType(desc);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Type[] argTypes = Type.getArgumentTypes(desc);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Type returnType = Type.getReturnType(desc);
 
     // don't dig through the whole method if there's nothing to do in it
     if (isStringType(returnType)) {

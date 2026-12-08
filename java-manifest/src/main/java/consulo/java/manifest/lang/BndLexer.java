@@ -12,11 +12,13 @@ import org.osmorc.manifest.lang.ManifestTokenType;
 public class BndLexer extends ManifestLexer {
   @Override
   public IElementType getToken(int position) {
-    final IElementType token = super.getToken(position);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType token = super.getToken(position);
     if (token != null) {
       return null;
     }
-    final char c = myBuffer.charAt(position);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+char c = myBuffer.charAt(position);
     switch (c) {
       case '#':
         return ManifestTokenType.SHARP;

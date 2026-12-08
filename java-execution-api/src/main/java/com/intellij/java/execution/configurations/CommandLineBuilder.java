@@ -32,11 +32,11 @@ public class CommandLineBuilder {
   private CommandLineBuilder() {
   }
 
-  public static GeneralCommandLine createFromJavaParameters(final OwnSimpleJavaParameters javaParameters) throws CantRunException {
+  public static GeneralCommandLine createFromJavaParameters( OwnSimpleJavaParameters javaParameters) throws CantRunException {
     return javaParameters.toCommandLine();
   }
 
-  public static GeneralCommandLine createFromJavaParameters(final OwnSimpleJavaParameters javaParameters, final Project project, final boolean dynamicClasspath) throws CantRunException {
+  public static GeneralCommandLine createFromJavaParameters( OwnSimpleJavaParameters javaParameters, Project project, boolean dynamicClasspath) throws CantRunException {
     if (dynamicClasspath) {
       javaParameters.setUseDynamicClasspath(project);
     } else {
@@ -45,7 +45,7 @@ public class CommandLineBuilder {
     return javaParameters.toCommandLine();
   }
 
-  public static GeneralCommandLine createFromJavaParameters(final OwnSimpleJavaParameters javaParameters, final boolean forceDynamicClasspath) throws CantRunException {
+  public static GeneralCommandLine createFromJavaParameters( OwnSimpleJavaParameters javaParameters, boolean forceDynamicClasspath) throws CantRunException {
     javaParameters.setUseDynamicClasspath(forceDynamicClasspath);
     return javaParameters.toCommandLine();
   }

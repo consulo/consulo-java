@@ -78,22 +78,22 @@ public class ExpressionParser {
     return parseAssignment(builder, 0);
   }
 
-  public PsiBuilder.Marker parseAssignmentForbiddingLambda(final PsiBuilder builder) {
+  public PsiBuilder.Marker parseAssignmentForbiddingLambda( PsiBuilder builder) {
     return parseAssignment(builder, FORBID_LAMBDA_MASK);
   }
 
-  private PsiBuilder.@Nullable Marker parseAssignment(final PsiBuilder builder, int mode) {
-    final PsiBuilder.Marker left = parseConditional(builder, mode);
+  private PsiBuilder.@Nullable Marker parseAssignment( PsiBuilder builder, int mode) {
+    PsiBuilder.Marker left = parseConditional(builder, mode);
     if (left == null) {
       return null;
     }
 
-    final IElementType tokenType = getGtTokenType(builder);
+    IElementType tokenType = getGtTokenType(builder);
     if (tokenType != null && ASSIGNMENT_OPS.contains(tokenType)) {
-      final PsiBuilder.Marker assignment = left.precede();
+      PsiBuilder.Marker assignment = left.precede();
       advanceGtToken(builder, tokenType);
 
-      final PsiBuilder.Marker right = parse(builder);
+      PsiBuilder.Marker right = parse(builder);
       if (right == null) {
         error(builder, JavaErrorBundle.message("expected.expression"));
       }
@@ -105,12 +105,12 @@ public class ExpressionParser {
     return left;
   }
 
-  public PsiBuilder.@Nullable Marker parseConditional(final PsiBuilder builder) {
+  public PsiBuilder.@Nullable Marker parseConditional( PsiBuilder builder) {
     return parseConditional(builder, 0);
   }
 
-  public PsiBuilder.@Nullable Marker parseConditional(final PsiBuilder builder, int mode) {
-    final PsiBuilder.Marker condition = parseExpression(builder, ExprType.CONDITIONAL_OR, mode);
+  public PsiBuilder.@Nullable Marker parseConditional( PsiBuilder builder, int mode) {
+    PsiBuilder.Marker condition = parseExpression(builder, ExprType.CONDITIONAL_OR, mode);
     if (condition == null) {
       return null;
     }
@@ -118,10 +118,10 @@ public class ExpressionParser {
     if (builder.getTokenType() != JavaTokenType.QUEST) {
       return condition;
     }
-    final PsiBuilder.Marker ternary = condition.precede();
+    PsiBuilder.Marker ternary = condition.precede();
     builder.advanceLexer();
 
-    final PsiBuilder.Marker truePart = parse(builder);
+    PsiBuilder.Marker truePart = parse(builder);
     if (truePart == null) {
       error(builder, JavaErrorBundle.message("expected.expression"));
       ternary.done(JavaElementType.CONDITIONAL_EXPRESSION);
@@ -135,7 +135,7 @@ public class ExpressionParser {
     }
     builder.advanceLexer();
 
-    final PsiBuilder.Marker falsePart = parseConditional(builder, mode);
+    PsiBuilder.Marker falsePart = parseConditional(builder, mode);
     if (falsePart == null) {
       error(builder, JavaErrorBundle.message("expected.expression"));
       ternary.done(JavaElementType.CONDITIONAL_EXPRESSION);
@@ -146,7 +146,7 @@ public class ExpressionParser {
     return ternary;
   }
 
-  private PsiBuilder.@Nullable Marker parseExpression(final PsiBuilder builder, final ExprType type, int mode) {
+  private PsiBuilder.@Nullable Marker parseExpression( PsiBuilder builder, ExprType type, int mode) {
     switch (type) {
       case CONDITIONAL_OR:
         return parseBinary(builder, ExprType.CONDITIONAL_AND, CONDITIONAL_OR_OPS, mode);
@@ -190,7 +190,7 @@ public class ExpressionParser {
     }
   }
 
-  private PsiBuilder.@Nullable Marker parseBinary(final PsiBuilder builder, final ExprType type, final TokenSet ops, int mode) {
+  private PsiBuilder.@Nullable Marker parseBinary( PsiBuilder builder, ExprType type, TokenSet ops, int mode) {
     PsiBuilder.Marker result = parseExpression(builder, type, mode);
     if (result == null) {
       return null;
@@ -206,7 +206,7 @@ public class ExpressionParser {
 
       advanceGtToken(builder, tokenType);
 
-      final PsiBuilder.Marker right = parseExpression(builder, type, mode);
+      PsiBuilder.Marker right = parseExpression(builder, type, mode);
       operandCount++;
       tokenType = getGtTokenType(builder);
       if (tokenType == null || !ops.contains(tokenType) || tokenType != currentExprTokenType || right == null) {
@@ -227,14 +227,14 @@ public class ExpressionParser {
     return result;
   }
 
-  private PsiBuilder.@Nullable Marker parseRelational(final PsiBuilder builder, final int mode) {
+  private PsiBuilder.@Nullable Marker parseRelational( PsiBuilder builder, int mode) {
     PsiBuilder.Marker left = parseExpression(builder, ExprType.SHIFT, mode);
     if (left == null) return null;
 
     IElementType tokenType;
     while ((tokenType = getGtTokenType(builder)) != null) {
-      final IElementType toCreate;
-      final boolean patternExpected; // Otherwise ExprType.SHIFT is expected
+      IElementType toCreate;
+      boolean patternExpected; // Otherwise ExprType.SHIFT is expected
       if (RELATIONAL_OPS.contains(tokenType)) {
         toCreate = JavaElementType.BINARY_EXPRESSION;
         patternExpected = false;
@@ -247,7 +247,7 @@ public class ExpressionParser {
         break;
       }
 
-      final PsiBuilder.Marker expression = left.precede();
+      PsiBuilder.Marker expression = left.precede();
       advanceGtToken(builder, tokenType);
       if (patternExpected) {
         if (!myParser.getPatternParser().isPattern(builder)) {
@@ -261,7 +261,7 @@ public class ExpressionParser {
         myParser.getPatternParser().parsePrimaryPattern(builder, false);
       }
       else {
-        final PsiBuilder.Marker right = parseExpression(builder, ExprType.SHIFT, mode);
+        PsiBuilder.Marker right = parseExpression(builder, ExprType.SHIFT, mode);
         if (right == null) {
           error(builder, JavaPsiBundle.message("expected.expression"));
           expression.done(toCreate);
@@ -276,14 +276,14 @@ public class ExpressionParser {
     return left;
   }
 
-  private PsiBuilder.@Nullable Marker parseUnary(final PsiBuilder builder, int mode) {
-    final IElementType tokenType = builder.getTokenType();
+  private PsiBuilder.@Nullable Marker parseUnary( PsiBuilder builder, int mode) {
+    IElementType tokenType = builder.getTokenType();
 
     if (PREFIX_OPS.contains(tokenType)) {
-      final PsiBuilder.Marker unary = builder.mark();
+      PsiBuilder.Marker unary = builder.mark();
       builder.advanceLexer();
 
-      final PsiBuilder.Marker operand = parseUnary(builder, mode);
+      PsiBuilder.Marker operand = parseUnary(builder, mode);
       if (operand == null) {
         error(builder, JavaErrorBundle.message("expected.expression"));
       }
@@ -291,7 +291,7 @@ public class ExpressionParser {
       unary.done(JavaElementType.PREFIX_EXPRESSION);
       return unary;
     } else if (tokenType == JavaTokenType.LPARENTH) {
-      final PsiBuilder.Marker typeCast = builder.mark();
+      PsiBuilder.Marker typeCast = builder.mark();
       builder.advanceLexer();
 
       ReferenceParser.TypeInfo typeInfo = myParser.getReferenceParser().parseTypeInfo(
@@ -306,7 +306,7 @@ public class ExpressionParser {
         return parsePostfix(builder, mode);
       }
 
-      final PsiBuilder.Marker expr = parseUnary(builder, mode);
+      PsiBuilder.Marker expr = parseUnary(builder, mode);
       if (expr == null) {
         if (!typeInfo.isParameterized) {  // cannot parse correct parenthesized expression after correct parameterized type
           typeCast.rollbackTo();
@@ -325,14 +325,14 @@ public class ExpressionParser {
     }
   }
 
-  private PsiBuilder.@Nullable Marker parsePostfix(final PsiBuilder builder, int mode) {
+  private PsiBuilder.@Nullable Marker parsePostfix( PsiBuilder builder, int mode) {
     PsiBuilder.Marker operand = parsePrimary(builder, null, -1, mode);
     if (operand == null) {
       return null;
     }
 
     while (POSTFIX_OPS.contains(builder.getTokenType())) {
-      final PsiBuilder.Marker postfix = operand.precede();
+      PsiBuilder.Marker postfix = operand.precede();
       builder.advanceLexer();
       postfix.done(JavaElementType.POSTFIX_EXPRESSION);
       operand = postfix;
@@ -357,10 +357,10 @@ public class ExpressionParser {
     }
 
     while (true) {
-      final IElementType tokenType = builder.getTokenType();
+      IElementType tokenType = builder.getTokenType();
       if (tokenType == JavaTokenType.DOT) {
-        final PsiBuilder.Marker dotPos = builder.mark();
-        final int dotOffset = builder.getCurrentOffset();
+        PsiBuilder.Marker dotPos = builder.mark();
+        int dotOffset = builder.getCurrentOffset();
         builder.advanceLexer();
 
         IElementType dotTokenType = builder.getTokenType();
@@ -376,11 +376,11 @@ public class ExpressionParser {
             return expr;
           }
 
-          final PsiBuilder.Marker copy = startMarker.precede();
-          final int offset = builder.getCurrentOffset();
+          PsiBuilder.Marker copy = startMarker.precede();
+          int offset = builder.getCurrentOffset();
           startMarker.rollbackTo();
 
-          final PsiBuilder.Marker classObjAccess = parseClassAccessOrMethodReference(builder);
+          PsiBuilder.Marker classObjAccess = parseClassAccessOrMethodReference(builder);
           if (classObjAccess == null || builder.getCurrentOffset() < offset) {
             copy.rollbackTo();
             return parsePrimary(builder, BreakPoint.P1, offset, mode);
@@ -463,11 +463,11 @@ public class ExpressionParser {
         builder.advanceLexer();
 
         if (builder.getTokenType() == JavaTokenType.RBRACKET && exprType(expr) == JavaElementType.REFERENCE_EXPRESSION) {
-          final int pos = builder.getCurrentOffset();
-          final PsiBuilder.Marker copy = startMarker.precede();
+          int pos = builder.getCurrentOffset();
+          PsiBuilder.Marker copy = startMarker.precede();
           startMarker.rollbackTo();
 
-          final PsiBuilder.Marker classObjAccess = parseClassAccessOrMethodReference(builder);
+          PsiBuilder.Marker classObjAccess = parseClassAccessOrMethodReference(builder);
           if (classObjAccess == null || builder.getCurrentOffset() <= pos) {
             copy.rollbackTo();
             return parsePrimary(builder, BreakPoint.P4, -1, mode);
@@ -476,9 +476,9 @@ public class ExpressionParser {
           startMarker = copy;
           expr = classObjAccess;
         } else {
-          final PsiBuilder.Marker arrayAccess = expr.precede();
+          PsiBuilder.Marker arrayAccess = expr.precede();
 
-          final PsiBuilder.Marker index = parse(builder);
+          PsiBuilder.Marker index = parse(builder);
           if (index == null) {
             error(builder, JavaErrorBundle.message("expected.expression"));
             arrayAccess.done(JavaElementType.ARRAY_ACCESS_EXPRESSION);
@@ -506,11 +506,11 @@ public class ExpressionParser {
     }
   }
 
-  private PsiBuilder.@Nullable Marker parsePrimaryExpressionStart(final PsiBuilder builder, int mode) {
+  private PsiBuilder.@Nullable Marker parsePrimaryExpressionStart( PsiBuilder builder, int mode) {
     IElementType tokenType = builder.getTokenType();
 
     if (LITERALS.contains(tokenType)) {
-      final PsiBuilder.Marker literal = builder.mark();
+      PsiBuilder.Marker literal = builder.mark();
       builder.advanceLexer();
       literal.done(JavaElementType.LITERAL_EXPRESSION);
       return literal;
@@ -526,16 +526,16 @@ public class ExpressionParser {
 
     if (tokenType == JavaTokenType.LPARENTH) {
       if (!BitUtil.isSet(mode, FORBID_LAMBDA_MASK)) {
-        final PsiBuilder.Marker lambda = parseLambdaAfterParenth(builder);
+        PsiBuilder.Marker lambda = parseLambdaAfterParenth(builder);
         if (lambda != null) {
           return lambda;
         }
       }
 
-      final PsiBuilder.Marker parenth = builder.mark();
+      PsiBuilder.Marker parenth = builder.mark();
       builder.advanceLexer();
 
-      final PsiBuilder.Marker inner = parse(builder);
+      PsiBuilder.Marker inner = parse(builder);
       if (inner == null) {
         error(builder, JavaErrorBundle.message("expected.expression"));
       }
@@ -551,13 +551,13 @@ public class ExpressionParser {
     }
 
     if (TYPE_START.contains(tokenType)) {
-      final PsiBuilder.Marker mark = builder.mark();
+      PsiBuilder.Marker mark = builder.mark();
 
-      final ReferenceParser.TypeInfo typeInfo = myParser.getReferenceParser().parseTypeInfo(builder, 0);
+      ReferenceParser.TypeInfo typeInfo = myParser.getReferenceParser().parseTypeInfo(builder, 0);
       if (typeInfo != null) {
         boolean optionalClassKeyword = typeInfo.isPrimitive || typeInfo.isArray;
         if (optionalClassKeyword || !typeInfo.hasErrors && typeInfo.isParameterized) {
-          final PsiBuilder.Marker result = parseClassAccessOrMethodReference(builder, mark, optionalClassKeyword);
+          PsiBuilder.Marker result = parseClassAccessOrMethodReference(builder, mark, optionalClassKeyword);
           if (result != null) {
             return result;
           }
@@ -581,9 +581,9 @@ public class ExpressionParser {
         return parseLambdaExpression(builder, false);
       }
 
-      final PsiBuilder.Marker refExpr;
+      PsiBuilder.Marker refExpr;
       if (annotation != null) {
-        final PsiBuilder.Marker refParam = annotation.precede();
+        PsiBuilder.Marker refParam = annotation.precede();
         refParam.doneBefore(JavaElementType.REFERENCE_PARAMETER_LIST, annotation);
         refExpr = refParam.precede();
       } else {
@@ -711,7 +711,7 @@ public class ExpressionParser {
     if (refOrType != null && builder.getTokenType() == JavaTokenType.LPARENTH) {
       parseArgumentList(builder);
       if (builder.getTokenType() == JavaTokenType.LBRACE) {
-        final PsiBuilder.Marker classElement = refOrType.precede();
+        PsiBuilder.Marker classElement = refOrType.precede();
         myParser.getDeclarationParser().parseClassBodyWithBraces(builder, false, false);
         classElement.done(JavaElementType.ANONYMOUS_CLASS);
       }
@@ -740,7 +740,7 @@ public class ExpressionParser {
       builder.advanceLexer();
 
       if (bracketCount == dimCount) {
-        final PsiBuilder.Marker dimExpr = parse(builder);
+        PsiBuilder.Marker dimExpr = parse(builder);
         if (dimExpr != null) {
           dimCount++;
         }
@@ -793,7 +793,7 @@ public class ExpressionParser {
   }
 
   private static PsiBuilder.@Nullable Marker parseClassObjectAccess(PsiBuilder builder, PsiBuilder.Marker expr, boolean optionalClassKeyword) {
-    final PsiBuilder.Marker mark = builder.mark();
+    PsiBuilder.Marker mark = builder.mark();
     builder.advanceLexer();
 
     if (builder.getTokenType() == JavaTokenType.CLASS_KEYWORD) {
@@ -811,7 +811,7 @@ public class ExpressionParser {
     return expr;
   }
 
-  private PsiBuilder.Marker parseMethodReference(final PsiBuilder builder, final PsiBuilder.Marker start) {
+  private PsiBuilder.Marker parseMethodReference( PsiBuilder builder, PsiBuilder.Marker start) {
     builder.advanceLexer();
 
     myParser.getReferenceParser().parseReferenceParameterList(builder, false, false);
@@ -824,12 +824,12 @@ public class ExpressionParser {
     return start;
   }
 
-  private PsiBuilder.@Nullable Marker parseLambdaAfterParenth(final PsiBuilder builder) {
-    final boolean isLambda;
-    final boolean isTyped;
+  private PsiBuilder.@Nullable Marker parseLambdaAfterParenth( PsiBuilder builder) {
+    boolean isLambda;
+    boolean isTyped;
 
-    final IElementType nextToken1 = builder.lookAhead(1);
-    final IElementType nextToken2 = builder.lookAhead(2);
+    IElementType nextToken1 = builder.lookAhead(1);
+    IElementType nextToken2 = builder.lookAhead(2);
     if (nextToken1 == JavaTokenType.RPARENTH && nextToken2 == JavaTokenType.ARROW) {
       isLambda = true;
       isTyped = false;
@@ -872,8 +872,8 @@ public class ExpressionParser {
     return isLambda ? parseLambdaExpression(builder, isTyped) : null;
   }
 
-  private PsiBuilder.@Nullable Marker parseLambdaExpression(final PsiBuilder builder, final boolean typed) {
-    final PsiBuilder.Marker start = builder.mark();
+  private PsiBuilder.@Nullable Marker parseLambdaExpression( PsiBuilder builder, boolean typed) {
+    PsiBuilder.Marker start = builder.mark();
 
     myParser.getDeclarationParser().parseLambdaParameterList(builder, typed);
 
@@ -882,7 +882,7 @@ public class ExpressionParser {
       return null;
     }
 
-    final PsiBuilder.Marker body;
+    PsiBuilder.Marker body;
     if (builder.getTokenType() == JavaTokenType.LBRACE) {
       body = myParser.getStatementParser().parseCodeBlock(builder);
     } else {
@@ -897,13 +897,13 @@ public class ExpressionParser {
     return start;
   }
 
-  public PsiBuilder.Marker parseArgumentList(final PsiBuilder builder) {
-    final PsiBuilder.Marker list = builder.mark();
+  public PsiBuilder.Marker parseArgumentList( PsiBuilder builder) {
+    PsiBuilder.Marker list = builder.mark();
     builder.advanceLexer();
 
     boolean first = true;
     while (true) {
-      final IElementType tokenType = builder.getTokenType();
+      IElementType tokenType = builder.getTokenType();
       if (first && (ARGS_LIST_END.contains(tokenType) || builder.eof())) {
         break;
       }
@@ -923,7 +923,7 @@ public class ExpressionParser {
       }
       first = false;
 
-      final PsiBuilder.Marker arg = parse(builder);
+      PsiBuilder.Marker arg = parse(builder);
       if (arg == null) {
         if (!hasError) {
           error(builder, JavaErrorBundle.message("expected.expression"));
@@ -938,7 +938,7 @@ public class ExpressionParser {
       }
     }
 
-    final boolean closed = expectOrError(builder, JavaTokenType.RPARENTH, "expected.rparen");
+    boolean closed = expectOrError(builder, JavaTokenType.RPARENTH, "expected.rparen");
 
     list.done(JavaElementType.EXPRESSION_LIST);
     if (!closed) {
@@ -947,12 +947,12 @@ public class ExpressionParser {
     return list;
   }
 
-  private static void emptyExpression(final PsiBuilder builder) {
+  private static void emptyExpression( PsiBuilder builder) {
     emptyElement(builder, JavaElementType.EMPTY_EXPRESSION);
   }
 
   @Nullable
-  private static IElementType getGtTokenType(final PsiBuilder builder) {
+  private static IElementType getGtTokenType( PsiBuilder builder) {
     IElementType tokenType = builder.getTokenType();
     if (tokenType != JavaTokenType.GT) {
       return tokenType;
@@ -977,8 +977,8 @@ public class ExpressionParser {
     return tokenType;
   }
 
-  private static void advanceGtToken(final PsiBuilder builder, final IElementType type) {
-    final PsiBuilder.Marker gtToken = builder.mark();
+  private static void advanceGtToken( PsiBuilder builder, IElementType type) {
+    PsiBuilder.Marker gtToken = builder.mark();
 
     if (type == JavaTokenType.GTGTGTEQ) {
       advance(builder, 4);

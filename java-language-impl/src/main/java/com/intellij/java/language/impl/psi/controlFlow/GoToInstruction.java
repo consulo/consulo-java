@@ -41,7 +41,7 @@ public class GoToInstruction extends BranchingInstruction
 
 	public String toString()
 	{
-		final String sRole = "[" + role.toString() + "]";
+		String sRole = "[" + role.toString() + "]";
 		return "GOTO " + sRole + " " + offset + (isReturn ? " RETURN" : "");
 	}
 

@@ -83,9 +83,9 @@ public class RemoteConnection {
   }
 
   public String getLaunchCommandLine() {
-    final String address = getAddress();
-    final boolean shmem = !isUseSockets();
-    final boolean serverMode = isServerMode();
+    String address = getAddress();
+    boolean shmem = !isUseSockets();
+    boolean serverMode = isServerMode();
 
     String result;
     if (shmem) {
@@ -109,8 +109,8 @@ public class RemoteConnection {
       if (serverMode) {
         String localHostName = "<host name>:";
         try {
-          final InetAddress localAddress = InetAddress.getLocalHost();
-          final String name = localAddress.getCanonicalHostName();
+          InetAddress localAddress = InetAddress.getLocalHost();
+          String name = localAddress.getCanonicalHostName();
           if (name != null) {
             localHostName = name + ":";
           }

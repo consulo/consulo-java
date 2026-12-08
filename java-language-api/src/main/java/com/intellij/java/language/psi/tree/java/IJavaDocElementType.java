@@ -19,7 +19,7 @@ import com.intellij.java.language.JavaLanguage;
 import consulo.language.ast.IElementType;
 
 public class IJavaDocElementType extends IElementType {
-  public IJavaDocElementType(final String debugName) {
+  public IJavaDocElementType( String debugName) {
     super(debugName, JavaLanguage.INSTANCE);
   }
 }

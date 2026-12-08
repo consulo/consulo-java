@@ -66,9 +66,9 @@ public abstract class CachedEvaluator
 		myCache.clear();
 	}
 
-	protected Cache initEvaluatorAndChildrenExpression(final Project project)
+	protected Cache initEvaluatorAndChildrenExpression( Project project)
 	{
-		final Cache cache = new Cache();
+		Cache cache = new Cache();
 		try
 		{
 			Pair<PsiElement, PsiType> psiClassAndType = DebuggerUtilsImpl.getPsiClassAndType(getClassName(), project);
@@ -111,7 +111,7 @@ public abstract class CachedEvaluator
 		return context;
 	}
 
-	protected ExpressionEvaluator getEvaluator(final Project project) throws EvaluateException
+	protected ExpressionEvaluator getEvaluator( Project project) throws EvaluateException
 	{
 		Cache cache = myCache.get();
 		if(cache == null)
@@ -128,7 +128,7 @@ public abstract class CachedEvaluator
 	}
 
 	@Nullable
-	protected PsiExpression getPsiExpression(final Project project)
+	protected PsiExpression getPsiExpression( Project project)
 	{
 		Cache cache = myCache.get();
 		if(cache == null)

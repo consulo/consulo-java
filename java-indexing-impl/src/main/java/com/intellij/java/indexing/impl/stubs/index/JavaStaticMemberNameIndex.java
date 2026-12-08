@@ -43,7 +43,7 @@ public class JavaStaticMemberNameIndex extends StringStubIndexExtension<PsiMembe
     return JavaStubIndexKeys.JVM_STATIC_MEMBERS_NAMES;
   }
 
-  public Collection<PsiMember> getStaticMembers(final String name, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiMember> getStaticMembers( String name, Project project, ProjectAwareSearchScope scope) {
     return super.get(name, project, new JavaSourceFilterScope(scope));
   }
 }

@@ -20,7 +20,7 @@ public final class PrimitiveValueDescriptor extends InstanceValueDescriptor {
 
   @Override
   public String calcValueName() {
-    final Value value = getValue();
+    Value value = getValue();
     if (value == null) {
       return "value";
     }
@@ -33,12 +33,12 @@ public final class PrimitiveValueDescriptor extends InstanceValueDescriptor {
 
   @Override
   public PsiExpression getDescriptorEvaluation(DebuggerContext debuggerContext) throws EvaluateException {
-    final Value value = getValue();
+    Value value = getValue();
     if (value instanceof ObjectReference) {
       return super.getDescriptorEvaluation(debuggerContext);
     }
 
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(myProject).getElementFactory();
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(myProject).getElementFactory();
     return elementFactory.createExpressionFromText(value.toString(), ContextUtil.getContextElement(debuggerContext));
   }
 }

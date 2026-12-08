@@ -54,7 +54,7 @@ public class PsiFieldStubImpl extends StubBase<PsiField> implements PsiFieldStub
 		return isEnumConst(myFlags);
 	}
 
-	private static boolean isEnumConst(final byte flags)
+	private static boolean isEnumConst( byte flags)
 	{
 		return BitUtil.isSet(flags, ENUM_CONST);
 	}

@@ -39,7 +39,7 @@ public class ClsAnnotationImpl extends ClsRepositoryPsiElement<PsiAnnotationStub
   private final Supplier<ClsJavaCodeReferenceElementImpl> myReferenceElement;
   private final Supplier<ClsAnnotationParameterListImpl> myParameterList;
 
-  public ClsAnnotationImpl(final PsiAnnotationStub stub) {
+  public ClsAnnotationImpl( PsiAnnotationStub stub) {
     super(stub);
     myReferenceElement = LazyValue.atomicNotNull(() -> {
       String annotationText = getStub().getText();
@@ -108,7 +108,7 @@ public class ClsAnnotationImpl extends ClsRepositoryPsiElement<PsiAnnotationStub
 
   @Override
   @Nullable
-  public PsiAnnotationMemberValue findDeclaredAttributeValue(final String attributeName) {
+  public PsiAnnotationMemberValue findDeclaredAttributeValue( String attributeName) {
     return PsiImplUtil.findDeclaredAttributeValue(this, attributeName);
   }
 
@@ -119,7 +119,7 @@ public class ClsAnnotationImpl extends ClsRepositoryPsiElement<PsiAnnotationStub
 
   @Override
   public String getText() {
-    final StringBuilder buffer = new StringBuilder();
+    StringBuilder buffer = new StringBuilder();
     appendMirrorText(0, buffer);
     return buffer.toString();
   }

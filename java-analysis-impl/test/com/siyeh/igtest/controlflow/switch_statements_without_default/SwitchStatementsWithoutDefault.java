@@ -11,7 +11,7 @@ public class SwitchStatementsWithoutDefault
 
     public void fooBar()
     {
-        final int bar = m_bar;
+        int bar = m_bar;
         switch(bar)
         {
             case 3:

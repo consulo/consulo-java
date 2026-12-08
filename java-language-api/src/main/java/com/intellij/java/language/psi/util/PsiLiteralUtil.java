@@ -28,17 +28,17 @@ public final class PsiLiteralUtil {
     try {
       if (text.startsWith(HEX_PREFIX)) {
         // should fit in 32 bits
-        final long value = parseDigits(text.substring(2), 4, 32);
+        long value = parseDigits(text.substring(2), 4, 32);
         return Integer.valueOf((int) value);
       }
       if (text.startsWith(BIN_PREFIX)) {
         // should fit in 32 bits
-        final long value = parseDigits(text.substring(2), 1, 32);
+        long value = parseDigits(text.substring(2), 1, 32);
         return Integer.valueOf((int) value);
       }
       if (StringUtil.startsWithChar(text, '0')) {
         // should fit in 32 bits
-        final long value = parseDigits(text, 3, 32);
+        long value = parseDigits(text, 3, 32);
         return Integer.valueOf((int) value);
       }
       return parseIntegerNoPrefix(text);
@@ -49,7 +49,7 @@ public final class PsiLiteralUtil {
 
   @Nullable
   public static Integer parseIntegerNoPrefix(String text) {
-    final long l = Long.parseLong(text, 10);
+    long l = Long.parseLong(text, 10);
     if (text.equals(_2_IN_31) || l == (long) (int) l) {
       return Integer.valueOf((int) l);
     } else {
@@ -102,9 +102,9 @@ public final class PsiLiteralUtil {
 
   // convert text to number according to radix specified
   // if number is more than maxBits bits long, throws NumberFormatException
-  public static long parseDigits(final String text, final int bitsInRadix, final int maxBits) throws NumberFormatException {
-    final int radix = 1 << bitsInRadix;
-    final int textLength = text.length();
+  public static long parseDigits( String text, int bitsInRadix, int maxBits) throws NumberFormatException {
+    int radix = 1 << bitsInRadix;
+    int textLength = text.length();
     if (textLength == 0) {
       throw new NumberFormatException(text);
     }
@@ -112,7 +112,7 @@ public final class PsiLiteralUtil {
     if ((integer & (-1L << (maxBits - bitsInRadix))) != 0) {
       throw new NumberFormatException(text);
     }
-    final int lastDigit = Character.digit(text.charAt(textLength - 1), radix);
+    int lastDigit = Character.digit(text.charAt(textLength - 1), radix);
     if (lastDigit == -1) {
       throw new NumberFormatException(text);
     }
@@ -145,14 +145,14 @@ public final class PsiLiteralUtil {
    * @param text a string to convert
    * @return the converted string
    */
-  public static String charLiteralForCharString(final String text) {
-    final int length = text.length();
+  public static String charLiteralForCharString( String text) {
+    int length = text.length();
     if (length <= 1) {
       return text;
     }
 
-    final String character = text.substring(1, length - 1);
-    final String charLiteral;
+    String character = text.substring(1, length - 1);
+    String charLiteral;
     if ("'".equals(character)) {
       charLiteral = "'\\''";
     } else if ("\\\"".equals(character)) {

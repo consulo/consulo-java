@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 public class PsiFieldPattern extends PsiMemberPattern<PsiField, PsiFieldPattern>{
   public PsiFieldPattern() {
     super(new InitialPatternCondition<PsiField>(PsiField.class) {
-      public boolean accepts(@Nullable final Object o, final ProcessingContext context) {
+      public boolean accepts(@Nullable Object o, ProcessingContext context) {
         return o instanceof PsiField;
       }
     });

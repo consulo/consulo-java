@@ -43,7 +43,7 @@ public abstract class EditorEvaluationCommand<T> extends DebuggerContextCommandI
     private final DebuggerContextImpl myDebuggerContext;
 
     public EditorEvaluationCommand(@Nullable Editor editor, PsiElement expression, DebuggerContextImpl context,
-                                   final ProgressIndicator indicator) {
+                                   ProgressIndicator indicator) {
         super(context);
         Project project = expression.getProject();
         myProgressIndicator = indicator;
@@ -86,7 +86,7 @@ public abstract class EditorEvaluationCommand<T> extends DebuggerContextCommandI
         }
     }
 
-    public static void showEvaluationHint(final Editor myEditor, final PsiElement myElement, final EvaluateException e) {
+    public static void showEvaluationHint( Editor myEditor, PsiElement myElement, EvaluateException e) {
         if (myEditor.isDisposed() || !myEditor.getComponent().isVisible()) {
             return;
         }

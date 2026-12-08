@@ -44,7 +44,7 @@ public class DisableGC implements Evaluator
 
 	public Object evaluate(EvaluationContextImpl context) throws EvaluateException
 	{
-		final Object result = myDelegate.evaluate(context);
+		Object result = myDelegate.evaluate(context);
 		if(result instanceof ObjectReference)
 		{
 			context.getSuspendContext().keep((ObjectReference) result);

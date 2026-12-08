@@ -77,13 +77,13 @@ public class AddTypeArgumentsConditionalFix implements SyntheticIntentionAction 
             },
             ", "
         ) + ">";
-        final PsiExpression expression = myExpression.getMethodExpression().getQualifierExpression();
+        PsiExpression expression = myExpression.getMethodExpression().getQualifierExpression();
         String withTypeArgsText;
         if (expression != null) {
             withTypeArgsText = expression.getText();
         }
         else if (isInStaticContext(myExpression, null) || myMethod.isStatic()) {
-            final PsiClass aClass = myMethod.getContainingClass();
+            PsiClass aClass = myMethod.getContainingClass();
             LOG.assertTrue(aClass != null);
             withTypeArgsText = aClass.getQualifiedName();
         }
@@ -91,12 +91,12 @@ public class AddTypeArgumentsConditionalFix implements SyntheticIntentionAction 
             withTypeArgsText = "this";
         }
         withTypeArgsText += "." + typeArguments + myExpression.getMethodExpression().getReferenceName();
-        final PsiExpression withTypeArgs = JavaPsiFacade.getElementFactory(project)
+        PsiExpression withTypeArgs = JavaPsiFacade.getElementFactory(project)
             .createExpressionFromText(withTypeArgsText + myExpression.getArgumentList().getText(), myExpression);
         myExpression.replace(withTypeArgs);
     }
 
-    public static boolean isInStaticContext(PsiElement element, @Nullable final PsiClass aClass) {
+    public static boolean isInStaticContext(PsiElement element, @Nullable PsiClass aClass) {
         return PsiUtil.getEnclosingStaticElement(element, aClass) != null;
     }
 

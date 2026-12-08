@@ -552,10 +552,12 @@ public class ImportUtils {
                                                                  boolean strict,
                                                                  boolean checkOnDemand,
                                                                  boolean checkModules) {
-    final String shortName = ClassUtil.extractClassName(fqName);
-    final String packageName = ClassUtil.extractPackageName(fqName);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String shortName = ClassUtil.extractClassName(fqName);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String packageName = ClassUtil.extractPackageName(fqName);
     PsiClass importedClass = JavaPsiFacade.getInstance(javaFile.getProject()).findClass(packageName, javaFile.getResolveScope());
-    for (final PsiImportStatementBase importStatement : importStatements) {
+    for ( PsiImportStatementBase importStatement : importStatements) {
       if (!importStatement.isOnDemand()) {
         continue;
       }
@@ -590,24 +592,29 @@ public class ImportUtils {
         if (result.get() != null) return ThreeState.fromBoolean(result.get());
       }
       if (!checkOnDemand) continue;
-      final PsiJavaCodeReferenceElement importReference = importStatement.getImportReference();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaCodeReferenceElement importReference = importStatement.getImportReference();
       if (importReference == null) {
         continue;
       }
-      final String packageText = importReference.getText();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String packageText = importReference.getText();
       if (packageText.equals(packageName)) {
         continue;
       }
-      final PsiElement element = importReference.resolve();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = importReference.resolve();
       if (element instanceof PsiJavaPackage aPackage) {
         ThreeState state = hasOnDemandImportConflictInPackage(aPackage, shortName, javaFile, fqName, strict);
         if (state != ThreeState.UNSURE) return state;
       }
       else if (element instanceof PsiClass aClass) {
-        final PsiClass innerClass = aClass.findInnerClassByName(shortName, true);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass innerClass = aClass.findInnerClassByName(shortName, true);
         if (importStatement instanceof PsiImportStatement) {
           if (innerClass != null && PsiUtil.isAccessible(innerClass, javaFile, null)) {
-            final String qualifiedName = innerClass.getQualifiedName();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = innerClass.getQualifiedName();
             if (!fqName.equals(qualifiedName) && (!strict || containsConflictingReference(javaFile, qualifiedName))) {
               return ThreeState.YES;
             }
@@ -616,32 +623,39 @@ public class ImportUtils {
         else {
           if (innerClass != null && PsiUtil.isAccessible(innerClass, javaFile, null) &&
               innerClass.hasModifierProperty(PsiModifier.STATIC)) {
-            final String qualifiedName = innerClass.getQualifiedName();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = innerClass.getQualifiedName();
             if (!fqName.equals(qualifiedName) && (!strict || memberReferenced(innerClass, javaFile))) {
               return ThreeState.YES;
             }
           }
-          final PsiField field = aClass.findFieldByName(shortName, true);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiField field = aClass.findFieldByName(shortName, true);
           if (field != null && PsiUtil.isAccessible(field, javaFile, null) && field.hasModifierProperty(PsiModifier.STATIC)) {
-            final PsiClass containingClass = field.getContainingClass();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = field.getContainingClass();
             if (containingClass == null) {
               continue;
             }
-            final String qualifiedName = containingClass.getQualifiedName() + '.' + field.getName();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = containingClass.getQualifiedName() + '.' + field.getName();
             if (!fqName.equals(qualifiedName) && (!strict || memberReferenced(field, javaFile))) {
               return ThreeState.YES;
             }
           }
-          final PsiMethod[] methods = aClass.findMethodsByName(shortName, true);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod[] methods = aClass.findMethodsByName(shortName, true);
           for (PsiMethod method : methods) {
             if (!PsiUtil.isAccessible(method, javaFile, null) || !method.hasModifierProperty(PsiModifier.STATIC)) {
               continue;
             }
-            final PsiClass containingClass = method.getContainingClass();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = method.getContainingClass();
             if (containingClass == null) {
               continue;
             }
-            final String qualifiedName = containingClass.getQualifiedName() + '.' + method.getName();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = containingClass.getQualifiedName() + '.' + method.getName();
             boolean theSameMethod = fqName.equals(qualifiedName)
                                     ||
                                     //can reference through inheritances
@@ -671,9 +685,11 @@ public class ImportUtils {
       }
     }
     else {
-      final PsiClass[] classes = aPackage.findClassByShortName(shortName, containingFile.getResolveScope());
-      for (final PsiClass aClass : classes) {
-        final String qualifiedClassName = aClass.getQualifiedName();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass[] classes = aPackage.findClassByShortName(shortName, containingFile.getResolveScope());
+      for ( PsiClass aClass : classes) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedClassName = aClass.getQualifiedName();
         if (qualifiedClassName == null || fqName.equals(qualifiedClassName)) {
           return ThreeState.UNSURE;
         }

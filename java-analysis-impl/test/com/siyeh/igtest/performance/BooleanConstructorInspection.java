@@ -11,11 +11,11 @@ public class BooleanConstructorInspection
     public void foo() throws IOException
     {
         String x = "true";
-        final Boolean b0 = new Boolean(true && false);
-        final Boolean b1 = new Boolean(true);
-        final Boolean b2 = new Boolean(false);
-        final Boolean b3 = new Boolean("true");
-        final Boolean b4 = new Boolean("false");
-        final Boolean b5 = new Boolean(x);
+        Boolean b0 = new Boolean(true && false);
+        Boolean b1 = new Boolean(true);
+        Boolean b2 = new Boolean(false);
+        Boolean b3 = new Boolean("true");
+        Boolean b4 = new Boolean("false");
+        Boolean b5 = new Boolean(x);
     }
 }

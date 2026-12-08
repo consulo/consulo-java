@@ -59,7 +59,7 @@ public class WrapStringWithFileFix extends LocalQuickFixAndIntentionActionOnPsiE
         if (!(expression instanceof PsiExpression)) {
             return false;
         }
-        final PsiType type = ((PsiExpression) expression).getType();
+        PsiType type = ((PsiExpression) expression).getType();
         if (type == null) {
             return false;
         }
@@ -95,17 +95,17 @@ public class WrapStringWithFileFix extends LocalQuickFixAndIntentionActionOnPsiE
     public static class MyMethodArgumentFixerFactory extends ArgumentFixerActionFactory {
         @Nullable
         @Override
-        protected PsiExpression getModifiedArgument(final PsiExpression expression, final PsiType toType) throws IncorrectOperationException {
+        protected PsiExpression getModifiedArgument( PsiExpression expression, PsiType toType) throws IncorrectOperationException {
             return isStringType(expression) && toType.equalsToText(CommonClassNames.JAVA_IO_FILE) ? (PsiExpression) getModifiedExpression(expression) : null;
         }
 
         @Override
-        public boolean areTypesConvertible(final PsiType exprType, final PsiType parameterType, final PsiElement context) {
+        public boolean areTypesConvertible( PsiType exprType, PsiType parameterType, PsiElement context) {
             return parameterType.isConvertibleFrom(exprType) || (parameterType.equalsToText(CommonClassNames.JAVA_IO_FILE) && exprType.equalsToText(CommonClassNames.JAVA_LANG_STRING));
         }
 
         @Override
-        public MethodArgumentFix createFix(final PsiExpressionList list, final int i, final PsiType toType) {
+        public MethodArgumentFix createFix( PsiExpressionList list, int i, PsiType toType) {
             return new MyMethodArgumentFix(list, i, toType, this);
         }
     }

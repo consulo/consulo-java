@@ -75,7 +75,7 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
 
   @Override
   public int getTextOffset() {
-    final PsiElement element = getNameElement();
+    PsiElement element = getNameElement();
     return element != null ? element.getTextRange().getStartOffset() : getTextRange().getEndOffset();
   }
 
@@ -92,23 +92,23 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
    */
   public static @Nullable PsiClass getScope(PsiElement ref) {
     if (ref instanceof TreeElement) {
-      final TreeElement firstChildNode = ((TreeElement)ref).getFirstChildNode();
+      TreeElement firstChildNode = ((TreeElement)ref).getFirstChildNode();
       if (firstChildNode != null && firstChildNode.getElementType() == DOC_REFERENCE_HOLDER) {
-        final PsiElement firstChildPsi = SourceTreeToPsiMap.treeElementToPsi(firstChildNode.getFirstChildNode());
+        PsiElement firstChildPsi = SourceTreeToPsiMap.treeElementToPsi(firstChildNode.getFirstChildNode());
         if (firstChildPsi instanceof PsiJavaCodeReferenceElement) {
           PsiJavaCodeReferenceElement referenceElement = (PsiJavaCodeReferenceElement)firstChildPsi;
-          final PsiElement referencedElement = referenceElement.resolve();
+          PsiElement referencedElement = referenceElement.resolve();
           if (referencedElement instanceof PsiClass) return (PsiClass)referencedElement;
           return null;
         }
         else if (firstChildPsi instanceof PsiKeyword) {
-          final PsiKeyword keyword = (PsiKeyword)firstChildPsi;
+          PsiKeyword keyword = (PsiKeyword)firstChildPsi;
 
           if (keyword.getTokenType().equals(THIS_KEYWORD)) {
             return JavaResolveUtil.getContextClass(ref);
           }
           else if (keyword.getTokenType().equals(SUPER_KEYWORD)) {
-            final PsiClass contextClass = JavaResolveUtil.getContextClass(ref);
+            PsiClass contextClass = JavaResolveUtil.getContextClass(ref);
             if (contextClass != null) return contextClass.getSuperClass();
             return null;
           }
@@ -122,12 +122,12 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
                                         PsiClass scope,
                                         @Nullable String name,
                                         PsiMethod[] allMethods) {
-    final PsiClass superClass = scope.getSuperClass();
-    final PsiSubstitutor substitutor = superClass == null ? PsiSubstitutor.EMPTY :
+    PsiClass superClass = scope.getSuperClass();
+    PsiSubstitutor substitutor = superClass == null ? PsiSubstitutor.EMPTY :
                                        TypeConversionUtil.getSuperClassSubstitutor(superClass, scope, PsiSubstitutor.EMPTY);
 
-    final List<PsiMethod> candidates = new ArrayList<>(Arrays.asList(allMethods));
-    final Set<PsiMethod> filteredMethods = new HashSet<>();
+    List<PsiMethod> candidates = new ArrayList<>(Arrays.asList(allMethods));
+    Set<PsiMethod> filteredMethods = new HashSet<>();
 
     for (PsiMethod method : candidates) {
       if (filteredMethods.contains(method)) {
@@ -166,7 +166,7 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
   }
 
   public static PsiMethod[] getAllMethods(PsiClass scope, PsiElement place) {
-    final SmartList<PsiMethod> result = new SmartList<>();
+    SmartList<PsiMethod> result = new SmartList<>();
     scope.processDeclarations(new FilterScopeProcessor<>(new ElementFilter() {
       @Override
       public boolean isAcceptable(Object element, @Nullable PsiElement context) {
@@ -230,8 +230,8 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
    * @return The reference to a method or a ref
    */
   public static MethodOrFieldReference getReference(PsiElement element) {
-    final PsiClass scope = getScope(element);
-    final PsiElement nameElement = getNameElement(element);
+    PsiClass scope = getScope(element);
+    PsiElement nameElement = getNameElement(element);
     if (scope == null || nameElement == null) return new MethodOrFieldReference(element, PsiElement.EMPTY_ARRAY);
 
     MethodOrFieldReference psiReference = getReferenceInScope(element, scope, nameElement);
@@ -255,7 +255,7 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
                                                                                              PsiClass scope,
                                                                                              PsiElement element) {
     final String name = element.getText();
-    final String[] signature = getSignature(referringElement);
+    String[] signature = getSignature(referringElement);
 
     if (signature == null) {
       PsiField var = scope.findFieldByName(name, true);
@@ -264,11 +264,11 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
       }
     }
 
-    final MethodSignature methodSignature;
+    MethodSignature methodSignature;
     List<PsiType> types = null;
     if (signature != null) {
       types = new ArrayList<>(signature.length);
-      final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(element.getProject());
+      PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(element.getProject());
       for (String s : signature) {
         try {
           types.add(elementFactory.createTypeFromText(s, element));
@@ -374,18 +374,18 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
 
     @Override
     public String getCanonicalText() {
-      final PsiElement nameElement = getNameElement(myReferringElement);
+      PsiElement nameElement = getNameElement(myReferringElement);
       assert nameElement != null;
       return nameElement.getText();
     }
 
     @Override
     public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException {
-      final PsiElement nameElement = getNameElement(myReferringElement);
+      PsiElement nameElement = getNameElement(myReferringElement);
       assert nameElement != null;
-      final ASTNode treeElement = SourceTreeToPsiMap.psiToTreeNotNull(nameElement);
-      final CharTable charTableByTree = SharedImplUtil.findCharTableByTree(treeElement);
-      final LeafElement newToken =
+      ASTNode treeElement = SourceTreeToPsiMap.psiToTreeNotNull(nameElement);
+      CharTable charTableByTree = SharedImplUtil.findCharTableByTree(treeElement);
+      LeafElement newToken =
         Factory.createSingleLeafElement(DOC_TAG_VALUE_TOKEN, newElementName, charTableByTree, myReferringElement.getManager());
       ((CompositeElement)treeElement.getTreeParent()).replaceChildInternal(SourceTreeToPsiMap.psiToTreeNotNull(nameElement), newToken);
       return SourceTreeToPsiMap.treeToPsiNotNull(newToken);
@@ -394,15 +394,15 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
     @Override
     public PsiElement bindToElement(PsiElement element) throws IncorrectOperationException {
       if (isReferenceTo(element)) return myReferringElement;
-      final PsiElement nameElement = getNameElement(myReferringElement);
+      PsiElement nameElement = getNameElement(myReferringElement);
       assert nameElement != null;
-      final String name = nameElement.getText();
-      final String newName;
+      String name = nameElement.getText();
+      String newName;
 
-      final PsiMethod method;
-      final PsiField field;
-      final boolean hasSignature;
-      final PsiClass containingClass;
+      PsiMethod method;
+      PsiField field;
+      boolean hasSignature;
+      PsiClass containingClass;
       if (element instanceof PsiMethod) {
         method = (PsiMethod)element;
         hasSignature = getSignature(myReferringElement) != null;
@@ -418,7 +418,7 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
         throw new IncorrectOperationException();
       }
 
-      final PsiElement child = myReferringElement.getFirstChild();
+      PsiElement child = myReferringElement.getFirstChild();
       if (containingClass != null && child != null && child.getNode().getElementType() == JavaDocElementType.DOC_REFERENCE_HOLDER) {
         PsiElement ref = child.getFirstChild();
         if (ref instanceof PsiJavaCodeReferenceElement) {
@@ -444,7 +444,7 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
           newText.append(text, 0, text.indexOf('('));
         }
         else {
-          final int sharpIndex = text.indexOf('#');
+          int sharpIndex = text.indexOf('#');
           if (sharpIndex >= 0) {
             newText.append(text, 0, sharpIndex + 1);
           }
@@ -484,10 +484,10 @@ public class PsiDocMethodOrFieldRef extends CompositePsiElement implements PsiDo
 
     @Override
     public TextRange getRangeInElement() {
-      final ASTNode sharp = myReferringElement.getNode().findChildByType(DOC_TAG_VALUE_SHARP_TOKEN);
-      final PsiElement nextSibling = sharp == null ? myReferringElement.getFirstChild() : SourceTreeToPsiMap.treeToPsiNotNull(sharp).getNextSibling();
+      ASTNode sharp = myReferringElement.getNode().findChildByType(DOC_TAG_VALUE_SHARP_TOKEN);
+      PsiElement nextSibling = sharp == null ? myReferringElement.getFirstChild() : SourceTreeToPsiMap.treeToPsiNotNull(sharp).getNextSibling();
       if (nextSibling != null) {
-        final int startOffset = nextSibling.getTextRange().getStartOffset() - myReferringElement.getTextRange().getStartOffset();
+        int startOffset = nextSibling.getTextRange().getStartOffset() - myReferringElement.getTextRange().getStartOffset();
         int endOffset = nextSibling.getTextRange().getEndOffset() - myReferringElement.getTextRange().getStartOffset();
         return new TextRange(startOffset, endOffset);
       }

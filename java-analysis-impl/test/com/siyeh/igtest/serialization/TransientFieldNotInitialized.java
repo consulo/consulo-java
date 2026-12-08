@@ -11,12 +11,12 @@ public class TransientFieldNotInitialized implements Serializable {
 
     public static void main(String[] args)
             throws IOException, ClassNotFoundException {
-        final ByteArrayOutputStream byteOut = new ByteArrayOutputStream(1000);
-        final ObjectOutputStream out = new ObjectOutputStream(
+        ByteArrayOutputStream byteOut = new ByteArrayOutputStream(1000);
+        ObjectOutputStream out = new ObjectOutputStream(
                 byteOut);
         out.writeObject(new TransientFieldNotInitialized());
-        final byte[] bytes = byteOut.toByteArray();
-        final ObjectInputStream in = new ObjectInputStream(
+        byte[] bytes = byteOut.toByteArray();
+        ObjectInputStream in = new ObjectInputStream(
                 new ByteArrayInputStream(bytes));
         TransientFieldNotInitialized test = (TransientFieldNotInitialized) in.readObject();
         System.out.println("test: " + test.s);

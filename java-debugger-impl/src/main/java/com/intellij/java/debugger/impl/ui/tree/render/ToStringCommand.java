@@ -41,10 +41,10 @@ public abstract class ToStringCommand implements SuspendContextCommand {
   public void action() {
     if(myIsEvaluated) return;
     try {
-      final String valueAsString = DebuggerUtils.getValueAsString(myEvaluationContext, myValue);
+      String valueAsString = DebuggerUtils.getValueAsString(myEvaluationContext, myValue);
       evaluationResult(valueAsString);
     } 
-    catch(final EvaluateException ex) {
+    catch( EvaluateException ex) {
       evaluationError(ex.getMessage());
     }
   }

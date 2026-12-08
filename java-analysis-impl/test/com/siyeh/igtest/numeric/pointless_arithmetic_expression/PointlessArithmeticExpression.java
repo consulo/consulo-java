@@ -7,8 +7,8 @@ public class PointlessArithmeticExpression
 
     public static void main(String[] args)
     {
-        final int i = 2;
-        final int j = i + 0;
+        int i = 2;
+        int j = i + 0;
         System.out.println(j);
         int k = 0+j;
         System.out.println(k);

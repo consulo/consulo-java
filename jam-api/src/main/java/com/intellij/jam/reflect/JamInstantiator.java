@@ -29,7 +29,7 @@ public abstract class JamInstantiator<Psi extends PsiElement, Jam extends JamEle
 
   public abstract Jam instantiate(PsiElementRef<Psi> ref);
 
-  public static <Psi extends PsiElement, Jam extends JamElement> JamInstantiator<Psi, Jam> proxied(final Class<Jam> jamClass) {
+  public static <Psi extends PsiElement, Jam extends JamElement> JamInstantiator<Psi, Jam> proxied( Class<Jam> jamClass) {
     final Function<PsiElementRef,Jam> function = JamClassGenerator.getInstance().generateJamElementFactory(jamClass);
     return new JamInstantiator<Psi, Jam>() {
       @Override

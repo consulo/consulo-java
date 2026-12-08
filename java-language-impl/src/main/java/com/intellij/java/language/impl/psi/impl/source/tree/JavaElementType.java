@@ -42,11 +42,11 @@ public interface JavaElementType {
   class JavaCompositeElementType extends IJavaElementType implements ICompositeElementType {
     private final Supplier<? extends ASTNode> myFactory;
 
-    private JavaCompositeElementType(final String debugName, final Supplier<? extends ASTNode> factory) {
+    private JavaCompositeElementType( String debugName, Supplier<? extends ASTNode> factory) {
       this(debugName, factory, false);
     }
 
-    private JavaCompositeElementType(final String debugName, final Supplier<? extends ASTNode> factory, final boolean leftBound) {
+    private JavaCompositeElementType( String debugName, Supplier<? extends ASTNode> factory, boolean leftBound) {
       super(debugName, leftBound);
       myFactory = factory;
     }
@@ -182,7 +182,7 @@ public interface JavaElementType {
     }
 
     @Override
-    public ASTNode createNode(final CharSequence text) {
+    public ASTNode createNode( CharSequence text) {
       return new PsiCodeBlockImpl(text);
     }
 
@@ -192,21 +192,21 @@ public interface JavaElementType {
     }
 
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
-      final PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
+    public ASTNode parseContents( ASTNode chameleon) {
+      PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
       JavaParser.INSTANCE.getStatementParser().parseCodeBlockDeep(builder, true);
       return builder.getTreeBuilt().getFirstChildNode();
     }
 
     @Override
-    public FlyweightCapableTreeStructure<LighterASTNode> parseContents(final LighterLazyParseableNode chameleon) {
-      final PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
+    public FlyweightCapableTreeStructure<LighterASTNode> parseContents( LighterLazyParseableNode chameleon) {
+      PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
       JavaParser.INSTANCE.getStatementParser().parseCodeBlockDeep(builder, true);
       return builder.getLightTree();
     }
 
     @Override
-    public int getErrorsCount(final CharSequence seq, Language fileLanguage, final Project project) {
+    public int getErrorsCount( CharSequence seq, Language fileLanguage, Project project) {
       Lexer lexer = new JavaLexer(LanguageLevel.HIGHEST);
       return hasProperBraceBalance(seq, lexer, JavaTokenType.LBRACE, JavaTokenType.RBRACE) ? NO_ERRORS : FATAL_ERROR;
     }
@@ -268,7 +268,7 @@ public interface JavaElementType {
 
     @Nullable
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
+    public ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragment(chameleon, myParser);
     }
   };
@@ -278,7 +278,7 @@ public interface JavaElementType {
 
     @Nullable
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
+    public ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragment(chameleon, myParser);
     }
   };
@@ -289,7 +289,7 @@ public interface JavaElementType {
 
     @Nullable
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
+    public ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragment(chameleon, myParser);
     }
   };
@@ -307,7 +307,7 @@ public interface JavaElementType {
 
     private final JavaParserUtil.ParserWrapper myParser = new JavaParserUtil.ParserWrapper() {
       @Override
-      public void parse(final PsiBuilder builder) {
+      public void parse( PsiBuilder builder) {
         int flags = ReferenceParser.EAT_LAST_DOT | ReferenceParser.ELLIPSIS | ReferenceParser.WILDCARD | myFlags;
         JavaParser.INSTANCE.getReferenceParser().parseType(builder, flags);
       }
@@ -315,7 +315,7 @@ public interface JavaElementType {
 
     @Nullable
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
+    public ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragment(chameleon, myParser);
     }
   }
@@ -333,9 +333,9 @@ public interface JavaElementType {
 
     @Nullable
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
+    public ASTNode parseContents( ASTNode chameleon) {
       assert chameleon instanceof JavaDummyElement : chameleon;
-      final JavaDummyElement dummyElement = (JavaDummyElement)chameleon;
+      JavaDummyElement dummyElement = (JavaDummyElement)chameleon;
       return JavaParserUtil.parseFragment(chameleon, dummyElement.getParser(), dummyElement.consumeAll(), dummyElement.getLanguageLevel());
     }
   }

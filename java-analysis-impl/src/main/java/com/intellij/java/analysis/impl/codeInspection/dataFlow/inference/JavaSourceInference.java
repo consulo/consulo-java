@@ -179,7 +179,7 @@ public class JavaSourceInference {
   private static List<StandardMethodContract> postProcessContracts(List<StandardMethodContract> contracts, PsiMethod method,
                                                                    Nullability nullability,
                                                                    IntPredicate notNullParameter) {
-    final PsiType returnType = method.getReturnType();
+    PsiType returnType = method.getReturnType();
     if (returnType != null && !(returnType instanceof PsiPrimitiveType)) {
       contracts = boxReturnValues(contracts);
     }

@@ -66,15 +66,15 @@ public class TipManager implements Disposable, PopupMenuListener {
                 hideTooltip(true);
                 return false;
             }
-            final Component eventOriginator = e.getComponent();
+            Component eventOriginator = e.getComponent();
             if (eventOriginator == null) {
                 return false;
             }
-            final Point point = e.getPoint();
+            Point point = e.getPoint();
             SwingUtilities.convertPointToScreen(point, eventOriginator);
 
-            final Rectangle bounds = myCurrentTooltip.getBounds();
-            final Point tooltipLocationOnScreen = myCurrentTooltip.getLocationOnScreen();
+            Rectangle bounds = myCurrentTooltip.getBounds();
+            Point tooltipLocationOnScreen = myCurrentTooltip.getLocationOnScreen();
             bounds.setLocation(tooltipLocationOnScreen.x, tooltipLocationOnScreen.y);
 
             return bounds.contains(point);
@@ -86,12 +86,12 @@ public class TipManager implements Disposable, PopupMenuListener {
 
     private class MyMouseListener extends MouseAdapter implements Weighted {
         @Override
-        public void mouseExited(final MouseEvent e) {
+        public void mouseExited( MouseEvent e) {
             myInsideComponent = false;
         }
 
         @Override
-        public void mousePressed(final MouseEvent e) {
+        public void mousePressed( MouseEvent e) {
             if (myInsideComponent) {
                 hideTooltip(true);
             }
@@ -103,7 +103,7 @@ public class TipManager implements Disposable, PopupMenuListener {
         }
 
         @Override
-        public void mouseEntered(final MouseEvent e) {
+        public void mouseEntered( MouseEvent e) {
             myInsideComponent = true;
         }
     }
@@ -121,21 +121,21 @@ public class TipManager implements Disposable, PopupMenuListener {
     }
 
     @Override
-    public void popupMenuWillBecomeVisible(final PopupMenuEvent e) {
+    public void popupMenuWillBecomeVisible( PopupMenuEvent e) {
         myPopupShown = true;
     }
 
     @Override
-    public void popupMenuWillBecomeInvisible(final PopupMenuEvent e) {
+    public void popupMenuWillBecomeInvisible( PopupMenuEvent e) {
         onPopupClosed(e);
     }
 
     @Override
-    public void popupMenuCanceled(final PopupMenuEvent e) {
+    public void popupMenuCanceled( PopupMenuEvent e) {
         onPopupClosed(e);
     }
 
-    private void onPopupClosed(final PopupMenuEvent e) {
+    private void onPopupClosed( PopupMenuEvent e) {
         myPopupShown = false;
         if (e.getSource() instanceof JPopupMenu) {
             ((JPopupMenu) e.getSource()).removePopupMenuListener(this);
@@ -144,7 +144,7 @@ public class TipManager implements Disposable, PopupMenuListener {
 
     private class MyMouseMotionListener extends MouseMotionAdapter implements Weighted {
         @Override
-        public void mouseMoved(final MouseEvent e) {
+        public void mouseMoved( MouseEvent e) {
             myLastMouseEvent = e;
 
             if (!myComponent.isShowing()) {
@@ -171,9 +171,9 @@ public class TipManager implements Disposable, PopupMenuListener {
         }
     }
 
-    private boolean isInsideComponent(final MouseEvent e) {
-        final Rectangle compBounds = myComponent.getVisibleRect();
-        final Point compPoint = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), myComponent);
+    private boolean isInsideComponent( MouseEvent e) {
+        Rectangle compBounds = myComponent.getVisibleRect();
+        Point compPoint = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), myComponent);
 
         return compBounds.contains(compPoint);
     }
@@ -231,8 +231,8 @@ public class TipManager implements Disposable, PopupMenuListener {
 
         if (myComponent.isShowing()) {
             PopupFactory popupFactory = PopupFactory.getSharedInstance();
-            final Point location = convertedEvent.getPoint();
-            final Component sourceComponent = convertedEvent.getComponent();
+            Point location = convertedEvent.getPoint();
+            Component sourceComponent = convertedEvent.getComponent();
             if (sourceComponent != null) {
                 SwingUtilities.convertPointToScreen(location, sourceComponent);
             }
@@ -285,7 +285,7 @@ public class TipManager implements Disposable, PopupMenuListener {
 
     private IdeGlassPane myGP;
 
-    public TipManager(final JComponent component, TipFactory factory) {
+    public TipManager( JComponent component, TipFactory factory) {
         myTipFactory = factory;
         myComponent = component;
 
@@ -398,7 +398,7 @@ public class TipManager implements Disposable, PopupMenuListener {
             }
 
             if (event.getID() == MouseEvent.MOUSE_MOVED) {
-                final MouseEvent me = (MouseEvent) event;
+                MouseEvent me = (MouseEvent) event;
                 if (isInsideTooltip(me)) {
                     myHideAlarm.cancelAllRequests();
                 }

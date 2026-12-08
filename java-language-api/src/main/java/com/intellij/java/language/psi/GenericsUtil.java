@@ -82,21 +82,21 @@ public class GenericsUtil {
         }
 
         if (type1 instanceof PsiArrayType && type2 instanceof PsiArrayType) {
-            final PsiType componentType1 = ((PsiArrayType) type1).getComponentType();
-            final PsiType componentType2 = ((PsiArrayType) type2).getComponentType();
-            final PsiType componentType = getLeastUpperBound(componentType1, componentType2, compared, manager);
+            PsiType componentType1 = ((PsiArrayType) type1).getComponentType();
+            PsiType componentType2 = ((PsiArrayType) type2).getComponentType();
+            PsiType componentType = getLeastUpperBound(componentType1, componentType2, compared, manager);
             if (componentType1 instanceof PsiPrimitiveType && componentType2 instanceof PsiPrimitiveType && componentType.equalsToText(CommonClassNames.JAVA_LANG_OBJECT)) {
-                final PsiElementFactory factory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();
-                final GlobalSearchScope resolveScope = GlobalSearchScope.allScope(manager.getProject());
-                final PsiClassType cloneable = factory.createTypeByFQClassName(CommonClassNames.JAVA_LANG_CLONEABLE, resolveScope);
-                final PsiClassType serializable = factory.createTypeByFQClassName(CommonClassNames.JAVA_IO_SERIALIZABLE, resolveScope);
+                PsiElementFactory factory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();
+                GlobalSearchScope resolveScope = GlobalSearchScope.allScope(manager.getProject());
+                PsiClassType cloneable = factory.createTypeByFQClassName(CommonClassNames.JAVA_LANG_CLONEABLE, resolveScope);
+                PsiClassType serializable = factory.createTypeByFQClassName(CommonClassNames.JAVA_IO_SERIALIZABLE, resolveScope);
                 return PsiIntersectionType.createIntersection(componentType, cloneable, serializable);
             }
             return componentType.createArrayType();
         }
         if (type1 instanceof PsiIntersectionType) {
             Set<PsiType> newConjuncts = new LinkedHashSet<>();
-            final PsiType[] conjuncts = ((PsiIntersectionType) type1).getConjuncts();
+            PsiType[] conjuncts = ((PsiIntersectionType) type1).getConjuncts();
             for (PsiType type : conjuncts) {
                 newConjuncts.add(getLeastUpperBound(type, type2, compared, manager));
             }
@@ -119,7 +119,7 @@ public class GenericsUtil {
                 return PsiType.getJavaLangObject(manager, aClass.getResolveScope());
             }
 
-            final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();
+            PsiElementFactory elementFactory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();
             PsiClassType[] conjuncts = new PsiClassType[supers.length];
             for (int i = 0; i < supers.length; i++) {
                 PsiClass aSuper = supers[i];
@@ -127,7 +127,7 @@ public class GenericsUtil {
                 PsiSubstitutor subst2 = TypeConversionUtil.getSuperClassSubstitutor(aSuper, bClass, classResolveResult2.getSubstitutor());
                 PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
 
-                final Couple<PsiType> types = Couple.of(elementFactory.createType(aSuper, subst1), elementFactory.createType(aSuper, subst2));
+                Couple<PsiType> types = Couple.of(elementFactory.createType(aSuper, subst1), elementFactory.createType(aSuper, subst2));
 
                 for (PsiTypeParameter parameter : PsiUtil.typeParametersIterable(aSuper)) {
                     PsiType mapping1 = subst1.substitute(parameter);
@@ -175,13 +175,13 @@ public class GenericsUtil {
     private static PsiType getLeastContainingTypeArgument(PsiType type1, PsiType type2, Set<Couple<PsiType>> compared, PsiManager manager) {
         if (type1 instanceof PsiWildcardType) {
             PsiWildcardType wild1 = (PsiWildcardType) type1;
-            final PsiType bound1 = wild1.getBound();
+            PsiType bound1 = wild1.getBound();
             if (bound1 == null) {
                 return type1;
             }
             if (type2 instanceof PsiWildcardType) {
                 PsiWildcardType wild2 = (PsiWildcardType) type2;
-                final PsiType bound2 = wild2.getBound();
+                PsiType bound2 = wild2.getBound();
                 if (bound2 == null) {
                     return type2;
                 }
@@ -224,7 +224,7 @@ public class GenericsUtil {
             addSuper(supers, aClass);
         }
         else {
-            final PsiClass[] aSupers = aClass.getSupers();
+            PsiClass[] aSupers = aClass.getSupers();
             for (PsiClass aSuper : aSupers) {
                 if (visited.add(aSuper)) {
                     getLeastUpperClassesInner(aSuper, bClass, supers, visited);
@@ -233,7 +233,7 @@ public class GenericsUtil {
         }
     }
 
-    private static void addSuper(final Set<PsiClass> supers, final PsiClass classToAdd) {
+    private static void addSuper( Set<PsiClass> supers, PsiClass classToAdd) {
         for (Iterator<PsiClass> iterator = supers.iterator(); iterator.hasNext(); ) {
             PsiClass superClass = iterator.next();
             if (InheritanceUtil.isInheritorOrSelf(superClass, classToAdd, true)) {
@@ -247,18 +247,18 @@ public class GenericsUtil {
         supers.add(classToAdd);
     }
 
-    public static boolean isTypeArgumentsApplicable(final PsiTypeParameter[] typeParams, final PsiSubstitutor substitutor, final PsiElement context) {
+    public static boolean isTypeArgumentsApplicable( PsiTypeParameter[] typeParams, PsiSubstitutor substitutor, PsiElement context) {
         return isTypeArgumentsApplicable(typeParams, substitutor, context, true);
     }
 
-    public static boolean isTypeArgumentsApplicable(final PsiTypeParameter[] typeParams, final PsiSubstitutor substitutor, final PsiElement context, final boolean allowUncheckedConversion) {
+    public static boolean isTypeArgumentsApplicable( PsiTypeParameter[] typeParams, PsiSubstitutor substitutor, PsiElement context, boolean allowUncheckedConversion) {
         return findTypeParameterWithBoundError(typeParams, substitutor, context, allowUncheckedConversion) == null;
     }
 
-    public static Pair<PsiTypeParameter, PsiType> findTypeParameterWithBoundError(final PsiTypeParameter[] typeParams,
-                                                                                  final PsiSubstitutor substitutor,
-                                                                                  final PsiElement context,
-                                                                                  final boolean allowUncheckedConversion) {
+    public static Pair<PsiTypeParameter, PsiType> findTypeParameterWithBoundError( PsiTypeParameter[] typeParams,
+                                                                                  PsiSubstitutor substitutor,
+                                                                                  PsiElement context,
+                                                                                  boolean allowUncheckedConversion) {
         for (PsiTypeParameter typeParameter : typeParams) {
             PsiType boundError = findTypeParameterBoundError(typeParameter, typeParameter.getExtendsListTypes(), substitutor, context, allowUncheckedConversion);
             if (boundError != null) {
@@ -329,8 +329,8 @@ public class GenericsUtil {
             }
 
             @Override
-            public PsiType visitWildcardType(final PsiWildcardType wildcardType) {
-                final PsiType bound = wildcardType.getBound();
+            public PsiType visitWildcardType( PsiWildcardType wildcardType) {
+                PsiType bound = wildcardType.getBound();
                 PsiManager manager = wildcardType.getManager();
                 if (bound != null) {
 
@@ -338,7 +338,7 @@ public class GenericsUtil {
                         return PsiWildcardType.createUnbounded(manager);
                     }
 
-                    final PsiType acceptedBound = bound.accept(this);
+                    PsiType acceptedBound = bound.accept(this);
                     if (acceptedBound instanceof PsiWildcardType) {
                         if (((PsiWildcardType) acceptedBound).isExtends() != wildcardType.isExtends()) {
                             return PsiWildcardType.createUnbounded(manager);
@@ -383,7 +383,7 @@ public class GenericsUtil {
                         toPut = null;
                     }
                     else {
-                        final PsiType accepted = typeArgument.accept(this);
+                        PsiType accepted = typeArgument.accept(this);
                         if (typeArgument instanceof PsiIntersectionType && !(accepted instanceof PsiWildcardType)) {
                             toPut = PsiWildcardType.createExtends(typeParameter.getManager(), accepted);
                         }
@@ -421,13 +421,13 @@ public class GenericsUtil {
         return transformed;
     }
 
-    public static PsiSubstitutor substituteByParameterName(final PsiClass psiClass, final PsiSubstitutor parentSubstitutor) {
+    public static PsiSubstitutor substituteByParameterName( PsiClass psiClass, PsiSubstitutor parentSubstitutor) {
 
-        final Map<PsiTypeParameter, PsiType> substitutionMap = parentSubstitutor.getSubstitutionMap();
-        final List<PsiType> result = new ArrayList<>(substitutionMap.size());
+        Map<PsiTypeParameter, PsiType> substitutionMap = parentSubstitutor.getSubstitutionMap();
+        List<PsiType> result = new ArrayList<>(substitutionMap.size());
         for (PsiTypeParameter typeParameter : psiClass.getTypeParameters()) {
-            final String name = typeParameter.getName();
-            final PsiTypeParameter key = ContainerUtil.find(substitutionMap.keySet(), psiTypeParameter -> name.equals(psiTypeParameter.getName()));
+            String name = typeParameter.getName();
+            PsiTypeParameter key = ContainerUtil.find(substitutionMap.keySet(), psiTypeParameter -> name.equals(psiTypeParameter.getName()));
             if (key != null) {
                 result.add(substitutionMap.get(key));
             }
@@ -439,11 +439,11 @@ public class GenericsUtil {
         return eliminateWildcards(type, true);
     }
 
-    public static PsiType eliminateWildcards(PsiType type, final boolean eliminateInTypeArguments) {
+    public static PsiType eliminateWildcards(PsiType type, boolean eliminateInTypeArguments) {
         return eliminateWildcards(type, eliminateInTypeArguments, !eliminateInTypeArguments);
     }
 
-    public static PsiType eliminateWildcards(PsiType type, final boolean eliminateInTypeArguments, boolean eliminateCapturedWildcards) {
+    public static PsiType eliminateWildcards(PsiType type, boolean eliminateInTypeArguments, boolean eliminateCapturedWildcards) {
         if (eliminateInTypeArguments && type instanceof PsiClassType) {
             PsiClassType classType = (PsiClassType) type;
             JavaResolveResult resolveResult = classType.resolveGenerics();
@@ -475,7 +475,7 @@ public class GenericsUtil {
             return eliminateWildcards(((PsiArrayType) type).getComponentType(), false).createArrayType();
         }
         else if (type instanceof PsiWildcardType) {
-            final PsiType bound = ((PsiWildcardType) type).getBound();
+            PsiType bound = ((PsiWildcardType) type).getBound();
             return eliminateWildcards(bound != null ? bound : ((PsiWildcardType) type).getExtendsBound(), false);//object
         }
         else if (type instanceof PsiCapturedWildcardType && eliminateCapturedWildcards) {
@@ -502,7 +502,7 @@ public class GenericsUtil {
                 return checkExtendsWildcardCaptureFailure((PsiWildcardType) type, bound);
             }
             else if (((PsiWildcardType) type).isSuper()) {
-                final PsiType superBound = ((PsiWildcardType) type).getSuperBound();
+                PsiType superBound = ((PsiWildcardType) type).getSuperBound();
                 if (PsiUtil.resolveClassInType(superBound) instanceof PsiTypeParameter) {
                     return TypesDistinctProver.provablyDistinct(type, bound);
                 }
@@ -526,7 +526,7 @@ public class GenericsUtil {
     //JLS 5.1.10
     private static boolean checkExtendsWildcardCaptureFailure(PsiWildcardType type, PsiType bound) {
         LOG.assertTrue(type.isExtends());
-        final PsiType extendsBound = type.getExtendsBound();
+        PsiType extendsBound = type.getExtendsBound();
         PsiType boundBound = bound;
         if (bound instanceof PsiWildcardType) {
             if (((PsiWildcardType) bound).isBounded()) {
@@ -537,8 +537,8 @@ public class GenericsUtil {
             }
         }
 
-        final PsiClass extendsBoundClass = PsiUtil.resolveClassInClassTypeOnly(extendsBound);
-        final PsiClass boundBoundClass = PsiUtil.resolveClassInClassTypeOnly(boundBound);
+        PsiClass extendsBoundClass = PsiUtil.resolveClassInClassTypeOnly(extendsBound);
+        PsiClass boundBoundClass = PsiUtil.resolveClassInClassTypeOnly(boundBound);
         if (boundBoundClass != null && extendsBoundClass != null && !boundBoundClass.isInterface() && !extendsBoundClass.isInterface()) {
             return !InheritanceUtil.isInheritorOrSelf(boundBoundClass, extendsBoundClass, true) && !InheritanceUtil.isInheritorOrSelf(extendsBoundClass, boundBoundClass, true);
         }
@@ -546,10 +546,10 @@ public class GenericsUtil {
         return !TypeConversionUtil.areTypesConvertible(boundBound, extendsBound) && !TypeConversionUtil.areTypesConvertible(extendsBound, boundBound);
     }
 
-    private static boolean checkNotAssignable(final PsiType bound, final PsiType type, final boolean allowUncheckedConversion) {
+    private static boolean checkNotAssignable( PsiType bound, PsiType type, boolean allowUncheckedConversion) {
         if (bound instanceof PsiWildcardType) {
             if (((PsiWildcardType) bound).isBounded()) {
-                final PsiType boundBound = ((PsiWildcardType) bound).isExtends() ? ((PsiWildcardType) bound).getExtendsBound() : ((PsiWildcardType) bound).getSuperBound();
+                PsiType boundBound = ((PsiWildcardType) bound).isExtends() ? ((PsiWildcardType) bound).getExtendsBound() : ((PsiWildcardType) bound).getSuperBound();
                 return !TypeConversionUtil.isAssignable(boundBound, type, allowUncheckedConversion);
             }
             else {
@@ -562,16 +562,16 @@ public class GenericsUtil {
     }
 
     public static boolean isGenericReference(PsiJavaCodeReferenceElement referenceElement, PsiJavaCodeReferenceElement qualifierElement) {
-        final PsiReferenceParameterList qualifierParameterList = qualifierElement.getParameterList();
+        PsiReferenceParameterList qualifierParameterList = qualifierElement.getParameterList();
         if (qualifierParameterList != null) {
-            final PsiTypeElement[] typeParameterElements = qualifierParameterList.getTypeParameterElements();
+            PsiTypeElement[] typeParameterElements = qualifierParameterList.getTypeParameterElements();
             if (typeParameterElements.length > 0) {
                 return true;
             }
         }
-        final PsiReferenceParameterList parameterList = referenceElement.getParameterList();
+        PsiReferenceParameterList parameterList = referenceElement.getParameterList();
         if (parameterList != null) {
-            final PsiTypeElement[] typeParameterElements = parameterList.getTypeParameterElements();
+            PsiTypeElement[] typeParameterElements = parameterList.getTypeParameterElements();
             if (typeParameterElements.length > 0) {
                 return true;
             }

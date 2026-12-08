@@ -115,14 +115,14 @@ public class InstrumentationBreakpointTransformer {
 
     private static class BreakpointInstrumentalist implements ClassFileTransformer {
         @Override
-        public byte[] transform(final ClassLoader loader, final String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+        public byte[] transform( ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
             if (!myClassesWithBreakpoints.contains(className)) {
                 return null;
             }
 
             final List<Integer> successIds = new ArrayList<>();
 
-            final byte[] resultBytecode;
+            byte[] resultBytecode;
             try {
                 String[][] infoTable = requestInstrumentedInfo(className);
                 if (infoTable.length == 0) {
@@ -178,7 +178,7 @@ public class InstrumentationBreakpointTransformer {
                     @Override
                     public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
                         MethodVisitor superMethodVisitor = super.visitMethod(access, name, descriptor, signature, exceptions);
-                        final Map<Integer, InstrumentationBreakpointInfo> lineNumbers = getLineNumbers(name, methods);
+                        Map<Integer, InstrumentationBreakpointInfo> lineNumbers = getLineNumbers(name, methods);
                         if (lineNumbers == null || lineNumbers.isEmpty()) {
                             return superMethodVisitor;
                         }
@@ -386,7 +386,7 @@ public class InstrumentationBreakpointTransformer {
     }
 
     private static Map<Integer, InstrumentationBreakpointMappingInfo> collectArgumentMapping(String owner, MethodNode method, Map<Integer, InstrumentationBreakpointInfo> lineNumbers) {
-        final Map<Integer, InstrumentationBreakpointMappingInfo> remappingInfo = new HashMap<>();
+        Map<Integer, InstrumentationBreakpointMappingInfo> remappingInfo = new HashMap<>();
         Frame<BasicValue>[] frames = analyzeMethodFrames(owner, method);
 
         Map<Integer, Integer> visitedLineNumbers = new HashMap<>();

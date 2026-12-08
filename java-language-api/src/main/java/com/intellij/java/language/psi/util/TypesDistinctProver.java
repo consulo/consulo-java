@@ -65,7 +65,8 @@ public class TypesDistinctProver
 
 			if(type2 instanceof PsiClassType)
 			{
-				final PsiClass psiClass2 = PsiUtil.resolveClassInType(type2);
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass2 = PsiUtil.resolveClassInType(type2);
 				if(psiClass2 == null)
 				{
 					return false;
@@ -73,12 +74,14 @@ public class TypesDistinctProver
 
 				if(((PsiWildcardType) type1).isExtends())
 				{
-					final PsiType extendsBound = ((PsiWildcardType) type1).getExtendsBound();
+					//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType extendsBound = ((PsiWildcardType) type1).getExtendsBound();
 					if(extendsBound instanceof PsiArrayType && proveArrayTypeDistinct((PsiArrayType) extendsBound, type2))
 					{
 						return true;
 					}
-					final PsiClass boundClass1 = PsiUtil.resolveClassInType(extendsBound);
+					//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass boundClass1 = PsiUtil.resolveClassInType(extendsBound);
 					if(boundClass1 == null)
 					{
 						return false;
@@ -94,23 +97,27 @@ public class TypesDistinctProver
 
 				if(((PsiWildcardType) type1).isSuper())
 				{
-					final PsiType superBound = ((PsiWildcardType) type1).getSuperBound();
+					//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType superBound = ((PsiWildcardType) type1).getSuperBound();
 					if(superBound instanceof PsiArrayType && proveArrayTypeDistinct((PsiArrayType) superBound, type2))
 					{
 						return true;
 					}
 
-					final PsiClass boundClass1 = PsiUtil.resolveClassInType(superBound);
+					//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass boundClass1 = PsiUtil.resolveClassInType(superBound);
 					if(boundClass1 == null)
 					{
 						return false;
 					}
 					if(boundClass1 instanceof PsiTypeParameter)
 					{
-						final PsiClassType[] extendsListTypes = boundClass1.getExtendsListTypes();
+						//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClassType[] extendsListTypes = boundClass1.getExtendsListTypes();
 						for(PsiClassType classType : extendsListTypes)
 						{
-							final PsiClass psiClass = classType.resolve();
+							//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass = classType.resolve();
 							if(InheritanceUtil.isInheritorOrSelf(psiClass, psiClass2, true) || InheritanceUtil.isInheritorOrSelf(psiClass2, psiClass, true))
 							{
 								return false;
@@ -122,7 +129,8 @@ public class TypesDistinctProver
 					return !InheritanceUtil.isInheritorOrSelf(boundClass1, psiClass2, true);
 				}
 
-				final PsiType bound = ((PsiWildcardType) type1).getBound();
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType bound = ((PsiWildcardType) type1).getBound();
 				return bound != null && !bound.equals(psiClass2);
 			}
 
@@ -150,11 +158,15 @@ public class TypesDistinctProver
 		}
 
 
-		final PsiClassType.ClassResolveResult classResolveResult1 = PsiUtil.resolveGenericsClassInType(type1);
-		final PsiClassType.ClassResolveResult classResolveResult2 = PsiUtil.resolveGenericsClassInType(type2);
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClassType.ClassResolveResult classResolveResult1 = PsiUtil.resolveGenericsClassInType(type1);
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClassType.ClassResolveResult classResolveResult2 = PsiUtil.resolveGenericsClassInType(type2);
 
-		final PsiClass boundClass1 = classResolveResult1.getElement();
-		final PsiClass boundClass2 = classResolveResult2.getElement();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass boundClass1 = classResolveResult1.getElement();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass boundClass2 = classResolveResult2.getElement();
 
 		if(boundClass1 instanceof PsiTypeParameter && level < 2)
 		{
@@ -174,12 +186,16 @@ public class TypesDistinctProver
 
 		if(Comparing.equal(TypeConversionUtil.erasure(type1), TypeConversionUtil.erasure(type2)))
 		{
-			final PsiSubstitutor substitutor1 = classResolveResult1.getSubstitutor();
-			final PsiSubstitutor substitutor2 = classResolveResult2.getSubstitutor();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiSubstitutor substitutor1 = classResolveResult1.getSubstitutor();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiSubstitutor substitutor2 = classResolveResult2.getSubstitutor();
 			for(PsiTypeParameter parameter : substitutor1.getSubstitutionMap().keySet())
 			{
-				final PsiType substitutedType1 = substitutor1.substitute(parameter);
-				final PsiType substitutedType2 = substitutor2.substitute(parameter);
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType substitutedType1 = substitutor1.substitute(parameter);
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType substitutedType2 = substitutor2.substitute(parameter);
 				if(substitutedType1 == null && substitutedType2 == null)
 				{
 					continue;
@@ -219,14 +235,16 @@ public class TypesDistinctProver
 
 	private static boolean distinguishFromTypeParam(PsiTypeParameter typeParam, PsiClass boundClass, PsiType type1)
 	{
-		final PsiClassType[] paramBounds = typeParam.getExtendsListTypes();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClassType[] paramBounds = typeParam.getExtendsListTypes();
 		if(paramBounds.length == 0 && type1 instanceof PsiClassType)
 		{
 			return false;
 		}
 		for(PsiClassType classType : paramBounds)
 		{
-			final PsiClass paramBound = classType.resolve();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass paramBound = classType.resolve();
 			if(paramBound != null && (InheritanceUtil.isInheritorOrSelf(paramBound, boundClass, true) || InheritanceUtil.isInheritorOrSelf(boundClass, paramBound, true)))
 			{
 				return false;
@@ -243,16 +261,20 @@ public class TypesDistinctProver
 		}
 		if(type1.isExtends() && type2.isExtends())
 		{
-			final PsiType extendsBound1 = type1.getExtendsBound();
-			final PsiType extendsBound2 = type2.getExtendsBound();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType extendsBound1 = type1.getExtendsBound();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType extendsBound2 = type2.getExtendsBound();
 			if(extendsBound1 instanceof PsiArrayType && proveArrayTypeDistinct((PsiArrayType) extendsBound1, extendsBound2) || extendsBound2 instanceof PsiArrayType && proveArrayTypeDistinct((PsiArrayType) extendsBound2, extendsBound1))
 
 			{
 				return true;
 			}
 
-			final PsiClass boundClass1 = PsiUtil.resolveClassInType(extendsBound1);
-			final PsiClass boundClass2 = PsiUtil.resolveClassInType(extendsBound2);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass boundClass1 = PsiUtil.resolveClassInType(extendsBound1);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass boundClass2 = PsiUtil.resolveClassInType(extendsBound2);
 			if(boundClass1 != null && boundClass2 != null)
 			{
 				if(rejectInconsistentRaw && level > 0 &&
@@ -275,15 +297,19 @@ public class TypesDistinctProver
 		}
 		if(type1.isExtends() && type2.isSuper())
 		{
-			final PsiType extendsBound = type1.getExtendsBound();
-			final PsiType superBound = type2.getSuperBound();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType extendsBound = type1.getExtendsBound();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType superBound = type2.getSuperBound();
 			if(extendsBound instanceof PsiArrayType && proveArrayTypeDistinct((PsiArrayType) extendsBound, superBound) || superBound instanceof PsiArrayType && proveArrayTypeDistinct((PsiArrayType) superBound, extendsBound))
 			{
 				return true;
 			}
 
-			final PsiClass extendsBoundClass = PsiUtil.resolveClassInType(extendsBound);
-			final PsiClass superBoundClass = PsiUtil.resolveClassInType(superBound);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass extendsBoundClass = PsiUtil.resolveClassInType(extendsBound);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass superBoundClass = PsiUtil.resolveClassInType(superBound);
 			if(extendsBoundClass != null && superBoundClass != null)
 			{
 				if(extendsBoundClass instanceof PsiTypeParameter)
@@ -340,7 +366,8 @@ public class TypesDistinctProver
 
 	public static boolean try2ProveTypeParameterDistinct(PsiType type, PsiClass typeParameter)
 	{
-		final PsiClassType[] types = typeParameter.getExtendsListTypes();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClassType[] types = typeParameter.getExtendsListTypes();
 		if(types.length == 0)
 		{
 			return false;
@@ -352,8 +379,10 @@ public class TypesDistinctProver
 	{
 		if(type.getArrayDimensions() == bound.getArrayDimensions())
 		{
-			final PsiType componentType = type.getComponentType();
-			final PsiType boundComponentType = ((PsiArrayType) bound).getComponentType();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType componentType = type.getComponentType();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType boundComponentType = ((PsiArrayType) bound).getComponentType();
 			if(boundComponentType instanceof PsiClassType && componentType instanceof PsiClassType)
 			{
 				return proveExtendsBoundsDistinct(boundComponentType, componentType, ((PsiClassType) boundComponentType).resolve(), ((PsiClassType) componentType).resolve());
@@ -377,14 +406,16 @@ public class TypesDistinctProver
 		}
 		else if(bound instanceof PsiWildcardType)
 		{
-			final PsiType boundBound = ((PsiWildcardType) bound).getBound();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType boundBound = ((PsiWildcardType) bound).getBound();
 			if(boundBound != null && !boundBound.equals(type))
 			{
 				if(boundBound instanceof PsiArrayType && !((PsiWildcardType) bound).isSuper())
 				{
 					return proveArrayTypeDistinct(type, boundBound);
 				}
-				final PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(boundBound);
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(boundBound);
 				if(psiClass == null)
 				{
 					return true;
@@ -418,7 +449,8 @@ public class TypesDistinctProver
 	{
 		if(psiClass != null)
 		{
-			final String qualifiedName = psiClass.getQualifiedName();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = psiClass.getQualifiedName();
 			return qualifiedName != null && ARRAY_SUPER_CLASSES.contains(qualifiedName);
 		}
 		return false;

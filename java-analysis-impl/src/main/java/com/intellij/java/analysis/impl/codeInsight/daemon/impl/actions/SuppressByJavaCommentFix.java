@@ -55,9 +55,9 @@ public class SuppressByJavaCommentFix extends SuppressByCommentFix
   }
 
   @Override
-  protected void createSuppression(final Project project,
-                                   final PsiElement element,
-                                   final PsiElement container) throws IncorrectOperationException {
+  protected void createSuppression( Project project,
+                                   PsiElement element,
+                                   PsiElement container) throws IncorrectOperationException {
     PsiElement declaredElement = JavaSuppressionUtil.getElementToAnnotate(element, container);
     if (declaredElement == null) {
       suppressWithComment(project, element, container);

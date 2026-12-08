@@ -86,7 +86,8 @@ public class AddImportAction implements QuestionAction {
   private void chooseClassAndImport() {
     CodeInsightUtil.sortIdenticalShortNamedMembers(myTargetClasses, myReference);
 
-    final BaseListPopupStep<PsiClass> step =
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BaseListPopupStep<PsiClass> step =
         new BaseListPopupStep<PsiClass>(JavaQuickFixLocalize.classToImportChooserTitle().get(), myTargetClasses) {
           @Override
           public boolean isAutoSelectionEnabled() {

@@ -46,7 +46,7 @@ public abstract class LightCodeInsightTestCase extends LightPlatformCodeInsightT
     super.tearDown();
   }
 
-  protected static void setLanguageLevel(final LanguageLevel level) {
+  protected static void setLanguageLevel( LanguageLevel level) {
     //LanguageLevelProjectExtension.getInstance(getProject()).setLanguageLevel(level);
   }
 

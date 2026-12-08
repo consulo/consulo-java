@@ -504,11 +504,13 @@ public class PointlessBooleanExpressionInspection extends BaseInspection {
 
 
   private BooleanExpressionKind getPolyadicKind(PsiPolyadicExpression expression) {
-    final IElementType sign = expression.getOperationTokenType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType sign = expression.getOperationTokenType();
     if (!booleanTokens.contains(sign)) {
       return BooleanExpressionKind.UNKNOWN;
     }
-    final PsiExpression[] operands = expression.getOperands();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression[] operands = expression.getOperands();
     boolean containsConstant = false;
     boolean stopCheckingSideEffects = false;
     boolean sideEffectMayBeRemoved = false;
@@ -518,7 +520,8 @@ public class PointlessBooleanExpressionInspection extends BaseInspection {
       if (operand == null) {
         return BooleanExpressionKind.UNKNOWN;
       }
-      final PsiType type = operand.getType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = operand.getType();
       if (i > 0 && operand.getType() != null) {
         PsiExpression previousOperand = operands[i - 1];
         var typeNullability = NullabilityUtil.getExpressionNullability(operand, true);
@@ -561,7 +564,8 @@ public class PointlessBooleanExpressionInspection extends BaseInspection {
 
   private static boolean containsEscapingPatternVariable(PsiExpression expression) {
     return hasMatchingOffspring(expression, PsiPatternVariable.class, v -> {
-      final PsiElement scope = v.getDeclarationScope();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement scope = v.getDeclarationScope();
       return !PsiTreeUtil.isAncestor(expression, scope, false) &&
              hasMatchingOffspring(scope, PsiReferenceExpression.class,
                                   r -> r.isReferenceTo(v) && !PsiTreeUtil.isAncestor(expression, r, true));

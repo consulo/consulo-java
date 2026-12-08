@@ -155,16 +155,16 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
     return new Equations(compressedMethodEquations, methodKey.stable);
   }
 
-  public static Map<EKey, Equations> processClass(final ClassReader classReader, final String presentableUrl) {
+  public static Map<EKey, Equations> processClass( ClassReader classReader, String presentableUrl) {
 
     // It is OK to share pending states, actions and results for analyses.
     // Analyses are designed in such a way that they first write to states/actions/results and then read only those portion
     // of states/actions/results which were written by the current pass of the analysis.
     // Since states/actions/results are quite expensive to create (32K array) for each analysis, we create them once per class analysis.
-    final State[] sharedPendingStates = new State[Analysis.STEPS_LIMIT];
-    final PendingAction[] sharedPendingActions = new PendingAction[Analysis.STEPS_LIMIT];
-    final PResults.PResult[] sharedResults = new PResults.PResult[Analysis.STEPS_LIMIT];
-    final Map<EKey, Equations> equations = new HashMap<>();
+    State[] sharedPendingStates = new State[Analysis.STEPS_LIMIT];
+    PendingAction[] sharedPendingActions = new PendingAction[Analysis.STEPS_LIMIT];
+    PResults.PResult[] sharedResults = new PResults.PResult[Analysis.STEPS_LIMIT];
+    Map<EKey, Equations> equations = new HashMap<>();
 
     registerVolatileFields(equations, classReader);
     Set<Member> staticFinalFields = getStaticFinalFields(classReader);
@@ -293,21 +293,21 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
      * @param method     a method descriptor
      * @param stable     whether a method is stable (final or declared in a final class)
      */
-    private List<Equation> processMethod(final MethodNode methodNode, boolean jsr, Member method, boolean stable) {
+    private List<Equation> processMethod( MethodNode methodNode, boolean jsr, Member method, boolean stable) {
       ProgressManager.checkCanceled();
-      final Type[] argumentTypes = Type.getArgumentTypes(methodNode.desc);
-      final Type resultType = Type.getReturnType(methodNode.desc);
-      final boolean isReferenceResult = ASMUtils.isReferenceType(resultType);
-      final boolean isBooleanResult = ASMUtils.isBooleanType(resultType);
-      final boolean isInterestingResult = isReferenceResult || isBooleanResult;
+      Type[] argumentTypes = Type.getArgumentTypes(methodNode.desc);
+      Type resultType = Type.getReturnType(methodNode.desc);
+      boolean isReferenceResult = ASMUtils.isReferenceType(resultType);
+      boolean isBooleanResult = ASMUtils.isBooleanType(resultType);
+      boolean isInterestingResult = isReferenceResult || isBooleanResult;
 
       List<Equation> equations = new ArrayList<>();
       ContainerUtil.addIfNotNull(equations, PurityAnalysis.analyze(method, methodNode, stable));
 
       try {
-        final ControlFlowGraph graph = ControlFlowGraph.build(className, methodNode, jsr);
+        ControlFlowGraph graph = ControlFlowGraph.build(className, methodNode, jsr);
         if (graph.transitions.length > 0) {
-          final DFSTree dfs = DFSTree.build(graph.transitions, graph.edgeCount);
+          DFSTree dfs = DFSTree.build(graph.transitions, graph.edgeCount);
           boolean branching = !dfs.back.isEmpty();
           if (!branching) {
             for (int[] transition : graph.transitions) {
@@ -352,8 +352,8 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
     private static NegationAnalysis tryNegation(final Member method,
                                                 final Type[] argumentTypes,
                                                 final ControlFlowGraph graph,
-                                                final boolean isBooleanResult,
-                                                final DFSTree dfs,
+                                                boolean isBooleanResult,
+                                                DFSTree dfs,
                                                 final boolean jsr) throws AnalyzerException {
 
       class Util {
@@ -398,7 +398,7 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
 
         public boolean booleanConstResult() {
           try {
-            final boolean[] origins =
+            boolean[] origins =
                 OriginsAnalysis.resultOrigins(
                     leakingParametersAndFrames(method, graph.methodNode, argumentTypes, jsr).frames,
                     graph.methodNode.instructions,
@@ -437,25 +437,25 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
       return null;
     }
 
-    private void processBranchingMethod(final Member method,
-                                        final MethodNode methodNode,
-                                        final RichControlFlow richControlFlow,
+    private void processBranchingMethod( Member method,
+                                        MethodNode methodNode,
+                                        RichControlFlow richControlFlow,
                                         Type[] argumentTypes,
                                         Type resultType,
-                                        final boolean stable,
+                                        boolean stable,
                                         boolean jsr,
                                         List<? super Equation> result,
                                         NegationAnalysis negatedAnalysis) throws AnalyzerException {
-      final boolean isReferenceResult = ASMUtils.isReferenceType(resultType);
-      final boolean isBooleanResult = ASMUtils.isBooleanType(resultType);
+      boolean isReferenceResult = ASMUtils.isReferenceType(resultType);
+      boolean isBooleanResult = ASMUtils.isBooleanType(resultType);
       boolean isInterestingResult = isBooleanResult || isReferenceResult;
 
-      final LeakingParameters leakingParametersAndFrames = leakingParametersAndFrames(method, methodNode, argumentTypes, jsr);
+      LeakingParameters leakingParametersAndFrames = leakingParametersAndFrames(method, methodNode, argumentTypes, jsr);
 
       boolean[] leakingParameters = leakingParametersAndFrames.parameters;
       boolean[] leakingNullableParameters = leakingParametersAndFrames.nullableParameters;
 
-      final boolean[] origins =
+      boolean[] origins =
           OriginsAnalysis.resultOrigins(leakingParametersAndFrames.frames, methodNode.instructions, richControlFlow.controlFlow);
 
       Equation outEquation =
@@ -467,14 +467,14 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
         result.add(outEquation);
         result.add(new Equation(new EKey(method, NullableOut, stable), NullableMethodAnalysis.analyze(methodNode, origins, jsr)));
       }
-      final boolean shouldInferNonTrivialFailingContracts;
-      final Equation throwEquation;
+      boolean shouldInferNonTrivialFailingContracts;
+      Equation throwEquation;
       if (methodNode.name.equals("<init>")) {
         // Do not infer failing contracts for constructors
         shouldInferNonTrivialFailingContracts = false;
         throwEquation = new Equation(new EKey(method, Throw, stable), Value.Top);
       } else {
-        final InThrowAnalysis inThrowAnalysis = new InThrowAnalysis(richControlFlow, Throw, origins, stable, mySharedPendingStates);
+        InThrowAnalysis inThrowAnalysis = new InThrowAnalysis(richControlFlow, Throw, origins, stable, mySharedPendingStates);
         throwEquation = inThrowAnalysis.analyze();
         if (!throwEquation.result.equals(Value.Top)) {
           result.add(throwEquation);
@@ -488,7 +488,7 @@ public class ClassDataIndexer implements BiFunction<Project, VirtualFile,Map<HMe
         return;
       }
 
-      final IntFunction<Function<Value, Stream<Equation>>> inOuts =
+      IntFunction<Function<Value, Stream<Equation>>> inOuts =
           index -> val -> {
             if (isBooleanResult && negatedAnalysis != null) {
               return Stream.of(negatedAnalysis.contractEquation(index, val, stable));

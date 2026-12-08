@@ -21,7 +21,7 @@ public abstract class PsiTypeMapper extends PsiTypeVisitorEx<PsiType> {
     }
 
     @Override
-    public PsiType visitArrayType(final PsiArrayType type) {
+    public PsiType visitArrayType( PsiArrayType type) {
         PsiType componentType = type.getComponentType();
         PsiType mappedComponent = mapType(componentType);
         if (mappedComponent == null) return null;
@@ -31,7 +31,7 @@ public abstract class PsiTypeMapper extends PsiTypeVisitorEx<PsiType> {
     }
 
     @Override
-    public PsiType visitEllipsisType(final PsiEllipsisType type) {
+    public PsiType visitEllipsisType( PsiEllipsisType type) {
         PsiType componentType = type.getComponentType();
         PsiType mappedComponent = mapType(componentType);
         if (mappedComponent == null) return null;
@@ -40,38 +40,38 @@ public abstract class PsiTypeMapper extends PsiTypeVisitorEx<PsiType> {
     }
 
     @Override
-    public PsiType visitTypeVariable(final PsiTypeVariable var) {
+    public PsiType visitTypeVariable( PsiTypeVariable var) {
         return var;
     }
 
     @Override
-    public PsiType visitBottom(final Bottom bottom) {
+    public PsiType visitBottom( Bottom bottom) {
         return bottom;
     }
 
     @Override
-    public PsiType visitCapturedWildcardType(final PsiCapturedWildcardType type) {
+    public PsiType visitCapturedWildcardType( PsiCapturedWildcardType type) {
         return type;
     }
 
     @Override
-    public abstract PsiType visitClassType(final PsiClassType classType);
+    public abstract PsiType visitClassType( PsiClassType classType);
 
     @Override
-    public PsiType visitPrimitiveType(final PsiPrimitiveType primitiveType) {
+    public PsiType visitPrimitiveType( PsiPrimitiveType primitiveType) {
         return primitiveType;
     }
 
     @Override
-    public PsiType visitType(final PsiType type) {
+    public PsiType visitType( PsiType type) {
         LOG.error("No visit* methods were calleed for " + type);
         return null;
     }
 
     @Override
-    public PsiType visitWildcardType(final PsiWildcardType wildcardType) {
+    public PsiType visitWildcardType( PsiWildcardType wildcardType) {
         PsiType bound = wildcardType.getBound();
-        final PsiManager manager = wildcardType.getManager();
+        PsiManager manager = wildcardType.getManager();
         if (bound == null) return PsiWildcardType.createUnbounded(manager);
 
         bound = mapType(bound);
@@ -81,7 +81,7 @@ public abstract class PsiTypeMapper extends PsiTypeVisitorEx<PsiType> {
 
     @Override
     public @Nullable PsiType visitIntersectionType(PsiIntersectionType intersectionType) {
-        final List<PsiType> substituted = new SmartList<>();
+        List<PsiType> substituted = new SmartList<>();
         for (PsiType component : intersectionType.getConjuncts()) {
             PsiType mapped = mapType(component);
             if (mapped == null) return null;
@@ -93,7 +93,7 @@ public abstract class PsiTypeMapper extends PsiTypeVisitorEx<PsiType> {
 
     @Override
     public PsiType visitDisjunctionType(PsiDisjunctionType disjunctionType) {
-        final List<PsiType> substituted = new SmartList<>();
+        List<PsiType> substituted = new SmartList<>();
         for (PsiType component : disjunctionType.getDisjunctions()) {
             PsiType mapped = mapType(component);
             if (mapped == null) return null;

@@ -81,11 +81,11 @@ public final class Match {
    * @return
    */
   public ReturnValue getOutputVariableValue(PsiVariable outputParameter) {
-    final PsiElement decl = myDeclarationCorrespondence.get(outputParameter);
+    PsiElement decl = myDeclarationCorrespondence.get(outputParameter);
     if (decl instanceof PsiVariable) {
       return new VariableReturnValue((PsiVariable) decl);
     }
-    final List<PsiElement> parameterValue = getParameterValues(outputParameter);
+    List<PsiElement> parameterValue = getParameterValues(outputParameter);
     if (parameterValue != null && parameterValue.size() == 1 && parameterValue.get(0) instanceof PsiExpression) {
       return new ExpressionReturnValue((PsiExpression) parameterValue.get(0));
     } else {
@@ -95,19 +95,19 @@ public final class Match {
 
 
   boolean putParameter(Pair<PsiVariable, PsiType> parameter, PsiElement value) {
-    final PsiVariable psiVariable = parameter.first;
+    PsiVariable psiVariable = parameter.first;
 
     if (myDeclarationCorrespondence.get(psiVariable) == null) {
       final boolean[] valueDependsOnReplacedScope = new boolean[1];
       value.accept(new JavaRecursiveElementWalkingVisitor() {
         @Override
-        public void visitReferenceExpression(final PsiReferenceExpression expression) {
+        public void visitReferenceExpression( PsiReferenceExpression expression) {
           super.visitReferenceExpression(expression);
-          final PsiElement resolved = expression.resolve();
+          PsiElement resolved = expression.resolve();
           if (resolved != null && Comparing.equal(resolved.getContainingFile(), getMatchEnd().getContainingFile())) {
-            final TextRange range = checkRange(resolved);
-            final TextRange startRange = checkRange(getMatchStart());
-            final TextRange endRange = checkRange(getMatchEnd());
+            TextRange range = checkRange(resolved);
+            TextRange startRange = checkRange(getMatchStart());
+            TextRange endRange = checkRange(getMatchEnd());
             if (startRange.getStartOffset() <= range.getStartOffset() && range.getEndOffset() <= endRange.getEndOffset()) {
               valueDependsOnReplacedScope[0] = true;
             }
@@ -117,15 +117,15 @@ public final class Match {
       if (valueDependsOnReplacedScope[0]) return false;
     }
 
-    final List<PsiElement> currentValue = myParameterValues.get(psiVariable);
-    final boolean isVararg = psiVariable instanceof PsiParameter && ((PsiParameter) psiVariable).isVarArgs();
+    List<PsiElement> currentValue = myParameterValues.get(psiVariable);
+    boolean isVararg = psiVariable instanceof PsiParameter && ((PsiParameter) psiVariable).isVarArgs();
     if (!(value instanceof PsiExpression)) return false;
-    final PsiType type = ((PsiExpression) value).getType();
-    final PsiType parameterType = parameter.second;
+    PsiType type = ((PsiExpression) value).getType();
+    PsiType parameterType = parameter.second;
     if (type == null) return false;
     if (currentValue == null) {
       if (parameterType instanceof PsiClassType && ((PsiClassType) parameterType).resolve() instanceof PsiTypeParameter) {
-        final PsiTypeParameter typeParameter = (PsiTypeParameter) ((PsiClassType) parameterType).resolve();
+        PsiTypeParameter typeParameter = (PsiTypeParameter) ((PsiClassType) parameterType).resolve();
         LOG.assertTrue(typeParameter != null);
         for (PsiClassType classType : typeParameter.getExtendsListTypes()) {
           if (!classType.isAssignableFrom(type)) return false;
@@ -139,10 +139,10 @@ public final class Match {
           if (!myIgnoreParameterTypes && !parameterType.isAssignableFrom(type)) return false;  //todo
         }
       }
-      final List<PsiElement> values = new ArrayList<PsiElement>();
+      List<PsiElement> values = new ArrayList<PsiElement>();
       values.add(value);
       myParameterValues.put(psiVariable, values);
-      final ArrayList<PsiElement> elements = new ArrayList<PsiElement>();
+      ArrayList<PsiElement> elements = new ArrayList<PsiElement>();
       myParameterOccurrences.put(psiVariable, elements);
       return true;
     } else {
@@ -175,12 +175,12 @@ public final class Match {
     }
   }
 
-  boolean registerInstanceExpression(PsiExpression instanceExpression, final PsiClass contextClass) {
+  boolean registerInstanceExpression(PsiExpression instanceExpression, PsiClass contextClass) {
     if (myInstanceExpression == null) {
       if (instanceExpression != null) {
-        final PsiType type = instanceExpression.getType();
+        PsiType type = instanceExpression.getType();
         if (!(type instanceof PsiClassType)) return false;
-        final PsiClass hisClass = ((PsiClassType) type).resolve();
+        PsiClass hisClass = ((PsiClassType) type).resolve();
         if (hisClass == null || !InheritanceUtil.isInheritorOrSelf(hisClass, contextClass, true)) return false;
       }
       myInstanceExpression = Ref.create(instanceExpression);
@@ -216,15 +216,15 @@ public final class Match {
     return originalValue == null || originalValue == matchDeclaration;
   }
 
-  private PsiElement replaceWith(final PsiStatement statement) throws IncorrectOperationException {
-    final PsiElement matchStart = getMatchStart();
-    final PsiElement matchEnd = getMatchEnd();
-    final PsiElement element = matchStart.getParent().addBefore(statement, matchStart);
+  private PsiElement replaceWith( PsiStatement statement) throws IncorrectOperationException {
+    PsiElement matchStart = getMatchStart();
+    PsiElement matchEnd = getMatchEnd();
+    PsiElement element = matchStart.getParent().addBefore(statement, matchStart);
     matchStart.getParent().deleteChildRange(matchStart, matchEnd);
     return element;
   }
 
-  public PsiElement replaceByStatement(final PsiMethod extractedMethod, final PsiMethodCallExpression methodCallExpression, final PsiVariable outputVariable) throws IncorrectOperationException {
+  public PsiElement replaceByStatement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression, PsiVariable outputVariable) throws IncorrectOperationException {
     PsiStatement statement = null;
     if (outputVariable != null) {
       ReturnValue returnValue = getOutputVariableValue(outputVariable);
@@ -237,9 +237,9 @@ public final class Match {
       statement = getReturnValue().createReplacement(extractedMethod, methodCallExpression);
     }
     if (statement == null) {
-      final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
+      PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
       PsiExpressionStatement expressionStatement = (PsiExpressionStatement) elementFactory.createStatementFromText("x();", null);
-      final CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getManager());
+      CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getManager());
       expressionStatement = (PsiExpressionStatement) styleManager.reformat(expressionStatement);
       expressionStatement.getExpression().replace(methodCallExpression);
       statement = expressionStatement;
@@ -255,7 +255,7 @@ public final class Match {
     }
   }
 
-  public PsiElement replace(final PsiMethod extractedMethod, final PsiMethodCallExpression methodCallExpression, PsiVariable outputVariable) throws IncorrectOperationException {
+  public PsiElement replace( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression, PsiVariable outputVariable) throws IncorrectOperationException {
     declareLocalVariables();
     if (getMatchStart() == getMatchEnd() && getMatchStart() instanceof PsiExpression) {
       return replaceWithExpression(methodCallExpression);
@@ -265,31 +265,31 @@ public final class Match {
   }
 
   private void declareLocalVariables() throws IncorrectOperationException {
-    final PsiElement codeFragment = ControlFlowUtil.findCodeFragment(getMatchStart());
+    PsiElement codeFragment = ControlFlowUtil.findCodeFragment(getMatchStart());
     try {
-      final Project project = getMatchStart().getProject();
-      final ControlFlow controlFlow = ControlFlowFactory.getInstance(project)
+      Project project = getMatchStart().getProject();
+      ControlFlow controlFlow = ControlFlowFactory.getInstance(project)
           .getControlFlow(codeFragment, new LocalsControlFlowPolicy(codeFragment));
-      final int endOffset = controlFlow.getEndOffset(getMatchEnd());
-      final int startOffset = controlFlow.getStartOffset(getMatchStart());
-      final List<PsiVariable> usedVariables = ControlFlowUtil.getUsedVariables(controlFlow, endOffset, controlFlow.getSize());
+      int endOffset = controlFlow.getEndOffset(getMatchEnd());
+      int startOffset = controlFlow.getStartOffset(getMatchStart());
+      List<PsiVariable> usedVariables = ControlFlowUtil.getUsedVariables(controlFlow, endOffset, controlFlow.getSize());
       Collection<ControlFlowUtil.VariableInfo> reassigned = ControlFlowUtil.getInitializedTwice(controlFlow, endOffset, controlFlow.getSize());
-      final Collection<PsiVariable> outVariables = ControlFlowUtil.getWrittenVariables(controlFlow, startOffset, endOffset, false);
+      Collection<PsiVariable> outVariables = ControlFlowUtil.getWrittenVariables(controlFlow, startOffset, endOffset, false);
       for (PsiVariable variable : usedVariables) {
         if (!outVariables.contains(variable)) {
-          final PsiIdentifier identifier = variable.getNameIdentifier();
+          PsiIdentifier identifier = variable.getNameIdentifier();
           if (identifier != null) {
-            final TextRange textRange = checkRange(identifier);
-            final TextRange startRange = checkRange(getMatchStart());
-            final TextRange endRange = checkRange(getMatchEnd());
+            TextRange textRange = checkRange(identifier);
+            TextRange startRange = checkRange(getMatchStart());
+            TextRange endRange = checkRange(getMatchEnd());
             if (textRange.getStartOffset() >= startRange.getStartOffset() && textRange.getEndOffset() <= endRange.getEndOffset()) {
-              final String name = variable.getName();
+              String name = variable.getName();
               LOG.assertTrue(name != null);
               PsiDeclarationStatement statement =
                   JavaPsiFacade.getInstance(project).getElementFactory().createVariableDeclarationStatement(name, variable.getType(), null);
               if (reassigned.contains(new ControlFlowUtil.VariableInfo(variable, null))) {
-                final PsiElement[] psiElements = statement.getDeclaredElements();
-                final PsiModifierList modifierList = ((PsiVariable) psiElements[0]).getModifierList();
+                PsiElement[] psiElements = statement.getDeclaredElements();
+                PsiModifierList modifierList = ((PsiVariable) psiElements[0]).getModifierList();
                 LOG.assertTrue(modifierList != null);
                 modifierList.setModifierProperty(PsiModifier.FINAL, false);
               }
@@ -303,14 +303,14 @@ public final class Match {
     }
   }
 
-  private static TextRange checkRange(final PsiElement element) {
-    final TextRange endRange = element.getTextRange();
+  private static TextRange checkRange( PsiElement element) {
+    TextRange endRange = element.getTextRange();
     LOG.assertTrue(endRange != null, element);
     return endRange;
   }
 
-  public PsiElement replaceWithExpression(final PsiExpression psiExpression) throws IncorrectOperationException {
-    final PsiElement matchStart = getMatchStart();
+  public PsiElement replaceWithExpression( PsiExpression psiExpression) throws IncorrectOperationException {
+    PsiElement matchStart = getMatchStart();
     LOG.assertTrue(matchStart == getMatchEnd());
     if (psiExpression instanceof PsiMethodCallExpression && matchStart instanceof PsiReferenceExpression && matchStart.getParent() instanceof PsiMethodCallExpression) {
       return JavaCodeStyleManager.getInstance(matchStart.getProject()).shortenClassReferences(matchStart.replace(((PsiMethodCallExpression) psiExpression).getMethodExpression()));
@@ -319,21 +319,21 @@ public final class Match {
   }
 
   public TextRange getTextRange() {
-    final TextRange startRange = checkRange(getMatchStart());
-    final TextRange endRange = checkRange(getMatchEnd());
+    TextRange startRange = checkRange(getMatchStart());
+    TextRange endRange = checkRange(getMatchEnd());
     return new TextRange(startRange.getStartOffset(), endRange.getEndOffset());
   }
 
   @Nullable
-  public PsiType getChangedReturnType(final PsiMethod psiMethod) {
-    final PsiType returnType = psiMethod.getReturnType();
+  public PsiType getChangedReturnType( PsiMethod psiMethod) {
+    PsiType returnType = psiMethod.getReturnType();
     if (returnType != null) {
       PsiElement parent = getMatchEnd().getParent();
 
       if (parent instanceof PsiExpression) {
         if (parent instanceof PsiMethodCallExpression) {
           JavaResolveResult result = ((PsiMethodCallExpression) parent).resolveMethodGenerics();
-          final PsiMethod method = (PsiMethod) result.getElement();
+          PsiMethod method = (PsiMethod) result.getElement();
           if (method != null) {
             PsiType type = method.getReturnType();
             if (type != null) {
@@ -344,13 +344,13 @@ public final class Match {
             }
           }
         } else if (parent instanceof PsiReferenceExpression) {
-          final JavaResolveResult result = ((PsiReferenceExpression) parent).advancedResolve(false);
-          final PsiElement element = result.getElement();
+          JavaResolveResult result = ((PsiReferenceExpression) parent).advancedResolve(false);
+          PsiElement element = result.getElement();
           if (element instanceof PsiMember) {
-            final PsiClass psiClass = ((PsiMember) element).getContainingClass();
+            PsiClass psiClass = ((PsiMember) element).getContainingClass();
             if (psiClass != null && psiClass.isPhysical()) {
-              final JavaPsiFacade facade = JavaPsiFacade.getInstance(parent.getProject());
-              final PsiClassType expressionType = facade.getElementFactory().createType(psiClass, result.getSubstitutor());
+              JavaPsiFacade facade = JavaPsiFacade.getInstance(parent.getProject());
+              PsiClassType expressionType = facade.getElementFactory().createType(psiClass, result.getSubstitutor());
               if (weakerType(psiMethod, returnType, expressionType)) {
                 return expressionType;
               }
@@ -358,14 +358,14 @@ public final class Match {
           }
         }
       } else if (parent instanceof PsiExpressionList) {
-        final PsiExpression[] expressions = ((PsiExpressionList) parent).getExpressions();
-        final PsiElement call = parent.getParent();
+        PsiExpression[] expressions = ((PsiExpressionList) parent).getExpressions();
+        PsiElement call = parent.getParent();
         if (call instanceof PsiMethodCallExpression) {
-          final JavaResolveResult result = ((PsiMethodCallExpression) call).resolveMethodGenerics();
-          final PsiMethod method = (PsiMethod) result.getElement();
+          JavaResolveResult result = ((PsiMethodCallExpression) call).resolveMethodGenerics();
+          PsiMethod method = (PsiMethod) result.getElement();
           if (method != null) {
-            final int idx = ArrayUtil.find(expressions, getMatchEnd());
-            final PsiParameter[] psiParameters = method.getParameterList().getParameters();
+            int idx = ArrayUtil.find(expressions, getMatchEnd());
+            PsiParameter[] psiParameters = method.getParameterList().getParameters();
             if (idx >= 0 && idx < psiParameters.length) {
               PsiType type = result.getSubstitutor().substitute(psiParameters[idx].getType());
               if (type instanceof PsiEllipsisType) {
@@ -378,12 +378,12 @@ public final class Match {
           }
         }
       } else if (parent instanceof PsiLocalVariable) {
-        final PsiType localVariableType = ((PsiLocalVariable) parent).getType();
+        PsiType localVariableType = ((PsiLocalVariable) parent).getType();
         if (weakerType(psiMethod, returnType, localVariableType)) return localVariableType;
       } else if (parent instanceof PsiReturnStatement) {
-        final PsiMethod replacedMethod = PsiTreeUtil.getParentOfType(parent, PsiMethod.class);
+        PsiMethod replacedMethod = PsiTreeUtil.getParentOfType(parent, PsiMethod.class);
         LOG.assertTrue(replacedMethod != null);
-        final PsiType replacedMethodReturnType = replacedMethod.getReturnType();
+        PsiType replacedMethodReturnType = replacedMethod.getReturnType();
         if (weakerType(psiMethod, returnType, replacedMethodReturnType)) {
           return replacedMethodReturnType;
         }
@@ -393,9 +393,9 @@ public final class Match {
     return null;
   }
 
-  private static boolean weakerType(final PsiMethod psiMethod, final PsiType returnType, final PsiType currentType) {
-    final PsiTypeParameter[] typeParameters = psiMethod.getTypeParameters();
-    final PsiSubstitutor substitutor =
+  private static boolean weakerType( PsiMethod psiMethod, PsiType returnType, PsiType currentType) {
+    PsiTypeParameter[] typeParameters = psiMethod.getTypeParameters();
+    PsiSubstitutor substitutor =
         JavaPsiFacade.getInstance(psiMethod.getProject()).getResolveHelper().inferTypeArguments(typeParameters, new PsiType[]{returnType}, new PsiType[]{currentType}, PsiUtil.getLanguageLevel(psiMethod));
 
     return !TypeConversionUtil.isAssignable(currentType, substitutor.substitute(returnType));

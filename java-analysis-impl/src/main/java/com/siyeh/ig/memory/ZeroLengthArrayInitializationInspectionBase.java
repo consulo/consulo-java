@@ -70,7 +70,7 @@ public abstract class ZeroLengthArrayInitializationInspectionBase extends BaseIn
     @Override
     public void visitArrayInitializerExpression(PsiArrayInitializerExpression expression) {
       super.visitArrayInitializerExpression(expression);
-      final PsiExpression[] initializers = expression.getInitializers();
+      PsiExpression[] initializers = expression.getInitializers();
       if (initializers.length > 0) {
         return;
       }

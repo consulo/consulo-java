@@ -68,7 +68,7 @@ public class MemberInfoExternalizer
 
 	public static ReferenceInfo loadReferenceInfo(DataInput in) throws IOException
 	{
-		final byte tag = in.readByte();
+		byte tag = in.readByte();
 		if(tag == REFERENCE_INFO_TAG)
 		{
 			return new ReferenceInfo(in);
@@ -83,7 +83,7 @@ public class MemberInfoExternalizer
 
 	public static ConstantValue loadConstantValue(DataInput in) throws IOException
 	{
-		final byte tag = in.readByte();
+		byte tag = in.readByte();
 		if(tag == LONG_CONSTANT_TAG)
 		{
 			return new LongConstantValue(in);
@@ -213,8 +213,8 @@ public class MemberInfoExternalizer
 
 	public static AnnotationConstantValue[] readAnnotationConstantValueArray1(DataInput in) throws IOException
 	{
-		final int size = in.readInt();
-		final AnnotationConstantValue[] array = size > 0 ? new AnnotationConstantValue[size] : AnnotationConstantValue.EMPTY_ARRAY;
+		int size = in.readInt();
+		AnnotationConstantValue[] array = size > 0 ? new AnnotationConstantValue[size] : AnnotationConstantValue.EMPTY_ARRAY;
 		for(int idx = 0; idx < size; idx++)
 		{
 			array[idx] = (AnnotationConstantValue) loadConstantValue(in);
@@ -224,8 +224,8 @@ public class MemberInfoExternalizer
 
 	public static AnnotationConstantValue[][] readAnnotationConstantValueArray2(DataInput in) throws IOException
 	{
-		final int size = in.readInt();
-		final AnnotationConstantValue[][] array = size > 0 ? new AnnotationConstantValue[size][] : AnnotationConstantValue.EMPTY_ARRAY_ARRAY;
+		int size = in.readInt();
+		AnnotationConstantValue[][] array = size > 0 ? new AnnotationConstantValue[size][] : AnnotationConstantValue.EMPTY_ARRAY_ARRAY;
 		for(int idx = 0; idx < size; idx++)
 		{
 			array[idx] = readAnnotationConstantValueArray1(in);
@@ -233,7 +233,7 @@ public class MemberInfoExternalizer
 		return array;
 	}
 
-	public static void writeConstantValueArray1(DataOutput writer, final ConstantValue[] array) throws IOException
+	public static void writeConstantValueArray1(DataOutput writer, ConstantValue[] array) throws IOException
 	{
 		if(array != null && array.length > 0)
 		{
@@ -249,7 +249,7 @@ public class MemberInfoExternalizer
 		}
 	}
 
-	public static void writeConstantValueArray2(DataOutput writer, final ConstantValue[][] array) throws IOException
+	public static void writeConstantValueArray2(DataOutput writer, ConstantValue[][] array) throws IOException
 	{
 		if(array != null && array.length > 0)
 		{

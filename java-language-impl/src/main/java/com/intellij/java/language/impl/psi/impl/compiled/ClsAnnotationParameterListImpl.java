@@ -41,7 +41,7 @@ public class ClsAnnotationParameterListImpl extends ClsElementImpl implements Ps
 
     @Override
     public String getText() {
-        final StringBuilder buffer = new StringBuilder();
+        StringBuilder buffer = new StringBuilder();
         appendMirrorText(0, buffer);
         return buffer.toString();
     }

@@ -27,13 +27,13 @@ import com.intellij.java.language.psi.PsiMethod;
 public class MethodLineLocation extends MethodLocation {
   private final int myLineNumber;
 
-  public MethodLineLocation(final Project project, final PsiMethod method, final Location<PsiClass> classLocation, final int lineNumber) {
+  public MethodLineLocation( Project project, PsiMethod method, Location<PsiClass> classLocation, int lineNumber) {
     super(project, method, classLocation);
     myLineNumber = lineNumber;
   }
 
   public OpenFileDescriptor getOpenFileDescriptor() {
-    final VirtualFile virtualFile = getContainingClass().getContainingFile().getVirtualFile();
+    VirtualFile virtualFile = getContainingClass().getContainingFile().getVirtualFile();
     return OpenFileDescriptorFactory.getInstance(getProject()).builder(virtualFile).line(myLineNumber).build();
   }
 }

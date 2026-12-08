@@ -47,8 +47,8 @@ class VariablePassedAsArgumentVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitMethodCallExpression(call);
-    final PsiExpressionList argumentList = call.getArgumentList();
-    final PsiExpression[] arguments = argumentList.getExpressions();
+    PsiExpressionList argumentList = call.getArgumentList();
+    PsiExpression[] arguments = argumentList.getExpressions();
     for (PsiExpression argument : arguments) {
       if (VariableAccessUtils.mayEvaluateToVariable(argument, variable)) {
         passed = true;
@@ -63,11 +63,11 @@ class VariablePassedAsArgumentVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitNewExpression(newExpression);
-    final PsiExpressionList argumentList = newExpression.getArgumentList();
+    PsiExpressionList argumentList = newExpression.getArgumentList();
     if (argumentList == null) {
       return;
     }
-    final PsiExpression[] arguments = argumentList.getExpressions();
+    PsiExpression[] arguments = argumentList.getExpressions();
     for (PsiExpression argument : arguments) {
       if (VariableAccessUtils.mayEvaluateToVariable(argument, variable)) {
         passed = true;

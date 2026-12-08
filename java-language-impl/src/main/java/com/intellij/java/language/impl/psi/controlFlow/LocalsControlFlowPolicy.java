@@ -42,7 +42,7 @@ public class LocalsControlFlowPolicy implements ControlFlowPolicy {
   private PsiVariable checkCodeFragment(PsiElement refElement) {
     PsiElement codeFragment;
     if (refElement instanceof PsiParameter) {
-      final PsiElement declarationScope = ((PsiParameter) refElement).getDeclarationScope();
+      PsiElement declarationScope = ((PsiParameter) refElement).getDeclarationScope();
       if (declarationScope instanceof PsiMethod) {
         codeFragment = ((PsiMethod) declarationScope).getBody();
       } else if (declarationScope instanceof PsiLambdaExpression) {

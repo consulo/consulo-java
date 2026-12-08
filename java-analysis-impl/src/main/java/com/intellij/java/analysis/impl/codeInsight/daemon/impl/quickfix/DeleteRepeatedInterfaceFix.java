@@ -59,16 +59,16 @@ public class DeleteRepeatedInterfaceFix implements SyntheticIntentionAction {
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
       return;
     }
-    final PsiTypeCastExpression castExpression = PsiTreeUtil.getParentOfType(myConjunct,
+    PsiTypeCastExpression castExpression = PsiTreeUtil.getParentOfType(myConjunct,
         PsiTypeCastExpression.class);
     if (castExpression != null) {
-      final PsiTypeElement castType = castExpression.getCastType();
+      PsiTypeElement castType = castExpression.getCastType();
       if (castType != null) {
-        final PsiType type = castType.getType();
+        PsiType type = castType.getType();
         if (type instanceof PsiIntersectionType) {
-          final String typeText = StringUtil.join(ContainerUtil.filter(myConjList,
+          String typeText = StringUtil.join(ContainerUtil.filter(myConjList,
               element -> element != myConjunct), element -> element.getText(), " & ");
-          final PsiTypeCastExpression newCastExpr = (PsiTypeCastExpression) JavaPsiFacade.getElementFactory
+          PsiTypeCastExpression newCastExpr = (PsiTypeCastExpression) JavaPsiFacade.getElementFactory
               (project).createExpressionFromText("(" + typeText + ")a", castType);
           CodeStyleManager.getInstance(project).reformat(castType.replace(newCastExpr.getCastType()));
         }

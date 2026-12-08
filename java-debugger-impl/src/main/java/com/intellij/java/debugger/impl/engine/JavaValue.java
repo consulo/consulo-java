@@ -164,7 +164,7 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
                     @Override
                     public void labelChanged() {
                         Image nodeIcon = DebuggerTreeRenderer.getValueIcon(myValueDescriptor, myParent != null ? myParent.getDescriptor() : null);
-                        final String value = getValueString();
+                        String value = getValueString();
                         @SuppressWarnings("ThrowableResultOfMethodCallIgnored") EvaluateException exception = myValueDescriptor.getEvaluateException();
                         XValuePresentation presentation = new JavaValuePresentation(value,
                             myValueDescriptor.getIdLabel(),
@@ -179,8 +179,8 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
                         if (!fullEvaluatorSet && value.length() > XValueNode.MAX_VALUE_LENGTH) {
                             node.setFullValueEvaluator(new JavaFullValueEvaluator(myEvaluationContext) {
                                 @Override
-                                public void evaluate(final XFullValueEvaluationCallback callback) {
-                                    final ValueDescriptorImpl fullValueDescriptor = myValueDescriptor.getFullValueDescriptor();
+                                public void evaluate( XFullValueEvaluationCallback callback) {
+                                    ValueDescriptorImpl fullValueDescriptor = myValueDescriptor.getFullValueDescriptor();
                                     fullValueDescriptor.updateRepresentation(myEvaluationContext, () -> callback.evaluated(fullValueDescriptor.getValueText()));
                                 }
                             });
@@ -291,20 +291,20 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
             }
             else {
                 if (compact && node.getValueContainer() instanceof JavaValue) {
-                    final JavaValue container = (JavaValue) node.getValueContainer();
+                    JavaValue container = (JavaValue) node.getValueContainer();
 
                     if (container.getDescriptor().isArray()) {
-                        final ArrayReference value = (ArrayReference) container.getDescriptor().getValue();
-                        final ArrayType type = (ArrayType) container.getDescriptor().getType();
+                        ArrayReference value = (ArrayReference) container.getDescriptor().getValue();
+                        ArrayType type = (ArrayType) container.getDescriptor().getType();
                         if (type != null) {
-                            final String typeName = type.componentTypeName();
+                            String typeName = type.componentTypeName();
                             if (TypeConversionUtil.isPrimitive(typeName) || CommonClassNames.JAVA_LANG_STRING.equals(typeName)) {
                                 int size = value.length();
                                 int max = Math.min(size, CommonClassNames.JAVA_LANG_STRING.equals(typeName) ? 5 : 10);
                                 //TODO [eu]: this is a quick fix for IDEA-136606, need to move this away from EDT!!!
-                                final List<Value> values = value.getValues(0, max);
+                                List<Value> values = value.getValues(0, max);
                                 int i = 0;
-                                final List<String> vals = new ArrayList<>(max);
+                                List<String> vals = new ArrayList<>(max);
                                 while (i < values.size()) {
                                     vals.add(StringUtil.first(values.get(i).toString(), 15, true));
                                     i++;
@@ -533,7 +533,7 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
     }
 
     @Override
-    public void computeSourcePosition(final XNavigatable navigatable) {
+    public void computeSourcePosition( XNavigatable navigatable) {
         computeSourcePosition(navigatable, false);
     }
 
@@ -576,7 +576,7 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
     }
 
     @Override
-    public ThreeState computeInlineDebuggerData(final XInlineDebuggerDataCallback callback) {
+    public ThreeState computeInlineDebuggerData( XInlineDebuggerDataCallback callback) {
         computeSourcePosition(callback::computed, true);
         return ThreeState.YES;
     }
@@ -608,7 +608,7 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
                 }
 
                 @Override
-                protected void doAction(@Nullable final SourcePosition sourcePosition) {
+                protected void doAction(@Nullable SourcePosition sourcePosition) {
                     if (sourcePosition != null) {
                         ApplicationManager.getApplication()
                             .runReadAction(() -> navigatable.setSourcePosition(DebuggerUtilsEx.toXSourcePosition(sourcePosition)));
@@ -734,13 +734,13 @@ public class JavaValue extends XNamedValue implements NodeDescriptorProvider, XV
         };
     }
 
-    public void setRenderer(NodeRenderer nodeRenderer, final XValueNode node) {
+    public void setRenderer(NodeRenderer nodeRenderer, XValueNode node) {
         DebuggerManagerThreadImpl.assertIsManagerThread();
         myValueDescriptor.setRenderer(nodeRenderer);
         reBuild(node);
     }
 
-    public void reBuild(final XValueNode node) {
+    public void reBuild( XValueNode node) {
         DebuggerManagerThreadImpl.assertIsManagerThread();
         Application.get().invokeLater(() -> {
             node.clearChildren();

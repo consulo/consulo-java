@@ -13,9 +13,9 @@ public class CallToSimpleGetterInClassInspection {
 
     public int returnIntVal()
     {
-        final int val = getIntVal();
-        final CallToSimpleGetterInClassInspection foo = new CallToSimpleGetterInClassInspection();
-        final int val2 = foo.getIntVal();
+        int val = getIntVal();
+        CallToSimpleGetterInClassInspection foo = new CallToSimpleGetterInClassInspection();
+        int val2 = foo.getIntVal();
         return val;
     }
 

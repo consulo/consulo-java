@@ -42,7 +42,7 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
   private static final String PARAMETERS_OPTION_KEY = "PARAMETERS";
 
   @Override
-  public void checkApplicability(final PsiFile psiFile, final Editor editor) throws IncorrectOperationException {
+  public void checkApplicability( PsiFile psiFile, Editor editor) throws IncorrectOperationException {
     PsiPolyadicExpression concatenation = getEnclosingLiteralConcatenation(psiFile, editor);
     if (concatenation != null) return;
     throw new IncorrectOperationException(CodeInsightLocalize.quickfixI18nConcatentationError().get());
@@ -65,8 +65,8 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
   @Override
   @RequiredReadAction
   protected PsiElement doReplacementInJava(
-    final PsiFile psiFile,
-    final Editor editor,
+    PsiFile psiFile,
+    Editor editor,
     @Nullable PsiLiteralExpression literalExpression,
     String i18nizedText
   ) throws IncorrectOperationException {
@@ -77,8 +77,8 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
   }
 
   @RequiredReadAction
-  private static String composeParametersText(final List<PsiExpression> args) {
-    final StringBuilder result = new StringBuilder();
+  private static String composeParametersText( List<PsiExpression> args) {
+    StringBuilder result = new StringBuilder();
     for (Iterator<PsiExpression> iterator = args.iterator(); iterator.hasNext();) {
       PsiExpression psiExpression = iterator.next();
       result.append(psiExpression.getText());
@@ -119,10 +119,10 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
 
       @Override
       protected String generateText(
-        final I18nizedTextGenerator textGenerator,
-        final String propertyKey,
-        final PropertiesFile propertiesFile,
-        final PsiLiteralExpression literalExpression
+        I18nizedTextGenerator textGenerator,
+        String propertyKey,
+        PropertiesFile propertiesFile,
+        PsiLiteralExpression literalExpression
       ) {
         return textGenerator.getI18nizedConcatenationText(propertyKey, composeParametersText(args), propertiesFile, literalExpression);
       }
@@ -133,7 +133,7 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
       }
 
       @Override
-      protected void addAdditionalAttributes(final Map<String, String> attributes) {
+      protected void addAdditionalAttributes( Map<String, String> attributes) {
         attributes.put(PARAMETERS_OPTION_KEY, composeParametersText(args));
       }
     };
@@ -141,12 +141,12 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
 
   @Nullable
   private static PsiPolyadicExpression getEnclosingLiteralConcatenation(PsiFile file, Editor editor) {
-    final PsiElement elementAt = file.findElementAt(editor.getCaretModel().getOffset());
+    PsiElement elementAt = file.findElementAt(editor.getCaretModel().getOffset());
     return getEnclosingLiteralConcatenation(elementAt);
   }
 
   @Nullable
-  public static PsiPolyadicExpression getEnclosingLiteralConcatenation(final PsiElement psiElement) {
+  public static PsiPolyadicExpression getEnclosingLiteralConcatenation( PsiElement psiElement) {
     PsiPolyadicExpression element = PsiTreeUtil.getParentOfType(psiElement, PsiPolyadicExpression.class, false, PsiMember.class);
     if (element == null) return null;
 
@@ -171,7 +171,7 @@ public class I18nizeConcatenationQuickFix extends I18nizeQuickFix{
     }
   }
 
-  private static PsiLiteralExpression getContainingLiteral(final PsiPolyadicExpression concatenation) {
+  private static PsiLiteralExpression getContainingLiteral( PsiPolyadicExpression concatenation) {
     for (PsiExpression operand : concatenation.getOperands()) {
       if (operand instanceof PsiLiteralExpression) {
         return (PsiLiteralExpression)operand;

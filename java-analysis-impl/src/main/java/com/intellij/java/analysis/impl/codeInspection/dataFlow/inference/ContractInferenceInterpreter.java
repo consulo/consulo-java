@@ -184,7 +184,7 @@ class ContractInferenceInterpreter {
     return visitor.returnValue;
   }
 
-  private List<PreContract> visitExpression(final List<ValueConstraint[]> states, @Nullable LighterASTNode expr) {
+  private List<PreContract> visitExpression( List<ValueConstraint[]> states, @Nullable LighterASTNode expr) {
     if (expr == null) {
       return emptyList();
     }
@@ -225,7 +225,7 @@ class ContractInferenceInterpreter {
     }
 
     if (type == INSTANCE_OF_EXPRESSION) {
-      final int parameter = resolveParameter(findExpressionChild(myTree, expr));
+      int parameter = resolveParameter(findExpressionChild(myTree, expr));
       if (parameter >= 0) {
         return asPreContracts(ContainerUtil.mapNotNull(states, state -> contractWithConstraint(state, parameter, NULL_VALUE, returnFalse())));
       }
@@ -242,7 +242,7 @@ class ContractInferenceInterpreter {
           ContainerUtil.map(states, Arrays::asList)));
     }
 
-    final ValueConstraint constraint = getLiteralConstraint(expr);
+    ValueConstraint constraint = getLiteralConstraint(expr);
     if (constraint != null) {
       return asPreContracts(toContracts(states, constraint.asReturnValue()));
     }

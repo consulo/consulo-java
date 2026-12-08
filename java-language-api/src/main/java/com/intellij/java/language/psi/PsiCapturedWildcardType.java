@@ -60,11 +60,11 @@ public class PsiCapturedWildcardType extends PsiType.Stub {
 
   @Nullable
   public static PsiType captureUpperBound(PsiTypeParameter typeParameter, PsiWildcardType wildcardType, PsiSubstitutor captureSubstitutor) {
-    final PsiType[] boundTypes = typeParameter.getExtendsListTypes();
+    PsiType[] boundTypes = typeParameter.getExtendsListTypes();
     PsiType originalBound = !wildcardType.isSuper() ? wildcardType.getBound() : null;
     PsiType glb = originalBound;
     for (PsiType boundType : boundTypes) {
-      final PsiType substitutedBoundType = captureSubstitutor.substitute(boundType);
+      PsiType substitutedBoundType = captureSubstitutor.substitute(boundType);
       //glb for array types is not specified yet
       if (originalBound instanceof PsiArrayType &&
           substitutedBoundType instanceof PsiArrayType &&
@@ -89,8 +89,8 @@ public class PsiCapturedWildcardType extends PsiType.Stub {
       return false;
     }
 
-    final PsiCapturedWildcardType captured = (PsiCapturedWildcardType) o;
-    final PsiManager manager = myContext.getManager();
+    PsiCapturedWildcardType captured = (PsiCapturedWildcardType) o;
+    PsiManager manager = myContext.getManager();
     if (!manager.areElementsEquivalent(myContext, captured.myContext)) {
       return false;
     }
@@ -104,7 +104,7 @@ public class PsiCapturedWildcardType extends PsiType.Stub {
     }
 
     if (myParameter != null) {
-      final Boolean sameUpperBounds = guard.doPreventingRecursion(myContext, true, () -> Comparing.equal(myUpperBound, captured.myUpperBound));
+      Boolean sameUpperBounds = guard.doPreventingRecursion(myContext, true, () -> Comparing.equal(myUpperBound, captured.myUpperBound));
 
       if (sameUpperBounds == null || sameUpperBounds) {
         return true;
@@ -167,7 +167,7 @@ public class PsiCapturedWildcardType extends PsiType.Stub {
   }
 
   public PsiType getUpperBound(boolean capture) {
-    final PsiType bound = myExistential.getBound();
+    PsiType bound = myExistential.getBound();
     if (myExistential.isExtends() && myParameter == null) {
       assert bound != null : myExistential.getCanonicalText();
       return bound;

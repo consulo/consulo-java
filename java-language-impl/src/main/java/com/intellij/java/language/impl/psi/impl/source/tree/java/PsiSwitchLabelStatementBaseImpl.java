@@ -86,7 +86,7 @@ public abstract class PsiSwitchLabelStatementBaseImpl extends CompositePsiElemen
   }
 
   protected boolean processPatternVariables(PsiScopeProcessor processor, ResolveState state, PsiElement place) {
-    final PsiCaseLabelElementList patternsInCaseLabel = getCaseLabelElementList();
+    PsiCaseLabelElementList patternsInCaseLabel = getCaseLabelElementList();
     if (patternsInCaseLabel == null) return true;
     if (!patternsInCaseLabel.processDeclarations(processor, state, null, place)) return false;
 

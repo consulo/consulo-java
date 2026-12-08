@@ -50,13 +50,13 @@ public class TestUtils {
     if (element == null) {
       return false;
     }
-    final PsiFile file = element.getContainingFile();
-    final VirtualFile virtualFile = file == null ? null : file.getVirtualFile();
+    PsiFile file = element.getContainingFile();
+    VirtualFile virtualFile = file == null ? null : file.getVirtualFile();
     return virtualFile != null && ProjectRootManager.getInstance(file.getProject()).getFileIndex().isInTestSourceContent(virtualFile);
   }
 
   public static boolean isPartOfJUnitTestMethod(PsiElement element) {
-    final PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class, false);
+    PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class, false);
     return method != null && isJUnitTestMethod(method);
   }
 
@@ -68,11 +68,11 @@ public class TestUtils {
     if (method == null) {
       return false;
     }
-    final PsiClass containingClass = method.getContainingClass();
+    PsiClass containingClass = method.getContainingClass();
     if (containingClass == null) {
       return false;
     }
-    final Set<TestFramework> frameworks = TestFrameworks.detectApplicableFrameworks(containingClass);
+    Set<TestFramework> frameworks = TestFrameworks.detectApplicableFrameworks(containingClass);
     return frameworks.stream().anyMatch(framework -> framework.getName().startsWith("JUnit") && framework.isTestMethod(method, false));
   }
 
@@ -83,11 +83,11 @@ public class TestUtils {
     if (method.hasModifierProperty(PsiModifier.ABSTRACT) || method.hasModifierProperty(PsiModifier.STATIC) || !method.hasModifierProperty(PsiModifier.PUBLIC)) {
       return false;
     }
-    final PsiType returnType = method.getReturnType();
+    PsiType returnType = method.getReturnType();
     if (!PsiType.VOID.equals(returnType)) {
       return false;
     }
-    final PsiParameterList parameterList = method.getParameterList();
+    PsiParameterList parameterList = method.getParameterList();
     return parameterList.getParametersCount() == 0;
   }
 
@@ -95,12 +95,12 @@ public class TestUtils {
     if (method == null) {
       return false;
     }
-    final String methodName = method.getName();
-    final String test = "test";
+    String methodName = method.getName();
+    String test = "test";
     if (!methodName.startsWith(test) || !method.hasModifierProperty(PsiModifier.PUBLIC) && method.getParameterList().getParametersCount() > 0) {
       return false;
     }
-    final PsiClass containingClass = method.getContainingClass();
+    PsiClass containingClass = method.getContainingClass();
     return isJUnitTestClass(containingClass);
   }
 
@@ -112,16 +112,16 @@ public class TestUtils {
     if (method == null) {
       return false;
     }
-    final PsiClass containingClass = method.getContainingClass();
+    PsiClass containingClass = method.getContainingClass();
     if (containingClass == null) {
       return false;
     }
-    final TestFramework testFramework = TestFrameworks.detectFramework(containingClass);
+    TestFramework testFramework = TestFrameworks.detectFramework(containingClass);
     if (testFramework == null) {
       return false;
     }
     if (testFramework.isTestMethod(method, false)) {
-      final String testFrameworkName = testFramework.getName();
+      String testFrameworkName = testFramework.getName();
       return testFrameworkName.equals("JUnit4") || testFrameworkName.equals("JUnit5");
     }
     return false;
@@ -139,7 +139,7 @@ public class TestUtils {
     if (AnnotationUtil.isAnnotated(aClass, RUN_WITH, CHECK_HIERARCHY)) {
       return runWithIsTestClass;
     }
-    for (final PsiMethod method : aClass.getAllMethods()) {
+    for ( PsiMethod method : aClass.getAllMethods()) {
       if (isJUnit4TestMethod(method)) {
         return true;
       }
@@ -151,7 +151,7 @@ public class TestUtils {
     if (isPartOfJUnitTestMethod(element)) {
       return true;
     }
-    final PsiClass containingClass = PsiTreeUtil.getParentOfType(element, PsiClass.class);
+    PsiClass containingClass = PsiTreeUtil.getParentOfType(element, PsiClass.class);
     if (containingClass != null && TestFrameworks.getInstance().isTestOrConfig(containingClass)) {
       return true;
     }
@@ -217,19 +217,19 @@ public class TestUtils {
   }
 
   public static boolean hasExpectedExceptionAnnotation(PsiMethod method) {
-    final PsiModifierList modifierList = method.getModifierList();
+    PsiModifierList modifierList = method.getModifierList();
     return hasAnnotationWithParameter(modifierList, "org.junit.Test", "expected") || hasAnnotationWithParameter(modifierList, "org.testng.annotations.Test", "expectedExceptions");
   }
 
   private static boolean hasAnnotationWithParameter(PsiModifierList modifierList, String annotationName, String expectedParameterName) {
-    final PsiAnnotation testAnnotation = modifierList.findAnnotation(annotationName);
+    PsiAnnotation testAnnotation = modifierList.findAnnotation(annotationName);
     if (testAnnotation == null) {
       return false;
     }
-    final PsiAnnotationParameterList parameterList = testAnnotation.getParameterList();
-    final PsiNameValuePair[] nameValuePairs = parameterList.getAttributes();
+    PsiAnnotationParameterList parameterList = testAnnotation.getParameterList();
+    PsiNameValuePair[] nameValuePairs = parameterList.getAttributes();
     for (PsiNameValuePair nameValuePair : nameValuePairs) {
-      final String parameterName = nameValuePair.getName();
+      String parameterName = nameValuePair.getName();
       if (expectedParameterName.equals(parameterName)) {
         return true;
       }

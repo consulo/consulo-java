@@ -31,7 +31,7 @@ public abstract class CommonReferenceProviderTypes {
    * @see #getInstance()
    * @deprecated
    */
-  public static CommonReferenceProviderTypes getInstance(final Project project) {
+  public static CommonReferenceProviderTypes getInstance( Project project) {
     return getInstance();
   }
 

@@ -58,7 +58,8 @@ public class JamPomTarget extends DelegatePsiTarget implements PsiDeclaredTarget
 
   @Nullable
   public TextRange getNameIdentifierRange() {
-    final PsiLiteral psiLiteral = myNameAttr.getPsiLiteral();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiLiteral psiLiteral = myNameAttr.getPsiLiteral();
     return psiLiteral == null ? null : ElementManipulators.getValueTextRange(psiLiteral);
   }
 

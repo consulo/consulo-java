@@ -18,11 +18,13 @@ public final class ExpressionUtil {
             return true;
         }
         if (qualifier instanceof PsiQualifiedExpression) {
-            final PsiJavaCodeReferenceElement thisQualifier = ((PsiQualifiedExpression) qualifier).getQualifier();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaCodeReferenceElement thisQualifier = ((PsiQualifiedExpression) qualifier).getQualifier();
             if (thisQualifier == null) {
                 return true;
             }
-            final PsiClass innerMostClass = PsiTreeUtil.getParentOfType(refExpression, PsiClass.class);
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass innerMostClass = PsiTreeUtil.getParentOfType(refExpression, PsiClass.class);
             return innerMostClass == thisQualifier.resolve();
         }
         return false;

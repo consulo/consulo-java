@@ -80,7 +80,7 @@ public abstract class InvokeThread<E extends PrioritizedTask>
 
 		public void requestStop()
 		{
-			final Future<?> future = myRequestFuture;
+			Future<?> future = myRequestFuture;
 			assert future != null;
 			myStopRequested = true;
 			future.cancel(true);
@@ -88,7 +88,7 @@ public abstract class InvokeThread<E extends PrioritizedTask>
 
 		public boolean isStopRequested()
 		{
-			final Future<?> future = myRequestFuture;
+			Future<?> future = myRequestFuture;
 			assert future != null;
 			return myStopRequested || future.isCancelled() || future.isDone();
 		}
@@ -156,12 +156,12 @@ public abstract class InvokeThread<E extends PrioritizedTask>
 
 	protected void startNewWorkerThread()
 	{
-		final WorkerThreadRequest workerRequest = new WorkerThreadRequest<E>(this);
+		WorkerThreadRequest workerRequest = new WorkerThreadRequest<E>(this);
 		myCurrentRequest = workerRequest;
 		workerRequest.setRequestFuture(ApplicationManager.getApplication().executeOnPooledThread(workerRequest));
 	}
 
-	private void run(final WorkerThreadRequest threadRequest)
+	private void run( WorkerThreadRequest threadRequest)
 	{
 		try
 		{
@@ -175,7 +175,7 @@ public abstract class InvokeThread<E extends PrioritizedTask>
 						break;
 					}
 
-					final WorkerThreadRequest currentRequest = getCurrentRequest();
+					WorkerThreadRequest currentRequest = getCurrentRequest();
 					if(currentRequest != threadRequest)
 					{
 						LOG.error("Expected " + threadRequest + " instead of " + currentRequest);
@@ -240,7 +240,7 @@ public abstract class InvokeThread<E extends PrioritizedTask>
 
 	protected static InvokeThread currentThread()
 	{
-		final WorkerThreadRequest request = getCurrentThreadRequest();
+		WorkerThreadRequest request = getCurrentThreadRequest();
 		return request != null ? request.getOwner() : null;
 	}
 
@@ -264,7 +264,7 @@ public abstract class InvokeThread<E extends PrioritizedTask>
 
 	protected void switchToRequest(WorkerThreadRequest newRequest)
 	{
-		final WorkerThreadRequest currentThreadRequest = getCurrentThreadRequest();
+		WorkerThreadRequest currentThreadRequest = getCurrentThreadRequest();
 		LOG.assertTrue(currentThreadRequest != null);
 		myCurrentRequest = newRequest;
 		if(LOG.isDebugEnabled())

@@ -21,15 +21,15 @@ public final class SnippetDocTagManipulator extends AbstractElementManipulator<P
   public PsiSnippetDocTagImpl handleContentChange(PsiSnippetDocTagImpl element,
                                                   TextRange range,
                                                   String newContent) throws IncorrectOperationException {
-    final PsiElementFactory factory = JavaPsiFacade.getElementFactory(element.getProject());
+    PsiElementFactory factory = JavaPsiFacade.getElementFactory(element.getProject());
 
-    final JavaCodeStyleSettingsFacade codeStyleFacade = JavaCodeStyleSettingsFacade.getInstance(element.getProject());
-    final String newSnippetTagContent = codeStyleFacade.isJavaDocLeadingAsterisksEnabled()
+    JavaCodeStyleSettingsFacade codeStyleFacade = JavaCodeStyleSettingsFacade.getInstance(element.getProject());
+    String newSnippetTagContent = codeStyleFacade.isJavaDocLeadingAsterisksEnabled()
       ? prependAbsentAsterisks(newContent)
       : newContent;
 
-    final PsiDocComment text = factory.createDocCommentFromText("/**\n" + newSnippetTagContent + "\n*/");
-    final PsiSnippetDocTag snippet = PsiTreeUtil.findChildOfType(text, PsiSnippetDocTag.class);
+    PsiDocComment text = factory.createDocCommentFromText("/**\n" + newSnippetTagContent + "\n*/");
+    PsiSnippetDocTag snippet = PsiTreeUtil.findChildOfType(text, PsiSnippetDocTag.class);
     if (snippet == null) {
       return element;
     }
@@ -45,10 +45,10 @@ public final class SnippetDocTagManipulator extends AbstractElementManipulator<P
   @Override
   public 
   TextRange getRangeInElement(PsiSnippetDocTagImpl element) {
-    final List<TextRange> ranges = element.getContentRanges();
+    List<TextRange> ranges = element.getContentRanges();
     if (ranges.isEmpty()) return TextRange.EMPTY_RANGE;
-    final int startOffset = ranges.get(0).getStartOffset();
-    final int endOffset = ContainerUtil.getLastItem(ranges).getEndOffset();
+    int startOffset = ranges.get(0).getStartOffset();
+    int endOffset = ContainerUtil.getLastItem(ranges).getEndOffset();
     return TextRange.create(startOffset, endOffset);
   }
 

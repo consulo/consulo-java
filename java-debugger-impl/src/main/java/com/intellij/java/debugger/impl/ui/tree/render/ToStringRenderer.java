@@ -63,8 +63,8 @@ public class ToStringRenderer extends NodeRendererImpl implements OnDemandRender
 
     @Override
     public ToStringRenderer clone() {
-        final ToStringRenderer cloned = (ToStringRenderer) super.clone();
-        final ClassFilter[] classFilters = (myClassFilters.length > 0) ? new ClassFilter[myClassFilters.length] : ClassFilter.EMPTY_ARRAY;
+        ToStringRenderer cloned = (ToStringRenderer) super.clone();
+        ClassFilter[] classFilters = (myClassFilters.length > 0) ? new ClassFilter[myClassFilters.length] : ClassFilter.EMPTY_ARRAY;
         for (int idx = 0; idx < classFilters.length; idx++) {
             classFilters[idx] = myClassFilters[idx].clone();
         }
@@ -89,7 +89,7 @@ public class ToStringRenderer extends NodeRendererImpl implements OnDemandRender
 
             @Override
             public void evaluationError(String message) {
-                final String msg = value != null ? message + " " + JavaDebuggerLocalize.evaluationErrorCannotEvaluateTostring(value.type().name()).get() : message;
+                String msg = value != null ? message + " " + JavaDebuggerLocalize.evaluationErrorCannotEvaluateTostring(value.type().name()).get() : message;
                 valueDescriptor.setValueLabelFailed(new EvaluateException(msg, null));
                 labelListener.labelChanged();
             }

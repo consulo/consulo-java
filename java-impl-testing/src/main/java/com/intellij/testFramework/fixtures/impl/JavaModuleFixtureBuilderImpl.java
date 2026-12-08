@@ -82,19 +82,20 @@ abstract class JavaModuleFixtureBuilderImpl<T extends ModuleFixture> extends Mod
   private MockJdkLevel myMockJdkLevel = MockJdkLevel.jdk14;
   private LanguageLevel myLanguageLevel = null;
 
-  public JavaModuleFixtureBuilderImpl(final TestFixtureBuilder<? extends IdeaProjectTestFixture> fixtureBuilder) {
+  public JavaModuleFixtureBuilderImpl( TestFixtureBuilder<? extends IdeaProjectTestFixture> fixtureBuilder) {
     super(fixtureBuilder);
   }
 
   @Override
-  public JavaModuleFixtureBuilder setLanguageLevel(final LanguageLevel languageLevel) {
+  public JavaModuleFixtureBuilder setLanguageLevel( LanguageLevel languageLevel) {
     myLanguageLevel = languageLevel;
     return this;
   }
 
   @Override
   public JavaModuleFixtureBuilder addLibrary(String libraryName, String... classPath) {
-    final HashMap<OrderRootType, String[]> map = new HashMap<OrderRootType, String[]>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+HashMap<OrderRootType, String[]> map = new HashMap<OrderRootType, String[]>();
     for (String path : classPath) {
       if (!new File(path).exists()) {
         System.out.println(path + " not exists");
@@ -106,7 +107,7 @@ abstract class JavaModuleFixtureBuilderImpl<T extends ModuleFixture> extends Mod
   }
 
   @Override
-  public JavaModuleFixtureBuilder addLibrary(final String libraryName, final Map<OrderRootType, String[]> roots) {
+  public JavaModuleFixtureBuilder addLibrary( String libraryName, Map<OrderRootType, String[]> roots) {
     myLibraries.add(new Lib(libraryName, roots));
     return this;
   }
@@ -130,30 +131,36 @@ abstract class JavaModuleFixtureBuilderImpl<T extends ModuleFixture> extends Mod
   }
 
   @Override
-  public void setMockJdkLevel(final MockJdkLevel level) {
+  public void setMockJdkLevel( MockJdkLevel level) {
     myMockJdkLevel = level;
   }
 
   @Override
-  protected void initModule(final Module module) {
+  protected void initModule( Module module) {
     super.initModule(module);
 
-    final ModifiableRootModel model = ModuleRootManager.getInstance(module).getModifiableModel();
-    final LibraryTable libraryTable = model.getModuleLibraryTable();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ModifiableRootModel model = ModuleRootManager.getInstance(module).getModifiableModel();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+LibraryTable libraryTable = model.getModuleLibraryTable();
 
     for (Lib lib : myLibraries) {
       String libraryName = lib.getName();
 
-      final Library library = libraryTable.createLibrary(libraryName);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Library library = libraryTable.createLibrary(libraryName);
 
-      final Library.ModifiableModel libraryModel = library.getModifiableModel();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Library.ModifiableModel libraryModel = library.getModifiableModel();
 
       for (OrderRootType rootType : OrderRootType.getAllTypes()) {
-        final String[] roots = lib.getRoots(rootType);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String[] roots = lib.getRoots(rootType);
         for (String root : roots) {
           VirtualFile vRoot = LocalFileSystem.getInstance().refreshAndFindFileByPath(root);
           if (vRoot != null && OrderRootType.CLASSES.equals(rootType) && !vRoot.isDirectory()) {
-            final VirtualFile jar = StandardFileSystems.jar().refreshAndFindFileByPath(root + "!/");
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile jar = StandardFileSystems.jar().refreshAndFindFileByPath(root + "!/");
             if (jar != null) vRoot = jar;
           }
           if (vRoot != null) {
@@ -164,7 +171,8 @@ abstract class JavaModuleFixtureBuilderImpl<T extends ModuleFixture> extends Mod
       libraryModel.commit();
     }
 
-    final Sdk jdk;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Sdk jdk;
     if (myJdk != null) {
       jdk = JavaSdk.getInstance().createJdk(module.getName() + "_jdk", myJdk, false);
       ((SdkImpl)jdk).setVersionString("java 1.5");
@@ -239,7 +247,7 @@ abstract class JavaModuleFixtureBuilderImpl<T extends ModuleFixture> extends Mod
     private final String myName;
     private final Map<OrderRootType, String []> myRoots;
 
-    public Lib(final String name, final Map<OrderRootType, String[]> roots) {
+    public Lib( String name, Map<OrderRootType, String[]> roots) {
       myName = name;
       myRoots = roots;
     }
@@ -249,7 +257,8 @@ abstract class JavaModuleFixtureBuilderImpl<T extends ModuleFixture> extends Mod
     }
 
     public String [] getRoots(OrderRootType rootType) {
-      final String[] roots = myRoots.get(rootType);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String[] roots = myRoots.get(rootType);
       return roots != null ? roots : ArrayUtil.EMPTY_STRING_ARRAY;
     }
   }

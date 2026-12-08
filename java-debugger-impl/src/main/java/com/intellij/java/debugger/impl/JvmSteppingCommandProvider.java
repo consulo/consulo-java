@@ -36,7 +36,7 @@ public abstract class JvmSteppingCommandProvider {
     public DebugProcessImpl.ResumeCommand getStepIntoCommand(
         SuspendContextImpl suspendContext,
         boolean ignoreFilters,
-        final MethodFilter smartStepFilter,
+        MethodFilter smartStepFilter,
         int stepSize
     ) {
         return null;

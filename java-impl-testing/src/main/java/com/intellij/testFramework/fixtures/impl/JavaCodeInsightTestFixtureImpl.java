@@ -49,20 +49,25 @@ public class JavaCodeInsightTestFixtureImpl extends CodeInsightTestFixtureImpl i
   }
 
   @Override
-  public PsiClass addClass(@Nonnull final String classText) {
+  public PsiClass addClass(@Nonnull String classText) {
     assertInitialized();
-    final PsiClass psiClass = addClass(getTempDirPath(), classText);
-    final VirtualFile file = psiClass.getContainingFile().getVirtualFile();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass = addClass(getTempDirPath(), classText);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile file = psiClass.getContainingFile().getVirtualFile();
     allowTreeAccessForFile(file);
     return psiClass;
   }
 
-  private PsiClass addClass(final String rootPath, @Nonnull final String classText) {
-    final String qName =
+  private PsiClass addClass( String rootPath, @Nonnull final String classText) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qName =
       ApplicationManager.getApplication().runReadAction(new Computable<String>() {
         public String compute() {
-          final PsiFileFactory factory = PsiFileFactory.getInstance(getProject());
-          final PsiJavaFile javaFile = (PsiJavaFile)factory.createFileFromText("a.java", JavaFileType.INSTANCE, classText);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiFileFactory factory = PsiFileFactory.getInstance(getProject());
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaFile javaFile = (PsiJavaFile)factory.createFileFromText("a.java", JavaFileType.INSTANCE, classText);
           return javaFile.getClasses()[0].getQualifiedName();
         }
       });
@@ -77,16 +82,18 @@ public class JavaCodeInsightTestFixtureImpl extends CodeInsightTestFixtureImpl i
 
   @Override
   @Nonnull
-  public PsiClass findClass(@Nonnull final String name) {
-    final PsiClass aClass = getJavaFacade().findClass(name, ProjectScope.getProjectScope(getProject()));
+  public PsiClass findClass(@Nonnull String name) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass aClass = getJavaFacade().findClass(name, ProjectScope.getProjectScope(getProject()));
     Assert.assertNotNull("Class " + name + " not found", aClass);
     return aClass;
   }
 
   @Override
   @Nonnull
-  public PsiJavaPackage findPackage(@Nonnull final String name) {
-    final PsiJavaPackage aPackage = getJavaFacade().findPackage(name);
+  public PsiJavaPackage findPackage(@Nonnull String name) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaPackage aPackage = getJavaFacade().findPackage(name);
     Assert.assertNotNull("Package " + name + " not found", aPackage);
     return aPackage;
   }

@@ -44,12 +44,12 @@ public class JCiPUtil {
   }
 
   public static boolean isImmutable(PsiClass aClass, boolean checkDocComment) {
-    final PsiAnnotation annotation = AnnotationUtil.findAnnotation(aClass, ConcurrencyAnnotationsManager.getInstance(aClass.getProject()).getImmutableAnnotations());
+    PsiAnnotation annotation = AnnotationUtil.findAnnotation(aClass, ConcurrencyAnnotationsManager.getInstance(aClass.getProject()).getImmutableAnnotations());
     if (annotation != null) {
       return true;
     }
     if (checkDocComment && containsImmutableWord(aClass.getContainingFile())) {
-      final PsiDocComment comment = aClass.getDocComment();
+      PsiDocComment comment = aClass.getDocComment();
       return comment != null && comment.findTagByName("@Immutable") != null;
     }
     return false;
@@ -62,7 +62,7 @@ public class JCiPUtil {
 
   @Nullable
   public static String findGuardForMember(PsiMember member) {
-    final PsiAnnotation annotation = AnnotationUtil.findAnnotation(member, ConcurrencyAnnotationsManager.getInstance(member.getProject()).getGuardedByAnnotations());
+    PsiAnnotation annotation = AnnotationUtil.findAnnotation(member, ConcurrencyAnnotationsManager.getInstance(member.getProject()).getGuardedByAnnotations());
     if (annotation != null) {
       return getGuardValue(annotation);
     }
@@ -72,14 +72,14 @@ public class JCiPUtil {
         return null; // can't analyze compiled code
       }
     }
-    final GuardedTagVisitor visitor = new GuardedTagVisitor();
+    GuardedTagVisitor visitor = new GuardedTagVisitor();
     member.accept(visitor);
     return visitor.getGuardString();
   }
 
   public static boolean isGuardedBy(PsiMember member, String guard) {
-    final List<String> annotations = ConcurrencyAnnotationsManager.getInstance(member.getProject()).getGuardedByAnnotations();
-    final PsiAnnotation annotation = AnnotationUtil.findAnnotation(member, annotations);
+    List<String> annotations = ConcurrencyAnnotationsManager.getInstance(member.getProject()).getGuardedByAnnotations();
+    PsiAnnotation annotation = AnnotationUtil.findAnnotation(member, annotations);
     return annotation != null && guard.equals(getGuardValue(annotation));
   }
 
@@ -92,18 +92,18 @@ public class JCiPUtil {
   }
 
   public static boolean isGuardedByTag(PsiDocTag tag) {
-    final String text = tag.getText();
+    String text = tag.getText();
 
     return text.startsWith("@GuardedBy") && text.contains("(") && text.contains(")");
   }
 
   @Nullable
   public static String getGuardValue(PsiAnnotation annotation) {
-    final PsiAnnotationMemberValue psiAnnotationMemberValue = annotation.findAttributeValue("value");
+    PsiAnnotationMemberValue psiAnnotationMemberValue = annotation.findAttributeValue("value");
     if (psiAnnotationMemberValue instanceof PsiLiteralExpression) {
-      final Object value = ((PsiLiteralExpression) psiAnnotationMemberValue).getValue();
+      Object value = ((PsiLiteralExpression) psiAnnotationMemberValue).getValue();
       if ("itself".equals(value)) {
-        final PsiMember member = PsiTreeUtil.getParentOfType(annotation, PsiMember.class);
+        PsiMember member = PsiTreeUtil.getParentOfType(annotation, PsiMember.class);
         if (member != null) {
           return member.getName();
         }
@@ -116,7 +116,7 @@ public class JCiPUtil {
   }
 
   public static String getGuardValue(PsiDocTag tag) {
-    final String text = tag.getText();
+    String text = tag.getText();
     return text.substring(text.indexOf((int) '(') + 1, text.indexOf((int) ')')).trim();
   }
 
@@ -126,7 +126,7 @@ public class JCiPUtil {
     @Override
     public void visitDocTag(PsiDocTag tag) {
       super.visitDocTag(tag);
-      final String text = tag.getText();
+      String text = tag.getText();
       if (text.startsWith("@GuardedBy") && text.contains("(") && text.contains(")")) {
         guardString = text.substring(text.indexOf((int) '(') + 1, text.indexOf((int) ')'));
       }

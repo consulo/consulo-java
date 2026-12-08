@@ -53,10 +53,12 @@ public class SelectElementsDialog extends DialogWrapper {
     myTable = new TableView<PsiElement>(new ListTableModel<PsiElement>(columnInfos));
     myTable.setTableHeader(null);
     final ListTableModel<PsiElement> model = myTable.getListTableModel();
-    final ArrayList<PsiElement> arrayList = new ArrayList<PsiElement>(elements);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ArrayList<PsiElement> arrayList = new ArrayList<PsiElement>(elements);
     Collections.sort(arrayList, new Comparator<PsiElement>() {
-      public int compare(final PsiElement o1, final PsiElement o2) {
-        final int filesResult = Comparing.compare(o1.getContainingFile().getName(), o2.getContainingFile().getName());
+      public int compare( PsiElement o1, PsiElement o2) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int filesResult = Comparing.compare(o1.getContainingFile().getName(), o2.getContainingFile().getName());
         if (filesResult != 0) return filesResult;
         return getPresentableText(o1).compareTo(getPresentableText(o2));
       }
@@ -112,7 +114,7 @@ public class SelectElementsDialog extends DialogWrapper {
   }
 
   @SuppressWarnings("StaticFieldReferencedViaSubclass")
-  private static String getPresentableText(final PsiElement psiElement) {
+  private static String getPresentableText( PsiElement psiElement) {
     if (psiElement instanceof PsiFile) {
       return ((PsiFile)psiElement).getName();
     }
@@ -129,12 +131,15 @@ public class SelectElementsDialog extends DialogWrapper {
                                           PsiSubstitutor.EMPTY);
     }
     else if (psiElement instanceof XmlTag) {
-      final XmlTag xmlTag = (XmlTag)psiElement;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+XmlTag xmlTag = (XmlTag)psiElement;
       return xmlTag.getContainingFile().getName() + ": <" + xmlTag.getName() + ">";
     }
     else if (psiElement instanceof PsiAnnotation) {
-      final PsiAnnotation annotation = (PsiAnnotation)psiElement;
-      final PsiMember member = PsiTreeUtil.getParentOfType(annotation, PsiMember.class, true);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotation annotation = (PsiAnnotation)psiElement;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMember member = PsiTreeUtil.getParentOfType(annotation, PsiMember.class, true);
       if (member != null) {
         return getPresentableText(member) + ": @" + annotation.getQualifiedName();
       }
@@ -168,7 +173,7 @@ public class SelectElementsDialog extends DialogWrapper {
         return boolean.class;
       }
 
-      public TableCellRenderer getRenderer(final PsiElement psiElement) {
+      public TableCellRenderer getRenderer( PsiElement psiElement) {
         return renderer;
       }
 

@@ -30,7 +30,7 @@ import consulo.language.version.LanguageVersion;
 @ExtensionImpl
 public class JavaASTLeafFactory extends CoreJavaASTLeafFactory {
   @Override
-  public LeafElement createLeaf(final IElementType type, LanguageVersion languageVersion, final CharSequence text) {
+  public LeafElement createLeaf( IElementType type, LanguageVersion languageVersion, CharSequence text) {
     if (type == C_STYLE_COMMENT || type == END_OF_LINE_COMMENT) {
       return new PsiCommentImpl(type, text);
     }

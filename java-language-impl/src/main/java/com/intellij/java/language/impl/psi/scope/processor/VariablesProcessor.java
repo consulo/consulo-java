@@ -54,7 +54,7 @@ public abstract class VariablesProcessor extends BaseScopeProcessor implements E
   @Override
   public boolean execute(PsiElement pe, ResolveState state){
     if(pe instanceof PsiVariable){
-      final PsiVariable pvar = (PsiVariable)pe;
+      PsiVariable pvar = (PsiVariable)pe;
       if(!myStaticSensitiveFlag || !myStaticScopeFlag || pvar.hasModifierProperty(PsiModifier.STATIC)){
         if(check(pvar, state)){
           myResultList.add(pvar);

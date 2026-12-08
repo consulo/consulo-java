@@ -29,12 +29,12 @@ import consulo.language.psi.PsiReference;
 @ExtensionImpl
 public class JavaReadWriteAccessDetector extends ReadWriteAccessDetector {
   @Override
-  public boolean isReadWriteAccessible(final PsiElement element) {
+  public boolean isReadWriteAccessible( PsiElement element) {
     return element instanceof PsiVariable && !(element instanceof ImplicitVariable) || element instanceof PsiClass;
   }
 
   @Override
-  public boolean isDeclarationWriteAccess(final PsiElement element) {
+  public boolean isDeclarationWriteAccess( PsiElement element) {
     if (element instanceof PsiVariable && ((PsiVariable) element).getInitializer() != null) {
       return true;
     }
@@ -45,12 +45,12 @@ public class JavaReadWriteAccessDetector extends ReadWriteAccessDetector {
   }
 
   @Override
-  public Access getReferenceAccess(final PsiElement referencedElement, final PsiReference reference) {
+  public Access getReferenceAccess( PsiElement referencedElement, PsiReference reference) {
     return getExpressionAccess(reference.getElement());
   }
 
   @Override
-  public Access getExpressionAccess(final PsiElement expression) {
+  public Access getExpressionAccess( PsiElement expression) {
     if (!(expression instanceof PsiExpression)) return Access.Read;
     PsiExpression expr = (PsiExpression) expression;
     boolean readAccess = PsiUtil.isAccessedForReading(expr);

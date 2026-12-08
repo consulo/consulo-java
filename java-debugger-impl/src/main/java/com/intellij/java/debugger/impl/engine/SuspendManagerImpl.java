@@ -221,7 +221,7 @@ public class SuspendManagerImpl implements SuspendManager
 		SuspendManagerUtil.prepareForResume(context);
 
 		myDebugProcess.logThreads();
-		final int suspendPolicy = context.getSuspendPolicy();
+		int suspendPolicy = context.getSuspendPolicy();
 		popContext(context);
 		context.resume();
 		myDebugProcess.clearCashes(suspendPolicy);
@@ -394,7 +394,7 @@ public class SuspendManagerImpl implements SuspendManager
 				}
 				myDebugProcess.logThreads();
 				myDebugProcess.cancelRunToCursorBreakpoint();
-				final ThreadReferenceProxyImpl thread = suspendContext.getThread();
+				ThreadReferenceProxyImpl thread = suspendContext.getThread();
 				myDebugProcess.deleteStepRequests(thread != null ? thread.getThreadReference() : null);
 				notifyPaused(suspendContext);
 			}

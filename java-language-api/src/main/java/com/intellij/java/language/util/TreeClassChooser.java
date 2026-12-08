@@ -29,10 +29,10 @@ public interface TreeClassChooser extends TreeChooser<PsiClass> {
   PsiClass getSelected();
 
   @RequiredUIAccess
-  void select(final PsiClass aClass);
+  void select( PsiClass aClass);
 
   @RequiredUIAccess
-  void selectDirectory(final PsiDirectory directory);
+  void selectDirectory( PsiDirectory directory);
 
   @RequiredUIAccess
   void showDialog();

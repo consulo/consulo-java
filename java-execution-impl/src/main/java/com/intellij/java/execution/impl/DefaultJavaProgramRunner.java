@@ -67,13 +67,13 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
     public static final String DEFAULT_JAVA_RUNNER_ID = "Run";
 
     @Override
-    public boolean canRun(final String executorId, final RunProfile profile) {
+    public boolean canRun( String executorId, RunProfile profile) {
         return executorId.equals(DefaultRunExecutor.EXECUTOR_ID) && profile instanceof ModuleRunProfile
             && !(profile instanceof RunConfigurationWithSuppressedDefaultRunAction);
     }
 
     @Override
-    public void patch(OwnJavaParameters javaParameters, RunnerSettings settings, RunProfile runProfile, final boolean beforeExecution) throws ExecutionException {
+    public void patch(OwnJavaParameters javaParameters, RunnerSettings settings, RunProfile runProfile, boolean beforeExecution) throws ExecutionException {
         runCustomPatchers(javaParameters, DefaultRunExecutor.getRunExecutorInstance(), runProfile);
     }
 
@@ -83,7 +83,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
         ExecutionResult executionResult;
         boolean shouldAddDefaultActions = true;
         if (state instanceof JavaCommandLine javaCommandLine) {
-            final OwnJavaParameters parameters = javaCommandLine.getJavaParameters();
+            OwnJavaParameters parameters = javaCommandLine.getJavaParameters();
             patch(parameters, env.getRunnerSettings(), env.getRunProfile(), true);
 
             ProcessProxy proxy = ProcessProxyFactory.getInstance().createCommandLineProxy((JavaCommandLine) state);
@@ -118,7 +118,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
 
         onProcessStarted(env.getRunnerSettings(), executionResult);
 
-        final RunContentBuilder contentBuilder = new RunContentBuilder(executionResult, env);
+        RunContentBuilder contentBuilder = new RunContentBuilder(executionResult, env);
         if (shouldAddDefaultActions) {
             addDefaultActions(contentBuilder, executionResult);
         }
@@ -129,7 +129,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
     }
 
     private static void addDefaultActions(RunContentBuilder contentBuilder, ExecutionResult executionResult) {
-        final ExecutionConsole executionConsole = executionResult.getExecutionConsole();
+        ExecutionConsole executionConsole = executionResult.getExecutionConsole();
         final JComponent consoleComponent = executionConsole != null ? executionConsole.getComponent() : null;
         final ControlBreakAction controlBreakAction = new ControlBreakAction(executionResult.getProcessHandler());
         if (consoleComponent != null) {
@@ -138,7 +138,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
             assert processHandler != null : executionResult;
             processHandler.addProcessListener(new ProcessListener() {
                 @Override
-                public void processTerminated(final ProcessEvent event) {
+                public void processTerminated( ProcessEvent event) {
                     processHandler.removeProcessListener(this);
                     controlBreakAction.unregisterCustomShortcutSet(consoleComponent);
                 }
@@ -186,7 +186,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
     }
 
     protected static class ControlBreakAction extends ProxyBasedAction {
-        public ControlBreakAction(final ProcessHandler processHandler) {
+        public ControlBreakAction( ProcessHandler processHandler) {
             super(ExecutionLocalize.runConfigurationDumpThreadsActionName(), LocalizeValue.empty(), AllIcons.Actions.Dump, processHandler);
             setShortcutSet(new CustomShortcutSet(KeyStroke.pressed(KeyCode.CANCEL, Modifier.CTRL)));
         }
@@ -214,7 +214,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
         private final ProcessHandler myProcessHandler;
         private final CapturingProcessAdapter myListener;
 
-        public WiseDumpThreadsListener(final Project project, final ProcessHandler processHandler) {
+        public WiseDumpThreadsListener( Project project, ProcessHandler processHandler) {
             myProject = project;
             myProcessHandler = processHandler;
 
@@ -233,9 +233,9 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
                     return;
                 }
                 List<ThreadState> threadStates = null;
-                final long start = System.currentTimeMillis();
+                long start = System.currentTimeMillis();
                 while ((System.currentTimeMillis() - start) < 1000) {
-                    final String stdout = myListener.getOutput().getStdout();
+                    String stdout = myListener.getOutput().getStdout();
                     threadStates = ThreadDumpParser.parse(stdout);
                     if (threadStates == null || threadStates.isEmpty()) {
                         try {
@@ -257,7 +257,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
             });
         }
 
-        private void showThreadDump(final String out, final List<ThreadState> threadStates) {
+        private void showThreadDump( String out, List<ThreadState> threadStates) {
             myProject.getApplication().invokeLater(
                 () -> AnalyzeStacktraceUtil.addConsole(myProject, threadStates.size() > 1
                         ? new ThreadDumpConsoleFactory(myProject, threadStates) : null,
@@ -268,7 +268,7 @@ public class DefaultJavaProgramRunner extends JavaPatchableProgramRunner {
     }
 
     protected static class SoftExitAction extends ProxyBasedAction {
-        public SoftExitAction(final ProcessHandler processHandler) {
+        public SoftExitAction( ProcessHandler processHandler) {
             super(ExecutionLocalize.runConfigurationExitActionName(), LocalizeValue.empty(), AllIcons.Actions.Exit, processHandler);
         }
 

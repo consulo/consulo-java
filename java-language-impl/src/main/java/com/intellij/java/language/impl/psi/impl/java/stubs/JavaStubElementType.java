@@ -30,11 +30,11 @@ public abstract class JavaStubElementType<StubT extends StubElement, PsiT extend
     extends ILightStubElementType<StubT, PsiT> implements ICompositeElementType {
     private final boolean myLeftBound;
 
-    protected JavaStubElementType(final String debugName) {
+    protected JavaStubElementType( String debugName) {
         this(debugName, false);
     }
 
-    protected JavaStubElementType(final String debugName, final boolean leftBound) {
+    protected JavaStubElementType( String debugName, boolean leftBound) {
         super(debugName, JavaLanguage.INSTANCE);
         myLeftBound = leftBound;
     }
@@ -65,8 +65,8 @@ public abstract class JavaStubElementType<StubT extends StubElement, PsiT extend
     public abstract PsiT createPsi(ASTNode node);
 
     @Override
-    public final StubT createStub(final PsiT psi, final StubElement parentStub) {
-        final String message = "Should not be called. Element=" + psi + "; class" + psi.getClass() + "; file=" + (psi.isValid() ? psi.getContainingFile() : "-");
+    public final StubT createStub( PsiT psi, StubElement parentStub) {
+        String message = "Should not be called. Element=" + psi + "; class" + psi.getClass() + "; file=" + (psi.isValid() ? psi.getContainingFile() : "-");
         throw new UnsupportedOperationException(message);
     }
 

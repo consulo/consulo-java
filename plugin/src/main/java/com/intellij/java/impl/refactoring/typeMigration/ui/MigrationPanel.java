@@ -85,21 +85,24 @@ public class MigrationPanel extends JPanel implements Disposable {
     private final MigrationUsagesPanel myUsagesPanel;
     private final MigrationConflictsPanel myConflictsPanel;
 
-    public MigrationPanel(final PsiElement[] roots, TypeMigrationLabeler labeler, final Project project, final boolean previewUsages) {
+    public MigrationPanel( PsiElement[] roots, TypeMigrationLabeler labeler, Project project, boolean previewUsages) {
         super(new BorderLayout());
         myInitialRoots = roots;
         myLabeler = labeler;
         myProject = project;
 
         myRootsTree = new MyTree(new DefaultTreeModel(new DefaultMutableTreeNode()));
-        final TypeMigrationTreeBuilder builder = new TypeMigrationTreeBuilder(myRootsTree, project);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TypeMigrationTreeBuilder builder = new TypeMigrationTreeBuilder(myRootsTree, project);
 
-        final MigrationRootNode currentRoot = new MigrationRootNode(project, myLabeler, roots, previewUsages);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MigrationRootNode currentRoot = new MigrationRootNode(project, myLabeler, roots, previewUsages);
         builder.setRoot(currentRoot);
         initTree(myRootsTree);
         myRootsTree.getSelectionModel().addTreeSelectionListener(e -> selectionChanged());
 
-        final Splitter treeSplitter = new Splitter();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Splitter treeSplitter = new Splitter();
         Disposer.register(this, treeSplitter::dispose);
         treeSplitter.setFirstComponent(ScrollPaneFactory.createScrollPane(myRootsTree));
 
@@ -110,7 +113,8 @@ public class MigrationPanel extends JPanel implements Disposable {
 
         add(createToolbar(), BorderLayout.SOUTH);
 
-        final Splitter conflictsSplitter = new Splitter(true, .8f);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Splitter conflictsSplitter = new Splitter(true, .8f);
         Disposer.register(this, conflictsSplitter::dispose);
         conflictsSplitter.setFirstComponent(treeSplitter);
         myConflictsPanel = new MigrationConflictsPanel(myProject);
@@ -123,7 +127,8 @@ public class MigrationPanel extends JPanel implements Disposable {
                 return;
             }
             myRootsTree.expandPath(new TreePath(myRootsTree.getModel().getRoot()));
-            final Collection<? extends AbstractTreeNode> children = currentRoot.getChildren();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Collection<? extends AbstractTreeNode> children = currentRoot.getChildren();
             if (!children.isEmpty()) {
                 builder.select(children.iterator().next());
             }
@@ -135,17 +140,21 @@ public class MigrationPanel extends JPanel implements Disposable {
     private void selectionChanged() {
         myConflictsPanel.setToInitialPosition();
         myUsagesPanel.setToInitialPosition();
-        final DefaultMutableTreeNode[] migrationNodes = myRootsTree.getSelectedNodes(DefaultMutableTreeNode.class, null);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+DefaultMutableTreeNode[] migrationNodes = myRootsTree.getSelectedNodes(DefaultMutableTreeNode.class, null);
         if (migrationNodes.length == 0) {
             return;
         }
-        final Object userObject = migrationNodes[0].getUserObject();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object userObject = migrationNodes[0].getUserObject();
         if (userObject instanceof MigrationNode migrationNode) {
-            final UsageInfo[] failedUsages = myLabeler.getFailedUsages(migrationNode.getInfo());
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+UsageInfo[] failedUsages = myLabeler.getFailedUsages(migrationNode.getInfo());
             if (failedUsages.length > 0) {
                 myConflictsPanel.showUsages(PsiElement.EMPTY_ARRAY, failedUsages);
             }
-            final AbstractTreeNode rootNode = (AbstractTreeNode) migrationNode.getParent();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+AbstractTreeNode rootNode = (AbstractTreeNode) migrationNode.getParent();
             if (rootNode instanceof MigrationNode rootMigrationNode) {
                 myUsagesPanel.showRootUsages(rootMigrationNode.getInfo(), migrationNode.getInfo(), myLabeler);
             }
@@ -153,40 +162,49 @@ public class MigrationPanel extends JPanel implements Disposable {
     }
 
     private JComponent createToolbar() {
-        final JPanel panel = new JPanel(new GridBagLayout());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JPanel panel = new JPanel(new GridBagLayout());
         GridBagConstraints gc = new GridBagConstraints(
             GridBagConstraints.RELATIVE, 0, 1, 1, 0, 1, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE,
             JBUI.insets(5, 10, 5, 0), 0, 0
         );
-        final JButton performButton = new JButton(RefactoringLocalize.typeMigrationMigrateButtonText().get());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JButton performButton = new JButton(RefactoringLocalize.typeMigrationMigrateButtonText().get());
         performButton.addActionListener(new ActionListener() {
             private void expandTree(MigrationNode migrationNode) {
                 if (!migrationNode.getInfo().isExcluded() || migrationNode.areChildrenInitialized()) {
                     //do not walk into excluded collapsed nodes: nothing to migrate can be found
-                    final Collection<? extends AbstractTreeNode> nodes = migrationNode.getChildren();
-                    for (final AbstractTreeNode node : nodes) {
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Collection<? extends AbstractTreeNode> nodes = migrationNode.getChildren();
+                    for ( AbstractTreeNode node : nodes) {
                         Application.get().runReadAction(() -> expandTree((MigrationNode) node));
                     }
                 }
             }
 
-            public void actionPerformed(final ActionEvent e) {
-                final Object root = myRootsTree.getModel().getRoot();
+            public void actionPerformed( ActionEvent e) {
+                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object root = myRootsTree.getModel().getRoot();
                 if (root instanceof DefaultMutableTreeNode defaultMutableTreeNode) {
-                    final Object userObject = defaultMutableTreeNode.getUserObject();
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object userObject = defaultMutableTreeNode.getUserObject();
                     if (userObject instanceof MigrationRootNode migrationRootNode) {
                         ProgressManager.getInstance().runProcessWithProgressSynchronously(
                             () -> {
-                                final HashSet<VirtualFile> files = new HashSet<>();
+                                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+HashSet<VirtualFile> files = new HashSet<>();
                                 final TypeMigrationUsageInfo[] usages = ReadAction.compute(() -> {
-                                    final Collection<? extends AbstractTreeNode> children = migrationRootNode.getChildren();
+                                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Collection<? extends AbstractTreeNode> children = migrationRootNode.getChildren();
                                     for (AbstractTreeNode child : children) {
                                         expandTree((MigrationNode) child);
                                     }
-                                    final TypeMigrationUsageInfo[] usages1 = myLabeler.getMigratedUsages();
+                                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TypeMigrationUsageInfo[] usages1 = myLabeler.getMigratedUsages();
                                     for (TypeMigrationUsageInfo usage : usages1) {
                                         if (!usage.isExcluded()) {
-                                            final PsiElement element = usage.getElement();
+                                            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = usage.getElement();
                                             if (element != null) {
                                                 files.add(element.getContainingFile().getVirtualFile());
                                             }
@@ -220,13 +238,16 @@ public class MigrationPanel extends JPanel implements Disposable {
             }
         });
         panel.add(performButton, gc);
-        final JButton closeButton = new JButton(CommonLocalize.buttonCancel().get());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JButton closeButton = new JButton(CommonLocalize.buttonCancel().get());
         closeButton.addActionListener(e -> UsageViewContentManager.getInstance(myProject).closeContent(myContent));
         panel.add(closeButton, gc);
-        final JButton rerunButton = new JButton(RefactoringLocalize.typeMigrationRerunButtonText().get());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JButton rerunButton = new JButton(RefactoringLocalize.typeMigrationRerunButtonText().get());
         rerunButton.addActionListener(e -> {
             UsageViewContentManager.getInstance(myProject).closeContent(myContent);
-            final TypeMigrationDialog.MultipleElements dialog = new TypeMigrationDialog.MultipleElements(
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TypeMigrationDialog.MultipleElements dialog = new TypeMigrationDialog.MultipleElements(
                 myProject,
                 myInitialRoots,
                 myLabeler.getMigrationRootTypeFunction(),
@@ -235,7 +256,8 @@ public class MigrationPanel extends JPanel implements Disposable {
             dialog.show();
         });
         panel.add(rerunButton, gc);
-        final JButton helpButton = new JButton(CommonLocalize.buttonHelp().get());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JButton helpButton = new JButton(CommonLocalize.buttonHelp().get());
         helpButton.addActionListener(e -> HelpManager.getInstance().invokeHelp("reference.typeMigrationPreview"));
         gc.weightx = 1;
         panel.add(helpButton, gc);
@@ -243,8 +265,9 @@ public class MigrationPanel extends JPanel implements Disposable {
         return panel;
     }
 
-    private void initTree(final Tree tree) {
-        final MigrationRootsTreeCellRenderer rootsTreeCellRenderer = new MigrationRootsTreeCellRenderer();
+    private void initTree( Tree tree) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MigrationRootsTreeCellRenderer rootsTreeCellRenderer = new MigrationRootsTreeCellRenderer();
         tree.setCellRenderer(rootsTreeCellRenderer);
         tree.setRootVisible(false);
         tree.setShowsRootHandles(true);
@@ -259,12 +282,14 @@ public class MigrationPanel extends JPanel implements Disposable {
     }
 
     private ActionGroup createTreePopupActions() {
-        final DefaultActionGroup group = new DefaultActionGroup();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+DefaultActionGroup group = new DefaultActionGroup();
         //group.add(new PerformRefactoringAction());
         group.add(new ExcludeAction());
         group.add(new IncludeAction());
         group.addSeparator();
-        final ActionManager actionManager = ActionManager.getInstance();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ActionManager actionManager = ActionManager.getInstance();
         group.add(actionManager.getAction(IdeActions.ACTION_EDIT_SOURCE));
         group.add(actionManager.getAction(IdeActions.GROUP_VERSION_CONTROLS));
         return group;
@@ -273,33 +298,36 @@ public class MigrationPanel extends JPanel implements Disposable {
     public void dispose() {
     }
 
-    public void setContent(final Content content) {
+    public void setContent( Content content) {
         myContent = content;
         Disposer.register(content, this);
     }
 
     private static class MyTree extends Tree implements DataProvider {
-        private MyTree(final TreeModel treemodel) {
+        private MyTree( TreeModel treemodel) {
             super(treemodel);
         }
 
         @Override
-        protected void paintComponent(final Graphics g) {
+        protected void paintComponent( Graphics g) {
             DuplicateNodeRenderer.paintDuplicateNodesBackground(g, this);
             super.paintComponent(g);
         }
 
-        public Object getData(final Key dataId) {
+        public Object getData( Key dataId) {
             if (PsiElement.KEY == dataId) {
-                final DefaultMutableTreeNode[] selectedNodes = getSelectedNodes(DefaultMutableTreeNode.class, null);
+                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+DefaultMutableTreeNode[] selectedNodes = getSelectedNodes(DefaultMutableTreeNode.class, null);
                 return selectedNodes.length == 1 && selectedNodes[0].getUserObject() instanceof MigrationNode migrationNode
                     ? migrationNode.getInfo().getElement() : null;
             }
             if (MIGRATION_USAGES_KEYS == dataId) {
                 DefaultMutableTreeNode[] selectedNodes = getSelectedNodes(DefaultMutableTreeNode.class, null);
-                final Set<TypeMigrationUsageInfo> usageInfos = new HashSet<>();
+                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<TypeMigrationUsageInfo> usageInfos = new HashSet<>();
                 for (DefaultMutableTreeNode selectedNode : selectedNodes) {
-                    final Object userObject = selectedNode.getUserObject();
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object userObject = selectedNode.getUserObject();
                     if (userObject instanceof MigrationNode migrationNode) {
                         collectInfos(usageInfos, migrationNode);
                     }
@@ -309,12 +337,13 @@ public class MigrationPanel extends JPanel implements Disposable {
             return null;
         }
 
-        private static void collectInfos(final Set<TypeMigrationUsageInfo> usageInfos, final MigrationNode currentNode) {
+        private static void collectInfos( Set<TypeMigrationUsageInfo> usageInfos, MigrationNode currentNode) {
             usageInfos.add(currentNode.getInfo());
             if (!currentNode.areChildrenInitialized()) {
                 return;
             }
-            final Collection<? extends AbstractTreeNode> nodes = currentNode.getChildren();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Collection<? extends AbstractTreeNode> nodes = currentNode.getChildren();
             for (AbstractTreeNode node : nodes) {
                 collectInfos(usageInfos, (MigrationNode) node);
             }
@@ -327,7 +356,7 @@ public class MigrationPanel extends JPanel implements Disposable {
             registerCustomShortcutSet(CommonShortcuts.getDelete(), myRootsTree);
         }
 
-        protected void processUsage(final TypeMigrationUsageInfo usageInfo) {
+        protected void processUsage( TypeMigrationUsageInfo usageInfo) {
             usageInfo.setExcluded(true);
         }
     }
@@ -338,21 +367,21 @@ public class MigrationPanel extends JPanel implements Disposable {
             registerCustomShortcutSet(CommonShortcuts.INSERT, myRootsTree);
         }
 
-        protected void processUsage(final TypeMigrationUsageInfo usageInfo) {
+        protected void processUsage( TypeMigrationUsageInfo usageInfo) {
             usageInfo.setExcluded(false);
         }
 
         @Override
-        public void update(final AnActionEvent e) {
-            final Presentation presentation = e.getPresentation();
+        public void update( AnActionEvent e) {
+            Presentation presentation = e.getPresentation();
             presentation.setEnabled(false);
-            final DefaultMutableTreeNode[] selectedNodes = myRootsTree.getSelectedNodes(DefaultMutableTreeNode.class, null);
+            DefaultMutableTreeNode[] selectedNodes = myRootsTree.getSelectedNodes(DefaultMutableTreeNode.class, null);
             for (DefaultMutableTreeNode node : selectedNodes) {
-                final Object userObject = node.getUserObject();
+                Object userObject = node.getUserObject();
                 if (!(userObject instanceof MigrationNode)) {
                     return;
                 }
-                final AbstractTreeNode parent = (AbstractTreeNode) ((MigrationNode) userObject).getParent(); //disable include if parent was excluded
+                AbstractTreeNode parent = (AbstractTreeNode) ((MigrationNode) userObject).getParent(); //disable include if parent was excluded
                 if (parent instanceof MigrationNode parentMigrationNode && parentMigrationNode.getInfo().isExcluded()) {
                     return;
                 }
@@ -364,7 +393,7 @@ public class MigrationPanel extends JPanel implements Disposable {
     private abstract class ExcludeIncludeActionBase extends AnAction {
         protected abstract void processUsage(TypeMigrationUsageInfo usageInfo);
 
-        ExcludeIncludeActionBase(final LocalizeValue text) {
+        ExcludeIncludeActionBase( LocalizeValue text) {
             super(text);
         }
 
@@ -374,12 +403,12 @@ public class MigrationPanel extends JPanel implements Disposable {
         }
 
         public void update(AnActionEvent e) {
-            final TreePath[] selectionPaths = myRootsTree.getSelectionPaths();
+            TreePath[] selectionPaths = myRootsTree.getSelectionPaths();
             e.getPresentation().setEnabled(selectionPaths != null && selectionPaths.length > 0);
         }
 
         public void actionPerformed(AnActionEvent e) {
-            final TypeMigrationUsageInfo[] usages = getUsages(e);
+            TypeMigrationUsageInfo[] usages = getUsages(e);
             assert usages != null;
             for (TypeMigrationUsageInfo usageInfo : usages) {
                 processUsage(usageInfo);
@@ -391,21 +420,21 @@ public class MigrationPanel extends JPanel implements Disposable {
     private static class MigrationRootsTreeCellRenderer extends ColoredTreeCellRenderer {
         @RequiredReadAction
         public void customizeCellRenderer(
-            final JTree tree,
-            final Object value,
-            final boolean selected,
-            final boolean expanded,
-            final boolean leaf,
-            final int row,
-            final boolean hasFocus
+            JTree tree,
+            Object value,
+            boolean selected,
+            boolean expanded,
+            boolean leaf,
+            int row,
+            boolean hasFocus
         ) {
-            final Object userObject = ((DefaultMutableTreeNode) value).getUserObject();
+            Object userObject = ((DefaultMutableTreeNode) value).getUserObject();
             if (!(userObject instanceof MigrationNode)) {
                 return;
             }
-            final TypeMigrationUsageInfo usageInfo = ((MigrationNode) userObject).getInfo();
+            TypeMigrationUsageInfo usageInfo = ((MigrationNode) userObject).getInfo();
             if (usageInfo != null) {
-                final PsiElement element = usageInfo.getElement();
+                PsiElement element = usageInfo.getElement();
                 if (element != null) {
                     PsiElement typeElement = null;
                     if (element instanceof PsiVariable variable) {
@@ -418,7 +447,7 @@ public class MigrationPanel extends JPanel implements Disposable {
                         typeElement = element;
                     }
 
-                    final UsagePresentation presentation =
+                    UsagePresentation presentation =
                         UsageInfoToUsageConverter.convert(new PsiElement[]{typeElement}, new UsageInfo(typeElement)).getPresentation();
                     boolean isPrefix = true;  //skip usage position
                     for (TextChunk chunk : presentation.getText()) {
@@ -434,7 +463,7 @@ public class MigrationPanel extends JPanel implements Disposable {
                         location = SymbolPresentationUtil.getSymbolContainerText(element);
                     }
                     else {
-                        final PsiMember member = PsiTreeUtil.getParentOfType(element, PsiMember.class);
+                        PsiMember member = PsiTreeUtil.getParentOfType(element, PsiMember.class);
                         if (member instanceof PsiField field) {
                             location = PsiFormatUtil.formatVariable(
                                 field,

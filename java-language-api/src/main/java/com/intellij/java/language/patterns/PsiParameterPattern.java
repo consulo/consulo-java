@@ -44,11 +44,11 @@ public class PsiParameterPattern extends PsiModifierListOwnerPattern<PsiParamete
         return processor.test((PsiMethod)scope, context);
       }
 
-      public boolean accepts(final PsiParameter t, final ProcessingContext context) {
+      public boolean accepts( PsiParameter t, ProcessingContext context) {
         if (!super.accepts(t, context)) return false;
-        final PsiMethod psiMethod = (PsiMethod)t.getDeclarationScope();
+        PsiMethod psiMethod = (PsiMethod)t.getDeclarationScope();
 
-        final PsiParameter[] parameters = psiMethod.getParameterList().getParameters();
+        PsiParameter[] parameters = psiMethod.getParameterList().getParameters();
         if (index < 0 || index >= parameters.length || !t.equals(parameters[index])) return false;
         return true;
       }

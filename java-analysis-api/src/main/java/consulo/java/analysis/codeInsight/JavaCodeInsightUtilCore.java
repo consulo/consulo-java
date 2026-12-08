@@ -43,8 +43,10 @@ public class JavaCodeInsightUtilCore {
     if (expression == null && findStatementsInRange(file, startOffset, endOffset).length == 0) {
       PsiElement element2 = file.getViewProvider().findElementAt(endOffset - 1, JavaLanguage.INSTANCE);
       if (element2 instanceof PsiJavaToken) {
-        final PsiJavaToken token = (PsiJavaToken) element2;
-        final IElementType tokenType = token.getTokenType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaToken token = (PsiJavaToken) element2;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType tokenType = token.getTokenType();
         if (tokenType.equals(JavaTokenType.SEMICOLON)) {
           expression = findElementInRange(file, startOffset, element2.getTextRange().getStartOffset(), PsiExpression.class);
         }
@@ -55,7 +57,8 @@ public class JavaCodeInsightUtilCore {
       if (element != null) {
         element = PsiTreeUtil.skipSiblingsBackward(element.getLastChild(), PsiWhiteSpace.class, PsiComment.class);
         if (element != null) {
-          final int newEndOffset = element.getTextRange().getEndOffset();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int newEndOffset = element.getTextRange().getEndOffset();
           if (newEndOffset < endOffset) {
             expression = findExpressionInRange(file, startOffset, newEndOffset);
           }
@@ -172,14 +175,15 @@ public class JavaCodeInsightUtilCore {
   }
 
   @Nullable
-  public static Language findJavaOrLikeLanguage(final PsiFile file) {
-    final Set<Language> languages = file.getViewProvider().getLanguages();
-    for (final Language language : languages) {
+  public static Language findJavaOrLikeLanguage( PsiFile file) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<Language> languages = file.getViewProvider().getLanguages();
+    for ( Language language : languages) {
       if (language == JavaLanguage.INSTANCE) {
         return language;
       }
     }
-    for (final Language language : languages) {
+    for ( Language language : languages) {
       if (language.isKindOf(JavaLanguage.INSTANCE)) {
         return language;
       }

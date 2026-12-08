@@ -156,7 +156,7 @@ public class PsiNewExpressionImpl extends ExpressionPsiElement implements PsiNew
                 if (classRef != null) {
                     ASTNode argumentList = PsiImplUtil.skipWhitespaceAndComments(classRef.getTreeNext());
                     if (argumentList != null && argumentList.getElementType() == JavaElementType.EXPRESSION_LIST) {
-                        final JavaPsiFacade facade = JavaPsiFacade.getInstance(containingFile.getProject());
+                        JavaPsiFacade facade = JavaPsiFacade.getInstance(containingFile.getProject());
                         PsiType aClass = facade.getElementFactory().createType((PsiJavaCodeReferenceElement) SourceTreeToPsiMap.treeElementToPsi(classRef));
                         return facade.getResolveHelper().multiResolveConstructor((PsiClassType) aClass, (PsiExpressionList) SourceTreeToPsiMap.treeElementToPsi(argumentList), PsiNewExpressionImpl
                             .this);
@@ -165,8 +165,8 @@ public class PsiNewExpressionImpl extends ExpressionPsiElement implements PsiNew
                 else {
                     ASTNode anonymousClassElement = findChildByType(JavaElementType.ANONYMOUS_CLASS);
                     if (anonymousClassElement != null) {
-                        final JavaPsiFacade facade = JavaPsiFacade.getInstance(containingFile.getProject());
-                        final PsiAnonymousClass anonymousClass = (PsiAnonymousClass) SourceTreeToPsiMap.treeElementToPsi(anonymousClassElement);
+                        JavaPsiFacade facade = JavaPsiFacade.getInstance(containingFile.getProject());
+                        PsiAnonymousClass anonymousClass = (PsiAnonymousClass) SourceTreeToPsiMap.treeElementToPsi(anonymousClassElement);
                         PsiType aClass = anonymousClass.getBaseClassType();
                         ASTNode argumentList = anonymousClassElement.findChildByType(JavaElementType.EXPRESSION_LIST);
                         return facade.getResolveHelper().multiResolveConstructor((PsiClassType) aClass, (PsiExpressionList) SourceTreeToPsiMap.treeElementToPsi(argumentList), anonymousClass);

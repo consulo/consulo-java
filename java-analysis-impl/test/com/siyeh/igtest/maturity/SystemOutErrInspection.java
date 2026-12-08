@@ -13,8 +13,8 @@ public class SystemOutErrInspection
     {                 
         System.out.println(0);
         System.err.println(0);
-        final PrintStream out = System.out;
-        final PrintStream err = System.err;
+        PrintStream out = System.out;
+        PrintStream err = System.err;
 
     }
 }

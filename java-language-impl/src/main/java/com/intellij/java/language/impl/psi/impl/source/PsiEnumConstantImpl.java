@@ -40,11 +40,11 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
     private static final Logger LOG = Logger.getInstance(PsiEnumConstantImpl.class);
     private final MyReference myReference = new MyReference();
 
-    public PsiEnumConstantImpl(final PsiFieldStub stub) {
+    public PsiEnumConstantImpl( PsiFieldStub stub) {
         super(stub, JavaStubElementTypes.ENUM_CONSTANT);
     }
 
-    public PsiEnumConstantImpl(final ASTNode node) {
+    public PsiEnumConstantImpl( ASTNode node) {
         super(node);
     }
 
@@ -75,16 +75,16 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
 
     @Override
     public PsiEnumConstantInitializer getOrCreateInitializingClass() {
-        final PsiEnumConstantInitializer initializingClass = getInitializingClass();
+        PsiEnumConstantInitializer initializingClass = getInitializingClass();
         if (initializingClass != null) {
             return initializingClass;
         }
 
-        final PsiElementFactory factory = JavaPsiFacade.getElementFactory(getProject());
-        final PsiEnumConstantInitializer initializer = factory.createEnumConstantFromText("foo{}", null).getInitializingClass();
+        PsiElementFactory factory = JavaPsiFacade.getElementFactory(getProject());
+        PsiEnumConstantInitializer initializer = factory.createEnumConstantFromText("foo{}", null).getInitializingClass();
         LOG.assertTrue(initializer != null);
 
-        final PsiExpressionList argumentList = getArgumentList();
+        PsiExpressionList argumentList = getArgumentList();
         if (argumentList != null) {
             return (PsiEnumConstantInitializer) addAfter(initializer, argumentList);
         }
@@ -101,7 +101,7 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
 
     @Override
     public PsiElement getContext() {
-        final PsiClass cc = getContainingClass();
+        PsiClass cc = getContainingClass();
         return cc != null ? cc : super.getContext();
     }
 
@@ -148,7 +148,7 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
     public PsiMethod resolveMethod() {
         PsiClass containingClass = getContainingClass();
         LOG.assertTrue(containingClass != null);
-        final JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
+        JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
         JavaResolveResult resolveResult = facade.getResolveHelper().resolveConstructor(facade.getElementFactory().createType(containingClass),
             getArgumentList(), this);
         return (PsiMethod) resolveResult.getElement();
@@ -163,7 +163,7 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
     public JavaResolveResult resolveMethodGenerics() {
         PsiClass containingClass = getContainingClass();
         LOG.assertTrue(containingClass != null);
-        final JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
+        JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
         return facade.getResolveHelper().resolveConstructor(facade.getElementFactory().createType(containingClass), getArgumentList(), this);
     }
 
@@ -174,7 +174,7 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
 
     @Override
     public String getName() {
-        final PsiFieldStub stub = getStub();
+        PsiFieldStub stub = getStub();
         if (stub != null) {
             return stub.getName();
         }
@@ -194,7 +194,7 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
 
     @Override
     public boolean isDeprecated() {
-        final PsiFieldStub stub = getStub();
+        PsiFieldStub stub = getStub();
         if (stub != null) {
             return stub.isDeprecated();
         }
@@ -248,14 +248,14 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
 
         @Override
         public JavaResolveResult[] multiResolve(boolean incompleteCode) {
-            final JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
+            JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
             PsiClassType type = facade.getElementFactory().createType(getContainingClass());
             return facade.getResolveHelper().multiResolveConstructor(type, getArgumentList(), getElement());
         }
 
         @Override
         public JavaResolveResult advancedResolve(boolean incompleteCode) {
-            final JavaResolveResult[] results = multiResolve(incompleteCode);
+            JavaResolveResult[] results = multiResolve(incompleteCode);
             if (results.length == 1) {
                 return results[0];
             }
@@ -290,7 +290,7 @@ public class PsiEnumConstantImpl extends JavaStubPsiElement<PsiFieldStub> implem
     }
 
     @Override
-    public boolean isEquivalentTo(final PsiElement another) {
+    public boolean isEquivalentTo( PsiElement another) {
         return PsiClassImplUtil.isFieldEquivalentTo(this, another);
     }
 }

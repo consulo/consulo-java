@@ -143,7 +143,8 @@ public final class VariableNameGenerator
   public List<String> generateAll(boolean lookForward) {
     List<String> suffixed = new ArrayList<>();
     List<String> result = new ArrayList<>();
-    final String defaultVariableName = "v";
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String defaultVariableName = "v";
     for (String candidate : candidates.isEmpty() ? Collections.singleton(defaultVariableName) : candidates) {
       String name;
       if (myContext instanceof PsiNameIdentifierOwner owner && candidate.equals(owner.getName())) {

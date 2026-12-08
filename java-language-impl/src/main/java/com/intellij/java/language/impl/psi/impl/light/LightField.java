@@ -32,14 +32,14 @@ public class LightField extends LightElement implements PsiField {
   private final PsiField myField;
   private final PsiClass myContainingClass;
 
-  public LightField(final PsiManager manager, final PsiField field, final PsiClass containingClass) {
+  public LightField( PsiManager manager, PsiField field, PsiClass containingClass) {
     super(manager, JavaLanguage.INSTANCE);
     myField = field;
     myContainingClass = containingClass;
   }
 
   @Override
-  public void setInitializer(@Nullable final PsiExpression initializer) throws IncorrectOperationException {
+  public void setInitializer(@Nullable PsiExpression initializer) throws IncorrectOperationException {
     throw new IncorrectOperationException("Not supported");
   }
 
@@ -104,7 +104,7 @@ public class LightField extends LightElement implements PsiField {
   }
 
   @Override
-  public PsiElement setName(final String name) throws IncorrectOperationException {
+  public PsiElement setName( String name) throws IncorrectOperationException {
     throw new IncorrectOperationException("Not supported");
   }
 
@@ -114,7 +114,7 @@ public class LightField extends LightElement implements PsiField {
   }
 
   @Override
-  public boolean hasModifierProperty(final String name) {
+  public boolean hasModifierProperty( String name) {
     return myField.hasModifierProperty(name);
   }
 

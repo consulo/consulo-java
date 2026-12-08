@@ -26,12 +26,12 @@ public class ThrowableInstanceNeverThrown {
     }
 
     void throwingTheThird() throws Throwable {
-        final RuntimeException e = new RuntimeException("throw me");
+        RuntimeException e = new RuntimeException("throw me");
         throw e;
     }
 
     void leftBehind() throws Throwable {
-        final RuntimeException e = new RuntimeException("throw me");
+        RuntimeException e = new RuntimeException("throw me");
     }
 
     void exceptionIsCollected() {

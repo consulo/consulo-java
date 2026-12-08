@@ -30,15 +30,15 @@ import java.util.function.BiPredicate;
  * @author peter
  */
 public class PsiMemberPattern<T extends PsiMember, Self extends PsiMemberPattern<T,Self>> extends PsiModifierListOwnerPattern<T,Self> {
-  public PsiMemberPattern(final InitialPatternCondition<T> condition) {
+  public PsiMemberPattern( InitialPatternCondition<T> condition) {
     super(condition);
   }
 
-  protected PsiMemberPattern(final Class<T> aClass) {
+  protected PsiMemberPattern( Class<T> aClass) {
     super(aClass);
   }
 
-  public Self inClass(final String qname) {
+  public Self inClass( String qname) {
     return inClass(PsiJavaPatterns.psiClass().withQualifiedName(qname));
   }
 
@@ -55,7 +55,7 @@ public class PsiMemberPattern<T extends PsiMember, Self extends PsiMemberPattern
 
     protected Capture() {
       super(new InitialPatternCondition<PsiMember>(PsiMember.class) {
-        public boolean accepts(@Nullable final Object o, final ProcessingContext context) {
+        public boolean accepts(@Nullable Object o, ProcessingContext context) {
           return o instanceof PsiMember;
         }
       });

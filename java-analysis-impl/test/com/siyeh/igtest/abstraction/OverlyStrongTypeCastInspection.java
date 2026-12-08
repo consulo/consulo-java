@@ -42,7 +42,7 @@ public class OverlyStrongTypeCastInspection
 
     public static void test3()
     {
-        final SuperClass testSub = new SubClass();
+        SuperClass testSub = new SubClass();
         ((SubClass)testSub).doSmth();
         ((SubClass2)testSub).doSmth();
     }

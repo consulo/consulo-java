@@ -86,13 +86,13 @@ public final class InstanceOfUtils {
     if (classType.resolve() instanceof PsiTypeParameter) {
       return null;
     }
-    final PsiClassType rawType = classType.rawType();
-    final InstanceofChecker checker = new InstanceofChecker(operand, rawType, false);
+    PsiClassType rawType = classType.rawType();
+    InstanceofChecker checker = new InstanceofChecker(operand, rawType, false);
     PsiStatement sibling = PsiTreeUtil.getParentOfType(context, PsiStatement.class);
     sibling = PsiTreeUtil.getPrevSiblingOfType(sibling, PsiStatement.class);
     while (sibling != null) {
       if (sibling instanceof PsiIfStatement ifStatement) {
-        final PsiExpression condition = ifStatement.getCondition();
+        PsiExpression condition = ifStatement.getCondition();
         if (condition != null) {
           if (!ControlFlowUtils.statementMayCompleteNormally(ifStatement.getThenBranch())) {
             checker.negate = true;
@@ -111,7 +111,7 @@ public final class InstanceOfUtils {
         }
       }
       else if (sibling instanceof PsiAssertStatement assertStatement) {
-        final PsiExpression condition = assertStatement.getAssertCondition();
+        PsiExpression condition = assertStatement.getAssertCondition();
         checker.negate = false;
         checker.checkExpression(condition);
         if (checker.hasAgreeingInstanceof()) {
@@ -198,10 +198,10 @@ public final class InstanceOfUtils {
   }
 
   public static boolean hasAgreeingInstanceof(PsiTypeCastExpression expression) {
-    final PsiType castType = expression.getType();
-    final PsiExpression operand = expression.getOperand();
+    PsiType castType = expression.getType();
+    PsiExpression operand = expression.getOperand();
     if (!(operand instanceof PsiReferenceExpression referenceExpression)) return false;
-    final InstanceofChecker checker = new InstanceofChecker(referenceExpression, castType, false);
+    InstanceofChecker checker = new InstanceofChecker(referenceExpression, castType, false);
     PsiElement parent = findInterestingParent(expression);
     while (parent != null) {
       parent.accept(checker);
@@ -505,7 +505,7 @@ public final class InstanceOfUtils {
     boolean hasConflict = isConflictingNameDeclaredInside(variable, scope, false);
     if (hasConflict) {
       if (instanceOf.getPattern() != null) return true;
-      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(variable.getProject());
+      PsiElementFactory factory = JavaPsiFacade.getElementFactory(variable.getProject());
       PsiElement newExpression = factory.createExpressionFromText(instanceOf.getText() + " " + identifier.getText(), instanceOf);
 
       PsiFile file = variable.getContainingFile();
@@ -594,7 +594,7 @@ public final class InstanceOfUtils {
     }
 
     @Override
-    public void visitClass(final PsiClass aClass) {}
+    public void visitClass( PsiClass aClass) {}
 
     @Override
     public void visitVariable(PsiVariable variable) {
@@ -634,7 +634,7 @@ public final class InstanceOfUtils {
 
     @Override
     public void visitPolyadicExpression(PsiPolyadicExpression expression) {
-      final IElementType tokenType = expression.getOperationTokenType();
+      IElementType tokenType = expression.getOperationTokenType();
       if (tokenType == JavaTokenType.ANDAND || tokenType == JavaTokenType.OROR) {
         for (PsiExpression operand : expression.getOperands()) {
           checkExpression(operand);
@@ -672,7 +672,7 @@ public final class InstanceOfUtils {
 
     @Override
     public void visitIfStatement(PsiIfStatement ifStatement) {
-      final PsiStatement elseBranch = ifStatement.getElseBranch();
+      PsiStatement elseBranch = ifStatement.getElseBranch();
       negate = PsiTreeUtil.isAncestor(elseBranch, referenceExpression, true);
       if (isReassignedInside(negate ? elseBranch : ifStatement.getThenBranch())) return;
       checkExpression(ifStatement.getCondition());
@@ -684,7 +684,7 @@ public final class InstanceOfUtils {
 
     @Override
     public void visitConditionalExpression(PsiConditionalExpression expression) {
-      final PsiExpression elseExpression = expression.getElseExpression();
+      PsiExpression elseExpression = expression.getElseExpression();
       negate = PsiTreeUtil.isAncestor(elseExpression, referenceExpression, true);
       checkExpression(expression.getCondition());
     }
@@ -727,13 +727,13 @@ public final class InstanceOfUtils {
     }
 
     private boolean isConflicting(PsiInstanceOfExpression expression) {
-      final PsiExpression conditionOperand = expression.getOperand();
+      PsiExpression conditionOperand = expression.getOperand();
       if (!EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(referenceExpression, conditionOperand)) {
         return false;
       }
-      final PsiTypeElement typeElement = expression.getCheckType();
+      PsiTypeElement typeElement = expression.getCheckType();
       if (typeElement == null) return false;
-      final PsiType type = typeElement.getType();
+      PsiType type = typeElement.getType();
       if (strict) {
         return !castType.equals(type);
       }
@@ -741,13 +741,13 @@ public final class InstanceOfUtils {
     }
 
     private boolean isAgreeing(PsiInstanceOfExpression expression) {
-      final PsiExpression conditionOperand = expression.getOperand();
+      PsiExpression conditionOperand = expression.getOperand();
       if (!EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(referenceExpression, conditionOperand)) {
         return false;
       }
-      final PsiTypeElement typeElement = expression.getCheckType();
+      PsiTypeElement typeElement = expression.getCheckType();
       if (typeElement == null) return false;
-      final PsiType type = typeElement.getType();
+      PsiType type = typeElement.getType();
       if (strict) {
         return castType.equals(type);
       }

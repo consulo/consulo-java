@@ -54,9 +54,9 @@ public class PsiIntersectionType extends PsiType.Stub {
     return new PsiIntersectionType(conjuncts);
   }
 
-  private static PsiType[] flattenAndRemoveDuplicates(final PsiType[] conjuncts) {
+  private static PsiType[] flattenAndRemoveDuplicates( PsiType[] conjuncts) {
     try {
-      final Set<PsiType> flattenConjuncts = PsiCapturedWildcardType.guard.doPreventingRecursion(conjuncts, true, () -> flatten(conjuncts, new LinkedHashSet<>()));
+      Set<PsiType> flattenConjuncts = PsiCapturedWildcardType.guard.doPreventingRecursion(conjuncts, true, () -> flatten(conjuncts, new LinkedHashSet<>()));
       if (flattenConjuncts == null) {
         return conjuncts;
       }
@@ -82,7 +82,7 @@ public class PsiIntersectionType extends PsiType.Stub {
 
         for (PsiType existing : array) {
           if (type != existing) {
-            final boolean allowUncheckedConversion = type instanceof PsiClassType && ((PsiClassType) type).isRaw();
+            boolean allowUncheckedConversion = type instanceof PsiClassType && ((PsiClassType) type).isRaw();
             if (TypeConversionUtil.isAssignable(type, existing, allowUncheckedConversion)) {
               iterator.remove();
               break;
@@ -102,7 +102,7 @@ public class PsiIntersectionType extends PsiType.Stub {
   }
 
   @Override
-  public String getPresentableText(final boolean annotated) {
+  public String getPresentableText( boolean annotated) {
     return StringUtil.join(myConjuncts, psiType -> psiType.getPresentableText(annotated), " & ");
   }
 
@@ -151,15 +151,15 @@ public class PsiIntersectionType extends PsiType.Stub {
   }
 
   @Override
-  public boolean equals(final Object obj) {
+  public boolean equals( Object obj) {
     if (this == obj) {
       return true;
     }
     if (!(obj instanceof PsiIntersectionType)) {
       return false;
     }
-    final PsiType[] first = getConjuncts();
-    final PsiType[] second = ((PsiIntersectionType) obj).getConjuncts();
+    PsiType[] first = getConjuncts();
+    PsiType[] second = ((PsiIntersectionType) obj).getConjuncts();
     if (first.length != second.length) {
       return false;
     }
@@ -191,7 +191,7 @@ public class PsiIntersectionType extends PsiType.Stub {
   }
 
   public String getConflictingConjunctsMessage() {
-    final PsiType[] conjuncts = getConjuncts();
+    PsiType[] conjuncts = getConjuncts();
     for (int i = 0; i < conjuncts.length; i++) {
       PsiClass conjunct = PsiUtil.resolveClassInClassTypeOnly(conjuncts[i]);
       if (conjunct != null && !conjunct.isInterface()) {

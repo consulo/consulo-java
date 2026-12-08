@@ -35,12 +35,15 @@ public class JamClassAttributeElement extends JamAttributeElement<PsiClass> {
   }
 
   public String getStringValue() {
-    final PsiClass value = getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass value = getValue();
     if (value != null) return value.getQualifiedName();
-    final PsiAnnotationMemberValue psi = getPsiElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue psi = getPsiElement();
     if (psi == null) return null;
 
-    final String text = psi.getText();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String text = psi.getText();
     if (text != null && text.endsWith(".class")) return text.substring(0, text.length() - ".class".length());
     return null;
   }

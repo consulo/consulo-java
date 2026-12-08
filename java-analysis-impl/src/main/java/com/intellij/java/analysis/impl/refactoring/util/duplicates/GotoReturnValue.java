@@ -34,12 +34,12 @@ import consulo.language.util.IncorrectOperationException;
 
 public abstract class GotoReturnValue implements ReturnValue {
   @Nullable
-  public PsiStatement createReplacement(final PsiMethod extractedMethod, final PsiMethodCallExpression methodCallExpression) throws
+  public PsiStatement createReplacement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws
                                                                                                                              IncorrectOperationException {
     if (!TypeConversionUtil.isBooleanType(extractedMethod.getReturnType())) return null;
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
-    final PsiIfStatement statement = (PsiIfStatement)elementFactory.createStatementFromText(getGotoStatement(), null);
-    final PsiExpression condition = statement.getCondition();
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
+    PsiIfStatement statement = (PsiIfStatement)elementFactory.createStatementFromText(getGotoStatement(), null);
+    PsiExpression condition = statement.getCondition();
     assert condition != null;
     condition.replace(methodCallExpression);
     return (PsiStatement)CodeStyleManager.getInstance(statement.getManager().getProject()).reformat(statement);

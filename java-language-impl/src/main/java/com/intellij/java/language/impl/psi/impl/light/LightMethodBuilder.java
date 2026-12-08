@@ -126,7 +126,7 @@ public class LightMethodBuilder extends LightElement implements PsiMethod, Origi
 
   @Override
   public PsiElement setName(String name) throws IncorrectOperationException {
-    final String className = myContainingClass == null ? "null" : myContainingClass.getQualifiedName();
+    String className = myContainingClass == null ? "null" : myContainingClass.getQualifiedName();
     throw new UnsupportedOperationException("Please don't rename light methods: writable=" + isWritable() +
         "; class=" + getClass() +
         "; name=" + getName() +
@@ -332,7 +332,7 @@ public class LightMethodBuilder extends LightElement implements PsiMethod, Origi
   }
 
   @Override
-  public boolean isEquivalentTo(final PsiElement another) {
+  public boolean isEquivalentTo( PsiElement another) {
     return PsiClassImplUtil.isMethodEquivalentTo(this, another);
   }
 
@@ -344,18 +344,18 @@ public class LightMethodBuilder extends LightElement implements PsiMethod, Origi
   @Nullable
   @Override
   public PsiFile getContainingFile() {
-    final PsiClass containingClass = getContainingClass();
+    PsiClass containingClass = getContainingClass();
     return containingClass == null ? null : containingClass.getContainingFile();
   }
 
   @Override
   public PsiElement getContext() {
-    final PsiElement navElement = getNavigationElement();
+    PsiElement navElement = getNavigationElement();
     if (navElement != this) {
       return navElement;
     }
 
-    final PsiClass cls = getContainingClass();
+    PsiClass cls = getContainingClass();
     if (cls != null) {
       return cls;
     }

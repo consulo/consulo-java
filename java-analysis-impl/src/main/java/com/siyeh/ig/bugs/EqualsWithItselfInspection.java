@@ -63,14 +63,14 @@ public abstract class EqualsWithItselfInspection extends BaseInspection {
         !MethodCallUtils.isCompareToIgnoreCaseCall(expression)) {
       return false;
     }
-    final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-    final PsiExpressionList argumentList = expression.getArgumentList();
-    final PsiExpression[] arguments = argumentList.getExpressions();
+    PsiReferenceExpression methodExpression = expression.getMethodExpression();
+    PsiExpressionList argumentList = expression.getArgumentList();
+    PsiExpression[] arguments = argumentList.getExpressions();
     if (arguments.length != 1) {
       return false;
     }
-    final PsiExpression argument = ParenthesesUtils.stripParentheses(arguments[0]);
-    final PsiExpression qualifier = methodExpression.getQualifierExpression();
+    PsiExpression argument = ParenthesesUtils.stripParentheses(arguments[0]);
+    PsiExpression qualifier = methodExpression.getQualifierExpression();
     if (qualifier != null) {
       return EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(qualifier, argument) &&
           !SideEffectChecker.mayHaveSideEffects(qualifier);

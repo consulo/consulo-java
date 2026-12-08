@@ -36,7 +36,7 @@ public class PostfixOperationEvaluator implements Evaluator
 	@Override
 	public Object evaluate(EvaluationContextImpl context) throws EvaluateException
 	{
-		final Object value = myOperandEvaluator.evaluate(context);
+		Object value = myOperandEvaluator.evaluate(context);
 		myModifier = myOperandEvaluator.getModifier();
 		Object operationResult = myIncrementImpl.evaluate(context);
 		AssignmentEvaluator.assign(myModifier, operationResult, context);

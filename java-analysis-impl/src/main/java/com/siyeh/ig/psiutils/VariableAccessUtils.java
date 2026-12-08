@@ -63,7 +63,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableAssignedFromVisitor visitor = new VariableAssignedFromVisitor(variable);
+    VariableAssignedFromVisitor visitor = new VariableAssignedFromVisitor(variable);
     context.accept(visitor);
     return visitor.isAssignedFrom();
   }
@@ -72,7 +72,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariablePassedAsArgumentVisitor visitor = new VariablePassedAsArgumentVisitor(variable);
+    VariablePassedAsArgumentVisitor visitor = new VariablePassedAsArgumentVisitor(variable);
     context.accept(visitor);
     return visitor.isPassed();
   }
@@ -86,7 +86,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariablePassedAsArgumentExcludedVisitor visitor = new VariablePassedAsArgumentExcludedVisitor(variable, excludes, builderPattern);
+    VariablePassedAsArgumentExcludedVisitor visitor = new VariablePassedAsArgumentExcludedVisitor(variable, excludes, builderPattern);
     context.accept(visitor);
     return visitor.isPassed();
   }
@@ -95,7 +95,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableUsedInArrayInitializerVisitor visitor = new VariableUsedInArrayInitializerVisitor(variable);
+    VariableUsedInArrayInitializerVisitor visitor = new VariableUsedInArrayInitializerVisitor(variable);
     context.accept(visitor);
     return visitor.isPassed();
   }
@@ -104,7 +104,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableAssignedVisitor visitor = new VariableAssignedVisitor(variable, true);
+    VariableAssignedVisitor visitor = new VariableAssignedVisitor(variable, true);
     context.accept(visitor);
     return visitor.isAssigned();
   }
@@ -119,15 +119,15 @@ public class VariableAccessUtils {
   public static boolean variableIsAssigned(PsiVariable variable) {
     if (variable instanceof PsiField) {
       if (variable.hasModifierProperty(PsiModifier.PRIVATE)) {
-        final PsiClass aClass = PsiUtil.getTopLevelClass(variable);
+        PsiClass aClass = PsiUtil.getTopLevelClass(variable);
         return variableIsAssigned(variable, aClass);
       }
       return DeclarationSearchUtils.isTooExpensiveToSearch(variable, false) || ReferencesSearch.search(variable).anyMatch(reference -> {
-        final PsiExpression expression = ObjectUtil.tryCast(reference.getElement(), PsiExpression.class);
+        PsiExpression expression = ObjectUtil.tryCast(reference.getElement(), PsiExpression.class);
         return expression != null && PsiUtil.isAccessedForWriting(expression);
       });
     }
-    final PsiElement context =
+    PsiElement context =
         PsiTreeUtil.getParentOfType(variable, PsiCodeBlock.class, PsiMethod.class, PsiLambdaExpression.class,
             PsiCatchSection.class, PsiForStatement.class, PsiForeachStatement.class);
     return variableIsAssigned(variable, context);
@@ -137,7 +137,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableAssignedVisitor visitor = new VariableAssignedVisitor(variable, recurseIntoClasses);
+    VariableAssignedVisitor visitor = new VariableAssignedVisitor(variable, recurseIntoClasses);
     context.accept(visitor);
     return visitor.isAssigned();
   }
@@ -150,7 +150,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableReturnedVisitor visitor = new VariableReturnedVisitor(variable, builderPattern);
+    VariableReturnedVisitor visitor = new VariableReturnedVisitor(variable, builderPattern);
     context.accept(visitor);
     return visitor.isReturned();
   }
@@ -159,7 +159,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableValueUsedVisitor visitor = new VariableValueUsedVisitor(variable);
+    VariableValueUsedVisitor visitor = new VariableValueUsedVisitor(variable);
     context.accept(visitor);
     return visitor.isVariableValueUsed();
   }
@@ -168,7 +168,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final ArrayContentsAccessedVisitor visitor = new ArrayContentsAccessedVisitor(variable);
+    ArrayContentsAccessedVisitor visitor = new ArrayContentsAccessedVisitor(variable);
     context.accept(visitor);
     return visitor.isAccessed();
   }
@@ -177,7 +177,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final ArrayContentsAssignedVisitor visitor = new ArrayContentsAssignedVisitor(variable);
+    ArrayContentsAssignedVisitor visitor = new ArrayContentsAssignedVisitor(variable);
     context.accept(visitor);
     return visitor.isAssigned();
   }
@@ -186,7 +186,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableUsedInInnerClassVisitor visitor = new VariableUsedInInnerClassVisitor(variable);
+    VariableUsedInInnerClassVisitor visitor = new VariableUsedInInnerClassVisitor(variable);
     context.accept(visitor);
     return visitor.isUsedInInnerClass();
   }
@@ -213,33 +213,33 @@ public class VariableAccessUtils {
       return false;
     }
     if (expression instanceof PsiParenthesizedExpression) {
-      final PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
-      final PsiExpression containedExpression = parenthesizedExpression.getExpression();
+      PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
+      PsiExpression containedExpression = parenthesizedExpression.getExpression();
       return mayEvaluateToVariable(containedExpression, variable, builderPattern);
     }
     if (expression instanceof PsiTypeCastExpression) {
-      final PsiTypeCastExpression typeCastExpression = (PsiTypeCastExpression) expression;
-      final PsiExpression containedExpression = typeCastExpression.getOperand();
+      PsiTypeCastExpression typeCastExpression = (PsiTypeCastExpression) expression;
+      PsiExpression containedExpression = typeCastExpression.getOperand();
       return mayEvaluateToVariable(containedExpression, variable, builderPattern);
     }
     if (expression instanceof PsiConditionalExpression) {
-      final PsiConditionalExpression conditional = (PsiConditionalExpression) expression;
-      final PsiExpression thenExpression = conditional.getThenExpression();
-      final PsiExpression elseExpression = conditional.getElseExpression();
+      PsiConditionalExpression conditional = (PsiConditionalExpression) expression;
+      PsiExpression thenExpression = conditional.getThenExpression();
+      PsiExpression elseExpression = conditional.getElseExpression();
       return mayEvaluateToVariable(thenExpression, variable, builderPattern) || mayEvaluateToVariable(elseExpression, variable,
           builderPattern);
     }
     if (expression instanceof PsiArrayAccessExpression) {
-      final PsiElement parent = expression.getParent();
+      PsiElement parent = expression.getParent();
       if (parent instanceof PsiArrayAccessExpression) {
         return false;
       }
-      final PsiType type = variable.getType();
+      PsiType type = variable.getType();
       if (!(type instanceof PsiArrayType)) {
         return false;
       }
-      final PsiArrayType arrayType = (PsiArrayType) type;
-      final int dimensions = arrayType.getArrayDimensions();
+      PsiArrayType arrayType = (PsiArrayType) type;
+      int dimensions = arrayType.getArrayDimensions();
       if (dimensions <= 1) {
         return false;
       }
@@ -254,18 +254,18 @@ public class VariableAccessUtils {
       return count != dimensions && mayEvaluateToVariable(arrayExpression, variable, builderPattern);
     }
     if (builderPattern && expression instanceof PsiMethodCallExpression) {
-      final PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) expression;
-      final PsiMethod method = methodCallExpression.resolveMethod();
+      PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) expression;
+      PsiMethod method = methodCallExpression.resolveMethod();
       if (method == null) {
         return false;
       }
-      final PsiType returnType = method.getReturnType();
-      final PsiType variableType = variable.getType();
+      PsiType returnType = method.getReturnType();
+      PsiType variableType = variable.getType();
       if (!variableType.equals(returnType)) {
         return false;
       }
-      final PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
-      final PsiExpression qualifier = methodExpression.getQualifierExpression();
+      PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
+      PsiExpression qualifier = methodExpression.getQualifierExpression();
       return mayEvaluateToVariable(qualifier, variable, builderPattern);
     }
     return evaluatesToVariable(expression, variable);
@@ -276,8 +276,8 @@ public class VariableAccessUtils {
     if (!(expression instanceof PsiReferenceExpression)) {
       return false;
     }
-    final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
-    final PsiElement target = referenceExpression.resolve();
+    PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
+    PsiElement target = referenceExpression.resolve();
     return variable.equals(target);
   }
 
@@ -285,7 +285,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableUsedVisitor visitor = new VariableUsedVisitor(variable);
+    VariableUsedVisitor visitor = new VariableUsedVisitor(variable);
     context.accept(visitor);
     return visitor.isUsed();
   }
@@ -294,29 +294,29 @@ public class VariableAccessUtils {
     if (!(statement instanceof PsiExpressionStatement)) {
       return false;
     }
-    final PsiExpressionStatement expressionStatement = (PsiExpressionStatement) statement;
+    PsiExpressionStatement expressionStatement = (PsiExpressionStatement) statement;
     PsiExpression expression = expressionStatement.getExpression();
     expression = ParenthesesUtils.stripParentheses(expression);
     if (expression instanceof PsiPrefixExpression) {
-      final PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
-      final IElementType tokenType = prefixExpression.getOperationTokenType();
+      PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
+      IElementType tokenType = prefixExpression.getOperationTokenType();
       if (!tokenType.equals(JavaTokenType.MINUSMINUS)) {
         return false;
       }
-      final PsiExpression operand = prefixExpression.getOperand();
+      PsiExpression operand = prefixExpression.getOperand();
       return evaluatesToVariable(operand, variable);
     } else if (expression instanceof PsiPostfixExpression) {
-      final PsiPostfixExpression postfixExpression = (PsiPostfixExpression) expression;
-      final IElementType tokenType = postfixExpression.getOperationTokenType();
+      PsiPostfixExpression postfixExpression = (PsiPostfixExpression) expression;
+      IElementType tokenType = postfixExpression.getOperationTokenType();
       if (!tokenType.equals(JavaTokenType.MINUSMINUS)) {
         return false;
       }
-      final PsiExpression operand = postfixExpression.getOperand();
+      PsiExpression operand = postfixExpression.getOperand();
       return evaluatesToVariable(operand, variable);
     } else if (expression instanceof PsiAssignmentExpression) {
-      final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression;
-      final IElementType tokenType = assignmentExpression.getOperationTokenType();
-      final PsiExpression lhs = assignmentExpression.getLExpression();
+      PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression;
+      IElementType tokenType = assignmentExpression.getOperationTokenType();
+      PsiExpression lhs = assignmentExpression.getLExpression();
       if (!evaluatesToVariable(lhs, variable)) {
         return false;
       }
@@ -326,13 +326,13 @@ public class VariableAccessUtils {
         if (!(rhs instanceof PsiBinaryExpression)) {
           return false;
         }
-        final PsiBinaryExpression binaryExpression = (PsiBinaryExpression) rhs;
-        final IElementType binaryTokenType = binaryExpression.getOperationTokenType();
+        PsiBinaryExpression binaryExpression = (PsiBinaryExpression) rhs;
+        IElementType binaryTokenType = binaryExpression.getOperationTokenType();
         if (binaryTokenType != JavaTokenType.MINUS) {
           return false;
         }
-        final PsiExpression lOperand = binaryExpression.getLOperand();
-        final PsiExpression rOperand = binaryExpression.getROperand();
+        PsiExpression lOperand = binaryExpression.getLOperand();
+        PsiExpression rOperand = binaryExpression.getROperand();
         if (ExpressionUtils.isOne(lOperand)) {
           if (evaluatesToVariable(rOperand, variable)) {
             return true;
@@ -355,29 +355,29 @@ public class VariableAccessUtils {
     if (!(statement instanceof PsiExpressionStatement)) {
       return false;
     }
-    final PsiExpressionStatement expressionStatement = (PsiExpressionStatement) statement;
+    PsiExpressionStatement expressionStatement = (PsiExpressionStatement) statement;
     PsiExpression expression = expressionStatement.getExpression();
     expression = ParenthesesUtils.stripParentheses(expression);
     if (expression instanceof PsiPrefixExpression) {
-      final PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
-      final IElementType tokenType = prefixExpression.getOperationTokenType();
+      PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
+      IElementType tokenType = prefixExpression.getOperationTokenType();
       if (!tokenType.equals(JavaTokenType.PLUSPLUS)) {
         return false;
       }
-      final PsiExpression operand = prefixExpression.getOperand();
+      PsiExpression operand = prefixExpression.getOperand();
       return evaluatesToVariable(operand, variable);
     } else if (expression instanceof PsiPostfixExpression) {
-      final PsiPostfixExpression postfixExpression = (PsiPostfixExpression) expression;
-      final IElementType tokenType = postfixExpression.getOperationTokenType();
+      PsiPostfixExpression postfixExpression = (PsiPostfixExpression) expression;
+      IElementType tokenType = postfixExpression.getOperationTokenType();
       if (!tokenType.equals(JavaTokenType.PLUSPLUS)) {
         return false;
       }
-      final PsiExpression operand = postfixExpression.getOperand();
+      PsiExpression operand = postfixExpression.getOperand();
       return evaluatesToVariable(operand, variable);
     } else if (expression instanceof PsiAssignmentExpression) {
-      final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression;
-      final IElementType tokenType = assignmentExpression.getOperationTokenType();
-      final PsiExpression lhs = assignmentExpression.getLExpression();
+      PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) expression;
+      IElementType tokenType = assignmentExpression.getOperationTokenType();
+      PsiExpression lhs = assignmentExpression.getLExpression();
       if (!evaluatesToVariable(lhs, variable)) {
         return false;
       }
@@ -387,13 +387,13 @@ public class VariableAccessUtils {
         if (!(rhs instanceof PsiBinaryExpression)) {
           return false;
         }
-        final PsiBinaryExpression binaryExpression = (PsiBinaryExpression) rhs;
-        final IElementType binaryTokenType = binaryExpression.getOperationTokenType();
+        PsiBinaryExpression binaryExpression = (PsiBinaryExpression) rhs;
+        IElementType binaryTokenType = binaryExpression.getOperationTokenType();
         if (binaryTokenType != JavaTokenType.PLUS) {
           return false;
         }
-        final PsiExpression lOperand = binaryExpression.getLOperand();
-        final PsiExpression rOperand = binaryExpression.getROperand();
+        PsiExpression lOperand = binaryExpression.getLOperand();
+        PsiExpression rOperand = binaryExpression.getROperand();
         if (ExpressionUtils.isOne(lOperand)) {
           if (evaluatesToVariable(rOperand, variable)) {
             return true;
@@ -416,11 +416,11 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (!(target instanceof PsiVariable)) {
       return false;
     }
-    final PsiVariable variable = (PsiVariable) target;
+    PsiVariable variable = (PsiVariable) target;
     return variableIsAssignedAtPoint(variable, context, referenceExpression);
   }
 
@@ -428,11 +428,11 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final PsiElement directChild = getDirectChildWhichContainsElement(context, point);
+    PsiElement directChild = getDirectChildWhichContainsElement(context, point);
     if (directChild == null) {
       return false;
     }
-    final PsiElement[] children = context.getChildren();
+    PsiElement[] children = context.getChildren();
     for (PsiElement child : children) {
       if (child == directChild) {
         return variableIsAssignedAtPoint(variable, directChild, point);
@@ -465,7 +465,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return Collections.emptySet();
     }
-    final VariableCollectingVisitor visitor = new VariableCollectingVisitor();
+    VariableCollectingVisitor visitor = new VariableCollectingVisitor();
     context.accept(visitor);
     return visitor.getUsedVariables();
   }
@@ -474,7 +474,7 @@ public class VariableAccessUtils {
     if (context == null) {
       return false;
     }
-    final VariableAssignedVisitor visitor = new VariableAssignedVisitor(variables, true);
+    VariableAssignedVisitor visitor = new VariableAssignedVisitor(variables, true);
     context.accept(visitor);
     return visitor.isAssigned();
   }
@@ -486,11 +486,11 @@ public class VariableAccessUtils {
     @Override
     public void visitReferenceExpression(PsiReferenceExpression expression) {
       super.visitReferenceExpression(expression);
-      final PsiElement target = expression.resolve();
+      PsiElement target = expression.resolve();
       if (!(target instanceof PsiVariable)) {
         return;
       }
-      final PsiVariable variable = (PsiVariable) target;
+      PsiVariable variable = (PsiVariable) target;
       usedVariables.add(variable);
     }
 
@@ -526,7 +526,7 @@ public class VariableAccessUtils {
     statement.accept(new JavaRecursiveElementWalkingVisitor() {
 
       @Override
-      public void visitClass(final PsiClass aClass) {}
+      public void visitClass( PsiClass aClass) {}
 
       @Override
       public void visitVariable(PsiVariable variable) {
@@ -603,7 +603,7 @@ public class VariableAccessUtils {
       return callCopy.resolveMethod() == method;
     }
     if (parent instanceof PsiReferenceExpression ref) {
-      final PsiElement resolve = ref.resolve();
+      PsiElement resolve = ref.resolve();
       // private member cannot be accessed on a subtype qualifier
       if (resolve instanceof PsiMember member && member.hasModifierProperty(PsiModifier.PRIVATE)) {
         return false;

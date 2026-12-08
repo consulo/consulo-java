@@ -70,7 +70,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 	@Nullable
 	private String myInvalidMessage;
 
-	protected abstract void createRequestForPreparedClass(final DebugProcessImpl debugProcess, final ReferenceType classType);
+	protected abstract void createRequestForPreparedClass( DebugProcessImpl debugProcess, ReferenceType classType);
 
 	protected abstract Image getDisabledIcon(boolean isMuted);
 
@@ -102,7 +102,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 	@Nullable
 	public String getShortClassName()
 	{
-		final SourcePosition pos = getSourcePosition();
+		SourcePosition pos = getSourcePosition();
 		if(pos != null)
 		{
 			/*if(pos.getFile() instanceof JspFile)
@@ -146,7 +146,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 
 	private Image calcIcon(@Nullable DebugProcessImpl debugProcess)
 	{
-		final boolean muted = debugProcess != null && isMuted(debugProcess);
+		boolean muted = debugProcess != null && isMuted(debugProcess);
 		if(!isEnabled())
 		{
 			return getDisabledIcon(muted);
@@ -164,11 +164,11 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 			return getSetIcon(muted);
 		}
 
-		final RequestManagerImpl requestsManager = debugProcess.getRequestsManager();
+		RequestManagerImpl requestsManager = debugProcess.getRequestsManager();
 
-		final boolean isVerified = myCachedVerifiedState || requestsManager.isVerified(this);
+		boolean isVerified = myCachedVerifiedState || requestsManager.isVerified(this);
 
-		final String warning = requestsManager.getWarning(this);
+		String warning = requestsManager.getWarning(this);
 		if(warning != null)
 		{
 			myInvalidMessage = warning;
@@ -200,7 +200,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 		return isPositionValid(myXBreakpoint.getSourcePosition());
 	}
 
-	protected static boolean isPositionValid(@Nullable final XSourcePosition sourcePosition)
+	protected static boolean isPositionValid(@Nullable XSourcePosition sourcePosition)
 	{
 		return ReadAction.compute(() -> sourcePosition != null && sourcePosition.getFile().isValid()).booleanValue();
 	}
@@ -214,7 +214,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 	@SuppressWarnings("HardCodedStringLiteral")
 	public String getDescription()
 	{
-		final StringBuilder buf = new StringBuilder();
+		StringBuilder buf = new StringBuilder();
 		buf.append(getDisplayName());
 
 		if(isCountFilterEnabled())
@@ -293,7 +293,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 		updateUI();
 	}
 
-	protected boolean isMuted(final DebugProcessImpl debugProcess)
+	protected boolean isMuted( DebugProcessImpl debugProcess)
 	{
 		return debugProcess.areBreakpointsMuted();
 	}
@@ -364,7 +364,7 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 
 	public boolean isAt(Document document, int offset)
 	{
-		final VirtualFile file = FileDocumentManager.getInstance().getFile(document);
+		VirtualFile file = FileDocumentManager.getInstance().getFile(document);
 		int line = document.getLineNumber(offset);
 		XSourcePosition position = myXBreakpoint.getSourcePosition();
 		return position != null && position.getLine() == line && position.getFile().equals(file);
@@ -377,11 +377,11 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 	@Override
 	public PsiClass getPsiClass()
 	{
-		final SourcePosition sourcePosition = getSourcePosition();
+		SourcePosition sourcePosition = getSourcePosition();
 		return getPsiClassAt(sourcePosition);
 	}
 
-	protected static PsiClass getPsiClassAt(@Nullable final SourcePosition sourcePosition)
+	protected static PsiClass getPsiClassAt(@Nullable SourcePosition sourcePosition)
 	{
 		return ReadAction.compute(() -> JVMNameUtil.getClassAt(sourcePosition));
 	}
@@ -430,14 +430,14 @@ public abstract class BreakpointWithHighlighter<P extends JavaBreakpointProperti
 		//final String url = breakpointNode.getAttributeValue("url");
 
 		//noinspection HardCodedStringLiteral
-		final String className = breakpointNode.getAttributeValue("class");
+		String className = breakpointNode.getAttributeValue("class");
 		if(className != null)
 		{
 			myClassName = className;
 		}
 
 		//noinspection HardCodedStringLiteral
-		final String packageName = breakpointNode.getAttributeValue("package");
+		String packageName = breakpointNode.getAttributeValue("package");
 		if(packageName != null)
 		{
 			myPackageName = packageName;

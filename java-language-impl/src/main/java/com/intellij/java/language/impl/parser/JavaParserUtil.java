@@ -41,28 +41,28 @@ public class JavaParserUtil {
   private JavaParserUtil() {
   }
 
-  public static void setLanguageLevel(final PsiBuilder builder, final LanguageLevel level) {
+  public static void setLanguageLevel( PsiBuilder builder, LanguageLevel level) {
     builder.putUserData(LANG_LEVEL_KEY, level);
   }
 
-  public static LanguageLevel getLanguageLevel(final PsiBuilder builder) {
-    final LanguageLevel level = builder.getUserData(LANG_LEVEL_KEY);
+  public static LanguageLevel getLanguageLevel( PsiBuilder builder) {
+    LanguageLevel level = builder.getUserData(LANG_LEVEL_KEY);
     assert level != null : builder;
     return level;
   }
 
-  public static void setParseStatementCodeBlocksDeep(final PsiBuilder builder, final boolean deep) {
+  public static void setParseStatementCodeBlocksDeep( PsiBuilder builder, boolean deep) {
     builder.putUserData(DEEP_PARSE_BLOCKS_IN_STATEMENTS, deep);
   }
 
-  public static boolean isParseStatementCodeBlocksDeep(final PsiBuilder builder) {
+  public static boolean isParseStatementCodeBlocksDeep( PsiBuilder builder) {
     return Boolean.TRUE.equals(builder.getUserData(DEEP_PARSE_BLOCKS_IN_STATEMENTS));
   }
 
-  public static PsiBuilder createBuilder(final ASTNode chameleon) {
-    final PsiElement psi = chameleon.getPsi();
+  public static PsiBuilder createBuilder( ASTNode chameleon) {
+    PsiElement psi = chameleon.getPsi();
     assert psi != null : chameleon;
-    final Project project = psi.getProject();
+    Project project = psi.getProject();
 
     CharSequence text;
     if (TreeUtil.isCollapsedChameleon(chameleon)) {
@@ -74,35 +74,35 @@ public class JavaParserUtil {
       }
     }
 
-    final PsiBuilderFactory factory = PsiBuilderFactory.getInstance();
-    final LanguageLevel level = PsiUtil.getLanguageLevel(psi);
-    final Lexer lexer = new JavaLexer(level);
+    PsiBuilderFactory factory = PsiBuilderFactory.getInstance();
+    LanguageLevel level = PsiUtil.getLanguageLevel(psi);
+    Lexer lexer = new JavaLexer(level);
     Language language = psi.getLanguage();
     if (!language.isKindOf(JavaLanguage.INSTANCE)) {
       language = JavaLanguage.INSTANCE;
     }
-    final PsiBuilder builder = factory.createBuilder(project, chameleon, lexer, language, level.toLangVersion(), text);
+    PsiBuilder builder = factory.createBuilder(project, chameleon, lexer, language, level.toLangVersion(), text);
     setLanguageLevel(builder, level);
 
     return builder;
   }
 
-  public static PsiBuilder createBuilder(final LighterLazyParseableNode chameleon) {
-    final PsiElement psi = chameleon.getContainingFile();
+  public static PsiBuilder createBuilder( LighterLazyParseableNode chameleon) {
+    PsiElement psi = chameleon.getContainingFile();
     assert psi != null : chameleon;
-    final Project project = psi.getProject();
+    Project project = psi.getProject();
 
-    final PsiBuilderFactory factory = PsiBuilderFactory.getInstance();
-    final LanguageLevel level = PsiUtil.getLanguageLevel(psi);
-    final Lexer lexer = new JavaLexer(level);
-    final PsiBuilder builder = factory.createBuilder(project, chameleon, lexer, chameleon.getTokenType().getLanguage(), level.toLangVersion(), chameleon.getText());
+    PsiBuilderFactory factory = PsiBuilderFactory.getInstance();
+    LanguageLevel level = PsiUtil.getLanguageLevel(psi);
+    Lexer lexer = new JavaLexer(level);
+    PsiBuilder builder = factory.createBuilder(project, chameleon, lexer, chameleon.getTokenType().getLanguage(), level.toLangVersion(), chameleon.getText());
     setLanguageLevel(builder, level);
 
     return builder;
   }
 
   @Nullable
-  public static ASTNode parseFragment(final ASTNode chameleon, final ParserWrapper wrapper) {
+  public static ASTNode parseFragment( ASTNode chameleon, ParserWrapper wrapper) {
     return parseFragment(chameleon, wrapper, true, LanguageLevel.HIGHEST);
   }
 
@@ -112,32 +112,32 @@ public class JavaParserUtil {
   }
 
   @Nullable
-  public static ASTNode parseFragment(final ASTNode chameleon, final ParserWrapper wrapper, final boolean eatAll, final LanguageLevel level) {
+  public static ASTNode parseFragment( ASTNode chameleon, ParserWrapper wrapper, boolean eatAll, LanguageLevel level) {
     return parseFragment(chameleon, wrapper, eatAll, level, JavaLexer::new);
   }
 
   @Nullable
-  public static ASTNode parseFragment(final ASTNode chameleon,
-                                      final ParserWrapper wrapper,
-                                      final boolean eatAll,
-                                      final LanguageLevel level,
+  public static ASTNode parseFragment( ASTNode chameleon,
+                                      ParserWrapper wrapper,
+                                      boolean eatAll,
+                                      LanguageLevel level,
                                       Function<LanguageLevel, Lexer> lexerFactory) {
-    final PsiElement psi = (chameleon.getTreeParent() != null ? chameleon.getTreeParent().getPsi() : chameleon.getPsi());
+    PsiElement psi = (chameleon.getTreeParent() != null ? chameleon.getTreeParent().getPsi() : chameleon.getPsi());
     assert psi != null : chameleon;
-    final Project project = psi.getProject();
+    Project project = psi.getProject();
 
-    final PsiBuilderFactory factory = PsiBuilderFactory.getInstance();
-    final Lexer lexer = lexerFactory.apply(level);
-    final PsiBuilder builder = factory.createBuilder(project, chameleon, lexer, chameleon.getElementType().getLanguage(), level.toLangVersion(), chameleon.getChars());
+    PsiBuilderFactory factory = PsiBuilderFactory.getInstance();
+    Lexer lexer = lexerFactory.apply(level);
+    PsiBuilder builder = factory.createBuilder(project, chameleon, lexer, chameleon.getElementType().getLanguage(), level.toLangVersion(), chameleon.getChars());
     setLanguageLevel(builder, level);
 
-    final PsiBuilder.Marker root = builder.mark();
+    PsiBuilder.Marker root = builder.mark();
     wrapper.parse(builder);
     if (!builder.eof()) {
       if (!eatAll) {
         throw new AssertionError("Unexpected tokens");
       }
-      final PsiBuilder.Marker extras = builder.mark();
+      PsiBuilder.Marker extras = builder.mark();
       while (!builder.eof()) {
         builder.advanceLexer();
       }
@@ -148,28 +148,28 @@ public class JavaParserUtil {
     return builder.getTreeBuilt().getFirstChildNode();
   }
 
-  public static void done(final PsiBuilder.Marker marker, final IElementType type, final PsiBuilder builder) {
+  public static void done( PsiBuilder.Marker marker, IElementType type, PsiBuilder builder) {
     marker.done(type);
-    final WhitespacesAndCommentsBinder left = WhiteSpaceAndCommentSetHolder.getPrecedingCommentSet().contains(type)
+    WhitespacesAndCommentsBinder left = WhiteSpaceAndCommentSetHolder.getPrecedingCommentSet().contains(type)
                                               ? WhiteSpaceAndCommentSetHolder.getPrecedingCommentBinder(getLanguageLevel(builder))
                                               : null;
-    final WhitespacesAndCommentsBinder right = WhiteSpaceAndCommentSetHolder.getTrailingCommentSet().contains(type)
+    WhitespacesAndCommentsBinder right = WhiteSpaceAndCommentSetHolder.getTrailingCommentSet().contains(type)
                                                ? WhiteSpaceAndCommentSetHolder.getTrailingCommentBinder()
                                                : null;
     marker.setCustomEdgeTokenBinders(left, right);
   }
 
   @Nullable
-  public static IElementType exprType(final PsiBuilder.@Nullable Marker marker) {
+  public static IElementType exprType( PsiBuilder.@Nullable Marker marker) {
     return marker != null ? ((LighterASTNode) marker).getTokenType() : null;
   }
 
   // used instead of PsiBuilder.error() as it keeps all subsequent error messages
-  public static void error(final PsiBuilder builder, final String message) {
+  public static void error( PsiBuilder builder, String message) {
     builder.mark().error(message);
   }
 
-  public static void error(final PsiBuilder builder, final String message, final PsiBuilder.@Nullable Marker before) {
+  public static void error( PsiBuilder builder, String message, PsiBuilder.@Nullable Marker before) {
     if (before == null) {
       error(builder, message);
     } else {
@@ -193,24 +193,24 @@ public class JavaParserUtil {
     return true;
   }
 
-  public static void emptyElement(final PsiBuilder builder, final IElementType type) {
+  public static void emptyElement( PsiBuilder builder, IElementType type) {
     builder.mark().done(type);
   }
 
-  public static void emptyElement(final PsiBuilder.Marker before, final IElementType type) {
+  public static void emptyElement( PsiBuilder.Marker before, IElementType type) {
     before.precede().doneBefore(type, before);
   }
 
-  public static void semicolon(final PsiBuilder builder) {
+  public static void semicolon( PsiBuilder builder) {
     expectOrError(builder, JavaTokenType.SEMICOLON, "expected.semicolon");
   }
 
-  public static PsiBuilder braceMatchingBuilder(final PsiBuilder builder) {
-    final PsiBuilder.Marker pos = builder.mark();
+  public static PsiBuilder braceMatchingBuilder( PsiBuilder builder) {
+    PsiBuilder.Marker pos = builder.mark();
 
     int braceCount = 1;
     while (!builder.eof()) {
-      final IElementType tokenType = builder.getTokenType();
+      IElementType tokenType = builder.getTokenType();
       if (tokenType == JavaTokenType.LBRACE) {
         braceCount++;
       } else if (tokenType == JavaTokenType.RBRACE) {
@@ -221,7 +221,7 @@ public class JavaParserUtil {
       }
       builder.advanceLexer();
     }
-    final int stopAt = builder.getCurrentOffset();
+    int stopAt = builder.getCurrentOffset();
 
     pos.rollbackTo();
 
@@ -246,13 +246,13 @@ public class JavaParserUtil {
     return new PsiBuilderAdapter(builder) {
       @Override
       public IElementType getTokenType() {
-        final Pair<IElementType, String> input = Pair.create(builder.getTokenType(), builder.getTokenText());
+        Pair<IElementType, String> input = Pair.create(builder.getTokenType(), builder.getTokenText());
         return condition.value(input) ? null : super.getTokenType();
       }
 
       @Override
       public boolean eof() {
-        final Pair<IElementType, String> input = Pair.create(builder.getTokenType(), builder.getTokenText());
+        Pair<IElementType, String> input = Pair.create(builder.getTokenType(), builder.getTokenText());
         return condition.value(input) || super.eof();
       }
     };

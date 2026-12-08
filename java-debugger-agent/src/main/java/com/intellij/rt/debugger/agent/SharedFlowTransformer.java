@@ -12,7 +12,7 @@ import static consulo.internal.org.objectweb.asm.Opcodes.F_SAME;
 
 class SharedFlowTransformer implements ClassFileTransformer {
     @Override
-    public byte[] transform(final ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+    public byte[] transform( ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
         if (!"kotlinx/coroutines/flow/internal/FlowValueWrapperInternalKt".equals(className)) {
             return classfileBuffer;
         }

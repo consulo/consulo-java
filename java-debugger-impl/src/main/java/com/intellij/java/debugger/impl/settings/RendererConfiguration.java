@@ -56,7 +56,7 @@ public class RendererConfiguration implements Cloneable, JDOMExternalizable
 		}
 		result.myRepresentationNodes = new CopyOnWriteArrayList<>();
 
-		final ArrayList<NodeRenderer> cloned = new ArrayList<>();
+		ArrayList<NodeRenderer> cloned = new ArrayList<>();
 		for(NodeRenderer renderer : myRepresentationNodes)
 		{
 			cloned.add((NodeRenderer) renderer.clone());
@@ -77,7 +77,7 @@ public class RendererConfiguration implements Cloneable, JDOMExternalizable
 	}
 
 	@SuppressWarnings({"HardCodedStringLiteral"})
-	public void writeExternal(final Element element) throws WriteExternalException
+	public void writeExternal( Element element) throws WriteExternalException
 	{
 		for(NodeRenderer renderer : myRepresentationNodes)
 		{
@@ -87,7 +87,7 @@ public class RendererConfiguration implements Cloneable, JDOMExternalizable
 	}
 
 	@SuppressWarnings({"HardCodedStringLiteral"})
-	public void readExternal(final Element root)
+	public void readExternal( Element root)
 	{
 		String versionAttrib = root.getAttributeValue("VERSION");
 		int configurationVersion = -1;
@@ -107,8 +107,8 @@ public class RendererConfiguration implements Cloneable, JDOMExternalizable
 			return;
 		}
 
-		final List<Element> children = root.getChildren(NodeRendererSettings.RENDERER_TAG);
-		final List<NodeRenderer> renderers = new ArrayList<>(children.size());
+		List<Element> children = root.getChildren(NodeRendererSettings.RENDERER_TAG);
+		List<NodeRenderer> renderers = new ArrayList<>(children.size());
 		for(Element nodeElement : children)
 		{
 			try
@@ -142,9 +142,9 @@ public class RendererConfiguration implements Cloneable, JDOMExternalizable
 
 	public void iterateRenderers(Predicate<NodeRenderer> iterator)
 	{
-		for(final NodeRenderer renderer : myRepresentationNodes)
+		for( NodeRenderer renderer : myRepresentationNodes)
 		{
-			final boolean shouldContinue = iterator.test(renderer);
+			boolean shouldContinue = iterator.test(renderer);
 			if(!shouldContinue)
 			{
 				break;

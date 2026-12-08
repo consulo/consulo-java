@@ -84,13 +84,14 @@ public abstract class ModuleTestCase extends IdeaTestCase
 	}
 
 
-	protected Module createModule(final File moduleFile)
+	protected Module createModule( File moduleFile)
 	{
-		final String path = moduleFile.getAbsolutePath();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String path = moduleFile.getAbsolutePath();
 		return createModule(path);
 	}
 
-	protected Module createModule(final String path)
+	protected Module createModule( String path)
 	{
 		Module module = WriteAction.compute(() -> ModuleManager.getInstance(myProject).newModule(path, new File(path).getName()));
 
@@ -105,7 +106,8 @@ public abstract class ModuleTestCase extends IdeaTestCase
 
 	protected Module loadModule(@Nonnull String modulePath)
 	{
-		final ModuleManager moduleManager = ModuleManager.getInstance(myProject);
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ModuleManager moduleManager = ModuleManager.getInstance(myProject);
 		Module module = null;
 		try
 		{
@@ -128,9 +130,10 @@ public abstract class ModuleTestCase extends IdeaTestCase
 	}
 
 	@Nullable
-	protected Module loadAllModulesUnder(@Nonnull VirtualFile rootDir, @Nullable final Consumer<Module> moduleConsumer)
+	protected Module loadAllModulesUnder(@Nonnull VirtualFile rootDir, @Nullable Consumer<Module> moduleConsumer)
 	{
-		final Ref<Module> result = Ref.create();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Ref<Module> result = Ref.create();
 
 		/*VirtualFileUtil.visitChildrenRecursively(rootDir, new VirtualFileVisitor()
 		{
@@ -153,11 +156,13 @@ public abstract class ModuleTestCase extends IdeaTestCase
 		return result.get();
 	}
 
-	protected Module createModuleFromTestData(final String dirInTestData, final String newModuleFileName, final boolean addSourceRoot) throws IOException
+	protected Module createModuleFromTestData( String dirInTestData, String newModuleFileName, boolean addSourceRoot) throws IOException
 	{
-		final File dirInTestDataFile = new File(dirInTestData);
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+File dirInTestDataFile = new File(dirInTestData);
 		assertTrue(dirInTestDataFile.isDirectory());
-		final File moduleDir = createTempDirectory();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+File moduleDir = createTempDirectory();
 		FileUtil.copyDir(dirInTestDataFile, moduleDir);
 		final Module module = createModule(moduleDir + "/" + newModuleFileName);
 		final VirtualFile root = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(moduleDir);

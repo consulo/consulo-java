@@ -58,7 +58,7 @@ public class ClsMethodImpl extends ClsMemberImpl<PsiMethodStub> implements PsiAn
 
         myReturnType = isConstructor() ? null : LazyValue.atomicNotNull(() -> new ClsTypeElementImpl(this, getStub().getReturnTypeText()));
 
-        final String text = getStub().getDefaultValueText();
+        String text = getStub().getDefaultValueText();
         myDefaultValue = StringUtil.isEmptyOrSpaces(text) ? null : LazyValue.atomicNotNull(() -> {
             return ClsParsingUtil.createMemberValueFromText(text, getManager(), ClsMethodImpl.this);
         });

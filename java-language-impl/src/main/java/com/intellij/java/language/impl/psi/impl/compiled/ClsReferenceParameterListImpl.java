@@ -51,7 +51,7 @@ public class ClsReferenceParameterListImpl extends ClsElementImpl implements Psi
 		{
 			String s = classParameters[i];
 			char variance = ClsTypeElementImpl.VARIANCE_NONE;
-			final Matcher extendsMatcher = EXTENDS_PREFIX.matcher(s);
+			Matcher extendsMatcher = EXTENDS_PREFIX.matcher(s);
 			if(extendsMatcher.find())
 			{
 				variance = ClsTypeElementImpl.VARIANCE_EXTENDS;
@@ -59,7 +59,7 @@ public class ClsReferenceParameterListImpl extends ClsElementImpl implements Psi
 			}
 			else
 			{
-				final Matcher superMatcher = SUPER_PREFIX.matcher(s);
+				Matcher superMatcher = SUPER_PREFIX.matcher(s);
 				if(superMatcher.find())
 				{
 					variance = ClsTypeElementImpl.VARIANCE_SUPER;

@@ -28,7 +28,7 @@ import java.util.Collection;
  */
 public interface PropertyCreationHandler {
 
-  void createProperty(Project project, Collection<PropertiesFile> propertiesFiles, String key, String value, final PsiExpression[] parameters) throws
+  void createProperty(Project project, Collection<PropertiesFile> propertiesFiles, String key, String value, PsiExpression[] parameters) throws
       IncorrectOperationException;
 
 }

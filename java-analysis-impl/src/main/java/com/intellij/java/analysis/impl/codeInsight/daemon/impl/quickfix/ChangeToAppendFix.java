@@ -72,7 +72,7 @@ public class ChangeToAppendFix implements SyntheticIntentionAction {
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
-        final PsiExpression appendExpression =
+        PsiExpression appendExpression =
             buildAppendExpression(myAssignmentExpression.getLExpression(), myAssignmentExpression.getRExpression());
         if (appendExpression == null) {
             return;
@@ -85,38 +85,38 @@ public class ChangeToAppendFix implements SyntheticIntentionAction {
         if (concatenation == null) {
             return null;
         }
-        final PsiType type = appendable.getType();
+        PsiType type = appendable.getType();
         if (type == null) {
             return null;
         }
-        final StringBuilder result =
+        StringBuilder result =
             buildAppendExpression(concatenation, type.equalsToText("java.lang.Appendable"), new StringBuilder(appendable.getText()));
         if (result == null) {
             return null;
         }
-        final PsiElementFactory factory = JavaPsiFacade.getElementFactory(appendable.getProject());
+        PsiElementFactory factory = JavaPsiFacade.getElementFactory(appendable.getProject());
         return factory.createExpressionFromText(result.toString(), appendable);
     }
 
     @Nullable
     private static StringBuilder buildAppendExpression(@Nullable PsiExpression concatenation, boolean useStringValueOf, StringBuilder out)
         throws IncorrectOperationException {
-        final PsiType type = concatenation == null ? null : concatenation.getType();
+        PsiType type = concatenation == null ? null : concatenation.getType();
         if (type == null) {
             return null;
         }
         if (concatenation instanceof PsiPolyadicExpression && type.equalsToText(CommonClassNames.JAVA_LANG_STRING)) {
             PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) concatenation;
-            final PsiExpression[] operands = polyadicExpression.getOperands();
+            PsiExpression[] operands = polyadicExpression.getOperands();
             boolean isConstant = true;
             boolean isString = false;
-            final StringBuilder builder = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
             for (PsiExpression operand : operands) {
                 if (isConstant && PsiUtil.isConstantExpression(operand)) {
                     if (builder.length() != 0) {
                         builder.append('+');
                     }
-                    final PsiType operandType = operand.getType();
+                    PsiType operandType = operand.getType();
                     if (operandType != null && operandType.equalsToText(CommonClassNames.JAVA_LANG_STRING)) {
                         isString = true;
                     }
@@ -136,8 +136,8 @@ public class ChangeToAppendFix implements SyntheticIntentionAction {
             }
         }
         else if (concatenation instanceof PsiParenthesizedExpression) {
-            final PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) concatenation;
-            final PsiExpression expression = parenthesizedExpression.getExpression();
+            PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) concatenation;
+            PsiExpression expression = parenthesizedExpression.getExpression();
             if (expression != null) {
                 return buildAppendExpression(expression, useStringValueOf, out);
             }

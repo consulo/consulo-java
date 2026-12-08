@@ -18,8 +18,8 @@ public class CStyleArrayDeclarationInspection
 
     public void foo()
     {
-        final int foo[] = new int[3];
-        final int[] bar = new int[3];
+        int foo[] = new int[3];
+        int[] bar = new int[3];
 
         for(int i = 0; i < bar.length; i++)
         {

@@ -127,7 +127,7 @@ public class BasicStepMethodFilter implements NamedMethodFilter
 		return res;
 	}
 
-	private static boolean signatureMatches(Method method, final String expectedSignature) throws EvaluateException
+	private static boolean signatureMatches(Method method, String expectedSignature) throws EvaluateException
 	{
 		if(expectedSignature.equals(method.signature()))
 		{

@@ -36,8 +36,8 @@ public abstract class ExtendsConcreteCollectionInspectionBase extends BaseInspec
 
   @Override
   public String buildErrorString(Object... infos) {
-    final PsiClass superClass = (PsiClass) infos[0];
-    final PsiClass aClass = (PsiClass) infos[1];
+    PsiClass superClass = (PsiClass) infos[0];
+    PsiClass aClass = (PsiClass) infos[1];
     return aClass instanceof PsiAnonymousClass
       ? InspectionGadgetsLocalize.anonymousExtendsConcreteCollectionProblemDescriptor(superClass.getQualifiedName()).get()
       : InspectionGadgetsLocalize.extendsConcreteCollectionProblemDescriptor(superClass.getQualifiedName()).get();
@@ -54,23 +54,23 @@ public abstract class ExtendsConcreteCollectionInspectionBase extends BaseInspec
       if (aClass.isInterface() || aClass.isAnnotationType() || aClass.isEnum()) {
         return;
       }
-      final PsiClass superClass = aClass.getSuperClass();
+      PsiClass superClass = aClass.getSuperClass();
       if (!CollectionUtils.isConcreteCollectionClass(superClass)) {
         return;
       }
-      final String qualifiedName = superClass.getQualifiedName();
+      String qualifiedName = superClass.getQualifiedName();
       if ("java.util.LinkedHashMap".equals(qualifiedName)) {
-        final PsiMethod[] methods = aClass.findMethodsByName("removeEldestEntry", false);
-        final PsiClassType entryType = TypeUtils.getType(CommonClassNames.JAVA_UTIL_MAP_ENTRY, aClass);
+        PsiMethod[] methods = aClass.findMethodsByName("removeEldestEntry", false);
+        PsiClassType entryType = TypeUtils.getType(CommonClassNames.JAVA_UTIL_MAP_ENTRY, aClass);
         for (PsiMethod method : methods) {
           if (!PsiType.BOOLEAN.equals(method.getReturnType())) {
             continue;
           }
-          final PsiParameterList parameterList = method.getParameterList();
+          PsiParameterList parameterList = method.getParameterList();
           if (parameterList.getParametersCount() != 1) {
             continue;
           }
-          final PsiParameter parameter = parameterList.getParameters()[0];
+          PsiParameter parameter = parameterList.getParameters()[0];
           if (entryType.isAssignableFrom(parameter.getType())) {
             return;
           }

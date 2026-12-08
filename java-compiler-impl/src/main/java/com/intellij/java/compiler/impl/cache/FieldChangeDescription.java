@@ -26,7 +26,7 @@ class FieldChangeDescription extends ChangeDescription {
   public final boolean descriptorChanged;
   public final boolean genericSignatureChanged;
 
-  public FieldChangeDescription(final FieldInfo oldField, final FieldInfo newField) {
+  public FieldChangeDescription( FieldInfo oldField, FieldInfo newField) {
     descriptorChanged = oldField.getDescriptor() != newField.getDescriptor();
     flagsChanged = oldField.getFlags() != newField.getFlags();
     genericSignatureChanged = oldField.getGenericSignature() != newField.getGenericSignature();

@@ -80,9 +80,9 @@ public class JavaNullMethodArgumentIndex extends ScalarIndexExtension<JavaNullMe
 
       Map<MethodCallData, Void> result = new HashMap<>();
       for (LighterASTNode element : calls) {
-        final IntList indices = getNullParameterIndices(lighterAst, element);
+        IntList indices = getNullParameterIndices(lighterAst, element);
         if (indices != null) {
-          final String name = getMethodName(lighterAst, element, element.getTokenType());
+          String name = getMethodName(lighterAst, element, element.getTokenType());
           if (name != null) {
             for (int i = 0; i < indices.size(); i++) {
               result.put(new MethodCallData(name, indices.get(i)), null);
@@ -111,11 +111,11 @@ public class JavaNullMethodArgumentIndex extends ScalarIndexExtension<JavaNullMe
 
   @Nullable
   private static IntList getNullParameterIndices(LighterAST lighterAst, LighterASTNode methodCall) {
-    final LighterASTNode node = LightTreeUtil.firstChildOfType(lighterAst, methodCall, EXPRESSION_LIST);
+    LighterASTNode node = LightTreeUtil.firstChildOfType(lighterAst, methodCall, EXPRESSION_LIST);
     if (node == null) {
       return null;
     }
-    final List<LighterASTNode> parameters = JavaLightTreeUtil.getExpressionChildren(lighterAst, node);
+    List<LighterASTNode> parameters = JavaLightTreeUtil.getExpressionChildren(lighterAst, node);
     IntList indices = IntLists.newArrayList(1);
     for (int idx = 0; idx < parameters.size(); idx++) {
       if (isNullLiteral(lighterAst, parameters.get(idx))) {
@@ -132,16 +132,16 @@ public class JavaNullMethodArgumentIndex extends ScalarIndexExtension<JavaNullMe
   @Nullable
   private static String getMethodName(LighterAST lighterAst, LighterASTNode call, IElementType elementType) {
     if (elementType == NEW_EXPRESSION || elementType == ANONYMOUS_CLASS) {
-      final List<LighterASTNode> refs = LightTreeUtil.getChildrenOfType(lighterAst, call, JAVA_CODE_REFERENCE);
+      List<LighterASTNode> refs = LightTreeUtil.getChildrenOfType(lighterAst, call, JAVA_CODE_REFERENCE);
       if (refs.isEmpty()) {
         return null;
       }
-      final LighterASTNode lastRef = refs.get(refs.size() - 1);
+      LighterASTNode lastRef = refs.get(refs.size() - 1);
       return JavaLightTreeUtil.getNameIdentifierText(lighterAst, lastRef);
     }
 
     LOG.assertTrue(elementType == METHOD_CALL_EXPRESSION);
-    final LighterASTNode methodReference = lighterAst.getChildren(call).get(0);
+    LighterASTNode methodReference = lighterAst.getChildren(call).get(0);
     if (methodReference.getTokenType() == REFERENCE_EXPRESSION) {
       return JavaLightTreeUtil.getNameIdentifierText(lighterAst, methodReference);
     }

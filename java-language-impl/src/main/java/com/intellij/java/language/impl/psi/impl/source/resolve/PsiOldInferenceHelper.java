@@ -49,13 +49,13 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
                                                                              PsiParameter[] parameters,
                                                                              PsiExpression[] arguments,
                                                                              PsiSubstitutor partialSubstitutor,
-                                                                             final PsiElement parent,
+                                                                             PsiElement parent,
                                                                              ParameterTypeInferencePolicy policy) {
     PsiType[] paramTypes = PsiType.createArray(arguments.length);
     PsiType[] argTypes = PsiType.createArray(arguments.length);
     if (parameters.length > 0) {
       for (int j = 0; j < argTypes.length; j++) {
-        final PsiExpression argument = arguments[j];
+        PsiExpression argument = arguments[j];
         if (argument == null) {
           continue;
         }
@@ -63,14 +63,14 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
           continue;
         }
 
-        final RecursionGuard.StackStamp stackStamp = PsiDiamondType.ourDiamondGuard.markStack();
+        RecursionGuard.StackStamp stackStamp = PsiDiamondType.ourDiamondGuard.markStack();
         argTypes[j] = argument.getType();
         if (!stackStamp.mayCacheNow()) {
           argTypes[j] = null;
           continue;
         }
 
-        final PsiParameter parameter = parameters[Math.min(j, parameters.length - 1)];
+        PsiParameter parameter = parameters[Math.min(j, parameters.length - 1)];
         if (j >= parameters.length && !parameter.isVarArgs()) {
           break;
         }
@@ -119,7 +119,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
             argumentType = ((PsiArrayType) argumentType).getComponentType();
           }
         }
-        final Pair<PsiType, ConstraintType> currentSubstitution;
+        Pair<PsiType, ConstraintType> currentSubstitution;
         currentSubstitution = getSubstitutionForTypeParameterConstraint(typeParameter, parameterType, argumentType, true, PsiUtil.getLanguageLevel(typeParameter));
         if (currentSubstitution == null) {
           continue;
@@ -128,8 +128,8 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
           return getFailedInferenceConstraint(typeParameter);
         }
 
-        final ConstraintType constraintType = currentSubstitution.getSecond();
-        final PsiType type = currentSubstitution.getFirst();
+        ConstraintType constraintType = currentSubstitution.getSecond();
+        PsiType type = currentSubstitution.getFirst();
         if (type == null) {
           rawInference = RAW_INFERENCE;
           continue;
@@ -187,7 +187,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
     }
 
     if (parent != null) {
-      final Pair<PsiType, ConstraintType> constraint = inferMethodTypeParameterFromParent(typeParameter, partialSubstitutor, parent, policy);
+      Pair<PsiType, ConstraintType> constraint = inferMethodTypeParameterFromParent(typeParameter, partialSubstitutor, parent, policy);
       if (constraint != null) {
         if (constraint.getSecond() != ConstraintType.SUBTYPE) {
           return constraint;
@@ -212,14 +212,14 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
   }
 
   @Override
-  public PsiType inferTypeForMethodTypeParameter(final PsiTypeParameter typeParameter,
-                                                 final PsiParameter[] parameters,
+  public PsiType inferTypeForMethodTypeParameter( PsiTypeParameter typeParameter,
+                                                 PsiParameter[] parameters,
                                                  PsiExpression[] arguments,
                                                  PsiSubstitutor partialSubstitutor,
                                                  PsiElement parent,
-                                                 final ParameterTypeInferencePolicy policy) {
+                                                 ParameterTypeInferencePolicy policy) {
 
-    final Pair<PsiType, ConstraintType> constraint = inferTypeForMethodTypeParameterInner(typeParameter, parameters, arguments, partialSubstitutor, parent, policy);
+    Pair<PsiType, ConstraintType> constraint = inferTypeForMethodTypeParameterInner(typeParameter, parameters, arguments, partialSubstitutor, parent, policy);
     if (constraint == null) {
       return PsiType.NULL;
     }
@@ -240,7 +240,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
       if (substitutions[i] != null) {
         continue;
       }
-      final Pair<PsiType, ConstraintType> constraint = inferTypeForMethodTypeParameterInner(typeParameters[i], parameters, arguments, partialSubstitutor, null, policy);
+      Pair<PsiType, ConstraintType> constraint = inferTypeForMethodTypeParameterInner(typeParameters[i], parameters, arguments, partialSubstitutor, null, policy);
       constraints[i] = constraint;
       if (constraint != null && constraint.getSecond() != ConstraintType.SUBTYPE) {
         substitutions[i] = constraint.getFirst();
@@ -260,19 +260,19 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
         for (int j = 0; j < typeParameters.length; j++) {
           if (i != j) {
             PsiTypeParameter other = typeParameters[j];
-            final PsiType otherSubstitution = substitutions[j];
+            PsiType otherSubstitution = substitutions[j];
             if (otherSubstitution == null) {
               continue;
             }
-            final PsiClassType[] bounds = other.getExtendsListTypes();
+            PsiClassType[] bounds = other.getExtendsListTypes();
             for (PsiClassType bound : bounds) {
-              final PsiType substitutedBound = partialSubstitutor.substitute(bound);
-              final Pair<PsiType, ConstraintType> currentConstraint = getSubstitutionForTypeParameterConstraint(typeParameter, substitutedBound, otherSubstitution, true, languageLevel);
+              PsiType substitutedBound = partialSubstitutor.substitute(bound);
+              Pair<PsiType, ConstraintType> currentConstraint = getSubstitutionForTypeParameterConstraint(typeParameter, substitutedBound, otherSubstitution, true, languageLevel);
               if (currentConstraint == null) {
                 continue;
               }
-              final PsiType currentSubstitution = currentConstraint.getFirst();
-              final ConstraintType currentConstraintType = currentConstraint.getSecond();
+              PsiType currentSubstitution = currentConstraint.getFirst();
+              ConstraintType currentConstraintType = currentConstraint.getSecond();
               if (currentConstraintType == ConstraintType.EQUALS) {
                 substitutionFromBounds = currentSubstitution;
                 if (currentSubstitution == null) {
@@ -339,7 +339,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
     return partialSubstitutor;
   }
 
-  private static boolean compareSubtypes(final PsiType type, final PsiType parentType) {
+  private static boolean compareSubtypes( PsiType type, PsiType parentType) {
     return type != null && parentType != null && TypeConversionUtil.isAssignable(type, parentType);
   }
 
@@ -355,10 +355,10 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
       for (int i1 = 0; i1 < leftTypes.length; i1++) {
         PsiType leftType = leftTypes[i1];
         PsiType rightType = rightTypes[i1];
-        final Pair<PsiType, ConstraintType> constraint = getSubstitutionForTypeParameterConstraint(typeParameter, leftType, rightType, true, languageLevel);
+        Pair<PsiType, ConstraintType> constraint = getSubstitutionForTypeParameterConstraint(typeParameter, leftType, rightType, true, languageLevel);
         if (constraint != null) {
-          final ConstraintType constraintType = constraint.getSecond();
-          final PsiType current = constraint.getFirst();
+          ConstraintType constraintType = constraint.getSecond();
+          PsiType current = constraint.getFirst();
           if (constraintType == ConstraintType.EQUALS) {
             substitution = current;
             break;
@@ -394,19 +394,19 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
         for (int j = 0; j < typeParameters.length; j++) {
           if (i != j) {
             PsiTypeParameter other = typeParameters[j];
-            final PsiType otherSubstitution = substitutor.substitute(other);
+            PsiType otherSubstitution = substitutor.substitute(other);
             if (otherSubstitution == null) {
               continue;
             }
-            final PsiClassType[] bounds = other.getExtendsListTypes();
+            PsiClassType[] bounds = other.getExtendsListTypes();
             for (PsiClassType bound : bounds) {
-              final PsiType substitutedBound = substitutor.substitute(bound);
-              final Pair<PsiType, ConstraintType> currentConstraint = getSubstitutionForTypeParameterConstraint(typeParameter, substitutedBound, otherSubstitution, true, languageLevel);
+              PsiType substitutedBound = substitutor.substitute(bound);
+              Pair<PsiType, ConstraintType> currentConstraint = getSubstitutionForTypeParameterConstraint(typeParameter, substitutedBound, otherSubstitution, true, languageLevel);
               if (currentConstraint == null) {
                 continue;
               }
-              final PsiType currentSubstitution = currentConstraint.getFirst();
-              final ConstraintType currentConstraintType = currentConstraint.getSecond();
+              PsiType currentSubstitution = currentConstraint.getFirst();
+              ConstraintType currentConstraintType = currentConstraint.getSecond();
               if (currentConstraintType == ConstraintType.EQUALS) {
                 substitutionFromBounds = currentSubstitution;
                 break OtherParameters;
@@ -429,7 +429,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
   }
 
   @Nullable
-  private static Pair<PsiType, ConstraintType> processArgType(PsiType arg, final ConstraintType constraintType, final boolean captureWildcard) {
+  private static Pair<PsiType, ConstraintType> processArgType(PsiType arg, ConstraintType constraintType, boolean captureWildcard) {
     if (arg instanceof PsiWildcardType && !captureWildcard) {
       return FAILED_INFERENCE;
     }
@@ -453,8 +453,8 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
   }
 
   @Override
-  public PsiType getSubstitutionForTypeParameter(PsiTypeParameter typeParam, PsiType param, PsiType arg, boolean isContraVariantPosition, final LanguageLevel languageLevel) {
-    final Pair<PsiType, ConstraintType> constraint = getSubstitutionForTypeParameterConstraint(typeParam, param, arg, isContraVariantPosition, languageLevel);
+  public PsiType getSubstitutionForTypeParameter(PsiTypeParameter typeParam, PsiType param, PsiType arg, boolean isContraVariantPosition, LanguageLevel languageLevel) {
+    Pair<PsiType, ConstraintType> constraint = getSubstitutionForTypeParameterConstraint(typeParam, param, arg, isContraVariantPosition, languageLevel);
     return constraint == null ? PsiType.NULL : constraint.getFirst();
   }
 
@@ -463,7 +463,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
                                                                                  PsiType param,
                                                                                  PsiType arg,
                                                                                  boolean isContraVariantPosition,
-                                                                                 final LanguageLevel languageLevel) {
+                                                                                 LanguageLevel languageLevel) {
     if (param instanceof PsiArrayType && arg instanceof PsiArrayType) {
       return getSubstitutionForTypeParameterConstraint(typeParam, ((PsiArrayType) param).getComponentType(), ((PsiArrayType) arg).getComponentType(), isContraVariantPosition, languageLevel);
     }
@@ -489,7 +489,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
     JavaResolveResult paramResult = ((PsiClassType) param).resolveGenerics();
     PsiClass paramClass = (PsiClass) paramResult.getElement();
     if (typeParam == paramClass) {
-      final PsiClass psiClass = PsiUtil.resolveClassInType(arg);
+      PsiClass psiClass = PsiUtil.resolveClassInType(arg);
       if (arg == null ||
           arg.getDeepComponentType() instanceof PsiPrimitiveType ||
           arg instanceof PsiIntersectionType ||
@@ -553,7 +553,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
   private static final Pair<PsiType, ConstraintType> FAILED_INFERENCE = new Pair<PsiType, ConstraintType>(PsiType.NULL, ConstraintType.EQUALS);
 
   @Nullable
-  private Pair<PsiType, ConstraintType> getSubstitutionForTypeParameterInner(PsiType param, PsiType arg, PsiType patternType, final ConstraintType constraintType, final int depth) {
+  private Pair<PsiType, ConstraintType> getSubstitutionForTypeParameterInner(PsiType param, PsiType arg, PsiType patternType, ConstraintType constraintType, int depth) {
     if (patternType.equals(param)) {
       return processArgType(arg, constraintType, depth < 2);
     }
@@ -565,8 +565,8 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
     }
 
     if (param instanceof PsiWildcardType) {
-      final PsiWildcardType wildcardParam = (PsiWildcardType) param;
-      final PsiType paramBound = wildcardParam.getBound();
+      PsiWildcardType wildcardParam = (PsiWildcardType) param;
+      PsiType paramBound = wildcardParam.getBound();
       if (paramBound == null) {
         return null;
       }
@@ -590,11 +590,11 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
           return res;
         }
       } else if (paramBound instanceof PsiClassType && arg instanceof PsiClassType) {
-        final PsiClassType.ClassResolveResult boundResult = ((PsiClassType) paramBound).resolveGenerics();
-        final PsiClass boundClass = boundResult.getElement();
+        PsiClassType.ClassResolveResult boundResult = ((PsiClassType) paramBound).resolveGenerics();
+        PsiClass boundClass = boundResult.getElement();
         if (boundClass != null) {
-          final PsiClassType.ClassResolveResult argResult = ((PsiClassType) arg).resolveGenerics();
-          final PsiClass argClass = argResult.getElement();
+          PsiClassType.ClassResolveResult argResult = ((PsiClassType) arg).resolveGenerics();
+          PsiClass argClass = argResult.getElement();
           if (argClass != null) {
             if (wildcardParam.isExtends()) {
               PsiSubstitutor superSubstitutor = TypeConversionUtil.getClassSubstitutor(boundClass, argClass, argResult.getSubstitutor());
@@ -675,7 +675,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
         Pair<PsiType, ConstraintType> res = getSubstitutionForTypeParameterInner(paramType, argType, patternType, ConstraintType.EQUALS, depth + 1);
 
         if (res != null) {
-          final PsiType type = res.getFirst();
+          PsiType type = res.getFirst();
           switch (res.getSecond()) {
             case EQUALS:
               if (!(type instanceof PsiWildcardType)) {
@@ -719,7 +719,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
     return null;
   }
 
-  private Pair<PsiType, ConstraintType> inferMethodTypeParameterFromParent(final PsiElement parent,
+  private Pair<PsiType, ConstraintType> inferMethodTypeParameterFromParent( PsiElement parent,
                                                                            PsiExpression methodCall,
                                                                            PsiTypeParameter typeParameter,
                                                                            PsiSubstitutor substitutor,
@@ -729,14 +729,14 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
 
     if (expectedType == null) {
       if (parent instanceof PsiExpressionList) {
-        final PsiElement pParent = parent.getParent();
+        PsiElement pParent = parent.getParent();
         if (pParent instanceof PsiCallExpression && parent.equals(((PsiCallExpression) pParent).getArgumentList())) {
           constraint = policy.inferTypeConstraintFromCallContext(methodCall, (PsiExpressionList) parent, (PsiCallExpression) pParent, typeParameter);
         }
       }
     }
 
-    final GlobalSearchScope scope = parent.getResolveScope();
+    GlobalSearchScope scope = parent.getResolveScope();
     PsiType returnType = null;
     if (constraint == null) {
       if (expectedType == null) {
@@ -764,7 +764,7 @@ public class PsiOldInferenceHelper implements PsiInferenceHelper {
     }
 
     PsiType[] superTypes = typeParameter.getSuperTypes();
-    final PsiType[] types = PsiType.createArray(superTypes.length);
+    PsiType[] types = PsiType.createArray(superTypes.length);
     for (int i = 0; i < superTypes.length; i++) {
       PsiType superType = substitutor.substitute(superTypes[i]);
       if (superType instanceof PsiClassType && ((PsiClassType) superType).isRaw()) {

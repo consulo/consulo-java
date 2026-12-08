@@ -34,16 +34,16 @@ public class JavaDummyElement extends FileElement {
   private final boolean myConsumeAll;
   private Throwable myParserError = null;
 
-  public JavaDummyElement(@Nullable final CharSequence text,
-                          final JavaParserUtil.ParserWrapper parser,
-                          final LanguageLevel level) {
+  public JavaDummyElement(@Nullable CharSequence text,
+                          JavaParserUtil.ParserWrapper parser,
+                          LanguageLevel level) {
     this(text, parser, level, false);
   }
 
-  public JavaDummyElement(@Nullable final CharSequence text,
-                          final JavaParserUtil.ParserWrapper parser,
-                          final LanguageLevel level,
-                          final boolean consumeAll) {
+  public JavaDummyElement(@Nullable CharSequence text,
+                          JavaParserUtil.ParserWrapper parser,
+                          LanguageLevel level,
+                          boolean consumeAll) {
     super(JavaElementType.DUMMY_ELEMENT, text);
     myParser = parser;
     myLanguageLevel = level;

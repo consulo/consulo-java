@@ -74,7 +74,7 @@ public class RefPackageImpl extends RefEntityImpl implements RefPackage {
     return getQualifiedName();
   }
 
-  public static RefEntity packageFromFQName(final RefManager manager, final String name) {
+  public static RefEntity packageFromFQName( RefManager manager, String name) {
     return manager.getExtension(RefJavaManager.MANAGER).getPackage(name);
   }
 
@@ -84,7 +84,7 @@ public class RefPackageImpl extends RefEntityImpl implements RefPackage {
   }
 
   @Override
-  public Image getIcon(final boolean expanded) {
+  public Image getIcon( boolean expanded) {
     return AllIcons.Nodes.Package;
   }
 }

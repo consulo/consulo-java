@@ -17,7 +17,7 @@ public class PsiDocFragmentNameImpl extends CompositePsiElement implements PsiDo
 
   @Override
   public @Nullable PsiClass getScope() {
-    final PsiElement parent = getParent();
+    PsiElement parent = getParent();
     return parent instanceof PsiDocFragmentRefImpl ? ((PsiDocFragmentRefImpl)parent).getScope() : null;
   }
 }

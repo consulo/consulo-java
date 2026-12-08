@@ -13,37 +13,37 @@ public class MismatchedArrayReadWrite {
 
     public void bar2()
     {
-        final int[] barzoom = new int[3];
+        int[] barzoom = new int[3];
         barzoom[2] = 3;
     }
 
     public void bar3()
     {
-        final int[] barzoom = new int[3];
+        int[] barzoom = new int[3];
         int baz = barzoom[2];
     }
 
     public int[] bar4()
     {
-        final int[] barzoom = new int[3];
+        int[] barzoom = new int[3];
         return barzoom;
     }
 
     public int bar5()
     {
-        final int[] barzoom = new int[3];
+        int[] barzoom = new int[3];
         return barzoom[3];
     }
 
     public void bar6()
     {
-        final int[] barzoom = new int[3];
+        int[] barzoom = new int[3];
         System.out.println(barzoom[3]);
     }
 
     public void bar7()
     {
-        final int[] barzoom = new int[3];
+        int[] barzoom = new int[3];
         System.out.println(barzoom);
     }
 
@@ -58,9 +58,9 @@ public class MismatchedArrayReadWrite {
     }
 
     public void bar9() {
-        final int[][] allResults = new int[10][10];
+        int[][] allResults = new int[10][10];
         for (int row = 0; row < allResults.length; row++) {
-            final int[] rowData = allResults[row];
+            int[] rowData = allResults[row];
             for (int col = 0; col < 10; col++) {
                 rowData[col] = 100 * 7;
 
@@ -74,7 +74,7 @@ class Test{
         for(int i = 0; i < a.length; i++){
             a[i] = i;
         }
-        final Object[] o = new Object[]{a};
+        Object[] o = new Object[]{a};
         foo(o);
     }
 
@@ -89,12 +89,12 @@ class Test{
     }
 
     void foo1() {
-        final int[] barzoom = {};
+        int[] barzoom = {};
         barzoom[2] = 3;
     }
 
     void foo2() {
-        final int[] barzoom = new int[]{};
+        int[] barzoom = new int[]{};
         barzoom[2] = 3;
     }
 

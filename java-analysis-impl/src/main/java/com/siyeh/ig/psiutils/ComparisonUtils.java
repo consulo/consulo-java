@@ -69,8 +69,8 @@ public class ComparisonUtils {
     if (!(expression instanceof PsiPolyadicExpression)) {
       return false;
     }
-    final PsiPolyadicExpression binaryExpression = (PsiPolyadicExpression)expression;
-    final IElementType tokenType = binaryExpression.getOperationTokenType();
+    PsiPolyadicExpression binaryExpression = (PsiPolyadicExpression)expression;
+    IElementType tokenType = binaryExpression.getOperationTokenType();
     return isComparisonOperation(tokenType);
   }
 
@@ -86,8 +86,8 @@ public class ComparisonUtils {
     if (!(expression instanceof PsiPolyadicExpression)) {
       return false;
     }
-    final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression)expression;
-    final IElementType tokenType = polyadicExpression.getOperationTokenType();
+    PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression)expression;
+    IElementType tokenType = polyadicExpression.getOperationTokenType();
     return tokenType.equals(JavaTokenType.EQEQ) || tokenType.equals(JavaTokenType.NE);
   }
 

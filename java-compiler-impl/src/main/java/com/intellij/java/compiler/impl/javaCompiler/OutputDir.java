@@ -44,7 +44,7 @@ class OutputDir {
       return false;
     }
 
-    final OutputDir outputDir = (OutputDir)o;
+    OutputDir outputDir = (OutputDir)o;
 
     return myKind == outputDir.myKind && myPath.equals(outputDir.myPath);
 

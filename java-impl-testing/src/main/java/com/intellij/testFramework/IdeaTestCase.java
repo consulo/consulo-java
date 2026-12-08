@@ -52,7 +52,7 @@ public abstract class IdeaTestCase extends PlatformTestCase {
     return IdeaTestUtil.getMockJdk17();
   }
 
-  protected static void sortClassesByName(final PsiClass[] classes) {
+  protected static void sortClassesByName( PsiClass[] classes) {
     Arrays.sort(classes, new Comparator<PsiClass>() {
       @Override
       public int compare(PsiClass o1, PsiClass o2) {

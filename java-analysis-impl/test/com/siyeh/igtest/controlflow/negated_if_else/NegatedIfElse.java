@@ -5,9 +5,9 @@ public class NegatedIfElse
 
     public static void main(String[] args)
     {
-        final boolean foo = baz();
-        final boolean bar = baz();
-        final Object bazoom = new Object();
+        boolean foo = baz();
+        boolean bar = baz();
+        Object bazoom = new Object();
         if(foo != bar)
         {
            System.out.println("");

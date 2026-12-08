@@ -137,7 +137,7 @@ class MethodData {
 
   @Override
   public String toString() {
-    final StringBuilder sb = new StringBuilder("MethodData{");
+    StringBuilder sb = new StringBuilder("MethodData{");
     sb.append("methodReturn=").append(methodReturn);
     sb.append(", purity=").append(purity);
     sb.append(", contracts=").append(contracts);

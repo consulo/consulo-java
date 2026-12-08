@@ -54,7 +54,7 @@ public class AnnotationPrimitiveConstantValue extends ConstantValue{
     if (this == o) return true;
     if (!(o instanceof AnnotationPrimitiveConstantValue)) return false;
 
-    final AnnotationPrimitiveConstantValue memberValue = (AnnotationPrimitiveConstantValue)o;
+    AnnotationPrimitiveConstantValue memberValue = (AnnotationPrimitiveConstantValue)o;
 
     if (myValueTag != memberValue.myValueTag) return false;
     if (!myValue.equals(memberValue.myValue)) return false;

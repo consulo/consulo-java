@@ -105,7 +105,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
 
   @Override
   public DiamondInferenceResult resolveInferredTypes() {
-    final PsiNewExpression newExpression = getNewExpression();
+    PsiNewExpression newExpression = getNewExpression();
     if (newExpression == null) {
       return PsiDiamondTypeImpl.DiamondInferenceResult.NULL_RESULT;
     }
@@ -121,7 +121,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
   @Nullable
   @Override
   public JavaResolveResult getStaticFactory() {
-    final PsiNewExpression newExpression = getNewExpression();
+    PsiNewExpression newExpression = getNewExpression();
     return newExpression != null ? getStaticFactory(newExpression, newExpression) : null;
   }
 
@@ -130,24 +130,24 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
   }
 
   public static DiamondInferenceResult resolveInferredTypes(PsiNewExpression newExpression, PsiElement context) {
-    final PsiAnonymousClass anonymousClass = newExpression.getAnonymousClass();
+    PsiAnonymousClass anonymousClass = newExpression.getAnonymousClass();
     if (anonymousClass != null && !PsiUtil.isLanguageLevel9OrHigher(newExpression)) {
-      final PsiElement resolve = anonymousClass.getBaseClassReference().resolve();
+      PsiElement resolve = anonymousClass.getBaseClassReference().resolve();
       if (resolve instanceof PsiClass) {
         return PsiDiamondTypeImpl.DiamondInferenceResult.ANONYMOUS_INNER_RESULT;
       }
     }
 
-    final PsiReferenceParameterList referenceParameterList = PsiTreeUtil.getChildOfType(newExpression, PsiReferenceParameterList.class);
+    PsiReferenceParameterList referenceParameterList = PsiTreeUtil.getChildOfType(newExpression, PsiReferenceParameterList.class);
     if (referenceParameterList != null && referenceParameterList.getTypeParameterElements().length > 0) {
       return DiamondInferenceResult.EXPLICIT_CONSTRUCTOR_TYPE_ARGS;
     }
 
-    final DiamondInferenceResult inferenceResult = resolveInferredTypesNoCheck(newExpression, context);
+    DiamondInferenceResult inferenceResult = resolveInferredTypesNoCheck(newExpression, context);
     if (anonymousClass != null && PsiUtil.isLanguageLevel9OrHigher(newExpression)) {
-      final InferredAnonymousTypeVisitor anonymousTypeVisitor = new InferredAnonymousTypeVisitor(context);
+      InferredAnonymousTypeVisitor anonymousTypeVisitor = new InferredAnonymousTypeVisitor(context);
       for (PsiType type : inferenceResult.getInferredTypes()) {
-        final Boolean accepted = type.accept(anonymousTypeVisitor);
+        Boolean accepted = type.accept(anonymousTypeVisitor);
         if (accepted != null && !accepted.booleanValue()) {
           return PsiDiamondTypeImpl.DiamondInferenceResult.ANONYMOUS_INNER_RESULT;
         }
@@ -156,7 +156,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     return inferenceResult;
   }
 
-  private static JavaResolveResult getStaticFactory(final PsiNewExpression newExpression, final PsiElement context) {
+  private static JavaResolveResult getStaticFactory(final PsiNewExpression newExpression, PsiElement context) {
     return context == newExpression ? LanguageCachedValueUtil.getCachedValue(newExpression, new CachedValueProvider<JavaResolveResult>() {
       @Nullable
       @Override
@@ -166,12 +166,12 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     }) : getStaticFactoryCandidateInfo(newExpression, context);
   }
 
-  public static DiamondInferenceResult resolveInferredTypesNoCheck(final PsiNewExpression newExpression, final PsiElement context) {
+  public static DiamondInferenceResult resolveInferredTypesNoCheck( PsiNewExpression newExpression, PsiElement context) {
     final JavaResolveResult staticFactoryCandidateInfo = getStaticFactory(newExpression, context);
     if (staticFactoryCandidateInfo == null) {
       return DiamondInferenceResult.NULL_RESULT;
     }
-    final PsiSubstitutor inferredSubstitutor = ourDiamondGuard.doPreventingRecursion(context, false, new Computable<PsiSubstitutor>() {
+    PsiSubstitutor inferredSubstitutor = ourDiamondGuard.doPreventingRecursion(context, false, new Computable<PsiSubstitutor>() {
       @Override
       public PsiSubstitutor compute() {
         PsiSubstitutor substitutor = staticFactoryCandidateInfo.getSubstitutor();
@@ -192,18 +192,18 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
       return DiamondInferenceResult.RAW_RESULT;
     }
 
-    final PsiMethod staticFactory = ((MethodCandidateInfo) staticFactoryCandidateInfo).getElement();
-    final PsiTypeParameter[] parameters = staticFactory.getTypeParameters();
-    final PsiElement staticFactoryContext = staticFactory.getContext();
-    final PsiClass psiClass = PsiTreeUtil.getContextOfType(staticFactoryContext, PsiClass.class, false);
+    PsiMethod staticFactory = ((MethodCandidateInfo) staticFactoryCandidateInfo).getElement();
+    PsiTypeParameter[] parameters = staticFactory.getTypeParameters();
+    PsiElement staticFactoryContext = staticFactory.getContext();
+    PsiClass psiClass = PsiTreeUtil.getContextOfType(staticFactoryContext, PsiClass.class, false);
     if (psiClass == null) {
       LOG.error("failed for expression:" + newExpression);
       return DiamondInferenceResult.NULL_RESULT;
     }
-    final PsiTypeParameter[] classParameters = psiClass.getTypeParameters();
-    final PsiJavaCodeReferenceElement classOrAnonymousClassReference = newExpression.getClassOrAnonymousClassReference();
+    PsiTypeParameter[] classParameters = psiClass.getTypeParameters();
+    PsiJavaCodeReferenceElement classOrAnonymousClassReference = newExpression.getClassOrAnonymousClassReference();
     LOG.assertTrue(classOrAnonymousClassReference != null);
-    final DiamondInferenceResult result = new DiamondInferenceResult(classOrAnonymousClassReference.getReferenceName() + "<>");
+    DiamondInferenceResult result = new DiamondInferenceResult(classOrAnonymousClassReference.getReferenceName() + "<>");
 
     if (PsiUtil.isRawSubstitutor(staticFactory, inferredSubstitutor)) {
       if (!JavaVersionService.getInstance().isAtLeast(newExpression, JavaSdkVersion.JDK_1_8) && PsiUtil.skipParenthesizedExprUp(newExpression.getParent()) instanceof PsiExpressionList) {
@@ -230,26 +230,26 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
       @Override
       public JavaResolveResult compute() {
 
-        final PsiExpressionList argumentList = newExpression.getArgumentList();
+        PsiExpressionList argumentList = newExpression.getArgumentList();
         if (argumentList == null) {
           //token expected diagnostic is provided by parser
           return null;
         }
 
-        final JavaMethodsConflictResolver resolver = new JavaMethodsConflictResolver(argumentList, PsiUtil.getLanguageLevel(newExpression));
-        final JavaResolveResult[] result = collectStaticFactories(newExpression, resolver);
-        final PsiMethod staticFactory = result != null && result.length == 1 ? (PsiMethod) result[0].getElement() : null;
+        JavaMethodsConflictResolver resolver = new JavaMethodsConflictResolver(argumentList, PsiUtil.getLanguageLevel(newExpression));
+        JavaResolveResult[] result = collectStaticFactories(newExpression, resolver);
+        PsiMethod staticFactory = result != null && result.length == 1 ? (PsiMethod) result[0].getElement() : null;
         if (staticFactory == null) {
           //additional diagnostics: inference fails due to unresolved constructor
           return JavaResolveResult.EMPTY;
         }
 
-        final MethodCandidateInfo staticFactoryCandidateInfo = createMethodCandidate(staticFactory, context, false, argumentList);
+        MethodCandidateInfo staticFactoryCandidateInfo = createMethodCandidate(staticFactory, context, false, argumentList);
         if (!staticFactory.isVarArgs()) {
           return staticFactoryCandidateInfo;
         }
 
-        final ArrayList<CandidateInfo> conflicts = new ArrayList<CandidateInfo>();
+        ArrayList<CandidateInfo> conflicts = new ArrayList<CandidateInfo>();
         conflicts.add(staticFactoryCandidateInfo);
         conflicts.add(createMethodCandidate(staticFactory, context, true, argumentList));
         return resolver.resolveConflict(conflicts);
@@ -277,7 +277,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
       constructors = new PsiMethod[]{null};
     }
 
-    final MethodCandidatesProcessor processor = new MethodCandidatesProcessor(argumentList, argumentList.getContainingFile(), conflictResolvers, candidates) {
+    MethodCandidatesProcessor processor = new MethodCandidatesProcessor(argumentList, argumentList.getContainingFile(), conflictResolvers, candidates) {
       @Override
       protected boolean isAccepted(PsiMethod candidate) {
         return true;
@@ -296,8 +296,8 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     processor.setArgumentList(argumentList);
 
     for (PsiMethod constructor : constructors) {
-      final PsiTypeParameter[] params = getAllTypeParams(constructor, psiClass);
-      final PsiMethod staticFactory = generateStaticFactory(constructor, psiClass, params, newExpression.getClassReference());
+      PsiTypeParameter[] params = getAllTypeParams(constructor, psiClass);
+      PsiMethod staticFactory = generateStaticFactory(constructor, psiClass, params, newExpression.getClassReference());
       if (staticFactory != null) {
         processor.add(staticFactory, PsiSubstitutor.EMPTY);
       }
@@ -308,19 +308,19 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
 
   @Nullable
   private static PsiClass findClass(PsiNewExpression newExpression) {
-    final PsiJavaCodeReferenceElement classReference = newExpression.getClassOrAnonymousClassReference();
+    PsiJavaCodeReferenceElement classReference = newExpression.getClassOrAnonymousClassReference();
     if (classReference != null) {
-      final String text = classReference.getReferenceName();
+      String text = classReference.getReferenceName();
       if (text != null) {
-        final Project project = newExpression.getProject();
-        final JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
-        final PsiResolveHelper resolveHelper = facade.getResolveHelper();
-        final PsiExpression newExpressionQualifier = newExpression.getQualifier();
-        final PsiElement qualifierElement = classReference.getQualifier();
-        final String qualifier = qualifierElement != null ? qualifierElement.getText() : "";
-        final String qualifiedName = StringUtil.getQualifiedName(qualifier, text);
+        Project project = newExpression.getProject();
+        JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
+        PsiResolveHelper resolveHelper = facade.getResolveHelper();
+        PsiExpression newExpressionQualifier = newExpression.getQualifier();
+        PsiElement qualifierElement = classReference.getQualifier();
+        String qualifier = qualifierElement != null ? qualifierElement.getText() : "";
+        String qualifiedName = StringUtil.getQualifiedName(qualifier, text);
         if (newExpressionQualifier != null) {
-          final PsiClass aClass = PsiUtil.resolveClassInClassTypeOnly(newExpressionQualifier.getType());
+          PsiClass aClass = PsiUtil.resolveClassInClassTypeOnly(newExpressionQualifier.getType());
           if (aClass != null) {
             return aClass.findInnerClassByName(qualifiedName, false);
           }
@@ -335,8 +335,8 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
 
   @Nullable
   private static PsiMethod generateStaticFactory(@Nullable PsiMethod constructor, PsiClass containingClass, PsiTypeParameter[] params, PsiJavaCodeReferenceElement reference) {
-    final StringBuilder buf = new StringBuilder();
-    final String modifier = VisibilityUtil.getVisibilityModifier(constructor != null ? constructor.getModifierList() : containingClass.getModifierList());
+    StringBuilder buf = new StringBuilder();
+    String modifier = VisibilityUtil.getVisibilityModifier(constructor != null ? constructor.getModifierList() : containingClass.getModifierList());
     if (!PsiModifier.PACKAGE_LOCAL.equals(modifier)) {
       buf.append(modifier);
       buf.append(" ");
@@ -352,9 +352,9 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
       public String apply(PsiTypeParameter psiTypeParameter) {
         String extendsList = "";
         if (psiTypeParameter.getLanguage().isKindOf(JavaLanguage.INSTANCE)) {
-          final PsiClassType[] extendsListTypes = psiTypeParameter.getExtendsListTypes();
+          PsiClassType[] extendsListTypes = psiTypeParameter.getExtendsListTypes();
           if (extendsListTypes.length > 0) {
-            final Function<PsiClassType, String> canonicalTypePresentationFun = new Function<PsiClassType, String>() {
+            Function<PsiClassType, String> canonicalTypePresentationFun = new Function<PsiClassType, String>() {
               @Override
               public String apply(PsiClassType type) {
                 return type.getCanonicalText();
@@ -368,16 +368,16 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     }, ", "));
     buf.append(">");
 
-    final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(containingClass.getProject());
+    PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(containingClass.getProject());
 
     String qualifiedName = containingClass.getQualifiedName();
 
     PsiElement qualifier = reference != null ? reference.getQualifier() : null;
     if (qualifier instanceof PsiJavaCodeReferenceElement) {
-      final JavaResolveResult resolveResult = ((PsiJavaCodeReferenceElement) qualifier).advancedResolve(false);
-      final PsiElement element = resolveResult.getElement();
+      JavaResolveResult resolveResult = ((PsiJavaCodeReferenceElement) qualifier).advancedResolve(false);
+      PsiElement element = resolveResult.getElement();
       if (element instanceof PsiClass) {
-        final String outerClassSubstitutedQName = elementFactory.createType((PsiClass) element, resolveResult.getSubstitutor()).getInternalCanonicalText();
+        String outerClassSubstitutedQName = elementFactory.createType((PsiClass) element, resolveResult.getSubstitutor()).getInternalCanonicalText();
         qualifiedName = outerClassSubstitutedQName + "." + containingClass.getName();
       }
     } else if (reference != null && qualifier == null && containingClass.getContainingClass() != null) {
@@ -385,7 +385,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     }
 
     buf.append(qualifiedName != null ? qualifiedName : containingClass.getName());
-    final PsiTypeParameter[] parameters = containingClass.getTypeParameters();
+    PsiTypeParameter[] parameters = containingClass.getTypeParameters();
     buf.append("<");
     buf.append(StringUtil.join(parameters, new Function<PsiTypeParameter, String>() {
       @Override
@@ -396,7 +396,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     buf.append("> ");
 
     String staticFactoryName = "staticFactory";
-    final JavaCodeStyleManager styleManager = JavaCodeStyleManager.getInstance(containingClass.getProject());
+    JavaCodeStyleManager styleManager = JavaCodeStyleManager.getInstance(containingClass.getProject());
     staticFactoryName = styleManager.suggestUniqueVariableName(staticFactoryName, containingClass, false);
     buf.append(staticFactoryName);
     if (constructor == null) {
@@ -447,7 +447,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
       @Override
       public PsiType[] getArgumentTypes() {
         if (myExpressionTypes == null) {
-          final PsiType[] expressionTypes = argumentList.getExpressionTypes();
+          PsiType[] expressionTypes = argumentList.getExpressionTypes();
           if (MethodCandidateInfo.isOverloadCheck() || LambdaUtil.isLambdaParameterCheck()) {
             return expressionTypes;
           }
@@ -463,8 +463,8 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     };
   }
 
-  public static boolean hasDefaultConstructor(final PsiClass psiClass) {
-    final PsiMethod[] constructors = psiClass.getConstructors();
+  public static boolean hasDefaultConstructor( PsiClass psiClass) {
+    PsiMethod[] constructors = psiClass.getConstructors();
     for (PsiMethod method : constructors) {
       if (method.getParameterList().getParametersCount() == 0) {
         return true;
@@ -473,11 +473,11 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     return constructors.length == 0;
   }
 
-  public static boolean haveConstructorsGenericsParameters(final PsiClass psiClass) {
+  public static boolean haveConstructorsGenericsParameters( PsiClass psiClass) {
     for (final PsiMethod method : psiClass.getConstructors()) {
       for (PsiParameter parameter : method.getParameterList().getParameters()) {
-        final PsiType type = parameter.getType();
-        final Boolean accept = type.accept(new PsiTypeVisitor<Boolean>() {
+        PsiType type = parameter.getType();
+        Boolean accept = type.accept(new PsiTypeVisitor<Boolean>() {
           @Override
           public Boolean visitArrayType(PsiArrayType arrayType) {
             return arrayType.getComponentType().accept(this);
@@ -487,19 +487,19 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
           public Boolean visitClassType(PsiClassType classType) {
             for (PsiType psiType : classType.getParameters()) {
               if (psiType != null) {
-                final Boolean typeParamFound = psiType.accept(this);
+                Boolean typeParamFound = psiType.accept(this);
                 if (typeParamFound != null && typeParamFound) {
                   return true;
                 }
               }
             }
-            final PsiClass aClass = PsiUtil.resolveClassInType(classType);
+            PsiClass aClass = PsiUtil.resolveClassInType(classType);
             return aClass instanceof PsiTypeParameter && ((PsiTypeParameter) aClass).getOwner() == method;
           }
 
           @Override
           public Boolean visitWildcardType(PsiWildcardType wildcardType) {
-            final PsiType bound = wildcardType.getBound();
+            PsiType bound = wildcardType.getBound();
             if (bound == null) {
               return false;
             }
@@ -552,8 +552,8 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     @Nullable
     @Override
     public Boolean visitClassType(PsiClassType classType) {
-      final PsiClassType.ClassResolveResult resolveResult = classType.resolveGenerics();
-      final PsiClass psiClass = resolveResult.getElement();
+      PsiClassType.ClassResolveResult resolveResult = classType.resolveGenerics();
+      PsiClass psiClass = resolveResult.getElement();
       if (psiClass != null) {
         if (psiClass instanceof PsiTypeParameter && TypeConversionUtil.isFreshVariable((PsiTypeParameter) psiClass)) {
           return false;
@@ -564,7 +564,7 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
         }
 
         for (PsiType psiType : resolveResult.getSubstitutor().getSubstitutionMap().values()) {
-          final Boolean accepted = psiType != null ? psiType.accept(this) : null;
+          Boolean accepted = psiType != null ? psiType.accept(this) : null;
           if (accepted != null && !accepted.booleanValue()) {
             return false;
           }

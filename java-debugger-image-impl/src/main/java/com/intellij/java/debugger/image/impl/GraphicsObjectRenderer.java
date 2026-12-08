@@ -35,7 +35,7 @@ import jakarta.inject.Inject;
 @ExtensionImpl
 public class GraphicsObjectRenderer extends ToStringBasedRenderer implements FullValueEvaluatorProvider {
   @Inject
-  public GraphicsObjectRenderer(final NodeRendererSettings rendererSettings) {
+  public GraphicsObjectRenderer( NodeRendererSettings rendererSettings) {
     super(rendererSettings, "Graphics", null, null);
     setClassName("sun.java2d.SunGraphics2D");
     setEnabled(true);
@@ -44,7 +44,7 @@ public class GraphicsObjectRenderer extends ToStringBasedRenderer implements Ful
   @Nullable
   @Override
   public XFullValueEvaluator getFullValueEvaluator(final EvaluationContextImpl evaluationContext,
-                                                   final ValueDescriptorImpl valueDescriptor) {
+                                                   ValueDescriptorImpl valueDescriptor) {
     try {
       ObjectReference value = (ObjectReference)valueDescriptor.getValue();
       Field surfaceField = ((ClassType)value.type()).fieldByName("surfaceData");

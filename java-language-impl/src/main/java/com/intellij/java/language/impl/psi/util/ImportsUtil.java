@@ -43,7 +43,7 @@ public class ImportsUtil {
       @Override
       public void visitReferenceElement(PsiJavaCodeReferenceElement expression) {
         if (refExpr == null || refExpr != expression) {
-          final PsiElement resolveScope = expression.advancedResolve(true).getCurrentFileResolveScope();
+          PsiElement resolveScope = expression.advancedResolve(true).getCurrentFileResolveScope();
           if (resolveScope == staticImport) {
             expressionToExpand.add(expression);
           }
@@ -73,8 +73,8 @@ public class ImportsUtil {
   }
 
   public static void expand(PsiJavaCodeReferenceElement refExpr, PsiImportStaticStatement staticImport) {
-    final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(refExpr.getProject());
-    final PsiReferenceExpression referenceExpression = elementFactory.createReferenceExpression(staticImport
+    PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(refExpr.getProject());
+    PsiReferenceExpression referenceExpression = elementFactory.createReferenceExpression(staticImport
         .resolveTargetClass());
     if (refExpr instanceof PsiReferenceExpression) {
       ((PsiReferenceExpression) refExpr).setQualifierExpression(referenceExpression);
@@ -104,14 +104,14 @@ public class ImportsUtil {
     });
   }
 
-  public static boolean hasStaticImportOn(final PsiElement expr, final PsiMember member, boolean acceptOnDemand) {
+  public static boolean hasStaticImportOn( PsiElement expr, PsiMember member, boolean acceptOnDemand) {
     if (expr.getContainingFile() instanceof PsiJavaFile) {
-      final PsiImportList importList = ((PsiJavaFile) expr.getContainingFile()).getImportList();
+      PsiImportList importList = ((PsiJavaFile) expr.getContainingFile()).getImportList();
       if (importList != null) {
-        final PsiImportStaticStatement[] importStaticStatements = importList.getImportStaticStatements();
+        PsiImportStaticStatement[] importStaticStatements = importList.getImportStaticStatements();
         for (PsiImportStaticStatement stmt : importStaticStatements) {
-          final PsiClass containingClass = member.getContainingClass();
-          final String referenceName = stmt.getReferenceName();
+          PsiClass containingClass = member.getContainingClass();
+          String referenceName = stmt.getReferenceName();
           if (containingClass != null && stmt.resolveTargetClass() == containingClass) {
             if (!stmt.isOnDemand() && Comparing.strEqual(referenceName, member.getName())) {
               if (member instanceof PsiMethod) {

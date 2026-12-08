@@ -93,10 +93,10 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
         setScrollsOnExpand(false);
         myNodeManager = createNodeManager(project);
 
-        final TreeBuilder model = new TreeBuilder(this) {
+        TreeBuilder model = new TreeBuilder(this) {
             @Override
             public void buildChildren(TreeBuilderNode node) {
-                final DebuggerTreeNodeImpl debuggerTreeNode = (DebuggerTreeNodeImpl) node;
+                DebuggerTreeNodeImpl debuggerTreeNode = (DebuggerTreeNodeImpl) node;
                 if (debuggerTreeNode.getDescriptor() instanceof DefaultNodeDescriptor) {
                     return;
                 }
@@ -133,7 +133,7 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
 
         setModel(model);
 
-        final TreeSpeedSearch search = new TreeSpeedSearch(this);
+        TreeSpeedSearch search = new TreeSpeedSearch(this);
         search.setComparator(new SpeedSearchComparator(false));
     }
 
@@ -162,11 +162,11 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
     }
 
 
-    private void buildNode(final DebuggerTreeNodeImpl node) {
+    private void buildNode( DebuggerTreeNodeImpl node) {
         if (node == null || node.getDescriptor() == null) {
             return;
         }
-        final DebugProcessImpl debugProcess = getDebuggerContext().getDebugProcess();
+        DebugProcessImpl debugProcess = getDebuggerContext().getDebugProcess();
         if (debugProcess != null) {
             DebuggerCommandImpl command = getBuildNodeCommand(node);
             if (command != null) {
@@ -177,7 +177,7 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
     }
 
     // todo: convert "if" into instance method call
-    protected DebuggerCommandImpl getBuildNodeCommand(final DebuggerTreeNodeImpl node) {
+    protected DebuggerCommandImpl getBuildNodeCommand( DebuggerTreeNodeImpl node) {
         if (node.getDescriptor() instanceof StackFrameDescriptorImpl) {
             return new BuildStackFrameCommand(node);
         }
@@ -219,19 +219,19 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
     }
 
     protected final void scrollToVisible(DebuggerTreeNodeImpl scopeNode) {
-        final TreePath rootPath = new TreePath(scopeNode.getPath());
-        final int rowCount = getRowCount();
+        TreePath rootPath = new TreePath(scopeNode.getPath());
+        int rowCount = getRowCount();
         for (int idx = rowCount - 1; idx >= 0; idx--) {
-            final TreePath treePath = getPathForRow(idx);
+            TreePath treePath = getPathForRow(idx);
             if (treePath != null) {
                 if (!rootPath.isDescendant(treePath)) {
                     continue;
                 }
-                final DebuggerTreeNodeImpl pathNode = (DebuggerTreeNodeImpl) treePath.getLastPathComponent();
-                final NodeDescriptorImpl descriptor = pathNode.getDescriptor();
+                DebuggerTreeNodeImpl pathNode = (DebuggerTreeNodeImpl) treePath.getLastPathComponent();
+                NodeDescriptorImpl descriptor = pathNode.getDescriptor();
 
                 if (descriptor != null && descriptor.myIsVisible) {
-                    final Rectangle visibleRect = descriptor.getUserData(VISIBLE_RECT);
+                    Rectangle visibleRect = descriptor.getUserData(VISIBLE_RECT);
                     if (visibleRect != null) {
                         // prefer visible rect
                         scrollRectToVisible(visibleRect);
@@ -272,7 +272,7 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
     }
 
     protected void restoreNodeState(DebuggerTreeNodeImpl node) {
-        final NodeDescriptorImpl descriptor = node.getDescriptor();
+        NodeDescriptorImpl descriptor = node.getDescriptor();
         if (descriptor != null) {
             if (node.getParent() == null) {
                 descriptor.myIsExpanded = true;
@@ -341,7 +341,7 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
 
     public void rebuild(final DebuggerContextImpl context) {
         UIAccess.assertIsUIThread();
-        final DebugProcessImpl process = context.getDebugProcess();
+        DebugProcessImpl process = context.getDebugProcess();
         if (process == null) {
             return; // empty context, no process available yet
         }
@@ -428,7 +428,7 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
             return myNode;
         }
 
-        protected void updateUI(final boolean scrollToVisible) {
+        protected void updateUI( boolean scrollToVisible) {
             DebuggerInvocationUtil.swingInvokeLater(getProject(), () ->
             {
                 myNode.removeAllChildren();
@@ -448,20 +448,20 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
         @Override
         public void threadAction() {
             try {
-                final StackFrameDescriptorImpl stackDescriptor = (StackFrameDescriptorImpl) getNode().getDescriptor();
-                final StackFrameProxyImpl frame = stackDescriptor.getFrameProxy();
+                StackFrameDescriptorImpl stackDescriptor = (StackFrameDescriptorImpl) getNode().getDescriptor();
+                StackFrameProxyImpl frame = stackDescriptor.getFrameProxy();
 
-                final DebuggerContextImpl debuggerContext = getDebuggerContext();
-                final EvaluationContextImpl evaluationContext = debuggerContext.createEvaluationContext();
+                DebuggerContextImpl debuggerContext = getDebuggerContext();
+                EvaluationContextImpl evaluationContext = debuggerContext.createEvaluationContext();
                 if (!debuggerContext.isEvaluationPossible()) {
                     myChildren.add(myNodeManager.createNode(MessageDescriptor.EVALUATION_NOT_POSSIBLE, evaluationContext));
                 }
 
-                final Location location = frame.location();
+                Location location = frame.location();
                 LOG.assertTrue(location != null);
 
-                final ObjectReference thisObjectReference = frame.thisObject();
-                final NodeDescriptor descriptor;
+                ObjectReference thisObjectReference = frame.thisObject();
+                NodeDescriptor descriptor;
                 if (thisObjectReference != null) {
                     descriptor = myNodeManager.getThisDescriptor(stackDescriptor, thisObjectReference);
                 }
@@ -470,15 +470,15 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
                 }
                 myChildren.add(myNodeManager.createNode(descriptor, evaluationContext));
 
-                final ClassRenderer classRenderer = NodeRendererSettings.getInstance().getClassRenderer();
+                ClassRenderer classRenderer = NodeRendererSettings.getInstance().getClassRenderer();
                 if (classRenderer.SHOW_VAL_FIELDS_AS_LOCAL_VARIABLES) {
                     if (thisObjectReference != null && evaluationContext.getDebugProcess().getVirtualMachineProxy().canGetSyntheticAttribute()) {
-                        final ReferenceType thisRefType = thisObjectReference.referenceType();
+                        ReferenceType thisRefType = thisObjectReference.referenceType();
                         if (thisRefType instanceof ClassType && thisRefType.equals(location.declaringType()) && thisRefType.name().contains("$")) { // makes sense for nested classes only
-                            final ClassType clsType = (ClassType) thisRefType;
+                            ClassType clsType = (ClassType) thisRefType;
                             for (Field field : clsType.fields()) {
                                 if (DebuggerUtils.isSynthetic(field) && StringUtil.startsWith(field.name(), FieldDescriptorImpl.OUTER_LOCAL_VAR_FIELD_PREFIX)) {
-                                    final FieldDescriptorImpl fieldDescriptor = myNodeManager.getFieldDescriptor(stackDescriptor, thisObjectReference, field);
+                                    FieldDescriptorImpl fieldDescriptor = myNodeManager.getFieldDescriptor(stackDescriptor, thisObjectReference, field);
                                     myChildren.add(myNodeManager.createNode(fieldDescriptor, evaluationContext));
                                 }
                             }
@@ -496,19 +496,19 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
                     myChildren.add(myNodeManager.createMessageNode(new MessageDescriptor(LocalizeValue.of(e.getMessage()))));
                 }
                 // add last method return value if any
-                final Pair<Method, Value> methodValuePair = debuggerContext.getDebugProcess().getLastExecutedMethod();
+                Pair<Method, Value> methodValuePair = debuggerContext.getDebugProcess().getLastExecutedMethod();
                 if (methodValuePair != null) {
                     ValueDescriptorImpl returnValueDescriptor = myNodeManager.getMethodReturnValueDescriptor(stackDescriptor, methodValuePair.getFirst(), methodValuePair.getSecond());
                     myChildren.add(1, myNodeManager.createNode(returnValueDescriptor, evaluationContext));
                 }
                 // add context exceptions
                 for (Pair<Breakpoint, Event> pair : DebuggerUtilsEx.getEventDescriptors(getSuspendContext())) {
-                    final Event debugEvent = pair.getSecond();
+                    Event debugEvent = pair.getSecond();
                     if (debugEvent instanceof ExceptionEvent) {
-                        final ObjectReference exception = ((ExceptionEvent) debugEvent).exception();
+                        ObjectReference exception = ((ExceptionEvent) debugEvent).exception();
                         if (exception != null) {
-                            final ValueDescriptorImpl exceptionDescriptor = myNodeManager.getThrownExceptionObjectDescriptor(stackDescriptor, exception);
-                            final DebuggerTreeNodeImpl exceptionNode = myNodeManager.createNode(exceptionDescriptor, evaluationContext);
+                            ValueDescriptorImpl exceptionDescriptor = myNodeManager.getThrownExceptionObjectDescriptor(stackDescriptor, exception);
+                            DebuggerTreeNodeImpl exceptionNode = myNodeManager.createNode(exceptionDescriptor, evaluationContext);
                             myChildren.add(1, exceptionNode);
                         }
                     }
@@ -536,11 +536,11 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
             updateUI(true);
         }
 
-        protected void buildVariables(final StackFrameDescriptorImpl stackDescriptor, final EvaluationContextImpl evaluationContext) throws EvaluateException {
-            final StackFrameProxyImpl frame = stackDescriptor.getFrameProxy();
-            for (final LocalVariableProxyImpl local : frame.visibleVariables()) {
-                final LocalVariableDescriptorImpl localVariableDescriptor = myNodeManager.getLocalVariableDescriptor(stackDescriptor, local);
-                final DebuggerTreeNodeImpl variableNode = myNodeManager.createNode(localVariableDescriptor, evaluationContext);
+        protected void buildVariables( StackFrameDescriptorImpl stackDescriptor, EvaluationContextImpl evaluationContext) throws EvaluateException {
+            StackFrameProxyImpl frame = stackDescriptor.getFrameProxy();
+            for ( LocalVariableProxyImpl local : frame.visibleVariables()) {
+                LocalVariableDescriptorImpl localVariableDescriptor = myNodeManager.getLocalVariableDescriptor(stackDescriptor, local);
+                DebuggerTreeNodeImpl variableNode = myNodeManager.createNode(localVariableDescriptor, evaluationContext);
                 myChildren.add(variableNode);
             }
         }
@@ -553,13 +553,13 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
 
         @Override
         public void threadAction(SuspendContextImpl suspendContext) {
-            final DebuggerTreeNodeImpl node = getNode();
+            DebuggerTreeNodeImpl node = getNode();
             ValueDescriptorImpl descriptor = (ValueDescriptorImpl) node.getDescriptor();
             descriptor.getRenderer(suspendContext.getDebugProcess())
                 .thenAccept(renderer -> renderer.buildChildren(descriptor.getValue(), this, getDebuggerContext().createEvaluationContext()))
                 .exceptionally(throwable -> {
                     if (DebuggerUtilsAsync.unwrap(throwable) instanceof ObjectCollectedException e) {
-                        final String message = e.getMessage();
+                        String message = e.getMessage();
                         DebuggerInvocationUtil.swingInvokeLater(getProject(), () ->
                         {
                             node.removeAllChildren();
@@ -595,7 +595,7 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
         }
 
         @Override
-        public void setChildren(final List<DebuggerTreeNode> children) {
+        public void setChildren( List<DebuggerTreeNode> children) {
             for (DebuggerTreeNode child : children) {
                 if (child instanceof DebuggerTreeNodeImpl) {
                     myChildren.add(((DebuggerTreeNodeImpl) child));
@@ -637,14 +637,14 @@ public abstract class DebuggerTree extends DebuggerTreeBase implements DataProvi
 
         @Override
         public void threadAction() {
-            final StaticDescriptorImpl sd = (StaticDescriptorImpl) getNode().getDescriptor();
-            final ReferenceType refType = sd.getType();
+            StaticDescriptorImpl sd = (StaticDescriptorImpl) getNode().getDescriptor();
+            ReferenceType refType = sd.getType();
             List<Field> fields = refType.allFields();
             for (Field field : fields) {
                 if (field.isStatic()) {
-                    final FieldDescriptorImpl fieldDescriptor = myNodeManager.getFieldDescriptor(sd, null, field);
-                    final EvaluationContextImpl evaluationContext = getDebuggerContext().createEvaluationContext();
-                    final DebuggerTreeNodeImpl node = myNodeManager.createNode(fieldDescriptor, evaluationContext);
+                    FieldDescriptorImpl fieldDescriptor = myNodeManager.getFieldDescriptor(sd, null, field);
+                    EvaluationContextImpl evaluationContext = getDebuggerContext().createEvaluationContext();
+                    DebuggerTreeNodeImpl node = myNodeManager.createNode(fieldDescriptor, evaluationContext);
                     myChildren.add(node);
                 }
             }

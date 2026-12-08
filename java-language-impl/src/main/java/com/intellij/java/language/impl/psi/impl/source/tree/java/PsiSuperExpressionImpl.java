@@ -42,16 +42,16 @@ public class PsiSuperExpressionImpl extends ExpressionPsiElement implements PsiS
 
   @Override
   public PsiType getType() {
-    final PsiJavaCodeReferenceElement qualifier = getQualifier();
+    PsiJavaCodeReferenceElement qualifier = getQualifier();
     if (qualifier != null) {
-      final PsiElement aClass = qualifier.resolve();
+      PsiElement aClass = qualifier.resolve();
       if (!(aClass instanceof PsiClass)) return null;
       return getSuperType((PsiClass) aClass, PsiUtil.isLanguageLevel8OrHigher(this));
     }
 
     for (PsiElement scope = getContext(); scope != null; scope = scope.getContext()) {
       if (scope instanceof PsiClass) {
-        final PsiClass aClass = (PsiClass) scope;
+        PsiClass aClass = (PsiClass) scope;
         return getSuperType(aClass, false);
       }
       if (scope instanceof PsiExpressionList && scope.getParent() instanceof PsiAnonymousClass) {
@@ -70,9 +70,9 @@ public class PsiSuperExpressionImpl extends ExpressionPsiElement implements PsiS
   private PsiType getSuperType(PsiClass aClass, boolean checkImmediateSuperInterfaces) {
     if (CommonClassNames.JAVA_LANG_OBJECT.equals(aClass.getQualifiedName())) return null;
 
-    final PsiClass containingClass = checkImmediateSuperInterfaces ? PsiTreeUtil.getParentOfType(this, PsiClass.class) : null;
+    PsiClass containingClass = checkImmediateSuperInterfaces ? PsiTreeUtil.getParentOfType(this, PsiClass.class) : null;
     if (containingClass != null) {
-      final PsiClassType[] superTypes;
+      PsiClassType[] superTypes;
       if (containingClass.isInterface()) {
         superTypes = containingClass.getExtendsListTypes();
       } else if (containingClass instanceof PsiAnonymousClass) {
@@ -82,7 +82,7 @@ public class PsiSuperExpressionImpl extends ExpressionPsiElement implements PsiS
       }
 
       for (PsiClassType superType : superTypes) {
-        final PsiClass superClass = superType.resolve();
+        PsiClass superClass = superType.resolve();
         if (superClass != null && superClass.isInterface() && aClass.equals(superClass)) return superType;
       }
     }
@@ -92,12 +92,12 @@ public class PsiSuperExpressionImpl extends ExpressionPsiElement implements PsiS
     }
 
     if (aClass instanceof PsiAnonymousClass) {
-      final PsiClassType baseClassType = ((PsiAnonymousClass) aClass).getBaseClassType();
-      final PsiClass psiClass = baseClassType.resolve();
+      PsiClassType baseClassType = ((PsiAnonymousClass) aClass).getBaseClassType();
+      PsiClass psiClass = baseClassType.resolve();
       return psiClass != null && !psiClass.isInterface() ? baseClassType : PsiType.getJavaLangObject(getManager(), getResolveScope());
     }
 
-    final PsiClassType[] superTypes = aClass.getExtendsListTypes();
+    PsiClassType[] superTypes = aClass.getExtendsListTypes();
     return superTypes.length == 0 ? PsiType.getJavaLangObject(getManager(), getResolveScope()) : superTypes[0];
   }
 

@@ -34,7 +34,7 @@ class eImpl2 extends e {
 class AnonymousTest {
   public static void main(String[] args) throws IOException, ClassNotFoundException {
     final String h = "Hello World";
-    final Externalizable externalizable = new Externalizable() {
+    Externalizable externalizable = new Externalizable() {
 
       private String string = h;
 
@@ -48,12 +48,12 @@ class AnonymousTest {
         string = in.readUTF();
       }
     };
-    final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    final ObjectOutputStream out = new ObjectOutputStream(bytes);
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    ObjectOutputStream out = new ObjectOutputStream(bytes);
     out.writeObject(externalizable);
     out.close();
-    final ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()));
-    final Object o = in.readObject();
+    ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()));
+    Object o = in.readObject();
     System.out.println("o = " + o);
   }
 }

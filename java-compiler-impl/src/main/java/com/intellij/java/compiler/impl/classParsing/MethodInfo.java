@@ -67,14 +67,14 @@ public class MethodInfo extends MemberInfo
 
 	public MethodInfo(int name,
 					  int descriptor,
-					  final int genericSignature,
+					  int genericSignature,
 					  int flags,
 					  int[] exceptions,
 					  boolean isConstructor,
-					  final AnnotationConstantValue[] runtimeVisibleAnnotations,
-					  final AnnotationConstantValue[] runtimeInvisibleAnnotations,
-					  final AnnotationConstantValue[][] runtimeVisibleParameterAnnotations,
-					  final AnnotationConstantValue[][] runtimeInvisibleParameterAnnotations, ConstantValue annotationDefault)
+					  AnnotationConstantValue[] runtimeVisibleAnnotations,
+					  AnnotationConstantValue[] runtimeInvisibleAnnotations,
+					  AnnotationConstantValue[][] runtimeVisibleParameterAnnotations,
+					  AnnotationConstantValue[][] runtimeInvisibleParameterAnnotations, ConstantValue annotationDefault)
 	{
 
 		super(name, descriptor, genericSignature, flags, runtimeVisibleAnnotations, runtimeInvisibleAnnotations);
@@ -167,8 +167,8 @@ public class MethodInfo extends MemberInfo
 	{
 		if(mySignature == null)
 		{
-			final String descriptor = symbolTable.getSymbol(getDescriptor());
-			final String name = symbolTable.getSymbol(getName());
+			String descriptor = symbolTable.getSymbol(getDescriptor());
+			String name = symbolTable.getSymbol(getName());
 			mySignature = JavaCacheUtils.getMethodSignature(name, descriptor);
 		}
 		return mySignature;
@@ -290,12 +290,12 @@ public class MethodInfo extends MemberInfo
 
 	private AnnotationConstantValue[][] loadParameterAnnotations(DataInput in) throws IOException
 	{
-		final int size = in.readInt();
+		int size = in.readInt();
 		if(size == 0)
 		{
 			return AnnotationConstantValue.EMPTY_ARRAY_ARRAY;
 		}
-		final AnnotationConstantValue[][] paramAnnotations = new AnnotationConstantValue[size][];
+		AnnotationConstantValue[][] paramAnnotations = new AnnotationConstantValue[size][];
 		for(int idx = 0; idx < size; idx++)
 		{
 			paramAnnotations[idx] = loadAnnotations(in);

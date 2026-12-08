@@ -32,7 +32,7 @@ public class JavaGenericsUtil {
         }
 
         if (type instanceof PsiClassType) {
-            final PsiClassType classType = (PsiClassType) PsiUtil.convertAnonymousToBaseType(type);
+            PsiClassType classType = (PsiClassType) PsiUtil.convertAnonymousToBaseType(type);
             if (classType.isRaw()) {
                 return true;
             }
@@ -48,15 +48,15 @@ public class JavaGenericsUtil {
             }
 
             assert parameters.length == 0;
-            final PsiClassType.ClassResolveResult resolved = classType.resolveGenerics();
-            final PsiClass aClass = resolved.getElement();
+            PsiClassType.ClassResolveResult resolved = classType.resolveGenerics();
+            PsiClass aClass = resolved.getElement();
             if (aClass instanceof PsiTypeParameter) {
                 return false;
             }
 
             if (aClass != null && !aClass.hasModifierProperty(PsiModifier.STATIC)) {
                 //local class (inner inside inside anonymous) should skip anonymous as it can't be static itself
-                final PsiClass stopClassLevel = PsiUtil.isLocalClass(aClass) ? null : aClass.getContainingClass();
+                PsiClass stopClassLevel = PsiUtil.isLocalClass(aClass) ? null : aClass.getContainingClass();
                 PsiModifierListOwner enclosingStaticElement = PsiUtil.getEnclosingStaticElement(aClass, stopClassLevel);
                 PsiClass containingClass = PsiTreeUtil.getParentOfType(aClass, PsiClass.class, true);
                 if (containingClass != null && (enclosingStaticElement == null || PsiTreeUtil.isAncestor(enclosingStaticElement, containingClass, false))) {
@@ -83,7 +83,7 @@ public class JavaGenericsUtil {
     public static boolean isUncheckedWarning(PsiJavaCodeReferenceElement expression,
                                              JavaResolveResult resolveResult,
                                              LanguageLevel languageLevel) {
-        final PsiElement resolve = resolveResult.getElement();
+        PsiElement resolve = resolveResult.getElement();
         if (!(resolve instanceof PsiMethod)) {
             return false;
         }
@@ -115,13 +115,13 @@ public class JavaGenericsUtil {
             return true;
         }
 
-        final PsiElement parent = expression.getParent();
+        PsiElement parent = expression.getParent();
         if (parent instanceof PsiCall) {
-            final PsiExpressionList argumentList = ((PsiCall) parent).getArgumentList();
+            PsiExpressionList argumentList = ((PsiCall) parent).getArgumentList();
             if (argumentList != null) {
-                final PsiExpression[] args = argumentList.getExpressions();
+                PsiExpression[] args = argumentList.getExpressions();
                 if (args.length == parametersCount) {
-                    final PsiExpression lastArg = args[args.length - 1];
+                    PsiExpression lastArg = args[args.length - 1];
                     if (lastArg.getType() instanceof PsiArrayType) {
                         return false;
                     }
@@ -144,7 +144,7 @@ public class JavaGenericsUtil {
 
         castType = castType.getDeepComponentType();
         if (castType instanceof PsiClassType) {
-            final PsiClassType castClassType = (PsiClassType) castType;
+            PsiClassType castClassType = (PsiClassType) castType;
             operandType = operandType.getDeepComponentType();
             if (operandType instanceof PsiCapturedWildcardType) {
                 operandType = ((PsiCapturedWildcardType) operandType).getUpperBound();
@@ -153,11 +153,11 @@ public class JavaGenericsUtil {
             if (!(operandType instanceof PsiClassType)) {
                 return false;
             }
-            final PsiClassType operandClassType = (PsiClassType) operandType;
-            final PsiClassType.ClassResolveResult castResult = castClassType.resolveGenerics();
-            final PsiClassType.ClassResolveResult operandResult = operandClassType.resolveGenerics();
-            final PsiClass operandClass = operandResult.getElement();
-            final PsiClass castClass = castResult.getElement();
+            PsiClassType operandClassType = (PsiClassType) operandType;
+            PsiClassType.ClassResolveResult castResult = castClassType.resolveGenerics();
+            PsiClassType.ClassResolveResult operandResult = operandClassType.resolveGenerics();
+            PsiClass operandClass = operandResult.getElement();
+            PsiClass castClass = castResult.getElement();
 
             if (operandClass == null || castClass == null) {
                 return false;
@@ -181,7 +181,7 @@ public class JavaGenericsUtil {
                         }
                     }
                     for (PsiTypeParameter typeParameter : PsiUtil.typeParametersIterable(operandClass)) {
-                        final PsiType operand = operandResult.getSubstitutor().substitute(typeParameter);
+                        PsiType operand = operandResult.getSubstitutor().substitute(typeParameter);
                         if (operand instanceof PsiCapturedWildcardType) {
                             return true;
                         }
@@ -305,13 +305,13 @@ public class JavaGenericsUtil {
             return ((PsiArrayType) type).getComponentType();
         }
         if (type instanceof PsiClassType) {
-            final PsiClassType.ClassResolveResult resolveResult = ((PsiClassType) type).resolveGenerics();
+            PsiClassType.ClassResolveResult resolveResult = ((PsiClassType) type).resolveGenerics();
             PsiClass aClass = resolveResult.getElement();
             if (aClass == null) {
                 return null;
             }
-            final PsiManager manager = aClass.getManager();
-            final String qName = aClass.getQualifiedName();
+            PsiManager manager = aClass.getManager();
+            String qName = aClass.getQualifiedName();
             PsiSubstitutor substitutor = resolveResult.getSubstitutor();
             JavaPsiFacade facade = JavaPsiFacade.getInstance(manager.getProject());
             if (qName != null) {
@@ -346,7 +346,7 @@ public class JavaGenericsUtil {
         }
         if (type instanceof PsiIntersectionType) {
             for (PsiType conjunct : ((PsiIntersectionType) type).getConjuncts()) {
-                final PsiType itemType = getCollectionItemType(conjunct, scope);
+                PsiType itemType = getCollectionItemType(conjunct, scope);
                 if (itemType != null) {
                     return itemType;
                 }
@@ -359,7 +359,7 @@ public class JavaGenericsUtil {
     }
 
     @Nullable
-    private static PsiTypeParameter getIterableTypeParameter(final JavaPsiFacade facade, final PsiClass context) {
+    private static PsiTypeParameter getIterableTypeParameter( JavaPsiFacade facade, PsiClass context) {
         PsiClass iterable = facade.findClass("java.lang.Iterable", context.getResolveScope());
         if (iterable == null) {
             return null;

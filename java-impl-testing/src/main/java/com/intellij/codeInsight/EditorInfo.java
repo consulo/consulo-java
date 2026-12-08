@@ -45,7 +45,7 @@ public class EditorInfo {
     });
   }
 
-  private boolean updateCaretAndSelection(final Document document) {
+  private boolean updateCaretAndSelection( Document document) {
     newFileText = document.getText();
 
     int caretIndex = newFileText.indexOf(CARET_MARKER);

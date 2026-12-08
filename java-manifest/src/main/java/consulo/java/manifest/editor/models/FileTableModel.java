@@ -49,7 +49,8 @@ public class FileTableModel extends ListTableModel<Header> {
 
   @Override
   public Object getValueAt(int rowIndex, int columnIndex) {
-    final Header rowValue = getRowValue(rowIndex);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Header rowValue = getRowValue(rowIndex);
     if (rowValue == null) {
       return "null";
     }

@@ -26,7 +26,7 @@ import consulo.language.psi.stub.StubBase;
 import consulo.language.psi.stub.StubElement;
 
 public class PsiImportListStubImpl extends StubBase<PsiImportList> implements PsiImportListStub {
-  public PsiImportListStubImpl(final StubElement parent) {
+  public PsiImportListStubImpl( StubElement parent) {
     super(parent, JavaStubElementTypes.IMPORT_LIST);
   }
 

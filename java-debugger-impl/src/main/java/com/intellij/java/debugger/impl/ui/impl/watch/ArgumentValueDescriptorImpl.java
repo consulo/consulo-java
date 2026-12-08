@@ -65,7 +65,7 @@ public class ArgumentValueDescriptorImpl extends ValueDescriptorImpl
 	}
 
 	@Override
-	public Value calcValue(final EvaluationContextImpl evaluationContext) throws EvaluateException
+	public Value calcValue( EvaluationContextImpl evaluationContext) throws EvaluateException
 	{
 		return getValue();
 	}

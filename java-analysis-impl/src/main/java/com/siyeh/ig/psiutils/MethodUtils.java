@@ -60,7 +60,7 @@ public class MethodUtils {
     if (method == null) {
       return false;
     }
-    final PsiClassType stringType = TypeUtils.getStringType(method);
+    PsiClassType stringType = TypeUtils.getStringType(method);
     return methodMatches(method, CommonClassNames.JAVA_LANG_STRING, PsiType.INT, "compareToIgnoreCase", stringType);
   }
 
@@ -79,7 +79,7 @@ public class MethodUtils {
     if (method == null) {
       return false;
     }
-    final PsiClassType stringType = TypeUtils.getStringType(method);
+    PsiClassType stringType = TypeUtils.getStringType(method);
     return methodMatches(method, null, stringType, HardcodedMethodConstants.TO_STRING);
   }
 
@@ -88,7 +88,7 @@ public class MethodUtils {
     if (method == null) {
       return false;
     }
-    final PsiClassType objectType = TypeUtils.getObjectType(method);
+    PsiClassType objectType = TypeUtils.getObjectType(method);
     return methodMatches(method, null, PsiType.BOOLEAN, HardcodedMethodConstants.EQUALS, objectType);
   }
 
@@ -97,7 +97,7 @@ public class MethodUtils {
     if (method == null) {
       return false;
     }
-    final PsiClassType stringType = TypeUtils.getStringType(method);
+    PsiClassType stringType = TypeUtils.getStringType(method);
     return methodMatches(method, CommonClassNames.JAVA_LANG_STRING, PsiType.BOOLEAN, HardcodedMethodConstants.EQUALS_IGNORE_CASE, stringType);
   }
 
@@ -119,8 +119,8 @@ public class MethodUtils {
                                       @Nullable Pattern methodNamePattern,
                                       @Nullable PsiType... parameterTypes) {
     if (methodNamePattern != null) {
-      final String name = method.getName();
-      final Matcher matcher = methodNamePattern.matcher(name);
+      String name = method.getName();
+      Matcher matcher = methodNamePattern.matcher(name);
       if (!matcher.matches()) {
         return false;
       }
@@ -145,7 +145,7 @@ public class MethodUtils {
                                       @Nullable PsiType returnType,
                                       @Nullable String methodName,
                                       @Nullable PsiType... parameterTypes) {
-    final String name = method.getName();
+    String name = method.getName();
     if (methodName != null && !methodName.equals(name)) {
       return false;
     }
@@ -154,15 +154,15 @@ public class MethodUtils {
 
   private static boolean methodMatches(PsiMethod method, @Nullable String containingClassName, @Nullable PsiType returnType, @Nullable PsiType... parameterTypes) {
     if (parameterTypes != null) {
-      final PsiParameterList parameterList = method.getParameterList();
+      PsiParameterList parameterList = method.getParameterList();
       if (parameterList.getParametersCount() != parameterTypes.length) {
         return false;
       }
-      final PsiParameter[] parameters = parameterList.getParameters();
+      PsiParameter[] parameters = parameterList.getParameters();
       for (int i = 0; i < parameters.length; i++) {
-        final PsiParameter parameter = parameters[i];
-        final PsiType type = parameter.getType();
-        final PsiType parameterType = parameterTypes[i];
+        PsiParameter parameter = parameters[i];
+        PsiType type = parameter.getType();
+        PsiType parameterType = parameterTypes[i];
         if (PsiType.NULL.equals(parameterType)) {
           continue;
         }
@@ -172,13 +172,13 @@ public class MethodUtils {
       }
     }
     if (returnType != null) {
-      final PsiType methodReturnType = method.getReturnType();
+      PsiType methodReturnType = method.getReturnType();
       if (!EquivalenceChecker.getCanonicalPsiEquivalence().typesAreEquivalent(returnType, methodReturnType)) {
         return false;
       }
     }
     if (containingClassName != null) {
-      final PsiClass containingClass = method.getContainingClass();
+      PsiClass containingClass = method.getContainingClass();
       return InheritanceUtil.isInheritor(containingClass, containingClassName);
     }
     return true;
@@ -189,24 +189,24 @@ public class MethodUtils {
                                             @Nullable String returnTypeString,
                                             @Nullable String methodName,
                                             @Nullable String... parameterTypeStrings) {
-    final Project project = method.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final PsiElementFactory factory = psiFacade.getElementFactory();
+    Project project = method.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    PsiElementFactory factory = psiFacade.getElementFactory();
     try {
       if (parameterTypeStrings != null) {
-        final PsiType[] parameterTypes = PsiType.createArray(parameterTypeStrings.length);
+        PsiType[] parameterTypes = PsiType.createArray(parameterTypeStrings.length);
         for (int i = 0; i < parameterTypeStrings.length; i++) {
-          final String parameterTypeString = parameterTypeStrings[i];
+          String parameterTypeString = parameterTypeStrings[i];
           parameterTypes[i] = factory.createTypeFromText(parameterTypeString, method);
         }
         if (returnTypeString != null) {
-          final PsiType returnType = factory.createTypeFromText(returnTypeString, method);
+          PsiType returnType = factory.createTypeFromText(returnTypeString, method);
           return methodMatches(method, containingClassName, returnType, methodName, parameterTypes);
         } else {
           return methodMatches(method, containingClassName, null, methodName, parameterTypes);
         }
       } else if (returnTypeString != null) {
-        final PsiType returnType = factory.createTypeFromText(returnTypeString, method);
+        PsiType returnType = factory.createTypeFromText(returnTypeString, method);
         return methodMatches(method, containingClassName, returnType, methodName);
       } else {
         return methodMatches(method, containingClassName, null, methodName);
@@ -222,7 +222,7 @@ public class MethodUtils {
 
   @Nullable
   public static PsiMethod getSuper(PsiMethod method) {
-    final MethodSignatureBackedByPsiMethod signature = getSuperMethodSignature(method);
+    MethodSignatureBackedByPsiMethod signature = getSuperMethodSignature(method);
     if (signature == null) {
       return null;
     }
@@ -241,8 +241,8 @@ public class MethodUtils {
     if (method.isConstructor() || method.hasModifierProperty(PsiModifier.STATIC) || method.hasModifierProperty(PsiModifier.PRIVATE)) {
       return false;
     }
-    final Query<PsiMethod> overridingMethodQuery = OverridingMethodsSearch.search(method);
-    final PsiMethod result = overridingMethodQuery.findFirst();
+    Query<PsiMethod> overridingMethodQuery = OverridingMethodsSearch.search(method);
+    PsiMethod result = overridingMethodQuery.findFirst();
     return result != null;
   }
 
@@ -256,9 +256,9 @@ public class MethodUtils {
     //    }
     //}
     // was extremely slow and used an enormous amount of memory for clone()
-    final Query<PsiClass> search = ClassInheritorsSearch.search(baseClass, baseClass.getUseScope(), true, true, true);
+    Query<PsiClass> search = ClassInheritorsSearch.search(baseClass, baseClass.getUseScope(), true, true, true);
     for (PsiClass inheritor : search) {
-      final PsiMethod overridingMethod = inheritor.findMethodBySignature(method, false);
+      PsiMethod overridingMethod = inheritor.findMethodBySignature(method, false);
       if (overridingMethod != null) {
         return true;
       }
@@ -289,7 +289,7 @@ public class MethodUtils {
     if (codeBlock == null) {
       return true;
     }
-    final PsiStatement[] statements = codeBlock.getStatements();
+    PsiStatement[] statements = codeBlock.getStatements();
     if (statements.length == 0) {
       return true;
     }
@@ -297,26 +297,26 @@ public class MethodUtils {
       if (statement instanceof PsiEmptyStatement) {
         continue;
       } else if (statement instanceof PsiReturnStatement) {
-        final PsiReturnStatement returnStatement = (PsiReturnStatement) statement;
-        final PsiExpression returnValue = ParenthesesUtils.stripParentheses(returnStatement.getReturnValue());
+        PsiReturnStatement returnStatement = (PsiReturnStatement) statement;
+        PsiExpression returnValue = ParenthesesUtils.stripParentheses(returnStatement.getReturnValue());
         if (returnValue == null || returnValue instanceof PsiLiteralExpression) {
           return true;
         }
       } else if (statement instanceof PsiIfStatement) {
-        final PsiIfStatement ifStatement = (PsiIfStatement) statement;
-        final PsiExpression condition = ifStatement.getCondition();
-        final Object result = ExpressionUtils.computeConstantExpression(condition);
+        PsiIfStatement ifStatement = (PsiIfStatement) statement;
+        PsiExpression condition = ifStatement.getCondition();
+        Object result = ExpressionUtils.computeConstantExpression(condition);
         if (result == null || !result.equals(Boolean.FALSE)) {
           return false;
         }
       } else if (statement instanceof PsiExpressionStatement) {
-        final PsiExpressionStatement expressionStatement = (PsiExpressionStatement) statement;
-        final PsiExpression expression = expressionStatement.getExpression();
+        PsiExpressionStatement expressionStatement = (PsiExpressionStatement) statement;
+        PsiExpression expression = expressionStatement.getExpression();
         if (!(expression instanceof PsiMethodCallExpression)) {
           return false;
         }
-        final PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) expression;
-        final PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
+        PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) expression;
+        PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
         if (!PsiKeyword.SUPER.equals(methodExpression.getText())) {
           // constructor super call
           return false;
@@ -334,15 +334,15 @@ public class MethodUtils {
     if (exceptions.length == 0) {
       throw new IllegalArgumentException("no exceptions specified");
     }
-    final PsiReferenceList throwsList = method.getThrowsList();
-    final PsiJavaCodeReferenceElement[] references = throwsList.getReferenceElements();
+    PsiReferenceList throwsList = method.getThrowsList();
+    PsiJavaCodeReferenceElement[] references = throwsList.getReferenceElements();
     for (PsiJavaCodeReferenceElement reference : references) {
-      final PsiElement target = reference.resolve();
+      PsiElement target = reference.resolve();
       if (!(target instanceof PsiClass)) {
         continue;
       }
-      final PsiClass aClass = (PsiClass) target;
-      final String qualifiedName = aClass.getQualifiedName();
+      PsiClass aClass = (PsiClass) target;
+      String qualifiedName = aClass.getQualifiedName();
       for (String exception : exceptions) {
         if (exception.equals(qualifiedName)) {
           return true;
@@ -359,17 +359,17 @@ public class MethodUtils {
     if (!InheritanceUtil.isInheritorOrSelf(method.getContainingClass(), PsiUtil.resolveClassInClassTypeOnly(method.getReturnType()), true)) {
       return false;
     }
-    final PsiElement navigationElement = method.getNavigationElement();
+    PsiElement navigationElement = method.getNavigationElement();
     if (!(navigationElement instanceof PsiMethod)) {
       return false;
     }
     method = (PsiMethod) navigationElement;
-    final PsiStatement lastStatement = ControlFlowUtils.getLastStatementInBlock(method.getBody());
+    PsiStatement lastStatement = ControlFlowUtils.getLastStatementInBlock(method.getBody());
     if (!(lastStatement instanceof PsiReturnStatement)) {
       return false;
     }
-    final PsiReturnStatement returnStatement = (PsiReturnStatement) lastStatement;
-    final PsiExpression returnValue = returnStatement.getReturnValue();
+    PsiReturnStatement returnStatement = (PsiReturnStatement) lastStatement;
+    PsiExpression returnValue = returnStatement.getReturnValue();
     return returnValue instanceof PsiThisExpression;
   }
 

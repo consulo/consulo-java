@@ -68,8 +68,8 @@ public class VariablesProcessor
   @Override
   public boolean execute(PsiElement pe, ResolveState state){
     if(pe instanceof PsiVariable){
-      final PsiVariable pvar = (PsiVariable)pe;
-      final String pvar_name = pvar.getName();
+      PsiVariable pvar = (PsiVariable)pe;
+      String pvar_name = pvar.getName();
       if(pvar_name.startsWith(myPrefix)){
         if(!myStaticSensitiveFlag || (!myStaticScopeFlag || pvar.hasModifierProperty(PsiModifier.STATIC))){
           myResultList.add(pvar);

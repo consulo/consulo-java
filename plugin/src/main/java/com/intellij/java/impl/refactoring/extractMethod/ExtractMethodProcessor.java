@@ -452,7 +452,7 @@ public class ExtractMethodProcessor implements MatchProvider {
 
     @RequiredReadAction
     private static Nullability inferNullability(PsiCodeBlock block, PsiExpression expr) {
-    final var dfaRunner = new StandardDataFlowRunner(block.getProject());
+    var dfaRunner = new StandardDataFlowRunner(block.getProject());
 
     var interceptor = new JavaDfaListener() {
       DfaNullability myNullability = DfaNullability.NOT_NULL;
@@ -468,7 +468,7 @@ public class ExtractMethodProcessor implements MatchProvider {
         }
       }
     };
-    final RunnerResult rc = dfaRunner.analyzeMethod(block, interceptor);
+    RunnerResult rc = dfaRunner.analyzeMethod(block, interceptor);
     return rc == RunnerResult.OK && interceptor.myVisited ? JavaDfaNullability.toNullability(interceptor.myNullability) : Nullability.UNKNOWN;
   }
 

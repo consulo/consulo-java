@@ -42,10 +42,13 @@ public class JamEnumAttributeElement<T extends Enum<T>> extends JamAttributeElem
 
   @Nullable
   public PsiEnumConstant getEnumConstant() {
-    final PsiAnnotationMemberValue memberValue = getPsiElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue memberValue = getPsiElement();
     if (memberValue instanceof PsiReferenceExpression) {
-      final PsiReferenceExpression psiReferenceExpression = (PsiReferenceExpression)memberValue;
-      final PsiElement psiElement = psiReferenceExpression.resolve();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiReferenceExpression psiReferenceExpression = (PsiReferenceExpression)memberValue;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement psiElement = psiReferenceExpression.resolve();
       if (psiElement instanceof PsiEnumConstant) {
         return (PsiEnumConstant)psiElement;
       }
@@ -54,7 +57,8 @@ public class JamEnumAttributeElement<T extends Enum<T>> extends JamAttributeElem
   }
 
   public String getStringValue() {
-    final PsiEnumConstant constant = getEnumConstant();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiEnumConstant constant = getEnumConstant();
     if (constant != null) {
       return constant.getName();
     }
@@ -62,7 +66,8 @@ public class JamEnumAttributeElement<T extends Enum<T>> extends JamAttributeElem
   }
 
   public T getValue() {
-    final String name = getStringValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = getStringValue();
     if (name == null) {
       return null;
     }

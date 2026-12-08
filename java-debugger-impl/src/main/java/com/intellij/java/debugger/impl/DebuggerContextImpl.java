@@ -223,7 +223,7 @@ public final class DebuggerContextImpl implements DebuggerContext
 
 	public boolean isEvaluationPossible()
 	{
-		final DebugProcessImpl debugProcess = getDebugProcess();
+		DebugProcessImpl debugProcess = getDebugProcess();
 		return debugProcess != null && debugProcess.getSuspendManager().getPausedContext() != null;
 	}
 }

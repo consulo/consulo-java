@@ -72,7 +72,7 @@ public class InstanceofInstruction extends ExpressionPushingInstruction {
       states.add(nextState(interpreter, stateBefore));
     }
     else {
-      final DfaMemoryState trueState = stateBefore.createCopy();
+      DfaMemoryState trueState = stateBefore.createCopy();
       if (trueState.applyCondition(condition)) {
         pushResult(interpreter, trueState, unknownTargetType ? BOOLEAN : TRUE, dfaLeft, dfaRight);
         states.add(nextState(interpreter, trueState));

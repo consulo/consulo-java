@@ -56,7 +56,7 @@ public class EnumConstantValue extends ConstantValue{
     if (this == o) return true;
     if (!(o instanceof EnumConstantValue)) return false;
 
-    final EnumConstantValue enumConstantValue = (EnumConstantValue)o;
+    EnumConstantValue enumConstantValue = (EnumConstantValue)o;
 
     if (myConstantName != enumConstantValue.myConstantName) return false;
     if (myTypeName != enumConstantValue.myTypeName) return false;

@@ -135,7 +135,7 @@ public abstract class EvaluationDescriptor extends ValueDescriptorImpl
 		{
 			throw new EvaluateException("Evaluation is not possible during indexing", ex);
 		}
-		catch(final EvaluateException ex)
+		catch( EvaluateException ex)
 		{
 			throw new EvaluateException(ex.getLocalizedMessage(), ex);
 		}
@@ -190,7 +190,7 @@ public abstract class EvaluationDescriptor extends ValueDescriptorImpl
 					{
 						public void setValue(EvaluationContextImpl evaluationContext, Value newValue) throws ClassNotLoadedException, InvalidTypeException, EvaluateException
 						{
-							final Modifier modifier = evaluationDescriptor.getModifier();
+							Modifier modifier = evaluationDescriptor.getModifier();
 							modifier.setValue(preprocessValue(evaluationContext, newValue, modifier.getExpectedType()));
 							update(debuggerContext);
 						}

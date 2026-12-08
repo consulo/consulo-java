@@ -37,7 +37,7 @@ public class IOResourceInspectionTest extends IGInspectionTestCase {
   }
 
   public void testInsideTry() throws Exception {
-    final IOResourceInspection inspection = new IOResourceInspection();
+    IOResourceInspection inspection = new IOResourceInspection();
     inspection.insideTryAllowed = true;
     doTest("com/siyeh/igtest/resources/io/inside_try", inspection);
   }

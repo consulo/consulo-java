@@ -37,9 +37,9 @@ class JavaFramesListRenderer /*extends ColoredListCellRenderer*/ {
         component.setIcon(ExecutionDebugIconGroup.nodeFrame());
         //final Object selectedValue = list.getSelectedValue();
 
-        final boolean shouldHighlightAsRecursive = isOccurrenceOfSelectedFrame(selectedDescriptor, descriptor);
+        boolean shouldHighlightAsRecursive = isOccurrenceOfSelectedFrame(selectedDescriptor, descriptor);
 
-        final ValueMarkup markup = descriptor.getValueMarkup();
+        ValueMarkup markup = descriptor.getValueMarkup();
         if (markup != null) {
             component.append("[" + markup.getText() + "] ", new SimpleTextAttributes(SimpleTextAttributes.STYLE_BOLD, markup.getColor()));
         }
@@ -73,10 +73,10 @@ class JavaFramesListRenderer /*extends ColoredListCellRenderer*/ {
         //  setBorder(null);
         //}
 
-        final String label = descriptor.getLabel().get();
-        final int openingBrace = label.indexOf("{");
-        final int closingBrace = (openingBrace < 0) ? -1 : label.indexOf("}");
-        final SimpleTextAttributes attributes = getAttributes(descriptor);
+        String label = descriptor.getLabel().get();
+        int openingBrace = label.indexOf("{");
+        int closingBrace = (openingBrace < 0) ? -1 : label.indexOf("}");
+        SimpleTextAttributes attributes = getAttributes(descriptor);
         if (openingBrace < 0 || closingBrace < 0) {
             component.append(label, attributes);
         }
@@ -91,11 +91,11 @@ class JavaFramesListRenderer /*extends ColoredListCellRenderer*/ {
         }
     }
 
-    private static boolean isOccurrenceOfSelectedFrame(final StackFrameDescriptorImpl selectedDescriptor, StackFrameDescriptorImpl descriptor) {
-        final Method currentMethod = descriptor.getMethod();
+    private static boolean isOccurrenceOfSelectedFrame( StackFrameDescriptorImpl selectedDescriptor, StackFrameDescriptorImpl descriptor) {
+        Method currentMethod = descriptor.getMethod();
         if (currentMethod != null) {
             if (selectedDescriptor != null) {
-                final Method selectedMethod = selectedDescriptor.getMethod();
+                Method selectedMethod = selectedDescriptor.getMethod();
                 if (selectedMethod != null) {
                     if (Comparing.equal(selectedMethod, currentMethod)) {
                         return true;
@@ -106,7 +106,7 @@ class JavaFramesListRenderer /*extends ColoredListCellRenderer*/ {
         return false;
     }
 
-    private static SimpleTextAttributes getAttributes(final StackFrameDescriptorImpl descriptor) {
+    private static SimpleTextAttributes getAttributes( StackFrameDescriptorImpl descriptor) {
         if (descriptor.isSynthetic() || descriptor.isInLibraryContent()) {
             return SimpleTextAttributes.GRAYED_ATTRIBUTES;
         }

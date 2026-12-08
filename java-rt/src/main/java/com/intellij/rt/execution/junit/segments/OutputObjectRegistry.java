@@ -55,9 +55,11 @@ public abstract class OutputObjectRegistry  {
   }
 
   private String sendObject(Object test, Collection packets) {
-    final String key = String.valueOf(myLastIndex++);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String key = String.valueOf(myLastIndex++);
     putKey(test, key);
-    final Packet packet = createPacket();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Packet packet = createPacket();
     packet.addString(PoolOfDelimiters.OBJECT_PREFIX).addReference(key);
     addStringRepresentation(test, packet);
     packet.addLong(getTestCont(test));
@@ -71,7 +73,8 @@ public abstract class OutputObjectRegistry  {
   }
 
   private String sendObject(Object test) {
-    final String key = String.valueOf(myLastIndex++);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String key = String.valueOf(myLastIndex++);
     putKey(test, key);
     Packet packet = createPacket().addString(PoolOfDelimiters.OBJECT_PREFIX).addReference(key);
     addStringRepresentation(test, packet);
@@ -110,7 +113,8 @@ public abstract class OutputObjectRegistry  {
   }
 
   public int getKnownObject(Object description) {
-    final Object o = getKey(description);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object o = getKey(description);
     if (o instanceof String) {
       return Integer.parseInt((String)o);
     }

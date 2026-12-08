@@ -86,7 +86,7 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
 
     @Override
     protected Image getDisabledIcon(boolean isMuted) {
-        final Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
+        Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
         if (isMuted) {
             return master == null ? ExecutionDebugIconGroup.breakpointBreakpointfieldmuteddisabled() : ExecutionDebugIconGroup.breakpointBreakpointfieldmuteddependent();
         }
@@ -121,9 +121,9 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
     }
 
     public PsiField getPsiField() {
-        final SourcePosition sourcePosition = getSourcePosition();
-        final PsiField field = ApplicationManager.getApplication().runReadAction((Supplier<PsiField>) () -> {
-            final PsiClass psiClass = getPsiClassAt(sourcePosition);
+        SourcePosition sourcePosition = getSourcePosition();
+        PsiField field = ApplicationManager.getApplication().runReadAction((Supplier<PsiField>) () -> {
+            PsiClass psiClass = getPsiClassAt(sourcePosition);
             return psiClass != null ? psiClass.findFieldByName(getFieldName(), true) : null;
         });
         if (field != null) {
@@ -210,9 +210,9 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
     }
 
     @Override
-    public String getEventMessage(final LocatableEvent event) {
-        final Location location = event.location();
-        final String locationQName = location.declaringType().name() + "." + location.method().name();
+    public String getEventMessage( LocatableEvent event) {
+        Location location = event.location();
+        String locationQName = location.declaringType().name() + "." + location.method().name();
         String locationFileName;
         try {
             locationFileName = location.sourceName();
@@ -220,12 +220,12 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
         catch (AbsentInformationException e) {
             locationFileName = getFileName();
         }
-        final int locationLine = location.lineNumber();
+        int locationLine = location.lineNumber();
 
         if (event instanceof ModificationWatchpointEvent) {
-            final ModificationWatchpointEvent modificationEvent = (ModificationWatchpointEvent) event;
-            final ObjectReference object = modificationEvent.object();
-            final Field field = modificationEvent.field();
+            ModificationWatchpointEvent modificationEvent = (ModificationWatchpointEvent) event;
+            ObjectReference object = modificationEvent.object();
+            Field field = modificationEvent.field();
             if (object != null) {
                 return DebuggerBundle.message("status.field.watchpoint.reached.modification", field.declaringType().name(), field.name(),
                     modificationEvent.valueCurrent(), modificationEvent.valueToBe(), locationQName, locationFileName, locationLine,
@@ -236,8 +236,8 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
         }
         if (event instanceof AccessWatchpointEvent) {
             AccessWatchpointEvent accessEvent = (AccessWatchpointEvent) event;
-            final ObjectReference object = accessEvent.object();
-            final Field field = accessEvent.field();
+            ObjectReference object = accessEvent.object();
+            Field field = accessEvent.field();
             if (object != null) {
                 return DebuggerBundle.message("status.field.watchpoint.reached.access", field.declaringType().name(), field.name(), locationQName,
                     locationFileName, locationLine, object.uniqueID());
@@ -253,7 +253,7 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
         if (!isValid()) {
             return DebuggerBundle.message("status.breakpoint.invalid");
         }
-        final String className = getClassName();
+        String className = getClassName();
         return className != null && !className.isEmpty() ? className + "." + getFieldName() : getFieldName();
     }
 

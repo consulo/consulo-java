@@ -42,7 +42,7 @@ import jakarta.inject.Inject;
 @ExtensionImpl
 class IconObjectRenderer extends ToStringBasedRenderer implements FullValueEvaluatorProvider {
   @Inject
-  public IconObjectRenderer(final NodeRendererSettings rendererSettings) {
+  public IconObjectRenderer( NodeRendererSettings rendererSettings) {
     super(rendererSettings, "Icon", null, null);
     setClassName("javax.swing.Icon");
     setEnabled(true);

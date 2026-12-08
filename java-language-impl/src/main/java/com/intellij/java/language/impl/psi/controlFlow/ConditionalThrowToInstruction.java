@@ -23,7 +23,7 @@ public class ConditionalThrowToInstruction extends ConditionalBranchingInstructi
     super(offset, expression, Role.END);
   }
 
-  public ConditionalThrowToInstruction(final int offset) {
+  public ConditionalThrowToInstruction( int offset) {
     this(offset, null);
   }
 

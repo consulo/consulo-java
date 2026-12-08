@@ -16,8 +16,8 @@ public class DeclareCollectionsAsInterfaceInspection
 
     public void fooBar()
     {
-        final HashMap map1 = new HashMap(2);
-        final Map map2 = new HashMap(2);
+        HashMap map1 = new HashMap(2);
+        Map map2 = new HashMap(2);
         map1.put("foo", "foo");
         map2.put("bar", "bar");
     }
@@ -34,7 +34,7 @@ public class DeclareCollectionsAsInterfaceInspection
     }
 
     void writeContent() {
-        final HashMap<String, Object> templateMap = new HashMap();
+        HashMap<String, Object> templateMap = new HashMap();
         processTemplate(templateMap);
     }
 

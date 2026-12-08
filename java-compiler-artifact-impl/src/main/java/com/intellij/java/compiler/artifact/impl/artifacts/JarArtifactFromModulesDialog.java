@@ -67,7 +67,7 @@ public class JarArtifactFromModulesDialog extends DialogWrapper {
                 updateManifestDirField();
             }
         });
-        final ActionListener actionListener = e -> updateManifestDirField();
+        ActionListener actionListener = e -> updateManifestDirField();
         myExtractJarsRadioButton.addActionListener(actionListener);
         myCopyJarsRadioButton.addActionListener(actionListener);
 
@@ -79,7 +79,7 @@ public class JarArtifactFromModulesDialog extends DialogWrapper {
     }
 
     private void setupModulesCombobox(PackagingElementResolvingContext context) {
-        final Module[] modules = context.getModulesProvider().getModules().clone();
+        Module[] modules = context.getModulesProvider().getModules().clone();
         Arrays.sort(modules, ModulesAlphaComparator.INSTANCE);
         if (modules.length > 1) {
             myModuleComboBox.addItem(null);
@@ -97,10 +97,10 @@ public class JarArtifactFromModulesDialog extends DialogWrapper {
     }
 
     private void updateManifestDirField() {
-        final boolean enable = !myMainClassField.getText().isEmpty() || !myExtractJarsRadioButton.isSelected();
+        boolean enable = !myMainClassField.getText().isEmpty() || !myExtractJarsRadioButton.isSelected();
         setManifestDirFieldEnabled(enable);
         if (enable && myManifestDirField.getText().isEmpty()) {
-            final VirtualFile file = ManifestFileUtil.suggestManifestFileDirectory(myContext.getProject(), getSelectedModule());
+            VirtualFile file = ManifestFileUtil.suggestManifestFileDirectory(myContext.getProject(), getSelectedModule());
             if (file != null) {
                 myManifestDirField.setText(FileUtil.toSystemDependentName(file.getPath()));
             }
@@ -113,7 +113,7 @@ public class JarArtifactFromModulesDialog extends DialogWrapper {
     }
 
     public Module[] getSelectedModules() {
-        final Module module = getSelectedModule();
+        Module module = getSelectedModule();
         if (module != null) {
             return new Module[]{module};
         }

@@ -51,7 +51,7 @@ public class AdvancedSettingsUI implements SearchableConfigurable {
   private AdvancedSettingsPanel myPanel;
   private final Project myProject;
 
-  public AdvancedSettingsUI(final Project project, Configuration configuration) {
+  public AdvancedSettingsUI( Project project, Configuration configuration) {
     myProject = project;
     myConfiguration = configuration.getAdvancedConfiguration();
   }
@@ -115,11 +115,15 @@ public class AdvancedSettingsUI implements SearchableConfigurable {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-      final TreeClassChooserFactory factory = TreeClassChooserFactory.getInstance(myProject);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TreeClassChooserFactory factory = TreeClassChooserFactory.getInstance(myProject);
 
-      final GlobalSearchScope scope = GlobalSearchScope.allScope(myProject);
-      final PsiClass aClass = JavaPsiFacade.getInstance(myProject).findClass(myField.getText(), scope);
-      final TreeClassChooser chooser = factory.createNoInnerClassesScopeChooser("Select Annotation Class", scope, new ClassFilter() {
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+GlobalSearchScope scope = GlobalSearchScope.allScope(myProject);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass aClass = JavaPsiFacade.getInstance(myProject).findClass(myField.getText(), scope);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TreeClassChooser chooser = factory.createNoInnerClassesScopeChooser("Select Annotation Class", scope, new ClassFilter() {
         @Override
         public boolean isAccepted(PsiClass aClass) {
           return aClass.isAnnotationType();
@@ -127,7 +131,8 @@ public class AdvancedSettingsUI implements SearchableConfigurable {
       }, aClass);
 
       chooser.showDialog();
-      final PsiClass psiClass = chooser.getSelected();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass psiClass = chooser.getSelected();
       if (psiClass != null) {
         myField.setText(psiClass.getQualifiedName());
       }
@@ -201,10 +206,10 @@ public class AdvancedSettingsUI implements SearchableConfigurable {
     private void addField(JPanel panel, ReferenceEditorWithBrowseButton field) {
       panel.add(field, BorderLayout.CENTER);
 
-      final Component[] components = panel.getParent().getComponents();
-      final int index = Arrays.asList(components).indexOf(panel);
+      Component[] components = panel.getParent().getComponents();
+      int index = Arrays.asList(components).indexOf(panel);
       if (index > 0) {
-        final Component component = components[index - 1];
+        Component component = components[index - 1];
         if (component instanceof JLabel) {
           ((JLabel) component).setLabelFor(field);
         }
@@ -294,7 +299,7 @@ public class AdvancedSettingsUI implements SearchableConfigurable {
       mySourceModificationAllowedCheckBox.setSelected(myConfiguration.isSourceModificationAllowed());
     }
 
-    private void setDfaOption(final Configuration.DfaOption dfaOption) {
+    private void setDfaOption( Configuration.DfaOption dfaOption) {
       switch (dfaOption) {
         case OFF:
           myDfaOff.setSelected(true);

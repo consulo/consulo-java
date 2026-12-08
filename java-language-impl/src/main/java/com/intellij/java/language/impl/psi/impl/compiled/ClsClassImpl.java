@@ -484,15 +484,15 @@ public class ClsClassImpl extends ClsMemberImpl<PsiClassStub<?>> implements PsiE
         // because it was removed by Fernflower's "high readability" mode.
 
         // If after removing all constructors from both stubs and mirrors, the count is still different, then we cannot help.
-        final long nonConstructorStubCount = stubs.stream().filter(method -> !method.isConstructor()).count();
-        final long nonConstructorMirrorCount = mirrors.stream().filter(method -> !method.isConstructor()).count();
+        long nonConstructorStubCount = stubs.stream().filter(method -> !method.isConstructor()).count();
+        long nonConstructorMirrorCount = mirrors.stream().filter(method -> !method.isConstructor()).count();
         if (nonConstructorStubCount != nonConstructorMirrorCount) {
             return;
         }
 
         if (stubs.size() - 1 == mirrors.size()) {
             Predicate<PsiMethod> isSyntheticConstructor = (PsiMethod stubMethod) -> {
-                final PsiClass containingClass = stubMethod.getContainingClass();
+                PsiClass containingClass = stubMethod.getContainingClass();
                 if (containingClass == null) {
                     return false;
                 }
@@ -505,7 +505,7 @@ public class ClsClassImpl extends ClsMemberImpl<PsiClassStub<?>> implements PsiE
                 }
             };
 
-            final List<PsiMethod> stubsWithoutSyntheticConstructor = stubs.stream()
+            List<PsiMethod> stubsWithoutSyntheticConstructor = stubs.stream()
                 .filter(isSyntheticConstructor.negate())
                 .collect(Collectors.toList());
 

@@ -34,34 +34,34 @@ public class JavaSimpleGetterProvider implements SimplePropertyGetterProvider {
       return false;
     }
 
-    final PsiCodeBlock body = method.getBody();
+    PsiCodeBlock body = method.getBody();
     if (body == null) {
       return false;
     }
 
-    final PsiStatement[] statements = body.getStatements();
+    PsiStatement[] statements = body.getStatements();
     if (statements.length != 1) {
       return false;
     }
 
-    final PsiStatement statement = statements[0];
+    PsiStatement statement = statements[0];
     if (!(statement instanceof PsiReturnStatement)) {
       return false;
     }
 
-    final PsiExpression value = ((PsiReturnStatement)statement).getReturnValue();
+    PsiExpression value = ((PsiReturnStatement)statement).getReturnValue();
     if (!(value instanceof PsiReferenceExpression)) {
       return false;
     }
 
-    final PsiReferenceExpression reference = (PsiReferenceExpression)value;
-    final PsiExpression qualifier = reference.getQualifierExpression();
+    PsiReferenceExpression reference = (PsiReferenceExpression)value;
+    PsiExpression qualifier = reference.getQualifierExpression();
     //noinspection HardCodedStringLiteral
     if (qualifier != null && !"this".equals(qualifier.getText())) {
       return false;
     }
 
-    final PsiElement referent = reference.resolve();
+    PsiElement referent = reference.resolve();
     if (referent == null) {
       return false;
     }

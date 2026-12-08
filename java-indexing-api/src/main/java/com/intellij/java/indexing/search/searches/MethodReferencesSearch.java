@@ -60,7 +60,7 @@ public class MethodReferencesSearch extends ExtensibleQueryFactory<PsiReference,
       myProject = PsiUtilCore.getProjectInReadAction(method);
     }
 
-    public SearchParameters(PsiMethod method, SearchScope scope, final boolean strict) {
+    public SearchParameters(PsiMethod method, SearchScope scope, boolean strict) {
       this(method, scope, strict, null);
     }
 
@@ -110,47 +110,50 @@ public class MethodReferencesSearch extends ExtensibleQueryFactory<PsiReference,
 
   public static Query<PsiReference> search(PsiMethod method,
                                            SearchScope scope,
-                                           final boolean strictSignatureSearch) {
+                                           boolean strictSignatureSearch) {
     return search(new SearchParameters(method, scope, strictSignatureSearch));
   }
 
-  public static void searchOptimized(final PsiMethod method,
+  public static void searchOptimized( PsiMethod method,
                                      SearchScope scope,
-                                     final boolean strictSignatureSearch,
+                                     boolean strictSignatureSearch,
                                      SearchRequestCollector collector,
-                                     final Predicate<PsiReference> processor) {
+                                     Predicate<PsiReference> processor) {
     searchOptimized(method, scope, strictSignatureSearch, collector, false, (psiReference, collector1) -> processor.test(psiReference));
   }
 
-  public static void searchOptimized(final PsiMethod method,
+  public static void searchOptimized( PsiMethod method,
                                      SearchScope scope,
-                                     final boolean strictSignatureSearch,
+                                     boolean strictSignatureSearch,
                                      SearchRequestCollector collector,
-                                     final boolean inReadAction,
+                                     boolean inReadAction,
                                      BiPredicate<PsiReference, SearchRequestCollector> processor) {
-    final SearchRequestCollector nested = new SearchRequestCollector(collector.getSearchSession());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+SearchRequestCollector nested = new SearchRequestCollector(collector.getSearchSession());
     collector.searchQuery(new QuerySearchRequest(search(new SearchParameters(method, scope, strictSignatureSearch,
         nested)), nested, inReadAction, processor));
   }
 
-  public static Query<PsiReference> search(final SearchParameters parameters) {
-    final Query<PsiReference> result = INSTANCE.createQuery(parameters);
+  public static Query<PsiReference> search( SearchParameters parameters) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Query<PsiReference> result = INSTANCE.createQuery(parameters);
     if (parameters.isSharedOptimizer) {
       return uniqueResults(result);
     }
 
-    final SearchRequestCollector requests = parameters.getOptimizer();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+SearchRequestCollector requests = parameters.getOptimizer();
 
     Project project = PsiUtilCore.getProjectInReadAction(parameters.getMethod());
     return uniqueResults(new MergeQuery<PsiReference>(result, new SearchRequestQuery(project, requests)));
   }
 
-  public static Query<PsiReference> search(final PsiMethod method, final boolean strictSignatureSearch) {
+  public static Query<PsiReference> search( PsiMethod method, boolean strictSignatureSearch) {
     return search(method, GlobalSearchScope.allScope(PsiUtilCore.getProjectInReadAction(method)),
         strictSignatureSearch);
   }
 
-  public static Query<PsiReference> search(final PsiMethod method) {
+  public static Query<PsiReference> search( PsiMethod method) {
     return search(method, true);
   }
 

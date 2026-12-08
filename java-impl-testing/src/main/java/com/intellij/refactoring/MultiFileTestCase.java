@@ -34,24 +34,26 @@ import com.intellij.testFramework.PsiTestUtil;
 public abstract class MultiFileTestCase extends CodeInsightTestCase {
   protected boolean myDoCompare = true;
 
-  protected void doTest(final PerformAction performAction) throws Exception {
+  protected void doTest( PerformAction performAction) throws Exception {
     doTest(performAction, getTestName(true));
   }
 
-  protected void doTest(final PerformAction performAction, final boolean lowercaseFirstLetter) throws Exception {
+  protected void doTest( PerformAction performAction, boolean lowercaseFirstLetter) throws Exception {
     doTest(performAction, getTestName(lowercaseFirstLetter));
   }
 
-  protected void doTest(final PerformAction performAction, final String testName) throws Exception {
+  protected void doTest( PerformAction performAction, String testName) throws Exception {
     String path = getTestDataPath() + getTestRoot() + testName;
 
     String pathBefore = path + "/before";
-    final VirtualFile rootDir = PsiTestUtil.createTestProjectStructure(myProject, myModule, pathBefore, PlatformTestCase.myFilesToDelete, false);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile rootDir = PsiTestUtil.createTestProjectStructure(myProject, myModule, pathBefore, PlatformTestCase.myFilesToDelete, false);
     prepareProject(rootDir);
     PsiDocumentManager.getInstance(myProject).commitAllDocuments();
 
     String pathAfter = path + "/after";
-    final VirtualFile rootAfter = LocalFileSystem.getInstance().findFileByPath(pathAfter.replace(File.separatorChar, '/'));
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile rootAfter = LocalFileSystem.getInstance().findFileByPath(pathAfter.replace(File.separatorChar, '/'));
 
     performAction.performAction(rootDir, rootAfter);
     ApplicationManager.getApplication().runWriteAction(new Runnable() {

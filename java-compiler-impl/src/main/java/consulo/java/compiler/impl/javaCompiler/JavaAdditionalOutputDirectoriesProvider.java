@@ -46,7 +46,7 @@ public class JavaAdditionalOutputDirectoriesProvider implements AdditionalOutput
       return ArrayUtil.EMPTY_STRING_ARRAY;
     }
 
-    final String path = getAnnotationProcessorsGenerationPath(module);
+    String path = getAnnotationProcessorsGenerationPath(module);
     if (path != null) {
       return new String[]{path};
     }
@@ -57,11 +57,11 @@ public class JavaAdditionalOutputDirectoriesProvider implements AdditionalOutput
 
   @Nullable
   public static String getAnnotationProcessorsGenerationPath(Module module) {
-    final AnnotationProcessingConfiguration config =
+    AnnotationProcessingConfiguration config =
       JavaCompilerConfiguration.getInstance(module.getProject()).getAnnotationProcessingConfiguration(module);
-    final String sourceDirName = config.getGeneratedSourcesDirectoryName(false);
+    String sourceDirName = config.getGeneratedSourcesDirectoryName(false);
     if (config.isOutputRelativeToContentRoot()) {
-      final String[] roots = ModuleRootManager.getInstance(module).getContentRootUrls();
+      String[] roots = ModuleRootManager.getInstance(module).getContentRootUrls();
       if (roots.length == 0) {
         return null;
       }
@@ -74,7 +74,7 @@ public class JavaAdditionalOutputDirectoriesProvider implements AdditionalOutput
     }
 
 
-    final String path = CompilerPaths.getModuleOutputPath(module, ProductionContentFolderTypeProvider.getInstance());
+    String path = CompilerPaths.getModuleOutputPath(module, ProductionContentFolderTypeProvider.getInstance());
     if (path == null) {
       return null;
     }

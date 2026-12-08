@@ -20,12 +20,12 @@ public class PsiReplacementUtil {
    * Consider to use {@link #replaceExpression(PsiExpression, String, CommentTracker)} to preserve comments
    */
   public static void replaceExpression(PsiExpression expression, String newExpressionText) {
-    final Project project = expression.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final PsiElementFactory factory = psiFacade.getElementFactory();
-    final PsiExpression newExpression = factory.createExpressionFromText(newExpressionText, expression);
-    final PsiElement replacementExpression = expression.replace(newExpression);
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
+    Project project = expression.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    PsiElementFactory factory = psiFacade.getElementFactory();
+    PsiExpression newExpression = factory.createExpressionFromText(newExpressionText, expression);
+    PsiElement replacementExpression = expression.replace(newExpression);
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
     styleManager.reformat(replacementExpression);
   }
 
@@ -33,29 +33,29 @@ public class PsiReplacementUtil {
    * @param tracker ensure to {@link CommentTracker#markUnchanged(PsiElement)} expressions used as getText in newExpressionText
    */
   public static void replaceExpression(PsiExpression expression, String newExpressionText, CommentTracker tracker) {
-    final Project project = expression.getProject();
-    final PsiElement replacementExpression = tracker.replaceAndRestoreComments(expression, newExpressionText);
+    Project project = expression.getProject();
+    PsiElement replacementExpression = tracker.replaceAndRestoreComments(expression, newExpressionText);
     CodeStyleManager.getInstance(project).reformat(replacementExpression);
   }
 
   public static PsiElement replaceExpressionAndShorten(PsiExpression expression, String newExpressionText) {
-    final Project project = expression.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final PsiElementFactory factory = psiFacade.getElementFactory();
-    final PsiExpression newExpression = factory.createExpressionFromText(newExpressionText, expression);
-    final PsiElement replacementExp = expression.replace(newExpression);
-    final JavaCodeStyleManager javaCodeStyleManager = JavaCodeStyleManager.getInstance(project);
+    Project project = expression.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    PsiElementFactory factory = psiFacade.getElementFactory();
+    PsiExpression newExpression = factory.createExpressionFromText(newExpressionText, expression);
+    PsiElement replacementExp = expression.replace(newExpression);
+    JavaCodeStyleManager javaCodeStyleManager = JavaCodeStyleManager.getInstance(project);
     javaCodeStyleManager.shortenClassReferences(replacementExp);
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
     return styleManager.reformat(replacementExp);
   }
 
   public static PsiElement replaceExpressionAndShorten(PsiExpression expression, String newExpressionText, CommentTracker tracker) {
-    final Project project = expression.getProject();
-    final PsiElement replacementExp = tracker.replaceAndRestoreComments(expression, newExpressionText);
-    final JavaCodeStyleManager javaCodeStyleManager = JavaCodeStyleManager.getInstance(project);
+    Project project = expression.getProject();
+    PsiElement replacementExp = tracker.replaceAndRestoreComments(expression, newExpressionText);
+    JavaCodeStyleManager javaCodeStyleManager = JavaCodeStyleManager.getInstance(project);
     javaCodeStyleManager.shortenClassReferences(replacementExp);
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
     return styleManager.reformat(replacementExp);
   }
 
@@ -63,12 +63,12 @@ public class PsiReplacementUtil {
    * Consider to use {@link #replaceStatement(PsiStatement, String, CommentTracker)} to preserve comments
    */
   public static PsiElement replaceStatement(PsiStatement statement, String newStatementText) {
-    final Project project = statement.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final PsiElementFactory factory = psiFacade.getElementFactory();
-    final PsiStatement newStatement = factory.createStatementFromText(newStatementText, statement);
-    final PsiElement replacementExp = statement.replace(newStatement);
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
+    Project project = statement.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    PsiElementFactory factory = psiFacade.getElementFactory();
+    PsiStatement newStatement = factory.createStatementFromText(newStatementText, statement);
+    PsiElement replacementExp = statement.replace(newStatement);
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
     return styleManager.reformat(replacementExp);
   }
 
@@ -76,9 +76,9 @@ public class PsiReplacementUtil {
    * @param commentTracker ensure to {@link CommentTracker#markUnchanged(PsiElement)} expressions used as getText in newStatementText
    */
   public static PsiElement replaceStatement(PsiStatement statement, String newStatementText, CommentTracker commentTracker) {
-    final Project project = statement.getProject();
-    final PsiElement replacementExp = commentTracker.replaceAndRestoreComments(statement, newStatementText);
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
+    Project project = statement.getProject();
+    PsiElement replacementExp = commentTracker.replaceAndRestoreComments(statement, newStatementText);
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
     return styleManager.reformat(replacementExp);
   }
 
@@ -95,34 +95,34 @@ public class PsiReplacementUtil {
   public static PsiElement replaceStatementAndShortenClassNames(PsiStatement statement,
                                                                 String newStatementText,
                                                                 @Nullable CommentTracker tracker) {
-    final Project project = statement.getProject();
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
-    final JavaCodeStyleManager javaStyleManager = JavaCodeStyleManager.getInstance(project);
+    Project project = statement.getProject();
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(project);
+    JavaCodeStyleManager javaStyleManager = JavaCodeStyleManager.getInstance(project);
 
     PsiStatement newStatement;
     if (tracker != null) {
       newStatement = (PsiStatement) tracker.replaceAndRestoreComments(statement, newStatementText);
     } else {
-      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
+      PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
       newStatement = (PsiStatement) statement.replace(factory.createStatementFromText(newStatementText, statement));
     }
     return styleManager.reformat(javaStyleManager.shortenClassReferences(newStatement));
   }
 
   public static void replaceExpressionWithReferenceTo(PsiExpression expression, PsiMember target) {
-    final Project project = expression.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final PsiElementFactory factory = psiFacade.getElementFactory();
-    final PsiReferenceExpression newExpression = (PsiReferenceExpression) factory.createExpressionFromText("xxx", expression);
+    Project project = expression.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    PsiElementFactory factory = psiFacade.getElementFactory();
+    PsiReferenceExpression newExpression = (PsiReferenceExpression) factory.createExpressionFromText("xxx", expression);
     CommentTracker tracker = new CommentTracker();
-    final PsiReferenceExpression replacementExpression = (PsiReferenceExpression) tracker.replaceAndRestoreComments(expression, newExpression);
-    final PsiElement element = replacementExpression.bindToElement(target);
-    final JavaCodeStyleManager styleManager = JavaCodeStyleManager.getInstance(project);
+    PsiReferenceExpression replacementExpression = (PsiReferenceExpression) tracker.replaceAndRestoreComments(expression, newExpression);
+    PsiElement element = replacementExpression.bindToElement(target);
+    JavaCodeStyleManager styleManager = JavaCodeStyleManager.getInstance(project);
     styleManager.shortenClassReferences(element);
   }
 
   public static String getElementText(PsiElement element, @Nullable PsiElement elementToReplace, @Nullable String replacement) {
-    final StringBuilder out = new StringBuilder();
+    StringBuilder out = new StringBuilder();
     getElementText(element, elementToReplace, replacement, out);
     return out.toString();
   }
@@ -133,7 +133,7 @@ public class PsiReplacementUtil {
       out.append(replacement);
       return;
     }
-    final PsiElement[] children = element.getChildren();
+    PsiElement[] children = element.getChildren();
     if (children.length == 0) {
       out.append(element.getText());
       return;
@@ -145,16 +145,16 @@ public class PsiReplacementUtil {
 
   public static void replaceOperatorAssignmentWithAssignmentExpression(PsiAssignmentExpression assignmentExpression) {
     CommentTracker tracker = new CommentTracker();
-    final PsiJavaToken sign = assignmentExpression.getOperationSign();
-    final PsiExpression lhs = assignmentExpression.getLExpression();
-    final PsiExpression rhs = assignmentExpression.getRExpression();
-    final String operator = sign.getText();
-    final String newOperator = operator.substring(0, operator.length() - 1);
-    final String lhsText = tracker.text(lhs);
-    final String rhsText = (rhs == null) ? "" : tracker.text(rhs);
-    final boolean parentheses = ParenthesesUtils.areParenthesesNeeded(sign, rhs);
-    final String cast = getCastString(lhs, rhs);
-    final StringBuilder newExpression = new StringBuilder(lhsText);
+    PsiJavaToken sign = assignmentExpression.getOperationSign();
+    PsiExpression lhs = assignmentExpression.getLExpression();
+    PsiExpression rhs = assignmentExpression.getRExpression();
+    String operator = sign.getText();
+    String newOperator = operator.substring(0, operator.length() - 1);
+    String lhsText = tracker.text(lhs);
+    String rhsText = (rhs == null) ? "" : tracker.text(rhs);
+    boolean parentheses = ParenthesesUtils.areParenthesesNeeded(sign, rhs);
+    String cast = getCastString(lhs, rhs);
+    StringBuilder newExpression = new StringBuilder(lhsText);
     newExpression.append('=').append(cast);
     if (!cast.isEmpty()) {
       newExpression.append('(');
@@ -175,7 +175,7 @@ public class PsiReplacementUtil {
     if (lhs == null || rhs == null) {
       return "";
     }
-    final PsiType lType = lhs.getType();
+    PsiType lType = lhs.getType();
     PsiType rType = rhs.getType();
     if (TypeConversionUtil.isNumericType(rType)) {
       rType = TypeConversionUtil.binaryNumericPromotion(lType, rType);

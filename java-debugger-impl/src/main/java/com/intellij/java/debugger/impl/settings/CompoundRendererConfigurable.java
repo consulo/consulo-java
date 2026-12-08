@@ -88,7 +88,7 @@ class CompoundRendererConfigurable extends JPanel {
 
         myRbDefaultLabel = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.default.renderer"));
         myRbExpressionLabel = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.expression"));
-        final ButtonGroup labelButtonsGroup = new ButtonGroup();
+        ButtonGroup labelButtonsGroup = new ButtonGroup();
         labelButtonsGroup.add(myRbDefaultLabel);
         labelButtonsGroup.add(myRbExpressionLabel);
 
@@ -98,7 +98,7 @@ class CompoundRendererConfigurable extends JPanel {
         myRbDefaultChildrenRenderer = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.default.renderer"));
         myRbExpressionChildrenRenderer = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.expression"));
         myRbListChildrenRenderer = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.expression.list"));
-        final ButtonGroup childrenButtonGroup = new ButtonGroup();
+        ButtonGroup childrenButtonGroup = new ButtonGroup();
         childrenButtonGroup.add(myRbDefaultChildrenRenderer);
         childrenButtonGroup.add(myRbExpressionChildrenRenderer);
         childrenButtonGroup.add(myRbListChildrenRenderer);
@@ -111,7 +111,7 @@ class CompoundRendererConfigurable extends JPanel {
         myChildrenExpandedEditor = factory.create(editorsProvider, "ClassChildrenExpression", null, XExpression.EMPTY_EXPRESSION, false, false, true);
         JComponent myChildrenListEditor = createChildrenListEditor(editorsProvider);
 
-        final ItemListener updateListener = new ItemListener() {
+        ItemListener updateListener = new ItemListener() {
             @Override
             public void itemStateChanged(ItemEvent e) {
                 updateEnabledState();
@@ -190,7 +190,7 @@ class CompoundRendererConfigurable extends JPanel {
         return myRenderer;
     }
 
-    private void updateContext(final String qName) {
+    private void updateContext( String qName) {
         ApplicationManager.getApplication().runReadAction(() ->
         {
             Project project = myProject;
@@ -212,7 +212,7 @@ class CompoundRendererConfigurable extends JPanel {
         myLabelEditor.setEnabled(isLabelRenderer);
         myOnDemandCheckBox.setEnabled(isLabelRenderer);
 
-        final boolean isChildrenExpression = myRbExpressionChildrenRenderer.isSelected();
+        boolean isChildrenExpression = myRbExpressionChildrenRenderer.isSelected();
         myChildrenExpandedEditor.setEnabled(isChildrenExpression);
         myExpandedLabel.setEnabled(isChildrenExpression);
         myChildrenEditor.setEnabled(isChildrenExpression);
@@ -250,8 +250,8 @@ class CompoundRendererConfigurable extends JPanel {
         exprColumn.setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                final TextWithImports textWithImports = (TextWithImports) value;
-                final String text = (textWithImports != null) ? textWithImports.getText() : "";
+                TextWithImports textWithImports = (TextWithImports) value;
+                String text = (textWithImports != null) ? textWithImports.getText() : "";
                 return super.getTableCellRendererComponent(table, text, isSelected, hasFocus, row, column);
             }
         });
@@ -286,7 +286,7 @@ class CompoundRendererConfigurable extends JPanel {
         if (myRenderer == null) {
             return false;
         }
-        final CompoundTypeRenderer cloned = (CompoundTypeRenderer) myRenderer.clone();
+        CompoundTypeRenderer cloned = (CompoundTypeRenderer) myRenderer.clone();
         flushDataTo(cloned);
         return !DebuggerUtilsEx.externalizableEqual(cloned, myOriginalRenderer);
     }
@@ -300,7 +300,7 @@ class CompoundRendererConfigurable extends JPanel {
         myOriginalRenderer = (CompoundTypeRenderer) myRenderer.clone();
     }
 
-    private void flushDataTo(final CompoundTypeRenderer renderer) { // label
+    private void flushDataTo( CompoundTypeRenderer renderer) { // label
         LabelRenderer labelRenderer = null;
         renderer.setShowType(myShowTypeCheckBox.isSelected());
         if (myRbExpressionLabel.isSelected()) {
@@ -327,18 +327,18 @@ class CompoundRendererConfigurable extends JPanel {
     }
 
     public void reset() {
-        final TextWithImports emptyExpressionFragment = new TextWithImportsImpl(CodeFragmentKind.EXPRESSION, "");
+        TextWithImports emptyExpressionFragment = new TextWithImportsImpl(CodeFragmentKind.EXPRESSION, "");
         ((CardLayout) getLayout()).show(this, myRenderer == null ? EMPTY_PANEL_ID : DATA_PANEL_ID);
         if (myRenderer == null) {
             return;
         }
-        final String className = myRenderer.getClassName();
+        String className = myRenderer.getClassName();
         myClassNameField.setText(className);
 
         updateContext(className);
 
-        final ValueLabelRenderer labelRenderer = myRenderer.getLabelRenderer();
-        final ChildrenRenderer childrenRenderer = myRenderer.getChildrenRenderer();
+        ValueLabelRenderer labelRenderer = myRenderer.getLabelRenderer();
+        ChildrenRenderer childrenRenderer = myRenderer.getChildrenRenderer();
 
         myShowTypeCheckBox.setSelected(myRenderer.isShowType());
 
@@ -364,7 +364,7 @@ class CompoundRendererConfigurable extends JPanel {
         }
         else if (childrenRenderer instanceof ExpressionChildrenRenderer) {
             myRbExpressionChildrenRenderer.setSelected(true);
-            final ExpressionChildrenRenderer exprRenderer = (ExpressionChildrenRenderer) childrenRenderer;
+            ExpressionChildrenRenderer exprRenderer = (ExpressionChildrenRenderer) childrenRenderer;
             myChildrenEditor.setExpression(TextWithImportsImpl.toXExpression(exprRenderer.getChildrenExpression()));
             myChildrenExpandedEditor.setExpression(TextWithImportsImpl.toXExpression(exprRenderer.getChildrenExpandable()));
         }
@@ -434,7 +434,7 @@ class CompoundRendererConfigurable extends JPanel {
             if (rowIndex >= getRowCount()) {
                 return null;
             }
-            final EnumerationChildrenRenderer.ChildInfo row = myData.get(rowIndex);
+            EnumerationChildrenRenderer.ChildInfo row = myData.get(rowIndex);
             switch (columnIndex) {
                 case NAME_TABLE_COLUMN:
                     return row.myName;
@@ -452,7 +452,7 @@ class CompoundRendererConfigurable extends JPanel {
             if (rowIndex >= getRowCount()) {
                 return;
             }
-            final EnumerationChildrenRenderer.ChildInfo row = myData.get(rowIndex);
+            EnumerationChildrenRenderer.ChildInfo row = myData.get(rowIndex);
             switch (columnIndex) {
                 case NAME_TABLE_COLUMN:
                     row.myName = (String) aValue;
@@ -480,13 +480,13 @@ class CompoundRendererConfigurable extends JPanel {
             }
         }
 
-        public void addRow(final String name, final TextWithImports expressionWithImports) {
+        public void addRow( String name, TextWithImports expressionWithImports) {
             myData.add(new EnumerationChildrenRenderer.ChildInfo(name, expressionWithImports, false));
-            final int lastRow = myData.size() - 1;
+            int lastRow = myData.size() - 1;
             fireTableRowsInserted(lastRow, lastRow);
         }
 
-        public void removeRow(final int row) {
+        public void removeRow( int row) {
             if (row >= 0 && row < myData.size()) {
                 myData.remove(row);
                 fireTableRowsDeleted(row, row);
@@ -506,7 +506,7 @@ class CompoundRendererConfigurable extends JPanel {
             public String name;
             public TextWithImports value;
 
-            public Row(final String name, final TextWithImports value) {
+            public Row( String name, TextWithImports value) {
                 this.name = name;
                 this.value = value;
             }

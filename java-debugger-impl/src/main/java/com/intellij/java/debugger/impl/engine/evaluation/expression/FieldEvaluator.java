@@ -52,7 +52,7 @@ public class FieldEvaluator implements Evaluator
 		TargetClassFilter ALL = new TargetClassFilter()
 		{
 			@Override
-			public boolean acceptClass(final ReferenceType refType)
+			public boolean acceptClass( ReferenceType refType)
 			{
 				return true;
 			}
@@ -92,7 +92,7 @@ public class FieldEvaluator implements Evaluator
 		{
 			return new LocalClassFilter(psiClass.getName());
 		}
-		final String name = JVMNameUtil.getNonAnonymousClassName(psiClass);
+		String name = JVMNameUtil.getNonAnonymousClassName(psiClass);
 		return name != null ? new FQNameClassFilter(name) : TargetClassFilter.ALL;
 	}
 
@@ -106,9 +106,9 @@ public class FieldEvaluator implements Evaluator
 			{
 				return cls.fieldByName(myFieldName);
 			}
-			for(final InterfaceType interfaceType : cls.interfaces())
+			for( InterfaceType interfaceType : cls.interfaces())
 			{
-				final Field field = findField(interfaceType);
+				Field field = findField(interfaceType);
 				if(field != null)
 				{
 					return field;
@@ -123,9 +123,9 @@ public class FieldEvaluator implements Evaluator
 			{
 				return iface.fieldByName(myFieldName);
 			}
-			for(final InterfaceType interfaceType : iface.superinterfaces())
+			for( InterfaceType interfaceType : iface.superinterfaces())
 			{
-				final Field field = findField(interfaceType);
+				Field field = findField(interfaceType);
 				if(field != null)
 				{
 					return field;
@@ -273,7 +273,7 @@ public class FieldEvaluator implements Evaluator
 		}
 
 		@Override
-		public boolean acceptClass(final ReferenceType refType)
+		public boolean acceptClass( ReferenceType refType)
 		{
 			return refType.name().equals(myQName);
 		}
@@ -289,17 +289,17 @@ public class FieldEvaluator implements Evaluator
 		}
 
 		@Override
-		public boolean acceptClass(final ReferenceType refType)
+		public boolean acceptClass( ReferenceType refType)
 		{
-			final String name = refType.name();
-			final int index = name.lastIndexOf(myLocalClassShortName);
+			String name = refType.name();
+			int index = name.lastIndexOf(myLocalClassShortName);
 			if(index < 0)
 			{
 				return false;
 			}
 			for(int idx = index - 1; idx >= 0; idx--)
 			{
-				final char ch = name.charAt(idx);
+				char ch = name.charAt(idx);
 				if(ch == '$')
 				{
 					return idx < (index - 1);

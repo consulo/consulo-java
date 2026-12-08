@@ -4,7 +4,7 @@ public class PointlessBitwiseExpressionInspection {
     private static final int ZERO = 0;
 
     public static void main(String[] args) {
-        final int i = 1;
+        int i = 1;
         int j = i & 0;
         System.out.println(j);
         j = 3;
@@ -23,7 +23,7 @@ public class PointlessBitwiseExpressionInspection {
     }
 
     public static void main3(String[] args) {
-        final int i = 1;
+        int i = 1;
         int j = 0 & i;
         System.out.println(j);
         j = 3;
@@ -35,7 +35,7 @@ public class PointlessBitwiseExpressionInspection {
     }
 
     public static void main2(String[] args) {
-        final int i = 1;
+        int i = 1;
         int j = i & 0xffffffff;
         System.out.println(j);
         j = 3;
@@ -49,7 +49,7 @@ public class PointlessBitwiseExpressionInspection {
     }
 
     public static void main4(String[] args) {
-        final int i = 1;
+        int i = 1;
         int j = 0xffffffff & i;
         System.out.println(j);
         j = 3;

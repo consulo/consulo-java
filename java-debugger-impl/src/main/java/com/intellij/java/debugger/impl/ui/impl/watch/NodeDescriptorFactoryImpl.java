@@ -55,9 +55,9 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
   }
 
   public <T extends NodeDescriptor> T getDescriptor(NodeDescriptor parent, DescriptorData<T> key) {
-    final T descriptor = key.createDescriptor(myProject);
+    T descriptor = key.createDescriptor(myProject);
 
-    final T oldDescriptor = findDescriptor(parent, descriptor, key);
+    T oldDescriptor = findDescriptor(parent, descriptor, key);
 
     if (oldDescriptor != null && oldDescriptor.getClass() == descriptor.getClass()) {
       descriptor.setAncestor(oldDescriptor);
@@ -87,11 +87,11 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
     return myCurrentHistoryTree;
   }
 
-  public void deriveHistoryTree(DescriptorTree tree, final StackFrameContext context) {
+  public void deriveHistoryTree(DescriptorTree tree, StackFrameContext context) {
     deriveHistoryTree(tree, context.getFrameProxy());
   }
 
-  public void deriveHistoryTree(DescriptorTree tree, final StackFrameProxy frameProxy) {
+  public void deriveHistoryTree(DescriptorTree tree, StackFrameProxy frameProxy) {
 
     final MarkedDescriptorTree descriptorTree = new MarkedDescriptorTree();
     final MarkedDescriptorTree displayDescriptorTree = new MarkedDescriptorTree();
@@ -99,7 +99,7 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
     tree.dfst(new DescriptorTree.DFSTWalker() {
       @Override
       public void visit(NodeDescriptor parent, NodeDescriptor child) {
-        final DescriptorData<NodeDescriptor> descriptorData = DescriptorData.getDescriptorData(child);
+        DescriptorData<NodeDescriptor> descriptorData = DescriptorData.getDescriptorData(child);
         descriptorTree.addChild(parent, child, descriptorData);
         displayDescriptorTree.addChild(parent, child, descriptorData.getDisplayKey());
       }
@@ -111,19 +111,19 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
     myCurrentHistoryTree = createDescriptorTree(frameProxy, tree);
   }
 
-  private static DescriptorTree createDescriptorTree(final StackFrameProxy frameProxy, final DescriptorTree fromTree) {
+  private static DescriptorTree createDescriptorTree( StackFrameProxy frameProxy, DescriptorTree fromTree) {
     int frameCount = -1;
     int frameIndex = -1;
     if (frameProxy != null) {
       try {
-        final ThreadReferenceProxy threadReferenceProxy = frameProxy.threadProxy();
+        ThreadReferenceProxy threadReferenceProxy = frameProxy.threadProxy();
         frameCount = threadReferenceProxy.frameCount();
         frameIndex = frameProxy.getFrameIndex();
       } catch (EvaluateException e) {
         // ignored
       }
     }
-    final boolean isInitial = !fromTree.frameIdEquals(frameCount, frameIndex);
+    boolean isInitial = !fromTree.frameIdEquals(frameCount, frameIndex);
     DescriptorTree descriptorTree = new DescriptorTree(isInitial);
     descriptorTree.setFrameId(frameCount, frameIndex);
     return descriptorTree;
@@ -136,7 +136,7 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
 
   @Override
   public FieldDescriptorImpl getFieldDescriptor(NodeDescriptor parent, ObjectReference objRef, Field field) {
-    final DescriptorData<FieldDescriptorImpl> descriptorData;
+    DescriptorData<FieldDescriptorImpl> descriptorData;
     if (objRef == null) {
       if (!field.isStatic()) {
         LOG.error("Object reference is null for non-static field: " + field);
@@ -178,7 +178,7 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
   }
 
   @Override
-  public UserExpressionDescriptor getUserExpressionDescriptor(NodeDescriptor parent, final DescriptorData<UserExpressionDescriptor> data) {
+  public UserExpressionDescriptor getUserExpressionDescriptor(NodeDescriptor parent, DescriptorData<UserExpressionDescriptor> data) {
     return getDescriptor(parent, data);
   }
 
@@ -197,11 +197,11 @@ public class NodeDescriptorFactoryImpl implements NodeDescriptorFactory {
 
     @Nullable
     public <T extends NodeDescriptor> T search(NodeDescriptor parent, T descriptor, DescriptorKey<T> key) {
-      final T result;
+      T result;
       if (parent == null) {
         result = myDescriptorTree.getChild(null, key);
       } else {
-        final NodeDescriptor parentDescriptor = getSearched(parent);
+        NodeDescriptor parentDescriptor = getSearched(parent);
         result = parentDescriptor != null ? myDescriptorTree.getChild(parentDescriptor, key) : null;
       }
       if (result != null) {

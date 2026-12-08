@@ -51,11 +51,13 @@ public class ComparisonFailureData
 
 	private static void init(Class exceptionClass) throws NoSuchFieldException
 	{
-		final Field expectedField = exceptionClass.getDeclaredField("fExpected");
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Field expectedField = exceptionClass.getDeclaredField("fExpected");
 		expectedField.setAccessible(true);
 		EXPECTED.put(exceptionClass, expectedField);
 
-		final Field actualField = exceptionClass.getDeclaredField("fActual");
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Field actualField = exceptionClass.getDeclaredField("fActual");
 		actualField.setAccessible(true);
 		ACTUAL.put(exceptionClass, actualField);
 	}
@@ -89,17 +91,21 @@ public class ComparisonFailureData
 			Map attrs,
 			Throwable throwable,
 			String comparisonFailurePrefix,
-			final String expectedPrefix)
+			String expectedPrefix)
 	{
 
-		final int failureIdx = failureMessage != null ? trace.indexOf(failureMessage) : -1;
-		final int failureMessageLength = failureMessage != null ? failureMessage.length() : 0;
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int failureIdx = failureMessage != null ? trace.indexOf(failureMessage) : -1;
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int failureMessageLength = failureMessage != null ? failureMessage.length() : 0;
 		String details = failureIdx > -1 ? trace.substring(failureIdx + failureMessageLength) : trace;
 
 		if(notification != null)
 		{
-			final int expectedIdx = trace.indexOf(expectedPrefix);
-			final String comparisonFailureMessage;
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int expectedIdx = trace.indexOf(expectedPrefix);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String comparisonFailureMessage;
 			if(expectedIdx > 0)
 			{
 				comparisonFailureMessage = trace.substring(0, expectedIdx);
@@ -114,10 +120,14 @@ public class ComparisonFailureData
 			}
 			attrs.put("message", comparisonFailureMessage);
 
-			final String filePath = notification.getFilePath();
-			final String actualFilePath = notification.getActualFilePath();
-			final String expected = notification.getExpected();
-			final String actual = notification.getActual();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String filePath = notification.getFilePath();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String actualFilePath = notification.getActualFilePath();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String expected = notification.getExpected();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String actual = notification.getActual();
 
 			int fullLength = (filePath == null && expected != null ? expected.length() : 0) + (actualFilePath == null && actual != null ? actual.length() : 0) + details.length() +
 					comparisonFailureMessage.length() + 100;
@@ -159,7 +169,7 @@ public class ComparisonFailureData
 		attrs.put("details", details);
 	}
 
-	private static void writeDiffSide(Map attrs, final String expectedOrActualPrefix, final String text, int fullLength)
+	private static void writeDiffSide(Map attrs, String expectedOrActualPrefix, String text, int fullLength)
 	{
 		String property = System.getProperty("idea.test.cyclic.buffer.size");
 
@@ -205,7 +215,8 @@ public class ComparisonFailureData
 		{
 			return false;
 		}
-		final String throwableClassName = throwableClass.getName();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String throwableClassName = throwableClass.getName();
 		if(throwableClassName.equals(ASSERTION_CLASS_NAME) || throwableClassName.equals(ASSERTION_FAILED_CLASS_NAME))
 		{
 			return true;
@@ -237,7 +248,8 @@ public class ComparisonFailureData
 	{
 		if(assertion instanceof FileComparisonFailure)
 		{
-			final FileComparisonFailure comparisonFailure = (FileComparisonFailure) assertion;
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+FileComparisonFailure comparisonFailure = (FileComparisonFailure) assertion;
 			return new ComparisonFailureData(comparisonFailure.getExpected(), comparisonFailure.getActual(), comparisonFailure.getFilePath(), comparisonFailure.getActualFilePath());
 		}
 		try
@@ -260,7 +272,7 @@ public class ComparisonFailureData
 		return get(assertion, EXPECTED, "fExpected");
 	}
 
-	private static String get(final Throwable assertion, final Map staticMap, final String fieldName) throws IllegalAccessException, NoSuchFieldException
+	private static String get( Throwable assertion, Map staticMap, String fieldName) throws IllegalAccessException, NoSuchFieldException
 	{
 		String actual;
 		if(assertion instanceof ComparisonFailure)

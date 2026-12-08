@@ -39,44 +39,44 @@ public class DeclarationSearchUtils {
 
   public static boolean variableNameResolvesToTarget(String variableName, PsiVariable target, PsiElement context) {
 
-    final Project project = context.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final PsiResolveHelper resolveHelper = psiFacade.getResolveHelper();
-    final PsiVariable variable = resolveHelper.resolveAccessibleReferencedVariable(variableName, context);
+    Project project = context.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    PsiResolveHelper resolveHelper = psiFacade.getResolveHelper();
+    PsiVariable variable = resolveHelper.resolveAccessibleReferencedVariable(variableName, context);
     return target.equals(variable);
   }
 
   public static boolean containsConflictingDeclarations(PsiCodeBlock block, PsiCodeBlock parentBlock) {
-    final PsiStatement[] statements = block.getStatements();
+    PsiStatement[] statements = block.getStatements();
     if (statements.length == 0) {
       return false;
     }
-    final List<PsiCodeBlock> followingBlocks = new ArrayList<>();
+    List<PsiCodeBlock> followingBlocks = new ArrayList<>();
     collectFollowingBlocks(block.getParent().getNextSibling(), followingBlocks);
-    final Project project = block.getProject();
-    final JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
-    final PsiResolveHelper resolveHelper = facade.getResolveHelper();
-    for (final PsiStatement statement : statements) {
+    Project project = block.getProject();
+    JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
+    PsiResolveHelper resolveHelper = facade.getResolveHelper();
+    for ( PsiStatement statement : statements) {
       if (!(statement instanceof PsiDeclarationStatement)) {
         continue;
       }
-      final PsiDeclarationStatement declaration = (PsiDeclarationStatement) statement;
-      final PsiElement[] variables = declaration.getDeclaredElements();
+      PsiDeclarationStatement declaration = (PsiDeclarationStatement) statement;
+      PsiElement[] variables = declaration.getDeclaredElements();
       for (PsiElement variable : variables) {
         if (!(variable instanceof PsiLocalVariable)) {
           continue;
         }
-        final PsiLocalVariable localVariable = (PsiLocalVariable) variable;
-        final String variableName = localVariable.getName();
+        PsiLocalVariable localVariable = (PsiLocalVariable) variable;
+        String variableName = localVariable.getName();
         if (variableName == null) {
           continue;
         }
-        final PsiVariable target = resolveHelper.resolveAccessibleReferencedVariable(variableName, parentBlock);
+        PsiVariable target = resolveHelper.resolveAccessibleReferencedVariable(variableName, parentBlock);
         if (target instanceof PsiLocalVariable) {
           return true;
         }
         for (PsiCodeBlock codeBlock : followingBlocks) {
-          final PsiVariable target1 = resolveHelper.resolveAccessibleReferencedVariable(variableName, codeBlock);
+          PsiVariable target1 = resolveHelper.resolveAccessibleReferencedVariable(variableName, codeBlock);
           if (target1 instanceof PsiLocalVariable) {
             return true;
           }
@@ -101,31 +101,31 @@ public class DeclarationSearchUtils {
 
   public static PsiExpression findDefinition(PsiReferenceExpression referenceExpression, @Nullable PsiVariable variable) {
     if (variable == null) {
-      final PsiElement target = referenceExpression.resolve();
+      PsiElement target = referenceExpression.resolve();
       if (!(target instanceof PsiVariable)) {
         return null;
       }
       variable = (PsiVariable) target;
     }
-    final PsiCodeBlock block = PsiTreeUtil.getParentOfType(variable, PsiCodeBlock.class);
+    PsiCodeBlock block = PsiTreeUtil.getParentOfType(variable, PsiCodeBlock.class);
     if (block == null) {
       return null;
     }
-    final PsiElement[] defs = DefUseUtil.getDefs(block, variable, referenceExpression);
+    PsiElement[] defs = DefUseUtil.getDefs(block, variable, referenceExpression);
     if (defs.length != 1) {
       return null;
     }
-    final PsiElement def = defs[0];
+    PsiElement def = defs[0];
     if (def instanceof PsiVariable) {
-      final PsiVariable target = (PsiVariable) def;
-      final PsiExpression initializer = target.getInitializer();
+      PsiVariable target = (PsiVariable) def;
+      PsiExpression initializer = target.getInitializer();
       return ParenthesesUtils.stripParentheses(initializer);
     } else if (def instanceof PsiReferenceExpression) {
-      final PsiElement parent = def.getParent();
+      PsiElement parent = def.getParent();
       if (!(parent instanceof PsiAssignmentExpression)) {
         return null;
       }
-      final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) parent;
+      PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) parent;
       if (assignmentExpression.getOperationTokenType() != JavaTokenType.EQ) {
         return null;
       }
@@ -135,17 +135,17 @@ public class DeclarationSearchUtils {
   }
 
   public static boolean isTooExpensiveToSearch(PsiNamedElement element, boolean zeroResult) {
-    final String name = element.getName();
+    String name = element.getName();
     if (name == null) {
       return true;
     }
-    final ProgressManager progressManager = ProgressManager.getInstance();
-    final PsiSearchHelper searchHelper = PsiSearchHelper.SERVICE.getInstance(element.getProject());
-    final SearchScope useScope = element.getUseScope();
+    ProgressManager progressManager = ProgressManager.getInstance();
+    PsiSearchHelper searchHelper = PsiSearchHelper.SERVICE.getInstance(element.getProject());
+    SearchScope useScope = element.getUseScope();
     if (!(useScope instanceof GlobalSearchScope)) {
       return zeroResult;
     }
-    final PsiSearchHelper.SearchCostResult cost = searchHelper.isCheapEnoughToSearch(name, (GlobalSearchScope) useScope, null, progressManager.getProgressIndicator());
+    PsiSearchHelper.SearchCostResult cost = searchHelper.isCheapEnoughToSearch(name, (GlobalSearchScope) useScope, null, progressManager.getProgressIndicator());
     if (cost == PsiSearchHelper.SearchCostResult.ZERO_OCCURRENCES) {
       return zeroResult;
     }

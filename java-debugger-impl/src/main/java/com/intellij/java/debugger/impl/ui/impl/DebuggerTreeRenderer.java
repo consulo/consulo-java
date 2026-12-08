@@ -54,10 +54,10 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
 
     @Override
     public void customizeCellRenderer(JTree tree, Object value, boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
-        final DebuggerTreeNodeImpl node = (DebuggerTreeNodeImpl) value;
+        DebuggerTreeNodeImpl node = (DebuggerTreeNodeImpl) value;
 
         if (node != null) {
-            final SimpleColoredText text = node.getText();
+            SimpleColoredText text = node.getText();
             if (text != null) {
                 text.appendToComponent(this);
             }
@@ -144,7 +144,7 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
             }
         }
 
-        final Image valueIcon = valueDescriptor.getValueIcon();
+        Image valueIcon = valueDescriptor.getValueIcon();
         if (nodeIcon != null && valueIcon != null) {
             nodeIcon = ImageEffects.appendRight(nodeIcon, valueIcon);
         }
@@ -169,11 +169,11 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
         return getDescriptorText(debuggerContext, descriptor, colorsScheme, multiline, true);
     }
 
-    public static SimpleColoredText getDescriptorText(final DebuggerContextImpl debuggerContext, NodeDescriptorImpl descriptor, boolean multiline) {
+    public static SimpleColoredText getDescriptorText( DebuggerContextImpl debuggerContext, NodeDescriptorImpl descriptor, boolean multiline) {
         return getDescriptorText(debuggerContext, descriptor, EditorColorsUtil.getColorSchemeForComponent(null), multiline, true);
     }
 
-    public static SimpleColoredText getDescriptorTitle(final DebuggerContextImpl debuggerContext, NodeDescriptorImpl descriptor) {
+    public static SimpleColoredText getDescriptorTitle( DebuggerContextImpl debuggerContext, NodeDescriptorImpl descriptor) {
         return getDescriptorText(debuggerContext, descriptor, EditorColorsUtil.getColorSchemeForComponent(null), false, false);
     }
 
@@ -198,7 +198,7 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
         }
 
         if (descriptor instanceof ValueDescriptor) {
-            final ValueMarkup markup = ((ValueDescriptor) descriptor).getMarkup(debuggerContext.getDebugProcess());
+            ValueMarkup markup = ((ValueDescriptor) descriptor).getMarkup(debuggerContext.getDebugProcess());
             if (markup != null) {
                 descriptorText.append("[" + markup.getText() + "] ", new SimpleTextAttributes(SimpleTextAttributes.STYLE_BOLD, markup.getColor()));
             }
@@ -244,7 +244,7 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
 
                     valueLabel = DebuggerUtilsEx.truncateString(valueLabel);
 
-                    final SimpleTextAttributes valueLabelAttribs;
+                    SimpleTextAttributes valueLabelAttribs;
                     if (valueDescriptor.isDirty()) {
                         valueLabelAttribs = XDebuggerUIConstants.CHANGED_VALUE_ATTRIBUTES;
                     }
@@ -259,9 +259,9 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
                         valueLabelAttribs = attributes != null ? TextAttributesUtil.fromTextAttributes(attributes) : DEFAULT_ATTRIBUTES;
                     }
 
-                    final EvaluateException exception = descriptor.getEvaluateException();
+                    EvaluateException exception = descriptor.getEvaluateException();
                     if (exception != null) {
-                        final String errorMessage = exception.getMessage();
+                        String errorMessage = exception.getMessage();
                         if (valueLabel.endsWith(errorMessage)) {
                             appendValueTextWithEscapesRendering(descriptorText, valueLabel.substring(0, valueLabel.length() - errorMessage.length()), valueLabelAttribs, colorScheme);
                             descriptorText.append(errorMessage, XDebuggerUIConstants.EXCEPTION_ATTRIBUTES);
@@ -291,10 +291,10 @@ public class DebuggerTreeRenderer extends ColoredTreeCellRenderer {
 
     private static void appendValueTextWithEscapesRendering(SimpleColoredText descriptorText, String valueText, SimpleTextAttributes attribs, EditorColorsScheme colorScheme) {
         SimpleTextAttributes escapeAttribs = null;
-        final StringBuilder buf = new StringBuilder();
+        StringBuilder buf = new StringBuilder();
         boolean slashFound = false;
         for (int idx = 0; idx < valueText.length(); idx++) {
-            final char ch = valueText.charAt(idx);
+            char ch = valueText.charAt(idx);
             if (slashFound) {
                 slashFound = false;
                 if (ch == '\\' || ch == '\"' || ch == 'b' || ch == 't' || ch == 'n' || ch == 'f' || ch == 'r') {

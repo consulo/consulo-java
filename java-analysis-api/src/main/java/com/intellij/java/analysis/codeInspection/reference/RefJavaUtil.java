@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 
 @ServiceAPI(ComponentScope.APPLICATION)
 public abstract class RefJavaUtil {
-  public abstract void addReferences(final PsiModifierListOwner psiFrom, final RefJavaElement ref, @Nullable PsiElement findIn);
+  public abstract void addReferences( PsiModifierListOwner psiFrom, RefJavaElement ref, @Nullable PsiElement findIn);
 
   public abstract RefClass getTopLevelClass(RefElement refElement);
 
@@ -57,7 +57,7 @@ public abstract class RefJavaUtil {
 
   public abstract void setIsFinal(RefJavaElement refElement, boolean isFinal);
 
-  public abstract boolean isMethodOnlyCallsSuper(final PsiMethod derivedMethod);
+  public abstract boolean isMethodOnlyCallsSuper( PsiMethod derivedMethod);
 
   public static boolean isDeprecated(PsiElement psiResolved) {
     return psiResolved instanceof PsiDocCommentOwner && ((PsiDocCommentOwner)psiResolved).isDeprecated();

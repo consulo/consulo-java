@@ -55,10 +55,10 @@ class TypeCorrector extends PsiTypeMapper {
     if (type instanceof PsiClassType) {
       PsiClassType classType = (PsiClassType) type;
       if (classType.getParameterCount() == 0) {
-        final PsiClassType.ClassResolveResult classResolveResult = classType.resolveGenerics();
-        final PsiClass psiClass = classResolveResult.getElement();
+        PsiClassType.ClassResolveResult classResolveResult = classType.resolveGenerics();
+        PsiClass psiClass = classResolveResult.getElement();
         if (psiClass != null && classResolveResult.getSubstitutor() == PsiSubstitutor.EMPTY) {
-          final PsiClass mappedClass = PsiSuperMethodUtil.correctClassByScope(psiClass, myResolveScope);
+          PsiClass mappedClass = PsiSuperMethodUtil.correctClassByScope(psiClass, myResolveScope);
           if (mappedClass == null || mappedClass == psiClass) {
             return (T) classType;
           }
@@ -70,22 +70,22 @@ class TypeCorrector extends PsiTypeMapper {
   }
 
   @Override
-  public PsiType visitClassType(final PsiClassType classType) {
+  public PsiType visitClassType( PsiClassType classType) {
     PsiClassType alreadyComputed = myResultMap.get(classType);
     if (alreadyComputed != null) {
       return alreadyComputed;
     }
 
-    final PsiClassType.ClassResolveResult classResolveResult = classType.resolveGenerics();
-    final PsiClass psiClass = classResolveResult.getElement();
-    final PsiSubstitutor substitutor = classResolveResult.getSubstitutor();
+    PsiClassType.ClassResolveResult classResolveResult = classType.resolveGenerics();
+    PsiClass psiClass = classResolveResult.getElement();
+    PsiSubstitutor substitutor = classResolveResult.getSubstitutor();
     if (psiClass == null) {
       return classType;
     }
 
     PsiUtilCore.ensureValid(psiClass);
 
-    final PsiClass mappedClass = PsiSuperMethodUtil.correctClassByScope(psiClass, myResolveScope);
+    PsiClass mappedClass = PsiSuperMethodUtil.correctClassByScope(psiClass, myResolveScope);
     if (mappedClass == null) {
       return classType;
     }

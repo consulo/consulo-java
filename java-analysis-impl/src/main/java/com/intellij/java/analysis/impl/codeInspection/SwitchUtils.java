@@ -232,13 +232,13 @@ public class SwitchUtils {
      * @return a negative number if a default case was encountered.
      */
     public static int calculateBranchCount(PsiSwitchBlock block) {
-        final PsiCodeBlock body = block.getBody();
+        PsiCodeBlock body = block.getBody();
         if (body == null) {
             return 0;
         }
         int branches = 0;
         boolean defaultFound = false;
-        for (final PsiSwitchLabelStatementBase child : PsiTreeUtil.getChildrenOfTypeAsList(body, PsiSwitchLabelStatementBase.class)) {
+        for ( PsiSwitchLabelStatementBase child : PsiTreeUtil.getChildrenOfTypeAsList(body, PsiSwitchLabelStatementBase.class)) {
             if (child.isDefaultCase()) {
                 defaultFound = true;
             }
@@ -251,9 +251,9 @@ public class SwitchUtils {
 
     @Nullable
     public static PsiExpression getSwitchExpression(PsiIfStatement statement, int minimumBranches) {
-        final PsiExpression condition = statement.getCondition();
-        final LanguageLevel languageLevel = PsiUtil.getLanguageLevel(statement);
-        final PsiExpression possibleSwitchExpression = determinePossibleSwitchExpressions(condition, languageLevel);
+        PsiExpression condition = statement.getCondition();
+        LanguageLevel languageLevel = PsiUtil.getLanguageLevel(statement);
+        PsiExpression possibleSwitchExpression = determinePossibleSwitchExpressions(condition, languageLevel);
         if (!canBeSwitchExpression(possibleSwitchExpression, languageLevel)) {
             return null;
         }
@@ -263,7 +263,7 @@ public class SwitchUtils {
             if (!canBeMadeIntoCase(statement.getCondition(), possibleSwitchExpression, languageLevel)) {
                 break;
             }
-            final PsiStatement elseBranch = statement.getElseBranch();
+            PsiStatement elseBranch = statement.getElseBranch();
             if (!(elseBranch instanceof PsiIfStatement)) {
                 if (elseBranch != null) {
                     branchCount++;
@@ -281,7 +281,7 @@ public class SwitchUtils {
     private static boolean canBeMadeIntoCase(PsiExpression expression, PsiExpression switchExpression, LanguageLevel languageLevel) {
         expression = ParenthesesUtils.stripParentheses(expression);
         if (languageLevel.isAtLeast(LanguageLevel.JDK_1_7)) {
-            final PsiExpression stringSwitchExpression = determinePossibleStringSwitchExpression(expression);
+            PsiExpression stringSwitchExpression = determinePossibleStringSwitchExpression(expression);
             if (EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(switchExpression, stringSwitchExpression)) {
                 return true;
             }
@@ -289,9 +289,9 @@ public class SwitchUtils {
         if (!(expression instanceof PsiPolyadicExpression)) {
             return false;
         }
-        final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
-        final IElementType operation = polyadicExpression.getOperationTokenType();
-        final PsiExpression[] operands = polyadicExpression.getOperands();
+        PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
+        IElementType operation = polyadicExpression.getOperationTokenType();
+        PsiExpression[] operands = polyadicExpression.getOperands();
         if (operation.equals(JavaTokenType.OROR)) {
             for (PsiExpression operand : operands) {
                 if (!canBeMadeIntoCase(operand, switchExpression, languageLevel)) {
@@ -313,7 +313,7 @@ public class SwitchUtils {
         if (expression == null || SideEffectChecker.mayHaveSideEffects(expression)) {
             return false;
         }
-        final PsiType type = expression.getType();
+        PsiType type = expression.getType();
         if (PsiType.CHAR.equals(type) || PsiType.BYTE.equals(type) || PsiType.SHORT.equals(type) || PsiType.INT.equals(type)) {
             return true;
         }
@@ -323,8 +323,8 @@ public class SwitchUtils {
                 return true;
             }
             if (languageLevel.isAtLeast(LanguageLevel.JDK_1_5)) {
-                final PsiClassType classType = (PsiClassType) type;
-                final PsiClass aClass = classType.resolve();
+                PsiClassType classType = (PsiClassType) type;
+                PsiClass aClass = classType.resolve();
                 if (aClass != null && aClass.isEnum()) {
                     return true;
                 }
@@ -342,7 +342,7 @@ public class SwitchUtils {
             return null;
         }
         if (languageLevel.isAtLeast(LanguageLevel.JDK_1_7)) {
-            final PsiExpression jdk17Expression = determinePossibleStringSwitchExpression(expression);
+            PsiExpression jdk17Expression = determinePossibleStringSwitchExpression(expression);
             if (jdk17Expression != null) {
                 return jdk17Expression;
             }
@@ -350,15 +350,15 @@ public class SwitchUtils {
         if (!(expression instanceof PsiPolyadicExpression)) {
             return null;
         }
-        final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
-        final IElementType operation = polyadicExpression.getOperationTokenType();
-        final PsiExpression[] operands = polyadicExpression.getOperands();
+        PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
+        IElementType operation = polyadicExpression.getOperationTokenType();
+        PsiExpression[] operands = polyadicExpression.getOperands();
         if (operation.equals(JavaTokenType.OROR) && operands.length > 0) {
             return determinePossibleSwitchExpressions(operands[0], languageLevel);
         }
         else if (operation.equals(JavaTokenType.EQEQ) && operands.length == 2) {
-            final PsiExpression lhs = operands[0];
-            final PsiExpression rhs = operands[1];
+            PsiExpression lhs = operands[0];
+            PsiExpression rhs = operands[1];
             if (canBeCaseLabel(lhs, languageLevel)) {
                 return rhs;
             }
@@ -373,27 +373,27 @@ public class SwitchUtils {
         if (!(expression instanceof PsiMethodCallExpression)) {
             return null;
         }
-        final PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) expression;
-        final PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
-        final String referenceName = methodExpression.getReferenceName();
+        PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) expression;
+        PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
+        String referenceName = methodExpression.getReferenceName();
         if (!"equals".equals(referenceName)) {
             return null;
         }
-        final PsiExpression qualifierExpression = methodExpression.getQualifierExpression();
+        PsiExpression qualifierExpression = methodExpression.getQualifierExpression();
         if (qualifierExpression == null) {
             return null;
         }
-        final PsiType type = qualifierExpression.getType();
+        PsiType type = qualifierExpression.getType();
         if (type == null || !type.equalsToText(CommonClassNames.JAVA_LANG_STRING)) {
             return null;
         }
-        final PsiExpressionList argumentList = methodCallExpression.getArgumentList();
-        final PsiExpression[] arguments = argumentList.getExpressions();
+        PsiExpressionList argumentList = methodCallExpression.getArgumentList();
+        PsiExpression[] arguments = argumentList.getExpressions();
         if (arguments.length != 1) {
             return null;
         }
-        final PsiExpression argument = arguments[0];
-        final PsiType argumentType = argument.getType();
+        PsiExpression argument = arguments[0];
+        PsiType argumentType = argument.getType();
         if (argumentType == null || !argumentType.equalsToText(CommonClassNames.JAVA_LANG_STRING)) {
             return null;
         }
@@ -411,24 +411,24 @@ public class SwitchUtils {
             return false;
         }
         if (languageLevel.isAtLeast(LanguageLevel.JDK_1_5) && expression instanceof PsiReferenceExpression) {
-            final PsiElement referent = ((PsiReference) expression).resolve();
+            PsiElement referent = ((PsiReference) expression).resolve();
             if (referent instanceof PsiEnumConstant) {
                 return true;
             }
         }
-        final PsiType type = expression.getType();
+        PsiType type = expression.getType();
         return (PsiType.INT.equals(type) || PsiType.SHORT.equals(type) || PsiType.BYTE.equals(type) || PsiType.CHAR.equals(type)) &&
             PsiUtil.isConstantExpression(expression);
     }
 
     public static String findUniqueLabelName(PsiStatement statement, String baseName) {
-        final PsiElement ancestor = PsiTreeUtil.getParentOfType(statement, PsiMember.class);
+        PsiElement ancestor = PsiTreeUtil.getParentOfType(statement, PsiMember.class);
         if (!checkForLabel(baseName, ancestor)) {
             return baseName;
         }
         int val = 1;
         while (true) {
-            final String name = baseName + val;
+            String name = baseName + val;
             if (!checkForLabel(name, ancestor)) {
                 return name;
             }
@@ -437,7 +437,7 @@ public class SwitchUtils {
     }
 
     private static boolean checkForLabel(String name, PsiElement ancestor) {
-        final LabelSearchVisitor visitor = new LabelSearchVisitor(name);
+        LabelSearchVisitor visitor = new LabelSearchVisitor(name);
         ancestor.accept(visitor);
         return visitor.isUsed();
     }
@@ -455,7 +455,7 @@ public class SwitchUtils {
             return false;
         }
 
-        final PsiCodeBlock switchBody = block.getBody();
+        PsiCodeBlock switchBody = block.getBody();
         if (switchBody != null) {
             for (var child = switchBody.getFirstChild(); child != null; child = child.getNextSibling()) {
                 if (child instanceof PsiSwitchLabelStatementBase && !isBeingCompleted((PsiSwitchLabelStatementBase) child)) {
@@ -480,7 +480,7 @@ public class SwitchUtils {
             return false;
         }
 
-        final PsiCaseLabelElementList list = label.getCaseLabelElementList();
+        PsiCaseLabelElementList list = label.getCaseLabelElementList();
         return list != null && list.getElements().length == 1;
     }
 
@@ -493,14 +493,14 @@ public class SwitchUtils {
         if (label == null) {
             return Collections.emptyList();
         }
-        final PsiExpressionList list = label.getCaseValues();
+        PsiExpressionList list = label.getCaseValues();
         if (list == null) {
             return Collections.emptyList();
         }
         List<PsiEnumConstant> constants = new ArrayList<>();
         for (PsiExpression value : list.getExpressions()) {
             if (value instanceof PsiReferenceExpression) {
-                final PsiElement target = ((PsiReferenceExpression) value).resolve();
+                PsiElement target = ((PsiReferenceExpression) value).resolve();
                 if (target instanceof PsiEnumConstant) {
                     constants.add((PsiEnumConstant) target);
                     continue;
@@ -530,8 +530,8 @@ public class SwitchUtils {
 
         @Override
         public void visitLabeledStatement(PsiLabeledStatement statement) {
-            final PsiIdentifier labelIdentifier = statement.getLabelIdentifier();
-            final String labelText = labelIdentifier.getText();
+            PsiIdentifier labelIdentifier = statement.getLabelIdentifier();
+            String labelText = labelIdentifier.getText();
             if (labelText.equals(m_labelName)) {
                 m_used = true;
             }

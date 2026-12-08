@@ -36,9 +36,11 @@ public class PsiUtilEx {
   }
 
   public static boolean isInSourceContent(PsiElement e) {
-    final VirtualFile file = e.getContainingFile().getVirtualFile();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile file = e.getContainingFile().getVirtualFile();
     if (file == null) return false;
-    final ProjectFileIndex index = ProjectRootManager.getInstance(e.getProject()).getFileIndex();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ProjectFileIndex index = ProjectRootManager.getInstance(e.getProject()).getFileIndex();
     return index.isInContent(file);
   }
 
@@ -53,15 +55,19 @@ public class PsiUtilEx {
     for (int i = 0; i < arguments.length; i++) {
       PsiExpression argument = arguments[i];
       if (argument == element) {
-        final PsiCallExpression call = (PsiCallExpression)parent;
-        final PsiMethod method = call.resolveMethod();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiCallExpression call = (PsiCallExpression)parent;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod method = call.resolveMethod();
         if (method != null) {
-          final PsiParameter[] parameters = method.getParameterList().getParameters();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter[] parameters = method.getParameterList().getParameters();
           if (parameters.length > i) {
             return parameters[i];
           }
           else if (parameters.length > 0) {
-            final PsiParameter lastParam = parameters[parameters.length - 1];
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter lastParam = parameters[parameters.length - 1];
             if (lastParam.getType() instanceof PsiEllipsisType) {
               return lastParam;
             }
@@ -73,11 +79,13 @@ public class PsiUtilEx {
     return null;
   }
 
-  public static boolean isStringOrCharacterLiteral(final PsiElement place) {
+  public static boolean isStringOrCharacterLiteral( PsiElement place) {
     if (place instanceof PsiLiteralExpression) {
-      final PsiElement child = place.getFirstChild();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement child = place.getFirstChild();
       if (child != null && child instanceof PsiJavaToken) {
-        final IElementType tokenType = ((PsiJavaToken)child).getTokenType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType tokenType = ((PsiJavaToken)child).getTokenType();
         if (tokenType == JavaTokenType.STRING_LITERAL || tokenType == JavaTokenType.CHARACTER_LITERAL) {
           return true;
         }
@@ -89,7 +97,8 @@ public class PsiUtilEx {
   public static boolean isString(PsiType type) {
     if (type instanceof PsiClassType) {
       // optimization. doesn't require resolve
-      final String shortName = ((PsiClassType)type).getClassName();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String shortName = ((PsiClassType)type).getClassName();
       if (!Comparing.equal(shortName, CommonClassNames.JAVA_LANG_STRING_SHORT)) return false;
     }
     return CommonClassNames.JAVA_LANG_STRING.equals(type.getCanonicalText());
@@ -105,7 +114,7 @@ public class PsiUtilEx {
   }
 
   @RequiredReadAction
-  public static Document createDocument(final String s, final Project project) {
+  public static Document createDocument( String s, Project project) {
     if (ApplicationManager.getApplication().isUnitTestMode() || project.isDefault()) {
       return EditorFactory.getInstance().createDocument(s);
     }
@@ -114,15 +123,17 @@ public class PsiUtilEx {
     }
   }
 
-  public static boolean isLanguageAnnotationTarget(final PsiModifierListOwner owner) {
+  public static boolean isLanguageAnnotationTarget( PsiModifierListOwner owner) {
     if (owner instanceof PsiMethod) {
-      final PsiType returnType = ((PsiMethod)owner).getReturnType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType returnType = ((PsiMethod)owner).getReturnType();
       if (returnType == null || !isStringOrStringArray(returnType)) {
         return false;
       }
     }
     else if (owner instanceof PsiVariable) {
-      final PsiType type = ((PsiVariable)owner).getType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = ((PsiVariable)owner).getType();
       if (!isStringOrStringArray(type)) {
         return false;
       }

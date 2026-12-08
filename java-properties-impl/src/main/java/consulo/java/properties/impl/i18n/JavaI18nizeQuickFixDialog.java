@@ -82,12 +82,12 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
     @RequiredUIAccess
     public JavaI18nizeQuickFixDialog(
         Project project,
-        final PsiFile context,
-        @Nullable final PsiLiteralExpression literalExpression,
+        PsiFile context,
+        @Nullable PsiLiteralExpression literalExpression,
         String defaultPropertyValue,
         DialogCustomization customization,
-        final boolean showJavaCodeInfo,
-        final boolean showPreview
+        boolean showJavaCodeInfo,
+        boolean showPreview
     ) {
         super(project, context, defaultPropertyValue, customization, true);
 
@@ -123,7 +123,7 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
             LOG.assertTrue(resourceBundle != null);
             myResourceBundleType = factory.createType(resourceBundle);
             String defaultVarName = "resourceBundle";
-            final JavaCodeFragmentFactory codeFragmentFactory = JavaCodeFragmentFactory.getInstance(project);
+            JavaCodeFragmentFactory codeFragmentFactory = JavaCodeFragmentFactory.getInstance(project);
             PsiExpressionCodeFragment expressionCodeFragment =
                 codeFragmentFactory.createExpressionCodeFragment(defaultVarName, myLiteralExpression, myResourceBundleType, true);
             Document document = PsiDocumentManager.getInstance(myProject).getDocument(expressionCodeFragment);
@@ -139,13 +139,13 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
         }
 
         myHyperLinkPanel.setLayout(new BorderLayout());
-        final String templateName = getTemplateName();
+        String templateName = getTemplateName();
 
         if (templateName != null) {
             HyperlinkLabel link = new HyperlinkLabel(CodeInsightLocalize.i18nizeDialogTemplateLinkLabel().get());
             link.addHyperlinkListener(e -> {
-                final FileTemplateConfigurable configurable = new FileTemplateConfigurable(project);
-                final FileTemplate template = FileTemplateManager.getInstance(project).getCodeTemplate(templateName);
+                FileTemplateConfigurable configurable = new FileTemplateConfigurable(project);
+                FileTemplate template = FileTemplateManager.getInstance(project).getCodeTemplate(templateName);
                 SwingUtilities.invokeLater(() -> configurable.setTemplate(template, null));
                 ShowSettingsUtil.getInstance().editConfigurable(TargetAWT.wrap(myPanel), configurable).whenComplete((res, throwable) -> {
                     if (throwable != null) {
@@ -172,13 +172,13 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
     }
 
     public static boolean isAvailable(PsiFile file) {
-        final Project project = file.getProject();
-        final LocalizeValue title = CodeInsightLocalize.i18nizeDialogErrorJdkTitle();
+        Project project = file.getProject();
+        LocalizeValue title = CodeInsightLocalize.i18nizeDialogErrorJdkTitle();
         try {
             return ResourceBundleManager.getManager(file) != null;
         }
         catch (ResourceBundleManager.ResourceBundleNotFoundException e) {
-            final IntentionAction fix = e.getFix();
+            IntentionAction fix = e.getFix();
             if (fix != null) {
                 if (Messages.showOkCancelDialog(project, e.getMessage(), title.get(), UIUtil.getErrorIcon()) == OK_EXIT_CODE) {
                     try {
@@ -268,14 +268,14 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
         return text;
     }
 
-    protected String generateText(final I18nizedTextGenerator textGenerator,
-                                  final String propertyKey,
-                                  final PropertiesFile propertiesFile,
-                                  final PsiLiteralExpression literalExpression) {
+    protected String generateText( I18nizedTextGenerator textGenerator,
+                                  String propertyKey,
+                                  PropertiesFile propertiesFile,
+                                  PsiLiteralExpression literalExpression) {
         return textGenerator.getI18nizedText(propertyKey, propertiesFile, literalExpression);
     }
 
-    protected void addAdditionalAttributes(final Map<String, String> attributes) {
+    protected void addAdditionalAttributes( Map<String, String> attributes) {
     }
 
     private String getResourceBundleText() {

@@ -199,18 +199,18 @@ public class UnusedSymbolLocalInspectionBase extends BaseJavaLocalInspectionTool
         myFieldVisibility = readVisibility(node, "field");
         myMethodVisibility = readVisibility(node, "method");
         myParameterVisibility = readVisibility(node, "parameter", getParameterDefaultVisibility());
-        final String ignoreAccessors = node.getAttributeValue("ignoreAccessors");
+        String ignoreAccessors = node.getAttributeValue("ignoreAccessors");
         myIgnoreAccessors = ignoreAccessors != null && Boolean.parseBoolean(ignoreAccessors);
-        final String innerClassEnabled = node.getAttributeValue("INNER_CLASS");
+        String innerClassEnabled = node.getAttributeValue("INNER_CLASS");
         INNER_CLASS = innerClassEnabled == null || Boolean.parseBoolean(innerClassEnabled);
     }
 
-    private static String readVisibility(Element node, final String type) {
+    private static String readVisibility(Element node, String type) {
         return readVisibility(node, type, PsiModifier.PUBLIC);
     }
 
-    private static String readVisibility(Element node, final String type, final String defaultVisibility) {
-        final String visibility = node.getAttributeValue(type);
+    private static String readVisibility(Element node, String type, String defaultVisibility) {
+        String visibility = node.getAttributeValue(type);
         if (visibility == null) {
             return defaultVisibility;
         }

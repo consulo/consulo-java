@@ -34,11 +34,11 @@ public final class WatchItemData extends DescriptorData<WatchItemDescriptor>{
     myValue = value;
   }
 
-  protected WatchItemDescriptor createDescriptorImpl(final Project project) {
+  protected WatchItemDescriptor createDescriptorImpl( Project project) {
     return new WatchItemDescriptor(project, myText, myValue);
   }
 
-  public boolean equals(final Object object) {
+  public boolean equals( Object object) {
     if (object instanceof WatchItemData) {
       return myText.equals(((WatchItemData)object).myText);
     }

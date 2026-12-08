@@ -21,12 +21,12 @@ public class JavaMethodFindUsagesOptions extends JavaFindUsagesOptions {
     isSearchForTextOccurrences = false;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (!super.equals(this)) return false;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final JavaMethodFindUsagesOptions that = (JavaMethodFindUsagesOptions)o;
+    JavaMethodFindUsagesOptions that = (JavaMethodFindUsagesOptions)o;
 
     if (isCheckDeepInheritance != that.isCheckDeepInheritance) return false;
     if (isImplementingMethods != that.isImplementingMethods) return false;

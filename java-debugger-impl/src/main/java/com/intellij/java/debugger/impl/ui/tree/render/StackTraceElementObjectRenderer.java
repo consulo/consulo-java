@@ -43,7 +43,7 @@ class StackTraceElementObjectRenderer extends ToStringBasedRenderer implements F
   private static final Logger LOG = Logger.getInstance(StackTraceElementObjectRenderer.class);
 
   @Inject
-  public StackTraceElementObjectRenderer(final NodeRendererSettings rendererSettings) {
+  public StackTraceElementObjectRenderer( NodeRendererSettings rendererSettings) {
     super(rendererSettings, "StackTraceElement", null, null);
     setClassName("java.lang.StackTraceElement");
     setEnabled(true);
@@ -72,7 +72,7 @@ class StackTraceElementObjectRenderer extends ToStringBasedRenderer implements F
                   ExceptionFilter filter = new ExceptionFilter(evaluationContext.getDebugProcess().getSession().getSearchScope());
                   Filter.Result result = filter.applyFilter(line, line.length());
                   if (result != null) {
-                    final HyperlinkInfo info = result.getFirstHyperlinkInfo();
+                    HyperlinkInfo info = result.getFirstHyperlinkInfo();
                     if (info != null) {
                       valueDescriptor.getProject().getUIAccess().give(() -> info.navigate(valueDescriptor.getProject()));
                     }

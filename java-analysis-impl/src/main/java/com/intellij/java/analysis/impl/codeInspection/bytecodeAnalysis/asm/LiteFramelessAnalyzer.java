@@ -38,7 +38,7 @@ public class LiteFramelessAnalyzer extends FramelessAnalyzer
 	}
 
 	@Override
-	protected void merge(final int insn, final Subroutine subroutine)
+	protected void merge( int insn, Subroutine subroutine)
 	{
 		if(!wasQueued[insn])
 		{

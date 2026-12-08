@@ -28,22 +28,22 @@ public class PsiImportStatementImpl extends PsiImportStatementBaseImpl implement
   public static final PsiImportStatementImpl[] EMPTY_ARRAY = new PsiImportStatementImpl[0];
   public static final ArrayFactory<PsiImportStatementImpl> ARRAY_FACTORY = new ArrayFactory<PsiImportStatementImpl>() {
     @Override
-    public PsiImportStatementImpl[] create(final int count) {
+    public PsiImportStatementImpl[] create( int count) {
       return count == 0 ? EMPTY_ARRAY : new PsiImportStatementImpl[count];
     }
   };
 
-  public PsiImportStatementImpl(final PsiImportStatementStub stub) {
+  public PsiImportStatementImpl( PsiImportStatementStub stub) {
     super(stub, JavaStubElementTypes.IMPORT_STATEMENT);
   }
 
-  public PsiImportStatementImpl(final ASTNode node) {
+  public PsiImportStatementImpl( ASTNode node) {
     super(node);
   }
 
   @Override
   public String getQualifiedName() {
-    final PsiJavaCodeReferenceElement reference = getImportReference();
+    PsiJavaCodeReferenceElement reference = getImportReference();
     return reference == null ? null : reference.getCanonicalText();
   }
 

@@ -137,7 +137,7 @@ public class MethodCallInstruction extends ExpressionPushingInstruction {
     super(call instanceof PsiExpression expr ? new JavaExpressionAnchor(expr) : null);
     myContext = call;
     myContracts = Collections.unmodifiableList(contracts);
-    final PsiExpressionList argList = call.getArgumentList();
+    PsiExpressionList argList = call.getArgumentList();
     PsiExpression[] args = argList != null ? argList.getExpressions() : PsiExpression.EMPTY_ARRAY;
     myType = call instanceof PsiExpression expr ? expr.getType() : null;
 
@@ -579,7 +579,7 @@ public class MethodCallInstruction extends ExpressionPushingInstruction {
 
   private DfaCallArguments popCall(DataFlowInterpreter interpreter, DfaMemoryState memState) {
     DfaValue[] argValues = popCallArguments(interpreter, memState);
-    final DfaValue qualifier = popQualifier(interpreter, memState, argValues);
+    DfaValue qualifier = popQualifier(interpreter, memState, argValues);
     return new DfaCallArguments(qualifier, argValues, getMutationSignature());
   }
 

@@ -59,36 +59,36 @@ public class JavaFunctionalExpressionIndex extends FileBasedIndexExtension<Strin
         if (!JavaStubElementTypes.JAVA_FILE.shouldBuildStubFor(inputData.getFile())) {
           return Collections.emptyMap();
         }
-        final CharSequence contentAsText = inputData.getContentAsText();
+        CharSequence contentAsText = inputData.getContentAsText();
         if (!StringUtil.contains(contentAsText, "::") && !StringUtil.contains(contentAsText, "->")) {
           return Collections.emptyMap();
         }
 
-        final PsiFile file = inputData.getPsiFile();
+        PsiFile file = inputData.getPsiFile();
         if (!(file instanceof PsiJavaFile)) {
           return Collections.emptyMap();
         }
 
-        final HashMap<String, Collection<IndexHolder>> methodsMap = new HashMap<>();
+        HashMap<String, Collection<IndexHolder>> methodsMap = new HashMap<>();
         for (PsiFunctionalExpression expression : SyntaxTraverser.psiTraverser().withRoot(file).filter(PsiFunctionalExpression.class)) {
-          final PsiExpressionList expressionList = PsiTreeUtil.getParentOfType(expression, PsiExpressionList.class, true, PsiStatement.class, PsiModifierListOwner.class);
+          PsiExpressionList expressionList = PsiTreeUtil.getParentOfType(expression, PsiExpressionList.class, true, PsiStatement.class, PsiModifierListOwner.class);
           if (expressionList != null) {
-            final PsiElement parent = expressionList.getParent();
+            PsiElement parent = expressionList.getParent();
             String methodName = null;
             if (parent instanceof PsiMethodCallExpression) {
               methodName = ((PsiMethodCallExpression) parent).getMethodExpression().getReferenceName();
               if (methodName != null) {
-                final boolean thisRef = methodName.equals(THIS_REF_NAME);
+                boolean thisRef = methodName.equals(THIS_REF_NAME);
                 if (thisRef || methodName.equals(SUPER_REF_NAME)) {
                   methodName = null;
-                  final PsiClass containingClass = PsiTreeUtil.getParentOfType(parent, PsiClass.class);
+                  PsiClass containingClass = PsiTreeUtil.getParentOfType(parent, PsiClass.class);
                   if (containingClass != null) {
                     if (thisRef) {
                       methodName = containingClass.getName();
                     } else {
-                      final PsiReferenceList extendsList = containingClass.getExtendsList();
+                      PsiReferenceList extendsList = containingClass.getExtendsList();
                       if (extendsList != null) {
-                        final PsiJavaCodeReferenceElement[] referenceElements = extendsList.getReferenceElements();
+                        PsiJavaCodeReferenceElement[] referenceElements = extendsList.getReferenceElements();
                         if (referenceElements.length > 0) {
                           methodName = referenceElements[0].getReferenceName();
                         }
@@ -98,14 +98,14 @@ public class JavaFunctionalExpressionIndex extends FileBasedIndexExtension<Strin
                 }
               }
             } else if (parent instanceof PsiNewExpression) {
-              final PsiJavaCodeReferenceElement classReference = ((PsiNewExpression) parent).getClassOrAnonymousClassReference();
+              PsiJavaCodeReferenceElement classReference = ((PsiNewExpression) parent).getClassOrAnonymousClassReference();
               if (classReference != null) {
                 methodName = classReference.getReferenceName();
               }
             } else if (parent instanceof PsiEnumConstant) {
-              final PsiClass containingClass = ((PsiEnumConstant) parent).getContainingClass();
+              PsiClass containingClass = ((PsiEnumConstant) parent).getContainingClass();
               if (containingClass != null) {
-                final String shortEnumName = containingClass.getName();
+                String shortEnumName = containingClass.getName();
                 if (shortEnumName != null) { //should be always true as enums can't be local
                   methodName = shortEnumName;
                 }
@@ -150,7 +150,7 @@ public class JavaFunctionalExpressionIndex extends FileBasedIndexExtension<Strin
       @Override
       public Collection<IndexHolder> read(DataInput in) throws IOException {
         int l = DataInputOutputUtil.readINT(in);
-        final Collection<IndexHolder> holders = new HashSet<IndexHolder>(l);
+        Collection<IndexHolder> holders = new HashSet<IndexHolder>(l);
         while (l-- > 0) {
           holders.add(new IndexHolder(DataInputOutputUtil.readINT(in), DataInputOutputUtil.readINT(in), DataInputOutputUtil.readINT(in)));
         }

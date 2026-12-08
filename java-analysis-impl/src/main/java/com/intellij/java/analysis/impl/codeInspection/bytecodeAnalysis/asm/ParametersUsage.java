@@ -69,7 +69,7 @@ class ParametersUsage extends Interpreter<ParamsValue>
 	}
 
 	@Override
-	public ParamsValue newOperation(final AbstractInsnNode insn)
+	public ParamsValue newOperation( AbstractInsnNode insn)
 	{
 		int size;
 		switch(insn.getOpcode())

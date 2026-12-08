@@ -92,11 +92,11 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       public void visitLambdaExpression(PsiLambdaExpression expression) {
         super.visitLambdaExpression(expression);
         if (PsiUtil.getLanguageLevel(expression).isAtLeast(LanguageLevel.JDK_1_8)) {
-          final PsiElement body = expression.getBody();
-          final PsiType functionalInterfaceType = expression.getFunctionalInterfaceType();
+          PsiElement body = expression.getBody();
+          PsiType functionalInterfaceType = expression.getFunctionalInterfaceType();
           if (functionalInterfaceType != null) {
             PsiExpression methodRefCandidate = extractMethodReferenceCandidateExpression(body, false);
-            final PsiExpression candidate = canBeMethodReferenceProblem(expression.getParameterList().getParameters(), functionalInterfaceType, null, methodRefCandidate);
+            PsiExpression candidate = canBeMethodReferenceProblem(expression.getParameterList().getParameters(), functionalInterfaceType, null, methodRefCandidate);
             if (candidate != null) {
               PsiExpression qualifier = methodRefCandidate instanceof PsiMethodCallExpression ? ((PsiMethodCallExpression) methodRefCandidate).getMethodExpression()
                   .getQualifierExpression() : methodRefCandidate instanceof PsiNewExpression ? ((PsiNewExpression) methodRefCandidate).getQualifier() : null;
@@ -112,28 +112,28 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   @Nullable
-  public static PsiExpression canBeMethodReferenceProblem(@Nullable final PsiElement body, final PsiVariable[] parameters, PsiType functionalInterfaceType, @Nullable PsiElement context) {
+  public static PsiExpression canBeMethodReferenceProblem(@Nullable PsiElement body, PsiVariable[] parameters, PsiType functionalInterfaceType, @Nullable PsiElement context) {
     PsiExpression methodRefCandidate = extractMethodReferenceCandidateExpression(body, true);
     return canBeMethodReferenceProblem(parameters, functionalInterfaceType, context, methodRefCandidate);
   }
 
   @Nullable
-  public static PsiExpression canBeMethodReferenceProblem(final PsiVariable[] parameters, PsiType functionalInterfaceType, @Nullable PsiElement context, final PsiExpression methodRefCandidate) {
+  public static PsiExpression canBeMethodReferenceProblem( PsiVariable[] parameters, PsiType functionalInterfaceType, @Nullable PsiElement context, PsiExpression methodRefCandidate) {
     if (methodRefCandidate instanceof PsiNewExpression) {
-      final PsiNewExpression newExpression = (PsiNewExpression) methodRefCandidate;
+      PsiNewExpression newExpression = (PsiNewExpression) methodRefCandidate;
       if (newExpression.getAnonymousClass() != null || newExpression.getArrayInitializer() != null) {
         return null;
       }
     }
 
-    final String methodReferenceText = createMethodReferenceText(methodRefCandidate, functionalInterfaceType, parameters);
+    String methodReferenceText = createMethodReferenceText(methodRefCandidate, functionalInterfaceType, parameters);
     if (methodReferenceText != null) {
       LOG.assertTrue(methodRefCandidate != null);
       if (!(methodRefCandidate instanceof PsiCallExpression)) {
         return methodRefCandidate;
       }
       PsiCallExpression callExpression = (PsiCallExpression) methodRefCandidate;
-      final PsiMethod method = callExpression.resolveMethod();
+      PsiMethod method = callExpression.resolveMethod();
       if (method != null) {
         if (!isSimpleCall(parameters, callExpression, method)) {
           return null;
@@ -144,7 +144,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
           return null;
         }
 
-        final PsiExpression[] dims = ((PsiNewExpression) callExpression).getArrayDimensions();
+        PsiExpression[] dims = ((PsiNewExpression) callExpression).getArrayDimensions();
         if (dims.length == 1 && parameters.length == 1) {
           if (!resolvesToParameter(dims[0], parameters[0])) {
             return null;
@@ -157,7 +157,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
           return null;
         }
       }
-      final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(callExpression.getProject());
+      PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(callExpression.getProject());
       PsiMethodReferenceExpression methodReferenceExpression;
       try {
         methodReferenceExpression = (PsiMethodReferenceExpression) elementFactory.createExpressionFromText(methodReferenceText, context != null ? context : callExpression);
@@ -165,11 +165,11 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
         LOG.error(callExpression.getText(), e);
         return null;
       }
-      final Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
+      Map<PsiElement, PsiType> map = LambdaUtil.getFunctionalTypeMap();
       try {
         map.put(methodReferenceExpression, functionalInterfaceType);
-        final JavaResolveResult result = methodReferenceExpression.advancedResolve(false);
-        final PsiElement element = result.getElement();
+        JavaResolveResult result = methodReferenceExpression.advancedResolve(false);
+        PsiElement element = result.getElement();
         if (element != null && result.isAccessible() &&
             !(result instanceof MethodCandidateInfo && !((MethodCandidateInfo) result).isApplicable())) {
           if (!(element instanceof PsiMethod)) {
@@ -186,15 +186,15 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   private static boolean isSimpleCall(final PsiVariable[] parameters, PsiCallExpression callExpression, PsiMethod psiMethod) {
-    final PsiExpressionList argumentList = callExpression.getArgumentList();
+    PsiExpressionList argumentList = callExpression.getArgumentList();
     if (argumentList == null) {
       return false;
     }
 
-    final int calledParametersCount = psiMethod.getParameterList().getParametersCount();
-    final PsiExpression[] expressions = argumentList.getExpressions();
+    int calledParametersCount = psiMethod.getParameterList().getParametersCount();
+    PsiExpression[] expressions = argumentList.getExpressions();
 
-    final PsiExpression qualifier;
+    PsiExpression qualifier;
     if (callExpression instanceof PsiMethodCallExpression) {
       qualifier = ((PsiMethodCallExpression) callExpression).getMethodExpression().getQualifierExpression();
     } else if (callExpression instanceof PsiNewExpression) {
@@ -207,7 +207,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       return !(callExpression instanceof PsiNewExpression && qualifier != null);
     }
 
-    final int offset = parameters.length - calledParametersCount;
+    int offset = parameters.length - calledParametersCount;
     if (expressions.length > calledParametersCount || offset < 0) {
       return false;
     }
@@ -251,7 +251,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
 
   @Nullable
   public static PsiExpression extractMethodReferenceCandidateExpression(PsiElement body, boolean checkSideEffectPureQualifier) {
-    final PsiExpression expression = LambdaUtil.extractSingleExpressionFromBody(body);
+    PsiExpression expression = LambdaUtil.extractSingleExpressionFromBody(body);
     if (expression == null) {
       return null;
     }
@@ -299,7 +299,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
 
   public static PsiExpression replaceLambdaWithMethodReference(PsiLambdaExpression lambda) {
     PsiElement body = LambdaUtil.extractSingleExpressionFromBody(lambda.getBody());
-    final PsiExpression candidate = canBeMethodReferenceProblem(body, lambda.getParameterList().getParameters(), lambda.getFunctionalInterfaceType(), lambda);
+    PsiExpression candidate = canBeMethodReferenceProblem(body, lambda.getParameterList().getParameters(), lambda.getFunctionalInterfaceType(), lambda);
     return tryConvertToMethodReference(lambda, candidate);
   }
 
@@ -307,8 +307,8 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
     if (qualifier == null) {
       return true;
     }
-    final Condition<PsiElement> callExpressionCondition = Conditions.instanceOf(PsiCallExpression.class);
-    final Condition<PsiElement> nonFinalFieldRefCondition = expression -> {
+    Condition<PsiElement> callExpressionCondition = Conditions.instanceOf(PsiCallExpression.class);
+    Condition<PsiElement> nonFinalFieldRefCondition = expression -> {
       if (expression instanceof PsiReferenceExpression) {
         PsiElement element = ((PsiReferenceExpression) expression).resolve();
         if (element instanceof PsiField && !((PsiField) element).hasModifierProperty(PsiModifier.FINAL)) {
@@ -328,15 +328,15 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       return null;
     }
 
-    final PsiMethod[] psiMethods = containingClass.findMethodsByName(methodName, false);
+    PsiMethod[] psiMethods = containingClass.findMethodsByName(methodName, false);
     if (psiMethods.length == 1) {
       return psiMethod;
     }
 
-    final PsiType receiverType = parameters[0].getType();
+    PsiType receiverType = parameters[0].getType();
     for (PsiMethod method : psiMethods) {
       if (isPairedNoReceiver(parameters, receiverType, method)) {
-        final PsiMethod[] deepestSuperMethods = psiMethod.findDeepestSuperMethods();
+        PsiMethod[] deepestSuperMethods = psiMethod.findDeepestSuperMethods();
         if (deepestSuperMethods.length > 0) {
           for (PsiMethod superMethod : deepestSuperMethods) {
             PsiMethod validSuperMethod = getNonAmbiguousReceiver(parameters, superMethod);
@@ -352,7 +352,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   private static boolean isPairedNoReceiver(PsiVariable[] parameters, PsiType receiverType, PsiMethod method) {
-    final PsiParameter[] nonReceiverCandidateParams = method.getParameterList().getParameters();
+    PsiParameter[] nonReceiverCandidateParams = method.getParameterList().getParameters();
     return nonReceiverCandidateParams.length == parameters.length &&
         method.hasModifierProperty(PsiModifier.STATIC) &&
         TypeConversionUtil.areTypesConvertible(nonReceiverCandidateParams[0].getType(), receiverType);
@@ -365,23 +365,23 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   @Nullable
-  static String createMethodReferenceText(final PsiElement element, final PsiType functionalInterfaceType, final PsiVariable[] parameters) {
+  static String createMethodReferenceText( PsiElement element, PsiType functionalInterfaceType, PsiVariable[] parameters) {
     if (element instanceof PsiMethodCallExpression) {
-      final PsiMethodCallExpression methodCall = (PsiMethodCallExpression) element;
+      PsiMethodCallExpression methodCall = (PsiMethodCallExpression) element;
 
       JavaResolveResult result = methodCall.resolveMethodGenerics();
-      final PsiMethod psiMethod = (PsiMethod) result.getElement();
+      PsiMethod psiMethod = (PsiMethod) result.getElement();
       if (psiMethod == null) {
         return null;
       }
 
-      final PsiReferenceExpression methodExpression = methodCall.getMethodExpression();
-      final String qualifierByMethodCall = getQualifierTextByMethodCall(methodCall, functionalInterfaceType, parameters, psiMethod, result.getSubstitutor());
+      PsiReferenceExpression methodExpression = methodCall.getMethodExpression();
+      String qualifierByMethodCall = getQualifierTextByMethodCall(methodCall, functionalInterfaceType, parameters, psiMethod, result.getSubstitutor());
       if (qualifierByMethodCall != null) {
         return qualifierByMethodCall + "::" + ((PsiMethodCallExpression) element).getTypeArgumentList().getText() + methodExpression.getReferenceName();
       }
     } else if (element instanceof PsiNewExpression) {
-      final String qualifierByNew = getQualifierTextByNewExpression((PsiNewExpression) element);
+      String qualifierByNew = getQualifierTextByNewExpression((PsiNewExpression) element);
       if (qualifierByNew != null) {
         return qualifierByNew + ((PsiNewExpression) element).getTypeArgumentList().getText() + "::new";
       }
@@ -416,16 +416,16 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   private static String getQualifierTextByNewExpression(PsiNewExpression element) {
-    final PsiType newExprType = element.getType();
+    PsiType newExprType = element.getType();
     if (newExprType == null) {
       return null;
     }
 
     PsiClass containingClass = null;
-    final PsiJavaCodeReferenceElement classReference = element.getClassOrAnonymousClassReference();
+    PsiJavaCodeReferenceElement classReference = element.getClassOrAnonymousClassReference();
     if (classReference != null) {
-      final JavaResolveResult resolve = classReference.advancedResolve(false);
-      final PsiElement resolveElement = resolve.getElement();
+      JavaResolveResult resolve = classReference.advancedResolve(false);
+      PsiElement resolveElement = resolve.getElement();
       if (resolveElement instanceof PsiClass) {
         containingClass = (PsiClass) resolveElement;
       }
@@ -435,7 +435,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
     if (containingClass != null) {
       classOrPrimitiveName = getClassReferenceName(containingClass);
     } else if (newExprType instanceof PsiArrayType) {
-      final PsiType deepComponentType = newExprType.getDeepComponentType();
+      PsiType deepComponentType = newExprType.getDeepComponentType();
       if (deepComponentType instanceof PsiPrimitiveType) {
         classOrPrimitiveName = deepComponentType.getCanonicalText();
       }
@@ -453,15 +453,15 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   @Nullable
-  private static String getQualifierTextByMethodCall(final PsiMethodCallExpression methodCall,
-                                                     final PsiType functionalInterfaceType,
-                                                     final PsiVariable[] parameters,
-                                                     final PsiMethod psiMethod,
-                                                     final PsiSubstitutor substitutor) {
+  private static String getQualifierTextByMethodCall( PsiMethodCallExpression methodCall,
+                                                     PsiType functionalInterfaceType,
+                                                     PsiVariable[] parameters,
+                                                     PsiMethod psiMethod,
+                                                     PsiSubstitutor substitutor) {
 
-    final PsiExpression qualifierExpression = methodCall.getMethodExpression().getQualifierExpression();
+    PsiExpression qualifierExpression = methodCall.getMethodExpression().getQualifierExpression();
 
-    final PsiClass containingClass = psiMethod.getContainingClass();
+    PsiClass containingClass = psiMethod.getContainingClass();
     LOG.assertTrue(containingClass != null);
 
     if (qualifierExpression != null) {
@@ -483,7 +483,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
           treeContainingClass = PsiTreeUtil.getParentOfType(treeContainingClass, PsiClass.class, true);
         }
         if (treeContainingClass != null && containingClass != parentContainingClass && treeContainingClass != parentContainingClass) {
-          final String treeContainingClassName = treeContainingClass.getName();
+          String treeContainingClassName = treeContainingClass.getName();
           if (treeContainingClassName == null) {
             return null;
           }
@@ -501,12 +501,12 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       return null;
     }
 
-    final PsiMethod nonAmbiguousMethod = getNonAmbiguousReceiver(parameters, psiMethod);
+    PsiMethod nonAmbiguousMethod = getNonAmbiguousReceiver(parameters, psiMethod);
     if (nonAmbiguousMethod == null) {
       return null;
     }
 
-    final PsiClass nonAmbiguousContainingClass = nonAmbiguousMethod.getContainingClass();
+    PsiClass nonAmbiguousContainingClass = nonAmbiguousMethod.getContainingClass();
     if (!containingClass.equals(nonAmbiguousContainingClass)) {
       return getClassReferenceName(nonAmbiguousContainingClass);
     }
@@ -518,10 +518,10 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       return getClassReferenceName(containingClass);
     }
 
-    final PsiType qualifierExpressionType = qualifierExpression.getType();
+    PsiType qualifierExpressionType = qualifierExpression.getType();
     if (qualifierExpressionType != null && !FunctionalInterfaceParameterizationUtil.isWildcardParameterized(qualifierExpressionType)) {
       try {
-        final String canonicalText = qualifierExpressionType.getCanonicalText();
+        String canonicalText = qualifierExpressionType.getCanonicalText();
         JavaPsiFacade.getElementFactory(containingClass.getProject()).createExpressionFromText(canonicalText + "::foo", qualifierExpression);
         return canonicalText;
       } catch (IncorrectOperationException ignore) {
@@ -531,7 +531,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
   }
 
   private static String getClassReferenceName(PsiClass containingClass) {
-    final String qualifiedName = containingClass.getQualifiedName();
+    String qualifiedName = containingClass.getQualifiedName();
     if (qualifiedName != null) {
       return qualifiedName;
     } else {
@@ -557,7 +557,7 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       if (element instanceof PsiLambdaExpression) {
         element = LambdaUtil.extractSingleExpressionFromBody(((PsiLambdaExpression) element).getBody());
       }
-      final PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
+      PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
       if (lambdaExpression == null) {
         return;
       }
@@ -571,24 +571,24 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
     if (functionalInterfaceType == null || !functionalInterfaceType.isValid()) {
       return lambda;
     }
-    final PsiType denotableFunctionalInterfaceType = RefactoringChangeUtil.getTypeByExpression(lambda);
+    PsiType denotableFunctionalInterfaceType = RefactoringChangeUtil.getTypeByExpression(lambda);
     if (denotableFunctionalInterfaceType == null) {
       return lambda;
     }
 
     Collection<PsiComment> comments = ContainerUtil.map(PsiTreeUtil.findChildrenOfType(lambda, PsiComment.class), (comment) -> (PsiComment) comment.copy());
 
-    final String methodRefText = createMethodReferenceText(body, functionalInterfaceType, lambda.getParameterList().getParameters());
+    String methodRefText = createMethodReferenceText(body, functionalInterfaceType, lambda.getParameterList().getParameters());
 
     if (methodRefText != null) {
-      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
-      final PsiExpression psiExpression = factory.createExpressionFromText(methodRefText, lambda);
-      final SmartTypePointer typePointer = SmartTypePointerManager.getInstance(project).createSmartTypePointer(denotableFunctionalInterfaceType);
+      PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
+      PsiExpression psiExpression = factory.createExpressionFromText(methodRefText, lambda);
+      SmartTypePointer typePointer = SmartTypePointerManager.getInstance(project).createSmartTypePointer(denotableFunctionalInterfaceType);
       PsiExpression replace = (PsiExpression) lambda.replace(psiExpression);
-      final PsiType functionalTypeAfterReplacement = GenericsUtil.getVariableTypeByExpressionType(((PsiMethodReferenceExpression) replace).getFunctionalInterfaceType());
+      PsiType functionalTypeAfterReplacement = GenericsUtil.getVariableTypeByExpressionType(((PsiMethodReferenceExpression) replace).getFunctionalInterfaceType());
       functionalInterfaceType = typePointer.getType();
       if (functionalInterfaceType != null && (functionalTypeAfterReplacement == null || !functionalTypeAfterReplacement.equals(functionalInterfaceType))) { //ambiguity
-        final PsiTypeCastExpression cast = (PsiTypeCastExpression) factory.createExpressionFromText("(A)a", replace);
+        PsiTypeCastExpression cast = (PsiTypeCastExpression) factory.createExpressionFromText("(A)a", replace);
         PsiTypeElement castType = cast.getCastType();
         LOG.assertTrue(castType != null);
         castType.replace(factory.createTypeElement(functionalInterfaceType));

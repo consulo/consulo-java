@@ -33,13 +33,13 @@ public class EditorTextFieldWithBrowseButton extends ComponentWithBrowseButton<E
 
   public EditorTextFieldWithBrowseButton(Project project,
                                          boolean isClassAccepted,
-                                         final JavaCodeFragment.VisibilityChecker visibilityChecker) {
+                                         JavaCodeFragment.VisibilityChecker visibilityChecker) {
     super(createEditorTextField(project, isClassAccepted, visibilityChecker), null);
   }
 
   public EditorTextFieldWithBrowseButton(Project project,
                                          boolean isClassAccepted,
-                                         final JavaCodeFragment.VisibilityChecker visibilityChecker,
+                                         JavaCodeFragment.VisibilityChecker visibilityChecker,
                                          FileType fileType) {
     super(createEditorTextField(project, isClassAccepted, visibilityChecker, fileType), null);
   }
@@ -53,7 +53,7 @@ public class EditorTextFieldWithBrowseButton extends ComponentWithBrowseButton<E
   private static EditorTextField createEditorTextField(Project project,
                                                        boolean isClassAccepted,
                                                        JavaCodeFragment.VisibilityChecker visibilityChecker,
-                                                       final FileType fileType) {
+                                                       FileType fileType) {
     if (project.isDefault()) return new EditorTextField();
     return new EditorTextField(JavaReferenceEditorUtil.createDocument("", project, isClassAccepted,
                                                                       visibilityChecker), project, fileType);

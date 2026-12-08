@@ -81,10 +81,10 @@ public class MethodEvaluator implements Evaluator {
         }
         DebugProcessImpl debugProcess = context.getDebugProcess();
 
-        final boolean requiresSuperObject = myObjectEvaluator instanceof SuperEvaluator || (myObjectEvaluator instanceof DisableGC && ((DisableGC) myObjectEvaluator).getDelegate() instanceof
+        boolean requiresSuperObject = myObjectEvaluator instanceof SuperEvaluator || (myObjectEvaluator instanceof DisableGC && ((DisableGC) myObjectEvaluator).getDelegate() instanceof
             SuperEvaluator);
 
-        final Object object = myObjectEvaluator.evaluate(context);
+        Object object = myObjectEvaluator.evaluate(context);
         if (LOG.isDebugEnabled()) {
             LOG.debug("MethodEvaluator: object = " + object);
         }
@@ -106,11 +106,11 @@ public class MethodEvaluator implements Evaluator {
                 referenceType = ((ObjectReference) object).referenceType();
             }
             else if (object instanceof ClassType) {
-                final ClassType qualifierType = (ClassType) object;
+                ClassType qualifierType = (ClassType) object;
                 referenceType = debugProcess.findClass(context, qualifierType.name(), context.getClassLoader());
             }
             else {
-                final String className = myClassName != null ? myClassName.getName(debugProcess) : null;
+                String className = myClassName != null ? myClassName.getName(debugProcess) : null;
                 if (className != null) {
                     referenceType = debugProcess.findClass(context, className, context.getClassLoader());
                 }
@@ -119,8 +119,8 @@ public class MethodEvaluator implements Evaluator {
             if (referenceType == null) {
                 throw new EvaluateRuntimeException(EvaluateExceptionUtil.createEvaluateException(DebuggerBundle.message("evaluation.error.cannot.evaluate.qualifier", myMethodName)));
             }
-            final String signature = myMethodSignature != null ? myMethodSignature.getName(debugProcess) : null;
-            final String methodName = DebuggerUtilsEx.methodName(referenceType.name(), myMethodName, signature);
+            String signature = myMethodSignature != null ? myMethodSignature.getName(debugProcess) : null;
+            String methodName = DebuggerUtilsEx.methodName(referenceType.name(), myMethodName, signature);
             if (object instanceof ClassType) {
                 if (referenceType instanceof ClassType) {
                     Method jdiMethod;
@@ -138,7 +138,7 @@ public class MethodEvaluator implements Evaluator {
                 throw EvaluateExceptionUtil.createEvaluateException(DebuggerBundle.message("evaluation.error.no.static.method", methodName));
             }
             // object should be an ObjectReference
-            final ObjectReference objRef = (ObjectReference) object;
+            ObjectReference objRef = (ObjectReference) object;
             ReferenceType _refType = referenceType;
             if (requiresSuperObject && (referenceType instanceof ClassType)) {
                 _refType = ((ClassType) referenceType).superclass();

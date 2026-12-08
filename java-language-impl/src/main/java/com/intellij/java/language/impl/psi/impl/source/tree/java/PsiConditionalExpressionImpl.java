@@ -81,15 +81,15 @@ public class PsiConditionalExpressionImpl extends ExpressionPsiElement implement
         (this.getParent()))) {
       //15.25.3 Reference Conditional Expressions
       // The type of a poly reference conditional expression is the same as its target type.
-      final PsiType targetType = InferenceSession.getTargetType(this);
+      PsiType targetType = InferenceSession.getTargetType(this);
       if (targetType instanceof PsiClassType) {
         return ((PsiClassType) targetType).setLanguageLevel(PsiUtil.getLanguageLevel(this));
       }
       return targetType;
     }
 
-    final int typeRank1 = TypeConversionUtil.getTypeRank(type1);
-    final int typeRank2 = TypeConversionUtil.getTypeRank(type2);
+    int typeRank1 = TypeConversionUtil.getTypeRank(type1);
+    int typeRank2 = TypeConversionUtil.getTypeRank(type2);
 
     // bug in JLS3, see http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=6888770
     if (type1 instanceof PsiClassType && type2.equals(PsiPrimitiveType.getUnboxedType(type1))) {
@@ -150,7 +150,7 @@ public class PsiConditionalExpressionImpl extends ExpressionPsiElement implement
     if (type1 instanceof PsiLambdaParameterType || type2 instanceof PsiLambdaParameterType) {
       return null;
     }
-    final PsiType leastUpperBound = GenericsUtil.getLeastUpperBound(type1, type2, getManager());
+    PsiType leastUpperBound = GenericsUtil.getLeastUpperBound(type1, type2, getManager());
     return leastUpperBound != null ? PsiUtil.captureToplevelWildcards(leastUpperBound, this) : null;
   }
 

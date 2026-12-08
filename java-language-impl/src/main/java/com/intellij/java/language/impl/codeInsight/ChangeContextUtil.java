@@ -57,7 +57,7 @@ public class ChangeContextUtil {
       scope.putCopyableUserData(ENCODED_KEY, "");
 
       PsiThisExpression thisExpr = (PsiThisExpression)scope;
-      final PsiJavaCodeReferenceElement qualifier = thisExpr.getQualifier();
+      PsiJavaCodeReferenceElement qualifier = thisExpr.getQualifier();
       if (qualifier == null){
         PsiClass thisClass = RefactoringChangeUtil.getThisClass(thisExpr);
         if (thisClass != null && !(thisClass instanceof PsiAnonymousClass)){
@@ -65,7 +65,7 @@ public class ChangeContextUtil {
         }
       }
       else {
-        final PsiElement resolved = qualifier.resolve();
+        PsiElement resolved = qualifier.resolve();
         if (resolved instanceof PsiClass && resolved == topLevelScope) {
           thisExpr.putCopyableUserData(THIS_QUALIFIER_CLASS_KEY, (PsiClass)topLevelScope);
         }
@@ -77,8 +77,8 @@ public class ChangeContextUtil {
       PsiReferenceExpression refExpr = (PsiReferenceExpression)scope;
       PsiExpression qualifier = refExpr.getQualifierExpression();
       if (qualifier == null){
-        final JavaResolveResult resolveResult = refExpr.advancedResolve(false);
-        final PsiElement refElement = resolveResult.getElement();
+        JavaResolveResult resolveResult = refExpr.advancedResolve(false);
+        PsiElement refElement = resolveResult.getElement();
         if (refElement != null && !PsiTreeUtil.isAncestor(topLevelScope, refElement, false)){
           if (refElement instanceof PsiClass){
             if (includeRefClasses){
@@ -87,7 +87,7 @@ public class ChangeContextUtil {
           }
           else if (refElement instanceof PsiMember){
             refExpr.putCopyableUserData(REF_MEMBER_KEY, ( (PsiMember)refElement));
-            final PsiElement resolveScope = resolveResult.getCurrentFileResolveScope();
+            PsiElement resolveScope = resolveResult.getCurrentFileResolveScope();
             if (resolveScope instanceof PsiClass && !PsiTreeUtil.isAncestor(topLevelScope, resolveScope, false)) {
               refExpr.putCopyableUserData(REF_MEMBER_THIS_CLASS_KEY, (PsiClass)resolveScope);
             }
@@ -135,7 +135,7 @@ public class ChangeContextUtil {
         if (refClass != null && refClass.isValid()) {
           PsiReference ref = scope.getReference();
           if (ref != null) {
-            final String qualifiedName = refClass.getQualifiedName();
+            String qualifiedName = refClass.getQualifiedName();
             if (qualifiedName != null) {
               if (JavaPsiFacade.getInstance(refClass.getProject()).findClass(qualifiedName, scope.getResolveScope()) != null) {
                 scope = ref.bindToElement(refClass);
@@ -163,7 +163,7 @@ public class ChangeContextUtil {
   private static PsiElement decodeThisExpression(PsiThisExpression thisExpr,
                                                  PsiClass thisClass,
                                                  PsiExpression thisAccessExpr) throws IncorrectOperationException {
-    final PsiJavaCodeReferenceElement qualifier = thisExpr.getQualifier();
+    PsiJavaCodeReferenceElement qualifier = thisExpr.getQualifier();
     PsiClass encodedQualifierClass = thisExpr.getCopyableUserData(THIS_QUALIFIER_CLASS_KEY);
     thisExpr.putCopyableUserData(THIS_QUALIFIER_CLASS_KEY, null);
     if (qualifier == null){
@@ -209,7 +209,7 @@ public class ChangeContextUtil {
           }
         }
         else {
-          final PsiClass realParentClass = refExpr.getCopyableUserData(REF_MEMBER_THIS_CLASS_KEY);
+          PsiClass realParentClass = refExpr.getCopyableUserData(REF_MEMBER_THIS_CLASS_KEY);
           refExpr.putCopyableUserData(REF_MEMBER_THIS_CLASS_KEY, null);
           if (thisAccessExpr != null && thisClass != null && realParentClass != null &&
               InheritanceUtil.isInheritorOrSelf(thisClass, realParentClass, true)) {
@@ -222,7 +222,7 @@ public class ChangeContextUtil {
                 needQualifier = false;
               }
               else {
-                final PsiClass currentClass = findThisClass(refExpr, refMember);
+                PsiClass currentClass = findThisClass(refExpr, refMember);
                 if (thisAccessExpr instanceof PsiThisExpression){
                   PsiJavaCodeReferenceElement thisQualifier = ((PsiThisExpression)thisAccessExpr).getQualifier();
                   PsiClass thisExprClass = thisQualifier != null
@@ -270,7 +270,7 @@ public class ChangeContextUtil {
 
   private static PsiClass findThisClass(PsiReferenceExpression refExpr, PsiMember refMember) {
     LOG.assertTrue(refExpr.getQualifierExpression() == null);
-    final PsiClass refMemberClass = refMember.getContainingClass();
+    PsiClass refMemberClass = refMember.getContainingClass();
     if (refMemberClass == null) return null;
     PsiElement parent = refExpr.getContext();
     while(parent != null){

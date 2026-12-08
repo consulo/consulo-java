@@ -60,7 +60,7 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
         myNameFieldPanel.add(myNameField, BorderLayout.CENTER);
         myNameFieldPanel.setVisible(false);
 
-        final JPanel center = new JPanel(new BorderLayout(0, 4));
+        JPanel center = new JPanel(new BorderLayout(0, 4));
         center.add(myNameFieldPanel, BorderLayout.NORTH);
         center.add(myRendererDataConfigurable, BorderLayout.CENTER);
 
@@ -138,9 +138,9 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
         settings.fireRenderersChanged();
     }
 
-    private void flushTo(final RendererConfiguration rendererConfiguration) {
-        final int count = myRendererChooser.getElementCount();
-        final List<NodeRenderer> renderers = new ArrayList<NodeRenderer>(count);
+    private void flushTo( RendererConfiguration rendererConfiguration) {
+        int count = myRendererChooser.getElementCount();
+        List<NodeRenderer> renderers = new ArrayList<NodeRenderer>(count);
         for (int idx = 0; idx < count; idx++) {
             renderers.add(myRendererChooser.getElementAt(idx));
         }
@@ -152,11 +152,11 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
         if (myRendererDataConfigurable.isModified()) {
             return true;
         }
-        final RendererConfiguration rendererConfiguration = settings.getCustomRenderers();
+        RendererConfiguration rendererConfiguration = settings.getCustomRenderers();
         if (myRendererChooser.getElementCount() != rendererConfiguration.getRendererCount()) {
             return true;
         }
-        final RendererConfiguration uiConfiguration = new RendererConfiguration(settings);
+        RendererConfiguration uiConfiguration = new RendererConfiguration(settings);
         flushTo(uiConfiguration);
         return !uiConfiguration.equals(rendererConfiguration);
     }
@@ -164,12 +164,12 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
     @Override
     public void reset(NodeRendererSettings settings) {
         myRendererChooser.removeAllElements();
-        final RendererConfiguration rendererConfiguration = settings.getCustomRenderers();
+        RendererConfiguration rendererConfiguration = settings.getCustomRenderers();
         final ArrayList<NodeRenderer> elementsToSelect = new ArrayList<NodeRenderer>(1);
         rendererConfiguration.iterateRenderers(new Predicate<NodeRenderer>() {
             @Override
-            public boolean test(final NodeRenderer renderer) {
-                final NodeRenderer clonedRenderer = (NodeRenderer) renderer.clone();
+            public boolean test( NodeRenderer renderer) {
+                NodeRenderer clonedRenderer = (NodeRenderer) renderer.clone();
                 myRendererChooser.addElement(clonedRenderer, clonedRenderer.isEnabled());
                 if (elementsToSelect.size() == 0) {
                     elementsToSelect.add(clonedRenderer);
@@ -193,7 +193,7 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
 
         @Override
         public void run(AnActionButton button) {
-            final NodeRenderer renderer = (NodeRenderer) NodeRendererSettings.getInstance().createRenderer(CompoundNodeRenderer.UNIQUE_ID);
+            NodeRenderer renderer = (NodeRenderer) NodeRendererSettings.getInstance().createRenderer(CompoundNodeRenderer.UNIQUE_ID);
             renderer.setEnabled(true);
             addRenderer(renderer);
             SwingUtilities.invokeLater(new Runnable() {
@@ -226,7 +226,7 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
 
         @Override
         public void actionPerformed(AnActionEvent e) {
-            final NodeRenderer selectedElement = myRendererChooser.getSelectedElement();
+            NodeRenderer selectedElement = myRendererChooser.getSelectedElement();
             if (selectedElement != null) {
                 myRendererChooser.addElement((NodeRenderer) selectedElement.clone(), true);
             }
@@ -251,7 +251,7 @@ public final class UserRenderersConfigurable extends JPanel implements IdeaConfi
 
         @Override
         public void run(AnActionButton button) {
-            final int selectedRow = myRendererChooser.getSelectedElementRow();
+            int selectedRow = myRendererChooser.getSelectedElementRow();
             if (selectedRow < 0) {
                 return;
             }

@@ -29,11 +29,11 @@ public class JavaCommandLineStateUtil {
   private JavaCommandLineStateUtil() {
   }
 
-  public static ProcessHandler startProcess(final GeneralCommandLine commandLine) throws ExecutionException {
+  public static ProcessHandler startProcess( GeneralCommandLine commandLine) throws ExecutionException {
     return startProcess(commandLine, false);
   }
 
-  public static ProcessHandler startProcess(final GeneralCommandLine commandLine, final boolean ansiColoring) throws ExecutionException {
+  public static ProcessHandler startProcess( GeneralCommandLine commandLine, boolean ansiColoring) throws ExecutionException {
     ProcessHandler processHandler = ansiColoring ? ProcessHandlerFactory.getInstance().createColoredProcessHandler(commandLine) : ProcessHandlerFactory.getInstance().createProcessHandler(commandLine);
     ProcessTerminatedListener.attach(processHandler);
     return processHandler;

@@ -99,7 +99,7 @@ public class GenerateToStringUtils
 			}
 
 			// must not return void
-			final PsiType returnType = method.getReturnType();
+			PsiType returnType = method.getReturnType();
 			if(returnType == null || PsiType.VOID.equals(returnType))
 			{
 				continue;
@@ -120,7 +120,7 @@ public class GenerateToStringUtils
 			}
 
 			// must not be named toString or getClass
-			final String methodName = method.getName();
+			String methodName = method.getName();
 			if("toString".equals(methodName) || "getClass".equals(methodName) || "hashCode".equals(methodName))
 			{
 				continue;

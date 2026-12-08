@@ -53,7 +53,7 @@ public class FieldNotUsedInToStringInspection extends AbstractToStringInspection
   }
 
   @Override
-  public PsiElementVisitor buildVisitor(final ProblemsHolder holder, boolean isOnTheFly) {
+  public PsiElementVisitor buildVisitor( ProblemsHolder holder, boolean isOnTheFly) {
     return new FieldNotUsedInToStringVisitor(holder);
   }
 
@@ -73,40 +73,40 @@ public class FieldNotUsedInToStringInspection extends AbstractToStringInspection
     @Override
     public void visitMethod(PsiMethod method) {
       super.visitMethod(method);
-      final String methodName = method.getName();
+      String methodName = method.getName();
       if (!"toString".equals(methodName)) {
         return;
       }
-      final PsiParameterList parameterList = method.getParameterList();
+      PsiParameterList parameterList = method.getParameterList();
       if (parameterList.getParametersCount() != 0) {
         return;
       }
-      final PsiType returnType = method.getReturnType();
-      final PsiClassType javaLangString = PsiType.getJavaLangString(method.getManager(), method.getResolveScope());
+      PsiType returnType = method.getReturnType();
+      PsiClassType javaLangString = PsiType.getJavaLangString(method.getManager(), method.getResolveScope());
       if (!javaLangString.equals(returnType)) {
         return;
       }
-      final PsiClass aClass = method.getContainingClass();
+      PsiClass aClass = method.getContainingClass();
       if (aClass == null) {
         return;
       }
-      final PsiField[] fields = GenerateToStringUtils.filterAvailableFields(aClass, GenerateToStringContext.getConfig().getFilterPattern());
-      final PsiMethod[] methods;
+      PsiField[] fields = GenerateToStringUtils.filterAvailableFields(aClass, GenerateToStringContext.getConfig().getFilterPattern());
+      PsiMethod[] methods;
       if (GenerateToStringContext.getConfig().isEnableMethods()) {
         methods = GenerateToStringUtils.filterAvailableMethods(aClass, GenerateToStringContext.getConfig().getFilterPattern());
       } else {
         methods = PsiMethod.EMPTY_ARRAY;
       }
-      final FieldUsedVisitor visitor = new FieldUsedVisitor(fields, methods);
+      FieldUsedVisitor visitor = new FieldUsedVisitor(fields, methods);
       method.accept(visitor);
       for (PsiField field : visitor.getUnusedFields()) {
-        final String fieldName = field.getName();
+        String fieldName = field.getName();
         myHolder.registerProblem(field.getNameIdentifier(), "Field '" + fieldName + "' is not used in 'toString()' method",
             ProblemHighlightType.GENERIC_ERROR_OR_WARNING, GenerateToStringQuickFix.getInstance());
       }
       for (PsiMethod unusedMethod : visitor.getUnusedMethods()) {
-        final PsiIdentifier identifier = unusedMethod.getNameIdentifier();
-        final PsiElement target = identifier == null ? unusedMethod : identifier;
+        PsiIdentifier identifier = unusedMethod.getNameIdentifier();
+        PsiElement target = identifier == null ? unusedMethod : identifier;
         myHolder.registerProblem(target, "Method '" + unusedMethod.getName() + "' is not used in 'toString()' method",
             ProblemHighlightType.GENERIC_ERROR_OR_WARNING, GenerateToStringQuickFix.getInstance());
       }
@@ -129,30 +129,30 @@ public class FieldNotUsedInToStringInspection extends AbstractToStringInspection
         return;
       }
       super.visitReferenceExpression(expression);
-      final PsiElement target = expression.resolve();
+      PsiElement target = expression.resolve();
       if (target instanceof PsiField) {
-        final PsiField field = (PsiField) target;
+        PsiField field = (PsiField) target;
         myUnusedFields.remove(field);
       } else if (target instanceof PsiMethod) {
-        final PsiMethod method = (PsiMethod) target;
+        PsiMethod method = (PsiMethod) target;
         if (usesReflection(method)) {
           myUnusedFields.clear();
           myUnusedMethods.clear();
         } else {
           myUnusedMethods.remove(method);
-          final PsiField field = PropertyUtil.findPropertyFieldByMember(method);
+          PsiField field = PropertyUtil.findPropertyFieldByMember(method);
           myUnusedFields.remove(field);
         }
       }
     }
 
     private boolean usesReflection(PsiMethod method) {
-      final String name = method.getName();
-      final PsiClass containingClass = method.getContainingClass();
+      String name = method.getName();
+      PsiClass containingClass = method.getContainingClass();
       if (containingClass == null) {
         return false;
       }
-      final String qualifiedName = containingClass.getQualifiedName();
+      String qualifiedName = containingClass.getQualifiedName();
       if ("getDeclaredFields".equals(name)) {
         return CommonClassNames.JAVA_LANG_CLASS.equals(qualifiedName);
       } else if ("toString".equals(name)) {

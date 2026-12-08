@@ -70,7 +70,7 @@ public class JavaDocUtil {
     LOG.assertTrue(context == null || context.isValid());
 
     int poundIndex = refText.indexOf('#');
-    final JavaPsiFacade facade = JavaPsiFacade.getInstance(manager.getProject());
+    JavaPsiFacade facade = JavaPsiFacade.getInstance(manager.getProject());
     if (poundIndex < 0) {
       PsiClass aClass = facade.getResolveHelper().resolveReferencedClass(refText, context);
 
@@ -177,7 +177,7 @@ public class JavaDocUtil {
 
         for (int k = 0; k < params.length; k++) {
           PsiParameter param = params[k];
-          final PsiType paramType = param.getType();
+          PsiType paramType = param.getType();
           if (types[k] != null &&
               !TypeConversionUtil.erasure(paramType).getCanonicalText().equals(types[k].getCanonicalText
                   ()) &&
@@ -205,7 +205,7 @@ public class JavaDocUtil {
     if (element instanceof PsiJavaPackage) {
       return ((PsiJavaPackage) element).getQualifiedName();
     } else if (element instanceof PsiClass) {
-      final String refText = ((PsiClass) element).getQualifiedName();
+      String refText = ((PsiClass) element).getQualifiedName();
       if (refText != null) {
         return refText;
       }
@@ -250,7 +250,7 @@ public class JavaDocUtil {
       buffer.append(")");
       return buffer.toString();
     } else if (element instanceof PsiParameter) {
-      final PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
+      PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
       if (method != null) {
         return getReferenceText(project, method) +
             "#" +
@@ -277,7 +277,7 @@ public class JavaDocUtil {
       return shortName;
     }
 
-    final PsiManager manager = aClass.getManager();
+    PsiManager manager = aClass.getManager();
     return manager.areElementsEquivalent(aClass, JavaPsiFacade.getInstance(manager.getProject()).getResolveHelper
         ().resolveReferencedClass(shortName, context)) ? shortName : qName;
   }

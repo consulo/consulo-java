@@ -58,10 +58,10 @@ public class ModifierFilter extends ClassFilter{
   @Override
   public boolean isAcceptable(Object element, PsiElement context){
     if(element instanceof PsiModifierListOwner){
-      final PsiModifierList list = ((PsiModifierListOwner)element).getModifierList();
+      PsiModifierList list = ((PsiModifierListOwner)element).getModifierList();
       if(list == null) return true;
-      for (final Object myModifierRestriction : myModifierRestrictions) {
-        final ModifierRestriction psiModifer = (ModifierRestriction)myModifierRestriction;
+      for ( Object myModifierRestriction : myModifierRestrictions) {
+        ModifierRestriction psiModifer = (ModifierRestriction)myModifierRestriction;
         boolean shouldHave = psiModifer.myIsSet;
         if (shouldHave != list.hasModifierProperty(psiModifer.myModifierName)) {
           return false;
@@ -86,7 +86,7 @@ public class ModifierFilter extends ClassFilter{
     String ret = "modifiers(";
     Iterator<ModifierRestriction> iter = myModifierRestrictions.iterator();
     while(iter.hasNext()){
-      final ModifierRestriction rest = iter.next();
+      ModifierRestriction rest = iter.next();
       ret += rest.myModifierName + "=" + rest.myIsSet;
       if(iter.hasNext()){
         ret += ", ";

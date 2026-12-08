@@ -52,7 +52,7 @@ public class ParameterListElement extends CompositeElement implements Constants 
     }
     TreeElement firstAdded = super.addInternal(first, last, anchor, before);
     if (first == last && first.getElementType() == PARAMETER) {
-      final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+      CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
       for (ASTNode child = ((ASTNode) first).getTreeNext(); child != null; child = child.getTreeNext()) {
         if (child.getElementType() == COMMA) break;
         if (child.getElementType() == PARAMETER) {
@@ -82,8 +82,8 @@ public class ParameterListElement extends CompositeElement implements Constants 
 
   @Override
   public void deleteChildInternal(ASTNode child) {
-    final TreeElement oldLastNodeInsideParens = getLastNodeInsideParens();
-    final TreeElement oldFirstNodeInsideParens = getFirstNodeInsideParens();
+    TreeElement oldLastNodeInsideParens = getLastNodeInsideParens();
+    TreeElement oldFirstNodeInsideParens = getFirstNodeInsideParens();
     if (child.getElementType() == PARAMETER) {
       ASTNode next = PsiImplUtil.skipWhitespaceAndComments(child.getTreeNext());
       if (next != null && next.getElementType() == COMMA) {
@@ -110,7 +110,7 @@ public class ParameterListElement extends CompositeElement implements Constants 
       }
     }
 
-    final TreeElement newFirstNodeInsideParens = getFirstNodeInsideParens();
+    TreeElement newFirstNodeInsideParens = getFirstNodeInsideParens();
     if (newFirstNodeInsideParens != null && newFirstNodeInsideParens.getElementType() == WHITE_SPACE) {
       if (oldFirstNodeInsideParens == null || oldFirstNodeInsideParens.getElementType() != WHITE_SPACE) {
         deleteChildInternal(newFirstNodeInsideParens);

@@ -77,10 +77,10 @@ public class JavaDebuggerEditorsProvider extends XDebuggerEditorsProviderBase
 			JavaCodeFragment codeFragment = factory.createPresentationCodeFragment(text, context, project);
 			codeFragment.forceResolveScope(GlobalSearchScope.allScope(project));
 
-			final PsiClass contextClass = PsiTreeUtil.getNonStrictParentOfType(context, PsiClass.class);
+			PsiClass contextClass = PsiTreeUtil.getNonStrictParentOfType(context, PsiClass.class);
 			if(contextClass != null)
 			{
-				final PsiClassType contextType = JavaPsiFacade.getInstance(codeFragment.getProject()).getElementFactory().createType(contextClass);
+				PsiClassType contextType = JavaPsiFacade.getInstance(codeFragment.getProject()).getElementFactory().createType(contextClass);
 				codeFragment.setThisType(contextType);
 			}
 			return codeFragment;

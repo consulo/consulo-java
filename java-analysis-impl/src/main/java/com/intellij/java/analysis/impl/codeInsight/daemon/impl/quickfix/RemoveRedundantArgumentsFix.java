@@ -85,14 +85,14 @@ public class RemoveRedundantArgumentsFix implements SyntheticIntentionAction {
         }
 
         for (int i = 0; i < parameters.length; i++) {
-            final PsiExpression argument = arguments[i];
-            final PsiParameter parameter = parameters[i];
+            PsiExpression argument = arguments[i];
+            PsiParameter parameter = parameters[i];
 
-            final PsiType argumentType = argument.getType();
+            PsiType argumentType = argument.getType();
             if (argumentType == null) {
                 return null;
             }
-            final PsiType parameterType = substitutor.substitute(parameter.getType());
+            PsiType parameterType = substitutor.substitute(parameter.getType());
 
             if (!TypeConversionUtil.isAssignable(parameterType, argumentType)) {
                 return null;
@@ -107,7 +107,7 @@ public class RemoveRedundantArgumentsFix implements SyntheticIntentionAction {
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
-        final PsiExpression[] redundantArguments =
+        PsiExpression[] redundantArguments =
             findRedundantArgument(myArguments, myTargetMethod.getParameterList().getParameters(), mySubstitutor);
         if (redundantArguments != null) {
             for (PsiExpression argument : redundantArguments) {

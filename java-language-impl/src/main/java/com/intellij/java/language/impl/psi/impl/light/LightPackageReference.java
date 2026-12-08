@@ -60,7 +60,7 @@ public class LightPackageReference extends LightElement implements PsiJavaCodeRe
 
   @Override
   public JavaResolveResult[] multiResolve(boolean incompleteCode) {
-    final JavaResolveResult result = advancedResolve(incompleteCode);
+    JavaResolveResult result = advancedResolve(incompleteCode);
     if (result != JavaResolveResult.EMPTY) return new JavaResolveResult[]{result};
     return JavaResolveResult.EMPTY_ARRAY;
   }

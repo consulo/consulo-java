@@ -30,7 +30,7 @@ public class IfCanBeSwitchInspectionTest extends IGInspectionTestCase {
   }
 
   public void test() throws Exception {
-    final IfCanBeSwitchInspection inspection = new IfCanBeSwitchInspection();
+    IfCanBeSwitchInspection inspection = new IfCanBeSwitchInspection();
     inspection.suggestIntSwitches = true;
       doTest("com/siyeh/igtest/migration/if_switch", new LocalInspectionToolWrapper(inspection));
   }

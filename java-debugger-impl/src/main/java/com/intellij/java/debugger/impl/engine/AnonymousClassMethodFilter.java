@@ -38,16 +38,16 @@ public class AnonymousClassMethodFilter extends BasicStepMethodFilter implements
 		super(psiMethod, lines);
 		SourcePosition firstStatementPosition = null;
 		SourcePosition lastStatementPosition = null;
-		final PsiCodeBlock body = psiMethod.getBody();
+		PsiCodeBlock body = psiMethod.getBody();
 		if(body != null)
 		{
-			final PsiStatement[] statements = body.getStatements();
+			PsiStatement[] statements = body.getStatements();
 			if(statements.length > 0)
 			{
 				firstStatementPosition = SourcePosition.createFromElement(statements[0]);
 				if(firstStatementPosition != null)
 				{
-					final PsiStatement lastStatement = statements[statements.length - 1];
+					PsiStatement lastStatement = statements[statements.length - 1];
 					lastStatementPosition = SourcePosition.createFromOffset(firstStatementPosition.getFile(), lastStatement.getTextRange().getEndOffset());
 				}
 			}

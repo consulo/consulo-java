@@ -34,9 +34,9 @@ public final class JvmPsiConversionHelperImpl implements JvmPsiConversionHelper 
         if (substitutor instanceof PsiJvmSubstitutor) return ((PsiJvmSubstitutor) substitutor).getPsiSubstitutor();
         PsiSubstitutor result = PsiSubstitutor.EMPTY;
         for (JvmTypeParameter parameter : substitutor.getTypeParameters()) {
-            final PsiTypeParameter psiTypeParameter = convertTypeParameter(parameter);
-            final JvmType substitution = substitutor.substitute(parameter);
-            final PsiType psiType = substitution == null ? null : convertType(substitution);
+            PsiTypeParameter psiTypeParameter = convertTypeParameter(parameter);
+            JvmType substitution = substitutor.substitute(parameter);
+            PsiType psiType = substitution == null ? null : convertType(substitution);
             result = result.put(psiTypeParameter, psiType);
         }
         return result;

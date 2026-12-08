@@ -26,7 +26,7 @@ import javax.swing.*;
  * @author peter
 */
 public class PsiDocCommentOwnerMemberChooserObject extends PsiElementMemberChooserObject {
-  public PsiDocCommentOwnerMemberChooserObject(final PsiDocCommentOwner owner, final String text, Image icon) {
+  public PsiDocCommentOwnerMemberChooserObject( PsiDocCommentOwner owner, String text, Image icon) {
     super(owner, text, icon);
   }
 
@@ -35,7 +35,7 @@ public class PsiDocCommentOwnerMemberChooserObject extends PsiElementMemberChoos
   }
 
   @Override
-  protected SimpleTextAttributes getTextAttributes(final JTree tree) {
+  protected SimpleTextAttributes getTextAttributes( JTree tree) {
     return new SimpleTextAttributes(
         getPsiDocCommentOwner().isDeprecated() ? SimpleTextAttributes.STYLE_STRIKEOUT : SimpleTextAttributes.STYLE_PLAIN,
         tree.getForeground());

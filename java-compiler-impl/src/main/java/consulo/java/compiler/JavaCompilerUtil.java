@@ -45,13 +45,13 @@ import java.util.Set;
  */
 public class JavaCompilerUtil {
   @RequiredReadAction
-  public static void addTargetCommandLineSwitch(final ModuleChunk chunk, final ParametersList parametersList) {
+  public static void addTargetCommandLineSwitch( ModuleChunk chunk, ParametersList parametersList) {
     String optionValue = null;
 
     JavaCompilerConfiguration compilerConfiguration = JavaCompilerConfiguration.getInstance(chunk.getProject());
-    final Module[] modules = chunk.getModules();
+    Module[] modules = chunk.getModules();
     for (Module module : modules) {
-      final String moduleTarget = compilerConfiguration.getBytecodeTargetLevel(module);
+      String moduleTarget = compilerConfiguration.getBytecodeTargetLevel(module);
       if (moduleTarget == null) {
         continue;
       }
@@ -71,16 +71,16 @@ public class JavaCompilerUtil {
   }
 
   public static void addSourceCommandLineSwitch(
-    final Sdk jdk,
+    Sdk jdk,
     LanguageLevel chunkLanguageLevel,
-    final ParametersList parametersList
+    ParametersList parametersList
   ) {
-    final String versionString = jdk.getVersionString();
+    String versionString = jdk.getVersionString();
     if (StringUtil.isEmpty(versionString)) {
       throw new IllegalArgumentException(CompilerLocalize.javacErrorUnknownJdkVersion(jdk.getName()).get());
     }
 
-    final LanguageLevel applicableLanguageLevel = getApplicableLanguageLevel(versionString, chunkLanguageLevel);
+    LanguageLevel applicableLanguageLevel = getApplicableLanguageLevel(versionString, chunkLanguageLevel);
     if (applicableLanguageLevel.equals(LanguageLevel.JDK_1_9)) {
       parametersList.add("-source");
       parametersList.add("9");
@@ -114,7 +114,7 @@ public class JavaCompilerUtil {
     }
   }
 
-  public static void addLocaleOptions(final ParametersList parametersList, final boolean launcherUsed) {
+  public static void addLocaleOptions( ParametersList parametersList, boolean launcherUsed) {
     // need to specify default encoding so that javac outputs messages in 'correct' language
     //noinspection HardCodedStringLiteral
     parametersList.add(
@@ -123,19 +123,19 @@ public class JavaCompilerUtil {
     );
     // javac's VM should use the same default locale that IDEA uses in order for javac to print messages in 'correct' language
     //noinspection HardCodedStringLiteral
-    final String lang = Platform.current().jvm().getRuntimeProperty("user.language");
+    String lang = Platform.current().jvm().getRuntimeProperty("user.language");
     if (lang != null) {
       //noinspection HardCodedStringLiteral
       parametersList.add((launcherUsed ? "-J" : "") + "-Duser.language=" + lang);
     }
     //noinspection HardCodedStringLiteral
-    final String country = Platform.current().jvm().getRuntimeProperty("user.country");
+    String country = Platform.current().jvm().getRuntimeProperty("user.country");
     if (country != null) {
       //noinspection HardCodedStringLiteral
       parametersList.add((launcherUsed ? "-J" : "") + "-Duser.country=" + country);
     }
     //noinspection HardCodedStringLiteral
-    final String region = Platform.current().jvm().getRuntimeProperty("user.region");
+    String region = Platform.current().jvm().getRuntimeProperty("user.region");
     if (region != null) {
       //noinspection HardCodedStringLiteral
       parametersList.add((launcherUsed ? "-J" : "") + "-Duser.region=" + region);
@@ -163,7 +163,7 @@ public class JavaCompilerUtil {
 
 
   @Nullable
-  public static Sdk getSdkForCompilation(final Module module) {
+  public static Sdk getSdkForCompilation( Module module) {
     JavaModuleExtension extension = ModuleUtilCore.getExtension(module, JavaModuleExtension.class);
     if (extension == null) {
       return null;
@@ -172,11 +172,11 @@ public class JavaCompilerUtil {
   }
 
   @Nullable
-  public static Sdk getSdkForCompilation(final ModuleChunk chunk) {
+  public static Sdk getSdkForCompilation( ModuleChunk chunk) {
     return getSdkForCompilation(chunk.getModule());
   }
 
-  public static Set<Path> getCompilationClasspath(CompileContext compileContext, final ModuleChunk moduleChunk) {
+  public static Set<Path> getCompilationClasspath(CompileContext compileContext, ModuleChunk moduleChunk) {
     JavaModuleExtension<?> extension = ModuleUtilCore.getExtension(moduleChunk.getModule(), JavaModuleExtension.class);
     if (extension == null) {
       return Collections.emptySet();
@@ -184,7 +184,7 @@ public class JavaCompilerUtil {
     return extension.getCompilationClasspath(compileContext, moduleChunk);
   }
 
-  public static Set<Path> getCompilationBootClasspath(CompileContext compileContext, final ModuleChunk moduleChunk) {
+  public static Set<Path> getCompilationBootClasspath(CompileContext compileContext, ModuleChunk moduleChunk) {
     JavaModuleExtension<?> extension = ModuleUtilCore.getExtension(moduleChunk.getModule(), JavaModuleExtension.class);
     if (extension == null) {
       return Collections.emptySet();
@@ -194,7 +194,7 @@ public class JavaCompilerUtil {
 
   @Nullable
   @RequiredReadAction
-  public static LanguageLevel getLanguageLevelForCompilation(final ModuleChunk chunk) {
+  public static LanguageLevel getLanguageLevelForCompilation( ModuleChunk chunk) {
     return EffectiveLanguageLevelUtil.getEffectiveLanguageLevel(chunk.getModule());
   }
 }

@@ -44,7 +44,8 @@ public abstract class ForkedByModuleSplitter
 		args = myForkedDebuggerHelper.excludeDebugPortFromArgs(args);
 
 		myVMParameters = new ArrayList();
-		final BufferedReader bufferedReader = new BufferedReader(new FileReader(commandLinePath));
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BufferedReader bufferedReader = new BufferedReader(new FileReader(commandLinePath));
 		myDynamicClasspath = bufferedReader.readLine();
 		try
 		{
@@ -65,12 +66,13 @@ public abstract class ForkedByModuleSplitter
 	}
 
 	//read output from wrappers
-	protected int startChildFork(final List args, File workingDir, String classpath, String repeatCount) throws IOException, InterruptedException
+	protected int startChildFork( List args, File workingDir, String classpath, String repeatCount) throws IOException, InterruptedException
 	{
 		List vmParameters = new ArrayList(myVMParameters);
 
 		myForkedDebuggerHelper.setupDebugger(vmParameters);
-		final ProcessBuilder builder = new ProcessBuilder();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ProcessBuilder builder = new ProcessBuilder();
 		builder.add(vmParameters);
 
 		//copy encoding from first VM, as encoding is added into command line explicitly and vm options do not contain it
@@ -105,12 +107,15 @@ public abstract class ForkedByModuleSplitter
 		}
 		builder.setWorkingDir(workingDir);
 
-		final Process exec = builder.createProcess();
-		final boolean[] stopped = new boolean[1];
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Process exec = builder.createProcess();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean[] stopped = new boolean[1];
 
 		new Thread(createInputReader(exec.getErrorStream(), System.err, stopped), "Read forked error output").start();
 		new Thread(createInputReader(exec.getInputStream(), System.out, stopped), "Read forked output").start();
-		final int i = exec.waitFor();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int i = exec.waitFor();
 		stopped[0] = true;
 		return i;
 	}
@@ -123,7 +128,8 @@ public abstract class ForkedByModuleSplitter
 
 			public void run()
 			{
-				final InputStreamReader inputReader;
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+InputStreamReader inputReader;
 				try
 				{
 					inputReader = new InputStreamReader(inputStream, "UTF-8");
@@ -175,20 +181,25 @@ public abstract class ForkedByModuleSplitter
 	protected int splitPerModule(String repeatCount) throws IOException
 	{
 		int result = 0;
-		final BufferedReader perDirReader = new BufferedReader(new FileReader(myWorkingDirsPath));
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BufferedReader perDirReader = new BufferedReader(new FileReader(myWorkingDirsPath));
 		try
 		{
-			final String packageName = perDirReader.readLine();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String packageName = perDirReader.readLine();
 			String workingDir;
 			while((workingDir = perDirReader.readLine()) != null)
 			{
-				final String moduleName = perDirReader.readLine();
-				final String classpath = perDirReader.readLine();
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String moduleName = perDirReader.readLine();
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String classpath = perDirReader.readLine();
 				try
 				{
 
 					List classNames = new ArrayList();
-					final int classNamesSize = Integer.parseInt(perDirReader.readLine());
+					//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int classNamesSize = Integer.parseInt(perDirReader.readLine());
 					for(int i = 0; i < classNamesSize; i++)
 					{
 						String className = perDirReader.readLine();
@@ -201,7 +212,8 @@ public abstract class ForkedByModuleSplitter
 						classNames.add(className);
 					}
 
-					final int childResult = startPerModuleFork(moduleName, classNames, packageName, workingDir, classpath, repeatCount, result);
+					//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int childResult = startPerModuleFork(moduleName, classNames, packageName, workingDir, classpath, repeatCount, result);
 					result = Math.min(childResult, result);
 				}
 				catch(Exception e)
@@ -225,7 +237,8 @@ public abstract class ForkedByModuleSplitter
 
 	public static File createClasspathJarFile(Manifest manifest, String classpath) throws IOException
 	{
-		final Attributes attributes = manifest.getMainAttributes();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Attributes attributes = manifest.getMainAttributes();
 		attributes.put(Attributes.Name.MANIFEST_VERSION, "1.0");
 
 		String classpathForManifest = "";

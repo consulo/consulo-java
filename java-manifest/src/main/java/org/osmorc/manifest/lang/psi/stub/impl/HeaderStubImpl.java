@@ -37,7 +37,7 @@ import org.osmorc.manifest.lang.psi.stub.HeaderStub;
 public class HeaderStubImpl extends StubBase<Header> implements HeaderStub {
   private final String name;
 
-  public HeaderStubImpl(final StubElement parent, final String name) {
+  public HeaderStubImpl( StubElement parent, String name) {
     super(parent, ManifestStubElementTypes.HEADER);
     this.name = name;
   }

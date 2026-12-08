@@ -46,7 +46,7 @@ public class GetJPDADialog extends DialogWrapper {
   }
 
   protected JComponent createCenterPanel() {
-    final JPanel _panel1 = new JPanel(new BorderLayout());
+    JPanel _panel1 = new JPanel(new BorderLayout());
 
     JPanel _panel2 = new JPanel(new BorderLayout());
     _panel2.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));

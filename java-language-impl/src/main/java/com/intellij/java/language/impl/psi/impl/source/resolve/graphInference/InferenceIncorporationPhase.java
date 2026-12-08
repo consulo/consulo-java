@@ -113,25 +113,25 @@ public class InferenceIncorporationPhase
 
 	public boolean incorporate()
 	{
-		final Collection<InferenceVariable> inferenceVariables = mySession.getInferenceVariables();
+		Collection<InferenceVariable> inferenceVariables = mySession.getInferenceVariables();
 		for(InferenceVariable inferenceVariable : inferenceVariables)
 		{
 			if(inferenceVariable.getInstantiation() != PsiType.NULL)
 			{
 				continue;
 			}
-			final Map<InferenceBound, Set<PsiType>> boundsMap = myCurrentBounds.get(inferenceVariable);
+			Map<InferenceBound, Set<PsiType>> boundsMap = myCurrentBounds.get(inferenceVariable);
 			if(boundsMap == null)
 			{
 				continue;
 			}
-			final List<PsiType> eqBounds = inferenceVariable.getBounds(InferenceBound.EQ);
-			final List<PsiType> upperBounds = inferenceVariable.getBounds(InferenceBound.UPPER);
-			final List<PsiType> lowerBounds = inferenceVariable.getBounds(InferenceBound.LOWER);
+			List<PsiType> eqBounds = inferenceVariable.getBounds(InferenceBound.EQ);
+			List<PsiType> upperBounds = inferenceVariable.getBounds(InferenceBound.UPPER);
+			List<PsiType> lowerBounds = inferenceVariable.getBounds(InferenceBound.LOWER);
 
-			final Collection<PsiType> changedEqBounds = boundsMap.get(InferenceBound.EQ);
-			final Collection<PsiType> changedUpperBounds = boundsMap.get(InferenceBound.UPPER);
-			final Collection<PsiType> changedLowerBounds = boundsMap.get(InferenceBound.LOWER);
+			Collection<PsiType> changedEqBounds = boundsMap.get(InferenceBound.EQ);
+			Collection<PsiType> changedUpperBounds = boundsMap.get(InferenceBound.UPPER);
+			Collection<PsiType> changedLowerBounds = boundsMap.get(InferenceBound.LOWER);
 
 			//no new eq constraints were added -> no new constraints could be inferred
 			if(changedEqBounds != null)
@@ -151,10 +151,10 @@ public class InferenceIncorporationPhase
 
 		for(Pair<InferenceVariable[], PsiClassType> capture : myCaptures)
 		{
-			final PsiClassType right = capture.second;
-			final PsiClass gClass = right.resolve();
+			PsiClassType right = capture.second;
+			PsiClass gClass = right.resolve();
 			LOG.assertTrue(gClass != null);
-			final InferenceVariable[] parameters = capture.first;
+			InferenceVariable[] parameters = capture.first;
 			PsiType[] typeArgs = right.getParameters();
 			if(parameters.length != typeArgs.length)
 			{
@@ -162,12 +162,12 @@ public class InferenceIncorporationPhase
 			}
 			for(int i = 0; i < typeArgs.length; i++)
 			{
-				final PsiType aType = typeArgs[i];
-				final InferenceVariable inferenceVariable = parameters[i];
+				PsiType aType = typeArgs[i];
+				InferenceVariable inferenceVariable = parameters[i];
 
-				final List<PsiType> eqBounds = inferenceVariable.getBounds(InferenceBound.EQ);
-				final List<PsiType> upperBounds = inferenceVariable.getBounds(InferenceBound.UPPER);
-				final List<PsiType> lowerBounds = inferenceVariable.getBounds(InferenceBound.LOWER);
+				List<PsiType> eqBounds = inferenceVariable.getBounds(InferenceBound.EQ);
+				List<PsiType> upperBounds = inferenceVariable.getBounds(InferenceBound.UPPER);
+				List<PsiType> lowerBounds = inferenceVariable.getBounds(InferenceBound.LOWER);
 
 				if(aType instanceof PsiWildcardType)
 				{
@@ -180,7 +180,7 @@ public class InferenceIncorporationPhase
 						}
 					}
 
-					final PsiClassType[] paramBounds = inferenceVariable.getParameter().getExtendsListTypes();
+					PsiClassType[] paramBounds = inferenceVariable.getParameter().getExtendsListTypes();
 
 					PsiType glb = null;
 					for(PsiClassType paramBound : paramBounds)
@@ -218,7 +218,7 @@ public class InferenceIncorporationPhase
 					else if(((PsiWildcardType) aType).isExtends())
 					{
 
-						final PsiType extendsBound = ((PsiWildcardType) aType).getExtendsBound();
+						PsiType extendsBound = ((PsiWildcardType) aType).getExtendsBound();
 
 						for(PsiType upperBound : upperBounds)
 						{
@@ -247,7 +247,7 @@ public class InferenceIncorporationPhase
 					else
 					{
 						LOG.assertTrue(((PsiWildcardType) aType).isSuper());
-						final PsiType superBound = ((PsiWildcardType) aType).getSuperBound();
+						PsiType superBound = ((PsiWildcardType) aType).getSuperBound();
 
 						for(PsiType upperBound : upperBounds)
 						{
@@ -289,7 +289,7 @@ public class InferenceIncorporationPhase
 
 	private static Boolean isInferenceVariableOrFreshTypeParameter(PsiType eqBound)
 	{
-		final PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(eqBound);
+		PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(eqBound);
 		if(psiClass instanceof InferenceVariable || psiClass instanceof PsiTypeParameter && TypeConversionUtil.isFreshVariable((PsiTypeParameter) psiClass))
 		{
 			return true;
@@ -311,8 +311,8 @@ public class InferenceIncorporationPhase
 			{
 				continue;
 			}
-			final Set<PsiType> upperBounds = boundsMap.get(InferenceBound.UPPER);
-			final Set<PsiType> lowerBounds = boundsMap.get(InferenceBound.LOWER);
+			Set<PsiType> upperBounds = boundsMap.get(InferenceBound.UPPER);
+			Set<PsiType> lowerBounds = boundsMap.get(InferenceBound.LOWER);
 			if(upperBounds != null)
 			{
 				needFurtherIncorporation |= crossVariables(inferenceVariable, upperBounds, lowerBounds, InferenceBound.LOWER);
@@ -331,11 +331,11 @@ public class InferenceIncorporationPhase
 	private boolean crossVariables(InferenceVariable inferenceVariable, Collection<PsiType> upperBounds, Collection<PsiType> lowerBounds, InferenceBound inferenceBound)
 	{
 
-		final InferenceBound oppositeBound = inferenceBound == InferenceBound.LOWER ? InferenceBound.UPPER : InferenceBound.LOWER;
+		InferenceBound oppositeBound = inferenceBound == InferenceBound.LOWER ? InferenceBound.UPPER : InferenceBound.LOWER;
 		boolean result = false;
 		for(PsiType upperBound : upperBounds)
 		{
-			final InferenceVariable inferenceVar = mySession.getInferenceVariable(upperBound);
+			InferenceVariable inferenceVar = mySession.getInferenceVariable(upperBound);
 			if(inferenceVar != null && inferenceVariable != inferenceVar)
 			{
 
@@ -399,7 +399,7 @@ public class InferenceIncorporationPhase
 			boolean changed = changedEqBounds.contains(sBound);
 			for(int j = i + 1; j < eqBounds.size(); j++)
 			{
-				final PsiType tBound = eqBounds.get(j);
+				PsiType tBound = eqBounds.get(j);
 				if(changed || changedEqBounds.contains(tBound))
 				{
 					addConstraint(new TypeEqualityConstraint(tBound, sBound));
@@ -421,8 +421,8 @@ public class InferenceIncorporationPhase
 			@Override
 			public boolean process(Pair<PsiType, PsiType> pair)
 			{
-				final PsiType sType = pair.first;
-				final PsiType tType = pair.second;
+				PsiType sType = pair.first;
+				PsiType tType = pair.second;
 				if(!(sType instanceof PsiWildcardType) && !(tType instanceof PsiWildcardType) && sType != null && tType != null)
 				{
 					addConstraint(new TypeEqualityConstraint(sType, tType));

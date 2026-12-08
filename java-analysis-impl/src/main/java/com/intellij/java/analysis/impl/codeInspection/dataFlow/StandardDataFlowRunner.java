@@ -83,7 +83,7 @@ public class StandardDataFlowRunner {
     if (container != null && (!(container instanceof PsiClass) || PsiUtil.isLocalOrAnonymousClass((PsiClass)container))) {
       PsiElement block = DfaPsiUtil.getTopmostBlockInSameClass(container.getParent());
       if (block != null) {
-        final RunnerResult result;
+        RunnerResult result;
         try {
           myInlining = allowInlining;
           result = analyzeMethod(block, listener);
@@ -93,7 +93,7 @@ public class StandardDataFlowRunner {
         }
         if (result == RunnerResult.OK || result == RunnerResult.CANCELLED) {
           PsiElement topmostBlock = DfaPsiUtil.getTopmostBlockInSameClass(psiBlock);
-          final Collection<DfaMemoryState> closureStates = topmostBlock == null ? List.of() : myInterpreter.getClosures().get(topmostBlock);
+          Collection<DfaMemoryState> closureStates = topmostBlock == null ? List.of() : myInterpreter.getClosures().get(topmostBlock);
           if (allowInlining || !closureStates.isEmpty()) {
             return closureStates;
           }

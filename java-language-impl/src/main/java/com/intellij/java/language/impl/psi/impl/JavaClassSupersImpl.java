@@ -59,11 +59,11 @@ public class JavaClassSupersImpl extends JavaClassSupers
 			{
 				if(lowerBound instanceof PsiClassType)
 				{
-					final PsiClassType.ClassResolveResult result = ((PsiClassType) lowerBound).resolveGenerics();
-					final PsiClass boundClass = result.getElement();
+					PsiClassType.ClassResolveResult result = ((PsiClassType) lowerBound).resolveGenerics();
+					PsiClass boundClass = result.getElement();
 					if(boundClass != null && boundClass.equals(derivedClass))
 					{
-						final PsiSubstitutor substitutor = getSuperSubstitutorWithCaching(boundClass,
+						PsiSubstitutor substitutor = getSuperSubstitutorWithCaching(boundClass,
 								derivedClass, scope, result.getSubstitutor());
 						if(substitutor != null)
 						{

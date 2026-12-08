@@ -56,7 +56,7 @@ public class ClassFileReader {
   private static final String CONSTRUCTOR_NAME = "<init>";
   private boolean myParsingDone;
 
-  public ClassFileReader(File file, SymbolTable symbolTable, @Nullable final byte[] fileContent) {
+  public ClassFileReader(File file, SymbolTable symbolTable, @Nullable byte[] fileContent) {
     mySymbolTable = symbolTable;
     myFile = file;
     myData = fileContent;
@@ -115,7 +115,7 @@ public class ClassFileReader {
       }
     }
 
-    final ClsAttributeTable attributeTable = readAttributes(ptr);
+    ClsAttributeTable attributeTable = readAttributes(ptr);
     mySourceFileName = attributeTable.sourceFile;
     myGenericSignature = attributeTable.genericSignature;
     myRuntimeVisibleAnnotations = attributeTable.runtimeVisibleAnnotations;
@@ -123,7 +123,7 @@ public class ClassFileReader {
     myParsingDone = true;
   }
 
-  private String getSymbol(final int id) throws ClsFormatException {
+  private String getSymbol( int id) throws ClsFormatException {
     try {
       return mySymbolTable.getSymbol(id);
     }
@@ -143,7 +143,7 @@ public class ClassFileReader {
     String descriptor = ClsUtil.readUtf8Info(p);
 
     if (isField) {
-      final ClsAttributeTable attributeTable = readAttributes(ptr);
+      ClsAttributeTable attributeTable = readAttributes(ptr);
       return new FieldInfo(
         getSymbolId(name),
         getSymbolId(descriptor),
@@ -155,7 +155,7 @@ public class ClassFileReader {
       );
     }
     else {
-      final ClsAttributeTable attributeTable = readAttributes(ptr);
+      ClsAttributeTable attributeTable = readAttributes(ptr);
       int[] intExceptions = null;
       if (attributeTable.exceptions != null) {
         intExceptions = ArrayUtil.newIntArray(attributeTable.exceptions.length);
@@ -179,7 +179,7 @@ public class ClassFileReader {
     }
   }
 
-  private int getSymbolId(final String symbol)  throws ClsFormatException{
+  private int getSymbolId( String symbol)  throws ClsFormatException{
     try {
       return mySymbolTable.getId(symbol);
     }
@@ -254,25 +254,25 @@ public class ClassFileReader {
 
   public String getSourceFileName() throws ClsFormatException {
     parseMembers();
-    final String fName = mySourceFileName;
+    String fName = mySourceFileName;
     return fName != null? fName : "";
   }
 
   public String getGenericSignature() throws ClsFormatException {
     parseMembers();
-    final String genericSignature = myGenericSignature;
+    String genericSignature = myGenericSignature;
     return genericSignature != null && !genericSignature.isEmpty() ? genericSignature : null;
   }
 
   public AnnotationConstantValue[] getRuntimeVisibleAnnotations() throws ClsFormatException {
     parseMembers();
-    final AnnotationConstantValue[] annotations = myRuntimeVisibleAnnotations;
+    AnnotationConstantValue[] annotations = myRuntimeVisibleAnnotations;
     return annotations != null? annotations : AnnotationConstantValue.EMPTY_ARRAY;
   }
 
   public AnnotationConstantValue[] getRuntimeInvisibleAnnotations() throws ClsFormatException {
     parseMembers();
-    final AnnotationConstantValue[] annotations = myRuntimeInvisibleAnnotations;
+    AnnotationConstantValue[] annotations = myRuntimeInvisibleAnnotations;
     return annotations != null? annotations : AnnotationConstantValue.EMPTY_ARRAY;
   }
 
@@ -287,10 +287,10 @@ public class ClassFileReader {
     }
     myReferences = new ArrayList<>();
     initConstantPool();
-    final BytePointer ptr = new BytePointer(getData(), 0);
+    BytePointer ptr = new BytePointer(getData(), 0);
     ConstantPoolIterator iterator = new ConstantPoolIterator(ptr);
     while (iterator.hasMoreEntries()) {
-      final int tag = ClsUtil.readU1(ptr);
+      int tag = ClsUtil.readU1(ptr);
       if (tag == ClsUtil.CONSTANT_Fieldref || tag == ClsUtil.CONSTANT_Methodref || tag == ClsUtil.CONSTANT_InterfaceMethodref) {
         //ptr.offset -= 1; // position to the beginning of the structure
         MemberReferenceInfo refInfo = readRefStructure(tag, ptr);
@@ -418,7 +418,7 @@ public class ClassFileReader {
   }
 
   private String readClassInfo(BytePointer ptr) throws ClsFormatException{
-    final int tag = ClsUtil.readU1(ptr);
+    int tag = ClsUtil.readU1(ptr);
     if (tag != ClsUtil.CONSTANT_Class){
       throw new ClsFormatException(CompilerLocalize.classParsingErrorWrongRecordTagExpectedAnother(tag, ClsUtil.CONSTANT_Class).get());
     }
@@ -429,9 +429,9 @@ public class ClassFileReader {
   @SuppressWarnings({"HardCodedStringLiteral"})
   private ClsAttributeTable readAttributes(BytePointer ptr) throws ClsFormatException {
     int count = ClsUtil.readU2(ptr); // attributeCount
-    final ClsAttributeTable attributes = new ClsAttributeTable();
+    ClsAttributeTable attributes = new ClsAttributeTable();
     while (count-- > 0) {
-      final String attrName = readAttributeName(ptr);
+      String attrName = readAttributeName(ptr);
       switch (attrName) {
         case "Exceptions":
           attributes.exceptions = readExceptions(ptr);
@@ -467,15 +467,15 @@ public class ClassFileReader {
   }
 
   private String readAttributeName(BytePointer p) throws ClsFormatException {
-    final BytePointer ptr = new BytePointer(p.bytes, p.offset);
-    final int nameIndex = ClsUtil.readU2(ptr);
+    BytePointer ptr = new BytePointer(p.bytes, p.offset);
+    int nameIndex = ClsUtil.readU2(ptr);
     ptr.offset = getOffsetInConstantPool(nameIndex);
     return ClsUtil.readUtf8Info(ptr);
   }
 
   private static void gotoNextAttribute(BytePointer ptr) throws ClsFormatException {
     ptr.offset += 2; // skip name index
-    final int length = ClsUtil.readU4(ptr);    // important! Do not inline since ptr.offset is also changed inside ClsUtil.readU4() method
+    int length = ClsUtil.readU4(ptr);    // important! Do not inline since ptr.offset is also changed inside ClsUtil.readU4() method
     ptr.offset += length;
   }
 
@@ -487,7 +487,7 @@ public class ClassFileReader {
    }
    */
   private String readSignatureAttribute(BytePointer p) throws ClsFormatException {
-    final BytePointer ptr = new BytePointer(p.bytes, p.offset + 2); // position to the length
+    BytePointer ptr = new BytePointer(p.bytes, p.offset + 2); // position to the length
     if (ClsUtil.readU4(ptr) != 2) {
       return null;
     }
@@ -496,13 +496,13 @@ public class ClassFileReader {
   }
 
   private String[] readExceptions(BytePointer p) throws ClsFormatException{
-    final BytePointer ptr = new BytePointer(p.bytes, p.offset + 6); // position to the count of exceptions
+    BytePointer ptr = new BytePointer(p.bytes, p.offset + 6); // position to the count of exceptions
     int count = ClsUtil.readU2(ptr);
-    final ArrayList<String> array = new ArrayList<>(count);
+    ArrayList<String> array = new ArrayList<>(count);
     while (count-- > 0) {
       int idx = ClsUtil.readU2(ptr);
       if (idx != 0) {
-        final String exceptionClass = readClassInfo(new BytePointer(ptr.bytes, getOffsetInConstantPool(idx)));
+        String exceptionClass = readClassInfo(new BytePointer(ptr.bytes, getOffsetInConstantPool(idx)));
         array.add(exceptionClass);
       }
     }
@@ -517,7 +517,7 @@ public class ClassFileReader {
     ptr.offset = getOffsetInConstantPool(ClsUtil.readU2(ptr));
     String path = ClsUtil.readUtf8Info(ptr);
     // jdk version 1.3.0 puts full path to the source, but later versions store only short name
-    final int slashIndex = path.lastIndexOf('/');
+    int slashIndex = path.lastIndexOf('/');
     if (slashIndex >= 0) {
       path = path.substring(slashIndex + 1, path.length());
     }
@@ -525,7 +525,7 @@ public class ClassFileReader {
   }
 
   private ConstantValue readFieldConstantValue(BytePointer p) throws ClsFormatException{
-    final BytePointer ptr = new BytePointer(p.bytes, p.offset + 2);
+    BytePointer ptr = new BytePointer(p.bytes, p.offset + 2);
     if (ClsUtil.readU4(ptr) != 2) {
       throw new ClsFormatException(); // attribute length must be 2
     }
@@ -534,8 +534,8 @@ public class ClassFileReader {
     return readConstant(ptr);
   }
 
-  private ConstantValue readConstant(final BytePointer ptr) throws ClsFormatException {
-    final int tag = ClsUtil.readU1(ptr);
+  private ConstantValue readConstant( BytePointer ptr) throws ClsFormatException {
+    int tag = ClsUtil.readU1(ptr);
     switch (tag) {
       case ClsUtil.CONSTANT_Integer :
         int value = ClsUtil.readU4(ptr);
@@ -560,17 +560,17 @@ public class ClassFileReader {
   }
 
   private AnnotationConstantValue[] readAnnotations(BytePointer p) throws ClsFormatException {
-    final BytePointer ptr = new BytePointer(p.bytes, p.offset + 6);
+    BytePointer ptr = new BytePointer(p.bytes, p.offset + 6);
     return readAnnotationsArray(ptr);
   }
 
   private AnnotationConstantValue[][] readParameterAnnotations(BytePointer p) throws ClsFormatException {
-    final BytePointer ptr = new BytePointer(p.bytes, p.offset + 6); // position to the number of parameters
-    final int numberOfParams = ClsUtil.readU1(ptr);
+    BytePointer ptr = new BytePointer(p.bytes, p.offset + 6); // position to the number of parameters
+    int numberOfParams = ClsUtil.readU1(ptr);
     if (numberOfParams == 0) {
       return null;
     }
-    final AnnotationConstantValue[][] annotations = new AnnotationConstantValue[numberOfParams][];
+    AnnotationConstantValue[][] annotations = new AnnotationConstantValue[numberOfParams][];
     for (int parameterIndex = 0; parameterIndex < numberOfParams; parameterIndex++) {
       annotations[parameterIndex] = readAnnotationsArray(ptr);
     }
@@ -578,7 +578,7 @@ public class ClassFileReader {
   }
 
   private AnnotationConstantValue[] readAnnotationsArray(BytePointer ptr) throws ClsFormatException {
-    final int numberOfAnnotations = ClsUtil.readU2(ptr);
+    int numberOfAnnotations = ClsUtil.readU2(ptr);
     if (numberOfAnnotations == 0) {
       return AnnotationConstantValue.EMPTY_ARRAY;
     }
@@ -590,14 +590,14 @@ public class ClassFileReader {
   }
 
   private AnnotationConstantValue readAnnotation(BytePointer ptr) throws ClsFormatException {
-    final int classInfoIndex = ClsUtil.readU2(ptr);
-    final String qName = readAnnotationClassName(new BytePointer(ptr.bytes, getOffsetInConstantPool(classInfoIndex)));
-    final List<AnnotationNameValuePair> memberValues = new ArrayList<>();
-    final int numberOfPairs = ClsUtil.readU2(ptr);
+    int classInfoIndex = ClsUtil.readU2(ptr);
+    String qName = readAnnotationClassName(new BytePointer(ptr.bytes, getOffsetInConstantPool(classInfoIndex)));
+    List<AnnotationNameValuePair> memberValues = new ArrayList<>();
+    int numberOfPairs = ClsUtil.readU2(ptr);
     for (int idx = 0; idx < numberOfPairs; idx++) {
-      final int memberNameIndex = ClsUtil.readU2(ptr);
-      final String memberName = ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(memberNameIndex));
-      final ConstantValue memberValue = readAnnotationMemberValue(ptr);
+      int memberNameIndex = ClsUtil.readU2(ptr);
+      String memberName = ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(memberNameIndex));
+      ConstantValue memberValue = readAnnotationMemberValue(ptr);
       memberValues.add(new AnnotationNameValuePair(getSymbolId(memberName), memberValue));
     }
     return new AnnotationConstantValue(getSymbolId(qName), memberValues.toArray(new AnnotationNameValuePair[memberValues.size()]));
@@ -606,7 +606,7 @@ public class ClassFileReader {
   private String readAnnotationClassName(BytePointer ptr) throws ClsFormatException {
     // TODO: need this method because because of incomplete class format spec at the moment of writing
     // it is not clear what structure is expected: CONSTANT_Utf8 or CONSTANT_Class
-    final int tag = ClsUtil.readU1(ptr);
+    int tag = ClsUtil.readU1(ptr);
     if (tag == ClsUtil.CONSTANT_Utf8) {
       return ClsUtil.getTypeText(ptr.bytes, ptr.offset + 2); //skip length
     }
@@ -622,7 +622,7 @@ public class ClassFileReader {
   }
 
   private ConstantValue readAnnotationMemberValue(BytePointer ptr) throws ClsFormatException {
-    final char tag = (char)ClsUtil.readU1(ptr);
+    char tag = (char)ClsUtil.readU1(ptr);
     switch (tag) {
       case 'B':
       case 'C':
@@ -632,39 +632,39 @@ public class ClassFileReader {
       case 'J':
       case 'S':
       case 'Z': {
-        final int valueIndex = ClsUtil.readU2(ptr);
+        int valueIndex = ClsUtil.readU2(ptr);
         return new AnnotationPrimitiveConstantValue(tag, readConstant(new BytePointer(ptr.bytes, getOffsetInConstantPool(valueIndex))));
       }
       case 's': {
-        final int valueIndex = ClsUtil.readU2(ptr);
+        int valueIndex = ClsUtil.readU2(ptr);
         return new StringConstantValue(ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(valueIndex)));
       }
       case 'e': {
-        final int typeNameIndex = ClsUtil.readU2(ptr);
-        final int constantNameIndex = ClsUtil.readU2(ptr);
-        final String typeName = ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(typeNameIndex));
-        final String constantName = ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(constantNameIndex));
+        int typeNameIndex = ClsUtil.readU2(ptr);
+        int constantNameIndex = ClsUtil.readU2(ptr);
+        String typeName = ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(typeNameIndex));
+        String constantName = ClsUtil.readUtf8Info(ptr.bytes, getOffsetInConstantPool(constantNameIndex));
         return new EnumConstantValue(getSymbolId(typeName), getSymbolId(constantName));
       }
       case 'c' : {
-        final int classInfoIndex = ClsUtil.readU2(ptr);
+        int classInfoIndex = ClsUtil.readU2(ptr);
         BytePointer p = new BytePointer(ptr.bytes, getOffsetInConstantPool(classInfoIndex));
-        final int recordTag = ClsUtil.readU1(p);
+        int recordTag = ClsUtil.readU1(p);
         if (recordTag != ClsUtil.CONSTANT_Utf8) {
           throw new ClsFormatException(
             CompilerLocalize.classParsingErrorWrongRecordTagExpectedAnother(recordTag, ClsUtil.CONSTANT_Utf8).get()
           );
         }
         p.offset += 2; //Skip length
-        final String className = ClsUtil.getTypeText(p.bytes, p.offset);
+        String className = ClsUtil.getTypeText(p.bytes, p.offset);
         return new ClassInfoConstantValue(getSymbolId(className));
       }
       case '@' : {
         return readAnnotation(ptr);
       }
       case '[' : {
-        final int numberOfValues = ClsUtil.readU2(ptr);
-        final ConstantValue[] values = new ConstantValue[numberOfValues];
+        int numberOfValues = ClsUtil.readU2(ptr);
+        ConstantValue[] values = new ConstantValue[numberOfValues];
         for (int idx = 0; idx < numberOfValues; idx++) {
           values[idx] = readAnnotationMemberValue(ptr);
         }

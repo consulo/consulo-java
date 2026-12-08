@@ -34,12 +34,12 @@ public abstract class GenericReference extends CachingReference implements Empty
   @Nullable
   private final GenericReferenceProvider myProvider;
 
-  public GenericReference(final GenericReferenceProvider provider) {
+  public GenericReference( GenericReferenceProvider provider) {
     myProvider = provider;
   }
 
-  public void processVariants(final PsiScopeProcessor processor) {
-    final PsiElement context = getContext();
+  public void processVariants( PsiScopeProcessor processor) {
+    PsiElement context = getContext();
     if (context != null) {
       context.processDeclarations(processor, ResolveState.initial(), getElement(), getElement());
     } else if (getContextReference() == null && myProvider != null) {
@@ -50,7 +50,7 @@ public abstract class GenericReference extends CachingReference implements Empty
   @Override
   @Nullable
   public PsiElement handleElementRename(String string) throws IncorrectOperationException {
-    final PsiElement element = getElement();
+    PsiElement element = getElement();
     if (element != null) {
       ElementManipulator<PsiElement> man = ElementManipulators.getManipulator(element);
       if (man != null) {

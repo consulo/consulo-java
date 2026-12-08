@@ -62,17 +62,17 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
   private final ClassInnerStuffCache myInnersCache = new ClassInnerStuffCache(this);
   private volatile String myCachedName;
 
-  public PsiClassImpl(final PsiClassStub stub) {
+  public PsiClassImpl( PsiClassStub stub) {
     this(stub, JavaStubElementTypes.CLASS);
   }
 
-  protected PsiClassImpl(final PsiClassStub stub, final IStubElementType type) {
+  protected PsiClassImpl( PsiClassStub stub, IStubElementType type) {
     super(stub, type);
     putUserData(JavaEnumAugmentProvider.FLAG, Boolean.TRUE);
     addTrace(null);
   }
 
-  public PsiClassImpl(final ASTNode node) {
+  public PsiClassImpl( ASTNode node) {
     super(node);
     putUserData(JavaEnumAugmentProvider.FLAG, Boolean.TRUE);
     addTrace(null);
@@ -118,8 +118,8 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
       @Nullable
       @Override
       public Result<PsiClass> compute() {
-        final JavaPsiImplementationHelper helper = JavaPsiImplementationHelper.getInstance(getProject());
-        final PsiClass result = helper != null ? helper.getOriginalClass(PsiClassImpl.this) : PsiClassImpl.this;
+        JavaPsiImplementationHelper helper = JavaPsiImplementationHelper.getInstance(getProject());
+        PsiClass result = helper != null ? helper.getOriginalClass(PsiClassImpl.this) : PsiClassImpl.this;
         return Result.create(result, PsiModificationTracker.MODIFICATION_COUNT);
       }
     });
@@ -137,7 +137,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public PsiElement getScope() {
-    final PsiClassStub stub = getStub();
+    PsiClassStub stub = getStub();
     if (stub != null) {
       return stub.getParentStub().getPsi();
     }
@@ -161,7 +161,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
     if (name != null) {
       return name;
     }
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub == null) {
       PsiIdentifier identifier = getNameIdentifier();
       name = identifier == null ? null : identifier.getText();
@@ -174,7 +174,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public String getQualifiedName() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.getQualifiedName();
     }
@@ -213,7 +213,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public boolean hasModifierProperty(String name) {
-    final PsiModifierList modlist = getModifierList();
+    PsiModifierList modlist = getModifierList();
     return modlist != null && modlist.hasModifierProperty(name);
   }
 
@@ -265,7 +265,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
   @Override
   @Nullable
   public PsiClass getContainingClass() {
-    final PsiClassStub<?> stub = getGreenStub();
+    PsiClassStub<?> stub = getGreenStub();
     if (stub != null) {
       StubElement<?> parent = stub.getParentStub();
       if (parent instanceof PsiClassLevelDeclarationStatementStub) {
@@ -425,7 +425,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public boolean isDeprecated() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.isDeprecated() || stub.hasDeprecatedAnnotation() && PsiImplUtil.isDeprecatedByAnnotation(this);
     }
@@ -450,7 +450,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public boolean isInterface() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.isInterface();
     }
@@ -461,7 +461,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public boolean isAnnotationType() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.isAnnotationType();
     }
@@ -471,23 +471,23 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
 
   @Override
   public boolean isEnum() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.isEnum();
     }
 
-    final ASTNode keyword = getNode().findChildByRole(ChildRole.CLASS_OR_INTERFACE_KEYWORD);
+    ASTNode keyword = getNode().findChildByRole(ChildRole.CLASS_OR_INTERFACE_KEYWORD);
     return keyword != null && keyword.getElementType() == JavaTokenType.ENUM_KEYWORD;
   }
 
   @Override
   public boolean isRecord() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.isRecord();
     }
 
-    final ASTNode keyword = getNode().findChildByRole(ChildRole.CLASS_OR_INTERFACE_KEYWORD);
+    ASTNode keyword = getNode().findChildByRole(ChildRole.CLASS_OR_INTERFACE_KEYWORD);
     return keyword != null && keyword.getElementType() == JavaTokenType.RECORD_KEYWORD;
   }
 
@@ -535,7 +535,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
   }
 
   private boolean isRenameFileOnRenaming() {
-    final PsiElement parent = getParent();
+    PsiElement parent = getParent();
     if (parent instanceof PsiFile) {
       PsiFile file = (PsiFile) parent;
       String fileName = file.getName();
@@ -551,7 +551,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
   // optimization to not load tree when resolving bases of anonymous and locals
   // if there is no local classes with such name in scope it's possible to use outer scope as context
   @Nullable
-  public PsiElement calcBasesResolveContext(String baseClassName, final PsiElement defaultResolveContext) {
+  public PsiElement calcBasesResolveContext(String baseClassName, PsiElement defaultResolveContext) {
     return calcBasesResolveContext(this, baseClassName, true, defaultResolveContext);
   }
 
@@ -560,9 +560,9 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
       return true;
     }
 
-    final PsiClassStub stub = ((PsiClassImpl) aClass).getGreenStub();
+    PsiClassStub stub = ((PsiClassImpl) aClass).getGreenStub();
     if (stub != null) {
-      final StubElement parentStub = stub.getParentStub();
+      StubElement parentStub = stub.getParentStub();
       return !(parentStub instanceof PsiClassStub || parentStub instanceof PsiFileStub);
     }
 
@@ -581,8 +581,8 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
   }
 
   @Nullable
-  private static PsiElement calcBasesResolveContext(PsiElement scope, String baseClassName, boolean isInitialClass, final PsiElement defaultResolveContext) {
-    final StubElement stub = scope instanceof StubBasedPsiElementBase ? ((StubBasedPsiElementBase<?>) scope).getStub() : null;
+  private static PsiElement calcBasesResolveContext(PsiElement scope, String baseClassName, boolean isInitialClass, PsiElement defaultResolveContext) {
+    StubElement stub = scope instanceof StubBasedPsiElementBase ? ((StubBasedPsiElementBase<?>) scope).getStub() : null;
     if (stub == null || stub instanceof PsiClassStub && ((PsiClassStub) stub).isAnonymousInQualifiedNew()) {
       return scope.getParent();
     }
@@ -599,7 +599,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
       }
     }
 
-    final StubElement parentStub = stub.getParentStub();
+    StubElement parentStub = stub.getParentStub();
     PsiElement psi = parentStub.getPsi();
     if (!(psi instanceof StubBasedPsiElementBase)) {
       LOG.error(stub + " parent is " + parentStub);
@@ -658,7 +658,7 @@ public class PsiClassImpl extends JavaStubPsiElement<PsiClassStub<?>> implements
   }
 
   @Override
-  public boolean isEquivalentTo(final PsiElement another) {
+  public boolean isEquivalentTo( PsiElement another) {
     return PsiClassImplUtil.isClassEquivalentTo(this, another);
   }
 

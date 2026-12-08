@@ -34,7 +34,7 @@ public class PsiTypeResult implements RecalculatableResult {
   private final JavaPsiFacade myFacade;
 
   public PsiTypeResult(PsiType type, Project project) {
-    final PsiType actualType = PsiUtil.convertAnonymousToBaseType(type);
+    PsiType actualType = PsiUtil.convertAnonymousToBaseType(type);
     myTypePointer = SmartTypePointerManager.getInstance(project).createSmartTypePointer(actualType);
     myFacade = JavaPsiFacade.getInstance(project);
   }
@@ -46,11 +46,11 @@ public class PsiTypeResult implements RecalculatableResult {
   @Override
   public boolean equalsToText(String text, PsiElement context) {
     if (text.length() == 0) return false;
-    final PsiType type = getType();
+    PsiType type = getType();
     if (text.equals(type.getCanonicalText())) return true;
     try {
       PsiTypeCastExpression cast = (PsiTypeCastExpression) myFacade.getElementFactory().createExpressionFromText("(" + text + ")a", context);
-      final PsiTypeElement castType = cast.getCastType();
+      PsiTypeElement castType = cast.getCastType();
       return castType != null && castType.getType().equals(type);
     } catch (IncorrectOperationException e) {
       // Indeed, not equal if cannot parse to a type.
@@ -63,12 +63,12 @@ public class PsiTypeResult implements RecalculatableResult {
   }
 
   @Override
-  public void handleFocused(final PsiFile psiFile, final Document document, final int segmentStart, final int segmentEnd) {
+  public void handleFocused( PsiFile psiFile, Document document, int segmentStart, int segmentEnd) {
     JavaTemplateUtilImpl.updateTypeBindings(getType(), psiFile, document, segmentStart, segmentEnd);
   }
 
   @Override
-  public void handleRecalc(final PsiFile psiFile, final Document document, final int segmentStart, final int segmentEnd) {
+  public void handleRecalc( PsiFile psiFile, Document document, int segmentStart, int segmentEnd) {
     JavaTemplateUtilImpl.updateTypeBindings(getType(), psiFile, document, segmentStart, segmentEnd);
   }
 }

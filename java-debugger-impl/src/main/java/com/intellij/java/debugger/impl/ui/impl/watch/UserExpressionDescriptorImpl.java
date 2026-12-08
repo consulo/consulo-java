@@ -67,7 +67,7 @@ public class UserExpressionDescriptorImpl extends EvaluationDescriptor implement
 		return type != null ? type.name() : null;
 	}
 
-	protected PsiCodeFragment getEvaluationCode(final StackFrameContext context) throws EvaluateException
+	protected PsiCodeFragment getEvaluationCode( StackFrameContext context) throws EvaluateException
 	{
 		Pair<PsiElement, PsiType> psiClassAndType = DebuggerUtilsImpl.getPsiClassAndType(myTypeName, myProject);
 		if(psiClassAndType.first == null)
@@ -87,7 +87,7 @@ public class UserExpressionDescriptorImpl extends EvaluationDescriptor implement
 		return myParentDescriptor;
 	}
 
-	protected EvaluationContextImpl getEvaluationContext(final EvaluationContextImpl evaluationContext)
+	protected EvaluationContextImpl getEvaluationContext( EvaluationContextImpl evaluationContext)
 	{
 		return evaluationContext.createEvaluationContext(myParentDescriptor.getValue());
 	}

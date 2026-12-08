@@ -184,7 +184,7 @@ public class DefUseUtil {
     Deque<InstructionState> queue = new ArrayDeque<>(8);
 
     for (int i = states.length - 1; i >= 0; i--) {
-      final InstructionState outerState = states[i];
+      InstructionState outerState = states[i];
       if (outerState.isVisited()) {
         continue;
       }
@@ -259,7 +259,7 @@ public class DefUseUtil {
     return unusedDefs;
   }
 
-  public static PsiElement[] getDefs(PsiCodeBlock body, final PsiVariable def, PsiElement ref) {
+  public static PsiElement[] getDefs(PsiCodeBlock body, PsiVariable def, PsiElement ref) {
     return getDefs(body, def, ref, false);
   }
 
@@ -284,12 +284,12 @@ public class DefUseUtil {
         }
 
         @Override
-        protected void processInstruction(final Set<PsiElement> res, final Instruction instruction, int index) {
+        protected void processInstruction(final Set<PsiElement> res, Instruction instruction, int index) {
           if (instruction instanceof WriteVariableInstruction) {
             WriteVariableInstruction instructionW = (WriteVariableInstruction) instruction;
             if (instructionW.variable == def) {
 
-              final PsiElement element = flow.getElement(index);
+              PsiElement element = flow.getElement(index);
               element.accept(new JavaRecursiveElementWalkingVisitor() {
                 @Override
                 public void visitReferenceExpression(PsiReferenceExpression ref) {
@@ -339,12 +339,12 @@ public class DefUseUtil {
         }
 
         @Override
-        protected void processInstruction(final Set<PsiElement> res, final Instruction instruction, int index) {
+        protected void processInstruction(final Set<PsiElement> res, Instruction instruction, int index) {
           if (instruction instanceof ReadVariableInstruction) {
             ReadVariableInstruction instructionR = (ReadVariableInstruction) instruction;
             if (instructionR.variable == def) {
 
-              final PsiElement element = flow.getElement(index);
+              PsiElement element = flow.getElement(index);
               element.accept(new JavaRecursiveElementWalkingVisitor() {
                 @Override
                 public void visitReferenceExpression(PsiReferenceExpression ref) {
@@ -379,7 +379,7 @@ public class DefUseUtil {
       instructions = flow.getInstructions();
     }
 
-    protected abstract void processInstruction(Set<PsiElement> res, final Instruction instruction, int index);
+    protected abstract void processInstruction(Set<PsiElement> res, Instruction instruction, int index);
 
     protected abstract boolean defs();
 
@@ -406,7 +406,7 @@ public class DefUseUtil {
             visited[index] = true;
 
             if (defs()) {
-              final Instruction instruction = instructions.get(index);
+              Instruction instruction = instructions.get(index);
               processInstruction(res, instruction, index);
               if (instruction instanceof WriteVariableInstruction) {
                 WriteVariableInstruction instructionW = (WriteVariableInstruction) instruction;
@@ -421,12 +421,12 @@ public class DefUseUtil {
               }
             }
 
-            final int nNext = nNext(index);
+            int nNext = nNext(index);
             for (int i = 0; i < nNext; i++) {
-              final int prev = getNext(index, i);
+              int prev = getNext(index, i);
               if (!visited[prev]) {
                 if (!defs()) {
-                  final Instruction instruction = instructions.get(prev);
+                  Instruction instruction = instructions.get(prev);
                   if (instruction instanceof WriteVariableInstruction) {
                     WriteVariableInstruction instructionW = (WriteVariableInstruction) instruction;
                     if (instructionW.variable == def) {
@@ -450,16 +450,16 @@ public class DefUseUtil {
   }
 
 
-  private static IntList[] getBackwardTraces(final List<Instruction> instructions) {
-    final IntList[] states = new IntList[instructions.size()];
+  private static IntList[] getBackwardTraces( List<Instruction> instructions) {
+    IntList[] states = new IntList[instructions.size()];
     for (int i = 0; i < states.length; i++) {
       states[i] = IntLists.newArrayList();
     }
 
     for (int i = 0; i < instructions.size(); i++) {
-      final Instruction instruction = instructions.get(i);
+      Instruction instruction = instructions.get(i);
       for (int j = 0; j != instruction.nNext(); ++j) {
-        final int next = instruction.getNext(i, j);
+        int next = instruction.getNext(i, j);
         if (next < states.length) {
           states[next].add(i);
         }
@@ -545,7 +545,7 @@ public class DefUseUtil {
       if (fromKey.getOffset() >= myInstructions.size()) {
         return;
       }
-      final Instruction instruction = myInstructions.get(fromKey.getOffset());
+      Instruction instruction = myInstructions.get(fromKey.getOffset());
       if (instruction instanceof CallInstruction) {
         int nextOffset = ((CallInstruction) instruction).offset;
         LOG.assertTrue(nextOffset != 0);
@@ -558,7 +558,7 @@ public class DefUseUtil {
         myWalkThroughStack.push(fromKey, nextKey);
       } else {
         for (int no = 0; no != instruction.nNext(); no++) {
-          final int nextOffset = instruction.getNext(fromKey.getOffset(), no);
+          int nextOffset = instruction.getNext(fromKey.getOffset(), no);
           InstructionKey nextKey = fromKey.next(nextOffset);
           myWalkThroughStack.push(fromKey, nextKey);
         }
@@ -575,7 +575,7 @@ public class DefUseUtil {
       }
     }
 
-    static Map<InstructionKey, InstructionState> getStates(final List<Instruction> instructions) {
+    static Map<InstructionKey, InstructionState> getStates( List<Instruction> instructions) {
       return new InstructionStateWalker(instructions).walk();
     }
   }

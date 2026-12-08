@@ -112,13 +112,13 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 	{
 		super.setUp();
 
-		final LocalInspectionTool[] tools = configureLocalInspectionTools();
+		LocalInspectionTool[] tools = configureLocalInspectionTools();
 		for(LocalInspectionTool tool : tools)
 		{
 			enableInspectionTool(tool);
 		}
 
-		final InspectionProfileImpl profile = new InspectionProfileImpl(LightPlatformTestCase.PROFILE)
+		InspectionProfileImpl profile = new InspectionProfileImpl(LightPlatformTestCase.PROFILE)
 		{
 			@Override
 			@Nonnull
@@ -157,7 +157,7 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 			@Override
 			public HighlightDisplayLevel getErrorLevel(@Nonnull HighlightDisplayKey key, PsiElement element)
 			{
-				final InspectionToolWrapper localInspectionTool = myAvailableTools.get(key.toString());
+				InspectionToolWrapper localInspectionTool = myAvailableTools.get(key.toString());
 				return localInspectionTool != null ? localInspectionTool.getDefaultLevel() : HighlightDisplayLevel.WARNING;
 			}
 
@@ -182,7 +182,7 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 		InspectionProjectProfileManager.getInstance(getProject()).setProjectProfile(profile.getName());
 		DaemonCodeAnalyzerImpl daemonCodeAnalyzer = (DaemonCodeAnalyzerImpl) DaemonCodeAnalyzer.getInstance(getProject());
 		daemonCodeAnalyzer.prepareForTest();
-		final StartupManagerImpl startupManager = (StartupManagerImpl) StartupManagerEx.getInstanceEx(getProject());
+		StartupManagerImpl startupManager = (StartupManagerImpl) StartupManagerEx.getInstanceEx(getProject());
 		startupManager.runStartupActivities(UIAccess.get());
 		startupManager.runPostStartupActivities(UIAccess.get());
 		DaemonCodeAnalyzerSettings.getInstance().setImportHintEnabled(false);
@@ -243,16 +243,16 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 		return LocalInspectionTool.EMPTY_ARRAY;
 	}
 
-	protected static LocalInspectionTool[] createLocalInspectionTools(final InspectionToolProvider... provider)
+	protected static LocalInspectionTool[] createLocalInspectionTools( InspectionToolProvider... provider)
 	{
-		final ArrayList<LocalInspectionTool> result = new ArrayList<LocalInspectionTool>();
+		ArrayList<LocalInspectionTool> result = new ArrayList<LocalInspectionTool>();
 		for(InspectionToolProvider toolProvider : provider)
 		{
 			for(Class aClass : toolProvider.getInspectionClasses())
 			{
 				try
 				{
-					final Object tool = aClass.newInstance();
+					Object tool = aClass.newInstance();
 					Assert.assertTrue(tool instanceof LocalInspectionTool);
 					result.add((LocalInspectionTool) tool);
 				}
@@ -339,7 +339,7 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 	}
 
 	@Nonnull
-	protected Collection<HighlightInfo> checkHighlighting(@Nonnull final ExpectedHighlightingData data)
+	protected Collection<HighlightInfo> checkHighlighting(@Nonnull ExpectedHighlightingData data)
 	{
 		data.init();
 		PsiDocumentManager.getInstance(myProject).commitAllDocuments();
@@ -360,7 +360,7 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 		{
 			CacheManager.getInstance(myProject).getFilesWithWord("XXX", UsageSearchContext.IN_COMMENTS, GlobalSearchScope.allScope(myProject), true);
 		}
-		final JavaPsiFacadeEx facade = getJavaFacade();
+		JavaPsiFacadeEx facade = getJavaFacade();
 		if(facade != null)
 		{
 			facade.setAssertOnFileLoadingFilter(myFileTreeAccessFilter, null); // check repository work
@@ -451,7 +451,7 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 	public static List<HighlightInfo> filter(@Nonnull List<HighlightInfo> infos, @Nonnull HighlightSeverity minSeverity)
 	{
 		ArrayList<HighlightInfo> result = new ArrayList<HighlightInfo>();
-		for(final HighlightInfo info : infos)
+		for( HighlightInfo info : infos)
 		{
 			if(info.getSeverity().compareTo(minSeverity) >= 0)
 			{
@@ -494,7 +494,7 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 
 		if(intentionAction == null)
 		{
-			final List<IntentionAction> availableActions = new ArrayList<IntentionAction>();
+			List<IntentionAction> availableActions = new ArrayList<IntentionAction>();
 
 			for(HighlightInfo info : infos)
 			{
@@ -534,11 +534,11 @@ public abstract class DaemonAnalyzerTestCase extends CodeInsightTestCase
 			@Override
 			protected void run(Result<PsiClass> result) throws Throwable
 			{
-				final PsiFileFactory factory = PsiFileFactory.getInstance(getProject());
-				final PsiJavaFile javaFile = (PsiJavaFile) factory.createFileFromText("a.java", JavaFileType.INSTANCE, text);
-				final String qname = javaFile.getClasses()[0].getQualifiedName();
+				PsiFileFactory factory = PsiFileFactory.getInstance(getProject());
+				PsiJavaFile javaFile = (PsiJavaFile) factory.createFileFromText("a.java", JavaFileType.INSTANCE, text);
+				String qname = javaFile.getClasses()[0].getQualifiedName();
 				Assert.assertNotNull(qname);
-				final VirtualFile[] files = ModuleRootManager.getInstance(module).getSourceRoots();
+				VirtualFile[] files = ModuleRootManager.getInstance(module).getSourceRoots();
 				File dir;
 				if(files.length > 0)
 				{

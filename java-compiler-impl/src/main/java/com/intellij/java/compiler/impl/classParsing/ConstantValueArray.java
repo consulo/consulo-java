@@ -32,7 +32,7 @@ public class ConstantValueArray extends ConstantValue{
   }
 
   public ConstantValueArray(DataInput in) throws IOException {
-    final int size = in.readInt();
+    int size = in.readInt();
     myValue = new ConstantValue[size];
     for (int idx = 0; idx < size; idx++) {
       myValue[idx] = MemberInfoExternalizer.loadConstantValue(in);
@@ -54,7 +54,7 @@ public class ConstantValueArray extends ConstantValue{
     if (this == o) return true;
     if (!(o instanceof ConstantValueArray)) return false;
 
-    final ConstantValueArray constantValueArray = (ConstantValueArray)o;
+    ConstantValueArray constantValueArray = (ConstantValueArray)o;
 
     if (!Arrays.equals(myValue, constantValueArray.myValue)) return false;
 

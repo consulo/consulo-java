@@ -53,7 +53,7 @@ public class RefParameterImpl extends RefJavaElementImpl implements RefParameter
 
     myIndex = (short) index;
     myActualValueTemplate = VALUE_UNDEFINED;
-    final RefElementImpl owner = (RefElementImpl) refMethod;
+    RefElementImpl owner = (RefElementImpl) refMethod;
     if (owner != null) {
       owner.add(this);
     }
@@ -154,7 +154,7 @@ public class RefParameterImpl extends RefJavaElementImpl implements RefParameter
   @Override
   public String getExternalName() {
     final String[] result = new String[1];
-    final Runnable runnable = new Runnable() {
+    Runnable runnable = new Runnable() {
       @Override
       public void run() {
         PsiParameter parameter = getElement();
@@ -169,19 +169,19 @@ public class RefParameterImpl extends RefJavaElementImpl implements RefParameter
   }
 
   @Nullable
-  public static RefElement parameterFromExternalName(final RefManager manager, final String fqName) {
-    final int idx = fqName.lastIndexOf(' ');
+  public static RefElement parameterFromExternalName( RefManager manager, String fqName) {
+    int idx = fqName.lastIndexOf(' ');
     if (idx > 0) {
-      final String paramName = fqName.substring(idx + 1);
-      final String method = fqName.substring(0, idx);
-      final RefMethod refMethod = RefMethodImpl.methodFromExternalName(manager, method);
+      String paramName = fqName.substring(idx + 1);
+      String method = fqName.substring(0, idx);
+      RefMethod refMethod = RefMethodImpl.methodFromExternalName(manager, method);
       if (refMethod != null) {
-        final PsiMethod element = (PsiMethod) refMethod.getElement();
-        final PsiParameterList list = element.getParameterList();
-        final PsiParameter[] parameters = list.getParameters();
+        PsiMethod element = (PsiMethod) refMethod.getElement();
+        PsiParameterList list = element.getParameterList();
+        PsiParameter[] parameters = list.getParameters();
         int paramIdx = 0;
         for (PsiParameter parameter : parameters) {
-          final String name = parameter.getName();
+          String name = parameter.getName();
           if (name != null && name.equals(paramName)) {
             return manager.getExtension(RefJavaManager.MANAGER).getParameterReference(parameter, paramIdx, refMethod);
           }
@@ -193,17 +193,17 @@ public class RefParameterImpl extends RefJavaElementImpl implements RefParameter
   }
 
   @Nullable
-  public static PsiParameter findPsiParameter(String fqName, final PsiManager manager) {
-    final int idx = fqName.lastIndexOf(' ');
+  public static PsiParameter findPsiParameter(String fqName, PsiManager manager) {
+    int idx = fqName.lastIndexOf(' ');
     if (idx > 0) {
-      final String paramName = fqName.substring(idx + 1);
-      final String method = fqName.substring(0, idx);
-      final PsiMethod psiMethod = RefMethodImpl.findPsiMethod(manager, method);
+      String paramName = fqName.substring(idx + 1);
+      String method = fqName.substring(0, idx);
+      PsiMethod psiMethod = RefMethodImpl.findPsiMethod(manager, method);
       if (psiMethod != null) {
-        final PsiParameterList list = psiMethod.getParameterList();
-        final PsiParameter[] parameters = list.getParameters();
+        PsiParameterList list = psiMethod.getParameterList();
+        PsiParameter[] parameters = list.getParameters();
         for (PsiParameter parameter : parameters) {
-          final String name = parameter.getName();
+          String name = parameter.getName();
           if (name != null && name.equals(paramName)) {
             return parameter;
           }

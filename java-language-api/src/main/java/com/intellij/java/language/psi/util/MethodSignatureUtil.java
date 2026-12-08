@@ -36,13 +36,13 @@ public class MethodSignatureUtil
 	public static final HashingStrategy<MethodSignatureBackedByPsiMethod> METHOD_BASED_HASHING_STRATEGY = new HashingStrategy<MethodSignatureBackedByPsiMethod>()
 	{
 		@Override
-		public int hashCode(final MethodSignatureBackedByPsiMethod signature)
+		public int hashCode( MethodSignatureBackedByPsiMethod signature)
 		{
 			return signature.getMethod().hashCode();
 		}
 
 		@Override
-		public boolean equals(final MethodSignatureBackedByPsiMethod s1, final MethodSignatureBackedByPsiMethod s2)
+		public boolean equals( MethodSignatureBackedByPsiMethod s1, MethodSignatureBackedByPsiMethod s2)
 		{
 			return s1.getMethod().equals(s2.getMethod());
 		}
@@ -51,7 +51,7 @@ public class MethodSignatureUtil
 	public static final HashingStrategy<MethodSignature> METHOD_PARAMETERS_ERASURE_EQUALITY = new HashingStrategy<MethodSignature>()
 	{
 		@Override
-		public int hashCode(final MethodSignature signature)
+		public int hashCode( MethodSignature signature)
 		{
 			return signature.hashCode();
 		}
@@ -72,8 +72,8 @@ public class MethodSignatureUtil
 	 */
 	public static boolean areOverrideEquivalent(PsiMethod method1, PsiMethod method2)
 	{
-		final int typeParamsLength1 = method1.getTypeParameters().length;
-		final int typeParamsLength2 = method2.getTypeParameters().length;
+		int typeParamsLength1 = method1.getTypeParameters().length;
+		int typeParamsLength2 = method2.getTypeParameters().length;
 		return (typeParamsLength1 == typeParamsLength2 || typeParamsLength1 == 0 || typeParamsLength2 == 0) && areErasedParametersEqual(method1.getSignature(PsiSubstitutor.EMPTY), method2
 				.getSignature(PsiSubstitutor.EMPTY));
 	}
@@ -155,7 +155,7 @@ public class MethodSignatureUtil
 				(method2, method1));
 	}
 
-	private static boolean checkSignaturesEqualInner(MethodSignature subSignature, MethodSignature superSignature, final PsiSubstitutor unifyingSubstitutor)
+	private static boolean checkSignaturesEqualInner(MethodSignature subSignature, MethodSignature superSignature, PsiSubstitutor unifyingSubstitutor)
 	{
 		if(unifyingSubstitutor == null)
 		{
@@ -166,12 +166,12 @@ public class MethodSignatureUtil
 			return false;
 		}
 
-		final PsiType[] subParameterTypes = subSignature.getParameterTypes();
-		final PsiType[] superParameterTypes = superSignature.getParameterTypes();
+		PsiType[] subParameterTypes = subSignature.getParameterTypes();
+		PsiType[] superParameterTypes = superSignature.getParameterTypes();
 		for(int i = 0; i < subParameterTypes.length; i++)
 		{
-			final PsiType type1 = unifyingSubstitutor.substitute(subParameterTypes[i]);
-			final PsiType type2 = unifyingSubstitutor.substitute(superParameterTypes[i]);
+			PsiType type1 = unifyingSubstitutor.substitute(subParameterTypes[i]);
+			PsiType type2 = unifyingSubstitutor.substitute(superParameterTypes[i]);
 			if(!Comparing.equal(type1, type2))
 			{
 				return false;
@@ -183,8 +183,8 @@ public class MethodSignatureUtil
 
 	public static boolean areSignaturesEqualLightweight(MethodSignature sig1, MethodSignature sig2)
 	{
-		final boolean isConstructor1 = sig1.isConstructor();
-		final boolean isConstructor2 = sig2.isConstructor();
+		boolean isConstructor1 = sig1.isConstructor();
+		boolean isConstructor2 = sig2.isConstructor();
 		if(isConstructor1 != isConstructor2)
 		{
 			return false;
@@ -192,16 +192,16 @@ public class MethodSignatureUtil
 
 		if(!isConstructor1 || !(sig1 instanceof HierarchicalMethodSignature || sig2 instanceof HierarchicalMethodSignature))
 		{
-			final String name1 = sig1.getName();
-			final String name2 = sig2.getName();
+			String name1 = sig1.getName();
+			String name2 = sig2.getName();
 			if(!name1.equals(name2))
 			{
 				return false;
 			}
 		}
 
-		final PsiType[] parameterTypes1 = sig1.getParameterTypes();
-		final PsiType[] parameterTypes2 = sig2.getParameterTypes();
+		PsiType[] parameterTypes1 = sig1.getParameterTypes();
+		PsiType[] parameterTypes2 = sig2.getParameterTypes();
 		if(parameterTypes1.length != parameterTypes2.length)
 		{
 			return false;
@@ -210,8 +210,8 @@ public class MethodSignatureUtil
 		// optimization: check for really different types in method parameters
 		for(int i = 0; i < parameterTypes1.length; i++)
 		{
-			final PsiType type1 = parameterTypes1[i];
-			final PsiType type2 = parameterTypes2[i];
+			PsiType type1 = parameterTypes1[i];
+			PsiType type2 = parameterTypes2[i];
 			if(type1 instanceof PsiPrimitiveType != type2 instanceof PsiPrimitiveType)
 			{
 				return false;
@@ -233,18 +233,18 @@ public class MethodSignatureUtil
 		{
 			return false;
 		}
-		final PsiSubstitutor superSubstitutor = TypeConversionUtil.getMaybeSuperClassSubstitutor(superClassCandidate, derivedClass, PsiSubstitutor.EMPTY);
+		PsiSubstitutor superSubstitutor = TypeConversionUtil.getMaybeSuperClassSubstitutor(superClassCandidate, derivedClass, PsiSubstitutor.EMPTY);
 		if(superSubstitutor == null)
 		{
 			return false;
 		}
-		final MethodSignature superSignature = superMethodCandidate.getSignature(superSubstitutor);
-		final MethodSignature derivedSignature = derivedMethod.getSignature(PsiSubstitutor.EMPTY);
+		MethodSignature superSignature = superMethodCandidate.getSignature(superSubstitutor);
+		MethodSignature derivedSignature = derivedMethod.getSignature(PsiSubstitutor.EMPTY);
 		return isSubsignature(superSignature, derivedSignature);
 	}
 
 	@Nullable
-	public static PsiMethod findMethodInSuperClassBySignatureInDerived(final PsiClass aClass, final PsiClass superClass, MethodSignature signature, final boolean checkDeep)
+	public static PsiMethod findMethodInSuperClassBySignatureInDerived( PsiClass aClass, PsiClass superClass, MethodSignature signature, boolean checkDeep)
 	{
 		PsiSubstitutor superSubstitutor = TypeConversionUtil.getSuperClassSubstitutor(superClass, aClass, PsiSubstitutor.EMPTY);
 		return doFindMethodInSuperClassBySignatureInDerived(superClass, superSubstitutor, signature, checkDeep);
@@ -254,11 +254,11 @@ public class MethodSignatureUtil
 	private static PsiMethod doFindMethodInSuperClassBySignatureInDerived(PsiClass superClass,
 			PsiSubstitutor superSubstitutor,
 			MethodSignature signature,
-			final boolean checkDeep)
+			boolean checkDeep)
 	{
-		final String name = signature.getName();
-		final PsiMethod[] methods = superClass.findMethodsByName(name, false);
-		for(final PsiMethod method : methods)
+		String name = signature.getName();
+		PsiMethod[] methods = superClass.findMethodsByName(name, false);
+		for( PsiMethod method : methods)
 		{
 			if(isSubsignature(method.getSignature(superSubstitutor), signature))
 			{
@@ -268,7 +268,7 @@ public class MethodSignatureUtil
 
 		if(checkDeep)
 		{
-			final PsiClass clazz = superClass.getSuperClass();
+			PsiClass clazz = superClass.getSuperClass();
 			if(clazz != null && clazz != superClass)
 			{
 				PsiSubstitutor substitutor1 = TypeConversionUtil.getSuperClassSubstitutor(clazz, superClass, superSubstitutor);
@@ -304,7 +304,7 @@ public class MethodSignatureUtil
 	}
 
 	@Nullable
-	public static PsiMethod findMethodBySuperSignature(PsiClass aClass, MethodSignature methodSignature, final boolean checkBases)
+	public static PsiMethod findMethodBySuperSignature(PsiClass aClass, MethodSignature methodSignature, boolean checkBases)
 	{
 		String name = methodSignature.isConstructor() ? aClass.getName() : methodSignature.getName();
 		List<Pair<PsiMethod, PsiSubstitutor>> pairs = aClass.findMethodsAndTheirSubstitutorsByName(name, checkBases);
@@ -322,7 +322,7 @@ public class MethodSignatureUtil
 	}
 
 	@Nullable
-	public static PsiMethod findMethodBySuperMethod(PsiClass aClass, PsiMethod method, final boolean checkBases)
+	public static PsiMethod findMethodBySuperMethod(PsiClass aClass, PsiMethod method, boolean checkBases)
 	{
 		List<Pair<PsiMethod, PsiSubstitutor>> pairs = aClass.findMethodsAndTheirSubstitutorsByName(method.getName(), checkBases);
 		for(Pair<PsiMethod, PsiSubstitutor> pair : pairs)
@@ -330,8 +330,8 @@ public class MethodSignatureUtil
 			PsiMethod candidate = pair.first;
 			PsiSubstitutor substitutor = pair.second;
 			MethodSignature candidateSignature = candidate.getSignature(substitutor);
-			final PsiClass methodClass = method.getContainingClass();
-			final PsiClass candidateClass = candidate.getContainingClass();
+			PsiClass methodClass = method.getContainingClass();
+			PsiClass candidateClass = candidate.getContainingClass();
 			if(methodClass == null || candidateClass == null)
 			{
 				continue;
@@ -410,20 +410,20 @@ public class MethodSignatureUtil
 			result = result.put(superTypeParameters[i], factory.createType(methodTypeParameter));
 		}
 
-		final PsiSubstitutor methodSubstitutor = methodSignature.getSubstitutor();
+		PsiSubstitutor methodSubstitutor = methodSignature.getSubstitutor();
 
 		//check bounds
 		for(int i = 0; i < methodTypeParameters.length; i++)
 		{
 			PsiTypeParameter methodTypeParameter = methodTypeParameters[i];
 			PsiTypeParameter superTypeParameter = superTypeParameters[i];
-			final Set<PsiType> methodSupers = new HashSet<PsiType>();
+			Set<PsiType> methodSupers = new HashSet<PsiType>();
 			for(PsiClassType methodSuper : methodTypeParameter.getSuperTypes())
 			{
 				methodSupers.add(methodSubstitutor.substitute(methodSuper));
 			}
 
-			final Set<PsiType> superSupers = new HashSet<PsiType>();
+			Set<PsiType> superSupers = new HashSet<PsiType>();
 			for(PsiClassType superSuper : superTypeParameter.getSuperTypes())
 			{
 				superSupers.add(methodSubstitutor.substitute(result.substitute(superSuper)));
@@ -446,14 +446,14 @@ public class MethodSignatureUtil
 			return substitutor2;
 		}
 		Set<PsiTypeParameter> parameters1 = substitutor1.getSubstitutionMap().keySet();
-		final PsiTypeParameter[] typeParameters = parameters1.toArray(new PsiTypeParameter[parameters1.size()]);
+		PsiTypeParameter[] typeParameters = parameters1.toArray(new PsiTypeParameter[parameters1.size()]);
 		for(PsiTypeParameter typeParameter : typeParameters)
 		{
-			final PsiType type = substitutor1.substitute(typeParameter);
+			PsiType type = substitutor1.substitute(typeParameter);
 			PsiType otherSubstituted;
 			if(type instanceof PsiClassType)
 			{
-				final PsiClass resolved = ((PsiClassType) type).resolve();
+				PsiClass resolved = ((PsiClassType) type).resolve();
 				otherSubstituted = resolved instanceof PsiTypeParameter ? substitutor2.substitute((PsiTypeParameter) resolved) : substitutor2.substitute(type);
 			}
 			else
@@ -468,7 +468,7 @@ public class MethodSignatureUtil
 
 	public static PsiMethod[] convertMethodSignaturesToMethods(List<? extends MethodSignatureBackedByPsiMethod> sameNameMethodList)
 	{
-		final PsiMethod[] methods = new PsiMethod[sameNameMethodList.size()];
+		PsiMethod[] methods = new PsiMethod[sameNameMethodList.size()];
 		for(int i = 0; i < sameNameMethodList.size(); i++)
 		{
 			methods[i] = sameNameMethodList.get(i).getMethod();
@@ -496,8 +496,8 @@ public class MethodSignatureUtil
 		{
 			return false;
 		}
-		final PsiType[] subParameterTypes = subSignature.getParameterTypes();
-		final PsiType[] superParameterTypes = superSignature.getParameterTypes();
+		PsiType[] subParameterTypes = subSignature.getParameterTypes();
+		PsiType[] superParameterTypes = superSignature.getParameterTypes();
 		for(int i = 0; i < subParameterTypes.length; i++)
 		{
 			PsiType type1 = subParameterTypes[i];
@@ -532,7 +532,7 @@ public class MethodSignatureUtil
 		{
 
 			//R1, adapted to the type parameters of d2 (§8.4.4), is a subtype of R2.
-			final PsiSubstitutor adaptingSubstitutor = getSuperMethodSignatureSubstitutor(d2, d1);
+			PsiSubstitutor adaptingSubstitutor = getSuperMethodSignatureSubstitutor(d2, d1);
 			if(adaptingSubstitutor != null && r2.isAssignableFrom(adaptingSubstitutor.substitute(r1)))
 			{
 				return true;

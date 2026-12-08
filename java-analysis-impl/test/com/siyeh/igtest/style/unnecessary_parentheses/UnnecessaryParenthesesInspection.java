@@ -9,21 +9,21 @@ public class UnnecessaryParenthesesInspection
 
     public int foo()
     {
-        final String s = "foo" + (3 + 4); // do not warn here
-        final String t = ("foo" + 3) + 4; // but warn here
+        String s = "foo" + (3 + 4); // do not warn here
+        String t = ("foo" + 3) + 4; // but warn here
         return (3); // warn
     }
 
     public void bar()
     {
-        final int x = (3 + 4)*5; // no warn
-        final int q = (3 + 4)-5; // warn
-        final int p = 3 + (4-5); // warn!
-        final int y = 3 + (4*5); // warn
-        final int z = 3 + (4*(3*5)); // 2 warnings
-        final int k = 4 * (3 * 5); // warn
-        final int hash = ((this).hashCode()); // 2 warnings
-        final int hash2 = (("x" + "y").hashCode()); // 1 warning
+        int x = (3 + 4)*5; // no warn
+        int q = (3 + 4)-5; // warn
+        int p = 3 + (4-5); // warn!
+        int y = 3 + (4*5); // warn
+        int z = 3 + (4*(3*5)); // 2 warnings
+        int k = 4 * (3 * 5); // warn
+        int hash = ((this).hashCode()); // 2 warnings
+        int hash2 = (("x" + "y").hashCode()); // 1 warning
         List list = new ArrayList();
         (list.subList(1, 2)).get(0); // warn
     }
@@ -44,15 +44,15 @@ public class UnnecessaryParenthesesInspection
     }
 
     public void commutative() {
-        final int a = 1 - (2 - 3); // no warn;
-        final int b = (1 - 2) - 3; // warn;
+        int a = 1 - (2 - 3); // no warn;
+        int b = (1 - 2) - 3; // warn;
         System.out.println(1 << (1 << 2)); // no warn
     }
 
     public void instanceofTest(Object o) {
         boolean b;
         b = (o instanceof String);
-        final boolean b1 = (b) ? (true) : false;
+        boolean b1 = (b) ? (true) : false;
     }
 
     // http://www.jetbrains.net/jira/browse/IDEADEV-34926
@@ -62,11 +62,11 @@ public class UnnecessaryParenthesesInspection
         private float pageHeight; // in cm.
 
         public void foo() {
-            final float width = getSize().width; // actual width in dots
-            final float height = getSize().height; // actual height in dots
+            float width = getSize().width; // actual width in dots
+            float height = getSize().height; // actual height in dots
 
             // to determine the ratio, do the following:
-            final float ratio;
+            float ratio;
             if (pageWidth != -1) {
                 ratio = pageWidth / (width / (float) resolution * (float) 2.54); // should not warn here
             } else {
@@ -99,13 +99,13 @@ public class UnnecessaryParenthesesInspection
     }
 
   void foo(Object a, boolean b) {
-    final boolean c = b == (a != null);
+    boolean c = b == (a != null);
     String s = "asdf" + (1 + 2 + "asdf");
     boolean d = c == (1 < 3);
   }
 
   private static boolean placeEqualsLastArg(Object place, Object[] args) {
-    final Object[] objects = {(args.length - 1), 1};
+    Object[] objects = {(args.length - 1), 1};
     return args.length > 0 && place.equals(args[(args.length - 1)]);// here are unnecessary parentheses inside args[...]
   }
 

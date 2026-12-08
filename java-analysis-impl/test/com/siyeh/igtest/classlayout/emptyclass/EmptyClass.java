@@ -6,7 +6,7 @@ import java.util.List;
 
 public class EmptyClass {
     {
-      final ArrayList<String> stringList = new ArrayList<String>() {};
+      ArrayList<String> stringList = new ArrayList<String>() {};
       System.out.println("");
     }
 }

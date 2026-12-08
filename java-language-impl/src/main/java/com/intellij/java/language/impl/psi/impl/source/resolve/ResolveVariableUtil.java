@@ -29,7 +29,7 @@ public class ResolveVariableUtil
 	long time1 = System.currentTimeMillis();
     */
 
-		final VariableResolverProcessor processor = new VariableResolverProcessor(ref, ref.getContainingFile());
+		VariableResolverProcessor processor = new VariableResolverProcessor(ref, ref.getContainingFile());
 		PsiScopesUtil.resolveAndWalk(processor, ref, null);
 
     /*
@@ -37,12 +37,12 @@ public class ResolveVariableUtil
     Statistics.resolveVariableTime += (time2 - time1);
     Statistics.resolveVariableCount++;
     */
-		final JavaResolveResult[] result = processor.getResult();
+		JavaResolveResult[] result = processor.getResult();
 		if(result.length != 1)
 		{
 			return null;
 		}
-		final PsiVariable refVar = (PsiVariable) result[0].getElement();
+		PsiVariable refVar = (PsiVariable) result[0].getElement();
 
 		if(problemWithAccess != null)
 		{

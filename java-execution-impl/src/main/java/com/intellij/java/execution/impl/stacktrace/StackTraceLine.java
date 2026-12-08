@@ -38,7 +38,7 @@ public class StackTraceLine {
   protected static final String AT__STR = AT_STR + " ";
   protected static final String INIT_MESSAGE = "<init>";
 
-  public StackTraceLine(Project project, final String line) {
+  public StackTraceLine(Project project, String line) {
     myProject = project;
     myLine = line;
   }
@@ -47,7 +47,7 @@ public class StackTraceLine {
     int index = myLine.indexOf(AT_STR);
     if (index < 0) return null;
     index += AT__STR.length();
-    final int lastDot = getLastDot();
+    int lastDot = getLastDot();
     if (lastDot < 0) return null;
     if (lastDot <= index) return null;
     return myLine.substring(index, lastDot);
@@ -66,14 +66,14 @@ public class StackTraceLine {
   }
 
   public int getLineNumber() throws NumberFormatException {
-    final int close = getCloseBracket();
-    final int lineNumberStart = myLine.lastIndexOf(':') + 1;
+    int close = getCloseBracket();
+    int lineNumberStart = myLine.lastIndexOf(':') + 1;
     if (close < 0 || lineNumberStart < 1) throw new NumberFormatException(myLine);
     return Integer.parseInt(myLine.substring(lineNumberStart, close)) - 1;
   }
 
-  public OpenFileDescriptor getOpenFileDescriptor(final VirtualFile file) {
-    final int lineNumber;
+  public OpenFileDescriptor getOpenFileDescriptor( VirtualFile file) {
+    int lineNumber;
     try {
       lineNumber = getLineNumber();
     } catch (NumberFormatException e) {
@@ -82,34 +82,34 @@ public class StackTraceLine {
     return OpenFileDescriptorFactory.getInstance(myProject).builder(file).line(lineNumber).column(0).build();
   }
 
-  public OpenFileDescriptor getOpenFileDescriptor(final Project project) {
-    final Location<PsiMethod> location = getMethodLocation(project);
+  public OpenFileDescriptor getOpenFileDescriptor( Project project) {
+    Location<PsiMethod> location = getMethodLocation(project);
     if (location == null) return null;
     return getOpenFileDescriptor(location.getPsiElement().getContainingFile().getVirtualFile());
   }
 
   public String getMethodName() {
-    final int lastDot = getLastDot();
+    int lastDot = getLastDot();
     if (lastDot == -1) return null;
     return myLine.substring(getLastDot() + 1, getOpenBracket());
   }
 
-  public Location<PsiMethod> getMethodLocation(final Project project) {
+  public Location<PsiMethod> getMethodLocation( Project project) {
     String className = getClassName();
-    final String methodName = getMethodName();
+    String methodName = getMethodName();
     if (className == null || methodName == null) return null;
-    final int lineNumber;
+    int lineNumber;
     try {
       lineNumber = getLineNumber();
     } catch (NumberFormatException e) {
       return null;
     }
-    final int dollarIndex = className.indexOf('$');
+    int dollarIndex = className.indexOf('$');
     if (dollarIndex != -1) className = className.substring(0, dollarIndex);
     PsiClass psiClass = findClass(project, className, lineNumber);
     if (psiClass == null || (psiClass.getNavigationElement() instanceof PsiCompiledElement)) return null;
     psiClass = (PsiClass) psiClass.getNavigationElement();
-    final PsiMethod psiMethod = getMethodAtLine(psiClass, methodName, lineNumber);
+    PsiMethod psiMethod = getMethodAtLine(psiClass, methodName, lineNumber);
     if (psiMethod != null) {
       return new MethodLineLocation(project, psiMethod, PsiLocation.fromPsiElement(psiClass), lineNumber);
     } else {
@@ -117,26 +117,26 @@ public class StackTraceLine {
     }
   }
 
-  private PsiClass findClass(final Project project, final String className, final int lineNumber) {
+  private PsiClass findClass( Project project, String className, int lineNumber) {
     if (project == null) return null;
-    final PsiManager psiManager = PsiManager.getInstance(project);
+    PsiManager psiManager = PsiManager.getInstance(project);
     if (psiManager == null) return null;
     PsiClass psiClass = JavaPsiFacade.getInstance(psiManager.getProject()).findClass(className, GlobalSearchScope.allScope(project));
     if (psiClass == null || (psiClass.getNavigationElement() instanceof PsiCompiledElement)) return null;
     psiClass = (PsiClass) psiClass.getNavigationElement();
-    final PsiFile psiFile = psiClass.getContainingFile();
+    PsiFile psiFile = psiClass.getContainingFile();
     return PsiTreeUtil.getParentOfType(psiFile.findElementAt(offsetOfLine(psiFile, lineNumber)), PsiClass.class, false);
   }
 
-  private static PsiMethod getMethodAtLine(final PsiClass psiClass, final String methodName, final int lineNumber) {
-    final PsiMethod[] methods;
+  private static PsiMethod getMethodAtLine( PsiClass psiClass, String methodName, int lineNumber) {
+    PsiMethod[] methods;
     if (INIT_MESSAGE.equals(methodName)) methods = psiClass.getConstructors();
     else methods = psiClass.findMethodsByName(methodName, true);
     if (methods.length == 0) return null;
-    final PsiFile psiFile = methods[0].getContainingFile();
-    final int offset = offsetOfLine(psiFile, lineNumber);
+    PsiFile psiFile = methods[0].getContainingFile();
+    int offset = offsetOfLine(psiFile, lineNumber);
     for (int i = 0; i < methods.length; i++) {
-      final PsiMethod method = methods[i];
+      PsiMethod method = methods[i];
       if (method.getTextRange().contains(offset)) return method;
     }
     //if (!methods.hasNext() || location == null) return null;
@@ -152,10 +152,10 @@ public class StackTraceLine {
     return null;
   }
 
-  private static int offsetOfLine(final PsiFile psiFile, final int lineNumber) {
-    final LineTokenizer lineTokenizer = new LineTokenizer(psiFile.getViewProvider().getContents());
+  private static int offsetOfLine( PsiFile psiFile, int lineNumber) {
+    LineTokenizer lineTokenizer = new LineTokenizer(psiFile.getViewProvider().getContents());
     for (int i = 0; i < lineNumber; i++) lineTokenizer.advance();
-    final int offset = lineTokenizer.getOffset();
+    int offset = lineTokenizer.getOffset();
     return offset;
   }
 }

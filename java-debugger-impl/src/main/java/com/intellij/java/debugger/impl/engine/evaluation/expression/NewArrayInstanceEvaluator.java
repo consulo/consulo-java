@@ -111,7 +111,7 @@ class NewArrayInstanceEvaluator implements Evaluator {
       }
     }
     catch (ClassNotLoadedException ex) {
-      final ReferenceType referenceType;
+      ReferenceType referenceType;
       try {
         referenceType = context.isAutoLoadClasses()? debugProcess.loadClass(context, ex.className(), type.classLoader()) : null;
       }

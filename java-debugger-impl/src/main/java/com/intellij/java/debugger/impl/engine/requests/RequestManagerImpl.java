@@ -93,7 +93,7 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 		return myFilterThread;
 	}
 
-	public void setFilterThread(@Nullable final ThreadReference filterThread)
+	public void setFilterThread(@Nullable ThreadReference filterThread)
 	{
 		myFilterThread = filterThread;
 	}
@@ -101,7 +101,7 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 	public Set<EventRequest> findRequests(Requestor requestor)
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
-		final Set<EventRequest> requestSet = myRequestorToBelongedRequests.get(requestor);
+		Set<EventRequest> requestSet = myRequestorToBelongedRequests.get(requestor);
 		if(requestSet == null)
 		{
 			return Collections.emptySet();
@@ -196,13 +196,13 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 			ClassFilter[] classFilters = requestor.getClassFilters();
 			if(DebuggerUtilsEx.getEnabledNumber(classFilters) == 1)
 			{
-				for(final ClassFilter filter : classFilters)
+				for( ClassFilter filter : classFilters)
 				{
 					if(!filter.isEnabled())
 					{
 						continue;
 					}
-					final JVMName jvmClassName = ReadAction.compute(() ->
+					JVMName jvmClassName = ReadAction.compute(() ->
 					{
 						PsiClass psiClass = DebuggerUtils.findClass(filter.getPattern(), myDebugProcess.getProject(), myDebugProcess.getSearchScope());
 						if(psiClass == null)
@@ -240,7 +240,7 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 		registerRequestInternal(requestor, request);
 	}
 
-	public void registerRequestInternal(final Requestor requestor, final EventRequest request)
+	public void registerRequestInternal( Requestor requestor, EventRequest request)
 	{
 		registerRequest(requestor, request);
 		request.putProperty(REQUESTOR, requestor);
@@ -329,16 +329,16 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 		{
 			return;
 		}
-		final Set<EventRequest> requests = myRequestorToBelongedRequests.remove(requestor);
+		Set<EventRequest> requests = myRequestorToBelongedRequests.remove(requestor);
 		if(requests == null)
 		{
 			return;
 		}
-		for(final EventRequest request : requests)
+		for( EventRequest request : requests)
 		{
 			try
 			{
-				final Requestor targetRequestor = (Requestor) request.getProperty(REQUESTOR);
+				Requestor targetRequestor = (Requestor) request.getProperty(REQUESTOR);
 				if(targetRequestor != requestor)
 				{
 					// the same request may be assigned to more than one requestor, but
@@ -383,7 +383,7 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 		}
 	}
 
-	public void callbackOnPrepareClasses(final ClassPrepareRequestor requestor, final SourcePosition classPosition)
+	public void callbackOnPrepareClasses( ClassPrepareRequestor requestor, SourcePosition classPosition)
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
 
@@ -428,7 +428,7 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 		LOG.assertTrue(findRequestor(request) != null);
 		try
 		{
-			final ThreadReference filterThread = myFilterThread;
+			ThreadReference filterThread = myFilterThread;
 			if(filterThread != null)
 			{
 				if(request instanceof BreakpointRequest)
@@ -511,14 +511,14 @@ public class RequestManagerImpl extends DebugProcessAdapterImpl implements Reque
 		myEventRequestManager = myDebugProcess.getVirtualMachineProxy().eventRequestManager();
 	}
 
-	public void processClassPrepared(final ClassPrepareEvent event)
+	public void processClassPrepared( ClassPrepareEvent event)
 	{
 		if(!myDebugProcess.isAttached())
 		{
 			return;
 		}
 
-		final ReferenceType refType = event.referenceType();
+		ReferenceType refType = event.referenceType();
 
 		if(refType instanceof ClassType || refType instanceof InterfaceType)
 		{

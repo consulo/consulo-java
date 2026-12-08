@@ -5,10 +5,10 @@ public class NegatedConditionalInspection
 
     public static void main(String[] args)
     {
-        final boolean foo = baz();
-        final boolean bar = baz();
-        final Object bazoom = new Object();
-        final boolean out = (foo != bar)?bar:foo;
+        boolean foo = baz();
+        boolean bar = baz();
+        Object bazoom = new Object();
+        boolean out = (foo != bar)?bar:foo;
 
     }
 

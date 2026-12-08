@@ -36,13 +36,13 @@ public class RGBColorObjectRender extends ToStringBasedRenderer
 							   EvaluationContext evaluationContext,
 							   DescriptorLabelListener listener) throws EvaluateException
 	{
-		final Value value = descriptor.getValue();
+		Value value = descriptor.getValue();
 		if(value instanceof ObjectReference)
 		{
 			try
 			{
-				final ObjectReference objRef = (ObjectReference) value;
-				final ReferenceType refType = objRef.referenceType();
+				ObjectReference objRef = (ObjectReference) value;
+				ReferenceType refType = objRef.referenceType();
 
 				Integer redValue = ColorObjectRenderer.getFieldValue(refType, objRef, "myRed");
 				Integer greenValue = ColorObjectRenderer.getFieldValue(refType, objRef, "myGreen");

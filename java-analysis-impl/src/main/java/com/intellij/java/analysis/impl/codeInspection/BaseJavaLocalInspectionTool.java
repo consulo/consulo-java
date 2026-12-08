@@ -36,7 +36,7 @@ import consulo.language.psi.PsiElement;
  */
 public abstract class BaseJavaLocalInspectionTool<State> extends AbstractBaseJavaLocalInspectionTool<State> implements CustomSuppressableInspectionTool {
     @Override
-    public SuppressIntentionAction[] getSuppressActions(final PsiElement element) {
+    public SuppressIntentionAction[] getSuppressActions( PsiElement element) {
         return SuppressManager.getInstance().createSuppressActions(HighlightDisplayKey.find(getShortName()));
     }
 

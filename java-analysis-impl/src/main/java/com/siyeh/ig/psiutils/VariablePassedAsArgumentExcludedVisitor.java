@@ -55,17 +55,17 @@ class VariablePassedAsArgumentExcludedVisitor extends JavaRecursiveElementVisito
       return;
     }
     super.visitMethodCallExpression(call);
-    final PsiExpressionList argumentList = call.getArgumentList();
-    final PsiExpression[] arguments = argumentList.getExpressions();
+    PsiExpressionList argumentList = call.getArgumentList();
+    PsiExpression[] arguments = argumentList.getExpressions();
     for (PsiExpression argument : arguments) {
       if (!VariableAccessUtils.mayEvaluateToVariable(argument, variable, myBuilderPattern)) {
         continue;
       }
-      final PsiMethod method = call.resolveMethod();
+      PsiMethod method = call.resolveMethod();
       if (method != null) {
-        final PsiClass aClass = method.getContainingClass();
+        PsiClass aClass = method.getContainingClass();
         if (aClass != null) {
-          final String name = aClass.getQualifiedName();
+          String name = aClass.getQualifiedName();
           if (excludes.contains(name)) {
             continue;
           }
@@ -81,20 +81,20 @@ class VariablePassedAsArgumentExcludedVisitor extends JavaRecursiveElementVisito
       return;
     }
     super.visitNewExpression(newExpression);
-    final PsiExpressionList argumentList = newExpression.getArgumentList();
+    PsiExpressionList argumentList = newExpression.getArgumentList();
     if (argumentList == null) {
       return;
     }
-    final PsiExpression[] arguments = argumentList.getExpressions();
+    PsiExpression[] arguments = argumentList.getExpressions();
     for (PsiExpression argument : arguments) {
       if (!VariableAccessUtils.mayEvaluateToVariable(argument, variable, myBuilderPattern)) {
         continue;
       }
-      final PsiMethod constructor = newExpression.resolveConstructor();
+      PsiMethod constructor = newExpression.resolveConstructor();
       if (constructor != null) {
-        final PsiClass aClass = constructor.getContainingClass();
+        PsiClass aClass = constructor.getContainingClass();
         if (aClass != null) {
-          final String name = aClass.getQualifiedName();
+          String name = aClass.getQualifiedName();
           if (excludes.contains(name)) {
             continue;
           }

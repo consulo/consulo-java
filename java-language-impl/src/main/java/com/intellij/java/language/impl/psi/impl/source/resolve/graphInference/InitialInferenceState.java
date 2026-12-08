@@ -55,8 +55,8 @@ class InitialInferenceState
 		PsiSubstitutor subst = PsiSubstitutor.EMPTY;
 		for(InferenceVariable variable : inferenceVariables)
 		{
-			final PsiType substitute = topInferenceSubstitutor.substitute(variable);
-			final PsiClass aClass = PsiUtil.resolveClassInClassTypeOnly(substitute);
+			PsiType substitute = topInferenceSubstitutor.substitute(variable);
+			PsiClass aClass = PsiUtil.resolveClassInClassTypeOnly(substitute);
 			if(aClass instanceof InferenceVariable)
 			{
 				myInferenceVariables.add((InferenceVariable) aClass);
@@ -77,7 +77,7 @@ class InitialInferenceState
 			InferenceVariable[] parameters = capture.first;
 			for(int i = 0; i < parameters.length; i++)
 			{
-				final PsiType substitute = topInferenceSubstitutor.substitute(parameters[i]);
+				PsiType substitute = topInferenceSubstitutor.substitute(parameters[i]);
 				newParameters[i] = (InferenceVariable) PsiUtil.resolveClassInClassTypeOnly(substitute);
 			}
 			myCaptures.add(Pair.create(newParameters, (PsiClassType) subst.substitute(capture.second)));

@@ -4,8 +4,8 @@ public class EqualsBetweenInconvertibleTypesInspection {
 
     public void foo()
     {
-        final Integer foo = new Integer(3);
-        final Double bar = new Double(3);
+        Integer foo = new Integer(3);
+        Double bar = new Double(3);
         foo.equals(bar);
     }
 }

@@ -68,7 +68,7 @@ public class Cache {
   private final PersistentHashMap<Integer, Boolean> myRemoteQNames;
   private final String myStorePath;
 
-  public Cache(final String storePath, final int cacheSize) throws IOException {
+  public Cache( String storePath, int cacheSize) throws IOException {
     myStorePath = storePath;
     new File(storePath).mkdirs();
 
@@ -91,8 +91,8 @@ public class Cache {
     }, cacheSize);
   }
 
-  private File getOrCreateFile(final String fileName) {
-    final File file = new File(myStorePath, fileName);
+  private File getOrCreateFile( String fileName) {
+    File file = new File(myStorePath, fileName);
     FileUtil.createIfDoesntExist(file);
     return file;
   }
@@ -125,7 +125,7 @@ public class Cache {
 
   public int importClassInfo(ClassFileReader reader, SymbolTable symbolTable) throws ClsFormatException, CacheCorruptedException {
     try {
-      final ClassInfo classInfo = new ClassInfo(reader, symbolTable);
+      ClassInfo classInfo = new ClassInfo(reader, symbolTable);
       myQNameToClassInfoMap.addValue(classInfo.getQualifiedName(), 0, classInfo);
       return classInfo.getQualifiedName();
     } catch (Throwable e) {
@@ -133,11 +133,11 @@ public class Cache {
     }
   }
 
-  public void importClassInfo(Cache fromCache, final int qName) throws CacheCorruptedException {
+  public void importClassInfo(Cache fromCache, int qName) throws CacheCorruptedException {
     try {
-      final ClassInfo classInfo = fromCache.getClassInfo(qName);
+      ClassInfo classInfo = fromCache.getClassInfo(qName);
       if (classInfo != null) {
-        final ClassInfo clone = classInfo.clone();
+        ClassInfo clone = classInfo.clone();
         clone.clearReferences();
         myQNameToClassInfoMap.addValue(classInfo.getQualifiedName(), 0, classInfo);
       }
@@ -147,13 +147,13 @@ public class Cache {
   }
 
   public AnnotationConstantValue[] getRuntimeVisibleAnnotations(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getRuntimeVisibleAnnotations() : AnnotationConstantValue.EMPTY_ARRAY;
   }
 
   public AnnotationConstantValue[] getRuntimeInvisibleAnnotations(int classId) throws CacheCorruptedException {
     try {
-      final ClassInfo classInfo = getClassInfo(classId);
+      ClassInfo classInfo = getClassInfo(classId);
       return classInfo != null ? classInfo.getRuntimeInvisibleAnnotations() : AnnotationConstantValue.EMPTY_ARRAY;
     } catch (Throwable e) {
       throw new CacheCorruptedException(e);
@@ -202,7 +202,7 @@ public class Cache {
 
   public Collection<ReferenceInfo> getReferences(int classId) throws CacheCorruptedException {
     try {
-      final ClassInfo classInfo = getClassInfo(classId);
+      ClassInfo classInfo = getClassInfo(classId);
       return classInfo != null ? Arrays.asList(classInfo.getReferences()) : Collections.<ReferenceInfo>emptyList();
     } catch (Throwable e) {
       throw new CacheCorruptedException(e);
@@ -210,7 +210,7 @@ public class Cache {
   }
 
   public String getSourceFileName(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getSourceFileName() : "";
   }
 
@@ -235,12 +235,12 @@ public class Cache {
   }
 
   public int getSuperQualifiedName(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getSuperQualifiedName() : UNKNOWN;
   }
 
   public String getPath(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getPath() : "";
   }
 
@@ -260,7 +260,7 @@ public class Cache {
   }
 
   public int getGenericSignature(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getGenericSignature() : UNKNOWN;
   }
 
@@ -269,22 +269,22 @@ public class Cache {
   }
 
   public int[] getSuperInterfaces(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getSuperInterfaces() : ArrayUtil.EMPTY_INT_ARRAY;
   }
 
   public int getFlags(int classId) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classId);
+    ClassInfo classInfo = getClassInfo(classId);
     return classInfo != null ? classInfo.getFlags() : UNKNOWN;
   }
 
   public FieldInfo[] getFields(int qName) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(qName);
+    ClassInfo classInfo = getClassInfo(qName);
     return classInfo != null ? classInfo.getFields() : FieldInfo.EMPTY_ARRAY;
   }
 
   @Nullable
-  public FieldInfo findField(final int classDeclarationId, final int name, final int descriptor) throws CacheCorruptedException {
+  public FieldInfo findField( int classDeclarationId, int name, int descriptor) throws CacheCorruptedException {
     try {
       for (FieldInfo fieldInfo : getFields(classDeclarationId)) {
         if (fieldInfo.getName() == name && fieldInfo.getDescriptor() == descriptor) {
@@ -298,7 +298,7 @@ public class Cache {
   }
 
   @Nullable
-  public FieldInfo findFieldByName(final int classDeclarationId, final int name) throws CacheCorruptedException {
+  public FieldInfo findFieldByName( int classDeclarationId, int name) throws CacheCorruptedException {
     try {
       for (FieldInfo fieldInfo : getFields(classDeclarationId)) {
         if (fieldInfo.getName() == name) {
@@ -312,12 +312,12 @@ public class Cache {
   }
 
   public MethodInfo[] getMethods(int classQName) throws CacheCorruptedException {
-    final ClassInfo classInfo = getClassInfo(classQName);
+    ClassInfo classInfo = getClassInfo(classQName);
     return classInfo != null ? classInfo.getMethods() : MethodInfo.EMPTY_ARRAY;
   }
 
   @Nullable
-  public MethodInfo findMethod(final int classQName, final int name, final int descriptor) throws CacheCorruptedException {
+  public MethodInfo findMethod( int classQName, int name, int descriptor) throws CacheCorruptedException {
     try {
       for (MethodInfo methodInfo : getMethods(classQName)) {
         if (methodInfo.getName() == name && methodInfo.getDescriptor() == descriptor) {
@@ -330,9 +330,9 @@ public class Cache {
     }
   }
 
-  public List<MethodInfo> findMethodsByName(final int classDeclarationId, final int name) throws CacheCorruptedException {
+  public List<MethodInfo> findMethodsByName( int classDeclarationId, int name) throws CacheCorruptedException {
     try {
-      final List<MethodInfo> methods = new ArrayList<MethodInfo>();
+      List<MethodInfo> methods = new ArrayList<MethodInfo>();
       for (MethodInfo methodInfo : getMethods(classDeclarationId)) {
         if (methodInfo.getName() == name) {
           methods.add(methodInfo);
@@ -345,7 +345,7 @@ public class Cache {
   }
 
   @Nullable
-  public MethodInfo findMethodsBySignature(final int classDeclarationId, final String signature, SymbolTable symbolTable) throws CacheCorruptedException {
+  public MethodInfo findMethodsBySignature( int classDeclarationId, String signature, SymbolTable symbolTable) throws CacheCorruptedException {
     try {
       for (MethodInfo methodInfo : getMethods(classDeclarationId)) {
         if (signature.equals(JavaCacheUtils.getMethodSignature(symbolTable.getSymbol(methodInfo.getName()), symbolTable.getSymbol(methodInfo.getDescriptor())))) {
@@ -405,7 +405,7 @@ public class Cache {
   /**
    * @NotNull
    */
-  public Dependency[] getBackDependencies(final int classQName) throws CacheCorruptedException {
+  public Dependency[] getBackDependencies( int classQName) throws CacheCorruptedException {
     return myDependencies.getDependencies(classQName);
   }
 
@@ -414,7 +414,7 @@ public class Cache {
       dispose();
     } catch (CacheCorruptedException ignored) {
     } finally {
-      final File[] files = new File(myStorePath).listFiles();
+      File[] files = new File(myStorePath).listFiles();
       if (files != null) {
         for (File file : files) {
           if (!file.isDirectory()) {
@@ -441,9 +441,9 @@ public class Cache {
     }
   }
 
-  public void removeClass(final int qName) throws CacheCorruptedException {
+  public void removeClass( int qName) throws CacheCorruptedException {
     try {
-      final ClassInfo classInfo = getClassInfo(qName);
+      ClassInfo classInfo = getClassInfo(qName);
       if (classInfo == null) {
         return;
       }

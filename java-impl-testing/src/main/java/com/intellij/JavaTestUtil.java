@@ -38,7 +38,8 @@ public class JavaTestUtil {
   }
 
   public static String getRelativeJavaTestDataPath() {
-    final String absolute = getJavaTestDataPath();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String absolute = getJavaTestDataPath();
     return StringUtil.trimStart(absolute, ContainerPathManager.get().getHomePath());
   }
 

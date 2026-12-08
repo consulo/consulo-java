@@ -69,9 +69,9 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
 
   @Override
   public final CandidateInfo resolveConflict(final List<CandidateInfo> conflicts) {
-    final MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(myArgumentsList);
+    MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(myArgumentsList);
     if (properties != null && properties.isApplicabilityCheck()) {
-      final PsiMethod method = properties.getMethod();
+      PsiMethod method = properties.getMethod();
       LOG.error("Recursive conflict resolution for:" + method + "; " +
           myArgumentsList.getText() + "; " +
           "file=" + (method == null ? "<unknown>" : method.getContainingFile()));
@@ -93,7 +93,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       return conflicts.get(0);
     }
 
-    final Map<MethodCandidateInfo, PsiSubstitutor> map = FactoryMap.create(key -> key.getSubstitutor(false));
+    Map<MethodCandidateInfo, PsiSubstitutor> map = FactoryMap.create(key -> key.getSubstitutor(false));
     boolean atLeastOneMatch = checkParametersNumber(conflicts, getActualParametersLength(), map, true);
     if (conflicts.size() == 1) {
       return conflicts.get(0);
@@ -126,7 +126,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       }
     }
 
-    final int applicabilityLevel = checkApplicability(conflicts);
+    int applicabilityLevel = checkApplicability(conflicts);
     if (conflicts.size() == 1) {
       return conflicts.get(0);
     }
@@ -181,17 +181,17 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
                              @MethodCandidateInfo.ApplicabilityLevelConstant int applicabilityLevel,
                              Map<MethodCandidateInfo, PsiSubstitutor> map,
                              LanguageLevel languageLevel) {
-    final boolean applicable = applicabilityLevel > MethodCandidateInfo.ApplicabilityLevel.NOT_APPLICABLE;
+    boolean applicable = applicabilityLevel > MethodCandidateInfo.ApplicabilityLevel.NOT_APPLICABLE;
 
     int conflictsCount = conflicts.size();
     // Specifics
     if (applicable) {
-      final CandidateInfo[] newConflictsArray = conflicts.toArray(new CandidateInfo[conflicts.size()]);
+      CandidateInfo[] newConflictsArray = conflicts.toArray(new CandidateInfo[conflicts.size()]);
       for (int i = 1; i < conflictsCount; i++) {
-        final CandidateInfo method = newConflictsArray[i];
+        CandidateInfo method = newConflictsArray[i];
         for (int j = 0; j < i; j++) {
           ProgressManager.checkCanceled();
-          final CandidateInfo conflict = newConflictsArray[j];
+          CandidateInfo conflict = newConflictsArray[j];
           if (nonComparable(method, conflict, applicabilityLevel == MethodCandidateInfo.ApplicabilityLevel.FIXED_ARITY)) {
             continue;
           }
@@ -221,10 +221,10 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     int maxCheckLevel = -1;
     int[] checkLevels = new int[conflictsCount];
     int index = 0;
-    for (final CandidateInfo conflict : conflicts) {
+    for ( CandidateInfo conflict : conflicts) {
       ProgressManager.checkCanceled();
-      final MethodCandidateInfo method = (MethodCandidateInfo) conflict;
-      final int level = checkAccessible ? getCheckAccessLevel(method) : getCheckStaticLevel(method);
+      MethodCandidateInfo method = (MethodCandidateInfo) conflict;
+      int level = checkAccessible ? getCheckAccessLevel(method) : getCheckStaticLevel(method);
       checkLevels[index++] = level;
       maxCheckLevel = Math.max(maxCheckLevel, level);
     }
@@ -247,15 +247,15 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     Map<MethodSignature, CandidateInfo> signatures = new HashMap<MethodSignature, CandidateInfo>(conflicts.size());
     Set<PsiMethod> superMethods = new HashSet<PsiMethod>();
     for (CandidateInfo conflict : conflicts) {
-      final PsiMethod method = ((MethodCandidateInfo) conflict).getElement();
-      final PsiClass containingClass = method.getContainingClass();
-      final boolean isInterface = containingClass != null && containingClass.isInterface();
+      PsiMethod method = ((MethodCandidateInfo) conflict).getElement();
+      PsiClass containingClass = method.getContainingClass();
+      boolean isInterface = containingClass != null && containingClass.isInterface();
       for (HierarchicalMethodSignature methodSignature : method.getHierarchicalMethodSignature().getSuperSignatures()) {
-        final PsiMethod superMethod = methodSignature.getMethod();
+        PsiMethod superMethod = methodSignature.getMethod();
         if (!isInterface) {
           superMethods.add(superMethod);
         } else {
-          final PsiClass aClass = superMethod.getContainingClass();
+          PsiClass aClass = superMethod.getContainingClass();
           if (aClass != null && !CommonClassNames.JAVA_LANG_OBJECT.equals(aClass.getQualifiedName())) {
             superMethods.add(superMethod);
           }
@@ -325,7 +325,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
 
       if (InheritanceUtil.isInheritorOrSelf(class1, existingClass, true) || InheritanceUtil.isInheritorOrSelf(existingClass, class1, true)) {
         PsiParameter[] parameters = method.getParameterList().getParameters();
-        final PsiParameter[] existingParameters = existingMethod.getParameterList().getParameters();
+        PsiParameter[] existingParameters = existingMethod.getParameterList().getParameters();
         for (int i1 = 0, parametersLength = parameters.length; i1 < parametersLength; i1++) {
           if (parameters[i1].getType() instanceof PsiArrayType && !(existingParameters[i1].getType() instanceof PsiArrayType)) {//prefer more specific type
             signatures.put(signature, info);
@@ -347,10 +347,10 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         // prefer derived class
         signatures.put(signature, info);
       } else {
-        final PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(myArgumentsList, PsiMethodCallExpression.class);
+        PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(myArgumentsList, PsiMethodCallExpression.class);
         if (methodCallExpression != null) {
-          final PsiReferenceExpression expression = methodCallExpression.getMethodExpression();
-          final PsiExpression qualifierExpression = expression.getQualifierExpression();
+          PsiReferenceExpression expression = methodCallExpression.getMethodExpression();
+          PsiExpression qualifierExpression = expression.getQualifierExpression();
           PsiClass currentClass;
           if (qualifierExpression != null) {
             currentClass = PsiUtil.resolveClassInClassTypeOnly(qualifierExpression.getType());
@@ -359,12 +359,12 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
           }
 
           if (currentClass != null && existingClass != null && class1 != null) {
-            final PsiSubstitutor eSubstitutor = TypeConversionUtil.getMaybeSuperClassSubstitutor(existingClass, currentClass, PsiSubstitutor.EMPTY);
-            final PsiSubstitutor cSubstitutor = TypeConversionUtil.getMaybeSuperClassSubstitutor(class1, currentClass, PsiSubstitutor.EMPTY);
+            PsiSubstitutor eSubstitutor = TypeConversionUtil.getMaybeSuperClassSubstitutor(existingClass, currentClass, PsiSubstitutor.EMPTY);
+            PsiSubstitutor cSubstitutor = TypeConversionUtil.getMaybeSuperClassSubstitutor(class1, currentClass, PsiSubstitutor.EMPTY);
             if (eSubstitutor != null && cSubstitutor != null &&
                 MethodSignatureUtil.areSignaturesEqual(existingMethod.getSignature(eSubstitutor), method.getSignature(cSubstitutor))) {
-              final PsiType returnType = eSubstitutor.substitute(existingMethod.getReturnType());
-              final PsiType returnType1 = cSubstitutor.substitute(method.getReturnType());
+              PsiType returnType = eSubstitutor.substitute(existingMethod.getReturnType());
+              PsiType returnType1 = cSubstitutor.substitute(method.getReturnType());
               if (returnType != null && returnType1 != null && !returnType1.equals(returnType)) {
                 if (TypeConversionUtil.isAssignable(returnType, returnType1, false)) {
                   if (class1.isInterface() && !existingClass.isInterface()) {
@@ -411,12 +411,12 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       if (!(conflict instanceof MethodCandidateInfo)) {
         continue;
       }
-      final PsiMethod method = ((MethodCandidateInfo) conflict).getElement();
+      PsiMethod method = ((MethodCandidateInfo) conflict).getElement();
       if (method.hasModifierProperty(PsiModifier.STATIC)) {
         if (conflict.getCurrentFileResolveScope() instanceof PsiImportStaticStatement) {
           continue;
         }
-        final PsiClass containingClass = method.getContainingClass();
+        PsiClass containingClass = method.getContainingClass();
         if (containingClass != null && containingClass.isInterface()) {
           if (qualifierClass == null) {
             qualifierClass = getQualifiedClass(method);
@@ -433,11 +433,11 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
   }
 
   private PsiClass getQualifiedClass(PsiMethod method) {
-    final PsiElement parent = myArgumentsList.getParent();
+    PsiElement parent = myArgumentsList.getParent();
     if (parent instanceof PsiMethodCallExpression) {
-      final PsiExpression expression = ((PsiMethodCallExpression) parent).getMethodExpression().getQualifierExpression();
+      PsiExpression expression = ((PsiMethodCallExpression) parent).getMethodExpression().getQualifierExpression();
       if (expression instanceof PsiReferenceExpression) {
-        final PsiElement resolve = ((PsiReferenceExpression) expression).resolve();
+        PsiElement resolve = ((PsiReferenceExpression) expression).resolve();
         if (resolve instanceof PsiClass) {
           return (PsiClass) resolve;
         }
@@ -452,7 +452,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     return null;
   }
 
-  public boolean checkParametersNumber(List<CandidateInfo> conflicts, final int argumentsCount, Map<MethodCandidateInfo, PsiSubstitutor> map, boolean ignoreIfStaticsProblem) {
+  public boolean checkParametersNumber(List<CandidateInfo> conflicts, int argumentsCount, Map<MethodCandidateInfo, PsiSubstitutor> map, boolean ignoreIfStaticsProblem) {
     boolean atLeastOneMatch = false;
     IntList unmatchedIndices = null;
     for (int i = 0; i < conflicts.size(); i++) {
@@ -465,7 +465,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         continue;
       }
       PsiMethod method = ((MethodCandidateInfo) info).getElement();
-      final int parametersCount = method.getParameterList().getParametersCount();
+      int parametersCount = method.getParameterList().getParametersCount();
       boolean isVarargs = (myLanguageLevel.isAtLeast(LanguageLevel.JDK_1_8) ? ((MethodCandidateInfo) info).isVarargs() : method.isVarArgs()) && parametersCount - 1 <= argumentsCount;
       if (isVarargs || parametersCount == argumentsCount) {
         // remove all unmatched before
@@ -510,7 +510,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     boolean toFilter = false;
     for (CandidateInfo conflict : conflicts) {
       ProgressManager.checkCanceled();
-      @MethodCandidateInfo.ApplicabilityLevelConstant final int level = getPertinentApplicabilityLevel((MethodCandidateInfo) conflict);
+      @MethodCandidateInfo.ApplicabilityLevelConstant int level = getPertinentApplicabilityLevel((MethodCandidateInfo) conflict);
       if (maxApplicabilityLevel > 0 && maxApplicabilityLevel != level) {
         toFilter = true;
       }
@@ -523,7 +523,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       for (Iterator<CandidateInfo> iterator = conflicts.iterator(); iterator.hasNext(); ) {
         ProgressManager.checkCanceled();
         CandidateInfo info = iterator.next();
-        final int level = getPertinentApplicabilityLevel((MethodCandidateInfo) info);
+        int level = getPertinentApplicabilityLevel((MethodCandidateInfo) info);
         if (level < maxApplicabilityLevel) {
           iterator.remove();
         }
@@ -568,25 +568,25 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
                                    LanguageLevel languageLevel) {
     PsiMethod method1 = info1.getElement();
     PsiMethod method2 = info2.getElement();
-    final PsiClass class1 = method1.getContainingClass();
-    final PsiClass class2 = method2.getContainingClass();
+    PsiClass class1 = method1.getContainingClass();
+    PsiClass class2 = method2.getContainingClass();
 
-    final PsiParameter[] params1 = method1.getParameterList().getParameters();
-    final PsiParameter[] params2 = method2.getParameterList().getParameters();
+    PsiParameter[] params1 = method1.getParameterList().getParameters();
+    PsiParameter[] params2 = method2.getParameterList().getParameters();
 
-    final PsiTypeParameter[] typeParameters1 = method1.getTypeParameters();
-    final PsiTypeParameter[] typeParameters2 = method2.getTypeParameters();
-    final PsiSubstitutor classSubstitutor1 = getSubstitutor(info1, map); //substitutions for method type parameters will be ignored
-    final PsiSubstitutor classSubstitutor2 = getSubstitutor(info2, map);
+    PsiTypeParameter[] typeParameters1 = method1.getTypeParameters();
+    PsiTypeParameter[] typeParameters2 = method2.getTypeParameters();
+    PsiSubstitutor classSubstitutor1 = getSubstitutor(info1, map); //substitutions for method type parameters will be ignored
+    PsiSubstitutor classSubstitutor2 = getSubstitutor(info2, map);
 
     //process all arguments of varargs call
     //todo check method reference actual params length
-    final int argsLength = languageLevel.isAtLeast(LanguageLevel.JDK_1_8) && (method1.isVarArgs() || method2.isVarArgs()) ? getActualParametersLength() : 0;
-    final int max = Math.max(Math.max(params1.length, params2.length), argsLength);
+    int argsLength = languageLevel.isAtLeast(LanguageLevel.JDK_1_8) && (method1.isVarArgs() || method2.isVarArgs()) ? getActualParametersLength() : 0;
+    int max = Math.max(Math.max(params1.length, params2.length), argsLength);
     PsiType[] types1 = PsiType.createArray(max);
     PsiType[] types2 = PsiType.createArray(max);
     boolean[] varargs = new boolean[max];
-    final boolean varargsPosition = applicabilityLevel == MethodCandidateInfo.ApplicabilityLevel.VARARGS;
+    boolean varargsPosition = applicabilityLevel == MethodCandidateInfo.ApplicabilityLevel.VARARGS;
     for (int i = 0; i < max; i++) {
       ProgressManager.checkCanceled();
       PsiType type1 = params1.length > 0 ? params1[Math.min(i, params1.length - 1)].getType() : null;
@@ -611,15 +611,15 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     boolean sameBoxing = true;
     boolean[] boxingHappened = new boolean[2];
 
-    final PsiExpression[] args = myArgumentsList instanceof PsiExpressionList ? ((PsiExpressionList) myArgumentsList).getExpressions() : null;
+    PsiExpression[] args = myArgumentsList instanceof PsiExpressionList ? ((PsiExpressionList) myArgumentsList).getExpressions() : null;
 
     for (int i = 0; i < types1.length; i++) {
       ProgressManager.checkCanceled();
       if (varargs[i]) {
         continue;
       }
-      final PsiExpression arg = args != null && i < args.length ? args[i] : null;
-      final PsiType argType = myActualParameterTypes != null && i < getActualParametersLength() ? myActualParameterTypes[i] : null;
+      PsiExpression arg = args != null && i < args.length ? args[i] : null;
+      PsiType argType = myActualParameterTypes != null && i < getActualParametersLength() ? myActualParameterTypes[i] : null;
       if (arg == null && argType == null) {
         continue;
       }
@@ -645,21 +645,21 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     }
 
     if (sameBoxing) {
-      final PsiSubstitutor siteSubstitutor1 = info1.getSiteSubstitutor();
-      final PsiSubstitutor siteSubstitutor2 = info2.getSiteSubstitutor();
+      PsiSubstitutor siteSubstitutor1 = info1.getSiteSubstitutor();
+      PsiSubstitutor siteSubstitutor2 = info2.getSiteSubstitutor();
 
-      final PsiType[] types2AtSite = typesAtSite(types2, siteSubstitutor2);
-      final PsiType[] types1AtSite = typesAtSite(types1, siteSubstitutor1);
+      PsiType[] types2AtSite = typesAtSite(types2, siteSubstitutor2);
+      PsiType[] types1AtSite = typesAtSite(types1, siteSubstitutor1);
 
-      final PsiSubstitutor methodSubstitutor1 = calculateMethodSubstitutor(typeParameters1, method1, siteSubstitutor1, types1, types2AtSite, languageLevel);
+      PsiSubstitutor methodSubstitutor1 = calculateMethodSubstitutor(typeParameters1, method1, siteSubstitutor1, types1, types2AtSite, languageLevel);
       boolean applicable12 = isApplicableTo(types2AtSite, method1, languageLevel, varargsPosition, methodSubstitutor1, method2, siteSubstitutor2);
 
-      final PsiSubstitutor methodSubstitutor2 = calculateMethodSubstitutor(typeParameters2, method2, siteSubstitutor2, types2, types1AtSite, languageLevel);
+      PsiSubstitutor methodSubstitutor2 = calculateMethodSubstitutor(typeParameters2, method2, siteSubstitutor2, types2, types1AtSite, languageLevel);
       boolean applicable21 = isApplicableTo(types1AtSite, method2, languageLevel, varargsPosition, methodSubstitutor2, method1, siteSubstitutor1);
 
       if (!myLanguageLevel.isAtLeast(LanguageLevel.JDK_1_8)) {
-        final boolean typeArgsApplicable12 = GenericsUtil.isTypeArgumentsApplicable(typeParameters1, methodSubstitutor1, myArgumentsList, !applicable21);
-        final boolean typeArgsApplicable21 = GenericsUtil.isTypeArgumentsApplicable(typeParameters2, methodSubstitutor2, myArgumentsList, !applicable12);
+        boolean typeArgsApplicable12 = GenericsUtil.isTypeArgumentsApplicable(typeParameters1, methodSubstitutor1, myArgumentsList, !applicable21);
+        boolean typeArgsApplicable21 = GenericsUtil.isTypeArgumentsApplicable(typeParameters2, methodSubstitutor2, myArgumentsList, !applicable12);
 
         if (!typeArgsApplicable12) {
           applicable12 = false;
@@ -680,8 +680,8 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         }
 
         //from 15.12.2.5 Choosing the Most Specific Method: concrete = nonabstract or default
-        final boolean abstract1 = method1.hasModifierProperty(PsiModifier.ABSTRACT) || method1.hasModifierProperty(PsiModifier.DEFAULT);
-        final boolean abstract2 = method2.hasModifierProperty(PsiModifier.ABSTRACT) || method2.hasModifierProperty(PsiModifier.DEFAULT);
+        boolean abstract1 = method1.hasModifierProperty(PsiModifier.ABSTRACT) || method1.hasModifierProperty(PsiModifier.DEFAULT);
+        boolean abstract2 = method2.hasModifierProperty(PsiModifier.ABSTRACT) || method2.hasModifierProperty(PsiModifier.DEFAULT);
         if (abstract1 && !abstract2) {
           return Specifics.SECOND;
         }
@@ -690,8 +690,8 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         }
 
         if (abstract1 && abstract2 && MethodSignatureUtil.areOverrideEquivalent(method1, method2)) {
-          final PsiType returnType1 = method1.getReturnType();
-          final PsiType returnType2 = method2.getReturnType();
+          PsiType returnType1 = method1.getReturnType();
+          PsiType returnType2 = method2.getReturnType();
           if (returnType1 != null && returnType2 != null && returnType1.isAssignableFrom(returnType2)) {
             return Specifics.SECOND;
           }
@@ -699,10 +699,10 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         }
       }
     } else if (varargsPosition) {
-      final PsiType lastParamType1 = classSubstitutor1.substitute(types1[types1.length - 1]);
-      final PsiType lastParamType2 = classSubstitutor2.substitute(types2[types1.length - 1]);
-      final boolean assignable1 = TypeConversionUtil.isAssignable(lastParamType2, lastParamType1);
-      final boolean assignable2 = TypeConversionUtil.isAssignable(lastParamType1, lastParamType2);
+      PsiType lastParamType1 = classSubstitutor1.substitute(types1[types1.length - 1]);
+      PsiType lastParamType2 = classSubstitutor2.substitute(types2[types1.length - 1]);
+      boolean assignable1 = TypeConversionUtil.isAssignable(lastParamType2, lastParamType1);
+      boolean assignable2 = TypeConversionUtil.isAssignable(lastParamType1, lastParamType2);
       if (assignable1 && !assignable2) {
         return Specifics.FIRST;
       }
@@ -723,8 +723,8 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       }
     }
 
-    final boolean varargs1 = info1.isVarargs();
-    final boolean varargs2 = info2.isVarargs();
+    boolean varargs1 = info1.isVarargs();
+    boolean varargs2 = info2.isVarargs();
     if (varargs1 ^ varargs2) {
       return varargs1 ? Specifics.SECOND : Specifics.FIRST;
     }
@@ -734,7 +734,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
 
   private static boolean isBoxingUsed(PsiType parameterType, @Nullable PsiType argType, PsiExpression arg) {
     ProgressManager.checkCanceled();
-    final boolean isExpressionTypePrimitive = argType != null ? argType instanceof PsiPrimitiveType : PsiPolyExpressionUtil.isExpressionOfPrimitiveType(arg);
+    boolean isExpressionTypePrimitive = argType != null ? argType instanceof PsiPrimitiveType : PsiPolyExpressionUtil.isExpressionOfPrimitiveType(arg);
     return parameterType instanceof PsiPrimitiveType ^ isExpressionTypePrimitive;
   }
 
@@ -752,16 +752,16 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
                                  PsiMethod method2,
                                  final PsiSubstitutor siteSubstitutor1) {
     if (languageLevel.isAtLeast(LanguageLevel.JDK_1_8) && method1.getTypeParameters().length > 0 && myArgumentsList instanceof PsiExpressionList) {
-      final PsiElement parent = myArgumentsList.getParent();
+      PsiElement parent = myArgumentsList.getParent();
       if (parent instanceof PsiCallExpression) {
         return InferenceSession.isMoreSpecific(method2, method1, siteSubstitutor1, ((PsiExpressionList) myArgumentsList).getExpressions(), myArgumentsList, varargsPosition);
       }
     }
-    final PsiUtil.ApplicabilityChecker applicabilityChecker = new PsiUtil.ApplicabilityChecker() {
+    PsiUtil.ApplicabilityChecker applicabilityChecker = new PsiUtil.ApplicabilityChecker() {
       @Override
       public boolean isApplicable(PsiType left, PsiType right, boolean allowUncheckedConversion, int argId) {
         if (right instanceof PsiClassType) {
-          final PsiClass rightClass = ((PsiClassType) right).resolve();
+          PsiClass rightClass = ((PsiClassType) right).resolve();
           if (rightClass instanceof PsiTypeParameter) {
             right = new PsiImmediateClassType(rightClass, siteSubstitutor1);
           }
@@ -769,7 +769,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         return languageLevel.isAtLeast(LanguageLevel.JDK_1_8) ? isTypeMoreSpecific(left, right, argId) : TypeConversionUtil.isAssignable(left, right, allowUncheckedConversion);
       }
     };
-    final int applicabilityLevel = PsiUtil.getApplicabilityLevel(method1, methodSubstitutor1, types2AtSite, languageLevel, false, varargsPosition, applicabilityChecker);
+    int applicabilityLevel = PsiUtil.getApplicabilityLevel(method1, methodSubstitutor1, types2AtSite, languageLevel, false, varargsPosition, applicabilityChecker);
     return applicabilityLevel > MethodCandidateInfo.ApplicabilityLevel.NOT_APPLICABLE;
   }
 
@@ -782,7 +782,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       return true;
     }
     if (myArgumentsList instanceof PsiExpressionList) {
-      final PsiExpression[] expressions = ((PsiExpressionList) myArgumentsList).getExpressions();
+      PsiExpression[] expressions = ((PsiExpressionList) myArgumentsList).getExpressions();
       if (argId < expressions.length) {
         return isFunctionalTypeMoreSpecific(expressions[argId], right, left);
       }
@@ -791,7 +791,7 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
   }
 
   private static PsiType[] typesAtSite(PsiType[] types1, PsiSubstitutor siteSubstitutor1) {
-    final PsiType[] types = PsiType.createArray(types1.length);
+    PsiType[] types = PsiType.createArray(types1.length);
     for (int i = 0; i < types1.length; i++) {
       types[i] = siteSubstitutor1.substitute(types1[i]);
     }
@@ -811,16 +811,16 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
       if (!substitutor.getSubstitutionMap().containsKey(typeParameter)) {
         PsiType type = siteSubstitutor.substitute(typeParameter);
         if (type instanceof PsiClassType && typeParameter.getOwner() == method) {
-          final PsiClass aClass = ((PsiClassType) type).resolve();
+          PsiClass aClass = ((PsiClassType) type).resolve();
           if (aClass instanceof PsiTypeParameter && ((PsiTypeParameter) aClass).getOwner() == method) {
             type = TypeConversionUtil.erasure(type, siteSubstitutor);
           }
         }
         substitutor = substitutor.put(typeParameter, type);
       } else {
-        final PsiType type = substitutor.substitute(typeParameter);
+        PsiType type = substitutor.substitute(typeParameter);
         if (type instanceof PsiClassType) {
-          final PsiClass aClass = ((PsiClassType) type).resolve();
+          PsiClass aClass = ((PsiClassType) type).resolve();
           if (aClass instanceof PsiTypeParameter) {
             substitutor = substitutor.put(typeParameter, JavaPsiFacade.getElementFactory(aClass.getProject()).createType(aClass, siteSubstitutor));
           }
@@ -830,19 +830,19 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
     return substitutor;
   }
 
-  public void checkPrimitiveVarargs(List<CandidateInfo> conflicts, final int argumentsCount) {
+  public void checkPrimitiveVarargs(List<CandidateInfo> conflicts, int argumentsCount) {
     if (JavaVersionService.getInstance().isAtLeast(myArgumentsList, JavaSdkVersion.JDK_1_7)) {
       return;
     }
     CandidateInfo objectVararg = null;
     for (CandidateInfo conflict : conflicts) {
       ProgressManager.checkCanceled();
-      final PsiMethod method = (PsiMethod) conflict.getElement();
-      final int parametersCount = method.getParameterList().getParametersCount();
+      PsiMethod method = (PsiMethod) conflict.getElement();
+      int parametersCount = method.getParameterList().getParametersCount();
       if (method.isVarArgs() && parametersCount - 1 == argumentsCount) {
-        final PsiType type = method.getParameterList().getParameters()[parametersCount - 1].getType();
-        final PsiType componentType = ((PsiArrayType) type).getComponentType();
-        final PsiClassType classType = PsiType.getJavaLangObject(method.getManager(), GlobalSearchScope.allScope(method.getProject()));
+        PsiType type = method.getParameterList().getParameters()[parametersCount - 1].getType();
+        PsiType componentType = ((PsiArrayType) type).getComponentType();
+        PsiClassType classType = PsiType.getJavaLangObject(method.getManager(), GlobalSearchScope.allScope(method.getProject()));
         if (Comparing.equal(componentType, classType)) {
           objectVararg = conflict;
         }
@@ -854,9 +854,9 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
         ProgressManager.checkCanceled();
         PsiMethod method = (PsiMethod) conflict.getElement();
         if (method != objectVararg && method.isVarArgs()) {
-          final int paramsCount = method.getParameterList().getParametersCount();
-          final PsiType type = method.getParameterList().getParameters()[paramsCount - 1].getType();
-          final PsiType componentType = ((PsiArrayType) type).getComponentType();
+          int paramsCount = method.getParameterList().getParametersCount();
+          PsiType type = method.getParameterList().getParameters()[paramsCount - 1].getType();
+          PsiType componentType = ((PsiArrayType) type).getComponentType();
           if (argumentsCount == paramsCount - 1 && componentType instanceof PsiPrimitiveType) {
             conflicts.remove(objectVararg);
             break;

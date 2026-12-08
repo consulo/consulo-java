@@ -49,7 +49,8 @@ public class ManifestParser implements PsiParser {
 
   public ASTNode parse(IElementType root, PsiBuilder builder, LanguageVersion languageVersion) {
     builder.setDebugMode(ApplicationProperties.isInSandbox());
-    final PsiBuilder.Marker rootMarker = builder.mark();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiBuilder.Marker rootMarker = builder.mark();
 
     while (!builder.eof()) {
       parse(builder);
@@ -73,7 +74,8 @@ public class ManifestParser implements PsiParser {
       sectionMarker = builder.mark();
     }
 
-    final IElementType tokenType = builder.getTokenType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IElementType tokenType = builder.getTokenType();
     if (tokenType == ManifestTokenType.HEADER_NAME) {
       parseHeaderName(builder);
     }

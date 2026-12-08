@@ -44,7 +44,7 @@ public class ExpressionEvaluatorImpl implements ExpressionEvaluator
 
 	// EvaluationContextImpl should be at the same stackFrame as it was in the call to EvaluatorBuilderImpl.build
 	@Override
-	public Value evaluate(final EvaluationContext context) throws EvaluateException
+	public Value evaluate( EvaluationContext context) throws EvaluateException
 	{
 		if(!context.getDebugProcess().isAttached())
 		{

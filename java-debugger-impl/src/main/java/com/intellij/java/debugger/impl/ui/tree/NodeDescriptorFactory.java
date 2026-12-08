@@ -35,5 +35,5 @@ public interface NodeDescriptorFactory {
 
   LocalVariableDescriptor getLocalVariableDescriptor(NodeDescriptor parent, LocalVariableProxy local);
 
-  UserExpressionDescriptor getUserExpressionDescriptor(NodeDescriptor parent, final DescriptorData<UserExpressionDescriptor> data);
+  UserExpressionDescriptor getUserExpressionDescriptor(NodeDescriptor parent, DescriptorData<UserExpressionDescriptor> data);
 }

@@ -50,7 +50,7 @@ public class JavaTestFixtureFactoryImpl extends JavaTestFixtureFactory {
   }
 
   public static class MyJavaModuleFixtureBuilderImpl extends JavaModuleFixtureBuilderImpl {
-    public MyJavaModuleFixtureBuilderImpl(final TestFixtureBuilder<? extends IdeaProjectTestFixture> testFixtureBuilder) {
+    public MyJavaModuleFixtureBuilderImpl( TestFixtureBuilder<? extends IdeaProjectTestFixture> testFixtureBuilder) {
       super(testFixtureBuilder);
     }
 

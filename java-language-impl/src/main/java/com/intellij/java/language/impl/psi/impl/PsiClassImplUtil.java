@@ -104,30 +104,30 @@ public class PsiClassImplUtil {
     }
 
     @Nullable
-    public static PsiMethod findMethodBySignature(PsiClass aClass, PsiMethod patternMethod, final boolean checkBases) {
-        final List<PsiMethod> result = findMethodsBySignature(aClass, patternMethod, checkBases, true);
+    public static PsiMethod findMethodBySignature(PsiClass aClass, PsiMethod patternMethod, boolean checkBases) {
+        List<PsiMethod> result = findMethodsBySignature(aClass, patternMethod, checkBases, true);
         return result.isEmpty() ? null : result.get(0);
     }
 
     // ----------------------------- findMethodsBySignature -----------------------------------
 
-    public static PsiMethod[] findMethodsBySignature(PsiClass aClass, PsiMethod patternMethod, final boolean checkBases) {
+    public static PsiMethod[] findMethodsBySignature(PsiClass aClass, PsiMethod patternMethod, boolean checkBases) {
         List<PsiMethod> methods = findMethodsBySignature(aClass, patternMethod, checkBases, false);
         return methods.toArray(new PsiMethod[methods.size()]);
     }
 
     private static List<PsiMethod> findMethodsBySignature(PsiClass aClass, PsiMethod patternMethod, boolean checkBases, boolean stopOnFirst) {
-        final PsiMethod[] methodsByName = aClass.findMethodsByName(patternMethod.getName(), checkBases);
+        PsiMethod[] methodsByName = aClass.findMethodsByName(patternMethod.getName(), checkBases);
         if (methodsByName.length == 0) {
             return Collections.emptyList();
         }
-        final List<PsiMethod> methods = new SmartList<PsiMethod>();
-        final MethodSignature patternSignature = patternMethod.getSignature(PsiSubstitutor.EMPTY);
-        for (final PsiMethod method : methodsByName) {
-            final PsiClass superClass = method.getContainingClass();
-            final PsiSubstitutor substitutor = checkBases && !aClass.equals(superClass) && superClass != null ? TypeConversionUtil.getSuperClassSubstitutor(superClass, aClass, PsiSubstitutor.EMPTY)
+        List<PsiMethod> methods = new SmartList<PsiMethod>();
+        MethodSignature patternSignature = patternMethod.getSignature(PsiSubstitutor.EMPTY);
+        for ( PsiMethod method : methodsByName) {
+            PsiClass superClass = method.getContainingClass();
+            PsiSubstitutor substitutor = checkBases && !aClass.equals(superClass) && superClass != null ? TypeConversionUtil.getSuperClassSubstitutor(superClass, aClass, PsiSubstitutor.EMPTY)
                 : PsiSubstitutor.EMPTY;
-            final MethodSignature signature = method.getSignature(substitutor);
+            MethodSignature signature = method.getSignature(substitutor);
             if (signature.equals(patternSignature)) {
                 methods.add(method);
                 if (stopOnFirst) {
@@ -189,7 +189,7 @@ public class PsiClassImplUtil {
     private static <T extends PsiMember> List<T> getAllByMap(PsiClass aClass, MemberType type) {
         List<Pair<T, PsiSubstitutor>> pairs = getAllWithSubstitutorsByMap(aClass, type);
 
-        final List<T> ret = new ArrayList<T>(pairs.size());
+        List<T> ret = new ArrayList<T>(pairs.size());
         //noinspection ForLoopReplaceableByForEach
         for (int i = 0; i < pairs.size(); i++) {
             Pair<T, PsiSubstitutor> pair = pairs.get(i);
@@ -262,12 +262,12 @@ public class PsiClassImplUtil {
         if (aClass instanceof PsiAnonymousClass) {
             return new LocalSearchScope(aClass);
         }
-        final GlobalSearchScope maximalUseScope = ResolveScopeManager.getElementUseScope(aClass);
+        GlobalSearchScope maximalUseScope = ResolveScopeManager.getElementUseScope(aClass);
         PsiFile file = aClass.getContainingFile();
         if (PsiImplUtil.isInServerPage(file)) {
             return maximalUseScope;
         }
-        final PsiClass containingClass = aClass.getContainingClass();
+        PsiClass containingClass = aClass.getContainingClass();
         if (aClass.hasModifierProperty(PsiModifier.PUBLIC) || aClass.hasModifierProperty(PsiModifier.PROTECTED)) {
             return containingClass == null ? maximalUseScope : containingClass.getUseScope();
         }
@@ -390,14 +390,14 @@ public class PsiClassImplUtil {
         private static final ByNameCachedValueProvider INSTANCE = new ByNameCachedValueProvider();
 
         @Override
-        public CachedValueProvider.Result<Map<GlobalSearchScope, MembersMap>> compute(final PsiClass myClass) {
-            final Map<GlobalSearchScope, MembersMap> map = ConcurrentFactoryMap.createMap(scope -> new MembersMap(myClass, scope));
+        public CachedValueProvider.Result<Map<GlobalSearchScope, MembersMap>> compute( PsiClass myClass) {
+            Map<GlobalSearchScope, MembersMap> map = ConcurrentFactoryMap.createMap(scope -> new MembersMap(myClass, scope));
             return CachedValueProvider.Result.create(map, PsiModificationTracker.MODIFICATION_COUNT);
         }
     }
 
     public static boolean processDeclarationsInClass(PsiClass aClass,
-                                                     final PsiScopeProcessor processor,
+                                                     PsiScopeProcessor processor,
                                                      ResolveState state,
                                                      @Nullable Set<PsiClass> visited,
                                                      PsiElement last,
@@ -408,7 +408,7 @@ public class PsiClassImplUtil {
     }
 
     private static boolean processDeclarationsInClass(PsiClass aClass,
-                                                      final PsiScopeProcessor processor,
+                                                      PsiScopeProcessor processor,
                                                       ResolveState state,
                                                       @Nullable Set<PsiClass> visited,
                                                       PsiElement last,
@@ -426,7 +426,7 @@ public class PsiClassImplUtil {
         PsiSubstitutor substitutor = state.get(PsiSubstitutor.KEY);
         isRaw = isRaw || PsiUtil.isRawSubstitutor(aClass, substitutor);
 
-        final NameHint nameHint = processor.getHint(NameHint.KEY);
+        NameHint nameHint = processor.getHint(NameHint.KEY);
         if (nameHint != null) {
             String name = nameHint.getName(state);
             return processCachedMembersByName(aClass, processor, state, visited, last, place, isRaw, substitutor, getValues(aClass).getValue(aClass).get(resolveScope), name, languageLevel);
@@ -459,10 +459,10 @@ public class PsiClassImplUtil {
             }
         };
 
-        final ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
+        ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
 
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.FIELD)) {
-            final PsiField fieldByName = aClass.findFieldByName(name, false);
+            PsiField fieldByName = aClass.findFieldByName(name, false);
             if (fieldByName != null) {
                 processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, aClass);
                 if (!processor.execute(fieldByName, state)) {
@@ -470,12 +470,12 @@ public class PsiClassImplUtil {
                 }
             }
             else {
-                final Map<String, PsiMember[]> allFieldsMap = value.get(MemberType.FIELD);
+                Map<String, PsiMember[]> allFieldsMap = value.get(MemberType.FIELD);
 
-                final PsiMember[] list = allFieldsMap.get(name);
+                PsiMember[] list = allFieldsMap.get(name);
                 if (list != null) {
                     boolean resolved = false;
-                    for (final PsiMember candidateField : list) {
+                    for ( PsiMember candidateField : list) {
                         PsiClass containingClass = candidateField.getContainingClass();
                         if (containingClass == null) {
                             LOG.error("No class for field " + candidateField.getName() + " of " + candidateField.getClass());
@@ -501,13 +501,13 @@ public class PsiClassImplUtil {
                     }
                 }
                 // Parameters
-                final PsiTypeParameterList list = aClass.getTypeParameterList();
+                PsiTypeParameterList list = aClass.getTypeParameterList();
                 if (list != null && !list.processDeclarations(processor, state, last, place)) {
                     return false;
                 }
             }
             if (!(last instanceof PsiReferenceList)) {
-                final PsiClass classByName = aClass.findInnerClassByName(name, false);
+                PsiClass classByName = aClass.findInnerClassByName(name, false);
                 if (classByName != null) {
                     processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, aClass);
                     if (!processor.execute(classByName, state)) {
@@ -520,7 +520,7 @@ public class PsiClassImplUtil {
                     PsiMember[] list = allClassesMap.get(name);
                     if (list != null) {
                         boolean resolved = false;
-                        for (final PsiMember inner : list) {
+                        for ( PsiMember inner : list) {
                             PsiClass containingClass = inner.getContainingClass();
                             if (containingClass != null) {
                                 processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, containingClass);
@@ -538,9 +538,9 @@ public class PsiClassImplUtil {
         }
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.METHOD)) {
             if (processor instanceof MethodResolverProcessor) {
-                final MethodResolverProcessor methodResolverProcessor = (MethodResolverProcessor) processor;
+                MethodResolverProcessor methodResolverProcessor = (MethodResolverProcessor) processor;
                 if (methodResolverProcessor.isConstructor()) {
-                    final PsiMethod[] constructors = aClass.getConstructors();
+                    PsiMethod[] constructors = aClass.getConstructors();
                     methodResolverProcessor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, aClass);
                     for (PsiMethod constructor : constructors) {
                         if (!methodResolverProcessor.execute(constructor, state)) {
@@ -554,7 +554,7 @@ public class PsiClassImplUtil {
             PsiMember[] list = allMethodsMap.get(name);
             if (list != null) {
                 boolean resolved = false;
-                for (final PsiMember candidate : list) {
+                for ( PsiMember candidate : list) {
                     ProgressIndicatorProvider.checkCanceled();
                     PsiMethod candidateMethod = (PsiMethod) candidate;
                     if (processor instanceof MethodResolverProcessor) {
@@ -562,7 +562,7 @@ public class PsiClassImplUtil {
                             continue;
                         }
                     }
-                    final PsiClass containingClass = candidateMethod.getContainingClass();
+                    PsiClass containingClass = candidateMethod.getContainingClass();
                     if (containingClass == null || visited != null && visited.contains(containingClass)) {
                         continue;
                     }
@@ -591,7 +591,7 @@ public class PsiClassImplUtil {
         //certain members of a raw type are not erased,
         //namely static members whose types are parameterized, and members inherited from a non-generic supertype.
         if (isRaw && !candidateMethod.hasModifierProperty(PsiModifier.STATIC)) {
-            final PsiClass containingClass = candidateMethod.getContainingClass();
+            PsiClass containingClass = candidateMethod.getContainingClass();
             if (containingClass != null && containingClass.hasTypeParameters()) {
                 PsiTypeParameter[] methodTypeParameters = candidateMethod.getTypeParameters();
                 substitutor = factory.createRawSubstitutor(substitutor, methodTypeParameters);
@@ -609,7 +609,7 @@ public class PsiClassImplUtil {
         if (PsiUtil.isRawSubstitutor(aClass, substitutor)) {
             return elementFactory.createRawSubstitutor(candidateClass).putAll(substitutor);
         }
-        final PsiType containingType = elementFactory.createType(candidateClass, candidateSubstitutor, languageLevel);
+        PsiType containingType = elementFactory.createType(candidateClass, candidateSubstitutor, languageLevel);
         PsiType type = substitutor.substitute(containingType);
         if (!(type instanceof PsiClassType)) {
             return candidateSubstitutor;
@@ -618,14 +618,14 @@ public class PsiClassImplUtil {
     }
 
     private static boolean processDeclarationsInClassNotCached(PsiClass aClass,
-                                                               final PsiScopeProcessor processor,
-                                                               final ResolveState state,
+                                                               PsiScopeProcessor processor,
+                                                               ResolveState state,
                                                                @Nullable Set<PsiClass> visited,
-                                                               final PsiElement last,
-                                                               final PsiElement place,
-                                                               final boolean isRaw,
-                                                               final LanguageLevel languageLevel,
-                                                               final GlobalSearchScope resolveScope) {
+                                                               PsiElement last,
+                                                               PsiElement place,
+                                                               boolean isRaw,
+                                                               LanguageLevel languageLevel,
+                                                               GlobalSearchScope resolveScope) {
         if (visited == null) {
             visited = new HashSet<PsiClass>();
         }
@@ -633,20 +633,20 @@ public class PsiClassImplUtil {
             return true;
         }
         processor.handleEvent(PsiScopeProcessor.Event.SET_DECLARATION_HOLDER, aClass);
-        final ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
-        final NameHint nameHint = processor.getHint(NameHint.KEY);
+        ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
+        NameHint nameHint = processor.getHint(NameHint.KEY);
 
 
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.FIELD)) {
             if (nameHint != null) {
-                final PsiField fieldByName = aClass.findFieldByName(nameHint.getName(state), false);
+                PsiField fieldByName = aClass.findFieldByName(nameHint.getName(state), false);
                 if (fieldByName != null && !processor.execute(fieldByName, state)) {
                     return false;
                 }
             }
             else {
-                final PsiField[] fields = aClass.getFields();
-                for (final PsiField field : fields) {
+                PsiField[] fields = aClass.getFields();
+                for ( PsiField field : fields) {
                     if (!processor.execute(field, state)) {
                         return false;
                     }
@@ -658,8 +658,8 @@ public class PsiClassImplUtil {
 
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.METHOD)) {
             PsiSubstitutor baseSubstitutor = state.get(PsiSubstitutor.KEY);
-            final PsiMethod[] methods = nameHint != null ? aClass.findMethodsByName(nameHint.getName(state), false) : aClass.getMethods();
-            for (final PsiMethod method : methods) {
+            PsiMethod[] methods = nameHint != null ? aClass.findMethodsByName(nameHint.getName(state), false) : aClass.getMethods();
+            for ( PsiMethod method : methods) {
                 PsiSubstitutor finalSubstitutor = checkRaw(isRaw, factory, method, baseSubstitutor);
                 ResolveState methodState = finalSubstitutor == baseSubstitutor ? state : state.put(PsiSubstitutor.KEY, finalSubstitutor);
                 if (!processor.execute(method, methodState)) {
@@ -671,7 +671,7 @@ public class PsiClassImplUtil {
         if (classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS)) {
             if (last != null && last.getContext() == aClass) {
                 // Parameters
-                final PsiTypeParameterList list = aClass.getTypeParameterList();
+                PsiTypeParameterList list = aClass.getTypeParameterList();
                 if (list != null && !list.processDeclarations(processor, ResolveState.initial(), last, place)) {
                     return false;
                 }
@@ -680,7 +680,7 @@ public class PsiClassImplUtil {
             if (!(last instanceof PsiReferenceList) && !(last instanceof PsiModifierList)) {
                 // Inners
                 if (nameHint != null) {
-                    final PsiClass inner = aClass.findInnerClassByName(nameHint.getName(state), false);
+                    PsiClass inner = aClass.findInnerClassByName(nameHint.getName(state), false);
                     if (inner != null) {
                         if (!processor.execute(inner, state)) {
                             return false;
@@ -688,8 +688,8 @@ public class PsiClassImplUtil {
                     }
                 }
                 else {
-                    final PsiClass[] inners = aClass.getInnerClasses();
-                    for (final PsiClass inner : inners) {
+                    PsiClass[] inners = aClass.getInnerClasses();
+                    for ( PsiClass inner : inners) {
                         if (!processor.execute(inner, state)) {
                             return false;
                         }
@@ -702,12 +702,12 @@ public class PsiClassImplUtil {
             return true;
         }
 
-        final Set<PsiClass> visited1 = visited;
+        Set<PsiClass> visited1 = visited;
         return processSuperTypes(aClass, state.get(PsiSubstitutor.KEY), factory, languageLevel, resolveScope, (superClass, finalSubstitutor) -> processDeclarationsInClass(superClass, processor, state.put(PsiSubstitutor.KEY, finalSubstitutor), visited1, last, place, languageLevel, isRaw, resolveScope));
     }
 
     @Nullable
-    public static <T extends PsiType> T correctType(@Nullable final T originalType, final GlobalSearchScope resolveScope) {
+    public static <T extends PsiType> T correctType(@Nullable T originalType, GlobalSearchScope resolveScope) {
         if (originalType == null || !JAVA_CORRECT_CLASS_TYPE_BY_PLACE_RESOLVE_SCOPE) {
             return originalType;
         }
@@ -715,7 +715,7 @@ public class PsiClassImplUtil {
         return new TypeCorrector(resolveScope).correctType(originalType);
     }
 
-    public static List<PsiClassType.ClassResolveResult> getScopeCorrectedSuperTypes(final PsiClass aClass, GlobalSearchScope resolveScope) {
+    public static List<PsiClassType.ClassResolveResult> getScopeCorrectedSuperTypes( PsiClass aClass, GlobalSearchScope resolveScope) {
         return ScopedClassHierarchy.getHierarchy(aClass, resolveScope).getImmediateSupersWithCapturing();
     }
 
@@ -778,8 +778,8 @@ public class PsiClassImplUtil {
     }
 
     public static PsiClass[] getSupers(PsiClass psiClass) {
-        final PsiClass[] supers = getSupersInner(psiClass);
-        for (final PsiClass aSuper : supers) {
+        PsiClass[] supers = getSupersInner(psiClass);
+        for ( PsiClass aSuper : supers) {
             LOG.assertTrue(aSuper != null);
         }
         return supers;
@@ -812,7 +812,7 @@ public class PsiClassImplUtil {
         }
         if (psiClass instanceof PsiTypeParameter) {
             if (extendsListTypes.length == 0) {
-                final PsiClass objectClass = findSpecialSuperClass(psiClass, CommonClassNames.JAVA_LANG_OBJECT);
+                PsiClass objectClass = findSpecialSuperClass(psiClass, CommonClassNames.JAVA_LANG_OBJECT);
                 return objectClass != null ? new PsiClass[]{objectClass} : PsiClass.EMPTY_ARRAY;
             }
             return resolveClassReferenceList(extendsListTypes, psiClass, false);
@@ -873,7 +873,7 @@ public class PsiClassImplUtil {
 
     private static PsiClassType getEnumSuperType(PsiClass psiClass, PsiElementFactory factory) {
         PsiClassType superType;
-        final PsiClass enumClass = findSpecialSuperClass(psiClass, CommonClassNames.JAVA_LANG_ENUM);
+        PsiClass enumClass = findSpecialSuperClass(psiClass, CommonClassNames.JAVA_LANG_ENUM);
         if (enumClass == null) {
             try {
                 superType = (PsiClassType) factory.createTypeFromText(CommonClassNames.JAVA_LANG_ENUM, null);
@@ -883,7 +883,7 @@ public class PsiClassImplUtil {
             }
         }
         else {
-            final PsiTypeParameter[] typeParameters = enumClass.getTypeParameters();
+            PsiTypeParameter[] typeParameters = enumClass.getTypeParameters();
             PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
             if (typeParameters.length == 1) {
                 substitutor = substitutor.put(typeParameters[0], factory.createType(psiClass));
@@ -894,13 +894,13 @@ public class PsiClassImplUtil {
     }
 
     public static PsiClass[] getInterfaces(PsiTypeParameter typeParameter) {
-        final PsiClassType[] referencedTypes = typeParameter.getExtendsListTypes();
+        PsiClassType[] referencedTypes = typeParameter.getExtendsListTypes();
         if (referencedTypes.length == 0) {
             return PsiClass.EMPTY_ARRAY;
         }
-        final List<PsiClass> result = new ArrayList<PsiClass>(referencedTypes.length);
+        List<PsiClass> result = new ArrayList<PsiClass>(referencedTypes.length);
         for (PsiClassType referencedType : referencedTypes) {
-            final PsiClass psiClass = referencedType.resolve();
+            PsiClass psiClass = referencedType.resolve();
             if (psiClass != null && psiClass.isInterface()) {
                 result.add(psiClass);
             }
@@ -919,7 +919,7 @@ public class PsiClassImplUtil {
             return baseClass != null && baseClass.isInterface() ? new PsiClass[]{baseClass} : PsiClass.EMPTY_ARRAY;
         }
 
-        final PsiClassType[] implementsListTypes = psiClass.getImplementsListTypes();
+        PsiClassType[] implementsListTypes = psiClass.getImplementsListTypes();
         return resolveClassReferenceList(implementsListTypes, psiClass, false);
     }
 
@@ -967,9 +967,9 @@ public class PsiClassImplUtil {
 
     public static List<Pair<PsiMethod, PsiSubstitutor>> findMethodsAndTheirSubstitutorsByName(PsiClass psiClass, String name, boolean checkBases) {
         if (!checkBases) {
-            final PsiMethod[] methodsByName = psiClass.findMethodsByName(name, false);
-            final List<Pair<PsiMethod, PsiSubstitutor>> ret = new ArrayList<Pair<PsiMethod, PsiSubstitutor>>(methodsByName.length);
-            for (final PsiMethod method : methodsByName) {
+            PsiMethod[] methodsByName = psiClass.findMethodsByName(name, false);
+            List<Pair<PsiMethod, PsiSubstitutor>> ret = new ArrayList<Pair<PsiMethod, PsiSubstitutor>>(methodsByName.length);
+            for ( PsiMethod method : methodsByName) {
                 ret.add(Pair.create(method, PsiSubstitutor.EMPTY));
             }
             return ret;
@@ -981,7 +981,7 @@ public class PsiClassImplUtil {
         return withSubstitutors(psiClass, list);
     }
 
-    private static <T extends PsiMember> List<Pair<T, PsiSubstitutor>> withSubstitutors(final PsiClass psiClass, PsiMember[] members) {
+    private static <T extends PsiMember> List<Pair<T, PsiSubstitutor>> withSubstitutors( PsiClass psiClass, PsiMember[] members) {
         final ScopedClassHierarchy hierarchy = ScopedClassHierarchy.getHierarchy(psiClass, psiClass.getResolveScope());
         final LanguageLevel level = PsiUtil.getLanguageLevel(psiClass);
         return ContainerUtil.map(members, new Function<PsiMember, Pair<T, PsiSubstitutor>>() {
@@ -1012,8 +1012,8 @@ public class PsiClassImplUtil {
             upperBound = LambdaUtil.getFunctionalTypeMap().get(psiClass);
         }
         if (upperBound instanceof PsiIntersectionType) {
-            final PsiType[] conjuncts = ((PsiIntersectionType) upperBound).getConjuncts();
-            final List<PsiClassType> result = new ArrayList<PsiClassType>();
+            PsiType[] conjuncts = ((PsiIntersectionType) upperBound).getConjuncts();
+            List<PsiClassType> result = new ArrayList<PsiClassType>();
             for (PsiType conjunct : conjuncts) {
                 if (conjunct instanceof PsiClassType) {
                     result.add((PsiClassType) conjunct);
@@ -1024,7 +1024,7 @@ public class PsiClassImplUtil {
         if (upperBound instanceof PsiClassType) {
             return new PsiClassType[]{(PsiClassType) upperBound};
         }
-        final PsiReferenceList extendsList = psiClass.getExtendsList();
+        PsiReferenceList extendsList = psiClass.getExtendsList();
         if (extendsList != null) {
             return extendsList.getReferencedTypes();
         }
@@ -1032,7 +1032,7 @@ public class PsiClassImplUtil {
     }
 
     public static PsiClassType[] getImplementsListTypes(PsiClass psiClass) {
-        final PsiReferenceList extendsList = psiClass.getImplementsList();
+        PsiReferenceList extendsList = psiClass.getImplementsList();
         if (extendsList != null) {
             return extendsList.getReferencedTypes();
         }
@@ -1054,7 +1054,7 @@ public class PsiClassImplUtil {
             upperBound = LambdaUtil.getFunctionalTypeMap().get(psiClass);
         }
         if (upperBound instanceof PsiIntersectionType) {
-            final PsiType[] conjuncts = ((PsiIntersectionType) upperBound).getConjuncts();
+            PsiType[] conjuncts = ((PsiIntersectionType) upperBound).getConjuncts();
             for (PsiType conjunct : conjuncts) {
                 if (conjunct instanceof PsiClassType && ((PsiClassType) conjunct).getClassName().equals(baseName) && baseClass.equals(((PsiClassType) conjunct).resolve())) {
                     return true;
@@ -1175,20 +1175,20 @@ public class PsiClassImplUtil {
             return true;
         }
 
-        final PsiFile file1 = aClass.getContainingFile().getOriginalFile();
-        final PsiFile file2 = another.getContainingFile().getOriginalFile();
+        PsiFile file1 = aClass.getContainingFile().getOriginalFile();
+        PsiFile file2 = another.getContainingFile().getOriginalFile();
 
         //see com.intellij.openapi.vcs.changes.PsiChangeTracker
         //see com.intellij.psi.impl.PsiFileFactoryImpl#createFileFromText(CharSequence,PsiFile)
-        final PsiFile original1 = file1.getUserData(PsiFileFactory.ORIGINAL_FILE);
-        final PsiFile original2 = file2.getUserData(PsiFileFactory.ORIGINAL_FILE);
+        PsiFile original1 = file1.getUserData(PsiFileFactory.ORIGINAL_FILE);
+        PsiFile original2 = file2.getUserData(PsiFileFactory.ORIGINAL_FILE);
         if (original1 == original2 && original1 != null || original1 == file2 || original2 == file1 || file1 == file2) {
             return compareClassSeqNumber(aClass, (PsiClass) another);
         }
 
-        final FileIndexFacade fileIndex = file1.getProject().getInstance(FileIndexFacade.class);
-        final VirtualFile vfile1 = file1.getViewProvider().getVirtualFile();
-        final VirtualFile vfile2 = file2.getViewProvider().getVirtualFile();
+        FileIndexFacade fileIndex = file1.getProject().getInstance(FileIndexFacade.class);
+        VirtualFile vfile1 = file1.getViewProvider().getVirtualFile();
+        VirtualFile vfile2 = file2.getViewProvider().getVirtualFile();
         boolean lib1 = fileIndex.isInLibraryClasses(vfile1);
         boolean lib2 = fileIndex.isInLibraryClasses(vfile2);
 
@@ -1285,8 +1285,8 @@ public class PsiClassImplUtil {
     private static boolean compareParamTypes(PsiManager manager, PsiType type1, PsiType type2, Set<String> visited) {
         if (type1 instanceof PsiArrayType) {
             if (type2 instanceof PsiArrayType) {
-                final PsiType componentType1 = ((PsiArrayType) type1).getComponentType();
-                final PsiType componentType2 = ((PsiArrayType) type2).getComponentType();
+                PsiType componentType1 = ((PsiArrayType) type1).getComponentType();
+                PsiType componentType2 = ((PsiArrayType) type2).getComponentType();
                 if (compareParamTypes(manager, componentType1, componentType2, visited)) {
                     return true;
                 }
@@ -1307,8 +1307,8 @@ public class PsiClassImplUtil {
             if (!(Comparing.equal(class1.getName(), class2.getName()) && ((PsiTypeParameter) class1).getIndex() == ((PsiTypeParameter) class2).getIndex())) {
                 return false;
             }
-            final PsiClassType[] eTypes1 = class1.getExtendsListTypes();
-            final PsiClassType[] eTypes2 = class2.getExtendsListTypes();
+            PsiClassType[] eTypes1 = class1.getExtendsListTypes();
+            PsiClassType[] eTypes2 = class2.getExtendsListTypes();
             if (eTypes1.length != eTypes2.length) {
                 return false;
             }

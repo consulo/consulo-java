@@ -8,14 +8,14 @@ public class StringLiteralInspection
 
     public void foo()
     {
-        final Exception string6 = new Exception("foo");
-        final String string1 = "foo" + "bar";
-        final String string2 = "foo";
+        Exception string6 = new Exception("foo");
+        String string1 = "foo" + "bar";
+        String string2 = "foo";
 
-        final String string3 = bar("foo");
+        String string3 = bar("foo");
         assert false: "false";
-        final String string4 = "";
-        final String string5 = " ";
+        String string4 = "";
+        String string5 = " ";
     }
 
     private String bar(String s)

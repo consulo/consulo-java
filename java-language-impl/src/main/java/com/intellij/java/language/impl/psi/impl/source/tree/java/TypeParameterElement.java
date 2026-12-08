@@ -38,7 +38,7 @@ public class TypeParameterElement extends CompositeElement {
   @Override
   public int getChildRole(ASTNode child) {
     LOG.assertTrue(child.getTreeParent() == this);
-    final IElementType i = child.getElementType();
+    IElementType i = child.getElementType();
     if (i == JavaTokenType.IDENTIFIER) {
       return getChildRole(child, ChildRole.NAME);
     }

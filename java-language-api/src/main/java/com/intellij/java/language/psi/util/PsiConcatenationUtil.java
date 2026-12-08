@@ -32,10 +32,10 @@ public class PsiConcatenationUtil {
     PsiExpression expression, StringBuilder formatString,
     List<PsiExpression> formatParameters, boolean printfFormat) {
     if (expression instanceof PsiLiteralExpression) {
-      final PsiLiteralExpression literalExpression =
+      PsiLiteralExpression literalExpression =
         (PsiLiteralExpression)expression;
-      final String text = String.valueOf(literalExpression.getValue());
-      final String formatText;
+      String text = String.valueOf(literalExpression.getValue());
+      String formatText;
       if (printfFormat) {
         formatText = StringUtil.escapeStringCharacters(text)
                                .replace("%", "%%").replace("\\'", "'");
@@ -47,9 +47,9 @@ public class PsiConcatenationUtil {
       formatString.append(formatText);
     }
     else if (expression instanceof PsiPolyadicExpression) {
-      final PsiType type = expression.getType();
+      PsiType type = expression.getType();
       if (type != null && type.equalsToText(CommonClassNames.JAVA_LANG_STRING)) {
-        final PsiPolyadicExpression binaryExpression =
+        PsiPolyadicExpression binaryExpression =
           (PsiPolyadicExpression)expression;
         PsiExpression[] operands = binaryExpression.getOperands();
         PsiType left = operands[0].getType();
@@ -93,7 +93,7 @@ public class PsiConcatenationUtil {
   private static void addFormatParameter(PsiExpression expression,
                                          StringBuilder formatString,
                                          List<PsiExpression> formatParameters, boolean printfFormat) {
-    final PsiType type = expression.getType();
+    PsiType type = expression.getType();
     if (!printfFormat) {
       formatString.append("{" + formatParameters.size() + "}");
     }
@@ -116,23 +116,23 @@ public class PsiConcatenationUtil {
     if (PsiUtil.isLanguageLevel5OrHigher(arg)) {
       return arg;
     }
-    final PsiType type = arg.getType();
+    PsiType type = arg.getType();
     if (!(type instanceof PsiPrimitiveType) || type.equals(PsiType.NULL)) {
       return arg;
     }
-    final PsiPrimitiveType primitiveType = (PsiPrimitiveType)type;
-    final String boxedQName = primitiveType.getBoxedTypeName();
+    PsiPrimitiveType primitiveType = (PsiPrimitiveType)type;
+    String boxedQName = primitiveType.getBoxedTypeName();
     if (boxedQName == null) {
       return arg;
     }
-    final GlobalSearchScope resolveScope = arg.getResolveScope();
-    final PsiElementFactory factory = JavaPsiFacade.getElementFactory(arg.getProject());
-    final PsiJavaCodeReferenceElement ref = factory.createReferenceElementByFQClassName(boxedQName, resolveScope);
-    final PsiNewExpression newExpr = (PsiNewExpression)factory.createExpressionFromText("new A(b)", null);
-    final PsiElement classRef = newExpr.getClassReference();
+    GlobalSearchScope resolveScope = arg.getResolveScope();
+    PsiElementFactory factory = JavaPsiFacade.getElementFactory(arg.getProject());
+    PsiJavaCodeReferenceElement ref = factory.createReferenceElementByFQClassName(boxedQName, resolveScope);
+    PsiNewExpression newExpr = (PsiNewExpression)factory.createExpressionFromText("new A(b)", null);
+    PsiElement classRef = newExpr.getClassReference();
     assert classRef != null;
     classRef.replace(ref);
-    final PsiExpressionList argumentList = newExpr.getArgumentList();
+    PsiExpressionList argumentList = newExpr.getArgumentList();
     assert argumentList != null;
     argumentList.getExpressions()[0].replace(arg);
     return newExpr;

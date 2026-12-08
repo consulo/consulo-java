@@ -100,7 +100,7 @@ public class GenericDomValueConvertersRegistry {
     registerConverter(new NumberValueConverter(BigInteger.class, true), BigInteger.class);
   }
 
-  public void registerConverter(Converter<?> provider, final PsiType type) {
+  public void registerConverter(Converter<?> provider, PsiType type) {
     registerConverter(provider, pair -> Comparing.equal(pair.getFirst(), type));
   }
 
@@ -120,7 +120,8 @@ public class GenericDomValueConvertersRegistry {
   }
 
   public void registerConverter(Converter<?> provider, Class type) {
-    final String name = type.getCanonicalName();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = type.getCanonicalName();
     registerConverter(provider, pair -> pair.first != null && Comparing.equal(name, pair.first.getCanonicalText()));
   }
 

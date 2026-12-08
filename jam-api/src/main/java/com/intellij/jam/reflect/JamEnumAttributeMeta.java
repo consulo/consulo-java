@@ -81,7 +81,8 @@ public abstract class JamEnumAttributeMeta<T extends Enum<T>, JamType> extends J
       return new JamEnumAttributeElement<T>(anno, getAttributeLink().getAttributeName(), myModelEnum) {
         @Override
         public T getValue() {
-          final T value = super.getValue();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T value = super.getValue();
           return value == null ? defaultValue : value;
         }
       };

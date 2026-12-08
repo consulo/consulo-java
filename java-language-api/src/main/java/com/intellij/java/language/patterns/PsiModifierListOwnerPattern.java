@@ -29,17 +29,17 @@ import consulo.util.collection.ContainerUtil;
  * @author peter
  */
 public class PsiModifierListOwnerPattern<T extends PsiModifierListOwner, Self extends PsiModifierListOwnerPattern<T,Self>> extends PsiElementPattern<T,Self> {
-  public PsiModifierListOwnerPattern(final InitialPatternCondition<T> condition) {
+  public PsiModifierListOwnerPattern( InitialPatternCondition<T> condition) {
     super(condition);
   }
 
-  protected PsiModifierListOwnerPattern(final Class<T> aClass) {
+  protected PsiModifierListOwnerPattern( Class<T> aClass) {
     super(aClass);
   }
 
   public Self withModifiers(final String... modifiers) {
     return with(new PatternCondition<T>("withModifiers") {
-      public boolean accepts(final T t, final ProcessingContext context) {
+      public boolean accepts( T t, ProcessingContext context) {
         return ContainerUtil.and(modifiers, s -> t.hasModifierProperty(s));
       }
     });
@@ -47,7 +47,7 @@ public class PsiModifierListOwnerPattern<T extends PsiModifierListOwner, Self ex
 
   public Self withoutModifiers(final String... modifiers) {
     return with(new PatternCondition<T>("withoutModifiers") {
-      public boolean accepts(final T t, final ProcessingContext context) {
+      public boolean accepts( T t, ProcessingContext context) {
         return ContainerUtil.and(modifiers, s -> !t.hasModifierProperty(s));
       }
     });
@@ -55,8 +55,8 @@ public class PsiModifierListOwnerPattern<T extends PsiModifierListOwner, Self ex
 
   public Self withAnnotation(final String qualifiedName) {
     return with(new PatternCondition<T>("withAnnotation") {
-      public boolean accepts(final T t, final ProcessingContext context) {
-        final PsiModifierList modifierList = t.getModifierList();
+      public boolean accepts( T t, ProcessingContext context) {
+        PsiModifierList modifierList = t.getModifierList();
         return modifierList != null && modifierList.findAnnotation(qualifiedName) != null;
       }
     });
@@ -64,7 +64,7 @@ public class PsiModifierListOwnerPattern<T extends PsiModifierListOwner, Self ex
 
   public Self withAnnotations(final String... qualifiedNames) {
     return with(new PatternCondition<T>("withAnnotations") {
-      public boolean accepts(final T t, final ProcessingContext context) {
+      public boolean accepts( T t, ProcessingContext context) {
         return AnnotationUtil.findAnnotation(t, qualifiedNames) != null;
       }
     });

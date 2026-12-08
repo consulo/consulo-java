@@ -28,5 +28,5 @@ public interface ReturnValue {
   boolean isEquivalent(ReturnValue other);
 
   @Nullable
-  PsiStatement createReplacement(final PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException;
+  PsiStatement createReplacement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException;
 }

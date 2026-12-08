@@ -103,9 +103,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiAnnotation createAnnotationFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, ANNOTATION, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiAnnotation createAnnotationFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, ANNOTATION, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiAnnotation)) {
       throw new IncorrectOperationException("Incorrect annotation '" + text + "'");
     }
@@ -113,7 +113,7 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiDocTag createDocTagFromText(final String text) throws IncorrectOperationException {
+  public PsiDocTag createDocTagFromText( String text) throws IncorrectOperationException {
     return createDocCommentFromText("/**\n" + text + "\n */").getTags()[0];
   }
 
@@ -124,8 +124,8 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
 
   @Override
   public PsiDocComment createDocCommentFromText(String text, @Nullable PsiElement context) throws IncorrectOperationException {
-    final PsiMethod method = createMethodFromText(text.trim() + "void m();", context);
-    final PsiDocComment comment = method.getDocComment();
+    PsiMethod method = createMethodFromText(text.trim() + "void m();", context);
+    PsiDocComment comment = method.getDocComment();
     if (comment == null) {
       throw new IncorrectOperationException("Incorrect comment '" + text + "'");
     }
@@ -133,9 +133,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiClass createClassFromText(final String body, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final PsiJavaFile aFile = createDummyJavaFile("class _Dummy_ {\n" + body +"\n}");
-    final PsiClass[] classes = aFile.getClasses();
+  public PsiClass createClassFromText( String body, @Nullable PsiElement context) throws IncorrectOperationException {
+    PsiJavaFile aFile = createDummyJavaFile("class _Dummy_ {\n" + body +"\n}");
+    PsiClass[] classes = aFile.getClasses();
     if (classes.length != 1) {
       throw new IncorrectOperationException("Incorrect class '" + body + "'");
     }
@@ -143,9 +143,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiField createFieldFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, DECLARATION, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiField createFieldFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, DECLARATION, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiField)) {
       throw new IncorrectOperationException("Incorrect field '" + text + "'");
     }
@@ -153,9 +153,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiMethod createMethodFromText(final String text, @Nullable final PsiElement context, final LanguageLevel level) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, DECLARATION, level), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiMethod createMethodFromText( String text, @Nullable PsiElement context, LanguageLevel level) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, DECLARATION, level), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiMethod)) {
       throw newException("Incorrect method '" + text + "'", holder);
     }
@@ -163,14 +163,14 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public final PsiMethod createMethodFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
+  public final PsiMethod createMethodFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
     return createMethodFromText(text, context, LanguageLevel.HIGHEST);
   }
 
   @Override
-  public PsiParameter createParameterFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, PARAMETER, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiParameter createParameterFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, PARAMETER, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiParameter)) {
       throw new IncorrectOperationException("Incorrect parameter '" + text + "'");
     }
@@ -178,9 +178,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiResourceVariable createResourceFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, RESOURCE, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiResourceVariable createResourceFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, RESOURCE, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiResourceVariable)) {
       throw new IncorrectOperationException("Incorrect resource '" + text + "'");
     }
@@ -188,28 +188,28 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiType createTypeFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
+  public PsiType createTypeFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
     return createTypeInner(text, context, false);
   }
 
   @Override
-  public PsiTypeElement createTypeElementFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final LanguageLevel level = level(context);
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, TYPE, level), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiTypeElement createTypeElementFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    LanguageLevel level = level(context);
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, TYPE, level), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiTypeElement)) {
       throw new IncorrectOperationException("Incorrect type '" + text + "' (" + level + ")");
     }
     return (PsiTypeElement) element;
   }
 
-  protected PsiType createTypeInner(final String text, @Nullable final PsiElement context, final boolean markAsCopy) throws IncorrectOperationException {
-    final PsiPrimitiveType primitiveType = PRIMITIVE_TYPES.get(text);
+  protected PsiType createTypeInner( String text, @Nullable PsiElement context, boolean markAsCopy) throws IncorrectOperationException {
+    PsiPrimitiveType primitiveType = PRIMITIVE_TYPES.get(text);
     if (primitiveType != null) {
       return primitiveType;
     }
 
-    final PsiTypeElement element = createTypeElementFromText(text, context);
+    PsiTypeElement element = createTypeElementFromText(text, context);
     if (markAsCopy) {
       CodeEditUtil.markGenerated(element.getNode());
     }
@@ -217,12 +217,12 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiJavaCodeReferenceElement createReferenceFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final boolean isStaticImport = context instanceof PsiImportStaticStatement && !((PsiImportStaticStatement) context).isOnDemand();
-    final boolean mayHaveDiamonds = context instanceof PsiNewExpression && PsiUtil.getLanguageLevel(context).isAtLeast(LanguageLevel.JDK_1_7);
-    final JavaParserUtil.ParserWrapper wrapper = isStaticImport ? STATIC_IMPORT_REF : mayHaveDiamonds ? DIAMOND_REF : REFERENCE;
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, wrapper, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiJavaCodeReferenceElement createReferenceFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    boolean isStaticImport = context instanceof PsiImportStaticStatement && !((PsiImportStaticStatement) context).isOnDemand();
+    boolean mayHaveDiamonds = context instanceof PsiNewExpression && PsiUtil.getLanguageLevel(context).isAtLeast(LanguageLevel.JDK_1_7);
+    JavaParserUtil.ParserWrapper wrapper = isStaticImport ? STATIC_IMPORT_REF : mayHaveDiamonds ? DIAMOND_REF : REFERENCE;
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, wrapper, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiJavaCodeReferenceElement)) {
       throw new IncorrectOperationException("Incorrect reference '" + text + "'");
     }
@@ -230,9 +230,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiCodeBlock createCodeBlockFromText(final CharSequence text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, CODE_BLOCK, level(context), true), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiCodeBlock createCodeBlockFromText( CharSequence text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, CODE_BLOCK, level(context), true), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiCodeBlock)) {
       throw new IncorrectOperationException("Incorrect code block '" + text + "'");
     }
@@ -240,9 +240,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiStatement createStatementFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, STATEMENT, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiStatement createStatementFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, STATEMENT, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiStatement)) {
       throw new IncorrectOperationException("Incorrect statement '" + text + "'");
     }
@@ -250,24 +250,24 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiExpression createExpressionFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, EXPRESSION, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiExpression createExpressionFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, EXPRESSION, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiExpression)) {
       throw new IncorrectOperationException("Incorrect expression '" + text + "'");
     }
     return (PsiExpression) element;
   }
 
-  protected PsiJavaFile createDummyJavaFile(final String text) {
-    final FileType type = JavaFileType.INSTANCE;
+  protected PsiJavaFile createDummyJavaFile( String text) {
+    FileType type = JavaFileType.INSTANCE;
     return (PsiJavaFile) PsiFileFactory.getInstance(myManager.getProject()).createFileFromText(DUMMY_FILE_NAME, type, text);
   }
 
   @Override
-  public PsiTypeParameter createTypeParameterFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, TYPE_PARAMETER, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiTypeParameter createTypeParameterFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, TYPE_PARAMETER, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiTypeParameter)) {
       throw new IncorrectOperationException("Incorrect type parameter '" + text + "'");
     }
@@ -275,14 +275,14 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiComment createCommentFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final PsiJavaFile aFile = createDummyJavaFile(text);
+  public PsiComment createCommentFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    PsiJavaFile aFile = createDummyJavaFile(text);
     for (PsiElement aChildren : aFile.getChildren()) {
       if (aChildren instanceof PsiComment) {
         if (!aChildren.getText().equals(text)) {
           break;
         }
-        final PsiComment comment = (PsiComment) aChildren;
+        PsiComment comment = (PsiComment) aChildren;
         DummyHolderFactory.createHolder(myManager, (TreeElement) SourceTreeToPsiMap.psiElementToTree(comment), context);
         return comment;
       }
@@ -292,9 +292,9 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
   }
 
   @Override
-  public PsiEnumConstant createEnumConstantFromText(final String text, @Nullable final PsiElement context) throws IncorrectOperationException {
-    final DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, ENUM_CONSTANT, level(context)), context);
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
+  public PsiEnumConstant createEnumConstantFromText( String text, @Nullable PsiElement context) throws IncorrectOperationException {
+    DummyHolder holder = DummyHolderFactory.createHolder(myManager, new JavaDummyElement(text, ENUM_CONSTANT, level(context)), context);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(holder.getTreeElement().getFirstChildNode());
     if (!(element instanceof PsiEnumConstant)) {
       throw new IncorrectOperationException("Incorrect enum constant '" + text + "'");
     }
@@ -340,18 +340,18 @@ public class PsiJavaParserFacadeImpl implements PsiJavaParserFacade {
     return createPrimitiveTypeFromText(text).annotate(TypeAnnotationProvider.Static.create(annotations));
   }
 
-  public static PsiPrimitiveType getPrimitiveType(final String text) {
+  public static PsiPrimitiveType getPrimitiveType( String text) {
     return PRIMITIVE_TYPES.get(text);
   }
 
-  protected static LanguageLevel level(@Nullable final PsiElement context) {
+  protected static LanguageLevel level(@Nullable PsiElement context) {
     return context != null && context.isValid() ? PsiUtil.getLanguageLevel(context) : LanguageLevel.HIGHEST;
   }
 
-  private static IncorrectOperationException newException(final String msg, final DummyHolder holder) {
-    final FileElement root = holder.getTreeElement();
+  private static IncorrectOperationException newException( String msg, DummyHolder holder) {
+    FileElement root = holder.getTreeElement();
     if (root instanceof JavaDummyElement) {
-      final Throwable cause = ((JavaDummyElement) root).getParserError();
+      Throwable cause = ((JavaDummyElement) root).getParserError();
       if (cause != null) {
         return new IncorrectOperationException(msg, cause);
       }

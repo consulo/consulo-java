@@ -120,7 +120,7 @@ public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointPrope
     @Override
     public Image getIcon() {
         if (!isEnabled()) {
-            final Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
+            Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
             return master == null ? ExecutionDebugIconGroup.breakpointBreakpointexceptiondisabled() : ExecutionDebugIconGroup.breakpointBreakpointexception();
         }
         return ExecutionDebugIconGroup.breakpointBreakpointexception();
@@ -194,8 +194,8 @@ public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointPrope
             catch (Exception ignore) {
             }
         }
-        final Location location = event.location();
-        final String locationQName = location.declaringType().name() + "." + location.method().name();
+        Location location = event.location();
+        String locationQName = location.declaringType().name() + "." + location.method().name();
         String locationFileName;
         try {
             locationFileName = location.sourceName();
@@ -203,7 +203,7 @@ public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointPrope
         catch (AbsentInformationException e) {
             locationFileName = "";
         }
-        final int locationLine = Math.max(0, location.lineNumber());
+        int locationLine = Math.max(0, location.lineNumber());
         if (threadName != null) {
             return DebuggerBundle.message("exception.breakpoint.console.message.with.thread.info", exceptionName, threadName, locationQName,
                 locationFileName, locationLine);

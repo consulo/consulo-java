@@ -29,20 +29,20 @@ import java.util.regex.Matcher;
 public abstract class JavacParserAction extends ParserAction {
   private final Matcher myMatcher;
 
-  protected JavacParserAction(final Matcher matcher) {
+  protected JavacParserAction( Matcher matcher) {
     myMatcher = matcher;
   }
 
-  public final boolean execute(String line, final OutputParser.Callback callback) {
+  public final boolean execute(String line, OutputParser.Callback callback) {
     myMatcher.reset(line);
     if (!myMatcher.matches()) {
       return false;
     }
-    final String parsed = myMatcher.groupCount() >= 1 ? myMatcher.group(1).replace(File.separatorChar, '/') : null;
+    String parsed = myMatcher.groupCount() >= 1 ? myMatcher.group(1).replace(File.separatorChar, '/') : null;
     doExecute(line, parsed, callback);
     return true;
   }
 
-  protected abstract void doExecute(final String line, @Nullable String parsedData, final OutputParser.Callback callback);
+  protected abstract void doExecute( String line, @Nullable String parsedData, OutputParser.Callback callback);
 
 }

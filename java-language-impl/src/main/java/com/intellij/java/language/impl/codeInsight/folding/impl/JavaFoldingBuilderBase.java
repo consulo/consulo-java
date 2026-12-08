@@ -183,7 +183,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
       if (statements.length == 0) {
         return null;
       }
-      final PsiElement importKeyword = statements[0].getFirstChild();
+      PsiElement importKeyword = statements[0].getFirstChild();
       if (importKeyword == null) {
         return null;
       }
@@ -327,8 +327,8 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
   }
 
   private static void addMethodGenericParametersFolding(PsiMethodCallExpression expression, List<FoldingDescriptor> foldElements, Document document, boolean quick) {
-    final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-    final PsiReferenceParameterList list = methodExpression.getParameterList();
+    PsiReferenceExpression methodExpression = expression.getMethodExpression();
+    PsiReferenceParameterList list = methodExpression.getParameterList();
     if (list == null || list.getTextLength() <= 5) {
       return;
     }
@@ -338,7 +338,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
       if (!quick && !resolvesCorrectly(element.getMethodExpression())) {
         return;
       }
-      final PsiElement parent = element.getParent();
+      PsiElement parent = element.getParent();
       if (!(parent instanceof PsiExpressionList) || !(parent.getParent() instanceof PsiMethodCallExpression)) {
         break;
       }
@@ -349,7 +349,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
   }
 
   private static boolean resolvesCorrectly(PsiReferenceExpression expression) {
-    for (final JavaResolveResult result : expression.multiResolve(true)) {
+    for ( JavaResolveResult result : expression.multiResolve(true)) {
       if (!result.isValidResult()) {
         return false;
       }
@@ -358,24 +358,24 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
   }
 
   private static void addGenericParametersFolding(PsiNewExpression expression, List<FoldingDescriptor> foldElements, Document document, boolean quick) {
-    final PsiElement parent = expression.getParent();
+    PsiElement parent = expression.getParent();
     if (!(parent instanceof PsiVariable)) {
       return;
     }
 
-    final PsiType declType = ((PsiVariable) parent).getType();
+    PsiType declType = ((PsiVariable) parent).getType();
     if (!(declType instanceof PsiClassReferenceType)) {
       return;
     }
 
-    final PsiType[] parameters = ((PsiClassType) declType).getParameters();
+    PsiType[] parameters = ((PsiClassType) declType).getParameters();
     if (parameters.length == 0) {
       return;
     }
 
     PsiJavaCodeReferenceElement classReference = expression.getClassReference();
     if (classReference == null) {
-      final PsiAnonymousClass anonymousClass = expression.getAnonymousClass();
+      PsiAnonymousClass anonymousClass = expression.getAnonymousClass();
       if (anonymousClass != null) {
         classReference = anonymousClass.getBaseClassReference();
 
@@ -386,11 +386,11 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
     }
 
     if (classReference != null) {
-      final PsiReferenceParameterList list = classReference.getParameterList();
+      PsiReferenceParameterList list = classReference.getParameterList();
       if (list != null) {
         if (quick) {
-          final PsiJavaCodeReferenceElement declReference = ((PsiClassReferenceType) declType).getReference();
-          final PsiReferenceParameterList declList = declReference.getParameterList();
+          PsiJavaCodeReferenceElement declReference = ((PsiClassReferenceType) declType).getReference();
+          PsiReferenceParameterList declList = declReference.getParameterList();
           if (declList == null || !list.getText().equals(declList.getText())) {
             return;
           }
@@ -407,7 +407,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
 
   private static void addTypeParametersFolding(List<FoldingDescriptor> foldElements, Document document, PsiReferenceParameterList list, int ifLongerThan, boolean quick) {
     if (!quick) {
-      for (final PsiType type : list.getTypeArguments()) {
+      for ( PsiType type : list.getTypeArguments()) {
         if (!type.isValid()) {
           return;
         }
@@ -419,9 +419,9 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
       }
     }
 
-    final String text = list.getText();
+    String text = list.getText();
     if (text.startsWith("<") && text.endsWith(">") && text.length() > ifLongerThan) {
-      final TextRange range = list.getTextRange();
+      TextRange range = list.getTextRange();
       addFoldRegion(foldElements, list, document, true, range);
     }
   }
@@ -437,7 +437,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
   }
 
   private static void addFoldRegion(List<FoldingDescriptor> list, PsiElement elementToFold, Document document, boolean allowOneLiners, TextRange range) {
-    final TextRange fileRange = elementToFold.getContainingFile().getTextRange();
+    TextRange fileRange = elementToFold.getContainingFile().getTextRange();
     if (range.equals(fileRange)) {
       return;
     }
@@ -470,7 +470,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
     if (importList != null) {
       PsiImportStatementBase[] statements = importList.getAllImportStatements();
       if (statements.length > 1) {
-        final TextRange rangeToFold = getRangeToFold(importList);
+        TextRange rangeToFold = getRangeToFold(importList);
         if (rangeToFold != null && rangeToFold.getLength() > 1) {
           FoldingDescriptor descriptor = new FoldingDescriptor(importList, rangeToFold);
           // imports are often added/removed automatically, so we enable auto-update of folded region for foldings even if it's collapsed
@@ -651,7 +651,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
 
   @Override
   protected boolean isRegionCollapsedByDefault(ASTNode node) {
-    final PsiElement element = SourceTreeToPsiMap.treeElementToPsi(node);
+    PsiElement element = SourceTreeToPsiMap.treeElementToPsi(node);
     JavaCodeFoldingSettings settings = JavaCodeFoldingSettings.getInstance();
     if (element instanceof PsiNewExpression || element instanceof PsiJavaToken && element.getParent() instanceof PsiAnonymousClass) {
       return settings.isCollapseLambdas();
@@ -768,7 +768,7 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
     }
 
     if (aClass instanceof PsiAnonymousClass) {
-      final PsiAnonymousClass anonymousClass = (PsiAnonymousClass) aClass;
+      PsiAnonymousClass anonymousClass = (PsiAnonymousClass) aClass;
       ClosureFolding closureFolding = ClosureFolding.prepare(anonymousClass, quick, this);
       List<NamedFoldingDescriptor> descriptors = closureFolding == null ? null : closureFolding.process(document);
       if (descriptors != null) {
@@ -785,12 +785,12 @@ public abstract class JavaFoldingBuilderBase extends CustomFoldingBuilder implem
   }
 
   boolean fitsRightMargin(PsiElement element, Document document, int foldingStart, int foldingEnd, int collapsedLength) {
-    final int beforeLength = foldingStart - document.getLineStartOffset(document.getLineNumber(foldingStart));
-    final int afterLength = document.getLineEndOffset(document.getLineNumber(foldingEnd)) - foldingEnd;
+    int beforeLength = foldingStart - document.getLineStartOffset(document.getLineNumber(foldingStart));
+    int afterLength = document.getLineEndOffset(document.getLineNumber(foldingEnd)) - foldingEnd;
     return isBelowRightMargin(element.getProject(), beforeLength + collapsedLength + afterLength);
   }
 
-  protected abstract boolean isBelowRightMargin(Project project, final int lineLength);
+  protected abstract boolean isBelowRightMargin(Project project, int lineLength);
 
   @Override
   protected boolean isCustomFoldingCandidate(ASTNode node) {

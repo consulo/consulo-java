@@ -61,7 +61,7 @@ public class ResolveClassUtil {
       return qualifierClass.findInnerClassByName(name, true);
     }
 
-    final PsiElement classNameElement = ref.getReferenceNameElement();
+    PsiElement classNameElement = ref.getReferenceNameElement();
     if (!(classNameElement instanceof PsiIdentifier)) {
       return null;
     }

@@ -85,8 +85,8 @@ public class Dependency {
     }
 
     public String getDescriptor(SymbolTable symbolTable) throws CacheCorruptedException {
-      final String descriptorStr = symbolTable.getSymbol(descriptor);
-      final String nameStr = symbolTable.getSymbol(name);
+      String descriptorStr = symbolTable.getSymbol(descriptor);
+      String nameStr = symbolTable.getSymbol(name);
       return JavaCacheUtils.getMethodSignature(nameStr, descriptorStr);
     }
 

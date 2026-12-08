@@ -83,13 +83,13 @@ public class ThreadDumpParser {
     for(ThreadState threadState: result) {
       inferThreadStateDetail(threadState);
 
-      final String s = findWaitingForLock(threadState.getStackTrace());
+      String s = findWaitingForLock(threadState.getStackTrace());
       if (s != null) {
         for(ThreadState lockOwner : result) {
           if (lockOwner == threadState) {
             continue;
           }
-          final String marker = "- locked <" + s + ">";
+          String marker = "- locked <" + s + ">";
           if (lockOwner.getStackTrace().contains(marker)) {
             if (threadState.isAwaitedBy(lockOwner)) {
               threadState.addDeadlockedThread(lockOwner);
@@ -107,14 +107,14 @@ public class ThreadDumpParser {
 
   public static void sortThreads(List<ThreadState> result) {
     Collections.sort(result, new Comparator<ThreadState>() {
-      public int compare(final ThreadState o1, final ThreadState o2) {
+      public int compare( ThreadState o1, ThreadState o2) {
         return getInterestLevel(o2) - getInterestLevel(o1);
       }
     });
   }
 
   @Nullable
-  private static String findWaitingForLock(final String stackTrace) {
+  private static String findWaitingForLock( String stackTrace) {
     Matcher m = ourWaitingForLockPattern.matcher(stackTrace);
     if (m.find()) {
       return m.group(2);
@@ -126,7 +126,7 @@ public class ThreadDumpParser {
     return null;
   }
 
-  private static int getInterestLevel(final ThreadState state) {
+  private static int getInterestLevel( ThreadState state) {
     if (state.isEmptyStackTrace()) return -10;
     if (isKnownJdkThread(state)) return -5;
     if (state.isSleeping()) {
@@ -138,7 +138,7 @@ public class ThreadDumpParser {
     return state.getStackTrace().split("\n").length;
   }
 
-  public static boolean isKnownJdkThread(final ThreadState state) {
+  public static boolean isKnownJdkThread( ThreadState state) {
     String stackTrace = state.getStackTrace();
     return stackTrace.contains("java.lang.ref.Reference$ReferenceHandler.run") ||
         stackTrace.contains("java.lang.ref.Finalizer$FinalizerThread.run") ||
@@ -149,7 +149,7 @@ public class ThreadDumpParser {
         ourIdleSwingTimerThreadPattern.matcher(stackTrace).find();
   }
 
-  public static void inferThreadStateDetail(final ThreadState threadState) {
+  public static void inferThreadStateDetail( ThreadState threadState) {
     String stackTrace = threadState.getStackTrace();
     if (stackTrace.contains("at java.net.PlainSocketImpl.socketAccept") ||
         stackTrace.contains("at java.net.PlainDatagramSocketImpl.receive") ||
@@ -161,7 +161,7 @@ public class ThreadDumpParser {
       threadState.setOperation(ThreadOperation.IO);
     }
     else if (stackTrace.contains("at java.lang.Thread.sleep")) {
-      final String javaThreadState = threadState.getJavaThreadState();
+      String javaThreadState = threadState.getJavaThreadState();
       if (!Thread.State.RUNNABLE.name().equals(javaThreadState)) {
         threadState.setThreadStateDetail("sleeping");   // JDK 1.6 sets this explicitly, but JDK 1.5 does not
       }
@@ -183,10 +183,10 @@ public class ThreadDumpParser {
   }
 
   @Nullable
-  private static ThreadState tryParseThreadStart(final String line) {
+  private static ThreadState tryParseThreadStart( String line) {
     Matcher m = ourThreadStartPattern.matcher(line);
     if (m.find()) {
-      final ThreadState state = new JavaThreadState(m.group(1), m.group(3));
+      ThreadState state = new JavaThreadState(m.group(1), m.group(3));
       if (line.contains(" daemon ")) {
         state.setDaemon(true);
       }
@@ -195,7 +195,7 @@ public class ThreadDumpParser {
     return null;
   }
 
-  private static boolean tryParseThreadState(final String line, final ThreadState threadState) {
+  private static boolean tryParseThreadState( String line, ThreadState threadState) {
     Matcher m = ourThreadStatePattern.matcher(line);
     if (m.find()) {
       threadState.setJavaThreadState(m.group(1));

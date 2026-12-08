@@ -34,9 +34,9 @@ public class SuppressLocalWithCommentFix extends SuppressByJavaCommentFix {
   @Nullable
   @Override
   public PsiElement getContainer(PsiElement context) {
-    final PsiElement container = super.getContainer(context);
+    PsiElement container = super.getContainer(context);
     if (container != null) {
-      final PsiElement elementToAnnotate = JavaSuppressionUtil.getElementToAnnotate(context, container);
+      PsiElement elementToAnnotate = JavaSuppressionUtil.getElementToAnnotate(context, container);
       if (elementToAnnotate == null) return null;
     }
     return container;

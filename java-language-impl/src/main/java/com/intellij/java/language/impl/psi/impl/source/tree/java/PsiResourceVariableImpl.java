@@ -35,9 +35,9 @@ public class PsiResourceVariableImpl extends PsiLocalVariableImpl implements Psi
 
   @Override
   public PsiElement[] getDeclarationScope() {
-    final PsiResourceList resourceList = (PsiResourceList) getParent();
-    final PsiTryStatement tryStatement = (PsiTryStatement) resourceList.getParent();
-    final PsiCodeBlock tryBlock = tryStatement.getTryBlock();
+    PsiResourceList resourceList = (PsiResourceList) getParent();
+    PsiTryStatement tryStatement = (PsiTryStatement) resourceList.getParent();
+    PsiCodeBlock tryBlock = tryStatement.getTryBlock();
     return tryBlock != null ? new PsiElement[]{
         resourceList,
         tryBlock
@@ -56,13 +56,13 @@ public class PsiResourceVariableImpl extends PsiLocalVariableImpl implements Psi
 
   @Override
   public void delete() throws IncorrectOperationException {
-    final PsiElement next = PsiTreeUtil.skipSiblingsForward(this, PsiWhiteSpace.class, PsiComment.class);
+    PsiElement next = PsiTreeUtil.skipSiblingsForward(this, PsiWhiteSpace.class, PsiComment.class);
     if (PsiUtil.isJavaToken(next, JavaTokenType.SEMICOLON)) {
       getParent().deleteChildRange(this, next);
       return;
     }
 
-    final PsiElement prev = PsiTreeUtil.skipSiblingsBackward(this, PsiWhiteSpace.class, PsiComment.class);
+    PsiElement prev = PsiTreeUtil.skipSiblingsBackward(this, PsiWhiteSpace.class, PsiComment.class);
     if (PsiUtil.isJavaToken(prev, JavaTokenType.SEMICOLON)) {
       getParent().deleteChildRange(prev, this);
       return;
@@ -72,7 +72,7 @@ public class PsiResourceVariableImpl extends PsiLocalVariableImpl implements Psi
   }
 
   @Override
-  public void accept(final PsiElementVisitor visitor) {
+  public void accept( PsiElementVisitor visitor) {
     if (visitor instanceof JavaElementVisitor) {
       ((JavaElementVisitor) visitor).visitResourceVariable(this);
     } else {

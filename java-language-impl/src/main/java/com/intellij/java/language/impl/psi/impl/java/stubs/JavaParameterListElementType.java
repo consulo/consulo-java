@@ -43,30 +43,30 @@ public class JavaParameterListElementType extends JavaStubElementType<PsiParamet
   }
 
   @Override
-  public PsiParameterList createPsi(final PsiParameterListStub stub) {
+  public PsiParameterList createPsi( PsiParameterListStub stub) {
     return getPsiFactory(stub).createParameterList(stub);
   }
 
   @Override
-  public PsiParameterList createPsi(final ASTNode node) {
+  public PsiParameterList createPsi( ASTNode node) {
     return new PsiParameterListImpl(node);
   }
 
   @Override
-  public PsiParameterListStub createStub(final LighterAST tree, final LighterASTNode node, final StubElement parentStub) {
+  public PsiParameterListStub createStub( LighterAST tree, LighterASTNode node, StubElement parentStub) {
     return new PsiParameterListStubImpl(parentStub);
   }
 
   @Override
-  public void serialize(final PsiParameterListStub stub, final StubOutputStream dataStream) throws IOException {
+  public void serialize( PsiParameterListStub stub, StubOutputStream dataStream) throws IOException {
   }
 
   @Override
-  public PsiParameterListStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException {
+  public PsiParameterListStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException {
     return new PsiParameterListStubImpl(parentStub);
   }
 
   @Override
-  public void indexStub(final PsiParameterListStub stub, final IndexSink sink) {
+  public void indexStub( PsiParameterListStub stub, IndexSink sink) {
   }
 }

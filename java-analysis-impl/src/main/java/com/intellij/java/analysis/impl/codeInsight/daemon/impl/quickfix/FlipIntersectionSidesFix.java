@@ -79,13 +79,13 @@ public class FlipIntersectionSidesFix implements SyntheticIntentionAction {
     myConjuncts.remove(myConjunct);
     myConjuncts.add(0, myConjunct);
 
-    final String intersectionTypeText = StringUtil.join(myConjuncts, element -> element.getText(), " & ");
-    final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(project);
-    final PsiTypeCastExpression fixedCast = (PsiTypeCastExpression) elementFactory.createExpressionFromText("(" +
+    String intersectionTypeText = StringUtil.join(myConjuncts, element -> element.getText(), " & ");
+    PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(project);
+    PsiTypeCastExpression fixedCast = (PsiTypeCastExpression) elementFactory.createExpressionFromText("(" +
         intersectionTypeText + ") a", myCastTypeElement);
-    final PsiTypeElement fixedCastCastType = fixedCast.getCastType();
+    PsiTypeElement fixedCastCastType = fixedCast.getCastType();
     LOG.assertTrue(fixedCastCastType != null);
-    final PsiElement flippedTypeElement = myCastTypeElement.replace(fixedCastCastType);
+    PsiElement flippedTypeElement = myCastTypeElement.replace(fixedCastCastType);
     CodeStyleManager.getInstance(project).reformat(flippedTypeElement);
   }
 

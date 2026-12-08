@@ -169,14 +169,14 @@ public class TypeConversionUtil {
     if (fromType == toType) {
       return true;
     }
-    final boolean fromIsPrimitive = isPrimitiveAndNotNull(fromType);
-    final boolean toIsPrimitive = isPrimitiveAndNotNull(toType);
+    boolean fromIsPrimitive = isPrimitiveAndNotNull(fromType);
+    boolean toIsPrimitive = isPrimitiveAndNotNull(toType);
     if (fromIsPrimitive || toIsPrimitive) {
       if (isVoidType(fromType) || isVoidType(toType)) {
         return false;
       }
-      final int fromTypeRank = getTypeRank(fromType);
-      final int toTypeRank = getTypeRank(toType);
+      int fromTypeRank = getTypeRank(fromType);
+      int toTypeRank = getTypeRank(toType);
       if (!toIsPrimitive) {
         if (fromTypeRank == toTypeRank) {
           return true;
@@ -212,12 +212,12 @@ public class TypeConversionUtil {
           }
 
           if (languageLevel.isAtLeast(LanguageLevel.JDK_1_7)) {
-            final PsiClassType classType = (PsiClassType) fromType;
-            final PsiClass psiClass = classType.resolve();
+            PsiClassType classType = (PsiClassType) fromType;
+            PsiClass psiClass = classType.resolve();
             if (psiClass == null) {
               return false;
             }
-            final PsiClassType boxedType = ((PsiPrimitiveType) toType).getBoxedType(psiClass.getManager(), psiClass.getResolveScope());
+            PsiClassType boxedType = ((PsiPrimitiveType) toType).getBoxedType(psiClass.getManager(), psiClass.getResolveScope());
             if (boxedType != null && isNarrowingReferenceConversionAllowed(fromType, boxedType)) {
               return true;
             }
@@ -254,9 +254,9 @@ public class TypeConversionUtil {
     }
     if (toType instanceof PsiArrayType && !(fromType instanceof PsiArrayType)) {
       if (fromType instanceof PsiClassType) {
-        final PsiClass resolved = ((PsiClassType) fromType).resolve();
+        PsiClass resolved = ((PsiClassType) fromType).resolve();
         if (resolved instanceof PsiTypeParameter) {
-          for (final PsiClassType boundType : resolved.getExtendsListTypes()) {
+          for ( PsiClassType boundType : resolved.getExtendsListTypes()) {
             if (!isNarrowingReferenceConversionAllowed(boundType, toType)) {
               return false;
             }
@@ -271,9 +271,9 @@ public class TypeConversionUtil {
     }
     if (fromType instanceof PsiArrayType) {
       if (toType instanceof PsiClassType) {
-        final PsiClass resolved = ((PsiClassType) toType).resolve();
+        PsiClass resolved = ((PsiClassType) toType).resolve();
         if (resolved instanceof PsiTypeParameter) {
-          for (final PsiClassType boundType : resolved.getExtendsListTypes()) {
+          for ( PsiClassType boundType : resolved.getExtendsListTypes()) {
             if (!areTypesConvertible(fromType, boundType)) {
               return false;
             }
@@ -286,7 +286,7 @@ public class TypeConversionUtil {
     //Done with array types
 
     if (fromType instanceof PsiIntersectionType) {
-      final PsiType[] conjuncts = ((PsiIntersectionType) fromType).getConjuncts();
+      PsiType[] conjuncts = ((PsiIntersectionType) fromType).getConjuncts();
       for (PsiType conjunct : conjuncts) {
         if (isNarrowingReferenceConversionAllowed(conjunct, toType)) {
           return true;
@@ -313,8 +313,8 @@ public class TypeConversionUtil {
     }
 
     if (fromType instanceof PsiWildcardType) {
-      final PsiWildcardType fromWildcard = (PsiWildcardType) fromType;
-      final PsiType bound = fromWildcard.getBound();
+      PsiWildcardType fromWildcard = (PsiWildcardType) fromType;
+      PsiType bound = fromWildcard.getBound();
       if (bound == null) {
         return true;
       }
@@ -324,11 +324,11 @@ public class TypeConversionUtil {
       return isNarrowingReferenceConversionAllowed(bound, toType);
     }
     if (toType instanceof PsiWildcardType) {
-      final PsiWildcardType toWildcard = (PsiWildcardType) toType;
+      PsiWildcardType toWildcard = (PsiWildcardType) toType;
       if (toWildcard.isSuper()) {
         return false;
       }
-      final PsiType bound = toWildcard.getBound();
+      PsiType bound = toWildcard.getBound();
       return bound == null || isNarrowingReferenceConversionAllowed(fromType, bound);
     }
 
@@ -350,7 +350,7 @@ public class TypeConversionUtil {
     PsiClassType toClassType = (PsiClassType) toType;
 
     PsiClassType.ClassResolveResult fromResult = fromClassType.resolveGenerics();
-    final PsiClass fromClass = fromResult.getElement();
+    PsiClass fromClass = fromResult.getElement();
     if (fromClass == null) {
       return false;
     }
@@ -359,7 +359,7 @@ public class TypeConversionUtil {
     }
 
     PsiClassType.ClassResolveResult toResult = toClassType.resolveGenerics();
-    final PsiClass toClass = toResult.getElement();
+    PsiClass toClass = toResult.getElement();
     if (toClass == null) {
       return false;
     }
@@ -369,7 +369,7 @@ public class TypeConversionUtil {
     //Done with type parameters
 
     PsiManager manager = fromClass.getManager();
-    final LanguageLevel languageLevel = toClassType.getLanguageLevel();
+    LanguageLevel languageLevel = toClassType.getLanguageLevel();
     if (!fromClass.isInterface()) {
       if (toClass.isInterface()) {
         return (!fromClass.hasModifierProperty(PsiModifier.FINAL) || fromClass.isInheritor(toClass, true)) && checkSuperTypesWithDifferentTypeArguments(toResult, fromClass, manager,
@@ -402,8 +402,8 @@ public class TypeConversionUtil {
       for (HierarchicalMethodSignature fromMethodSignature : fromClassMethodSignatures) {
         for (HierarchicalMethodSignature toMethodSignature : toClassMethodSignatures) {
           if (fromMethodSignature.equals(toMethodSignature)) {
-            final PsiType fromClassReturnType = fromMethodSignature.getMethod().getReturnType();
-            final PsiType toClassReturnType = toMethodSignature.getMethod().getReturnType();
+            PsiType fromClassReturnType = fromMethodSignature.getMethod().getReturnType();
+            PsiType toClassReturnType = toMethodSignature.getMethod().getReturnType();
             if (fromClassReturnType != null && toClassReturnType != null && !fromClassReturnType.equals(toClassReturnType)) {
               return false;
             }
@@ -430,11 +430,11 @@ public class TypeConversionUtil {
   }
 
   private static PsiClassType obtainSafeSuperType(PsiTypeParameter typeParameter) {
-    final PsiClassType superType = typeParameter.getSuperTypes()[0];
-    final PsiClassType.ClassResolveResult result = superType.resolveGenerics();
-    final PsiClass superClass = result.getElement();
+    PsiClassType superType = typeParameter.getSuperTypes()[0];
+    PsiClassType.ClassResolveResult result = superType.resolveGenerics();
+    PsiClass superClass = result.getElement();
     if (superClass != null) {
-      final PsiSubstitutor substitutor = result.getSubstitutor().put(typeParameter, null);
+      PsiSubstitutor substitutor = result.getSubstitutor().put(typeParameter, null);
       return JavaPsiFacade.getInstance(typeParameter.getProject()).getElementFactory().createType(superClass, substitutor);
     }
     return superType;
@@ -485,8 +485,8 @@ public class TypeConversionUtil {
   private static boolean areSameParameterTypes(PsiClassType type1, PsiClassType type2) {
     PsiClassType.ClassResolveResult resolveResult1 = type1.resolveGenerics();
     PsiClassType.ClassResolveResult resolveResult2 = type2.resolveGenerics();
-    final PsiClass aClass = resolveResult1.getElement();
-    final PsiClass bClass = resolveResult2.getElement();
+    PsiClass aClass = resolveResult1.getElement();
+    PsiClass bClass = resolveResult2.getElement();
     return aClass != null &&
         bClass != null &&
         aClass.getManager().areElementsEquivalent(aClass, bClass) &&
@@ -524,7 +524,7 @@ public class TypeConversionUtil {
       return isEnumType(((PsiCapturedWildcardType) type).getUpperBound());
     }
     if (type instanceof PsiClassType) {
-      final PsiClass psiClass = ((PsiClassType) type).resolve();
+      PsiClass psiClass = ((PsiClassType) type).resolve();
       return psiClass != null && psiClass.isEnum();
     }
     return false;
@@ -616,19 +616,19 @@ public class TypeConversionUtil {
     if (lOperand == null || rOperand == null) {
       return true;
     }
-    final PsiType ltype = lOperand.getType();
-    final PsiType rtype = rOperand.getType();
+    PsiType ltype = lOperand.getType();
+    PsiType rtype = rOperand.getType();
     return isBinaryOperatorApplicable(tokenType, ltype, rtype, strict);
   }
 
-  public static boolean isBinaryOperatorApplicable(final IElementType tokenType, final PsiType ltype, final PsiType rtype, final boolean strict) {
+  public static boolean isBinaryOperatorApplicable( IElementType tokenType, PsiType ltype, PsiType rtype, boolean strict) {
     if (ltype == null || rtype == null) {
       return true;
     }
     int resultTypeRank = BOOL_RANK;
     boolean isApplicable = false;
-    final int ltypeRank = getTypeRank(ltype);
-    final int rtypeRank = getTypeRank(rtype);
+    int ltypeRank = getTypeRank(ltype);
+    int rtypeRank = getTypeRank(rtype);
     Label:
     if (tokenType == JavaTokenType.LT || tokenType == JavaTokenType.LE || tokenType == JavaTokenType.GT || tokenType == JavaTokenType.GE) {
       if (isPrimitiveAndNotNullOrWrapper(ltype) && isPrimitiveAndNotNullOrWrapper(rtype)) {
@@ -641,7 +641,7 @@ public class TypeConversionUtil {
       } else {
         if (isPrimitiveAndNotNull(ltype)) {
           if (rtype instanceof PsiClassType) {
-            final LanguageLevel languageLevel = ((PsiClassType) rtype).getLanguageLevel();
+            LanguageLevel languageLevel = ((PsiClassType) rtype).getLanguageLevel();
             if (languageLevel.isAtLeast(LanguageLevel.JDK_1_5) &&
                 !languageLevel.isAtLeast(LanguageLevel.JDK_1_8) &&
                 areTypesConvertible(ltype, rtype)) {
@@ -652,7 +652,7 @@ public class TypeConversionUtil {
         }
         if (isPrimitiveAndNotNull(rtype)) {
           if (ltype instanceof PsiClassType) {
-            final LanguageLevel level = ((PsiClassType) ltype).getLanguageLevel();
+            LanguageLevel level = ((PsiClassType) ltype).getLanguageLevel();
             if (level.isAtLeast(LanguageLevel.JDK_1_7) && !level.isAtLeast(LanguageLevel.JDK_1_8) && areTypesConvertible(rtype, ltype)) {
               return true;
             }
@@ -752,25 +752,25 @@ public class TypeConversionUtil {
    */
   public static boolean isLValue(PsiExpression element) {
     if (element instanceof PsiReferenceExpression) {
-      final PsiReferenceExpression expression = (PsiReferenceExpression) element;
-      final PsiElement resolved = expression.resolve();
+      PsiReferenceExpression expression = (PsiReferenceExpression) element;
+      PsiElement resolved = expression.resolve();
       return resolved instanceof PsiVariable;
     }
     if (element instanceof PsiParenthesizedExpression) {
       return isLValue(((PsiParenthesizedExpression) element).getExpression());
     }
     if (element instanceof PsiArrayAccessExpression) {
-      final PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) element;
-      final PsiExpression arrayExpression = arrayAccessExpression.getArrayExpression();
-      final PsiType type = arrayExpression.getType();
+      PsiArrayAccessExpression arrayAccessExpression = (PsiArrayAccessExpression) element;
+      PsiExpression arrayExpression = arrayAccessExpression.getArrayExpression();
+      PsiType type = arrayExpression.getType();
       if (type == null || !(type instanceof PsiArrayType)) {
         return false;
       }
-      final PsiExpression indexExpression = arrayAccessExpression.getIndexExpression();
+      PsiExpression indexExpression = arrayAccessExpression.getIndexExpression();
       if (indexExpression == null) {
         return false;
       }
-      final PsiType indexType = indexExpression.getType();
+      PsiType indexType = indexExpression.getType();
       if (indexType == null) {
         return false;
       }
@@ -803,10 +803,10 @@ public class TypeConversionUtil {
       }
     }
 
-    final int rTypeRank = getTypeRank(rType);
+    int rTypeRank = getTypeRank(rType);
     if (lType instanceof PsiPrimitiveType && rType instanceof PsiPrimitiveType && rTypeRank >= BYTE_RANK && rTypeRank <= INT_RANK) {
-      final Object rValue = JavaPsiFacade.getInstance(rExpr.getProject()).getConstantEvaluationHelper().computeConstantExpression(rExpr);
-      final long value;
+      Object rValue = JavaPsiFacade.getInstance(rExpr.getProject()).getConstantEvaluationHelper().computeConstantExpression(rExpr);
+      long value;
       if (rValue instanceof Number) {
         value = ((Number) rValue).longValue();
       } else if (rValue instanceof Character) {
@@ -852,24 +852,24 @@ public class TypeConversionUtil {
     }
 
     if (right instanceof PsiMethodReferenceType) {
-      final PsiMethodReferenceExpression methodReferenceExpression = ((PsiMethodReferenceType) right).getExpression();
+      PsiMethodReferenceExpression methodReferenceExpression = ((PsiMethodReferenceType) right).getExpression();
       if (left instanceof PsiLambdaExpressionType) {
-        final PsiType rType = methodReferenceExpression.getFunctionalInterfaceType();
-        final PsiType lType = ((PsiLambdaExpressionType) left).getExpression().getFunctionalInterfaceType();
+        PsiType rType = methodReferenceExpression.getFunctionalInterfaceType();
+        PsiType lType = ((PsiLambdaExpressionType) left).getExpression().getFunctionalInterfaceType();
         return Comparing.equal(rType, lType);
       } else if (left instanceof PsiMethodReferenceType) {
-        final PsiType rType = methodReferenceExpression.getFunctionalInterfaceType();
-        final PsiType lType = ((PsiMethodReferenceType) left).getExpression().getFunctionalInterfaceType();
+        PsiType rType = methodReferenceExpression.getFunctionalInterfaceType();
+        PsiType lType = ((PsiMethodReferenceType) left).getExpression().getFunctionalInterfaceType();
         return Comparing.equal(rType, lType);
       }
       return !(left instanceof PsiArrayType) && methodReferenceExpression.isAcceptable(left);
     }
     if (right instanceof PsiLambdaExpressionType) {
-      final PsiLambdaExpression rLambdaExpression = ((PsiLambdaExpressionType) right).getExpression();
+      PsiLambdaExpression rLambdaExpression = ((PsiLambdaExpressionType) right).getExpression();
       if (left instanceof PsiLambdaExpressionType) {
-        final PsiLambdaExpression lLambdaExpression = ((PsiLambdaExpressionType) left).getExpression();
-        final PsiType rType = rLambdaExpression.getFunctionalInterfaceType();
-        final PsiType lType = lLambdaExpression.getFunctionalInterfaceType();
+        PsiLambdaExpression lLambdaExpression = ((PsiLambdaExpressionType) left).getExpression();
+        PsiType rType = rLambdaExpression.getFunctionalInterfaceType();
+        PsiType lType = lLambdaExpression.getFunctionalInterfaceType();
         return Comparing.equal(rType, lType);
       }
       return !(left instanceof PsiArrayType) && rLambdaExpression.isAcceptable(left);
@@ -968,8 +968,8 @@ public class TypeConversionUtil {
     if (left instanceof PsiPrimitiveType) {
       return isUnboxable((PsiPrimitiveType) left, (PsiClassType) right, new HashSet<PsiClassType>());
     }
-    final PsiClassType.ClassResolveResult leftResult = PsiUtil.resolveGenericsClassInType(left);
-    final PsiClassType.ClassResolveResult rightResult = PsiUtil.resolveGenericsClassInType(right);
+    PsiClassType.ClassResolveResult leftResult = PsiUtil.resolveGenericsClassInType(left);
+    PsiClassType.ClassResolveResult rightResult = PsiUtil.resolveGenericsClassInType(right);
     if (leftResult.getElement() == null || rightResult.getElement() == null) {
       if (leftResult.getElement() != rightResult.getElement()) {
         return false;
@@ -991,9 +991,9 @@ public class TypeConversionUtil {
 
   private static boolean isAssignableFromWildcard(PsiType left, PsiWildcardType rightWildcardType) {
     if (rightWildcardType.isSuper()) {
-      final PsiClass aClass = PsiUtil.resolveClassInType(rightWildcardType.getSuperBound());
+      PsiClass aClass = PsiUtil.resolveClassInType(rightWildcardType.getSuperBound());
       if (aClass instanceof PsiTypeParameter) {
-        final PsiClassType[] types = aClass.getExtendsListTypes();
+        PsiClassType[] types = aClass.getExtendsListTypes();
         for (PsiClassType type : types) {
           if (isAssignable(left, type)) {
             return true;
@@ -1015,7 +1015,7 @@ public class TypeConversionUtil {
     if (!right.getLanguageLevel().isAtLeast(LanguageLevel.JDK_1_5)) {
       return false;
     }
-    final PsiClass psiClass = right.resolve();
+    PsiClass psiClass = right.resolve();
     if (psiClass == null) {
       return false;
     }
@@ -1029,11 +1029,11 @@ public class TypeConversionUtil {
       return false;
     }
 
-    final PsiPrimitiveType rightUnboxedType = PsiPrimitiveType.getUnboxedType(right);
+    PsiPrimitiveType rightUnboxedType = PsiPrimitiveType.getUnboxedType(right);
     return rightUnboxedType != null && isAssignable(left, rightUnboxedType);
   }
 
-  public static boolean boxingConversionApplicable(final PsiType left, final PsiType right) {
+  public static boolean boxingConversionApplicable( PsiType left, PsiType right) {
     if (left instanceof PsiPrimitiveType && !PsiType.NULL.equals(left)) {
       return right instanceof PsiClassType && isAssignable(left, right);
     }
@@ -1056,17 +1056,17 @@ public class TypeConversionUtil {
     if (!left.getLanguageLevel().isAtLeast(LanguageLevel.JDK_1_5)) {
       return false;
     }
-    final PsiClass psiClass = left.resolve();
+    PsiClass psiClass = left.resolve();
     if (psiClass == null) {
       return false;
     }
 
-    final String qname = psiClass.getQualifiedName();
+    String qname = psiClass.getQualifiedName();
     if (qname == null || !(psiClass instanceof PsiTypeParameter || getAllBoxedTypeSupers(psiClass).contains(qname))) {
       return false;
     }
 
-    final PsiClassType rightBoxed = right.getBoxedType(psiClass.getManager(), left.getResolveScope());
+    PsiClassType rightBoxed = right.getBoxedType(psiClass.getManager(), left.getResolveScope());
     return rightBoxed != null && isAssignable(left, rightBoxed);
   }
 
@@ -1078,10 +1078,10 @@ public class TypeConversionUtil {
       project.putUserData(POSSIBLE_BOXED_HOLDER_TYPES, boxedHolderTypes = CachedValuesManager.getManager(manager.getProject()).createCachedValue(new CachedValueProvider<Set<String>>() {
         @Override
         public Result<Set<String>> compute() {
-          final JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
+          JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
           final Set<String> set = new HashSet<String>();
-          for (final String qname : PsiPrimitiveType.getAllBoxedTypeNames()) {
-            final PsiClass boxedClass = facade.findClass(qname, GlobalSearchScope.allScope(project));
+          for ( String qname : PsiPrimitiveType.getAllBoxedTypeNames()) {
+            PsiClass boxedClass = facade.findClass(qname, GlobalSearchScope.allScope(project));
             InheritanceUtil.processSupers(boxedClass, true, new Processor<PsiClass>() {
               @Override
               public boolean process(PsiClass psiClass) {
@@ -1103,8 +1103,8 @@ public class TypeConversionUtil {
                                            boolean allowUncheckedConversion,
                                            GlobalSearchScope resolveScope,
                                            boolean capture) {
-    final PsiClass leftClass = leftResult.getElement();
-    final PsiClass rightClass = rightResult.getElement();
+    PsiClass leftClass = leftResult.getElement();
+    PsiClass rightClass = rightResult.getElement();
     if (leftClass == null || rightClass == null) {
       return false;
     }
@@ -1143,11 +1143,11 @@ public class TypeConversionUtil {
       }
       PsiTypeParameter lp = li.next();
       PsiTypeParameter rp = ri.next();
-      final PsiType typeLeft = leftSubstitutor.substitute(lp);
+      PsiType typeLeft = leftSubstitutor.substitute(lp);
       if (typeLeft == null) {
         continue;
       }
-      final PsiType typeRight = PsiCapturedWildcardType.isCapture() && capture ? rightSubstitutor.substituteWithBoundsPromotion(rp) : rightSubstitutor.substitute(rp);
+      PsiType typeRight = PsiCapturedWildcardType.isCapture() && capture ? rightSubstitutor.substituteWithBoundsPromotion(rp) : rightSubstitutor.substitute(rp);
       if (typeRight == null) {
         // compatibility feature: allow to assign raw types to generic ones
         return allowUncheckedConversion;
@@ -1161,9 +1161,9 @@ public class TypeConversionUtil {
 
   private static final RecursionGuard<Object> ourGuard = RecursionManager.createGuard("isAssignable");
 
-  public static boolean typesAgree(final PsiType typeLeft, final PsiType typeRight, final boolean allowUncheckedConversion) {
+  public static boolean typesAgree( PsiType typeLeft, final PsiType typeRight, final boolean allowUncheckedConversion) {
     if (typeLeft instanceof PsiWildcardType) {
-      final PsiWildcardType leftWildcard = (PsiWildcardType) typeLeft;
+      PsiWildcardType leftWildcard = (PsiWildcardType) typeLeft;
       final PsiType leftBound = leftWildcard.getBound();
       if (leftBound == null) {
         return true;
@@ -1183,7 +1183,7 @@ public class TypeConversionUtil {
           return rightWildcard.isExtends() && isAssignable(leftBound, rightWildcard.getBound(), allowUncheckedConversion, false);
         } else { //isSuper
           if (rightWildcard.isSuper()) {
-            final Boolean assignable = ourGuard.doPreventingRecursion(rightWildcard, true, new Supplier<Boolean>() {
+            Boolean assignable = ourGuard.doPreventingRecursion(rightWildcard, true, new Supplier<Boolean>() {
               @Override
               public Boolean get() {
                 return isAssignable(rightWildcard.getBound(), leftBound, allowUncheckedConversion, false);
@@ -1199,7 +1199,7 @@ public class TypeConversionUtil {
         if (leftWildcard.isExtends()) {
           return isAssignable(leftBound, typeRight, false, false);
         } else { // isSuper
-          final Boolean assignable = ourGuard.doPreventingRecursion(leftWildcard, true, new Supplier<Boolean>() {
+          Boolean assignable = ourGuard.doPreventingRecursion(leftWildcard, true, new Supplier<Boolean>() {
             @Override
             public Boolean get() {
               return isAssignable(typeRight, leftBound, false, false);
@@ -1295,7 +1295,7 @@ public class TypeConversionUtil {
   }
 
   public static PsiSubstitutor getSuperClassSubstitutor(PsiClass superClass, PsiClassType classType) {
-    final PsiClassType.ClassResolveResult classResolveResult = classType.resolveGenerics();
+    PsiClassType.ClassResolveResult classResolveResult = classType.resolveGenerics();
     return getSuperClassSubstitutor(superClass, classResolveResult.getElement(), classResolveResult.getSubstitutor());
   }
 
@@ -1388,7 +1388,7 @@ public class TypeConversionUtil {
   }
 
   @Contract("null -> false")
-  public static boolean isAssignableFromPrimitiveWrapper(final PsiType type) {
+  public static boolean isAssignableFromPrimitiveWrapper( PsiType type) {
     if (type == null) {
       return false;
     }
@@ -1398,12 +1398,12 @@ public class TypeConversionUtil {
   }
 
   @Contract("null -> false")
-  public static boolean isPrimitiveWrapper(final PsiType type) {
+  public static boolean isPrimitiveWrapper( PsiType type) {
     return type != null && isPrimitiveWrapper(type.getCanonicalText());
   }
 
   @Contract("null -> false")
-  public static boolean isComposite(final PsiType type) {
+  public static boolean isComposite( PsiType type) {
     return type instanceof PsiDisjunctionType || type instanceof PsiIntersectionType;
   }
 
@@ -1412,13 +1412,13 @@ public class TypeConversionUtil {
   }
 
   private static PsiType typeParameterErasure(PsiTypeParameter typeParameter, PsiSubstitutor beforeSubstitutor) {
-    final PsiClassType[] extendsList = typeParameter.getExtendsList().getReferencedTypes();
+    PsiClassType[] extendsList = typeParameter.getExtendsList().getReferencedTypes();
     if (extendsList.length > 0) {
-      final PsiClass psiClass = extendsList[0].resolve();
+      PsiClass psiClass = extendsList[0].resolve();
       if (psiClass instanceof PsiTypeParameter) {
         Set<PsiClass> visited = new HashSet<PsiClass>();
         visited.add(psiClass);
-        final PsiTypeParameter boundTypeParameter = (PsiTypeParameter) psiClass;
+        PsiTypeParameter boundTypeParameter = (PsiTypeParameter) psiClass;
         if (beforeSubstitutor.getSubstitutionMap().containsKey(boundTypeParameter)) {
           return erasure(beforeSubstitutor.substitute(boundTypeParameter));
         }
@@ -1431,9 +1431,9 @@ public class TypeConversionUtil {
   }
 
   private static PsiClassType typeParameterErasureInner(PsiTypeParameter typeParameter, Set<PsiClass> visited, PsiSubstitutor beforeSubstitutor) {
-    final PsiClassType[] extendsList = typeParameter.getExtendsList().getReferencedTypes();
+    PsiClassType[] extendsList = typeParameter.getExtendsList().getReferencedTypes();
     if (extendsList.length > 0) {
-      final PsiClass psiClass = extendsList[0].resolve();
+      PsiClass psiClass = extendsList[0].resolve();
       if (psiClass instanceof PsiTypeParameter) {
         if (!visited.contains(psiClass)) {
           visited.add(psiClass);
@@ -1455,7 +1455,7 @@ public class TypeConversionUtil {
   }
 
   @Contract("null, _ -> null")
-  public static PsiType erasure(@Nullable final PsiType type, final PsiSubstitutor beforeSubstitutor) {
+  public static PsiType erasure(@Nullable PsiType type, final PsiSubstitutor beforeSubstitutor) {
     if (type == null) {
       return null;
     }
@@ -1468,7 +1468,7 @@ public class TypeConversionUtil {
 
       @Override
       public PsiType visitClassType(PsiClassType classType) {
-        final PsiClass aClass = classType.resolve();
+        PsiClass aClass = classType.resolve();
         if (aClass instanceof PsiTypeParameter && !isFreshVariable((PsiTypeParameter) aClass)) {
           return typeParameterErasure((PsiTypeParameter) aClass, beforeSubstitutor);
         }
@@ -1493,8 +1493,8 @@ public class TypeConversionUtil {
 
       @Override
       public PsiType visitEllipsisType(PsiEllipsisType ellipsisType) {
-        final PsiType componentType = ellipsisType.getComponentType();
-        final PsiType newComponentType = componentType.accept(this);
+        PsiType componentType = ellipsisType.getComponentType();
+        PsiType newComponentType = componentType.accept(this);
         if (newComponentType == componentType) {
           return ellipsisType;
         }
@@ -1503,8 +1503,8 @@ public class TypeConversionUtil {
 
       @Override
       public PsiType visitArrayType(PsiArrayType arrayType) {
-        final PsiType componentType = arrayType.getComponentType();
-        final PsiType newComponentType = componentType.accept(this);
+        PsiType componentType = arrayType.getComponentType();
+        PsiType newComponentType = componentType.accept(this);
         if (newComponentType == componentType) {
           return arrayType;
         }
@@ -1513,13 +1513,13 @@ public class TypeConversionUtil {
 
       @Override
       public PsiType visitDisjunctionType(PsiDisjunctionType disjunctionType) {
-        final PsiClassType lub = PsiTypesUtil.getLowestUpperBoundClassType(disjunctionType);
+        PsiClassType lub = PsiTypesUtil.getLowestUpperBoundClassType(disjunctionType);
         return lub != null ? erasure(lub, beforeSubstitutor) : disjunctionType;
       }
     });
   }
 
-  public static Object computeCastTo(final Object operand, final PsiType castType) {
+  public static Object computeCastTo( Object operand, PsiType castType) {
     if (operand == null || castType == null) {
       return null;
     }
@@ -1527,7 +1527,7 @@ public class TypeConversionUtil {
     if (operand instanceof String && castType.equalsToText(CommonClassNames.JAVA_LANG_STRING) || operand instanceof Boolean && PsiType.BOOLEAN.equals(castType)) {
       value = operand;
     } else {
-      final PsiType primitiveType = wrapperToPrimitive(operand);
+      PsiType primitiveType = wrapperToPrimitive(operand);
       if (primitiveType == null) {
         return null;
       }
@@ -1535,11 +1535,11 @@ public class TypeConversionUtil {
       if (castType.equals(primitiveType)) {
         return operand;
       }
-      final int rankFrom = getTypeRank(primitiveType);
+      int rankFrom = getTypeRank(primitiveType);
       if (rankFrom > caster.length) {
         return null;
       }
-      final int rankTo = getTypeRank(castType);
+      int rankTo = getTypeRank(castType);
       if (rankTo > caster.length) {
         return null;
       }
@@ -1683,13 +1683,13 @@ public class TypeConversionUtil {
    *
    * @return true  if floating point literal consists of zeros only
    */
-  public static boolean isFPZero(final String text) {
+  public static boolean isFPZero( String text) {
     for (int i = 0; i < text.length(); i++) {
-      final char c = text.charAt(i);
+      char c = text.charAt(i);
       if (Character.isDigit(c) && c != '0') {
         return false;
       }
-      final char d = Character.toUpperCase(c);
+      char d = Character.toUpperCase(c);
       if (d == 'E' || d == 'P') {
         break;
       }
@@ -1698,7 +1698,7 @@ public class TypeConversionUtil {
   }
 
   public static boolean areSameFreshVariables(PsiTypeParameter p1, PsiTypeParameter p2) {
-    final PsiElement originalContext = p1.getUserData(ORIGINAL_CONTEXT);
+    PsiElement originalContext = p1.getUserData(ORIGINAL_CONTEXT);
     return originalContext != null && originalContext == p2.getUserData(ORIGINAL_CONTEXT);
   }
 

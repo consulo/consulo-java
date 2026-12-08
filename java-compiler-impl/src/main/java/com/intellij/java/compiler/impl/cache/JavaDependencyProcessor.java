@@ -68,18 +68,18 @@ class JavaDependencyProcessor {
     myProject = project;
     myJavaDependencyCache = javaDependencyCache;
     myQName = qName;
-    final Cache cache = javaDependencyCache.getCache();
-    final Cache newClassesCache = javaDependencyCache.getNewClassesCache();
+    Cache cache = javaDependencyCache.getCache();
+    Cache newClassesCache = javaDependencyCache.getNewClassesCache();
 
-    final MethodInfo[] oldMethods = cache.getMethods(qName);
+    MethodInfo[] oldMethods = cache.getMethods(qName);
     for (MethodInfo method : oldMethods) {
       myRefToMethodMap.put(new Dependency.MethodRef(method.getName(), method.getDescriptor()), method);
     }
-    final IntObjectMap<FieldInfo> oldFieldsMap = getFieldInfos(cache, qName);
+    IntObjectMap<FieldInfo> oldFieldsMap = getFieldInfos(cache, qName);
     oldFieldsMap.forEach((fieldName, fieldInfo) -> myRefToFieldMap.put(new Dependency.FieldRef(fieldName), fieldInfo));
-    final Map<String, MethodInfoContainer> oldMethodsMap = getMethodInfos(oldMethods);
-    final Map<String, MethodInfoContainer> newMethodsMap = getMethodInfos(newClassesCache.getMethods(qName));
-    final IntObjectMap<FieldInfo> newFieldsMap = getFieldInfos(newClassesCache, qName);
+    Map<String, MethodInfoContainer> oldMethodsMap = getMethodInfos(oldMethods);
+    Map<String, MethodInfoContainer> newMethodsMap = getMethodInfos(newClassesCache.getMethods(qName));
+    IntObjectMap<FieldInfo> newFieldsMap = getFieldInfos(newClassesCache, qName);
     addAddedMembers(oldFieldsMap, oldMethodsMap, newFieldsMap, newMethodsMap, myAddedMembers);
     addRemovedMembers(oldFieldsMap, oldMethodsMap, newFieldsMap, newMethodsMap, myRemovedMembers);
     addChangedMembers(oldFieldsMap, oldMethodsMap, newFieldsMap, newMethodsMap, myChangedMembers);
@@ -108,10 +108,10 @@ class JavaDependencyProcessor {
   }
 
   private static boolean hasMembersWithoutDefaults(Set<MemberInfo> addedMembers) {
-    for (final Object addedMember : addedMembers) {
+    for ( Object addedMember : addedMembers) {
       MemberInfo memberInfo = (MemberInfo) addedMember;
       if (memberInfo instanceof MethodInfo) {
-        final ConstantValue annotationDefault = ((MethodInfo) memberInfo).getAnnotationDefault();
+        ConstantValue annotationDefault = ((MethodInfo) memberInfo).getAnnotationDefault();
         if (ConstantValue.EMPTY_CONSTANT_VALUE.equals(annotationDefault)) {
           return true;
         }
@@ -121,7 +121,7 @@ class JavaDependencyProcessor {
   }
 
   private boolean wereAnnotationDefaultsRemoved() {
-    for (final MemberInfo memberInfo : myChangeDescriptions.keySet()) {
+    for ( MemberInfo memberInfo : myChangeDescriptions.keySet()) {
       if (memberInfo instanceof MethodInfo) {
         MethodChangeDescription description = (MethodChangeDescription) myChangeDescriptions.get(memberInfo);
         if (description.removedAnnotationDefault) {
@@ -137,9 +137,9 @@ class JavaDependencyProcessor {
       return false;
     }
     if (oldGenericSignature != -1 && newGenericSignature != -1) {
-      final SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
-      final String _oldGenericMethodSignature = cutFormalParams(symbolTable.getSymbol(oldGenericSignature));
-      final String _newGenericMethodSignature = cutFormalParams(symbolTable.getSymbol(newGenericSignature));
+      SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
+      String _oldGenericMethodSignature = cutFormalParams(symbolTable.getSymbol(oldGenericSignature));
+      String _newGenericMethodSignature = cutFormalParams(symbolTable.getSymbol(newGenericSignature));
       return !_oldGenericMethodSignature.equals(_newGenericMethodSignature);
     }
     return true;
@@ -157,9 +157,9 @@ class JavaDependencyProcessor {
     if (LOG.isDebugEnabled()) {
       LOG.debug("Checking dependencies for " + myJavaDependencyCache.resolve(myQName));
     }
-    final boolean superListChanged = mySuperClassChanged || mySuperClassAdded || mySuperInterfaceAdded || mySuperInterfaceRemoved || mySuperlistGenericSignatureChanged;
+    boolean superListChanged = mySuperClassChanged || mySuperClassAdded || mySuperInterfaceAdded || mySuperInterfaceRemoved || mySuperlistGenericSignatureChanged;
     final Cache oldCache = myJavaDependencyCache.getCache();
-    final Cache newCache = myJavaDependencyCache.getNewClassesCache();
+    Cache newCache = myJavaDependencyCache.getNewClassesCache();
 
     if (!myMembersChanged &&
         oldCache.getFlags(myQName) == newCache.getFlags(myQName) &&
@@ -169,7 +169,7 @@ class JavaDependencyProcessor {
 
     if (myIsAnnotation) {
       if (myAnnotationSemanticsChanged) {
-        final IntSet visited = IntSets.newHashSet();
+        IntSet visited = IntSets.newHashSet();
         visited.add(myQName);
         markAnnotationDependenciesRecursively(getBackDependencies(), LOG.isDebugEnabled() ? "; reason: semantics changed for " + myJavaDependencyCache.resolve(myQName) : "", visited);
         return;
@@ -218,7 +218,7 @@ class JavaDependencyProcessor {
       return;
     }
 
-    final boolean isKindChanged =
+    boolean isKindChanged =
         (JavaMakeUtil.isInterface(oldCache.getFlags(myQName)) && !JavaMakeUtil.isInterface(newCache.getFlags(myQName))) ||
             (!JavaMakeUtil.isInterface(oldCache.getFlags(myQName)) && JavaMakeUtil.isInterface(newCache.getFlags(myQName)));
     if (isKindChanged) {
@@ -277,7 +277,7 @@ class JavaDependencyProcessor {
           }
           continue;
         }
-        final Collection<Dependency.MethodRef> usedMethods = backDependency.getMethodRefs();
+        Collection<Dependency.MethodRef> usedMethods = backDependency.getMethodRefs();
         if (removedMethods == null) {
           removedMethods = extractMethods(myRemovedMembers, true);
         }
@@ -321,7 +321,7 @@ class JavaDependencyProcessor {
 
       if (!fieldNames.isEmpty()) {
         cacheNavigator.walkSuperClasses(myQName, new ClassInfoProcessor() {
-          public boolean process(final int classQName) throws CacheCorruptedException {
+          public boolean process( int classQName) throws CacheCorruptedException {
             markUseDependenciesOnFields(classQName, fieldNames);
             return true;
           }
@@ -383,10 +383,10 @@ class JavaDependencyProcessor {
       }
       if (!addedOrRemovedFields.isEmpty() || !addedOrRemovedMethods.isEmpty()) {
         cacheNavigator.walkSubClasses(myQName, new ClassInfoProcessor() {
-          public boolean process(final int subclassQName) throws CacheCorruptedException {
+          public boolean process( int subclassQName) throws CacheCorruptedException {
             if (!myJavaDependencyCache.isClassInfoMarked(subclassQName)) {
               if (referencesMembersWithNames(oldCache, subclassQName, addedOrRemovedFields, addedOrRemovedMethods)) {
-                final boolean marked = myJavaDependencyCache.markClass(subclassQName);
+                boolean marked = myJavaDependencyCache.markClass(subclassQName);
                 if (marked && LOG.isDebugEnabled()) {
                   LOG.debug("Mark dependent class " + myJavaDependencyCache.resolve(subclassQName) + "; Reason: members were added/removed in superclass with names, that may clash" +
                       " " +
@@ -401,8 +401,8 @@ class JavaDependencyProcessor {
     }
   }
 
-  private static boolean referencesMembersWithNames(Cache cache, final int qName, IntSet fieldNames, IntSet methodNames) throws CacheCorruptedException {
-    for (final int referencedClass : cache.getReferencedClasses(qName)) {
+  private static boolean referencesMembersWithNames(Cache cache, int qName, IntSet fieldNames, IntSet methodNames) throws CacheCorruptedException {
+    for ( int referencedClass : cache.getReferencedClasses(qName)) {
       for (Dependency dependency : cache.getBackDependencies(referencedClass)) {
         if (dependency.getClassQualifiedName() == qName) {
           for (Dependency.FieldRef ref : dependency.getFieldRefs()) {
@@ -421,16 +421,16 @@ class JavaDependencyProcessor {
     return false;
   }
 
-  private void markAnnotationDependenciesRecursively(final Dependency[] dependencies, final String reason, final IntSet visitedAnnotations)
+  private void markAnnotationDependenciesRecursively( Dependency[] dependencies, String reason, IntSet visitedAnnotations)
       throws CacheCorruptedException {
-    final Cache oldCache = myJavaDependencyCache.getCache();
+    Cache oldCache = myJavaDependencyCache.getCache();
     for (Dependency dependency : dependencies) {
       if (myJavaDependencyCache.markTargetClassInfo(dependency)) {
         if (LOG.isDebugEnabled()) {
           LOG.debug("Mark dependent class " + myJavaDependencyCache.resolve(dependency.getClassQualifiedName()) + reason);
         }
       }
-      final int depQName = dependency.getClassQualifiedName();
+      int depQName = dependency.getClassQualifiedName();
       if (ClsUtil.isAnnotation(oldCache.getFlags(depQName))) {
         if (!visitedAnnotations.contains(depQName)) {
           visitedAnnotations.add(depQName);
@@ -452,13 +452,13 @@ class JavaDependencyProcessor {
       AnnotationTargets.TYPE
   };
 
-  private boolean wereAnnotationTargesRemoved(final Cache oldCache, final Cache newCache) throws CacheCorruptedException {
-    final int oldAnnotationTargets = JavaMakeUtil.getAnnotationTargets(oldCache, myQName, myJavaDependencyCache.getSymbolTable());
-    final int newAnnotationTargets = JavaMakeUtil.getAnnotationTargets(newCache, myQName, myJavaDependencyCache.getSymbolTable());
+  private boolean wereAnnotationTargesRemoved( Cache oldCache, Cache newCache) throws CacheCorruptedException {
+    int oldAnnotationTargets = JavaMakeUtil.getAnnotationTargets(oldCache, myQName, myJavaDependencyCache.getSymbolTable());
+    int newAnnotationTargets = JavaMakeUtil.getAnnotationTargets(newCache, myQName, myJavaDependencyCache.getSymbolTable());
     if (oldAnnotationTargets == newAnnotationTargets) {
       return false;
     }
-    for (final int target : ALL_TARGETS) {
+    for ( int target : ALL_TARGETS) {
       if ((oldAnnotationTargets & target) != 0 && (newAnnotationTargets & target) == 0) {
         return true;
       }
@@ -466,22 +466,22 @@ class JavaDependencyProcessor {
     return false;
   }
 
-  private boolean hasRetentionPolicyChanged(final Cache oldCache, final Cache newCache) throws CacheCorruptedException {
+  private boolean hasRetentionPolicyChanged( Cache oldCache, Cache newCache) throws CacheCorruptedException {
     // if retention policy changed from SOURCE to CLASS or RUNTIME, all sources should be recompiled to propagate changes
-    final int oldPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(myQName, oldCache, myJavaDependencyCache.getSymbolTable());
-    final int newPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(myQName, newCache, myJavaDependencyCache.getSymbolTable());
+    int oldPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(myQName, oldCache, myJavaDependencyCache.getSymbolTable());
+    int newPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(myQName, newCache, myJavaDependencyCache.getSymbolTable());
     if (oldPolicy == RetentionPolicies.SOURCE && (newPolicy == RetentionPolicies.CLASS || newPolicy == RetentionPolicies.RUNTIME)) {
       return true;
     }
     return oldPolicy == RetentionPolicies.CLASS && newPolicy == RetentionPolicies.RUNTIME;
   }
 
-  private boolean hasAnnotationSemanticsChanged(final Cache oldCache, final Cache newCache) throws CacheCorruptedException {
-    final IntObjectMap<AnnotationConstantValue> oldAnnotations = fetchAllAnnotations(oldCache);
-    final IntObjectMap<AnnotationConstantValue> newAnnotations = fetchAllAnnotations(newCache);
+  private boolean hasAnnotationSemanticsChanged( Cache oldCache, Cache newCache) throws CacheCorruptedException {
+    IntObjectMap<AnnotationConstantValue> oldAnnotations = fetchAllAnnotations(oldCache);
+    IntObjectMap<AnnotationConstantValue> newAnnotations = fetchAllAnnotations(newCache);
     // filter certain known annotation which are processed separately
-    final int retentionAnnotation = myJavaDependencyCache.getSymbolTable().getId(CommonClassNames.JAVA_LANG_ANNOTATION_RETENTION);
-    final int targetAnnotation = myJavaDependencyCache.getSymbolTable().getId(CommonClassNames.JAVA_LANG_ANNOTATION_TARGET);
+    int retentionAnnotation = myJavaDependencyCache.getSymbolTable().getId(CommonClassNames.JAVA_LANG_ANNOTATION_RETENTION);
+    int targetAnnotation = myJavaDependencyCache.getSymbolTable().getId(CommonClassNames.JAVA_LANG_ANNOTATION_TARGET);
     oldAnnotations.remove(retentionAnnotation);
     oldAnnotations.remove(targetAnnotation);
     newAnnotations.remove(retentionAnnotation);
@@ -494,8 +494,8 @@ class JavaDependencyProcessor {
       if (!newAnnotations.containsKey(annotName)) {
         return true;
       }
-      final AnnotationNameValuePair[] oldValues = oldAnnotations.get(annotName).getMemberValues();
-      final AnnotationNameValuePair[] newValues = newAnnotations.get(annotName).getMemberValues();
+      AnnotationNameValuePair[] oldValues = oldAnnotations.get(annotName).getMemberValues();
+      AnnotationNameValuePair[] newValues = newAnnotations.get(annotName).getMemberValues();
       if (annotationValuesDiffer(oldValues, newValues)) {
         return true;
       }
@@ -503,11 +503,11 @@ class JavaDependencyProcessor {
     return false;
   }
 
-  private boolean annotationValuesDiffer(final AnnotationNameValuePair[] oldValues, final AnnotationNameValuePair[] newValues) {
+  private boolean annotationValuesDiffer( AnnotationNameValuePair[] oldValues, AnnotationNameValuePair[] newValues) {
     if (oldValues.length != newValues.length) {
       return true;
     }
-    final IntObjectMap<ConstantValue> names = IntMaps.newIntObjectHashMap();
+    IntObjectMap<ConstantValue> names = IntMaps.newIntObjectHashMap();
     for (AnnotationNameValuePair value : oldValues) {
       names.put(value.getName(), value.getValue());
     }
@@ -523,8 +523,8 @@ class JavaDependencyProcessor {
   }
 
 
-  private IntObjectMap<AnnotationConstantValue> fetchAllAnnotations(final Cache cache) throws CacheCorruptedException {
-    final int classId = myQName;
+  private IntObjectMap<AnnotationConstantValue> fetchAllAnnotations( Cache cache) throws CacheCorruptedException {
+    int classId = myQName;
     IntObjectMap<AnnotationConstantValue> oldAnnotations = IntMaps.newIntObjectHashMap();
     for (AnnotationConstantValue annot : cache.getRuntimeVisibleAnnotations(classId)) {
       oldAnnotations.put(annot.getAnnotationQName(), annot);
@@ -546,7 +546,7 @@ class JavaDependencyProcessor {
   }
 
   private static void extractFieldNames(Collection<MemberInfo> fromCollection, IntSet toCollection) {
-    for (final Object aFromCollection : fromCollection) {
+    for ( Object aFromCollection : fromCollection) {
       MemberInfo memberInfo = (MemberInfo) aFromCollection;
       if (memberInfo instanceof FieldInfo) {
         toCollection.add(memberInfo.getName());
@@ -555,15 +555,15 @@ class JavaDependencyProcessor {
   }
 
   private static Set<MethodInfo> extractMethods(Collection<MemberInfo> fromCollection, boolean includeConstructors) {
-    final Set<MethodInfo> methods = new HashSet<MethodInfo>();
+    Set<MethodInfo> methods = new HashSet<MethodInfo>();
     extractMethods(fromCollection, methods, includeConstructors);
     return methods;
   }
 
   private static void extractMethods(Collection<MemberInfo> fromCollection, Collection<MethodInfo> toCollection, boolean includeConstructors) {
-    for (final MemberInfo memberInfo : fromCollection) {
+    for ( MemberInfo memberInfo : fromCollection) {
       if (memberInfo instanceof MethodInfo) {
-        final MethodInfo methodInfo = (MethodInfo) memberInfo;
+        MethodInfo methodInfo = (MethodInfo) memberInfo;
         if (includeConstructors) {
           toCollection.add(methodInfo);
         } else {
@@ -577,7 +577,7 @@ class JavaDependencyProcessor {
 
   private boolean processClassBecameAbstract(Dependency dependency) throws CacheCorruptedException {
     for (Dependency.MethodRef ref : dependency.getMethodRefs()) {
-      final MethodInfo usedMethod = myRefToMethodMap.get(ref);
+      MethodInfo usedMethod = myRefToMethodMap.get(ref);
       if (usedMethod == null) {
         continue;
       }
@@ -610,16 +610,16 @@ class JavaDependencyProcessor {
 
   private boolean isDependentOnChangedMembers(Dependency dependency) {
     for (Dependency.FieldRef ref : dependency.getFieldRefs()) {
-      final FieldInfo fieldInfo = myRefToFieldMap.get(ref);
+      FieldInfo fieldInfo = myRefToFieldMap.get(ref);
       if (myChangedMembers.contains(fieldInfo)) {
         return true;
       }
     }
 
     for (Dependency.MethodRef ref : dependency.getMethodRefs()) {
-      final MethodInfo methodInfo = myRefToMethodMap.get(ref);
+      MethodInfo methodInfo = myRefToMethodMap.get(ref);
       if (myChangedMembers.contains(methodInfo)) {
-        final MethodChangeDescription changeDescription = (MethodChangeDescription) myChangeDescriptions.get(methodInfo);
+        MethodChangeDescription changeDescription = (MethodChangeDescription) myChangeDescriptions.get(methodInfo);
         if (changeDescription.returnTypeDescriptorChanged ||
             changeDescription.returnTypeGenericSignatureChanged ||
             changeDescription.paramsGenericSignatureChanged ||
@@ -647,8 +647,8 @@ class JavaDependencyProcessor {
     return false;
   }
 
-  private void markUseDependenciesOnEquivalentMethods(final int checkedInfoQName, Set<MethodInfo> methodsToCheck, int methodsClassName) throws CacheCorruptedException {
-    final Dependency[] backDependencies = myJavaDependencyCache.getCache().getBackDependencies(checkedInfoQName);
+  private void markUseDependenciesOnEquivalentMethods( int checkedInfoQName, Set<MethodInfo> methodsToCheck, int methodsClassName) throws CacheCorruptedException {
+    Dependency[] backDependencies = myJavaDependencyCache.getCache().getBackDependencies(checkedInfoQName);
     for (Dependency dependency : backDependencies) {
       if (myJavaDependencyCache.isTargetClassInfoMarked(dependency)) {
         continue;
@@ -665,8 +665,8 @@ class JavaDependencyProcessor {
     }
   }
 
-  private void markUseDependenciesOnFields(final int classQName, IntSet fieldNames) throws CacheCorruptedException {
-    final Cache oldCache = myJavaDependencyCache.getCache();
+  private void markUseDependenciesOnFields( int classQName, IntSet fieldNames) throws CacheCorruptedException {
+    Cache oldCache = myJavaDependencyCache.getCache();
     for (Dependency useDependency : oldCache.getBackDependencies(classQName)) {
       if (!myJavaDependencyCache.isTargetClassInfoMarked(useDependency)) {
         for (Dependency.FieldRef field : useDependency.getFieldRefs()) {
@@ -687,7 +687,7 @@ class JavaDependencyProcessor {
 
   private void processInheritanceDependencies(final Set<MethodInfo> removedMethods) throws CacheCorruptedException {
     final Cache oldCache = myJavaDependencyCache.getCache();
-    final Cache newCache = myJavaDependencyCache.getNewClassesCache();
+    Cache newCache = myJavaDependencyCache.getNewClassesCache();
 
     final boolean becameFinal = !ClsUtil.isFinal(oldCache.getFlags(myQName)) && ClsUtil.isFinal(newCache.getFlags(myQName));
     final SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
@@ -697,7 +697,7 @@ class JavaDependencyProcessor {
     if (!removedMethods.isEmpty()) {
       removedOverridableMethods = new HashSet<MethodInfo>(removedMethods);
       for (Iterator<MethodInfo> it = removedOverridableMethods.iterator(); it.hasNext(); ) {
-        final MethodInfo method = it.next();
+        MethodInfo method = it.next();
         if (method.isFinal() || method.isStatic() || method.isPrivate() || method.isConstructor()) {
           it.remove();
         }
@@ -749,9 +749,9 @@ class JavaDependencyProcessor {
         }
 
         // process added members
-        for (final MemberInfo member : myAddedMembers) {
+        for ( MemberInfo member : myAddedMembers) {
           if (member instanceof MethodInfo) {
-            final MethodInfo method = (MethodInfo) member;
+            MethodInfo method = (MethodInfo) member;
             if (method.isAbstract()) {
               // all derived classes should be marked in case an abstract method was added
               if (myJavaDependencyCache.markClass(subclassQName)) {
@@ -763,7 +763,7 @@ class JavaDependencyProcessor {
               return true;
             }
             if (!method.isPrivate()) {
-              final MethodInfo derivedMethod = oldCache.findMethodsBySignature(subclassQName, method.getDescriptor(symbolTable), symbolTable);
+              MethodInfo derivedMethod = oldCache.findMethodsBySignature(subclassQName, method.getDescriptor(symbolTable), symbolTable);
               if (derivedMethod != null) {
                 if (!method.getReturnTypeDescriptor(symbolTable).equals(derivedMethod.getReturnTypeDescriptor(symbolTable))) {
                   if (myJavaDependencyCache.markClass(subclassQName)) {
@@ -835,7 +835,7 @@ class JavaDependencyProcessor {
         }
 
         // process changed members
-        for (final MemberInfo changedMember : myChangedMembers) {
+        for ( MemberInfo changedMember : myChangedMembers) {
           if (changedMember instanceof MethodInfo) {
             final MethodInfo oldMethod = (MethodInfo) changedMember;
             MethodChangeDescription changeDescription = (MethodChangeDescription) myChangeDescriptions.get(oldMethod);
@@ -853,7 +853,7 @@ class JavaDependencyProcessor {
 
             final String oldMethodDescriptor = oldMethod.getDescriptor(symbolTable);
 
-            final MethodInfo derivedMethod = oldCache.findMethodsBySignature(subclassQName, oldMethodDescriptor, symbolTable);
+            MethodInfo derivedMethod = oldCache.findMethodsBySignature(subclassQName, oldMethodDescriptor, symbolTable);
             if (derivedMethod != null) {
               if (myJavaDependencyCache.markClass(subclassQName)) {
                 if (LOG.isDebugEnabled()) {
@@ -866,11 +866,11 @@ class JavaDependencyProcessor {
             myJavaDependencyCache.getCacheNavigator().walkSuperInterfaces(subclassQName, new ClassInfoProcessor() {
               boolean found = false;
 
-              public boolean process(final int ifaceQName) throws CacheCorruptedException {
+              public boolean process( int ifaceQName) throws CacheCorruptedException {
                 if (found) {
                   return false;
                 }
-                final MethodInfo implementee = oldCache.findMethodsBySignature(ifaceQName, oldMethodDescriptor, symbolTable);
+                MethodInfo implementee = oldCache.findMethodsBySignature(ifaceQName, oldMethodDescriptor, symbolTable);
                 if (implementee != null) {
                   found = true;
                   if (myJavaDependencyCache.markClass(subclassQName)) {
@@ -904,7 +904,7 @@ class JavaDependencyProcessor {
 
         if (!removedOverridableMethods.isEmpty() && !myJavaDependencyCache.isClassInfoMarked(subclassQName) && !myJavaDependencyCache.getNewClassesCache().containsClass(subclassQName) /*not
         compiled in this session*/) {
-          final Cache cache = myJavaDependencyCache.getCache();
+          Cache cache = myJavaDependencyCache.getCache();
           for (MethodInfo subclassMethod : cache.getMethods(subclassQName)) {
             if (!subclassMethod.isConstructor()) {
               for (MethodInfo removedMethod : removedOverridableMethods) {
@@ -930,11 +930,11 @@ class JavaDependencyProcessor {
     });
   }
 
-  private static boolean hasGenericsNameClashes(final MethodInfo baseMethod, final Cache oldCache, final int subclassQName) throws CacheCorruptedException {
+  private static boolean hasGenericsNameClashes( MethodInfo baseMethod, Cache oldCache, int subclassQName) throws CacheCorruptedException {
     // it is illegal if 2 methods in a hierarchy have 1) same name 2) different signatures 3) same erasure
-    final List<MethodInfo> methods = oldCache.findMethodsByName(subclassQName, baseMethod.getName());
+    List<MethodInfo> methods = oldCache.findMethodsByName(subclassQName, baseMethod.getName());
     if (methods.size() > 0) {
-      for (final MethodInfo methodInSubclass : methods) {
+      for ( MethodInfo methodInSubclass : methods) {
         if (ClsUtil.isBridge(methodInSubclass.getFlags())) {
           continue;
         }
@@ -947,11 +947,11 @@ class JavaDependencyProcessor {
   }
 
   private static Set<MemberInfo> fetchNonAbstractMethods(Set<MemberInfo> membersToCheck) {
-    final Set<MemberInfo> methodsToCheck = new HashSet<MemberInfo>();
-    for (final Object aMembersToCheck : membersToCheck) {
-      final MemberInfo memberInfo = (MemberInfo) aMembersToCheck;
+    Set<MemberInfo> methodsToCheck = new HashSet<MemberInfo>();
+    for ( Object aMembersToCheck : membersToCheck) {
+      MemberInfo memberInfo = (MemberInfo) aMembersToCheck;
       if (memberInfo instanceof MethodInfo) {
-        final MethodInfo methodInfo = (MethodInfo) memberInfo;
+        MethodInfo methodInfo = (MethodInfo) memberInfo;
         if (!methodInfo.isAbstract() && !methodInfo.isConstructor()) {
           methodsToCheck.add(memberInfo);
         }
@@ -960,12 +960,12 @@ class JavaDependencyProcessor {
     return methodsToCheck;
   }
 
-  private boolean hasUnimplementedAbstractMethods(int superQName, final Set methodsToCheck) throws CacheCorruptedException {
+  private boolean hasUnimplementedAbstractMethods(int superQName, Set methodsToCheck) throws CacheCorruptedException {
     if (myJavaDependencyCache.getCache().containsClass(superQName)) {
       return hasBaseAbstractMethods(superQName, methodsToCheck) ||
           hasBaseAbstractMethodsInHierarchy(superQName, methodsToCheck);
     } else {
-      final String qName = myJavaDependencyCache.resolve(superQName);
+      String qName = myJavaDependencyCache.resolve(superQName);
       if (!CommonClassNames.JAVA_LANG_OBJECT.equals(qName)) {
         if (hasBaseAbstractMethods2(qName, methodsToCheck)) {
           return true;
@@ -975,11 +975,11 @@ class JavaDependencyProcessor {
     return false;
   }
 
-  private boolean hasBaseAbstractMethodsInHierarchy(int fromClassQName, final Set methodsToCheck) throws CacheCorruptedException {
+  private boolean hasBaseAbstractMethodsInHierarchy(int fromClassQName, Set methodsToCheck) throws CacheCorruptedException {
     if (fromClassQName == Cache.UNKNOWN || methodsToCheck.isEmpty()) {
       return false;
     }
-    final Cache cache = myJavaDependencyCache.getCache();
+    Cache cache = myJavaDependencyCache.getCache();
     int superName = cache.getSuperQualifiedName(fromClassQName);
     if (superName != Cache.UNKNOWN) {
       if (hasUnimplementedAbstractMethods(superName, methodsToCheck)) {
@@ -999,13 +999,13 @@ class JavaDependencyProcessor {
   }
 
   private boolean hasBaseAbstractMethods(int qName, Set methodsToCheck) throws CacheCorruptedException {
-    final SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
-    final Cache oldCache = myJavaDependencyCache.getCache();
-    final Cache newCache = myJavaDependencyCache.getNewClassesCache();
-    final Cache cache = newCache.containsClass(qName) ? newCache : oldCache; // use recompiled version (if any) for searching methods
+    SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
+    Cache oldCache = myJavaDependencyCache.getCache();
+    Cache newCache = myJavaDependencyCache.getNewClassesCache();
+    Cache cache = newCache.containsClass(qName) ? newCache : oldCache; // use recompiled version (if any) for searching methods
     for (Iterator it = methodsToCheck.iterator(); it.hasNext(); ) {
-      final MethodInfo methodInfo = (MethodInfo) it.next();
-      final MethodInfo superMethod = cache.findMethodsBySignature(qName, methodInfo.getDescriptor(symbolTable), symbolTable);
+      MethodInfo methodInfo = (MethodInfo) it.next();
+      MethodInfo superMethod = cache.findMethodsBySignature(qName, methodInfo.getDescriptor(symbolTable), symbolTable);
       if (superMethod != null) {
         if (ClsUtil.isAbstract(superMethod.getFlags())) {
           return true;
@@ -1019,24 +1019,24 @@ class JavaDependencyProcessor {
   // search using PSI
   private boolean hasBaseAbstractMethods2(final String qName, final Set methodsToCheck) throws CacheCorruptedException {
     final boolean[] found = {false};
-    final CacheCorruptedException ex = ApplicationManager.getApplication().runReadAction(new Computable<CacheCorruptedException>() {
+    CacheCorruptedException ex = ApplicationManager.getApplication().runReadAction(new Computable<CacheCorruptedException>() {
       public CacheCorruptedException compute() {
         try {
-          final PsiManager psiManager = PsiManager.getInstance(myProject);
-          final PsiClass aClass = JavaPsiFacade.getInstance(psiManager.getProject()).findClass(qName, GlobalSearchScope.allScope(myProject));
+          PsiManager psiManager = PsiManager.getInstance(myProject);
+          PsiClass aClass = JavaPsiFacade.getInstance(psiManager.getProject()).findClass(qName, GlobalSearchScope.allScope(myProject));
           if (aClass == null) {
             return null;
           }
-          final PsiElementFactory factory = JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory();
-          final PsiNameHelper nameHelper = PsiNameHelper.getInstance(myProject);
+          PsiElementFactory factory = JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory();
+          PsiNameHelper nameHelper = PsiNameHelper.getInstance(myProject);
           for (Iterator it = methodsToCheck.iterator(); it.hasNext(); ) {
-            final MethodInfo methodInfo = (MethodInfo) it.next();
+            MethodInfo methodInfo = (MethodInfo) it.next();
             if (!nameHelper.isIdentifier(myJavaDependencyCache.resolve(methodInfo.getName()), LanguageLevel.JDK_1_3)) { // fix for SCR 16068
               continue;
             }
             // language level 1.3 will prevent exceptions from PSI if there are methods named "assert"
-            final PsiMethod methodPattern = factory.createMethodFromText(getMethodText(methodInfo), null, LanguageLevel.JDK_1_3);
-            final PsiMethod superMethod = aClass.findMethodBySignature(methodPattern, true);
+            PsiMethod methodPattern = factory.createMethodFromText(getMethodText(methodInfo), null, LanguageLevel.JDK_1_3);
+            PsiMethod superMethod = aClass.findMethodBySignature(methodPattern, true);
             if (superMethod != null) {
               if (superMethod.hasModifierProperty(PsiModifier.ABSTRACT)) {
                 found[0] = true;
@@ -1062,14 +1062,14 @@ class JavaDependencyProcessor {
   @SuppressWarnings({"HardCodedStringLiteral"})
   private
   String getMethodText(MethodInfo methodInfo) throws CacheCorruptedException {
-    final SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
+    SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
     StringBuilder text = new StringBuilder(16);
-    final String returnType = signatureToSourceTypeName(methodInfo.getReturnTypeDescriptor(symbolTable));
+    String returnType = signatureToSourceTypeName(methodInfo.getReturnTypeDescriptor(symbolTable));
     text.append(returnType);
     text.append(" ");
     text.append(myJavaDependencyCache.resolve(methodInfo.getName()));
     text.append("(");
-    final String[] parameterSignatures = methodInfo.getParameterDescriptors(symbolTable);
+    String[] parameterSignatures = methodInfo.getParameterDescriptors(symbolTable);
     for (int idx = 0; idx < parameterSignatures.length; idx++) {
       String parameterSignature = parameterSignatures[idx];
       if (idx > 0) {
@@ -1103,7 +1103,7 @@ class JavaDependencyProcessor {
    * @return a map [fieldName->FieldInfo]
    */
   private static IntObjectMap<FieldInfo> getFieldInfos(Cache cache, int qName) throws CacheCorruptedException {
-    final IntObjectMap<FieldInfo> map = IntMaps.newIntObjectHashMap();
+    IntObjectMap<FieldInfo> map = IntMaps.newIntObjectHashMap();
     for (FieldInfo fieldInfo : cache.getFields(qName)) {
       map.put(fieldInfo.getName(), fieldInfo);
     }
@@ -1113,12 +1113,12 @@ class JavaDependencyProcessor {
   /**
    * @return a map [methodSignature->MethodInfo]
    */
-  private Map<String, MethodInfoContainer> getMethodInfos(final MethodInfo[] methods) throws CacheCorruptedException {
-    final Map<String, MethodInfoContainer> map = new HashMap<String, MethodInfoContainer>();
-    final SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
+  private Map<String, MethodInfoContainer> getMethodInfos( MethodInfo[] methods) throws CacheCorruptedException {
+    Map<String, MethodInfoContainer> map = new HashMap<String, MethodInfoContainer>();
+    SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
     for (MethodInfo methodInfo : methods) {
-      final String signature = methodInfo.getDescriptor(symbolTable);
-      final MethodInfoContainer currentValue = map.get(signature);
+      String signature = methodInfo.getDescriptor(symbolTable);
+      MethodInfoContainer currentValue = map.get(signature);
       // covariant methods have the same signature, so there might be several MethodInfos for one key
       if (currentValue == null) {
         map.put(signature, new MethodInfoContainer(methodInfo));
@@ -1139,7 +1139,7 @@ class JavaDependencyProcessor {
         members.add(fieldInfo);
       }
     });
-    for (final String signature : newMethods.keySet()) {
+    for ( String signature : newMethods.keySet()) {
       if (!oldMethods.containsKey(signature)) {
         members.addAll(newMethods.get(signature).getMethods());
       }
@@ -1157,9 +1157,9 @@ class JavaDependencyProcessor {
                                  Collection<MemberInfo> members) throws CacheCorruptedException {
     oldFields.forEach((fieldName, oldInfo) ->
     {
-      final FieldInfo newInfo = newFields.get(fieldName);
+      FieldInfo newInfo = newFields.get(fieldName);
       if (newInfo != null) {
-        final FieldChangeDescription changeDescription = new FieldChangeDescription(oldInfo, newInfo);
+        FieldChangeDescription changeDescription = new FieldChangeDescription(oldInfo, newInfo);
         if (changeDescription.isChanged()) {
           members.add(oldInfo);
           myChangeDescriptions.put(oldInfo, changeDescription);
@@ -1168,11 +1168,11 @@ class JavaDependencyProcessor {
     });
 
     if (!oldMethods.isEmpty()) {
-      final SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
-      final Set<MethodInfo> processed = new HashSet<MethodInfo>();
-      for (final String signature : oldMethods.keySet()) {
-        final MethodInfoContainer oldMethodsContainer = oldMethods.get(signature);
-        final MethodInfoContainer newMethodsContainer = newMethods.get(signature);
+      SymbolTable symbolTable = myJavaDependencyCache.getSymbolTable();
+      Set<MethodInfo> processed = new HashSet<MethodInfo>();
+      for ( String signature : oldMethods.keySet()) {
+        MethodInfoContainer oldMethodsContainer = oldMethods.get(signature);
+        MethodInfoContainer newMethodsContainer = newMethods.get(signature);
         if (newMethodsContainer != null) {
           processed.clear();
           if (oldMethodsContainer.size() == newMethodsContainer.size()) {
@@ -1188,7 +1188,7 @@ class JavaDependencyProcessor {
               if (_newInfo != null) {
                 processed.add(oldInfo);
                 processed.add(_newInfo);
-                final MethodChangeDescription changeDescription = new MethodChangeDescription(oldInfo, _newInfo, symbolTable);
+                MethodChangeDescription changeDescription = new MethodChangeDescription(oldInfo, _newInfo, symbolTable);
                 if (changeDescription.isChanged()) {
                   members.add(oldInfo);
                   myChangeDescriptions.put(oldInfo, changeDescription);
@@ -1205,7 +1205,7 @@ class JavaDependencyProcessor {
               if (processed.contains(newInfo)) {
                 continue;
               }
-              final MethodChangeDescription changeDescription = new MethodChangeDescription(oldInfo, newInfo, symbolTable);
+              MethodChangeDescription changeDescription = new MethodChangeDescription(oldInfo, newInfo, symbolTable);
               if (changeDescription.isChanged()) {
                 members.add(oldInfo);
                 myChangeDescriptions.put(oldInfo, changeDescription);
@@ -1218,12 +1218,12 @@ class JavaDependencyProcessor {
   }
 
   private boolean hasEquivalentMethod(Collection<MethodInfo> members, Dependency.MethodRef modelMethod) throws CacheCorruptedException {
-    final String[] modelSignature = modelMethod.getParameterDescriptors(myJavaDependencyCache.getSymbolTable());
-    for (final MethodInfo method : members) {
+    String[] modelSignature = modelMethod.getParameterDescriptors(myJavaDependencyCache.getSymbolTable());
+    for ( MethodInfo method : members) {
       if (modelMethod.name != method.getName()) {
         continue;
       }
-      final String[] methodSignature = method.getParameterDescriptors(myJavaDependencyCache.getSymbolTable());
+      String[] methodSignature = method.getParameterDescriptors(myJavaDependencyCache.getSymbolTable());
       if (modelSignature.length != methodSignature.length) {
         continue;
       }

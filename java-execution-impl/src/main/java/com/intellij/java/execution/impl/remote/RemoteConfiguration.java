@@ -40,7 +40,7 @@ import java.util.List;
 public class RemoteConfiguration extends ModuleBasedConfiguration<JavaRunConfigurationModule> implements
 		RunConfigurationWithSuppressedDefaultRunAction, CompileStepBeforeRun.Suppressor, GenericDebugRunnerConfiguration, RemoteRunProfile
 {
-	public RemoteConfiguration(final Project project, ConfigurationFactory configurationFactory)
+	public RemoteConfiguration( Project project, ConfigurationFactory configurationFactory)
 	{
 		super(new JavaRunConfigurationModule(project, true), configurationFactory);
 	}
@@ -87,7 +87,7 @@ public class RemoteConfiguration extends ModuleBasedConfiguration<JavaRunConfigu
 	}
 
 	@Override
-	public RunProfileState getState(final Executor executor, final ExecutionEnvironment env) throws ExecutionException
+	public RunProfileState getState( Executor executor, ExecutionEnvironment env) throws ExecutionException
 	{
 		RemoteConfigurationOptions options = getOptions();
 		GenericDebuggerRunnerSettings debuggerSettings = (GenericDebuggerRunnerSettings) env.getRunnerSettings();

@@ -43,7 +43,7 @@ public class JavaStreamChainBuilder implements StreamChainBuilder {
 
   @Override
   public List<StreamChain> build(PsiElement startElement) {
-    final MyChainCollectorVisitor visitor = new MyChainCollectorVisitor();
+    MyChainCollectorVisitor visitor = new MyChainCollectorVisitor();
 
     PsiElement current = getLatestElementInCurrentScope(PsiUtil.ignoreWhiteSpaces(startElement));
     while (current != null) {
@@ -51,7 +51,7 @@ public class JavaStreamChainBuilder implements StreamChainBuilder {
       current = toUpperLevel(current);
     }
 
-    final List<List<PsiMethodCallExpression>> chains = visitor.getPsiChains();
+    List<List<PsiMethodCallExpression>> chains = visitor.getPsiChains();
     return buildChains(chains, startElement);
   }
 
@@ -68,7 +68,7 @@ public class JavaStreamChainBuilder implements StreamChainBuilder {
   private static @Nullable PsiElement getLatestElementInCurrentScope(@Nullable PsiElement element) {
     PsiElement current = element;
     while (current != null) {
-      final PsiElement parent = current.getParent();
+      PsiElement parent = current.getParent();
 
       if (parent instanceof PsiCodeBlock || parent instanceof PsiLambdaExpression || parent instanceof PsiStatement) {
         break;
@@ -118,9 +118,9 @@ public class JavaStreamChainBuilder implements StreamChainBuilder {
         myTerminationCalls.add(expression);
       }
 
-      final PsiElement parent = expression.getParent();
+      PsiElement parent = expression.getParent();
       if (!(parent instanceof PsiReferenceExpression)) return;
-      final PsiElement parentCall = parent.getParent();
+      PsiElement parentCall = parent.getParent();
       if (parentCall instanceof PsiMethodCallExpression parentCallExpression && myDetector.isStreamCall(parentCallExpression)) {
         myPreviousCalls.put(parentCallExpression, expression);
         updateCallTree(parentCallExpression);
@@ -128,8 +128,8 @@ public class JavaStreamChainBuilder implements StreamChainBuilder {
     }
 
     List<List<PsiMethodCallExpression>> getPsiChains() {
-      final List<List<PsiMethodCallExpression>> chains = new ArrayList<>();
-      for (final PsiMethodCallExpression terminationCall : myTerminationCalls) {
+      List<List<PsiMethodCallExpression>> chains = new ArrayList<>();
+      for ( PsiMethodCallExpression terminationCall : myTerminationCalls) {
         List<PsiMethodCallExpression> chain = new ArrayList<>();
         PsiMethodCallExpression current = terminationCall;
         while (current != null) {

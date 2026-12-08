@@ -43,7 +43,7 @@ public interface PsiTypeCodeFragment extends JavaCodeFragment
 
 	class IncorrectTypeException extends Exception
 	{
-		public IncorrectTypeException(final String message)
+		public IncorrectTypeException( String message)
 		{
 			super(message);
 		}
@@ -53,12 +53,12 @@ public interface PsiTypeCodeFragment extends JavaCodeFragment
 	{
 		private final int myErrorOffset;
 
-		public TypeSyntaxException(final String message)
+		public TypeSyntaxException( String message)
 		{
 			this(message, -1);
 		}
 
-		public TypeSyntaxException(final String message, int errorOffset)
+		public TypeSyntaxException( String message, int errorOffset)
 		{
 			super(message);
 			myErrorOffset = errorOffset;
@@ -72,7 +72,7 @@ public interface PsiTypeCodeFragment extends JavaCodeFragment
 
 	class NoTypeException extends IncorrectTypeException
 	{
-		public NoTypeException(final String message)
+		public NoTypeException( String message)
 		{
 			super(message);
 		}

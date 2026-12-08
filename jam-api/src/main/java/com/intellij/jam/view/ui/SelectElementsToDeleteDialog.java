@@ -24,7 +24,7 @@ import java.util.List;
 
 public class SelectElementsToDeleteDialog extends SelectElementsDialog {
 
-  public SelectElementsToDeleteDialog(final List<PsiElement> elements, final Project project) {
+  public SelectElementsToDeleteDialog( List<PsiElement> elements, Project project) {
     super(project, elements, JamMessages.message("dialog.title.select.elements.to.delete"), JamMessages.message("column.name.elements.to.delete"));
     getSelectedItems().addAll(elements);
   }

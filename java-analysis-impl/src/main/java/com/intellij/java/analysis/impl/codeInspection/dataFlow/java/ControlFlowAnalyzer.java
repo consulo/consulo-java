@@ -479,12 +479,12 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
     addInstruction(new PushInstruction(AssertionDisabledDescriptor.createAssertionsDisabledVar(myFactory), null));
     ConditionalGotoInstruction jump = new ConditionalGotoInstruction(null, DfTypes.TRUE);
     addInstruction(jump);
-    final PsiExpression condition = statement.getAssertCondition();
+    PsiExpression condition = statement.getAssertCondition();
     if (condition != null) {
       condition.accept(this);
       generateBoxingUnboxingInstructionFor(condition, PsiTypes.booleanType());
       addInstruction(new ConditionalGotoInstruction(getEndOffset(statement), DfTypes.TRUE, condition));
-      final PsiExpression description = statement.getAssertDescription();
+      PsiExpression description = statement.getAssertDescription();
       if (description != null) {
         description.accept(this);
       }
@@ -711,7 +711,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
 
   @Override public void visitExpressionStatement(PsiExpressionStatement statement) {
     startElement(statement);
-    final PsiExpression expr = statement.getExpression();
+    PsiExpression expr = statement.getExpression();
     expr.accept(this);
     addInstruction(new PopInstruction());
     finishElement(statement);
@@ -756,7 +756,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
   
   private void processForeach(PsiForeachStatementBase statement) {
     startElement(statement);
-    final PsiExpression iteratedValue = PsiUtil.skipParenthesizedExprDown(statement.getIteratedValue());
+    PsiExpression iteratedValue = PsiUtil.skipParenthesizedExprDown(statement.getIteratedValue());
 
     ControlFlowOffset loopEndOffset = getEndOffset(statement);
     boolean hasSizeCheck = false;
@@ -812,7 +812,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
       addInstruction(new ConditionalGotoInstruction(loopEndOffset, DfType.TOP));
     }
 
-    final PsiStatement body = statement.getBody();
+    PsiStatement body = statement.getBody();
     if (body != null) {
       body.accept(this);
     }
@@ -1034,7 +1034,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
       @Override
       public void visitReferenceExpression(PsiReferenceExpression expression) {
         super.visitReferenceExpression(expression);
-        final PsiElement target = expression.resolve();
+        PsiElement target = expression.resolve();
         VariableDescriptor descriptor = JavaDfaValueFactory.getAccessedVariableOrGetter(target);
         if (descriptor != null) {
           descriptors.add(descriptor);
@@ -1088,7 +1088,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
           generateBoxingUnboxingInstructionFor(returnValue, method.getReturnType());
         }
         else {
-          final PsiLambdaExpression lambdaExpression =
+          PsiLambdaExpression lambdaExpression =
             PsiTreeUtil.getParentOfType(statement, PsiLambdaExpression.class, true, PsiMember.class);
           if (lambdaExpression != null) {
             generateBoxingUnboxingInstructionFor(returnValue, LambdaUtil.getFunctionalInterfaceReturnType(lambdaExpression));
@@ -2482,10 +2482,10 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
         initializeArray(arrayInitializer, expression);
         return;
       }
-      final PsiExpression[] dimensions = expression.getArrayDimensions();
+      PsiExpression[] dimensions = expression.getArrayDimensions();
       int dims = dimensions.length;
       if (dims > 0) {
-        for (final PsiExpression dimension : dimensions) {
+        for ( PsiExpression dimension : dimensions) {
           dimension.accept(this);
           generateBoxingUnboxingInstructionFor(dimension, PsiTypes.intType());
         }
@@ -2809,7 +2809,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
         return;
       }
     }
-    final PsiExpression qualifierExpression = expression.getQualifierExpression();
+    PsiExpression qualifierExpression = expression.getQualifierExpression();
     if (var instanceof PsiField field && !field.hasModifierProperty(PsiModifier.STATIC) && !writing) {
       DfaValue effectiveQualifier = JavaDfaValueFactory.getQualifierOrThisValue(myFactory, expression);
       if (qualifierExpression == null) {
@@ -2865,7 +2865,7 @@ public class ControlFlowAnalyzer extends JavaElementVisitor {
       addInstruction(new PushValueInstruction(DfTypes.typedObject(castExpression.getType(), Nullability.UNKNOWN)));
     }
 
-    final PsiTypeElement typeElement = castExpression.getCastType();
+    PsiTypeElement typeElement = castExpression.getCastType();
     if (typeElement != null && operandType != null && !(typeElement.getType() instanceof PsiPrimitiveType) &&
         !(operandType instanceof PsiLambdaExpressionType) && !(operandType instanceof PsiMethodReferenceType)) {
       DfaControlTransferValue transfer = createTransfer("java.lang.ClassCastException");

@@ -45,13 +45,13 @@ public class SuppressAllForClassFix extends SuppressFix {
   @RequiredReadAction
   @Override
   @Nullable
-  public PsiDocCommentOwner getContainer(final PsiElement element) {
+  public PsiDocCommentOwner getContainer( PsiElement element) {
     PsiDocCommentOwner container = super.getContainer(element);
     if (container == null) {
       return null;
     }
     while (container != null) {
-      final PsiClass parentClass = PsiTreeUtil.getParentOfType(container, PsiClass.class);
+      PsiClass parentClass = PsiTreeUtil.getParentOfType(container, PsiClass.class);
       if (parentClass == null && container instanceof PsiClass) {
         return container;
       }
@@ -67,14 +67,14 @@ public class SuppressAllForClassFix extends SuppressFix {
 
   @RequiredReadAction
   @Override
-  public void invoke(final Project project, final PsiElement element) throws IncorrectOperationException {
-    final PsiDocCommentOwner container = getContainer(element);
+  public void invoke( Project project, PsiElement element) throws IncorrectOperationException {
+    PsiDocCommentOwner container = getContainer(element);
     LOG.assertTrue(container != null);
     if (!FileModificationService.getInstance().preparePsiElementForWrite(container)) return;
     if (use15Suppressions(container)) {
-      final PsiModifierList modifierList = container.getModifierList();
+      PsiModifierList modifierList = container.getModifierList();
       if (modifierList != null) {
-        final PsiAnnotation annotation = modifierList.findAnnotation(JavaSuppressionUtil.SUPPRESS_INSPECTIONS_ANNOTATION_NAME);
+        PsiAnnotation annotation = modifierList.findAnnotation(JavaSuppressionUtil.SUPPRESS_INSPECTIONS_ANNOTATION_NAME);
         if (annotation != null) {
           annotation.replace(JavaPsiFacade.getInstance(project).getElementFactory().createAnnotationFromText("@" +
               JavaSuppressionUtil.SUPPRESS_INSPECTIONS_ANNOTATION_NAME + "(\"" +

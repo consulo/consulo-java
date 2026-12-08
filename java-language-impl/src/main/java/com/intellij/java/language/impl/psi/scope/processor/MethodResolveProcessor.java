@@ -42,7 +42,7 @@ public class MethodResolveProcessor implements PsiScopeProcessor, ElementClassHi
     myNameHint = null;
   }
 
-  public MethodResolveProcessor(final String name) {
+  public MethodResolveProcessor( String name) {
     myNameHint = name;
   }
 

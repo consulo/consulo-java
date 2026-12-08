@@ -63,9 +63,11 @@ public abstract class JamAnnotationAttributeMeta<T extends JamElement, JamType> 
     }
 
     public List<PomTarget> getAssociatedTargets(T element) {
-        final List<PomTarget> list = new ArrayList<>();
-        final Consumer<PomTarget> targetConsumer = target -> list.add(target);
-        for (final BiConsumer<T, Consumer<PomTarget>> function : myPomTargetProducers) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PomTarget> list = new ArrayList<>();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Consumer<PomTarget> targetConsumer = target -> list.add(target);
+        for ( BiConsumer<T, Consumer<PomTarget>> function : myPomTargetProducers) {
             function.accept(element, targetConsumer);
         }
         return list;
@@ -115,7 +117,8 @@ public abstract class JamAnnotationAttributeMeta<T extends JamElement, JamType> 
         }
 
         public T getJam(PsiElementRef<PsiAnnotation> anno) {
-            final PsiAnnotation psiElement = anno.getPsiElement();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotation psiElement = anno.getPsiElement();
             assert psiElement != null;
             return ObjectUtil.assertNotNull(JamService.getJamService(anno.getPsiManager().getProject())
                 .getJamElement(myJamKey, psiElement));
@@ -123,9 +126,11 @@ public abstract class JamAnnotationAttributeMeta<T extends JamElement, JamType> 
 
         @Override
         public void registerSem(SemRegistrar registrar, ElementPattern<PsiAnnotation> annotationPattern, JamAnnotationMeta parentMeta) {
-            final PsiNameValuePairPattern attrPattern =
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiNameValuePairPattern attrPattern =
                 psiNameValuePair().withName(getAttributeLink().getAttributeName()).withSuperParent(2, annotationPattern);
-            final PsiAnnotationPattern annoPattern = psiAnnotation().qName(myAnnoMeta.getAnnoName()).withParent(attrPattern);
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationPattern annoPattern = psiAnnotation().qName(myAnnoMeta.getAnnoName()).withParent(attrPattern);
             registrar.registerSemElementProvider(myJamKey, annoPattern, new JamCreator(parentMeta));
 
             myAnnoMeta.registerNestedSem(registrar, annoPattern, parentMeta);
@@ -138,7 +143,7 @@ public abstract class JamAnnotationAttributeMeta<T extends JamElement, JamType> 
             super(attrName, annoMeta, instantiator);
         }
 
-        public List<T> getJam(final PsiElementRef<PsiAnnotation> anno) {
+        public List<T> getJam( PsiElementRef<PsiAnnotation> anno) {
             return getCollectionJam(anno, new Function<PsiAnnotationMemberValue, T>() {
                 public T apply(PsiAnnotationMemberValue psiAnnotationMemberValue) {
                     return getJam(psiAnnotationMemberValue);

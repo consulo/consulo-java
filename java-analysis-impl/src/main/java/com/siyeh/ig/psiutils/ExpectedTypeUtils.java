@@ -50,7 +50,7 @@ public class ExpectedTypeUtils {
     if (context == null) {
       return null;
     }
-    final ExpectedTypeVisitor visitor = new ExpectedTypeVisitor(wrappedExpression, calculateTypeForComplexReferences, reportCasts);
+    ExpectedTypeVisitor visitor = new ExpectedTypeVisitor(wrappedExpression, calculateTypeForComplexReferences, reportCasts);
     context.accept(visitor);
     return visitor.getExpectedType();
   }
@@ -115,7 +115,7 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitField(PsiField field) {
-      final PsiExpression initializer = field.getInitializer();
+      PsiExpression initializer = field.getInitializer();
       if (wrappedExpression.equals(initializer)) {
         expectedType = field.getType();
       }
@@ -128,7 +128,7 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitAssertStatement(PsiAssertStatement statement) {
-      final PsiExpression condition = statement.getAssertCondition();
+      PsiExpression condition = statement.getAssertCondition();
       if (wrappedExpression == condition) {
         expectedType = PsiType.BOOLEAN;
       } else {
@@ -138,18 +138,18 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitArrayInitializerExpression(PsiArrayInitializerExpression initializer) {
-      final PsiType type = initializer.getType();
+      PsiType type = initializer.getType();
       if (!(type instanceof PsiArrayType)) {
         expectedType = null;
         return;
       }
-      final PsiArrayType arrayType = (PsiArrayType) type;
+      PsiArrayType arrayType = (PsiArrayType) type;
       expectedType = arrayType.getComponentType();
     }
 
     @Override
     public void visitArrayAccessExpression(PsiArrayAccessExpression accessExpression) {
-      final PsiExpression indexExpression = accessExpression.getIndexExpression();
+      PsiExpression indexExpression = accessExpression.getIndexExpression();
       if (wrappedExpression.equals(indexExpression)) {
         expectedType = PsiType.INT;
       }
@@ -157,7 +157,7 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitPolyadicExpression(PsiPolyadicExpression polyadicExpression) {
-      final PsiExpression[] operands = polyadicExpression.getOperands();
+      PsiExpression[] operands = polyadicExpression.getOperands();
       if (operands.length < 2) {
         expectedType = null;
         return;
@@ -168,19 +168,19 @@ public class ExpectedTypeUtils {
           return;
         }
       }
-      final IElementType tokenType = polyadicExpression.getOperationTokenType();
-      final PsiType type = polyadicExpression.getType();
-      final PsiType wrappedExpressionType = wrappedExpression.getType();
+      IElementType tokenType = polyadicExpression.getOperationTokenType();
+      PsiType type = polyadicExpression.getType();
+      PsiType wrappedExpressionType = wrappedExpression.getType();
       if (TypeUtils.isJavaLangString(type) || isArithmeticOperation(tokenType) || isBooleanOperation(tokenType)) {
         expectedType = type;
       } else if (isShiftOperation(tokenType)) {
         expectedType = TypeUtils.unaryNumericPromotion(wrappedExpressionType);
       } else if (ComparisonUtils.isEqualityComparison(polyadicExpression)) {
-        final PsiExpression operand1 = operands[0];
-        final PsiExpression operand2 = operands[1];
+        PsiExpression operand1 = operands[0];
+        PsiExpression operand2 = operands[1];
         if (operand1 == wrappedExpression || operand2 == wrappedExpression) {
-          final PsiType type1 = operand1.getType();
-          final PsiType type2 = operand2.getType();
+          PsiType type1 = operand1.getType();
+          PsiType type2 = operand2.getType();
           if (type1 instanceof PsiPrimitiveType) {
             expectedType = expectedPrimitiveType((PsiPrimitiveType) type1, type2);
           } else if (type2 instanceof PsiPrimitiveType) {
@@ -223,7 +223,7 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitPrefixExpression(PsiPrefixExpression expression) {
-      final PsiType type = expression.getType();
+      PsiType type = expression.getType();
       if (type instanceof PsiPrimitiveType) {
         expectedType = type;
       } else {
@@ -233,7 +233,7 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitPostfixExpression(PsiPostfixExpression expression) {
-      final PsiType type = expression.getType();
+      PsiType type = expression.getType();
       if (type instanceof PsiPrimitiveType) {
         expectedType = type;
       } else {
@@ -243,12 +243,12 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitSwitchStatement(PsiSwitchStatement statement) {
-      final PsiExpression expression = statement.getExpression();
+      PsiExpression expression = statement.getExpression();
       if (expression == null) {
         return;
       }
-      final PsiType type = expression.getType();
-      final PsiPrimitiveType unboxedType = PsiPrimitiveType.getUnboxedType(type);
+      PsiType type = expression.getType();
+      PsiPrimitiveType unboxedType = PsiPrimitiveType.getUnboxedType(type);
       if (unboxedType != null) {
         expectedType = unboxedType;
       } else {
@@ -275,19 +275,19 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitForeachStatement(PsiForeachStatement statement) {
-      final PsiExpression iteratedValue = statement.getIteratedValue();
+      PsiExpression iteratedValue = statement.getIteratedValue();
       if (iteratedValue == null) {
         expectedType = null;
         return;
       }
-      final PsiType iteratedValueType = iteratedValue.getType();
+      PsiType iteratedValueType = iteratedValue.getType();
       if (!(iteratedValueType instanceof PsiClassType)) {
         expectedType = null;
         return;
       }
-      final PsiClassType classType = (PsiClassType) iteratedValueType;
-      final PsiType[] parameters = classType.getParameters();
-      final PsiClass iterableClass = ClassUtils.findClass(CommonClassNames.JAVA_LANG_ITERABLE, statement);
+      PsiClassType classType = (PsiClassType) iteratedValueType;
+      PsiType[] parameters = classType.getParameters();
+      PsiClass iterableClass = ClassUtils.findClass(CommonClassNames.JAVA_LANG_ITERABLE, statement);
       if (iterableClass == null) {
         expectedType = null;
       } else {
@@ -312,10 +312,10 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitAssignmentExpression(PsiAssignmentExpression assignment) {
-      final PsiExpression rExpression = assignment.getRExpression();
-      final IElementType tokenType = assignment.getOperationTokenType();
-      final PsiExpression lExpression = assignment.getLExpression();
-      final PsiType lType = lExpression.getType();
+      PsiExpression rExpression = assignment.getRExpression();
+      IElementType tokenType = assignment.getOperationTokenType();
+      PsiExpression lExpression = assignment.getLExpression();
+      PsiType lType = lExpression.getType();
       if (rExpression != null && wrappedExpression.equals(rExpression)) {
         if (lType == null) {
           expectedType = null;
@@ -346,7 +346,7 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitConditionalExpression(PsiConditionalExpression conditional) {
-      final PsiExpression condition = conditional.getCondition();
+      PsiExpression condition = conditional.getCondition();
       if (condition.equals(wrappedExpression)) {
         expectedType = PsiType.BOOLEAN;
       } else {
@@ -371,11 +371,11 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitDeclarationStatement(PsiDeclarationStatement declaration) {
-      final PsiElement[] declaredElements = declaration.getDeclaredElements();
+      PsiElement[] declaredElements = declaration.getDeclaredElements();
       for (PsiElement declaredElement : declaredElements) {
         if (declaredElement instanceof PsiVariable) {
-          final PsiVariable variable = (PsiVariable) declaredElement;
-          final PsiExpression initializer = variable.getInitializer();
+          PsiVariable variable = (PsiVariable) declaredElement;
+          PsiExpression initializer = variable.getInitializer();
           if (wrappedExpression.equals(initializer)) {
             expectedType = variable.getType();
             return;
@@ -386,19 +386,19 @@ public class ExpectedTypeUtils {
 
     @Override
     public void visitExpressionList(PsiExpressionList expressionList) {
-      final JavaResolveResult result = findCalledMethod(expressionList);
-      final PsiMethod method = (PsiMethod) result.getElement();
+      JavaResolveResult result = findCalledMethod(expressionList);
+      PsiMethod method = (PsiMethod) result.getElement();
       if (method == null) {
         expectedType = null;
       } else {
-        final int parameterPosition = getParameterPosition(expressionList, wrappedExpression);
+        int parameterPosition = getParameterPosition(expressionList, wrappedExpression);
         expectedType = getTypeOfParameter(result, parameterPosition);
       }
     }
 
     @Override
     public void visitNewExpression(PsiNewExpression expression) {
-      final PsiExpression[] arrayDimensions = expression.getArrayDimensions();
+      PsiExpression[] arrayDimensions = expression.getArrayDimensions();
       for (PsiExpression arrayDimension : arrayDimensions) {
         if (wrappedExpression.equals(arrayDimension)) {
           expectedType = PsiType.INT;
@@ -407,14 +407,14 @@ public class ExpectedTypeUtils {
     }
 
     private static JavaResolveResult findCalledMethod(PsiExpressionList expressionList) {
-      final PsiElement parent = expressionList.getParent();
+      PsiElement parent = expressionList.getParent();
       if (parent instanceof PsiCall) {
-        final PsiCall call = (PsiCall) parent;
+        PsiCall call = (PsiCall) parent;
         return call.resolveMethodGenerics();
       } else if (parent instanceof PsiAnonymousClass) {
-        final PsiElement grandParent = parent.getParent();
+        PsiElement grandParent = parent.getParent();
         if (grandParent instanceof PsiCallExpression) {
-          final PsiCallExpression callExpression = (PsiCallExpression) grandParent;
+          PsiCallExpression callExpression = (PsiCallExpression) grandParent;
           return callExpression.resolveMethodGenerics();
         }
       }
@@ -424,28 +424,28 @@ public class ExpectedTypeUtils {
     @Override
     public void visitReferenceExpression(PsiReferenceExpression referenceExpression) {
       if (calculateTypeForComplexReferences) {
-        final Project project = referenceExpression.getProject();
-        final JavaResolveResult resolveResult = referenceExpression.advancedResolve(false);
-        final PsiElement element = resolveResult.getElement();
+        Project project = referenceExpression.getProject();
+        JavaResolveResult resolveResult = referenceExpression.advancedResolve(false);
+        PsiElement element = resolveResult.getElement();
         PsiSubstitutor substitutor = resolveResult.getSubstitutor();
-        final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+        JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
         if (element instanceof PsiField) {
-          final PsiField field = (PsiField) element;
+          PsiField field = (PsiField) element;
           if (!isAccessibleFrom(field, referenceExpression)) {
             return;
           }
-          final PsiClass aClass = field.getContainingClass();
+          PsiClass aClass = field.getContainingClass();
           if (aClass == null) {
             return;
           }
-          final PsiElementFactory factory = psiFacade.getElementFactory();
+          PsiElementFactory factory = psiFacade.getElementFactory();
           expectedType = factory.createType(aClass, substitutor);
         } else if (element instanceof PsiMethod) {
-          final PsiElement parent = referenceExpression.getParent();
-          final PsiType returnType;
+          PsiElement parent = referenceExpression.getParent();
+          PsiType returnType;
           if (parent instanceof PsiMethodCallExpression) {
-            final PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) parent;
-            final PsiType type = methodCallExpression.getType();
+            PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) parent;
+            PsiType type = methodCallExpression.getType();
             if (!PsiType.VOID.equals(type)) {
               returnType = findExpectedType(methodCallExpression, true);
             } else {
@@ -454,9 +454,9 @@ public class ExpectedTypeUtils {
           } else {
             returnType = null;
           }
-          final PsiMethod method = (PsiMethod) element;
-          final PsiMethod superMethod = findDeepestVisibleSuperMethod(method, returnType, referenceExpression);
-          final PsiClass aClass;
+          PsiMethod method = (PsiMethod) element;
+          PsiMethod superMethod = findDeepestVisibleSuperMethod(method, returnType, referenceExpression);
+          PsiClass aClass;
           if (superMethod != null) {
             aClass = superMethod.getContainingClass();
             if (aClass == null) {
@@ -469,7 +469,7 @@ public class ExpectedTypeUtils {
               return;
             }
           }
-          final PsiElementFactory factory = psiFacade.getElementFactory();
+          PsiElementFactory factory = psiFacade.getElementFactory();
           expectedType = factory.createType(aClass, substitutor);
         } else {
           expectedType = null;
@@ -488,18 +488,18 @@ public class ExpectedTypeUtils {
       if (method.hasModifierProperty(PsiModifier.PRIVATE)) {
         return null;
       }
-      final PsiClass aClass = method.getContainingClass();
+      PsiClass aClass = method.getContainingClass();
       if (aClass == null) {
         return null;
       }
-      final PsiReferenceList throwsList = method.getThrowsList();
-      final HashSet<PsiClassType> thrownTypes = new HashSet<>(Set.of(throwsList.getReferencedTypes()));
-      final PsiMethod[] superMethods = aClass.findMethodsBySignature(method, true);
+      PsiReferenceList throwsList = method.getThrowsList();
+      HashSet<PsiClassType> thrownTypes = new HashSet<>(Set.of(throwsList.getReferencedTypes()));
+      PsiMethod[] superMethods = aClass.findMethodsBySignature(method, true);
       PsiMethod topSuper = null;
       PsiClass topSuperContainingClass = null;
       methodLoop:
       for (PsiMethod superMethod : superMethods) {
-        final PsiClass superClass = superMethod.getContainingClass();
+        PsiClass superClass = superMethod.getContainingClass();
         if (superClass == null) {
           continue;
         }
@@ -510,7 +510,7 @@ public class ExpectedTypeUtils {
           continue;
         }
         if (returnType != null) {
-          final PsiType superReturnType = superMethod.getReturnType();
+          PsiType superReturnType = superMethod.getReturnType();
           if (superReturnType == null) {
             continue;
           }
@@ -521,8 +521,8 @@ public class ExpectedTypeUtils {
         if (topSuper != null && superClass.isInheritor(topSuperContainingClass, true)) {
           continue;
         }
-        final PsiReferenceList superThrowsList = superMethod.getThrowsList();
-        final PsiClassType[] superThrownTypes = superThrowsList.getReferencedTypes();
+        PsiReferenceList superThrowsList = superMethod.getThrowsList();
+        PsiClassType[] superThrownTypes = superThrowsList.getReferencedTypes();
         for (PsiClassType superThrownType : superThrownTypes) {
           if (!ExceptionUtil.isUncheckedException(superThrownType) && !thrownTypes.contains(superThrownType)) {
             continue methodLoop;
@@ -538,11 +538,11 @@ public class ExpectedTypeUtils {
       if (member.hasModifierProperty(PsiModifier.PUBLIC)) {
         return true;
       }
-      final PsiClass containingClass = member.getContainingClass();
+      PsiClass containingClass = member.getContainingClass();
       if (containingClass == null) {
         return false;
       }
-      final PsiClass referencingClass = ClassUtils.getContainingClass(referencingLocation);
+      PsiClass referencingClass = ClassUtils.getContainingClass(referencingLocation);
       if (referencingClass == null) {
         return false;
       }
@@ -577,49 +577,49 @@ public class ExpectedTypeUtils {
 
     @Nullable
     private static PsiType getTypeOfParameter(JavaResolveResult result, int parameterPosition) {
-      final PsiMethod method = (PsiMethod) result.getElement();
+      PsiMethod method = (PsiMethod) result.getElement();
       if (method == null) {
         return null;
       }
-      final PsiSubstitutor substitutor = result.getSubstitutor();
-      final PsiParameterList parameterList = method.getParameterList();
+      PsiSubstitutor substitutor = result.getSubstitutor();
+      PsiParameterList parameterList = method.getParameterList();
       if (parameterPosition < 0) {
         return null;
       }
-      final int parametersCount = parameterList.getParametersCount();
-      final PsiParameter[] parameters;
+      int parametersCount = parameterList.getParametersCount();
+      PsiParameter[] parameters;
       if (parameterPosition >= parametersCount) {
-        final int lastParameterPosition = parametersCount - 1;
+        int lastParameterPosition = parametersCount - 1;
         if (lastParameterPosition < 0) {
           return null;
         }
         parameters = parameterList.getParameters();
-        final PsiParameter lastParameter = parameters[lastParameterPosition];
+        PsiParameter lastParameter = parameters[lastParameterPosition];
         if (lastParameter.isVarArgs()) {
-          final PsiArrayType arrayType = (PsiArrayType) lastParameter.getType();
+          PsiArrayType arrayType = (PsiArrayType) lastParameter.getType();
           return substitutor.substitute(arrayType.getComponentType());
         }
         return null;
       }
       parameters = parameterList.getParameters();
-      final PsiParameter parameter = parameters[parameterPosition];
-      final PsiType parameterType = parameter.getType();
+      PsiParameter parameter = parameters[parameterPosition];
+      PsiType parameterType = parameter.getType();
       if (parameter.isVarArgs()) {
-        final PsiArrayType arrayType = (PsiArrayType) parameterType;
+        PsiArrayType arrayType = (PsiArrayType) parameterType;
         return substitutor.substitute(arrayType.getComponentType());
       }
-      final PsiType type = GenericsUtil.getVariableTypeByExpressionType(substitutor.substitute(parameterType));
+      PsiType type = GenericsUtil.getVariableTypeByExpressionType(substitutor.substitute(parameterType));
       if (type == null) {
         return null;
       }
-      final TypeStringCreator typeStringCreator = new TypeStringCreator();
+      TypeStringCreator typeStringCreator = new TypeStringCreator();
       type.accept(typeStringCreator);
       if (typeStringCreator.isModified()) {
-        final PsiManager manager = method.getManager();
-        final Project project = manager.getProject();
-        final PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
+        PsiManager manager = method.getManager();
+        Project project = manager.getProject();
+        PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
         try {
-          final String typeString = typeStringCreator.getTypeString();
+          String typeString = typeStringCreator.getTypeString();
           return factory.createTypeFromText(typeString, method);
         } catch (IncorrectOperationException e) {
           throw new AssertionError("incorrect type string generated from " + type + ": " + e.getMessage());
@@ -646,10 +646,10 @@ public class ExpectedTypeUtils {
       @Override
       public Object visitWildcardType(PsiWildcardType wildcardType) {
         if (wildcardType.isExtends()) {
-          final PsiType extendsBound = wildcardType.getExtendsBound();
+          PsiType extendsBound = wildcardType.getExtendsBound();
           if (extendsBound instanceof PsiClassType) {
-            final PsiClassType classType = (PsiClassType) extendsBound;
-            final PsiClass aClass = classType.resolve();
+            PsiClassType classType = (PsiClassType) extendsBound;
+            PsiClass aClass = classType.resolve();
             if (aClass != null && aClass.hasModifierProperty(PsiModifier.FINAL)) {
               modified = true;
               return super.visitClassType(classType);
@@ -661,19 +661,19 @@ public class ExpectedTypeUtils {
 
       @Override
       public Object visitClassType(PsiClassType classType) {
-        final PsiClassType rawType = classType.rawType();
+        PsiClassType rawType = classType.rawType();
         typeString.append(rawType.getCanonicalText());
-        final PsiType[] parameterTypes = classType.getParameters();
+        PsiType[] parameterTypes = classType.getParameters();
         if (parameterTypes.length > 0) {
           typeString.append('<');
-          final PsiType parameterType1 = parameterTypes[0];
+          PsiType parameterType1 = parameterTypes[0];
           // IDEADEV-25549 says this can be null
           if (parameterType1 != null) {
             parameterType1.accept(this);
           }
           for (int i = 1; i < parameterTypes.length; i++) {
             typeString.append(',');
-            final PsiType parameterType = parameterTypes[i];
+            PsiType parameterType = parameterTypes[i];
             // IDEADEV-25549 again
             if (parameterType != null) {
               parameterType.accept(this);

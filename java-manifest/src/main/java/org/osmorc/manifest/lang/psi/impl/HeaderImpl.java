@@ -97,8 +97,10 @@ public class HeaderImpl extends ManifestElementBase<HeaderStub> implements Heade
 
   @Override
   public void addClause(String text) {
-    final String dummyTemplate;
-    final boolean b = getClauses().length == 0;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String dummyTemplate;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean b = getClauses().length == 0;
     if (b) {
       dummyTemplate = "Dummy: %s";
     }
@@ -111,14 +113,16 @@ public class HeaderImpl extends ManifestElementBase<HeaderStub> implements Heade
       .createFileFromText("DUMMY.MF", ManifestFileType.INSTANCE, String.format(dummyTemplate, text));
 
     if(b) {
-      final Clause childrenOfType = PsiTreeUtil.findChildOfType(fromText, Clause.class);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Clause childrenOfType = PsiTreeUtil.findChildOfType(fromText, Clause.class);
 
       assert childrenOfType != null;
 
       add(childrenOfType);
     }
     else {
-      final Clause clause = fromText.getHeaders()[0].getClauses()[1];
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Clause clause = fromText.getHeaders()[0].getClauses()[1];
 
 
       add(clause.getPrevSibling());

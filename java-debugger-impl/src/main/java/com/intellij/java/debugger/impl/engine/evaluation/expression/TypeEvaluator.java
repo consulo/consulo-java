@@ -47,7 +47,7 @@ public class TypeEvaluator implements Evaluator {
     public Object evaluate(EvaluationContextImpl context) throws EvaluateException {
         DebugProcessImpl debugProcess = context.getDebugProcess();
         String typeName = myTypeName.getName(debugProcess);
-        final ReferenceType type = debugProcess.findClass(context, typeName, context.getClassLoader());
+        ReferenceType type = debugProcess.findClass(context, typeName, context.getClassLoader());
         if (type == null) {
             throw EvaluateExceptionUtil.createEvaluateException(JavaDebuggerLocalize.errorClassNotLoaded(typeName));
         }

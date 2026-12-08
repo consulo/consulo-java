@@ -45,21 +45,21 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitAssignmentExpression(assignment);
-    final PsiExpression lhs = assignment.getLExpression();
+    PsiExpression lhs = assignment.getLExpression();
     if (lhs instanceof PsiReferenceExpression) {
       PsiReferenceExpression referenceExpression =
           (PsiReferenceExpression) lhs;
-      final PsiElement target = referenceExpression.resolve();
+      PsiElement target = referenceExpression.resolve();
       if (variable.equals(target)) {
         written = true;
         return;
       }
     }
-    final PsiExpression rhs = assignment.getRExpression();
+    PsiExpression rhs = assignment.getRExpression();
     if (rhs == null) {
       return;
     }
-    final VariableUsedVisitor visitor =
+    VariableUsedVisitor visitor =
         new VariableUsedVisitor(variable);
     rhs.accept(visitor);
     read = visitor.isUsed();
@@ -72,18 +72,18 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitPrefixExpression(prefixExpression);
-    final IElementType tokenType = prefixExpression.getOperationTokenType();
+    IElementType tokenType = prefixExpression.getOperationTokenType();
     if (!tokenType.equals(JavaTokenType.PLUSPLUS) &&
         !tokenType.equals(JavaTokenType.MINUSMINUS)) {
       return;
     }
-    final PsiExpression operand = prefixExpression.getOperand();
+    PsiExpression operand = prefixExpression.getOperand();
     if (!(operand instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
         (PsiReferenceExpression) operand;
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (!variable.equals(target)) {
       return;
     }
@@ -97,18 +97,18 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitPostfixExpression(postfixExpression);
-    final IElementType tokenType = postfixExpression.getOperationTokenType();
+    IElementType tokenType = postfixExpression.getOperationTokenType();
     if (!tokenType.equals(JavaTokenType.PLUSPLUS) &&
         !tokenType.equals(JavaTokenType.MINUSMINUS)) {
       return;
     }
-    final PsiExpression operand = postfixExpression.getOperand();
+    PsiExpression operand = postfixExpression.getOperand();
     if (!(operand instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
         (PsiReferenceExpression) operand;
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (!variable.equals(target)) {
       return;
     }
@@ -121,11 +121,11 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitVariable(variable);
-    final PsiExpression initalizer = variable.getInitializer();
+    PsiExpression initalizer = variable.getInitializer();
     if (initalizer == null) {
       return;
     }
-    final VariableUsedVisitor visitor =
+    VariableUsedVisitor visitor =
         new VariableUsedVisitor(variable);
     initalizer.accept(visitor);
     read = visitor.isUsed();
@@ -138,11 +138,11 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitMethodCallExpression(call);
-    final PsiReferenceExpression methodExpression =
+    PsiReferenceExpression methodExpression =
         call.getMethodExpression();
-    final PsiExpression qualifier =
+    PsiExpression qualifier =
         methodExpression.getQualifierExpression();
-    final VariableUsedVisitor visitor =
+    VariableUsedVisitor visitor =
         new VariableUsedVisitor(variable);
     if (qualifier != null) {
       qualifier.accept(visitor);
@@ -151,9 +151,9 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
         return;
       }
     }
-    final PsiExpressionList argumentList = call.getArgumentList();
-    final PsiExpression[] arguments = argumentList.getExpressions();
-    for (final PsiExpression argument : arguments) {
+    PsiExpressionList argumentList = call.getArgumentList();
+    PsiExpression[] arguments = argumentList.getExpressions();
+    for ( PsiExpression argument : arguments) {
       argument.accept(visitor);
       if (visitor.isUsed()) {
         read = true;
@@ -169,14 +169,14 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitNewExpression(newExpression);
-    final PsiExpressionList argumentList =
+    PsiExpressionList argumentList =
         newExpression.getArgumentList();
     if (argumentList == null) {
       return;
     }
-    final PsiExpression[] arguments = argumentList.getExpressions();
-    for (final PsiExpression argument : arguments) {
-      final VariableUsedVisitor visitor =
+    PsiExpression[] arguments = argumentList.getExpressions();
+    for ( PsiExpression argument : arguments) {
+      VariableUsedVisitor visitor =
           new VariableUsedVisitor(variable);
       argument.accept(visitor);
       if (visitor.isUsed()) {
@@ -193,9 +193,9 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitArrayInitializerExpression(expression);
-    final PsiExpression[] arguments = expression.getInitializers();
-    for (final PsiExpression argument : arguments) {
-      final VariableUsedVisitor visitor =
+    PsiExpression[] arguments = expression.getInitializers();
+    for ( PsiExpression argument : arguments) {
+      VariableUsedVisitor visitor =
           new VariableUsedVisitor(variable);
       argument.accept(visitor);
       if (visitor.isUsed()) {
@@ -212,11 +212,11 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitReturnStatement(returnStatement);
-    final PsiExpression returnValue = returnStatement.getReturnValue();
+    PsiExpression returnValue = returnStatement.getReturnValue();
     if (returnValue == null) {
       return;
     }
-    final VariableUsedVisitor visitor =
+    VariableUsedVisitor visitor =
         new VariableUsedVisitor(variable);
     returnValue.accept(visitor);
     read = visitor.isUsed();
@@ -231,7 +231,7 @@ class VariableValueUsedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitClass(aClass);
-    final VariableUsedVisitor visitor =
+    VariableUsedVisitor visitor =
         new VariableUsedVisitor(variable);
     aClass.accept(visitor);
     read = visitor.isUsed();

@@ -110,7 +110,7 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     }
 
     @Override
-    protected void createRequestForPreparedClass(final DebugProcessImpl debugProcess, final ReferenceType classType) {
+    protected void createRequestForPreparedClass( DebugProcessImpl debugProcess, ReferenceType classType) {
         if (!ReadAction.compute(() -> isInScopeOf(debugProcess, classType.name()))) {
             if (LOG.isDebugEnabled()) {
                 LOG.debug(classType.name() + " is out of debug-process scope, breakpoint request won't be created for line " + getLineIndex());
@@ -181,7 +181,7 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
         return false;
     }
 
-    protected boolean acceptLocation(final DebugProcessImpl debugProcess, ReferenceType classType, final Location loc) {
+    protected boolean acceptLocation( DebugProcessImpl debugProcess, ReferenceType classType, Location loc) {
         Method method = loc.method();
         // Some frameworks may create synthetic methods with lines mapped to user code, see IDEA-143852
         // if (DebuggerUtils.isSynthetic(method)) { return false; }
@@ -216,16 +216,16 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     }
 
     private boolean isInScopeOf(DebugProcessImpl debugProcess, String className) {
-        final SourcePosition position = getSourcePosition();
+        SourcePosition position = getSourcePosition();
         if (position != null) {
-            final VirtualFile breakpointFile = position.getFile().getVirtualFile();
-            final ProjectFileIndex fileIndex = ProjectRootManager.getInstance(myProject).getFileIndex();
+            VirtualFile breakpointFile = position.getFile().getVirtualFile();
+            ProjectFileIndex fileIndex = ProjectRootManager.getInstance(myProject).getFileIndex();
             if (breakpointFile != null && fileIndex.isUnderContentFolderType(breakpointFile, ProductionContentFolderTypeProvider.getInstance())) {
                 if (debugProcess.getSearchScope().contains(breakpointFile)) {
                     return true;
                 }
                 // apply filtering to breakpoints from content sources only, not for sources attached to libraries
-                final Collection<VirtualFile> candidates = findClassCandidatesInSourceContent(className, debugProcess.getSearchScope(), fileIndex);
+                Collection<VirtualFile> candidates = findClassCandidatesInSourceContent(className, debugProcess.getSearchScope(), fileIndex);
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Found " + (candidates == null ? "null" : candidates.size()) + " candidate containing files for class " + className);
                 }
@@ -244,14 +244,14 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
                 //  }
                 //}
                 if (LOG.isDebugEnabled()) {
-                    final GlobalSearchScope scope = debugProcess.getSearchScope();
-                    final boolean contains = scope.contains(breakpointFile);
+                    GlobalSearchScope scope = debugProcess.getSearchScope();
+                    boolean contains = scope.contains(breakpointFile);
                     List<VirtualFile> files = ContainerUtil.map(JavaFullClassNameIndex.getInstance().get(className.hashCode(), myProject, scope), aClass -> aClass.getContainingFile().getVirtualFile
                         ());
                     List<VirtualFile> allFiles = ContainerUtil.map(JavaFullClassNameIndex.getInstance().get(className.hashCode(), myProject, new EverythingGlobalScope(myProject)), aClass -> aClass
                         .getContainingFile().getVirtualFile());
-                    final VirtualFile contentRoot = fileIndex.getContentRootForFile(breakpointFile);
-                    final Module module = fileIndex.getModuleForFile(breakpointFile);
+                    VirtualFile contentRoot = fileIndex.getContentRootForFile(breakpointFile);
+                    Module module = fileIndex.getModuleForFile(breakpointFile);
 
                     LOG.debug("Did not find '" + className + "' in " + scope + "; contains=" + contains + "; contentRoot=" + contentRoot + "; module = " + module + "; all files in index are: " +
                         files + "; all possible files are: " + allFiles);
@@ -264,28 +264,28 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     }
 
     @Nullable
-    private Collection<VirtualFile> findClassCandidatesInSourceContent(final String className, final GlobalSearchScope scope, final ProjectFileIndex fileIndex) {
-        final int dollarIndex = className.indexOf("$");
-        final String topLevelClassName = dollarIndex >= 0 ? className.substring(0, dollarIndex) : className;
+    private Collection<VirtualFile> findClassCandidatesInSourceContent( String className, GlobalSearchScope scope, ProjectFileIndex fileIndex) {
+        int dollarIndex = className.indexOf("$");
+        String topLevelClassName = dollarIndex >= 0 ? className.substring(0, dollarIndex) : className;
         return ReadAction.compute(() ->
         {
-            final PsiClass[] classes = JavaPsiFacade.getInstance(myProject).findClasses(topLevelClassName, scope);
+            PsiClass[] classes = JavaPsiFacade.getInstance(myProject).findClasses(topLevelClassName, scope);
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Found " + classes.length + " classes " + topLevelClassName + " in scope " + scope);
             }
             if (classes.length == 0) {
                 return null;
             }
-            final List<VirtualFile> list = new ArrayList<>(classes.length);
+            List<VirtualFile> list = new ArrayList<>(classes.length);
             for (PsiClass aClass : classes) {
-                final PsiFile psiFile = aClass.getContainingFile();
+                PsiFile psiFile = aClass.getContainingFile();
 
                 if (LOG.isDebugEnabled()) {
-                    final StringBuilder msg = new StringBuilder();
+                    StringBuilder msg = new StringBuilder();
                     msg.append("Checking class ").append(aClass.getQualifiedName());
                     msg.append("\n\t").append("PsiFile=").append(psiFile);
                     if (psiFile != null) {
-                        final VirtualFile vFile = psiFile.getVirtualFile();
+                        VirtualFile vFile = psiFile.getVirtualFile();
                         msg.append("\n\t").append("VirtualFile=").append(vFile);
                         if (vFile != null) {
                             msg.append("\n\t").append("isInSourceContent=").append(fileIndex.isUnderContentFolderType(vFile, ProductionContentFolderTypeProvider.getInstance()));
@@ -297,7 +297,7 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
                 if (psiFile == null) {
                     return null;
                 }
-                final VirtualFile vFile = psiFile.getVirtualFile();
+                VirtualFile vFile = psiFile.getVirtualFile();
                 if (vFile == null || !fileIndex.isUnderContentFolderType(vFile, ProductionContentFolderTypeProvider.getInstance())) {
                     return null; // this will switch off the check if at least one class is from libraries
                 }
@@ -310,12 +310,12 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     @Override
     protected String calculateEventClass(EvaluationContextImpl context, LocatableEvent event) throws EvaluateException {
         String className = null;
-        final ObjectReference thisObject = (ObjectReference) context.getThisObject();
+        ObjectReference thisObject = (ObjectReference) context.getThisObject();
         if (thisObject != null) {
             className = thisObject.referenceType().name();
         }
         else {
-            final StackFrameProxyImpl frame = context.getFrameProxy();
+            StackFrameProxyImpl frame = context.getFrameProxy();
             if (frame != null) {
                 className = frame.location().declaringType().name();
             }
@@ -335,18 +335,18 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
 
     private String getDisplayInfoInternal(boolean showPackageInfo, int totalTextLength) {
         if (isValid()) {
-            final int lineNumber = myXBreakpoint.getSourcePosition().getLine() + 1;
+            int lineNumber = myXBreakpoint.getSourcePosition().getLine() + 1;
             String className = getClassName();
-            final boolean hasClassInfo = className != null && className.length() > 0;
-            final String methodName = getMethodName();
-            final String displayName = methodName != null ? methodName + "()" : null;
-            final boolean hasMethodInfo = displayName != null && displayName.length() > 0;
+            boolean hasClassInfo = className != null && className.length() > 0;
+            String methodName = getMethodName();
+            String displayName = methodName != null ? methodName + "()" : null;
+            boolean hasMethodInfo = displayName != null && displayName.length() > 0;
             if (hasClassInfo || hasMethodInfo) {
-                final StringBuilder info = new StringBuilder();
+                StringBuilder info = new StringBuilder();
                 boolean isFile = myXBreakpoint.getSourcePosition().getFile().getName().equals(className);
                 String packageName = null;
                 if (hasClassInfo) {
-                    final int dotIndex = className.lastIndexOf(".");
+                    int dotIndex = className.lastIndexOf(".");
                     if (dotIndex >= 0 && !isFile) {
                         packageName = className.substring(0, dotIndex);
                         className = className.substring(dotIndex + 1);
@@ -384,7 +384,7 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     }
 
     @Nullable
-    private static String findOwnerMethod(final PsiFile file, final int offset) {
+    private static String findOwnerMethod( PsiFile file, int offset) {
         if (offset < 0 /*|| file instanceof JspFile*/) {
             return null;
         }
@@ -400,7 +400,7 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
 
     @Override
     public String getEventMessage(LocatableEvent event) {
-        final Location location = event.location();
+        Location location = event.location();
         String sourceName;
         try {
             sourceName = location.sourceName();
@@ -409,13 +409,13 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
             sourceName = getFileName();
         }
 
-        final boolean printFullTrace = false;
+        boolean printFullTrace = false;
 
         StringBuilder builder = new StringBuilder();
         if (printFullTrace) {
             builder.append(DebuggerBundle.message("status.line.breakpoint.reached.full.trace", DebuggerUtilsEx.getLocationMethodQName(location)));
             try {
-                final List<StackFrame> frames = event.thread().frames();
+                List<StackFrame> frames = event.thread().frames();
                 renderTrace(frames, builder);
             }
             catch (IncompatibleThreadStateException e) {
@@ -429,8 +429,8 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     }
 
     private static void renderTrace(List<StackFrame> frames, StringBuilder buffer) {
-        for (final StackFrame stackFrame : frames) {
-            final Location location = stackFrame.location();
+        for ( StackFrame stackFrame : frames) {
+            Location location = stackFrame.location();
             buffer.append("\n\t  ").append(ThreadDumpAction.renderLocation(location));
         }
     }
@@ -454,19 +454,19 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
     //  return canAddLineBreakpoint(myProject, document, position.getLine());
     //}
 
-    public static boolean canAddLineBreakpoint(Project project, final Document document, final int lineIndex) {
+    public static boolean canAddLineBreakpoint(Project project, Document document, int lineIndex) {
         if (lineIndex < 0 || lineIndex >= document.getLineCount()) {
             return false;
         }
-        final BreakpointManager breakpointManager = DebuggerManagerEx.getInstanceEx(project).getBreakpointManager();
-        final LineBreakpoint breakpointAtLine = breakpointManager.findBreakpoint(document, document.getLineStartOffset(lineIndex), CATEGORY);
+        BreakpointManager breakpointManager = DebuggerManagerEx.getInstanceEx(project).getBreakpointManager();
+        LineBreakpoint breakpointAtLine = breakpointManager.findBreakpoint(document, document.getLineStartOffset(lineIndex), CATEGORY);
         if (breakpointAtLine != null) {
             // there already exists a line breakpoint at this line
             return false;
         }
         PsiDocumentManager.getInstance(project).commitDocument(document);
 
-        final boolean[] canAdd = new boolean[]{false};
+        boolean[] canAdd = new boolean[]{false};
         XDebuggerUtil.getInstance().iterateLine(project, document, lineIndex, element ->
         {
             if ((element instanceof PsiWhiteSpace) || (PsiTreeUtil.getParentOfType(element, PsiComment.class, false) != null)) {
@@ -475,7 +475,7 @@ public class LineBreakpoint<P extends JavaBreakpointProperties> extends Breakpoi
             PsiElement child = element;
             while (element != null) {
 
-                final int offset = element.getTextOffset();
+                int offset = element.getTextOffset();
                 if (offset >= 0) {
                     if (document.getLineNumber(offset) != lineIndex) {
                         break;

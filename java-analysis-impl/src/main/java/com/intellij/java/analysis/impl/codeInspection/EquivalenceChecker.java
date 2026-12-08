@@ -158,33 +158,33 @@ public class EquivalenceChecker {
     if (statement1 instanceof PsiWhileStatement) {
       return whileStatementsAreEquivalentDecision((PsiWhileStatement) statement1, (PsiWhileStatement) statement2);
     }
-    final String text1 = statement1.getText();
-    final String text2 = statement2.getText();
+    String text1 = statement1.getText();
+    String text2 = statement2.getText();
     return text1.equals(text2) ? EXACTLY_MATCHES : EXACTLY_UN_MATCHES;
   }
 
   protected Decision declarationStatementsAreEquivalentDecision(PsiDeclarationStatement statement1, PsiDeclarationStatement statement2) {
-    final PsiElement[] elements1 = statement1.getDeclaredElements();
-    final List<PsiLocalVariable> vars1 = new ArrayList<>(elements1.length);
+    PsiElement[] elements1 = statement1.getDeclaredElements();
+    List<PsiLocalVariable> vars1 = new ArrayList<>(elements1.length);
     for (PsiElement anElement : elements1) {
       if (anElement instanceof PsiLocalVariable) {
         vars1.add((PsiLocalVariable) anElement);
       }
     }
-    final PsiElement[] elements2 = statement2.getDeclaredElements();
-    final List<PsiLocalVariable> vars2 = new ArrayList<>(elements2.length);
+    PsiElement[] elements2 = statement2.getDeclaredElements();
+    List<PsiLocalVariable> vars2 = new ArrayList<>(elements2.length);
     for (PsiElement anElement : elements2) {
       if (anElement instanceof PsiLocalVariable) {
         vars2.add((PsiLocalVariable) anElement);
       }
     }
-    final int size = vars1.size();
+    int size = vars1.size();
     if (size != vars2.size()) {
       return EXACTLY_UN_MATCHES;
     }
     for (int i = 0; i < size; i++) {
-      final PsiLocalVariable var1 = vars1.get(i);
-      final PsiLocalVariable var2 = vars2.get(i);
+      PsiLocalVariable var1 = vars1.get(i);
+      PsiLocalVariable var2 = vars2.get(i);
       if (!localVariablesAreEquivalent(var1, var2).getExactlyMatches()) {
         return EXACTLY_UN_MATCHES;
       }
@@ -193,37 +193,37 @@ public class EquivalenceChecker {
   }
 
   protected Decision localVariablesAreEquivalent(PsiLocalVariable localVariable1, PsiLocalVariable localVariable2) {
-    final PsiType type1 = localVariable1.getType();
-    final PsiType type2 = localVariable2.getType();
+    PsiType type1 = localVariable1.getType();
+    PsiType type2 = localVariable2.getType();
     if (!typesAreEquivalent(type1, type2)) {
       return EXACTLY_UN_MATCHES;
     }
-    final String name1 = localVariable1.getName();
-    final String name2 = localVariable2.getName();
+    String name1 = localVariable1.getName();
+    String name2 = localVariable2.getName();
     if (name1 == null) {
       return Decision.exact(name2 == null);
     }
     if (!name1.equals(name2)) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression initializer1 = localVariable1.getInitializer();
-    final PsiExpression initializer2 = localVariable2.getInitializer();
+    PsiExpression initializer1 = localVariable1.getInitializer();
+    PsiExpression initializer2 = localVariable2.getInitializer();
     return expressionsAreEquivalentDecision(initializer1, initializer2).setConcreteIfExactUnMatches(initializer1, initializer2);
   }
 
   protected Decision tryStatementsAreEquivalentDecision(PsiTryStatement statement1, PsiTryStatement statement2) {
-    final PsiCodeBlock tryBlock1 = statement1.getTryBlock();
-    final PsiCodeBlock tryBlock2 = statement2.getTryBlock();
+    PsiCodeBlock tryBlock1 = statement1.getTryBlock();
+    PsiCodeBlock tryBlock2 = statement2.getTryBlock();
     if (!codeBlocksAreEquivalentDecision(tryBlock1, tryBlock2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiCodeBlock finallyBlock1 = statement1.getFinallyBlock();
-    final PsiCodeBlock finallyBlock2 = statement2.getFinallyBlock();
+    PsiCodeBlock finallyBlock1 = statement1.getFinallyBlock();
+    PsiCodeBlock finallyBlock2 = statement2.getFinallyBlock();
     if (!codeBlocksAreEquivalentDecision(finallyBlock1, finallyBlock2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiCodeBlock[] catchBlocks1 = statement1.getCatchBlocks();
-    final PsiCodeBlock[] catchBlocks2 = statement2.getCatchBlocks();
+    PsiCodeBlock[] catchBlocks1 = statement1.getCatchBlocks();
+    PsiCodeBlock[] catchBlocks2 = statement2.getCatchBlocks();
     if (catchBlocks1.length != catchBlocks2.length) {
       return EXACTLY_UN_MATCHES;
     }
@@ -232,8 +232,8 @@ public class EquivalenceChecker {
         return EXACTLY_UN_MATCHES;
       }
     }
-    final PsiResourceList resourceList1 = statement1.getResourceList();
-    final PsiResourceList resourceList2 = statement2.getResourceList();
+    PsiResourceList resourceList1 = statement1.getResourceList();
+    PsiResourceList resourceList2 = statement2.getResourceList();
     if (resourceList1 != null) {
       if (resourceList2 == null) {
         return EXACTLY_UN_MATCHES;
@@ -241,11 +241,11 @@ public class EquivalenceChecker {
       if (resourceList1.getResourceVariablesCount() != resourceList2.getResourceVariablesCount()) {
         return EXACTLY_UN_MATCHES;
       }
-      final List<PsiResourceListElement> resources1 = PsiTreeUtil.getChildrenOfTypeAsList(resourceList1, PsiResourceListElement.class);
-      final List<PsiResourceListElement> resources2 = PsiTreeUtil.getChildrenOfTypeAsList(resourceList2, PsiResourceListElement.class);
+      List<PsiResourceListElement> resources1 = PsiTreeUtil.getChildrenOfTypeAsList(resourceList1, PsiResourceListElement.class);
+      List<PsiResourceListElement> resources2 = PsiTreeUtil.getChildrenOfTypeAsList(resourceList2, PsiResourceListElement.class);
       for (int i = 0, size = resources1.size(); i < size; i++) {
-        final PsiResourceListElement resource1 = resources1.get(i);
-        final PsiResourceListElement resource2 = resources2.get(i);
+        PsiResourceListElement resource1 = resources1.get(i);
+        PsiResourceListElement resource2 = resources2.get(i);
         if (resource1 instanceof PsiResourceVariable && resource2 instanceof PsiResourceVariable) {
           if (!localVariablesAreEquivalent((PsiLocalVariable) resource1, (PsiLocalVariable) resource2).getExactlyMatches()) {
             return EXACTLY_UN_MATCHES;
@@ -261,8 +261,8 @@ public class EquivalenceChecker {
     } else if (resourceList2 != null) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiParameter[] catchParameters1 = statement1.getCatchBlockParameters();
-    final PsiParameter[] catchParameters2 = statement2.getCatchBlockParameters();
+    PsiParameter[] catchParameters1 = statement1.getCatchBlockParameters();
+    PsiParameter[] catchParameters2 = statement2.getCatchBlockParameters();
     if (catchParameters1.length != catchParameters2.length) {
       return EXACTLY_UN_MATCHES;
     }
@@ -275,13 +275,13 @@ public class EquivalenceChecker {
   }
 
   protected Decision parametersAreEquivalent(PsiParameter parameter1, PsiParameter parameter2) {
-    final PsiType type1 = parameter1.getType();
-    final PsiType type2 = parameter2.getType();
+    PsiType type1 = parameter1.getType();
+    PsiType type2 = parameter2.getType();
     if (!typesAreEquivalent(type1, type2)) {
       return EXACTLY_UN_MATCHES;
     }
-    final String name1 = parameter1.getName();
-    final String name2 = parameter2.getName();
+    String name1 = parameter1.getName();
+    String name2 = parameter2.getName();
     if (name1 == null) {
       return Decision.exact(name2 == null);
     }
@@ -295,73 +295,73 @@ public class EquivalenceChecker {
     if (type2 == null) {
       return false;
     }
-    final String type1Text = type1.getCanonicalText();
-    final String type2Text = type2.getCanonicalText();
+    String type1Text = type1.getCanonicalText();
+    String type2Text = type2.getCanonicalText();
     return type1Text.equals(type2Text);
   }
 
   protected Decision whileStatementsAreEquivalentDecision(PsiWhileStatement statement1, PsiWhileStatement statement2) {
-    final PsiExpression condition1 = statement1.getCondition();
-    final PsiExpression condition2 = statement2.getCondition();
-    final PsiStatement body1 = statement1.getBody();
-    final PsiStatement body2 = statement2.getBody();
-    final Decision conditionEquivalence = expressionsAreEquivalentDecision(condition1, condition2);
-    final Decision bodyEquivalence = statementsAreEquivalentDecision(body1, body2);
+    PsiExpression condition1 = statement1.getCondition();
+    PsiExpression condition2 = statement2.getCondition();
+    PsiStatement body1 = statement1.getBody();
+    PsiStatement body2 = statement2.getBody();
+    Decision conditionEquivalence = expressionsAreEquivalentDecision(condition1, condition2);
+    Decision bodyEquivalence = statementsAreEquivalentDecision(body1, body2);
 
     return getComplexElementDecision(bodyEquivalence, conditionEquivalence, body1, body2, condition1, condition2);
   }
 
   protected Decision forStatementsAreEquivalentDecision(PsiForStatement statement1, PsiForStatement statement2) {
-    final PsiExpression condition1 = statement1.getCondition();
-    final PsiExpression condition2 = statement2.getCondition();
+    PsiExpression condition1 = statement1.getCondition();
+    PsiExpression condition2 = statement2.getCondition();
     if (!expressionsAreEquivalentDecision(condition1, condition2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiStatement initialization1 = statement1.getInitialization();
-    final PsiStatement initialization2 = statement2.getInitialization();
+    PsiStatement initialization1 = statement1.getInitialization();
+    PsiStatement initialization2 = statement2.getInitialization();
     if (!statementsAreEquivalentDecision(initialization1, initialization2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiStatement update1 = statement1.getUpdate();
-    final PsiStatement update2 = statement2.getUpdate();
+    PsiStatement update1 = statement1.getUpdate();
+    PsiStatement update2 = statement2.getUpdate();
     if (!statementsAreEquivalentDecision(update1, update2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiStatement body1 = statement1.getBody();
-    final PsiStatement body2 = statement2.getBody();
+    PsiStatement body1 = statement1.getBody();
+    PsiStatement body2 = statement2.getBody();
     return statementsAreEquivalentDecision(body1, body2).setConcreteIfExactUnMatches(body1, body2);
   }
 
   protected Decision forEachStatementsAreEquivalentDecision(PsiForeachStatement statement1, PsiForeachStatement statement2) {
-    final PsiExpression value1 = statement1.getIteratedValue();
-    final PsiExpression value2 = statement2.getIteratedValue();
+    PsiExpression value1 = statement1.getIteratedValue();
+    PsiExpression value2 = statement2.getIteratedValue();
     if (!expressionsAreEquivalentDecision(value1, value2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiParameter parameter1 = statement1.getIterationParameter();
-    final PsiParameter parameter2 = statement1.getIterationParameter();
-    final String name1 = parameter1.getName();
+    PsiParameter parameter1 = statement1.getIterationParameter();
+    PsiParameter parameter2 = statement1.getIterationParameter();
+    String name1 = parameter1.getName();
     if (name1 == null) {
       return Decision.exact(parameter2.getName() == null);
     }
     if (!name1.equals(parameter2.getName())) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiType type1 = parameter1.getType();
+    PsiType type1 = parameter1.getType();
     if (!type1.equals(parameter2.getType())) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiStatement body1 = statement1.getBody();
-    final PsiStatement body2 = statement2.getBody();
+    PsiStatement body1 = statement1.getBody();
+    PsiStatement body2 = statement2.getBody();
     return statementsAreEquivalentDecision(body1, body2).setConcreteIfExactUnMatches(body1, body2);
   }
 
   protected Decision switchStatementsAreEquivalentDecision(PsiSwitchStatement statement1, PsiSwitchStatement statement2) {
-    final PsiExpression switchExpression1 = statement1.getExpression();
-    final PsiExpression switchExpression2 = statement2.getExpression();
-    final PsiCodeBlock body1 = statement1.getBody();
-    final PsiCodeBlock body2 = statement2.getBody();
-    final Decision bodyEq = codeBlocksAreEquivalentDecision(body1, body2);
+    PsiExpression switchExpression1 = statement1.getExpression();
+    PsiExpression switchExpression2 = statement2.getExpression();
+    PsiCodeBlock body1 = statement1.getBody();
+    PsiCodeBlock body2 = statement2.getBody();
+    Decision bodyEq = codeBlocksAreEquivalentDecision(body1, body2);
     if (bodyEq != EXACTLY_MATCHES) {
       return EXACTLY_UN_MATCHES;
     }
@@ -369,66 +369,66 @@ public class EquivalenceChecker {
   }
 
   protected Decision doWhileStatementsAreEquivalentDecision(PsiDoWhileStatement statement1, PsiDoWhileStatement statement2) {
-    final PsiExpression condition1 = statement1.getCondition();
-    final PsiExpression condition2 = statement2.getCondition();
-    final PsiStatement body1 = statement1.getBody();
-    final PsiStatement body2 = statement2.getBody();
-    final Decision conditionEq = expressionsAreEquivalentDecision(condition1, condition2);
-    final Decision bodyEq = statementsAreEquivalentDecision(body1, body2);
+    PsiExpression condition1 = statement1.getCondition();
+    PsiExpression condition2 = statement2.getCondition();
+    PsiStatement body1 = statement1.getBody();
+    PsiStatement body2 = statement2.getBody();
+    Decision conditionEq = expressionsAreEquivalentDecision(condition1, condition2);
+    Decision bodyEq = statementsAreEquivalentDecision(body1, body2);
     return getComplexElementDecision(bodyEq, conditionEq, body1, body2, condition1, condition2);
   }
 
   protected Decision assertStatementsAreEquivalentDecision(PsiAssertStatement statement1, PsiAssertStatement statement2) {
-    final PsiExpression condition1 = statement1.getAssertCondition();
-    final PsiExpression condition2 = statement2.getAssertCondition();
-    final PsiExpression description1 = statement1.getAssertDescription();
-    final PsiExpression description2 = statement2.getAssertDescription();
-    final Decision condEq = expressionsAreEquivalentDecision(condition1, condition2);
-    final Decision exprEq = expressionsAreEquivalentDecision(description1, description2);
+    PsiExpression condition1 = statement1.getAssertCondition();
+    PsiExpression condition2 = statement2.getAssertCondition();
+    PsiExpression description1 = statement1.getAssertDescription();
+    PsiExpression description2 = statement2.getAssertDescription();
+    Decision condEq = expressionsAreEquivalentDecision(condition1, condition2);
+    Decision exprEq = expressionsAreEquivalentDecision(description1, description2);
     return getComplexElementDecision(condEq, exprEq, condition1, condition2, description1, description2);
   }
 
   protected Decision synchronizedStatementsAreEquivalentDecision(PsiSynchronizedStatement statement1, PsiSynchronizedStatement statement2) {
-    final PsiExpression lock1 = statement1.getLockExpression();
-    final PsiExpression lock2 = statement2.getLockExpression();
-    final PsiCodeBlock body1 = statement1.getBody();
-    final PsiCodeBlock body2 = statement2.getBody();
-    final Decision lockEq = expressionsAreEquivalentDecision(lock1, lock2);
-    final Decision blockEq = codeBlocksAreEquivalentDecision(body1, body2);
+    PsiExpression lock1 = statement1.getLockExpression();
+    PsiExpression lock2 = statement2.getLockExpression();
+    PsiCodeBlock body1 = statement1.getBody();
+    PsiCodeBlock body2 = statement2.getBody();
+    Decision lockEq = expressionsAreEquivalentDecision(lock1, lock2);
+    Decision blockEq = codeBlocksAreEquivalentDecision(body1, body2);
     return getComplexElementDecision(blockEq, lockEq, body1, body2, lock1, lock2);
   }
 
   protected Decision blockStatementsAreEquivalentDecision(PsiBlockStatement statement1, PsiBlockStatement statement2) {
-    final PsiCodeBlock block1 = statement1.getCodeBlock();
-    final PsiCodeBlock block2 = statement2.getCodeBlock();
+    PsiCodeBlock block1 = statement1.getCodeBlock();
+    PsiCodeBlock block2 = statement2.getCodeBlock();
     return codeBlocksAreEquivalentDecision(block1, block2);
   }
 
   protected Decision breakStatementsAreEquivalentDecision(PsiBreakStatement statement1, PsiBreakStatement statement2) {
-    final PsiIdentifier identifier1 = statement1.getLabelIdentifier();
-    final PsiIdentifier identifier2 = statement2.getLabelIdentifier();
+    PsiIdentifier identifier1 = statement1.getLabelIdentifier();
+    PsiIdentifier identifier2 = statement2.getLabelIdentifier();
     if (identifier1 == null) {
       return Decision.exact(identifier2 == null);
     }
     if (identifier2 == null) {
       return EXACTLY_UN_MATCHES;
     }
-    final String text1 = identifier1.getText();
-    final String text2 = identifier2.getText();
+    String text1 = identifier1.getText();
+    String text2 = identifier2.getText();
     return Decision.exact(text1.equals(text2));
   }
 
   protected Decision continueStatementsAreEquivalentDecision(PsiContinueStatement statement1, PsiContinueStatement statement2) {
-    final PsiIdentifier identifier1 = statement1.getLabelIdentifier();
-    final PsiIdentifier identifier2 = statement2.getLabelIdentifier();
+    PsiIdentifier identifier1 = statement1.getLabelIdentifier();
+    PsiIdentifier identifier2 = statement2.getLabelIdentifier();
     if (identifier1 == null) {
       return Decision.exact(identifier2 == null);
     }
     if (identifier2 == null) {
       return EXACTLY_UN_MATCHES;
     }
-    final String text1 = identifier1.getText();
-    final String text2 = identifier2.getText();
+    String text1 = identifier1.getText();
+    String text2 = identifier2.getText();
     return Decision.exact(text1.equals(text2));
   }
 
@@ -439,16 +439,16 @@ public class EquivalenceChecker {
     if (statement2.isDefaultCase()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression caseExpression1 = statement1.getCaseValue();
-    final PsiExpression caseExpression2 = statement2.getCaseValue();
+    PsiExpression caseExpression1 = statement1.getCaseValue();
+    PsiExpression caseExpression2 = statement2.getCaseValue();
     return expressionsAreEquivalentDecision(caseExpression1, caseExpression2).setConcreteIfExactUnMatches(caseExpression1, caseExpression2);
   }
 
   protected Decision labeledStatementsAreEquivalentDecision(PsiLabeledStatement statement1, PsiLabeledStatement statement2) {
-    final PsiIdentifier identifier1 = statement1.getLabelIdentifier();
-    final PsiIdentifier identifier2 = statement2.getLabelIdentifier();
-    final String text1 = identifier1.getText();
-    final String text2 = identifier2.getText();
+    PsiIdentifier identifier1 = statement1.getLabelIdentifier();
+    PsiIdentifier identifier2 = statement2.getLabelIdentifier();
+    String text1 = identifier1.getText();
+    String text2 = identifier2.getText();
     return Decision.exact(text1.equals(text2));
   }
 
@@ -463,8 +463,8 @@ public class EquivalenceChecker {
     if (block1 == null || block2 == null) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiStatement[] statements1 = block1.getStatements();
-    final PsiStatement[] statements2 = block2.getStatements();
+    PsiStatement[] statements1 = block1.getStatements();
+    PsiStatement[] statements2 = block2.getStatements();
     if (statements2.length != statements1.length) {
       return EXACTLY_UN_MATCHES;
     }
@@ -477,15 +477,15 @@ public class EquivalenceChecker {
   }
 
   protected Decision ifStatementsAreEquivalentDecision(PsiIfStatement statement1, PsiIfStatement statement2) {
-    final PsiExpression condition1 = statement1.getCondition();
-    final PsiExpression condition2 = statement2.getCondition();
-    final PsiStatement thenBranch1 = statement1.getThenBranch();
-    final PsiStatement thenBranch2 = statement2.getThenBranch();
-    final PsiStatement elseBranch1 = statement1.getElseBranch();
-    final PsiStatement elseBranch2 = statement2.getElseBranch();
-    final Decision conditionEq = expressionsAreEquivalentDecision(condition1, condition2);
-    final Decision thenEq = statementsAreEquivalentDecision(thenBranch1, thenBranch2);
-    final Decision elseEq = statementsAreEquivalentDecision(elseBranch1, elseBranch2);
+    PsiExpression condition1 = statement1.getCondition();
+    PsiExpression condition2 = statement2.getCondition();
+    PsiStatement thenBranch1 = statement1.getThenBranch();
+    PsiStatement thenBranch2 = statement2.getThenBranch();
+    PsiStatement elseBranch1 = statement1.getElseBranch();
+    PsiStatement elseBranch2 = statement2.getElseBranch();
+    Decision conditionEq = expressionsAreEquivalentDecision(condition1, condition2);
+    Decision thenEq = statementsAreEquivalentDecision(thenBranch1, thenBranch2);
+    Decision elseEq = statementsAreEquivalentDecision(elseBranch1, elseBranch2);
     if (conditionEq == EXACTLY_MATCHES && thenEq == EXACTLY_MATCHES && elseEq == EXACTLY_MATCHES) {
       return EXACTLY_MATCHES;
     }
@@ -493,15 +493,15 @@ public class EquivalenceChecker {
   }
 
   protected Decision expressionStatementsAreEquivalentDecision(PsiExpressionStatement statement1, PsiExpressionStatement statement2) {
-    final PsiExpression expression1 = statement1.getExpression();
-    final PsiExpression expression2 = statement2.getExpression();
+    PsiExpression expression1 = statement1.getExpression();
+    PsiExpression expression2 = statement2.getExpression();
     return expressionsAreEquivalentDecision(expression1, expression2);
   }
 
   protected Decision returnStatementsAreEquivalentDecision(PsiReturnStatement statement1, PsiReturnStatement statement2) {
-    final PsiExpression returnValue1 = statement1.getReturnValue();
-    final PsiExpression returnValue2 = statement2.getReturnValue();
-    final Decision decision = expressionsAreEquivalentDecision(returnValue1, returnValue2);
+    PsiExpression returnValue1 = statement1.getReturnValue();
+    PsiExpression returnValue2 = statement2.getReturnValue();
+    Decision decision = expressionsAreEquivalentDecision(returnValue1, returnValue2);
     if (decision.isExactUnMatches()) {
       return new Decision(returnValue1, returnValue2);
     }
@@ -509,16 +509,16 @@ public class EquivalenceChecker {
   }
 
   protected Decision throwStatementsAreEquivalentDecision(PsiThrowStatement statement1, PsiThrowStatement statement2) {
-    final PsiExpression exception1 = statement1.getException();
-    final PsiExpression exception2 = statement2.getException();
+    PsiExpression exception1 = statement1.getException();
+    PsiExpression exception2 = statement2.getException();
     return expressionsAreEquivalentDecision(exception1, exception2);
   }
 
   protected Decision expressionListStatementsAreEquivalentDecision(PsiExpressionListStatement statement1, PsiExpressionListStatement statement2) {
-    final PsiExpressionList expressionList1 = statement1.getExpressionList();
-    final PsiExpression[] expressions1 = expressionList1.getExpressions();
-    final PsiExpressionList expressionList2 = statement2.getExpressionList();
-    final PsiExpression[] expressions2 = expressionList2.getExpressions();
+    PsiExpressionList expressionList1 = statement1.getExpressionList();
+    PsiExpression[] expressions1 = expressionList1.getExpressions();
+    PsiExpressionList expressionList2 = statement2.getExpressionList();
+    PsiExpression[] expressions2 = expressionList2.getExpressions();
     return expressionListsAreEquivalent(expressions1, expressions2);
   }
 
@@ -590,8 +590,8 @@ public class EquivalenceChecker {
   }
 
   protected Decision literalExpressionsAreEquivalentDecision(PsiLiteralExpression expression1, PsiLiteralExpression expression2) {
-    final Object value1 = expression1.getValue();
-    final Object value2 = expression2.getValue();
+    Object value1 = expression1.getValue();
+    Object value2 = expression2.getValue();
     if (value1 == null) {
       return Decision.exact(value2 == null);
     }
@@ -602,14 +602,14 @@ public class EquivalenceChecker {
   }
 
   protected Decision classObjectAccessExpressionsAreEquivalentDecision(PsiClassObjectAccessExpression expression1, PsiClassObjectAccessExpression expression2) {
-    final PsiTypeElement operand1 = expression1.getOperand();
-    final PsiTypeElement operand2 = expression2.getOperand();
+    PsiTypeElement operand1 = expression1.getOperand();
+    PsiTypeElement operand2 = expression2.getOperand();
     return typeElementsAreEquivalent(operand1, operand2);
   }
 
   protected Decision referenceExpressionsAreEquivalentDecision(PsiReferenceExpression referenceExpression1, PsiReferenceExpression referenceExpression2) {
-    final PsiElement element1 = referenceExpression1.resolve();
-    final PsiElement element2 = referenceExpression2.resolve();
+    PsiElement element1 = referenceExpression1.resolve();
+    PsiElement element2 = referenceExpression2.resolve();
     if (element1 != null) {
       if (!element1.equals(element2)) {
         return EXACTLY_UN_MATCHES;
@@ -618,7 +618,7 @@ public class EquivalenceChecker {
       return EXACTLY_UN_MATCHES; // incomplete code
     }
     if (element1 instanceof PsiMember) {
-      final PsiMember member1 = (PsiMember) element1;
+      PsiMember member1 = (PsiMember) element1;
       if (member1.hasModifierProperty(PsiModifier.STATIC)) {
         return EXACTLY_MATCHES;
       }
@@ -628,8 +628,8 @@ public class EquivalenceChecker {
     } else {
       return EXACTLY_MATCHES;
     }
-    final PsiExpression qualifier1 = referenceExpression1.getQualifierExpression();
-    final PsiExpression qualifier2 = referenceExpression2.getQualifierExpression();
+    PsiExpression qualifier1 = referenceExpression1.getQualifierExpression();
+    PsiExpression qualifier2 = referenceExpression2.getQualifierExpression();
     if (qualifier1 != null && !(qualifier1 instanceof PsiThisExpression || qualifier1 instanceof PsiSuperExpression)) {
       if (qualifier2 == null) {
         return EXACTLY_UN_MATCHES;
@@ -646,13 +646,13 @@ public class EquivalenceChecker {
   }
 
   protected Decision instanceOfExpressionsAreEquivalentDecision(PsiInstanceOfExpression instanceOfExpression1, PsiInstanceOfExpression instanceOfExpression2) {
-    final PsiExpression operand1 = instanceOfExpression1.getOperand();
-    final PsiExpression operand2 = instanceOfExpression2.getOperand();
+    PsiExpression operand1 = instanceOfExpression1.getOperand();
+    PsiExpression operand2 = instanceOfExpression2.getOperand();
     if (!expressionsAreEquivalentDecision(operand1, operand2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiTypeElement typeElement1 = instanceOfExpression1.getCheckType();
-    final PsiTypeElement typeElement2 = instanceOfExpression2.getCheckType();
+    PsiTypeElement typeElement1 = instanceOfExpression1.getCheckType();
+    PsiTypeElement typeElement2 = instanceOfExpression2.getCheckType();
     return typeElementsAreEquivalent(typeElement1, typeElement2);
   }
 
@@ -663,29 +663,29 @@ public class EquivalenceChecker {
     if (typeElement2 == null) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiType type1 = typeElement1.getType();
-    final PsiType type2 = typeElement2.getType();
+    PsiType type1 = typeElement1.getType();
+    PsiType type2 = typeElement2.getType();
     return Decision.exact(typesAreEquivalent(type1, type2));
   }
 
   protected Decision methodCallExpressionsAreEquivalentDecision(PsiMethodCallExpression methodCallExpression1, PsiMethodCallExpression methodCallExpression2) {
-    final PsiReferenceExpression methodExpression1 = methodCallExpression1.getMethodExpression();
-    final PsiReferenceExpression methodExpression2 = methodCallExpression2.getMethodExpression();
+    PsiReferenceExpression methodExpression1 = methodCallExpression1.getMethodExpression();
+    PsiReferenceExpression methodExpression2 = methodCallExpression2.getMethodExpression();
     if (!expressionsAreEquivalentDecision(methodExpression1, methodExpression2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpressionList argumentList1 = methodCallExpression1.getArgumentList();
-    final PsiExpression[] args1 = argumentList1.getExpressions();
-    final PsiExpressionList argumentList2 = methodCallExpression2.getArgumentList();
-    final PsiExpression[] args2 = argumentList2.getExpressions();
-    final Decision decision = expressionListsAreEquivalent(args1, args2);
+    PsiExpressionList argumentList1 = methodCallExpression1.getArgumentList();
+    PsiExpression[] args1 = argumentList1.getExpressions();
+    PsiExpressionList argumentList2 = methodCallExpression2.getArgumentList();
+    PsiExpression[] args2 = argumentList2.getExpressions();
+    Decision decision = expressionListsAreEquivalent(args1, args2);
 
     if (args1.length != 0 && (!decision.isExact() || !decision.isExactUnMatches())) {
-      final PsiElement leftDiff = decision.getLeftDiff();
+      PsiElement leftDiff = decision.getLeftDiff();
       PsiExpression lastArg = args1[args1.length - 1];
       if (Comparing.equal(leftDiff, lastArg)) {
-        final PsiType type1 = lastArg.getType();
-        final PsiType type2 = args2[args2.length - 1].getType();
+        PsiType type1 = lastArg.getType();
+        PsiType type2 = args2[args2.length - 1].getType();
         if (type2 instanceof PsiArrayType && !(type1 instanceof PsiArrayType)) {
           return EXACTLY_UN_MATCHES;
         }
@@ -699,61 +699,61 @@ public class EquivalenceChecker {
   }
 
   protected Decision newExpressionsAreEquivalentDecision(PsiNewExpression newExpression1, PsiNewExpression newExpression2) {
-    final PsiJavaCodeReferenceElement classReference1 = newExpression1.getClassReference();
-    final PsiJavaCodeReferenceElement classReference2 = newExpression2.getClassReference();
+    PsiJavaCodeReferenceElement classReference1 = newExpression1.getClassReference();
+    PsiJavaCodeReferenceElement classReference2 = newExpression2.getClassReference();
     if (classReference1 == null || classReference2 == null) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiElement target1 = classReference1.resolve();
+    PsiElement target1 = classReference1.resolve();
     if (target1 == null) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiElement target2 = classReference2.resolve();
+    PsiElement target2 = classReference2.resolve();
     if (!target1.equals(target2)) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression[] arrayDimensions1 = newExpression1.getArrayDimensions();
-    final PsiExpression[] arrayDimensions2 = newExpression2.getArrayDimensions();
+    PsiExpression[] arrayDimensions1 = newExpression1.getArrayDimensions();
+    PsiExpression[] arrayDimensions2 = newExpression2.getArrayDimensions();
     if (!expressionListsAreEquivalent(arrayDimensions1, arrayDimensions2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiArrayInitializerExpression arrayInitializer1 = newExpression1.getArrayInitializer();
-    final PsiArrayInitializerExpression arrayInitializer2 = newExpression2.getArrayInitializer();
+    PsiArrayInitializerExpression arrayInitializer1 = newExpression1.getArrayInitializer();
+    PsiArrayInitializerExpression arrayInitializer2 = newExpression2.getArrayInitializer();
     if (!expressionsAreEquivalentDecision(arrayInitializer1, arrayInitializer2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiMethod constructor1 = newExpression1.resolveConstructor();
-    final PsiMethod constructor2 = newExpression2.resolveConstructor();
+    PsiMethod constructor1 = newExpression1.resolveConstructor();
+    PsiMethod constructor2 = newExpression2.resolveConstructor();
     if (!Comparing.equal(constructor1, constructor2)) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression qualifier1 = newExpression1.getQualifier();
-    final PsiExpression qualifier2 = newExpression2.getQualifier();
+    PsiExpression qualifier1 = newExpression1.getQualifier();
+    PsiExpression qualifier2 = newExpression2.getQualifier();
     if (!expressionsAreEquivalentDecision(qualifier1, qualifier2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpressionList argumentList1 = newExpression1.getArgumentList();
-    final PsiExpression[] args1 = argumentList1 == null ? null : argumentList1.getExpressions();
-    final PsiExpressionList argumentList2 = newExpression2.getArgumentList();
-    final PsiExpression[] args2 = argumentList2 == null ? null : argumentList2.getExpressions();
+    PsiExpressionList argumentList1 = newExpression1.getArgumentList();
+    PsiExpression[] args1 = argumentList1 == null ? null : argumentList1.getExpressions();
+    PsiExpressionList argumentList2 = newExpression2.getArgumentList();
+    PsiExpression[] args2 = argumentList2 == null ? null : argumentList2.getExpressions();
     return expressionListsAreEquivalent(args1, args2);
   }
 
   protected Decision arrayInitializerExpressionsAreEquivalentDecision(PsiArrayInitializerExpression arrayInitializerExpression1,
                                                                       PsiArrayInitializerExpression arrayInitializerExpression2) {
-    final PsiExpression[] initializers1 = arrayInitializerExpression1.getInitializers();
-    final PsiExpression[] initializers2 = arrayInitializerExpression2.getInitializers();
+    PsiExpression[] initializers1 = arrayInitializerExpression1.getInitializers();
+    PsiExpression[] initializers2 = arrayInitializerExpression2.getInitializers();
     return expressionListsAreEquivalent(initializers1, initializers2);
   }
 
   protected Decision typeCastExpressionsAreEquivalentDecision(PsiTypeCastExpression typeCastExpression1, PsiTypeCastExpression typeCastExpression2) {
-    final PsiTypeElement typeElement1 = typeCastExpression1.getCastType();
-    final PsiTypeElement typeElement2 = typeCastExpression2.getCastType();
+    PsiTypeElement typeElement1 = typeCastExpression1.getCastType();
+    PsiTypeElement typeElement2 = typeCastExpression2.getCastType();
     if (!typeElementsAreEquivalent(typeElement1, typeElement2).getExactlyMatches()) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression operand1 = typeCastExpression1.getOperand();
-    final PsiExpression operand2 = typeCastExpression2.getOperand();
+    PsiExpression operand1 = typeCastExpression1.getOperand();
+    PsiExpression operand2 = typeCastExpression2.getOperand();
     if (operand1 instanceof PsiFunctionalExpression || operand2 instanceof PsiFunctionalExpression) {
       return EXACTLY_UN_MATCHES;
     }
@@ -761,11 +761,11 @@ public class EquivalenceChecker {
   }
 
   protected Decision arrayAccessExpressionsAreEquivalentDecision(PsiArrayAccessExpression arrayAccessExpression1, PsiArrayAccessExpression arrayAccessExpression2) {
-    final PsiExpression arrayExpression2 = arrayAccessExpression1.getArrayExpression();
-    final PsiExpression arrayExpression1 = arrayAccessExpression2.getArrayExpression();
-    final PsiExpression indexExpression2 = arrayAccessExpression1.getIndexExpression();
-    final PsiExpression indexExpression1 = arrayAccessExpression2.getIndexExpression();
-    final Decision arrayExpressionEq = expressionsAreEquivalentDecision(arrayExpression2, arrayExpression1);
+    PsiExpression arrayExpression2 = arrayAccessExpression1.getArrayExpression();
+    PsiExpression arrayExpression1 = arrayAccessExpression2.getArrayExpression();
+    PsiExpression indexExpression2 = arrayAccessExpression1.getIndexExpression();
+    PsiExpression indexExpression1 = arrayAccessExpression2.getIndexExpression();
+    Decision arrayExpressionEq = expressionsAreEquivalentDecision(arrayExpression2, arrayExpression1);
     if (arrayExpressionEq != EXACTLY_MATCHES) {
       return EXACTLY_UN_MATCHES;
     }
@@ -773,40 +773,40 @@ public class EquivalenceChecker {
   }
 
   protected Decision prefixExpressionsAreEquivalentDecision(PsiPrefixExpression prefixExpression1, PsiPrefixExpression prefixExpression2) {
-    final IElementType tokenType1 = prefixExpression1.getOperationTokenType();
+    IElementType tokenType1 = prefixExpression1.getOperationTokenType();
     if (!tokenType1.equals(prefixExpression2.getOperationTokenType())) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression operand1 = prefixExpression1.getOperand();
-    final PsiExpression operand2 = prefixExpression2.getOperand();
+    PsiExpression operand1 = prefixExpression1.getOperand();
+    PsiExpression operand2 = prefixExpression2.getOperand();
     return expressionsAreEquivalentDecision(operand1, operand2);
   }
 
   protected Decision postfixExpressionsAreEquivalentDecision(PsiPostfixExpression postfixExpression1, PsiPostfixExpression postfixExpression2) {
-    final IElementType tokenType1 = postfixExpression1.getOperationTokenType();
+    IElementType tokenType1 = postfixExpression1.getOperationTokenType();
     if (!tokenType1.equals(postfixExpression2.getOperationTokenType())) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression operand1 = postfixExpression1.getOperand();
-    final PsiExpression operand2 = postfixExpression2.getOperand();
+    PsiExpression operand1 = postfixExpression1.getOperand();
+    PsiExpression operand2 = postfixExpression2.getOperand();
     return expressionsAreEquivalentDecision(operand1, operand2);
   }
 
   protected Decision polyadicExpressionsAreEquivalentDecision(PsiPolyadicExpression polyadicExpression1, PsiPolyadicExpression polyadicExpression2) {
-    final IElementType tokenType1 = polyadicExpression1.getOperationTokenType();
-    final IElementType tokenType2 = polyadicExpression2.getOperationTokenType();
+    IElementType tokenType1 = polyadicExpression1.getOperationTokenType();
+    IElementType tokenType2 = polyadicExpression2.getOperationTokenType();
     if (!tokenType1.equals(tokenType2)) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression[] operands1 = polyadicExpression1.getOperands();
-    final PsiExpression[] operands2 = polyadicExpression2.getOperands();
+    PsiExpression[] operands1 = polyadicExpression1.getOperands();
+    PsiExpression[] operands2 = polyadicExpression2.getOperands();
     if (operands1.length != operands2.length) {
       return EXACTLY_UN_MATCHES;
     }
 
     Decision incompleteDecision = null;
     for (int i = 0; i < operands1.length; i++) {
-      final Decision decisionForCurrentOperand = expressionsAreEquivalentDecision(operands1[i], operands2[i]);
+      Decision decisionForCurrentOperand = expressionsAreEquivalentDecision(operands1[i], operands2[i]);
       if (!decisionForCurrentOperand.getExactlyMatches()) {
         if (incompleteDecision == null) {
           incompleteDecision = decisionForCurrentOperand.isExactUnMatches() ? new Decision(operands1[i], operands2[i]) : decisionForCurrentOperand;
@@ -819,26 +819,26 @@ public class EquivalenceChecker {
   }
 
   protected Decision assignmentExpressionsAreEquivalentDecision(PsiAssignmentExpression assignmentExpression1, PsiAssignmentExpression assignmentExpression2) {
-    final IElementType tokenType1 = assignmentExpression1.getOperationTokenType();
+    IElementType tokenType1 = assignmentExpression1.getOperationTokenType();
     if (!tokenType1.equals(assignmentExpression2.getOperationTokenType())) {
       return EXACTLY_UN_MATCHES;
     }
-    final PsiExpression lhs1 = assignmentExpression1.getLExpression();
-    final PsiExpression lhs2 = assignmentExpression2.getLExpression();
-    final PsiExpression rhs1 = assignmentExpression1.getRExpression();
-    final PsiExpression rhs2 = assignmentExpression2.getRExpression();
-    final Decision leftEq = expressionsAreEquivalentDecision(lhs1, lhs2);
-    final Decision rightEq = expressionsAreEquivalentDecision(rhs1, rhs2);
+    PsiExpression lhs1 = assignmentExpression1.getLExpression();
+    PsiExpression lhs2 = assignmentExpression2.getLExpression();
+    PsiExpression rhs1 = assignmentExpression1.getRExpression();
+    PsiExpression rhs2 = assignmentExpression2.getRExpression();
+    Decision leftEq = expressionsAreEquivalentDecision(lhs1, lhs2);
+    Decision rightEq = expressionsAreEquivalentDecision(rhs1, rhs2);
     return getComplexElementDecision(leftEq, rightEq, lhs1, lhs2, rhs1, rhs2);
   }
 
   protected Decision conditionalExpressionsAreEquivalentDecision(PsiConditionalExpression conditionalExpression1, PsiConditionalExpression conditionalExpression2) {
-    final PsiExpression condition1 = conditionalExpression1.getCondition();
-    final PsiExpression condition2 = conditionalExpression2.getCondition();
-    final PsiExpression thenExpression1 = conditionalExpression1.getThenExpression();
-    final PsiExpression thenExpression2 = conditionalExpression2.getThenExpression();
-    final PsiExpression elseExpression1 = conditionalExpression1.getElseExpression();
-    final PsiExpression elseExpression2 = conditionalExpression2.getElseExpression();
+    PsiExpression condition1 = conditionalExpression1.getCondition();
+    PsiExpression condition2 = conditionalExpression2.getCondition();
+    PsiExpression thenExpression1 = conditionalExpression1.getThenExpression();
+    PsiExpression thenExpression2 = conditionalExpression2.getThenExpression();
+    PsiExpression elseExpression1 = conditionalExpression1.getElseExpression();
+    PsiExpression elseExpression2 = conditionalExpression2.getElseExpression();
     if (expressionsAreEquivalentDecision(condition1, condition2) == EXACTLY_MATCHES &&
         expressionsAreEquivalentDecision(thenExpression1, thenExpression2) == EXACTLY_MATCHES &&
         expressionsAreEquivalentDecision(elseExpression1, elseExpression2) == EXACTLY_MATCHES) {
@@ -860,7 +860,7 @@ public class EquivalenceChecker {
 
     Decision oneUnMatchedDecision = null;
     for (int i = 0; i < expressions1.length; i++) {
-      final Decision currentDecision = expressionsAreEquivalentDecision(expressions1[i], expressions2[i]);
+      Decision currentDecision = expressionsAreEquivalentDecision(expressions1[i], expressions2[i]);
       if (!currentDecision.getExactlyMatches()) {
         if (oneUnMatchedDecision == null) {
           oneUnMatchedDecision = currentDecision.isExactUnMatches() ? new Decision(expressions1[i], expressions2[i]) : currentDecision;

@@ -35,23 +35,23 @@ import org.jspecify.annotations.Nullable;
 public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaElementPattern<T, Self>> extends PsiElementPattern<T, Self> {
   private static final String VALUE = "value";
 
-  public PsiJavaElementPattern(final Class<T> aClass) {
+  public PsiJavaElementPattern( Class<T> aClass) {
     super(aClass);
   }
 
-  public PsiJavaElementPattern(final InitialPatternCondition<T> condition) {
+  public PsiJavaElementPattern( InitialPatternCondition<T> condition) {
     super(condition);
   }
 
-  public Self annotationParam(final String annotationQualifiedName, final String parameterName) {
+  public Self annotationParam( String annotationQualifiedName, String parameterName) {
     return annotationParam(StandardPatterns.string().equalTo(annotationQualifiedName), parameterName);
   }
 
-  public Self annotationParam(final String annotationQualifiedName) {
+  public Self annotationParam( String annotationQualifiedName) {
     return annotationParam(annotationQualifiedName, VALUE);
   }
 
-  public Self annotationParam(final ElementPattern<String> annotationQualifiedName, final String parameterName) {
+  public Self annotationParam( ElementPattern<String> annotationQualifiedName, String parameterName) {
     return withParent(PsiJavaPatterns.psiNameValuePair().withName(parameterName).withParent(PlatformPatterns.psiElement(PsiAnnotationParameterList.class).withParent(PsiJavaPatterns.psiAnnotation
         ().qName(annotationQualifiedName))));
   }
@@ -64,13 +64,13 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
     return withParent(PsiJavaPatterns.psiNameValuePair().withName(parameterName).withParent(PlatformPatterns.psiElement(PsiAnnotationParameterList.class).withParent(annotation)));
   }
 
-  public Self insideAnnotationParam(final ElementPattern<String> annotationQualifiedName, final String parameterName) {
+  public Self insideAnnotationParam( ElementPattern<String> annotationQualifiedName, String parameterName) {
     return withAncestor(3,   // can be array initializer
         PsiJavaPatterns.psiNameValuePair().withName(parameterName).withParent(PlatformPatterns.psiElement(PsiAnnotationParameterList.class).withParent(PsiJavaPatterns.psiAnnotation().qName
             (annotationQualifiedName))));
   }
 
-  public Self insideAnnotationParam(final ElementPattern<String> annotationQualifiedName) {
+  public Self insideAnnotationParam( ElementPattern<String> annotationQualifiedName) {
     return insideAnnotationParam(annotationQualifiedName, VALUE);
   }
 
@@ -78,19 +78,19 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
     return insideAnnotationParam(StandardPatterns.string().equalTo(annotationQualifiedName));
   }
 
-  public Self nameIdentifierOf(final Class<? extends PsiMember> aClass) {
+  public Self nameIdentifierOf( Class<? extends PsiMember> aClass) {
     return nameIdentifierOf(StandardPatterns.instanceOf(aClass));
   }
 
   public Self nameIdentifierOf(final ElementPattern<? extends PsiMember> pattern) {
     return with(new PatternCondition<T>("nameIdentifierOf") {
       @Override
-      public boolean accepts(final T t, final ProcessingContext context) {
+      public boolean accepts( T t, ProcessingContext context) {
         if (!(t instanceof PsiIdentifier)) {
           return false;
         }
 
-        final PsiElement parent = t.getParent();
+        PsiElement parent = t.getParent();
         if (parent instanceof PsiClass && t != ((PsiClass) parent).getNameIdentifier()) {
           return false;
         }
@@ -112,11 +112,11 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
 
     return with(new PatternCondition<T>("methodCallParameter") {
       @Override
-      public boolean accepts(final T literal, final ProcessingContext context) {
-        final PsiElement parent = literal.getParent();
+      public boolean accepts( T literal, ProcessingContext context) {
+        PsiElement parent = literal.getParent();
         if (parent instanceof PsiExpressionList) {
-          final PsiExpressionList psiExpressionList = (PsiExpressionList) parent;
-          final PsiExpression[] psiExpressions = psiExpressionList.getExpressions();
+          PsiExpressionList psiExpressionList = (PsiExpressionList) parent;
+          PsiExpression[] psiExpressions = psiExpressionList.getExpressions();
           if (!(psiExpressions.length > index && psiExpressions[index] == literal)) {
             return false;
           }
@@ -134,8 +134,8 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
 
     return with(new PatternCondition<T>("methodCallParameter") {
       @Override
-      public boolean accepts(final T literal, final ProcessingContext context) {
-        final PsiElement parent = literal.getParent();
+      public boolean accepts( T literal, ProcessingContext context) {
+        PsiElement parent = literal.getParent();
         return parent instanceof PsiExpressionList && checkCall(context, (PsiExpressionList) parent, methodPattern, nameCondition);
       }
     });
@@ -143,7 +143,7 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
 
   private static boolean checkCall(ProcessingContext context, PsiExpressionList psiExpressionList, ElementPattern<? extends PsiMethod> methodPattern, @Nullable PsiNamePatternCondition
       nameCondition) {
-    final PsiElement element = psiExpressionList.getParent();
+    PsiElement element = psiExpressionList.getParent();
     if (element instanceof PsiMethodCallExpression) {
       PsiReferenceExpression methodExpression = ((PsiMethodCallExpression) element).getMethodExpression();
       if (nameCondition != null && !nameCondition.getNamePattern().accepts(methodExpression.getReferenceName())) {
@@ -162,16 +162,16 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
   public Self constructorParameter(final int index, final String... fqns) {
     return with(new PatternCondition<T>("constructorParameter") {
       @Override
-      public boolean accepts(final T literal, final ProcessingContext context) {
-        final PsiElement parent = literal.getParent();
+      public boolean accepts( T literal, ProcessingContext context) {
+        PsiElement parent = literal.getParent();
         if (parent instanceof PsiExpressionList) {
-          final PsiExpressionList psiExpressionList = (PsiExpressionList) parent;
-          final PsiExpression[] psiExpressions = psiExpressionList.getExpressions();
+          PsiExpressionList psiExpressionList = (PsiExpressionList) parent;
+          PsiExpression[] psiExpressions = psiExpressionList.getExpressions();
           if (!(psiExpressions.length > index && psiExpressions[index] == literal)) {
             return false;
           }
 
-          final PsiElement element = psiExpressionList.getParent();
+          PsiElement element = psiExpressionList.getParent();
           if (element instanceof PsiNewExpression) {
             PsiJavaCodeReferenceElement reference = ((PsiNewExpression) element).getClassOrAnonymousClassReference();
             if (reference != null) {
@@ -190,11 +190,11 @@ public class PsiJavaElementPattern<T extends PsiElement, Self extends PsiJavaEle
   }
 
   public static class Capture<T extends PsiElement> extends PsiJavaElementPattern<T, Capture<T>> {
-    public Capture(final Class<T> aClass) {
+    public Capture( Class<T> aClass) {
       super(aClass);
     }
 
-    public Capture(final InitialPatternCondition<T> condition) {
+    public Capture( InitialPatternCondition<T> condition) {
       super(condition);
     }
   }

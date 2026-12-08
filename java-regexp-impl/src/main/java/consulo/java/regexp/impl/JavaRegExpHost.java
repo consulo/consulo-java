@@ -345,7 +345,8 @@ public class JavaRegExpHost implements RegExpLanguageHost {
     @Override
     public boolean isValidGroupName(String name, PsiElement context) {
         for (int i = 0, length = name.length(); i < length; i++) {
-            final char c = name.charAt(i);
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+char c = name.charAt(i);
             if (!AsciiUtil.isLetterOrDigit(c)) {
                 return false;
             }
@@ -410,11 +411,14 @@ public class JavaRegExpHost implements RegExpLanguageHost {
 
     @RequiredReadAction
     private static JavaSdkVersion getJavaVersion(PsiElement element) {
-        final Module module = element.getModule();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Module module = element.getModule();
         if (module != null) {
-            final Sdk sdk = ModuleUtilCore.getSdk(element, JavaModuleExtension.class);
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Sdk sdk = ModuleUtilCore.getSdk(element, JavaModuleExtension.class);
             if (sdk != null && sdk.getSdkType() instanceof JavaSdkType) {
-                final JavaSdkVersion version = JavaSdkTypeUtil.getVersion(sdk);
+                //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JavaSdkVersion version = JavaSdkTypeUtil.getVersion(sdk);
                 if (version != null) {
                     return version;
                 }

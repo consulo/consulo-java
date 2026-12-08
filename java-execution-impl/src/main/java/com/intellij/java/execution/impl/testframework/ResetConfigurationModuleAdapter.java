@@ -52,7 +52,7 @@ public class ResetConfigurationModuleAdapter implements ComponentEventListener<C
     private final String myTestRunDebugId;
     private final ModuleBasedConfiguration myConfiguration;
 
-    public ResetConfigurationModuleAdapter(ModuleBasedConfiguration configuration, final Project project, final boolean isDebug, final ToolWindowManager toolWindowManager, final String
+    public ResetConfigurationModuleAdapter(ModuleBasedConfiguration configuration, Project project, boolean isDebug, ToolWindowManager toolWindowManager, String
         testRunDebugId) {
         myProject = project;
         myIsDebug = isDebug;
@@ -62,33 +62,33 @@ public class ResetConfigurationModuleAdapter implements ComponentEventListener<C
     }
 
     public static <T extends ModuleBasedConfiguration<JavaRunConfigurationModule> & CommonJavaRunConfigurationParameters> boolean tryWithAnotherModule(T configuration, boolean isDebug) {
-        final String packageName = configuration.getPackage();
+        String packageName = configuration.getPackage();
         if (packageName == null) {
             return false;
         }
-        final Project project = configuration.getProject();
-        final PsiJavaPackage aPackage = JavaPsiFacade.getInstance(project).findPackage(packageName);
+        Project project = configuration.getProject();
+        PsiJavaPackage aPackage = JavaPsiFacade.getInstance(project).findPackage(packageName);
         if (aPackage == null) {
             return false;
         }
-        final Module module = configuration.getConfigurationModule().getModule();
+        Module module = configuration.getConfigurationModule().getModule();
         if (module == null) {
             return false;
         }
-        final Set<Module> modulesWithPackage = new HashSet<>();
-        final PsiDirectory[] directories = aPackage.getDirectories();
+        Set<Module> modulesWithPackage = new HashSet<>();
+        PsiDirectory[] directories = aPackage.getDirectories();
         for (PsiDirectory directory : directories) {
-            final Module currentModule = ModuleUtilCore.findModuleForFile(directory.getVirtualFile(), project);
+            Module currentModule = ModuleUtilCore.findModuleForFile(directory.getVirtualFile(), project);
             if (module != currentModule && currentModule != null) {
                 modulesWithPackage.add(currentModule);
             }
         }
         if (!modulesWithPackage.isEmpty()) {
-            final String testRunDebugId = isDebug ? ToolWindowId.DEBUG : ToolWindowId.RUN;
-            final ToolWindowManager toolWindowManager = ToolWindowManager.getInstance(project);
-            final Function<Module, String> moduleNameRef = module1 ->
+            String testRunDebugId = isDebug ? ToolWindowId.DEBUG : ToolWindowId.RUN;
+            ToolWindowManager toolWindowManager = ToolWindowManager.getInstance(project);
+            Function<Module, String> moduleNameRef = module1 ->
             {
-                final String moduleName = module1.getName();
+                String moduleName = module1.getName();
                 return "<a href=\"" + moduleName + "\">" + moduleName + "</a>";
             };
             String message = "Tests were not found in module \"" + module.getName() + "\".\n" + "Use ";
@@ -109,7 +109,7 @@ public class ResetConfigurationModuleAdapter implements ComponentEventListener<C
     @RequiredUIAccess
     @Override
     public void onEvent(HyperlinkEvent event) {
-        final Module moduleByName = ModuleManager.getInstance(myProject).findModuleByName(event.getDescription());
+        Module moduleByName = ModuleManager.getInstance(myProject).findModuleByName(event.getDescription());
         if (moduleByName != null) {
             myConfiguration.getConfigurationModule().setModule(moduleByName);
             try {

@@ -35,13 +35,13 @@ class ArrayContentsAccessedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitForeachStatement(statement);
-    final PsiExpression qualifier = statement.getIteratedValue();
+    PsiExpression qualifier = statement.getIteratedValue();
     if (!(qualifier instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)qualifier;
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (variable.equals(target)) {
       accessed = true;
     }
@@ -54,23 +54,23 @@ class ArrayContentsAccessedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitArrayAccessExpression(arrayAccessExpression);
-    final PsiElement parent = arrayAccessExpression.getParent();
+    PsiElement parent = arrayAccessExpression.getParent();
     if (parent instanceof PsiAssignmentExpression) {
-      final PsiAssignmentExpression assignmentExpression =
+      PsiAssignmentExpression assignmentExpression =
         (PsiAssignmentExpression)parent;
-      final PsiExpression lhs = assignmentExpression.getLExpression();
+      PsiExpression lhs = assignmentExpression.getLExpression();
       if (lhs.equals(arrayAccessExpression)) {
         return;
       }
     }
-    final PsiExpression arrayExpression =
+    PsiExpression arrayExpression =
       arrayAccessExpression.getArrayExpression();
     if (!(arrayExpression instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)arrayExpression;
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (variable.equals(target)) {
       accessed = true;
     }
@@ -82,17 +82,17 @@ class ArrayContentsAccessedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitReferenceExpression(expression);
-    final String referenceName = expression.getReferenceName();
+    String referenceName = expression.getReferenceName();
     if (!"length".equals(referenceName)) {
       return;
     }
-    final PsiExpression qualifier = expression.getQualifierExpression();
+    PsiExpression qualifier = expression.getQualifierExpression();
     if (!(qualifier instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)qualifier;
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (variable.equals(target)) {
       accessed = true;
     }
@@ -104,24 +104,24 @@ class ArrayContentsAccessedVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitMethodCallExpression(expression);
-    final PsiReferenceExpression methodExpression =
+    PsiReferenceExpression methodExpression =
       expression.getMethodExpression();
-    final String methodName = methodExpression.getReferenceName();
+    String methodName = methodExpression.getReferenceName();
     if (!HardcodedMethodConstants.CLONE.equals(methodName)) {
       return;
     }
-    final PsiExpressionList argumentList = expression.getArgumentList();
+    PsiExpressionList argumentList = expression.getArgumentList();
     if (argumentList.getExpressions().length != 0) {
       return;
     }
-    final PsiExpression qualifier =
+    PsiExpression qualifier =
       methodExpression.getQualifierExpression();
     if (!(qualifier instanceof PsiReferenceExpression)) {
       return;
     }
-    final PsiReferenceExpression referenceExpression =
+    PsiReferenceExpression referenceExpression =
       (PsiReferenceExpression)qualifier;
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (variable.equals(target)) {
       accessed = true;
     }

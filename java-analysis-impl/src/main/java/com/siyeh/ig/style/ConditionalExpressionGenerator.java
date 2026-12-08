@@ -203,8 +203,8 @@ public final class ConditionalExpressionGenerator {
                                         PsiType type) {
     thenValue = expandDiamondsWhenNeeded(thenValue, type);
     elseValue = expandDiamondsWhenNeeded(elseValue, type);
-    final StringBuilder conditional = new StringBuilder();
-    final String conditionText = ct.text(condition, ParenthesesUtils.CONDITIONAL_PRECEDENCE);
+    StringBuilder conditional = new StringBuilder();
+    String conditionText = ct.text(condition, ParenthesesUtils.CONDITIONAL_PRECEDENCE);
     if (condition instanceof PsiConditionalExpression) {
       conditional.append('(').append(conditionText).append(')');
     }
@@ -212,8 +212,8 @@ public final class ConditionalExpressionGenerator {
       conditional.append(conditionText);
     }
     conditional.append('?');
-    final PsiType thenType = thenValue.getType();
-    final PsiType elseType = elseValue.getType();
+    PsiType thenType = thenValue.getType();
+    PsiType elseType = elseValue.getType();
     if (thenType instanceof PsiPrimitiveType primitiveType &&
         !PsiTypes.nullType().equals(thenType) &&
         !(elseType instanceof PsiPrimitiveType) &&

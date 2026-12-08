@@ -45,7 +45,7 @@ public class ClsParsingUtil {
 
   private static final JavaParserUtil.ParserWrapper ANNOTATION_VALUE = new JavaParserUtil.ParserWrapper() {
     @Override
-    public void parse(final PsiBuilder builder) {
+    public void parse( PsiBuilder builder) {
       JavaParser.INSTANCE.getDeclarationParser().parseAnnotationValue(builder);
     }
   };
@@ -93,7 +93,7 @@ public class ClsParsingUtil {
       return arrayValue;
     } else if (element instanceof PsiAnnotation) {
       final PsiAnnotation psiAnnotation = (PsiAnnotation) element;
-      final PsiJavaCodeReferenceElement referenceElement = psiAnnotation.getNameReferenceElement();
+      PsiJavaCodeReferenceElement referenceElement = psiAnnotation.getNameReferenceElement();
       assert referenceElement != null : psiAnnotation;
       final String canonicalText = referenceElement.getText(); // class file has FQNs
       return new ClsAnnotationValueImpl(parent) {

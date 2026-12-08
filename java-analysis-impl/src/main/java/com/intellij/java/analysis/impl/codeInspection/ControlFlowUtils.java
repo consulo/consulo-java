@@ -49,12 +49,12 @@ public class ControlFlowUtils {
     }
 
     public static boolean isElseIf(PsiIfStatement ifStatement) {
-        final PsiElement parent = ifStatement.getParent();
+        PsiElement parent = ifStatement.getParent();
         if (!(parent instanceof PsiIfStatement)) {
             return false;
         }
-        final PsiIfStatement parentStatement = (PsiIfStatement) parent;
-        final PsiStatement elseBranch = parentStatement.getElseBranch();
+        PsiIfStatement parentStatement = (PsiIfStatement) parent;
+        PsiStatement elseBranch = parentStatement.getElseBranch();
         return ifStatement.equals(elseBranch);
     }
 
@@ -76,26 +76,26 @@ public class ControlFlowUtils {
             return true;
         }
         else if (statement instanceof final PsiExpressionStatement expressionStatement) {
-            final PsiExpression expression = expressionStatement.getExpression();
+            PsiExpression expression = expressionStatement.getExpression();
             if (!(expression instanceof final PsiMethodCallExpression methodCallExpression)) {
                 return true;
             }
-            final PsiMethod method = methodCallExpression.resolveMethod();
+            PsiMethod method = methodCallExpression.resolveMethod();
             if (method == null) {
                 return true;
             }
             if (method.equals(psiMethod)) {
                 return false;
             }
-            final String methodName = method.getName();
+            String methodName = method.getName();
             if (!methodName.equals("exit")) {
                 return true;
             }
-            final PsiClass aClass = method.getContainingClass();
+            PsiClass aClass = method.getContainingClass();
             if (aClass == null) {
                 return true;
             }
-            final String className = aClass.getQualifiedName();
+            String className = aClass.getQualifiedName();
             return !"java.lang.System".equals(className);
         }
         else if (statement instanceof PsiForStatement forStatement) {
@@ -139,22 +139,22 @@ public class ControlFlowUtils {
     }
 
     private static boolean doWhileStatementMayCompleteNormally(PsiDoWhileStatement loopStatement, @Nullable PsiMethod method) {
-        final PsiExpression condition = loopStatement.getCondition();
-        final Object value = ExpressionUtils.computeConstantExpression(condition);
-        final PsiStatement body = loopStatement.getBody();
+        PsiExpression condition = loopStatement.getCondition();
+        Object value = ExpressionUtils.computeConstantExpression(condition);
+        PsiStatement body = loopStatement.getBody();
         return statementMayCompleteNormally(body, method) && value != Boolean.TRUE
             || statementContainsBreakToStatementOrAncestor(loopStatement) || statementContainsContinueToAncestor(loopStatement);
     }
 
     private static boolean statementContainsBreakToStatementOrAncestor(PsiStatement statement) {
-        final BreakFinder breakFinder = new BreakFinder(statement, true);
+        BreakFinder breakFinder = new BreakFinder(statement, true);
         statement.accept(breakFinder);
         return breakFinder.breakFound();
     }
 
     private static boolean whileStatementMayCompleteNormally(PsiWhileStatement loopStatement) {
-        final PsiExpression condition = loopStatement.getCondition();
-        final Object value = ExpressionUtils.computeConstantExpression(condition);
+        PsiExpression condition = loopStatement.getCondition();
+        Object value = ExpressionUtils.computeConstantExpression(condition);
         return value != Boolean.TRUE || statementIsBreakTarget(loopStatement) || statementContainsContinueToAncestor(loopStatement);
     }
 
@@ -165,11 +165,11 @@ public class ControlFlowUtils {
         if (statementContainsContinueToAncestor(loopStatement)) {
             return true;
         }
-        final PsiExpression condition = loopStatement.getCondition();
+        PsiExpression condition = loopStatement.getCondition();
         if (condition == null) {
             return false;
         }
-        final Object value = ExpressionUtils.computeConstantExpression(condition);
+        Object value = ExpressionUtils.computeConstantExpression(condition);
         return Boolean.TRUE != value;
     }
 
@@ -177,19 +177,19 @@ public class ControlFlowUtils {
         if (statementIsBreakTarget(switchStatement)) {
             return true;
         }
-        final PsiExpression selectorExpression = switchStatement.getExpression();
+        PsiExpression selectorExpression = switchStatement.getExpression();
         if (selectorExpression == null) {
             return true;
         }
-        final PsiType selectorType = selectorExpression.getType();
+        PsiType selectorType = selectorExpression.getType();
         if (selectorType == null) {
             return true;
         }
-        final PsiCodeBlock body = switchStatement.getBody();
+        PsiCodeBlock body = switchStatement.getBody();
         if (body == null) {
             return true;
         }
-        final PsiStatement[] statements = body.getStatements();
+        PsiStatement[] statements = body.getStatements();
         if (statements.length == 0) {
             return true;
         }
@@ -228,12 +228,12 @@ public class ControlFlowUtils {
         }
         // todo actually there is no information about an impact of enum constants on switch statements being complete normally in spec (Unreachable statements)
         // todo comparing to javac that produces some false-negative highlighting in enum switch statements containing all possible constants
-        final boolean isEnum = isEnumSwitch(switchStatement);
+        boolean isEnum = isEnumSwitch(switchStatement);
         if (!hasDefaultCase && !hasUnconditionalPattern && !isEnum) {
             return true;
         }
         if (!hasDefaultCase && !hasUnconditionalPattern) {
-            final PsiClass aClass = ((PsiClassType) selectorType).resolve();
+            PsiClass aClass = ((PsiClassType) selectorType).resolve();
             if (aClass == null) {
                 return true;
             }
@@ -258,34 +258,34 @@ public class ControlFlowUtils {
     }
 
     private static boolean isEnumSwitch(PsiSwitchStatement statement) {
-        final PsiExpression expression = statement.getExpression();
+        PsiExpression expression = statement.getExpression();
         if (expression == null) {
             return false;
         }
-        final PsiType type = expression.getType();
+        PsiType type = expression.getType();
         if (type == null) {
             return false;
         }
         if (!(type instanceof PsiClassType)) {
             return false;
         }
-        final PsiClass aClass = ((PsiClassType) type).resolve();
+        PsiClass aClass = ((PsiClassType) type).resolve();
         return aClass != null && aClass.isEnum();
     }
 
     private static boolean tryStatementMayCompleteNormally(PsiTryStatement tryStatement, @Nullable PsiMethod method) {
-        final PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
+        PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
         if (finallyBlock != null) {
             if (!codeBlockMayCompleteNormally(finallyBlock, method)) {
                 return false;
             }
         }
-        final PsiCodeBlock tryBlock = tryStatement.getTryBlock();
+        PsiCodeBlock tryBlock = tryStatement.getTryBlock();
         if (codeBlockMayCompleteNormally(tryBlock, method)) {
             return true;
         }
-        final PsiCodeBlock[] catchBlocks = tryStatement.getCatchBlocks();
-        for (final PsiCodeBlock catchBlock : catchBlocks) {
+        PsiCodeBlock[] catchBlocks = tryStatement.getCatchBlocks();
+        for ( PsiCodeBlock catchBlock : catchBlocks) {
             if (codeBlockMayCompleteNormally(catchBlock, method)) {
                 return true;
             }
@@ -294,13 +294,13 @@ public class ControlFlowUtils {
     }
 
     private static boolean ifStatementMayCompleteNormally(PsiIfStatement ifStatement, @Nullable PsiMethod method) {
-        final PsiExpression condition = ifStatement.getCondition();
-        final Object value = ExpressionUtils.computeConstantExpression(condition);
-        final PsiStatement thenBranch = ifStatement.getThenBranch();
+        PsiExpression condition = ifStatement.getCondition();
+        Object value = ExpressionUtils.computeConstantExpression(condition);
+        PsiStatement thenBranch = ifStatement.getThenBranch();
         if (value == Boolean.TRUE) {
             return statementMayCompleteNormally(thenBranch, method);
         }
-        final PsiStatement elseBranch = ifStatement.getElseBranch();
+        PsiStatement elseBranch = ifStatement.getElseBranch();
         if (value == Boolean.FALSE) {
             return statementMayCompleteNormally(elseBranch, method);
         }
@@ -319,7 +319,7 @@ public class ControlFlowUtils {
     }
 
     private static boolean labeledStatementMayCompleteNormally(PsiLabeledStatement labeledStatement, @Nullable PsiMethod method) {
-        final PsiStatement statement = labeledStatement.getStatement();
+        PsiStatement statement = labeledStatement.getStatement();
         if (statement == null) {
             return false;
         }
@@ -334,8 +334,8 @@ public class ControlFlowUtils {
         if (block == null) {
             return true;
         }
-        final PsiStatement[] statements = block.getStatements();
-        for (final PsiStatement statement : statements) {
+        PsiStatement[] statements = block.getStatements();
+        for ( PsiStatement statement : statements) {
             if (!statementMayCompleteNormally(statement, method)) {
                 return false;
             }
@@ -344,7 +344,7 @@ public class ControlFlowUtils {
     }
 
     private static boolean statementIsBreakTarget(PsiStatement statement) {
-        final BreakFinder breakFinder = new BreakFinder(statement, false);
+        BreakFinder breakFinder = new BreakFinder(statement, false);
         statement.accept(breakFinder);
         return breakFinder.breakFound();
     }
@@ -355,25 +355,25 @@ public class ControlFlowUtils {
             statement = (PsiStatement) parent;
             parent = parent.getParent();
         }
-        final ContinueToAncestorFinder continueToAncestorFinder = new ContinueToAncestorFinder(statement);
+        ContinueToAncestorFinder continueToAncestorFinder = new ContinueToAncestorFinder(statement);
         statement.accept(continueToAncestorFinder);
         return continueToAncestorFinder.continueToAncestorFound();
     }
 
     public static boolean containsReturn(PsiElement element) {
-        final ReturnFinder returnFinder = new ReturnFinder();
+        ReturnFinder returnFinder = new ReturnFinder();
         element.accept(returnFinder);
         return returnFinder.returnFound();
     }
 
     public static boolean statementIsContinueTarget(PsiStatement statement) {
-        final ContinueFinder continueFinder = new ContinueFinder(statement);
+        ContinueFinder continueFinder = new ContinueFinder(statement);
         statement.accept(continueFinder);
         return continueFinder.continueFound();
     }
 
     public static boolean containsSystemExit(PsiElement element) {
-        final SystemExitFinder systemExitFinder = new SystemExitFinder();
+        SystemExitFinder systemExitFinder = new SystemExitFinder();
         element.accept(systemExitFinder);
         return systemExitFinder.exitFound();
     }
@@ -383,33 +383,33 @@ public class ControlFlowUtils {
                                                       PsiType returnType,
                                                       String methodName,
                                                       PsiType... parameterTypes) {
-        final MethodCallFinder methodCallFinder = new MethodCallFinder(containingClassName, returnType, methodName, parameterTypes);
+        MethodCallFinder methodCallFinder = new MethodCallFinder(containingClassName, returnType, methodName, parameterTypes);
         context.accept(methodCallFinder);
         return methodCallFinder.containsCallToMethod();
     }
 
     public static boolean isInLoop(PsiElement element) {
-        final PsiLoopStatement loopStatement = PsiTreeUtil.getParentOfType(element, PsiLoopStatement.class, true, PsiClass.class);
+        PsiLoopStatement loopStatement = PsiTreeUtil.getParentOfType(element, PsiLoopStatement.class, true, PsiClass.class);
         if (loopStatement == null) {
             return false;
         }
-        final PsiStatement body = loopStatement.getBody();
+        PsiStatement body = loopStatement.getBody();
         return body != null && PsiTreeUtil.isAncestor(body, element, true);
     }
 
     public static boolean isInFinallyBlock(PsiElement element) {
         PsiElement currentElement = element;
         while (true) {
-            final PsiTryStatement tryStatement =
+            PsiTryStatement tryStatement =
                 PsiTreeUtil.getParentOfType(currentElement, PsiTryStatement.class, true, PsiClass.class, PsiLambdaExpression.class);
             if (tryStatement == null) {
                 return false;
             }
-            final PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
+            PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
             if (finallyBlock != null) {
                 if (PsiTreeUtil.isAncestor(finallyBlock, currentElement, true)) {
-                    final PsiMethod elementMethod = PsiTreeUtil.getParentOfType(currentElement, PsiMethod.class);
-                    final PsiMethod finallyMethod = PsiTreeUtil.getParentOfType(finallyBlock, PsiMethod.class);
+                    PsiMethod elementMethod = PsiTreeUtil.getParentOfType(currentElement, PsiMethod.class);
+                    PsiMethod finallyMethod = PsiTreeUtil.getParentOfType(finallyBlock, PsiMethod.class);
                     return elementMethod != null && elementMethod.equals(finallyMethod);
                 }
             }
@@ -436,8 +436,8 @@ public class ControlFlowUtils {
     @Nullable
     public static PsiStatement stripBraces(@Nullable PsiStatement statement) {
         if (statement instanceof PsiBlockStatement) {
-            final PsiBlockStatement block = (PsiBlockStatement) statement;
-            final PsiStatement onlyStatement = getOnlyStatementInBlock(block.getCodeBlock());
+            PsiBlockStatement block = (PsiBlockStatement) statement;
+            PsiStatement onlyStatement = getOnlyStatementInBlock(block.getCodeBlock());
             return (onlyStatement != null) ? onlyStatement : block;
         }
         else {
@@ -451,7 +451,7 @@ public class ControlFlowUtils {
             if (statementToCheck.equals(containingStatement)) {
                 return true;
             }
-            final PsiElement container = getContainingStatementOrBlock(statementToCheck);
+            PsiElement container = getContainingStatementOrBlock(statementToCheck);
             if (container == null) {
                 return false;
             }
@@ -473,7 +473,7 @@ public class ControlFlowUtils {
             if (statementToCheck == null) {
                 return false;
             }
-            final PsiElement container = getContainingStatementOrBlock(statementToCheck);
+            PsiElement container = getContainingStatementOrBlock(statementToCheck);
             if (container == null) {
                 return false;
             }
@@ -505,7 +505,7 @@ public class ControlFlowUtils {
             if (!(child instanceof PsiStatement)) {
                 continue;
             }
-            final PsiStatement childStatement = (PsiStatement) child;
+            PsiStatement childStatement = (PsiStatement) child;
             if (statement.equals(childStatement)) {
                 return true;
             }
@@ -591,7 +591,7 @@ public class ControlFlowUtils {
     }
 
     public static boolean methodAlwaysThrowsException(PsiMethod method) {
-        final PsiCodeBlock body = method.getBody();
+        PsiCodeBlock body = method.getBody();
         if (body == null) {
             return true;
         }
@@ -599,14 +599,14 @@ public class ControlFlowUtils {
     }
 
     public static boolean lambdaExpressionAlwaysThrowsException(PsiLambdaExpression expression) {
-        final PsiElement body = expression.getBody();
+        PsiElement body = expression.getBody();
         if (body instanceof PsiExpression) {
             return false;
         }
         if (!(body instanceof PsiCodeBlock)) {
             return true;
         }
-        final PsiCodeBlock codeBlock = (PsiCodeBlock) body;
+        PsiCodeBlock codeBlock = (PsiCodeBlock) body;
         return !containsReturn(codeBlock) && !codeBlockMayCompleteNormally(codeBlock);
     }
 
@@ -614,7 +614,7 @@ public class ControlFlowUtils {
         if (statement == null) {
             return false;
         }
-        final NakedBreakFinder breakFinder = new NakedBreakFinder();
+        NakedBreakFinder breakFinder = new NakedBreakFinder();
         statement.accept(breakFinder);
         return breakFinder.breakFound();
     }
@@ -737,17 +737,17 @@ public class ControlFlowUtils {
             return true;
         }
         else if (element instanceof PsiBlockStatement) {
-            final PsiBlockStatement block = (PsiBlockStatement) element;
+            PsiBlockStatement block = (PsiBlockStatement) element;
             return isEmpty(block.getCodeBlock(), commentIsContent, emptyBlocks);
         }
         else if (emptyBlocks && element instanceof PsiCodeBlock) {
-            final PsiCodeBlock codeBlock = (PsiCodeBlock) element;
-            final PsiElement[] children = codeBlock.getChildren();
+            PsiCodeBlock codeBlock = (PsiCodeBlock) element;
+            PsiElement[] children = codeBlock.getChildren();
             if (children.length == 2) {
                 return true;
             }
             for (int i = 1; i < children.length - 1; i++) {
-                final PsiElement child = children[i];
+                PsiElement child = children[i];
                 if (!isEmpty(child, commentIsContent, true)) {
                     return false;
                 }
@@ -854,19 +854,19 @@ public class ControlFlowUtils {
                 return;
             }
             super.visitMethodCallExpression(expression);
-            final PsiMethod method = expression.resolveMethod();
+            PsiMethod method = expression.resolveMethod();
             if (method == null) {
                 return;
             }
-            final String methodName = method.getName();
+            String methodName = method.getName();
             if (!methodName.equals("exit")) {
                 return;
             }
-            final PsiClass aClass = method.getContainingClass();
+            PsiClass aClass = method.getContainingClass();
             if (aClass == null) {
                 return;
             }
-            final String className = aClass.getQualifiedName();
+            String className = aClass.getQualifiedName();
             if (!"java.lang.System".equals(className) && !"java.lang.Runtime".equals(className)) {
                 return;
             }
@@ -922,7 +922,7 @@ public class ControlFlowUtils {
                 return;
             }
             super.visitBreakStatement(statement);
-            final PsiStatement exitedStatement = statement.findExitedStatement();
+            PsiStatement exitedStatement = statement.findExitedStatement();
             if (exitedStatement == null) {
                 return;
             }
@@ -941,16 +941,16 @@ public class ControlFlowUtils {
             if (m_found) {
                 return;
             }
-            final PsiExpression condition = statement.getCondition();
-            final Object value = ExpressionUtils.computeConstantExpression(condition);
+            PsiExpression condition = statement.getCondition();
+            Object value = ExpressionUtils.computeConstantExpression(condition);
             if (Boolean.FALSE != value) {
-                final PsiStatement thenBranch = statement.getThenBranch();
+                PsiStatement thenBranch = statement.getThenBranch();
                 if (thenBranch != null) {
                     thenBranch.accept(this);
                 }
             }
             if (Boolean.TRUE != value) {
-                final PsiStatement elseBranch = statement.getElseBranch();
+                PsiStatement elseBranch = statement.getElseBranch();
                 if (elseBranch != null) {
                     elseBranch.accept(this);
                 }
@@ -977,7 +977,7 @@ public class ControlFlowUtils {
                 return;
             }
             super.visitContinueStatement(statement);
-            final PsiStatement continuedStatement = statement.findContinuedStatement();
+            PsiStatement continuedStatement = statement.findContinuedStatement();
             if (continuedStatement == null) {
                 return;
             }
@@ -991,16 +991,16 @@ public class ControlFlowUtils {
             if (m_found) {
                 return;
             }
-            final PsiExpression condition = statement.getCondition();
-            final Object value = ExpressionUtils.computeConstantExpression(condition);
+            PsiExpression condition = statement.getCondition();
+            Object value = ExpressionUtils.computeConstantExpression(condition);
             if (Boolean.FALSE != value) {
-                final PsiStatement thenBranch = statement.getThenBranch();
+                PsiStatement thenBranch = statement.getThenBranch();
                 if (thenBranch != null) {
                     thenBranch.accept(this);
                 }
             }
             if (Boolean.TRUE != value) {
-                final PsiStatement elseBranch = statement.getElseBranch();
+                PsiStatement elseBranch = statement.getElseBranch();
                 if (elseBranch != null) {
                     elseBranch.accept(this);
                 }
@@ -1071,11 +1071,11 @@ public class ControlFlowUtils {
                 return;
             }
             super.visitContinueStatement(continueStatement);
-            final PsiIdentifier labelIdentifier = continueStatement.getLabelIdentifier();
+            PsiIdentifier labelIdentifier = continueStatement.getLabelIdentifier();
             if (labelIdentifier == null) {
                 return;
             }
-            final PsiStatement continuedStatement = continueStatement.findContinuedStatement();
+            PsiStatement continuedStatement = continueStatement.findContinuedStatement();
             if (continuedStatement == null) {
                 return;
             }
@@ -1104,7 +1104,7 @@ public class ControlFlowUtils {
 
 
   public static PsiStatement [] unwrapBlock(@Nullable PsiStatement statement) {
-    final PsiBlockStatement block = ObjectUtil.tryCast(statement, PsiBlockStatement.class);
+    PsiBlockStatement block = ObjectUtil.tryCast(statement, PsiBlockStatement.class);
     if (block != null) {
       return block.getCodeBlock().getStatements();
     }
@@ -1154,8 +1154,8 @@ public class ControlFlowUtils {
       return true;
     }
     if (statement instanceof final PsiBlockStatement blockStatement) {
-      final PsiCodeBlock codeBlock = blockStatement.getCodeBlock();
-      final PsiStatement[] codeBlockStatements = codeBlock.getStatements();
+      PsiCodeBlock codeBlock = blockStatement.getCodeBlock();
+      PsiStatement[] codeBlockStatements = codeBlock.getStatements();
       for (PsiStatement codeBlockStatement : codeBlockStatements) {
         if (!statementIsEmpty(codeBlockStatement)) {
           return false;

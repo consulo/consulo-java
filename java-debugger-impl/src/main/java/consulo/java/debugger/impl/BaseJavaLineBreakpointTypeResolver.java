@@ -55,7 +55,7 @@ public abstract class BaseJavaLineBreakpointTypeResolver implements XLineBreakpo
             continue;
           }
 
-          final int offset = element.getTextOffset();
+          int offset = element.getTextOffset();
           if (offset >= 0) {
             if (document.getLineNumber(offset) != line) {
               break;

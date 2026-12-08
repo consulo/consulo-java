@@ -82,7 +82,7 @@ public class InfiniteRecursion
 
     public int bangem(PsiClass aClass)
     {
-        final PsiClass superClass = aClass.getSuperClass();
+        PsiClass superClass = aClass.getSuperClass();
         if(superClass ==null)
         {
             return 0;
@@ -93,14 +93,14 @@ public class InfiniteRecursion
         }
     }
 
-    private boolean foo(final PsiClass superClass)
+    private boolean foo( PsiClass superClass)
     {
         return superClass ==null;
     }
 
     public int getInheritanceDepth(PsiClass aClass)
     {
-        final PsiClass superClass = aClass.getSuperClass();
+        PsiClass superClass = aClass.getSuperClass();
         if(superClass == null)
         {
             return 0;

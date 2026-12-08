@@ -375,31 +375,39 @@ public class AutoBoxingInspection extends BaseInspection {
    * @param expression expression to box
    */
   public static void replaceWithBoxing(PsiExpression expression) {
-    final PsiType type = expression.getType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = expression.getType();
     if (!(type instanceof PsiPrimitiveType)) return;
-    final PsiType expectedType = ((PsiPrimitiveType)type).getBoxedType(expression);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType expectedType = ((PsiPrimitiveType)type).getBoxedType(expression);
     if (expectedType == null) {
       return;
     }
-    final String expectedTypeText = expectedType.getCanonicalText();
-    final String classToConstruct;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String expectedTypeText = expectedType.getCanonicalText();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String classToConstruct;
     if (s_boxingClasses.containsValue(expectedTypeText)) {
       classToConstruct = expectedTypeText;
     }
     else {
-      final String expressionTypeText = type.getCanonicalText();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String expressionTypeText = type.getCanonicalText();
       classToConstruct = s_boxingClasses.get(expressionTypeText);
     }
     if (shortcutReplace(expression, classToConstruct)) {
       return;
     }
-    final PsiExpression strippedExpression = PsiUtil.skipParenthesizedExprDown(expression);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression strippedExpression = PsiUtil.skipParenthesizedExprDown(expression);
     if (strippedExpression == null) {
       return;
     }
     CommentTracker commentTracker = new CommentTracker();
-    final String expressionText = strippedExpression.getText();
-    final String newExpression;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String expressionText = strippedExpression.getText();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String newExpression;
     if ("true".equals(expressionText)) {
       newExpression = "java.lang.Boolean.TRUE";
     }
@@ -410,7 +418,8 @@ public class AutoBoxingInspection extends BaseInspection {
       commentTracker.markUnchanged(strippedExpression);
       newExpression = classToConstruct + ".valueOf(" + expressionText + ')';
     }
-    final PsiElement parent = expression.getParent();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement parent = expression.getParent();
     if (parent instanceof PsiTypeCastExpression typeCastExpression) {
       PsiReplacementUtil.replaceExpression(typeCastExpression, newExpression, commentTracker);
     }
@@ -424,8 +433,10 @@ public class AutoBoxingInspection extends BaseInspection {
     if (!(expression instanceof PsiMethodCallExpression methodCallExpression)) {
       return false;
     }
-    final PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
-    final PsiExpression qualifierExpression = methodExpression.getQualifierExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiReferenceExpression methodExpression = methodCallExpression.getMethodExpression();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression qualifierExpression = methodExpression.getQualifierExpression();
     if (qualifierExpression == null) {
       return false;
     }

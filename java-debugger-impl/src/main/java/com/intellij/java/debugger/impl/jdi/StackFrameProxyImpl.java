@@ -127,7 +127,7 @@ public class StackFrameProxyImpl extends JdiProxy implements StackFrameProxy
 		{
 			try
 			{
-				final ThreadReference threadRef = myThreadProxy.getThreadReference();
+				ThreadReference threadRef = myThreadProxy.getThreadReference();
 				int index = getFrameIndex();
 				// batch get frames from 1 to FRAMES_BATCH_MAX
 				// making this number very high does not help much because renderers invocation usually flush all caches
@@ -367,8 +367,8 @@ public class StackFrameProxyImpl extends JdiProxy implements StackFrameProxy
 		{
 			try
 			{
-				final List<LocalVariable> list = getStackFrame().visibleVariables();
-				final List<LocalVariableProxyImpl> locals = new ArrayList<LocalVariableProxyImpl>(list.size());
+				List<LocalVariable> list = getStackFrame().visibleVariables();
+				List<LocalVariableProxyImpl> locals = new ArrayList<LocalVariableProxyImpl>(list.size());
 				for(LocalVariable localVariable : list)
 				{
 					LOG.assertTrue(localVariable != null);
@@ -397,7 +397,7 @@ public class StackFrameProxyImpl extends JdiProxy implements StackFrameProxy
 	public LocalVariableProxyImpl visibleVariableByName(String name) throws EvaluateException
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
-		final LocalVariable variable = visibleVariableByNameInt(name);
+		LocalVariable variable = visibleVariableByNameInt(name);
 		return variable != null ? new LocalVariableProxyImpl(this, variable) : null;
 	}
 
@@ -473,7 +473,7 @@ public class StackFrameProxyImpl extends JdiProxy implements StackFrameProxy
 		{
 			try
 			{
-				final StackFrame stackFrame = getStackFrame();
+				StackFrame stackFrame = getStackFrame();
 				return stackFrame != null ? stackFrame.getArgumentValues() : Collections.<Value>emptyList();
 			}
 			catch(InternalException e)
@@ -535,8 +535,8 @@ public class StackFrameProxyImpl extends JdiProxy implements StackFrameProxy
 		{
 			try
 			{
-				final LocalVariable variable = localVariable.getVariable();
-				final StackFrame stackFrame = getStackFrame();
+				LocalVariable variable = localVariable.getVariable();
+				StackFrame stackFrame = getStackFrame();
 				stackFrame.setValue(variable, (value instanceof ObjectReference) ? ((ObjectReference) value) : value);
 				if(myAllValues != null)
 				{
@@ -566,7 +566,7 @@ public class StackFrameProxyImpl extends JdiProxy implements StackFrameProxy
 
 
 	@Override
-	public boolean equals(final Object obj)
+	public boolean equals( Object obj)
 	{
 		if(!(obj instanceof StackFrameProxyImpl))
 		{

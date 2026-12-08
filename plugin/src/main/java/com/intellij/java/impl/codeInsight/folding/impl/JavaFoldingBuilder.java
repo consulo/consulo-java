@@ -24,18 +24,13 @@ import com.intellij.java.language.psi.PsiAssignmentExpression;
 import com.intellij.java.language.psi.PsiNewExpression;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.colorScheme.EditorColorsManager;
-import consulo.colorScheme.EditorFontType;
+import consulo.codeEditor.util.EditorUtil;
 import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
-import consulo.ui.ex.awt.FontUtil;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
-import consulo.ui.font.Font;
 
-import java.awt.*;
 
 @ExtensionImpl
 public class JavaFoldingBuilder extends JavaFoldingBuilderBase {
@@ -62,8 +57,7 @@ public class JavaFoldingBuilder extends JavaFoldingBuilderBase {
   }
 
   public static String getRightArrow() {
-    Font font = EditorColorsManager.getInstance().getGlobalScheme().getFont(EditorFontType.PLAIN);
-    return FontUtil.rightArrow(TargetAWT.to(font));
+    return EditorUtil.rightArrow();
   }
 
   @Override

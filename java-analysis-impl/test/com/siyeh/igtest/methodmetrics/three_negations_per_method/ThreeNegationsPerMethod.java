@@ -28,11 +28,11 @@ public class ThreeNegationsPerMethod
         }
     }
 
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
-        final ThreeNegationsPerMethod threeNegationsPerMethod = (ThreeNegationsPerMethod) o;
+        ThreeNegationsPerMethod threeNegationsPerMethod = (ThreeNegationsPerMethod) o;
 
         if (bar != threeNegationsPerMethod.bar) return false;
         if (baz != threeNegationsPerMethod.baz) return false;
@@ -50,7 +50,7 @@ public class ThreeNegationsPerMethod
     }
 }
 class User {
-  public User getUser(final String username, final String password )
+  public User getUser( String username, String password )
   {
     if (!isUsernameValid(username))
     {

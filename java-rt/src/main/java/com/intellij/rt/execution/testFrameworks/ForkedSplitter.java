@@ -42,13 +42,16 @@ public abstract class ForkedSplitter extends ForkedByModuleSplitter
 		}
 		if(myWorkingDirsPath == null || new File(myWorkingDirsPath).length() == 0)
 		{
-			final String classpath = System.getProperty("java.class.path");
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String classpath = System.getProperty("java.class.path");
 			if(repeatCount != null && RepeatCount.getCount(repeatCount) != 0 && myForkMode.equals("repeat"))
 			{
 				return startChildFork(createChildArgs(myRootDescription), null, classpath, repeatCount);
 			}
-			final List children = getChildren(myRootDescription);
-			final boolean forkTillMethod = myForkMode.equalsIgnoreCase("method");
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List children = getChildren(myRootDescription);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean forkTillMethod = myForkMode.equalsIgnoreCase("method");
 			return splitChildren(children, 0, forkTillMethod, null, classpath, repeatCount);
 		}
 		else
@@ -61,12 +64,14 @@ public abstract class ForkedSplitter extends ForkedByModuleSplitter
 	{
 		if(myForkMode.equals("none"))
 		{
-			final List childArgs = createPerModuleArgs(packageName, workingDir, classNames, myRootDescription);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List childArgs = createPerModuleArgs(packageName, workingDir, classNames, myRootDescription);
 			return startChildFork(childArgs, new File(workingDir), classpath, repeatCount);
 		}
 		else
 		{
-			final List children = new ArrayList(getChildren(myRootDescription));
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List children = new ArrayList(getChildren(myRootDescription));
 			for(Iterator iterator = children.iterator(); iterator.hasNext(); )
 			{
 				if(!classNames.contains(getTestClassName(iterator.next())))
@@ -74,7 +79,8 @@ public abstract class ForkedSplitter extends ForkedByModuleSplitter
 					iterator.remove();
 				}
 			}
-			final boolean forkTillMethod = myForkMode.equalsIgnoreCase("method");
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean forkTillMethod = myForkMode.equalsIgnoreCase("method");
 			return splitChildren(children, result, forkTillMethod, new File(workingDir), classpath, repeatCount);
 		}
 	}
@@ -83,9 +89,12 @@ public abstract class ForkedSplitter extends ForkedByModuleSplitter
 	{
 		for(int i = 0, argsLength = children.size(); i < argsLength; i++)
 		{
-			final Object child = children.get(i);
-			final List childTests = getChildren(child);
-			final int childResult;
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object child = children.get(i);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List childTests = getChildren(child);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int childResult;
 			if(childTests.isEmpty() || !forkTillMethod)
 			{
 				childResult = startChildFork(createChildArgs(child), workingDir, classpath, repeatCount);

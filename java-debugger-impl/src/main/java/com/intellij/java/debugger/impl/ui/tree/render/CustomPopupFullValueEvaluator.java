@@ -48,17 +48,17 @@ public abstract class CustomPopupFullValueEvaluator<T, C extends Component> exte
     }
 
     @Override
-    public void evaluate(final XFullValueEvaluationCallback callback) {
+    public void evaluate( XFullValueEvaluationCallback callback) {
         Project project = getEvaluationContext().getProject();
         JFrame frame = WindowManager.getInstance().getFrame(project);
 
-        final T data = getData();
+        T data = getData();
         project.getUIAccess().execute(() -> {
             if (callback.isObsolete()) {
                 return;
             }
 
-            final C comp = createComponent(data);
+            C comp = createComponent(data);
             JBPopup popup = DebuggerUIUtil.createValuePopup(project, (JComponent) TargetAWT.to(comp), null);
             Dimension frameSize = frame.getSize();
             Dimension size = new Dimension(frameSize.width / 2, frameSize.height / 2);

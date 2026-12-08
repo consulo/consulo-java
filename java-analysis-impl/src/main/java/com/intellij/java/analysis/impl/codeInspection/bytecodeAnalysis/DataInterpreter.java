@@ -118,7 +118,7 @@ class DataInterpreter extends Interpreter<DataValue>
 			case Opcodes.LXOR:
 				return DataValue.UnknownDataValue2;
 			case Opcodes.PUTFIELD:
-				final EffectQuantum effectQuantum = getChangeQuantum(value1);
+				EffectQuantum effectQuantum = getChangeQuantum(value1);
 				int insnIndex = methodNode.instructions.indexOf(insn);
 				effects[insnIndex] = effectQuantum;
 				return DataValue.UnknownDataValue1;

@@ -39,7 +39,7 @@ public class ChangeStringLiteralToCharInMethodCallFix implements SyntheticIntent
     private final PsiLiteralExpression myLiteral;
     private final PsiCall myCall;
 
-    public ChangeStringLiteralToCharInMethodCallFix(PsiLiteralExpression literal, final PsiCall methodCall) {
+    public ChangeStringLiteralToCharInMethodCallFix(PsiLiteralExpression literal, PsiCall methodCall) {
         myLiteral = literal;
         myCall = methodCall;
     }
@@ -57,21 +57,21 @@ public class ChangeStringLiteralToCharInMethodCallFix implements SyntheticIntent
     }
 
     @Override
-    public boolean isAvailable(final Project project, final Editor editor, final PsiFile file) {
+    public boolean isAvailable( Project project, Editor editor, PsiFile file) {
         return myCall.isValid() && myLiteral.isValid() && myCall.getManager().isInProject(myCall);
     }
 
     @Override
-    public void invoke(final Project project, final Editor editor, final PsiFile file) throws IncorrectOperationException {
+    public void invoke( Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
 
-        final Object value = myLiteral.getValue();
+        Object value = myLiteral.getValue();
         if (value != null && value.toString().length() == 1) {
-            final PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
+            PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
 
-            final PsiExpression newExpression = factory.createExpressionFromText(
+            PsiExpression newExpression = factory.createExpressionFromText(
                 quote(convertedValue(), !isString(myLiteral.getType())),
                 myLiteral.getParent()
             );
@@ -84,14 +84,14 @@ public class ChangeStringLiteralToCharInMethodCallFix implements SyntheticIntent
         return true;
     }
 
-    private static String quote(final String value, final boolean doubleQuotes) {
-        final char quote = doubleQuotes ? '"' : '\'';
+    private static String quote( String value, boolean doubleQuotes) {
+        char quote = doubleQuotes ? '"' : '\'';
         return quote + value + quote;
     }
 
     private String convertedValue() {
         String value = String.valueOf(myLiteral.getValue());
-        final StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new StringBuilder();
         StringUtil.escapeStringCharacters(value.length(), value, "\"'", builder);
         return builder.toString();
     }

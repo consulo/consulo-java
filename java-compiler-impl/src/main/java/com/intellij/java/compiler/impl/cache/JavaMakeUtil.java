@@ -56,8 +56,8 @@ public class JavaMakeUtil extends MakeUtil {
     }
     // the name of a dir should be lowercased because javac seem to allow difference in case
     // between the physical directory and package name.
-    final int dotIndex = qName.lastIndexOf('.');
-    final StringBuilder builder = new StringBuilder();
+    int dotIndex = qName.lastIndexOf('.');
+    StringBuilder builder = new StringBuilder();
     builder.append(qName);
     for (int idx = 0; idx < dotIndex; idx++) {
       builder.setCharAt(idx, Character.toLowerCase(builder.charAt(idx)));
@@ -126,7 +126,7 @@ public class JavaMakeUtil extends MakeUtil {
   }
 
   public static
-  String parseObjectType(final String descriptor, int fromIndex) {
+  String parseObjectType( String descriptor, int fromIndex) {
     int semicolonIndex = descriptor.indexOf(';', fromIndex);
     if (descriptor.charAt(fromIndex) == 'L' && semicolonIndex > fromIndex) { // isObjectType
       return descriptor.substring(fromIndex + 1, semicolonIndex).replace('/', '.');
@@ -172,21 +172,21 @@ public class JavaMakeUtil extends MakeUtil {
     return (Opcodes.ACC_INTERFACE & flags) != 0;
   }
 
-  public static int getAnnotationTargets(final Cache cache,
-                                         final int annotationQName,
-                                         final SymbolTable symbolTable) throws CacheCorruptedException {
-    final AnnotationConstantValue
+  public static int getAnnotationTargets( Cache cache,
+                                         int annotationQName,
+                                         SymbolTable symbolTable) throws CacheCorruptedException {
+    AnnotationConstantValue
       targetAnnotation = findAnnotation(CommonClassNames.JAVA_LANG_ANNOTATION_TARGET, cache.getRuntimeVisibleAnnotations(annotationQName), symbolTable);
     if (targetAnnotation == null) {
       return AnnotationTargets.ALL; // all program elements are annotation targets by default
     }
-    final AnnotationNameValuePair[] memberValues = targetAnnotation.getMemberValues();
+    AnnotationNameValuePair[] memberValues = targetAnnotation.getMemberValues();
     ConstantValueArray value = (ConstantValueArray)memberValues[0].getValue();
-    final ConstantValue[] targets = value.getValue();
+    ConstantValue[] targets = value.getValue();
     int annotationTargets = 0;
-    for (final ConstantValue target : targets) {
+    for ( ConstantValue target : targets) {
       if (target instanceof EnumConstantValue enumConstantValue) {
-        final String constantName = symbolTable.getSymbol(enumConstantValue.getConstantName());
+        String constantName = symbolTable.getSymbol(enumConstantValue.getConstantName());
         if (AnnotationTargets.TYPE_STR.equals(constantName)) {
           annotationTargets |= AnnotationTargets.TYPE;
         }
@@ -217,18 +217,18 @@ public class JavaMakeUtil extends MakeUtil {
   }
 
   public static int getAnnotationRetentionPolicy(
-    final int annotationQName,
-    final Cache cache,
-    final SymbolTable symbolTable
+    int annotationQName,
+    Cache cache,
+    SymbolTable symbolTable
   ) throws CacheCorruptedException {
-    final AnnotationConstantValue retentionPolicyAnnotation =
+    AnnotationConstantValue retentionPolicyAnnotation =
       findAnnotation(CommonClassNames.JAVA_LANG_ANNOTATION_RETENTION, cache.getRuntimeVisibleAnnotations(annotationQName), symbolTable);
     if (retentionPolicyAnnotation == null) {
       return RetentionPolicies.CLASS; // default retention policy
     }
-    final AnnotationNameValuePair[] memberValues = retentionPolicyAnnotation.getMemberValues();
-    final EnumConstantValue value = (EnumConstantValue)memberValues[0].getValue();
-    final String constantName = symbolTable.getSymbol(value.getConstantName());
+    AnnotationNameValuePair[] memberValues = retentionPolicyAnnotation.getMemberValues();
+    EnumConstantValue value = (EnumConstantValue)memberValues[0].getValue();
+    String constantName = symbolTable.getSymbol(value.getConstantName());
     if (RetentionPolicies.SOURCE_STR.equals(constantName)) {
       return RetentionPolicies.SOURCE;
     }
@@ -243,11 +243,11 @@ public class JavaMakeUtil extends MakeUtil {
   }
 
   public static AnnotationConstantValue findAnnotation(
-    final String annotationQName,
+    String annotationQName,
     AnnotationConstantValue[] annotations,
-    final SymbolTable symbolTable
+    SymbolTable symbolTable
   ) throws CacheCorruptedException {
-    for (final AnnotationConstantValue annotation : annotations) {
+    for ( AnnotationConstantValue annotation : annotations) {
       if (annotationQName.equals(symbolTable.getSymbol(annotation.getAnnotationQName()))) {
         return annotation;
       }
@@ -255,9 +255,9 @@ public class JavaMakeUtil extends MakeUtil {
     return null;
   }
 
-  public static String getModuleOutputDirPath(final Module module) {
+  public static String getModuleOutputDirPath( Module module) {
     return module.getApplication().runReadAction((Computable<String>)() -> {
-      final String url =
+      String url =
         ModuleCompilerPathsManager.getInstance(module).getCompilerOutputUrl(ProductionContentFolderTypeProvider.getInstance());
       if (url == null) {
         return null;

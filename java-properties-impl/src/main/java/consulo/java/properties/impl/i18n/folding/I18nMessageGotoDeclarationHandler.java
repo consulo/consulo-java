@@ -48,7 +48,7 @@ public class I18nMessageGotoDeclarationHandler extends GotoDeclarationHandlerBas
 
     //case: MyBundle.message("literalAnnotatedWithPropertyKey", param1, param2)
     if (editableElement instanceof PsiMethodCallExpression) {
-      final PsiMethodCallExpression methodCall = (PsiMethodCallExpression)editableElement;
+      PsiMethodCallExpression methodCall = (PsiMethodCallExpression)editableElement;
       for (PsiExpression expression : methodCall.getArgumentList().getExpressions()) {
         if (expression instanceof PsiLiteralExpression && PropertyFoldingBuilder.isI18nProperty((PsiLiteralExpression)expression)) {
           return resolve(expression);
@@ -62,7 +62,7 @@ public class I18nMessageGotoDeclarationHandler extends GotoDeclarationHandlerBas
   @Nullable
   private static PsiElement resolve(PsiElement element) {
     if (element == null) return null;
-    final PsiReference[] references = element.getReferences();
+    PsiReference[] references = element.getReferences();
     return references.length == 0 ? null : references[0].resolve();
   }
 }

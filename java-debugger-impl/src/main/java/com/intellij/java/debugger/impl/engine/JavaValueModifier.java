@@ -87,7 +87,7 @@ public abstract class JavaValueModifier extends XValueModifier {
         }
     }
 
-    protected static void update(final DebuggerContextImpl context) {
+    protected static void update( DebuggerContextImpl context) {
         DebuggerInvocationUtil.swingInvokeLater(
             context.getProject(),
             () -> {
@@ -103,7 +103,7 @@ public abstract class JavaValueModifier extends XValueModifier {
 
     @Override
     public void setValue(String expression, XModificationCallback callback) {
-        final NodeDescriptorImpl descriptor = myJavaValue.getDescriptor();
+        NodeDescriptorImpl descriptor = myJavaValue.getDescriptor();
         if (!((ValueDescriptorImpl) descriptor).canSetValue()) {
             return;
         }

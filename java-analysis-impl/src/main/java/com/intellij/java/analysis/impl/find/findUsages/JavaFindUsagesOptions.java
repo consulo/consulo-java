@@ -20,7 +20,7 @@ public abstract class JavaFindUsagesOptions extends FindUsagesOptions
     isUsages = true;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (!super.equals(this)) return false;
     if (o == null || getClass() != o.getClass()) return false;

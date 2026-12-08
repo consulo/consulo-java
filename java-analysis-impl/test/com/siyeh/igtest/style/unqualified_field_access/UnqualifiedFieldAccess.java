@@ -6,7 +6,7 @@ public class UnqualifiedFieldAccess {
 
         public void x () {
                 field = "foofoo";
-                final String s = String.valueOf(field.hashCode());
+                String s = String.valueOf(field.hashCode());
                 System.out.println(s);
         }
 

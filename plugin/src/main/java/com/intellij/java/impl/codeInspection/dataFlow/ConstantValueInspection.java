@@ -626,7 +626,7 @@ public final class ConstantValueInspection extends AbstractBaseJavaLocalInspecti
            VariableAccessUtils.getVariableReferences(local).stream().filter(PsiUtil::isAccessedForWriting).limit(2).count() > 1;
   }
 
-  private static @Nullable LocalQuickFix createSimplifyBooleanExpressionFix(PsiElement element, final boolean value) {
+  private static @Nullable LocalQuickFix createSimplifyBooleanExpressionFix(PsiElement element, boolean value) {
     return createSimplifyBooleanFix(element, value);
   }
 
@@ -647,7 +647,7 @@ public final class ConstantValueInspection extends AbstractBaseJavaLocalInspecti
 
   private static LocalQuickFix [] createConditionalAssignmentFixes(boolean evaluatesToTrue,
                                                                   PsiAssignmentExpression assignment,
-                                                                  final boolean onTheFly) {
+                                                                  boolean onTheFly) {
     IElementType op = assignment.getOperationTokenType();
     boolean toRemove = op == JavaTokenType.ANDEQ && !evaluatesToTrue || op == JavaTokenType.OREQ && evaluatesToTrue;
     if (toRemove && !onTheFly) {
@@ -663,7 +663,7 @@ public final class ConstantValueInspection extends AbstractBaseJavaLocalInspecti
     while (element.getParent() instanceof PsiExpression) {
       element = element.getParent();
     }
-    final SimplifyBooleanExpressionFix fix = new SimplifyBooleanExpressionFix(expression, value);
+    SimplifyBooleanExpressionFix fix = new SimplifyBooleanExpressionFix(expression, value);
     // simplify intention already active
     if (!fix.isAvailable() ||
         (SimplifyBooleanExpressionFix.canBeSimplified(expression) && expression instanceof PsiLiteralExpression)) {

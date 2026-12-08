@@ -41,7 +41,7 @@ class ClsDocCommentImpl extends ClsElementImpl implements PsiDocComment, JavaTok
 	}
 
 	@Override
-	public void appendMirrorText(final int indentLevel, final StringBuilder buffer)
+	public void appendMirrorText( int indentLevel, StringBuilder buffer)
 	{
 		buffer.append("/**");
 		for(PsiDocTag tag : getTags())

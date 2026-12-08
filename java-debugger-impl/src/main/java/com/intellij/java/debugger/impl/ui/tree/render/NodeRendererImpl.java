@@ -140,7 +140,7 @@ public abstract class NodeRendererImpl implements NodeRenderer
 	{
 		try
 		{
-			final NodeRendererImpl cloned = (NodeRendererImpl) super.clone();
+			NodeRendererImpl cloned = (NodeRendererImpl) super.clone();
 			cloned.myProperties = myProperties.clone();
 			return cloned;
 		}

@@ -44,7 +44,7 @@ public class PackageReference extends PsiReferenceBase<PsiElement> {
   private final int myIndex;
   private final GlobalSearchScope _moduleWithLibrariesScope;
 
-  public PackageReference(final PackageReferenceSet set, final TextRange range, final int index) {
+  public PackageReference( PackageReferenceSet set, TextRange range, int index) {
     super(set.getElement(), range);
     myReferenceSet = set;
     myIndex = index;
@@ -69,7 +69,8 @@ public class PackageReference extends PsiReferenceBase<PsiElement> {
 
   @Nullable
   public PsiJavaPackage resolve() {
-    final PsiJavaPackage parentPackage = getPsiPackage();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaPackage parentPackage = getPsiPackage();
     if (parentPackage != null) {
       for (PsiJavaPackage aPackage : parentPackage.getSubPackages(_moduleWithLibrariesScope)) {
         if (Comparing.equal(aPackage.getName(), getCanonicalText())) {
@@ -81,12 +82,15 @@ public class PackageReference extends PsiReferenceBase<PsiElement> {
   }
 
   public Object[] getVariants() {
-    final PsiJavaPackage psiPackage = getPsiPackage();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaPackage psiPackage = getPsiPackage();
     if (psiPackage == null) {
       return ArrayUtil.EMPTY_OBJECT_ARRAY;
     }
-    final PsiJavaPackage[] psiPackages = psiPackage.getSubPackages(_moduleWithLibrariesScope);
-    final Object[] variants = new Object[psiPackages.length];
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaPackage[] psiPackages = psiPackage.getSubPackages(_moduleWithLibrariesScope);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object[] variants = new Object[psiPackages.length];
     System.arraycopy(psiPackages, 0, variants, 0, variants.length);
     return variants;
   }

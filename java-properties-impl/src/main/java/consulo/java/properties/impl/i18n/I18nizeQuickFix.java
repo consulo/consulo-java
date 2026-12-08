@@ -52,7 +52,7 @@ public class I18nizeQuickFix implements LocalQuickFix, I18nQuickFixHandler {
   private TextRange mySelectionRange;
 
   @Override
-  public void applyFix(final Project project, final ProblemDescriptor descriptor) {
+  public void applyFix( Project project, ProblemDescriptor descriptor) {
     // do it later because the fix was called inside writeAction
     project.getApplication().invokeLater(() -> doFix(descriptor, project));
   }
@@ -64,7 +64,7 @@ public class I18nizeQuickFix implements LocalQuickFix, I18nQuickFixHandler {
 
   @Override
   @RequiredReadAction
-  public void checkApplicability(final PsiFile psiFile, final Editor editor) throws IncorrectOperationException {
+  public void checkApplicability( PsiFile psiFile, Editor editor) throws IncorrectOperationException {
     PsiLiteralExpression literalExpression = I18nizeAction.getEnclosingStringLiteral(psiFile, editor);
     if (literalExpression != null) {
       SelectionModel selectionModel = editor.getSelectionModel();
@@ -83,18 +83,18 @@ public class I18nizeQuickFix implements LocalQuickFix, I18nQuickFixHandler {
 
   @Override
   public void performI18nization(
-    final PsiFile psiFile,
-    final Editor editor,
+    PsiFile psiFile,
+    Editor editor,
     PsiLiteralExpression literalExpression,
     Collection<PropertiesFile> propertiesFiles,
     String key, String value, String i18nizedText,
     PsiExpression[] parameters,
-    final PropertyCreationHandler propertyCreationHandler
+    PropertyCreationHandler propertyCreationHandler
   ) throws IncorrectOperationException {
     Project project = psiFile.getProject();
     propertyCreationHandler.createProperty(project, propertiesFiles, key, value, parameters);
     try {
-      final PsiElement newExpression = doReplacementInJava(psiFile, editor,literalExpression, i18nizedText);
+      PsiElement newExpression = doReplacementInJava(psiFile, editor,literalExpression, i18nizedText);
       reformatAndCorrectReferences(newExpression);
     }
     catch (IncorrectOperationException e) {
@@ -109,21 +109,21 @@ public class I18nizeQuickFix implements LocalQuickFix, I18nQuickFixHandler {
   @Override
   @RequiredReadAction
   public JavaI18nizeQuickFixDialog createDialog(Project project, Editor editor, PsiFile psiFile) {
-    final PsiLiteralExpression literalExpression = I18nizeAction.getEnclosingStringLiteral(psiFile, editor);
+    PsiLiteralExpression literalExpression = I18nizeAction.getEnclosingStringLiteral(psiFile, editor);
     return createDialog(project, psiFile, literalExpression);
   }
 
   @RequiredReadAction
-  private void doFix(final ProblemDescriptor descriptor, final Project project) {
-    final PsiLiteralExpression literalExpression = (PsiLiteralExpression)descriptor.getPsiElement();
-    final PsiFile psiFile = literalExpression.getContainingFile();
+  private void doFix( ProblemDescriptor descriptor, Project project) {
+    PsiLiteralExpression literalExpression = (PsiLiteralExpression)descriptor.getPsiElement();
+    PsiFile psiFile = literalExpression.getContainingFile();
     if (!JavaI18nizeQuickFixDialog.isAvailable(psiFile)) {
       return;
     }
-    final JavaI18nizeQuickFixDialog dialog = createDialog(project, psiFile, literalExpression);
+    JavaI18nizeQuickFixDialog dialog = createDialog(project, psiFile, literalExpression);
     dialog.show();
     if (!dialog.isOK()) return;
-    final Collection<PropertiesFile> propertiesFiles = dialog.getAllPropertiesFiles();
+    Collection<PropertiesFile> propertiesFiles = dialog.getAllPropertiesFiles();
 
     if (!FileModificationService.getInstance().preparePsiElementForWrite(literalExpression)) return;
     for (PropertiesFile file : propertiesFiles) {
@@ -158,23 +158,23 @@ public class I18nizeQuickFix implements LocalQuickFix, I18nQuickFixHandler {
 
   @RequiredReadAction
   protected PsiElement doReplacementInJava(
-    final PsiFile psiFile,
-    final Editor editor,
-    final PsiLiteralExpression literalExpression,
+    PsiFile psiFile,
+    Editor editor,
+    PsiLiteralExpression literalExpression,
     String i18nizedText
   ) throws IncorrectOperationException {
     return replaceStringLiteral(literalExpression, i18nizedText);
   }
 
   private static void reformatAndCorrectReferences(PsiElement newExpression) throws IncorrectOperationException {
-    final Project project = newExpression.getProject();
+    Project project = newExpression.getProject();
     newExpression = JavaCodeStyleManager.getInstance(project).shortenClassReferences(newExpression);
     CodeStyleManager.getInstance(project).reformat(newExpression);
   }
 
   @RequiredUIAccess
   @RequiredReadAction
-  protected JavaI18nizeQuickFixDialog createDialog(final Project project, final PsiFile context, final PsiLiteralExpression literalExpression) {
+  protected JavaI18nizeQuickFixDialog createDialog( Project project, PsiFile context, PsiLiteralExpression literalExpression) {
     String value = (String)literalExpression.getValue();
     if (mySelectionRange != null) {
       TextRange literalRange = literalExpression.getTextRange();

@@ -144,9 +144,9 @@ public abstract class JavaCodeStyleManager {
     }
   }
 
-  public SuggestedNameInfo suggestVariableName(final VariableKind kind,
-                                               @Nullable final String propertyName,
-                                               @Nullable final PsiExpression expr,
+  public SuggestedNameInfo suggestVariableName( VariableKind kind,
+                                               @Nullable String propertyName,
+                                               @Nullable PsiExpression expr,
                                                @Nullable PsiType type) {
     return suggestVariableName(kind, propertyName, expr, type, true);
   }

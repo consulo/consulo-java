@@ -66,9 +66,9 @@ public class DuplicatesFinder {
     myParameters = parameters;
     myOutputParameters = outputParameters;
 
-    final PsiElement codeFragment = ControlFlowUtil.findCodeFragment(pattern[0]);
+    PsiElement codeFragment = ControlFlowUtil.findCodeFragment(pattern[0]);
     try {
-      final ControlFlow controlFlow = ControlFlowFactory.getInstance(codeFragment.getProject()).getControlFlow(codeFragment, new LocalsControlFlowPolicy(codeFragment), false);
+      ControlFlow controlFlow = ControlFlowFactory.getInstance(codeFragment.getProject()).getControlFlow(codeFragment, new LocalsControlFlowPolicy(codeFragment), false);
 
       int startOffset;
       int i = 0;
@@ -85,7 +85,7 @@ public class DuplicatesFinder {
       while (endOffset < 0 && j >= 0);
 
       IntList exitPoints = IntLists.newArrayList();
-      final Collection<PsiStatement> exitStatements = ControlFlowUtil.findExitPointsAndStatements(controlFlow, startOffset, endOffset, exitPoints,
+      Collection<PsiStatement> exitStatements = ControlFlowUtil.findExitPointsAndStatements(controlFlow, startOffset, endOffset, exitPoints,
           ControlFlowUtil.DEFAULT_EXIT_STATEMENTS_CLASSES);
       myMultipleExitPoints = exitPoints.size() > 1;
 
@@ -96,7 +96,7 @@ public class DuplicatesFinder {
     }
   }
 
-  public DuplicatesFinder(final PsiElement[] pattern, final InputVariables psiParameters, final List<? extends PsiVariable> psiVariables) {
+  public DuplicatesFinder( PsiElement[] pattern, InputVariables psiParameters, List<? extends PsiVariable> psiVariables) {
     this(pattern, psiParameters, null, psiVariables);
   }
 
@@ -116,7 +116,7 @@ public class DuplicatesFinder {
 
   public List<Match> findDuplicates(PsiElement scope) {
     annotatePattern();
-    final ArrayList<Match> result = new ArrayList<Match>();
+    ArrayList<Match> result = new ArrayList<Match>();
     findPatternOccurrences(result, scope);
     deannotatePattern();
     return result;
@@ -131,13 +131,13 @@ public class DuplicatesFinder {
   }
 
   private void annotatePattern() {
-    for (final PsiElement patternComponent : myPattern) {
+    for ( PsiElement patternComponent : myPattern) {
       patternComponent.accept(new JavaRecursiveElementWalkingVisitor() {
         @Override
         public void visitReferenceElement(PsiJavaCodeReferenceElement reference) {
-          final PsiElement element = reference.resolve();
+          PsiElement element = reference.resolve();
           if (element instanceof PsiVariable) {
-            final PsiVariable variable = (PsiVariable) element;
+            PsiVariable variable = (PsiVariable) element;
             PsiType type = variable.getType();
             myParameters.annotateWithParameter(reference);
             if (myOutputParameters.contains(element)) {
@@ -154,7 +154,7 @@ public class DuplicatesFinder {
   }
 
   private void deannotatePattern() {
-    for (final PsiElement patternComponent : myPattern) {
+    for ( PsiElement patternComponent : myPattern) {
       patternComponent.accept(new JavaRecursiveElementWalkingVisitor() {
         @Override
         public void visitReferenceElement(PsiJavaCodeReferenceElement reference) {
@@ -169,7 +169,7 @@ public class DuplicatesFinder {
   private void findPatternOccurrences(List<Match> array, PsiElement scope) {
     PsiElement[] children = scope.getChildren();
     for (PsiElement child : children) {
-      final Match match = isDuplicateFragment(child, false);
+      Match match = isDuplicateFragment(child, false);
       if (match != null) {
         array.add(match);
         continue;
@@ -186,7 +186,7 @@ public class DuplicatesFinder {
     }
     PsiElement sibling = candidate;
     ArrayList<PsiElement> candidates = new ArrayList<PsiElement>();
-    for (final PsiElement element : myPattern) {
+    for ( PsiElement element : myPattern) {
       if (sibling == null) {
         return null;
       }
@@ -199,16 +199,16 @@ public class DuplicatesFinder {
     LOG.assertTrue(myPattern.length == candidates.size());
     if (myPattern.length == 1 && myPattern[0] instanceof PsiExpression) {
       if (candidates.get(0) instanceof PsiExpression) {
-        final PsiExpression candidateExpression = (PsiExpression) candidates.get(0);
+        PsiExpression candidateExpression = (PsiExpression) candidates.get(0);
         if (PsiUtil.isAccessedForWriting(candidateExpression)) {
           return null;
         }
-        final PsiType patternType = ((PsiExpression) myPattern[0]).getType();
-        final PsiType candidateType = candidateExpression.getType();
+        PsiType patternType = ((PsiExpression) myPattern[0]).getType();
+        PsiType candidateType = candidateExpression.getType();
         PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
-        final PsiMethod method = PsiTreeUtil.getContextOfType(myPattern[0], PsiMethod.class);
+        PsiMethod method = PsiTreeUtil.getContextOfType(myPattern[0], PsiMethod.class);
         if (method != null) {
-          final PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(candidate.getProject()).getResolveHelper();
+          PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(candidate.getProject()).getResolveHelper();
           substitutor = resolveHelper.inferTypeArguments(method.getTypeParameters(), new PsiType[]{patternType}, new PsiType[]{candidateType}, PsiUtil.getLanguageLevel(method));
         }
         if (!canTypesBeEquivalent(substitutor.substitute(patternType), candidateType)) {
@@ -219,7 +219,7 @@ public class DuplicatesFinder {
       }
 
     }
-    final Match match = new Match(candidates.get(0), candidates.get(candidates.size() - 1), ignoreParameterTypesAndPostVariableUsages);
+    Match match = new Match(candidates.get(0), candidates.get(candidates.size() - 1), ignoreParameterTypesAndPostVariableUsages);
     for (int i = 0; i < myPattern.length; i++) {
       if (!matchPattern(myPattern[i], candidates.get(i), candidates, match)) {
         return null;
@@ -242,10 +242,10 @@ public class DuplicatesFinder {
     return false;
   }
 
-  private boolean checkPostVariableUsages(final ArrayList<PsiElement> candidates, final Match match) {
-    final PsiElement codeFragment = ControlFlowUtil.findCodeFragment(candidates.get(0));
+  private boolean checkPostVariableUsages( ArrayList<PsiElement> candidates, Match match) {
+    PsiElement codeFragment = ControlFlowUtil.findCodeFragment(candidates.get(0));
     try {
-      final ControlFlow controlFlow = ControlFlowFactory.getInstance(codeFragment.getProject()).getControlFlow(codeFragment, new LocalsControlFlowPolicy(codeFragment), false);
+      ControlFlow controlFlow = ControlFlowFactory.getInstance(codeFragment.getProject()).getControlFlow(codeFragment, new LocalsControlFlowPolicy(codeFragment), false);
 
       int startOffset;
       int i = 0;
@@ -261,9 +261,9 @@ public class DuplicatesFinder {
       }
       while (endOffset < 0 && j >= 0);
 
-      final IntList exitPoints = IntLists.newArrayList();
+      IntList exitPoints = IntLists.newArrayList();
       ControlFlowUtil.findExitPointsAndStatements(controlFlow, startOffset, endOffset, exitPoints, ControlFlowUtil.DEFAULT_EXIT_STATEMENTS_CLASSES);
-      final PsiVariable[] outVariables = ControlFlowUtil.getOutputVariables(controlFlow, startOffset, endOffset, exitPoints.toArray());
+      PsiVariable[] outVariables = ControlFlowUtil.getOutputVariables(controlFlow, startOffset, endOffset, exitPoints.toArray());
 
       if (outVariables.length > 0) {
         if (outVariables.length == 1) {
@@ -272,15 +272,15 @@ public class DuplicatesFinder {
             returnValue = myReturnValue;
           }
           if (returnValue instanceof VariableReturnValue) {
-            final ReturnValue value = match.getOutputVariableValue(((VariableReturnValue) returnValue).getVariable());
+            ReturnValue value = match.getOutputVariableValue(((VariableReturnValue) returnValue).getVariable());
             if (value != null) {
               if (value.isEquivalent(new VariableReturnValue(outVariables[0]))) {
                 return false;
               }
               if (value instanceof ExpressionReturnValue) {
-                final PsiExpression expression = ((ExpressionReturnValue) value).getExpression();
+                PsiExpression expression = ((ExpressionReturnValue) value).getExpression();
                 if (expression instanceof PsiReferenceExpression) {
-                  final PsiElement variable = ((PsiReferenceExpression) expression).resolve();
+                  PsiElement variable = ((PsiReferenceExpression) expression).resolve();
                   return variable == null || !PsiEquivalenceUtil.areElementsEquivalent(variable, outVariables[0]);
                 }
               }
@@ -300,8 +300,8 @@ public class DuplicatesFinder {
     }
     if (!type2.isAssignableFrom(type1)) {
       if (type1 instanceof PsiImmediateClassType && type2 instanceof PsiImmediateClassType) {
-        final PsiClass psiClass1 = ((PsiImmediateClassType) type1).resolve();
-        final PsiClass psiClass2 = ((PsiImmediateClassType) type2).resolve();
+        PsiClass psiClass1 = ((PsiImmediateClassType) type1).resolve();
+        PsiClass psiClass2 = ((PsiImmediateClassType) type2).resolve();
         if (!(psiClass1 instanceof PsiAnonymousClass &&
             psiClass2 instanceof PsiAnonymousClass &&
             psiClass1.getManager().areElementsEquivalent(((PsiAnonymousClass) psiClass1).getBaseClassType().resolve(), ((PsiAnonymousClass) psiClass2).getBaseClassType().resolve()))) {
@@ -314,7 +314,7 @@ public class DuplicatesFinder {
     return true;
   }
 
-  private static boolean canBeEquivalent(final PsiElement pattern, PsiElement candidate) {
+  private static boolean canBeEquivalent( PsiElement pattern, PsiElement candidate) {
     if (pattern instanceof PsiReturnStatement && candidate instanceof PsiExpressionStatement) {
       return true;
     }
@@ -324,8 +324,8 @@ public class DuplicatesFinder {
     if (pattern instanceof PsiThisExpression && candidate instanceof PsiReferenceExpression) {
       return true;
     }
-    final ASTNode node1 = pattern.getNode();
-    final ASTNode node2 = candidate.getNode();
+    ASTNode node1 = pattern.getNode();
+    ASTNode node2 = candidate.getNode();
     if (node1 == null || node2 == null) {
       return false;
     }
@@ -337,7 +337,7 @@ public class DuplicatesFinder {
       return pattern == candidate;
     }
     if (pattern.getUserData(PARAMETER) != null) {
-      final Pair<PsiVariable, PsiType> parameter = pattern.getUserData(PARAMETER);
+      Pair<PsiVariable, PsiType> parameter = pattern.getUserData(PARAMETER);
       return match.putParameter(parameter, candidate);
     }
 
@@ -346,13 +346,13 @@ public class DuplicatesFinder {
     }
 
     if (pattern instanceof PsiExpressionList && candidate instanceof PsiExpressionList) { //check varargs
-      final PsiExpression[] expressions = ((PsiExpressionList) pattern).getExpressions();
-      final PsiExpression[] childExpressions = ((PsiExpressionList) candidate).getExpressions();
+      PsiExpression[] expressions = ((PsiExpressionList) pattern).getExpressions();
+      PsiExpression[] childExpressions = ((PsiExpressionList) candidate).getExpressions();
       if (expressions.length > 0 && expressions[expressions.length - 1] instanceof PsiReferenceExpression) {
-        final PsiElement resolved = ((PsiReferenceExpression) expressions[expressions.length - 1]).resolve();
+        PsiElement resolved = ((PsiReferenceExpression) expressions[expressions.length - 1]).resolve();
         if (resolved instanceof PsiParameter && ((PsiParameter) resolved).getType() instanceof PsiEllipsisType) {
           for (int i = 0; i < expressions.length - 1; i++) {
-            final Pair<PsiVariable, PsiType> parameter = expressions[i].getUserData(PARAMETER);
+            Pair<PsiVariable, PsiType> parameter = expressions[i].getUserData(PARAMETER);
             if (parameter == null) {
               if (!matchPattern(expressions[i], childExpressions[i], candidates, match)) {
                 return false;
@@ -361,7 +361,7 @@ public class DuplicatesFinder {
               return false;
             }
           }
-          final Pair<PsiVariable, PsiType> param = expressions[expressions.length - 1].getUserData(PARAMETER);
+          Pair<PsiVariable, PsiType> param = expressions[expressions.length - 1].getUserData(PARAMETER);
           if (param == null) {
             return false;
           }
@@ -376,7 +376,7 @@ public class DuplicatesFinder {
     }
 
     if (pattern instanceof PsiAssignmentExpression) {
-      final PsiExpression lExpression = ((PsiAssignmentExpression) pattern).getLExpression();
+      PsiExpression lExpression = ((PsiAssignmentExpression) pattern).getLExpression();
       if (lExpression.getType() instanceof PsiPrimitiveType &&
           lExpression instanceof PsiReferenceExpression &&
           ((PsiReferenceExpression) lExpression).resolve() instanceof PsiParameter) {
@@ -393,8 +393,8 @@ public class DuplicatesFinder {
     }
 
     if (pattern instanceof PsiJavaCodeReferenceElement) {
-      final PsiElement resolveResult1 = ((PsiJavaCodeReferenceElement) pattern).resolve();
-      final PsiElement resolveResult2 = ((PsiJavaCodeReferenceElement) candidate).resolve();
+      PsiElement resolveResult1 = ((PsiJavaCodeReferenceElement) pattern).resolve();
+      PsiElement resolveResult2 = ((PsiJavaCodeReferenceElement) candidate).resolve();
       if (resolveResult1 instanceof PsiClass && resolveResult2 instanceof PsiClass) {
         return true;
       }
@@ -402,7 +402,7 @@ public class DuplicatesFinder {
         traverseParameter(resolveResult1, resolveResult2, match);
         return match.putDeclarationCorrespondence(resolveResult1, resolveResult2);
       }
-      final PsiElement qualifier2 = ((PsiJavaCodeReferenceElement) candidate).getQualifier();
+      PsiElement qualifier2 = ((PsiJavaCodeReferenceElement) candidate).getQualifier();
       if (!equivalentResolve(resolveResult1, resolveResult2, qualifier2)) {
         return false;
       }
@@ -413,10 +413,10 @@ public class DuplicatesFinder {
       }
 
       if (qualifier1 == null && qualifier2 == null) {
-        final PsiClass patternClass = RefactoringChangeUtil.getThisClass(pattern);
-        final PsiClass candidateClass = RefactoringChangeUtil.getThisClass(candidate);
+        PsiClass patternClass = RefactoringChangeUtil.getThisClass(pattern);
+        PsiClass candidateClass = RefactoringChangeUtil.getThisClass(candidate);
         if (resolveResult1 == resolveResult2 && resolveResult1 instanceof PsiMember) {
-          final PsiClass containingClass = ((PsiMember) resolveResult1).getContainingClass();
+          PsiClass containingClass = ((PsiMember) resolveResult1).getContainingClass();
           if (!InheritanceUtil.isInheritorOrSelf(candidateClass, patternClass, true) &&
               InheritanceUtil.isInheritorOrSelf(candidateClass, containingClass, true) &&
               InheritanceUtil.isInheritorOrSelf(patternClass, containingClass, true)) {
@@ -428,26 +428,26 @@ public class DuplicatesFinder {
     }
 
     if (pattern instanceof PsiTypeCastExpression) {
-      final PsiTypeElement castTypeElement1 = ((PsiTypeCastExpression) pattern).getCastType();
-      final PsiTypeElement castTypeElement2 = ((PsiTypeCastExpression) candidate).getCastType();
+      PsiTypeElement castTypeElement1 = ((PsiTypeCastExpression) pattern).getCastType();
+      PsiTypeElement castTypeElement2 = ((PsiTypeCastExpression) candidate).getCastType();
       if (castTypeElement1 != null && castTypeElement2 != null) {
-        final PsiType type1 = TypeConversionUtil.erasure(castTypeElement1.getType());
-        final PsiType type2 = TypeConversionUtil.erasure(castTypeElement2.getType());
+        PsiType type1 = TypeConversionUtil.erasure(castTypeElement1.getType());
+        PsiType type2 = TypeConversionUtil.erasure(castTypeElement2.getType());
         if (!type1.equals(type2)) {
           return false;
         }
       }
     } else if (pattern instanceof PsiNewExpression) {
-      final PsiType type1 = ((PsiNewExpression) pattern).getType();
-      final PsiType type2 = ((PsiNewExpression) candidate).getType();
+      PsiType type1 = ((PsiNewExpression) pattern).getType();
+      PsiType type2 = ((PsiNewExpression) candidate).getType();
       if (type1 == null || type2 == null) {
         return false;
       }
-      final PsiJavaCodeReferenceElement classReference1 = ((PsiNewExpression) pattern).getClassReference();
-      final PsiJavaCodeReferenceElement classReference2 = ((PsiNewExpression) candidate).getClassReference();
+      PsiJavaCodeReferenceElement classReference1 = ((PsiNewExpression) pattern).getClassReference();
+      PsiJavaCodeReferenceElement classReference2 = ((PsiNewExpression) candidate).getClassReference();
       if (classReference1 != null && classReference2 != null) {
-        final PsiElement resolved1 = classReference1.resolve();
-        final PsiElement resolved2 = classReference2.resolve();
+        PsiElement resolved1 = classReference1.resolve();
+        PsiElement resolved2 = classReference2.resolve();
         if (!pattern.getManager().areElementsEquivalent(resolved1, resolved2)) {
           return false;
         }
@@ -457,12 +457,12 @@ public class DuplicatesFinder {
         }
       }
     } else if (pattern instanceof PsiClassObjectAccessExpression) {
-      final PsiTypeElement operand1 = ((PsiClassObjectAccessExpression) pattern).getOperand();
-      final PsiTypeElement operand2 = ((PsiClassObjectAccessExpression) candidate).getOperand();
+      PsiTypeElement operand1 = ((PsiClassObjectAccessExpression) pattern).getOperand();
+      PsiTypeElement operand2 = ((PsiClassObjectAccessExpression) candidate).getOperand();
       return operand1.getType().equals(operand2.getType());
     } else if (pattern instanceof PsiInstanceOfExpression) {
-      final PsiTypeElement operand1 = ((PsiInstanceOfExpression) pattern).getCheckType();
-      final PsiTypeElement operand2 = ((PsiInstanceOfExpression) candidate).getCheckType();
+      PsiTypeElement operand1 = ((PsiInstanceOfExpression) pattern).getCheckType();
+      PsiTypeElement operand2 = ((PsiInstanceOfExpression) candidate).getCheckType();
       if (operand1 == null || operand2 == null) {
         return false;
       }
@@ -470,29 +470,29 @@ public class DuplicatesFinder {
         return false;
       }
     } else if (pattern instanceof PsiReturnStatement) {
-      final PsiReturnStatement patternReturnStatement = (PsiReturnStatement) pattern;
+      PsiReturnStatement patternReturnStatement = (PsiReturnStatement) pattern;
       return matchReturnStatement(patternReturnStatement, candidate, candidates, match);
     } else if (pattern instanceof PsiContinueStatement) {
       match.registerReturnValue(new ContinueReturnValue());
     } else if (pattern instanceof PsiBreakStatement) {
       match.registerReturnValue(new BreakReturnValue());
     } else if (pattern instanceof PsiMethodCallExpression) {
-      final PsiMethod patternMethod = ((PsiMethodCallExpression) pattern).resolveMethod();
-      final PsiMethod candidateMethod = ((PsiMethodCallExpression) candidate).resolveMethod();
+      PsiMethod patternMethod = ((PsiMethodCallExpression) pattern).resolveMethod();
+      PsiMethod candidateMethod = ((PsiMethodCallExpression) candidate).resolveMethod();
       if (patternMethod != null && candidateMethod != null) {
         if (!MethodSignatureUtil.areSignaturesEqual(patternMethod, candidateMethod)) {
           return false;
         }
       }
     } else if (pattern instanceof PsiReferenceExpression) {
-      final PsiReferenceExpression patternRefExpr = (PsiReferenceExpression) pattern;
-      final PsiReferenceExpression candidateRefExpr = (PsiReferenceExpression) candidate;
-      final PsiExpression patternQualifier = patternRefExpr.getQualifierExpression();
-      final PsiExpression candidateQualifier = candidateRefExpr.getQualifierExpression();
+      PsiReferenceExpression patternRefExpr = (PsiReferenceExpression) pattern;
+      PsiReferenceExpression candidateRefExpr = (PsiReferenceExpression) candidate;
+      PsiExpression patternQualifier = patternRefExpr.getQualifierExpression();
+      PsiExpression candidateQualifier = candidateRefExpr.getQualifierExpression();
       if (patternQualifier == null) {
         PsiClass contextClass = PsiTreeUtil.getContextOfType(pattern, PsiClass.class);
         if (candidateQualifier instanceof PsiReferenceExpression) {
-          final PsiElement resolved = ((PsiReferenceExpression) candidateQualifier).resolve();
+          PsiElement resolved = ((PsiReferenceExpression) candidateQualifier).resolve();
           if (resolved instanceof PsiClass && contextClass != null && InheritanceUtil.isInheritorOrSelf(contextClass, (PsiClass) resolved, true)) {
             return true;
           }
@@ -501,32 +501,32 @@ public class DuplicatesFinder {
       } else {
         if (candidateQualifier == null) {
           if (patternQualifier instanceof PsiThisExpression) {
-            final PsiJavaCodeReferenceElement qualifier = ((PsiThisExpression) patternQualifier).getQualifier();
+            PsiJavaCodeReferenceElement qualifier = ((PsiThisExpression) patternQualifier).getQualifier();
             if (candidate instanceof PsiReferenceExpression) {
               PsiElement contextClass = qualifier == null ? PsiTreeUtil.getContextOfType(pattern, PsiClass.class) : qualifier.resolve();
               return contextClass instanceof PsiClass && match.registerInstanceExpression(((PsiReferenceExpression) candidate).getQualifierExpression(), (PsiClass) contextClass);
             }
           } else {
-            final PsiType type = patternQualifier.getType();
+            PsiType type = patternQualifier.getType();
             PsiClass contextClass = type instanceof PsiClassType ? ((PsiClassType) type).resolve() : null;
             try {
-              final Pair<PsiVariable, PsiType> parameter = patternQualifier.getUserData(PARAMETER);
+              Pair<PsiVariable, PsiType> parameter = patternQualifier.getUserData(PARAMETER);
 
               if (parameter != null) {
-                final PsiClass thisClass = RefactoringChangeUtil.getThisClass(parameter.first);
+                PsiClass thisClass = RefactoringChangeUtil.getThisClass(parameter.first);
 
                 if (contextClass != null && InheritanceUtil.isInheritorOrSelf(thisClass, contextClass, true)) {
                   contextClass = thisClass;
                 }
-                final PsiClass thisCandidate = RefactoringChangeUtil.getThisClass(candidate);
+                PsiClass thisCandidate = RefactoringChangeUtil.getThisClass(candidate);
                 if (thisCandidate != null && InheritanceUtil.isInheritorOrSelf(thisCandidate, contextClass, true)) {
                   contextClass = thisCandidate;
                 }
                 return contextClass != null && match.putParameter(parameter, RefactoringChangeUtil.createThisExpression(patternQualifier.getManager(), contextClass));
               } else if (patternQualifier instanceof PsiReferenceExpression) {
-                final PsiElement resolved = ((PsiReferenceExpression) patternQualifier).resolve();
+                PsiElement resolved = ((PsiReferenceExpression) patternQualifier).resolve();
                 if (resolved instanceof PsiClass) {
-                  final PsiClass classContext = PsiTreeUtil.getContextOfType(candidate, PsiClass.class);
+                  PsiClass classContext = PsiTreeUtil.getContextOfType(candidate, PsiClass.class);
                   if (classContext != null && InheritanceUtil.isInheritorOrSelf(classContext, (PsiClass) resolved, true)) {
                     return true;
                   }
@@ -540,31 +540,31 @@ public class DuplicatesFinder {
           }
         } else {
           if (patternQualifier instanceof PsiThisExpression && candidateQualifier instanceof PsiThisExpression) {
-            final PsiJavaCodeReferenceElement thisPatternQualifier = ((PsiThisExpression) patternQualifier).getQualifier();
-            final PsiElement patternContextClass = thisPatternQualifier == null ? PsiTreeUtil.getContextOfType(patternQualifier, PsiClass.class) : thisPatternQualifier.resolve();
-            final PsiJavaCodeReferenceElement thisCandidateQualifier = ((PsiThisExpression) candidateQualifier).getQualifier();
-            final PsiElement candidateContextClass = thisCandidateQualifier == null ? PsiTreeUtil.getContextOfType(candidateQualifier, PsiClass.class) : thisCandidateQualifier.resolve();
+            PsiJavaCodeReferenceElement thisPatternQualifier = ((PsiThisExpression) patternQualifier).getQualifier();
+            PsiElement patternContextClass = thisPatternQualifier == null ? PsiTreeUtil.getContextOfType(patternQualifier, PsiClass.class) : thisPatternQualifier.resolve();
+            PsiJavaCodeReferenceElement thisCandidateQualifier = ((PsiThisExpression) candidateQualifier).getQualifier();
+            PsiElement candidateContextClass = thisCandidateQualifier == null ? PsiTreeUtil.getContextOfType(candidateQualifier, PsiClass.class) : thisCandidateQualifier.resolve();
             return patternContextClass == candidateContextClass;
           }
         }
       }
     } else if (pattern instanceof PsiThisExpression) {
-      final PsiJavaCodeReferenceElement qualifier = ((PsiThisExpression) pattern).getQualifier();
-      final PsiElement contextClass = qualifier == null ? PsiTreeUtil.getContextOfType(pattern, PsiClass.class) : qualifier.resolve();
+      PsiJavaCodeReferenceElement qualifier = ((PsiThisExpression) pattern).getQualifier();
+      PsiElement contextClass = qualifier == null ? PsiTreeUtil.getContextOfType(pattern, PsiClass.class) : qualifier.resolve();
       if (candidate instanceof PsiReferenceExpression) {
-        final PsiElement parent = candidate.getParent();
+        PsiElement parent = candidate.getParent();
         return parent instanceof PsiReferenceExpression && contextClass instanceof PsiClass && match.registerInstanceExpression(((PsiReferenceExpression) parent).getQualifierExpression(),
             (PsiClass) contextClass);
       } else if (candidate instanceof PsiThisExpression) {
-        final PsiJavaCodeReferenceElement candidateQualifier = ((PsiThisExpression) candidate).getQualifier();
-        final PsiElement candidateContextClass = candidateQualifier == null ? PsiTreeUtil.getContextOfType(candidate, PsiClass.class) : candidateQualifier.resolve();
+        PsiJavaCodeReferenceElement candidateQualifier = ((PsiThisExpression) candidate).getQualifier();
+        PsiElement candidateContextClass = candidateQualifier == null ? PsiTreeUtil.getContextOfType(candidate, PsiClass.class) : candidateQualifier.resolve();
         return contextClass == candidateContextClass;
       }
     } else if (pattern instanceof PsiSuperExpression) {
-      final PsiJavaCodeReferenceElement qualifier = ((PsiSuperExpression) pattern).getQualifier();
-      final PsiElement contextClass = qualifier == null ? PsiTreeUtil.getContextOfType(pattern, PsiClass.class) : qualifier.resolve();
+      PsiJavaCodeReferenceElement qualifier = ((PsiSuperExpression) pattern).getQualifier();
+      PsiElement contextClass = qualifier == null ? PsiTreeUtil.getContextOfType(pattern, PsiClass.class) : qualifier.resolve();
       if (candidate instanceof PsiSuperExpression) {
-        final PsiJavaCodeReferenceElement candidateQualifier = ((PsiSuperExpression) candidate).getQualifier();
+        PsiJavaCodeReferenceElement candidateQualifier = ((PsiSuperExpression) candidate).getQualifier();
         return contextClass == (candidateQualifier != null ? candidateQualifier.resolve() : PsiTreeUtil.getContextOfType(candidate, PsiClass.class));
       }
     }
@@ -596,7 +596,7 @@ public class DuplicatesFinder {
     return true;
   }
 
-  private static boolean checkParameterModification(final PsiExpression expression, final IElementType sign, PsiExpression candidate) {
+  private static boolean checkParameterModification( PsiExpression expression, IElementType sign, PsiExpression candidate) {
     if (expression instanceof PsiReferenceExpression && ((PsiReferenceExpression) expression).resolve() instanceof PsiParameter &&
         (sign.equals(JavaTokenType.MINUSMINUS) || sign.equals(JavaTokenType.PLUSPLUS))) {
       if (candidate instanceof PsiReferenceExpression && ((PsiReferenceExpression) candidate).resolve() instanceof PsiParameter) {
@@ -612,7 +612,7 @@ public class DuplicatesFinder {
       return;
     }
     if (pattern.getUserData(PARAMETER) != null) {
-      final Pair<PsiVariable, PsiType> parameter = pattern.getUserData(PARAMETER);
+      Pair<PsiVariable, PsiType> parameter = pattern.getUserData(PARAMETER);
       match.putParameter(parameter, candidate);
       return;
     }
@@ -630,40 +630,40 @@ public class DuplicatesFinder {
     }
   }
 
-  private boolean matchReturnStatement(final PsiReturnStatement patternReturnStatement, PsiElement candidate, List<PsiElement> candidates, Match match) {
+  private boolean matchReturnStatement( PsiReturnStatement patternReturnStatement, PsiElement candidate, List<PsiElement> candidates, Match match) {
     if (candidate instanceof PsiExpressionStatement) {
-      final PsiExpression expression = ((PsiExpressionStatement) candidate).getExpression();
+      PsiExpression expression = ((PsiExpressionStatement) candidate).getExpression();
       if (expression instanceof PsiAssignmentExpression) {
-        final PsiExpression returnValue = patternReturnStatement.getReturnValue();
-        final PsiExpression rExpression = ((PsiAssignmentExpression) expression).getRExpression();
+        PsiExpression returnValue = patternReturnStatement.getReturnValue();
+        PsiExpression rExpression = ((PsiAssignmentExpression) expression).getRExpression();
         if (!matchPattern(returnValue, rExpression, candidates, match)) {
           return false;
         }
-        final PsiExpression lExpression = ((PsiAssignmentExpression) expression).getLExpression();
+        PsiExpression lExpression = ((PsiAssignmentExpression) expression).getLExpression();
         return match.registerReturnValue(new ExpressionReturnValue(lExpression));
       } else {
         return false;
       }
     } else if (candidate instanceof PsiDeclarationStatement) {
-      final PsiElement[] declaredElements = ((PsiDeclarationStatement) candidate).getDeclaredElements();
+      PsiElement[] declaredElements = ((PsiDeclarationStatement) candidate).getDeclaredElements();
       if (declaredElements.length != 1) {
         return false;
       }
       if (!(declaredElements[0] instanceof PsiVariable)) {
         return false;
       }
-      final PsiVariable variable = (PsiVariable) declaredElements[0];
+      PsiVariable variable = (PsiVariable) declaredElements[0];
       if (!matchPattern(patternReturnStatement.getReturnValue(), variable.getInitializer(), candidates, match)) {
         return false;
       }
       return match.registerReturnValue(new VariableReturnValue(variable));
     } else if (candidate instanceof PsiReturnStatement) {
-      final PsiExpression returnValue = ((PsiReturnStatement) candidate).getReturnValue();
+      PsiExpression returnValue = ((PsiReturnStatement) candidate).getReturnValue();
       if (myMultipleExitPoints) {
         return match.registerReturnValue(new ConditionalReturnStatementValue(returnValue));
       } else {
-        final PsiElement classOrLambda = PsiTreeUtil.getContextOfType(returnValue, PsiClass.class, PsiLambdaExpression.class);
-        final PsiElement commonParent = PsiTreeUtil.findCommonParent(match.getMatchStart(), match.getMatchEnd());
+        PsiElement classOrLambda = PsiTreeUtil.getContextOfType(returnValue, PsiClass.class, PsiLambdaExpression.class);
+        PsiElement commonParent = PsiTreeUtil.findCommonParent(match.getMatchStart(), match.getMatchEnd());
         if (classOrLambda == null || !PsiTreeUtil.isAncestor(commonParent, classOrLambda, false)) {
           if (returnValue != null && !match.registerReturnValue(ReturnStatementReturnValue.INSTANCE)) {
             return false; //do not register return value for return; statement
@@ -676,14 +676,14 @@ public class DuplicatesFinder {
     }
   }
 
-  private static boolean equivalentResolve(final PsiElement resolveResult1, final PsiElement resolveResult2, PsiElement qualifier2) {
-    final boolean b = Comparing.equal(resolveResult1, resolveResult2);
+  private static boolean equivalentResolve( PsiElement resolveResult1, PsiElement resolveResult2, PsiElement qualifier2) {
+    boolean b = Comparing.equal(resolveResult1, resolveResult2);
     if (b) {
       return b;
     }
     if (resolveResult1 instanceof PsiMethod && resolveResult2 instanceof PsiMethod) {
-      final PsiMethod method1 = (PsiMethod) resolveResult1;
-      final PsiMethod method2 = (PsiMethod) resolveResult2;
+      PsiMethod method1 = (PsiMethod) resolveResult1;
+      PsiMethod method2 = (PsiMethod) resolveResult2;
       if (ArrayUtil.find(method1.findSuperMethods(), method2) >= 0) {
         return true;
       }
@@ -694,9 +694,9 @@ public class DuplicatesFinder {
       if (method1.getName().equals(method2.getName())) {
         PsiClass class2 = method2.getContainingClass();
         if (qualifier2 instanceof PsiReferenceExpression) {
-          final PsiType type = ((PsiReferenceExpression) qualifier2).getType();
+          PsiType type = ((PsiReferenceExpression) qualifier2).getType();
           if (type instanceof PsiClassType) {
-            final PsiClass resolvedClass = PsiUtil.resolveClassInType(type);
+            PsiClass resolvedClass = PsiUtil.resolveClassInType(type);
             if (!(resolvedClass instanceof PsiTypeParameter)) {
               class2 = resolvedClass;
             }
@@ -704,7 +704,7 @@ public class DuplicatesFinder {
         }
 
         if (class2 != null && PsiUtil.isAccessible(method1, class2, null)) {
-          final PsiMethod[] methods = class2.getAllMethods();
+          PsiMethod[] methods = class2.getAllMethods();
           if (ArrayUtil.find(methods, method1) != -1) {
             return true;
           }
@@ -720,7 +720,7 @@ public class DuplicatesFinder {
     if (element == null) {
       return false;
     }
-    for (final PsiElement parent : parents) {
+    for ( PsiElement parent : parents) {
       if (PsiTreeUtil.isAncestor(parent, element, false)) {
         return true;
       }
@@ -737,7 +737,7 @@ public class DuplicatesFinder {
           Collections.addAll(array, getFilteredChildren(child));
           continue;
         } else if (child instanceof PsiCodeBlock) {
-          final PsiStatement[] statements = ((PsiCodeBlock) child).getStatements();
+          PsiStatement[] statements = ((PsiCodeBlock) child).getStatements();
           if (statements.length == 1) {
             array.add(statements[0]);
             continue;

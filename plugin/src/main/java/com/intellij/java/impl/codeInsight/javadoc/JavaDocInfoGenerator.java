@@ -169,7 +169,7 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private static DocTagLocator<PsiDocTag> parameterLocator(final int parameterIndex) {
+  private static DocTagLocator<PsiDocTag> parameterLocator( int parameterIndex) {
     return (owner, comment) -> {
       if (parameterIndex < 0 || comment == null || !(owner instanceof PsiMethod)) {
         return null;
@@ -185,7 +185,7 @@ public class JavaDocInfoGenerator {
     };
   }
 
-  private static DocTagLocator<PsiDocTag> typeParameterLocator(final int parameterIndex) {
+  private static DocTagLocator<PsiDocTag> typeParameterLocator( int parameterIndex) {
     return (owner, comment) -> {
       if (parameterIndex < 0 || comment == null || !(owner instanceof PsiTypeParameterListOwner)) {
         return null;
@@ -257,7 +257,7 @@ public class JavaDocInfoGenerator {
   }
 
   @Nullable
-  private String fixupDoc(final StringBuilder buffer) {
+  private String fixupDoc( StringBuilder buffer) {
     String text = buffer.toString();
     if (text.isEmpty()) {
       return null;
@@ -502,7 +502,7 @@ public class JavaDocInfoGenerator {
   private boolean elementHasSourceCode() {
     PsiFileSystemItem[] items;
     if (myElement instanceof PsiDirectory directory) {
-      final PsiJavaPackage aPackage = JavaDirectoryService.getInstance().getPackage(directory);
+      PsiJavaPackage aPackage = JavaDirectoryService.getInstance().getPackage(directory);
       if (aPackage == null) {
         return false;
       }
@@ -628,18 +628,18 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generateTypeParametersSection(final StringBuilder buffer, final PsiClass aClass) {
-    final LinkedList<ParamInfo> result = new LinkedList<>();
-    final PsiTypeParameter[] typeParameters = aClass.getTypeParameters();
+  private void generateTypeParametersSection( StringBuilder buffer, PsiClass aClass) {
+    LinkedList<ParamInfo> result = new LinkedList<>();
+    PsiTypeParameter[] typeParameters = aClass.getTypeParameters();
     for (int i = 0; i < typeParameters.length; i++) {
       PsiTypeParameter typeParameter = typeParameters[i];
       String name = "<" + typeParameter.getName() + ">";
-      final DocTagLocator<PsiDocTag> locator = typeParameterLocator(i);
-      final Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> inClassComment = findInClassComment(aClass, locator);
+      DocTagLocator<PsiDocTag> locator = typeParameterLocator(i);
+      Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> inClassComment = findInClassComment(aClass, locator);
       if (inClassComment != null) {
         result.add(new ParamInfo(name, inClassComment));
       } else if (!isRendered()) {
-        final Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = findInHierarchy(aClass, locator);
+        Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = findInHierarchy(aClass, locator);
         if (pair != null) {
           result.add(new ParamInfo(name, pair));
         }
@@ -649,15 +649,15 @@ public class JavaDocInfoGenerator {
   }
 
   @Nullable
-  private static Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> findInHierarchy(PsiClass psiClass, final DocTagLocator<PsiDocTag> locator) {
-    for (final PsiClass superClass : psiClass.getSupers()) {
-      final Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = findInClassComment(superClass, locator);
+  private static Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> findInHierarchy(PsiClass psiClass, DocTagLocator<PsiDocTag> locator) {
+    for ( PsiClass superClass : psiClass.getSupers()) {
+      Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = findInClassComment(superClass, locator);
       if (pair != null) {
         return pair;
       }
     }
     for (PsiClass superInterface : psiClass.getInterfaces()) {
-      final Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = findInClassComment(superInterface, locator);
+      Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = findInClassComment(superInterface, locator);
       if (pair != null) {
         return pair;
       }
@@ -666,7 +666,7 @@ public class JavaDocInfoGenerator {
   }
 
   private static Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> findInClassComment(final PsiClass psiClass, final DocTagLocator<PsiDocTag> locator) {
-    final PsiDocTag tag = locator.find(psiClass, getDocComment(psiClass));
+    PsiDocTag tag = locator.find(psiClass, getDocComment(psiClass));
     if (tag != null) {
       return new Pair<>(tag, new InheritDocProvider<PsiDocTag>() {
         @Override
@@ -684,7 +684,7 @@ public class JavaDocInfoGenerator {
   }
 
   @Nullable
-  private static PsiDocComment getDocComment(final PsiDocCommentOwner docOwner) {
+  private static PsiDocComment getDocComment( PsiDocCommentOwner docOwner) {
     PsiElement navElement = docOwner.getNavigationElement();
     if (!(navElement instanceof PsiDocCommentOwner)) {
       LOG.info("Wrong navElement: " + navElement + "; original = " + docOwner + " of class " + docOwner.getClass());
@@ -692,9 +692,9 @@ public class JavaDocInfoGenerator {
     }
     PsiDocComment comment = ((PsiDocCommentOwner) navElement).getDocComment();
     if (comment == null) { //check for non-normalized fields
-      final PsiModifierList modifierList = docOwner.getModifierList();
+      PsiModifierList modifierList = docOwner.getModifierList();
       if (modifierList != null) {
-        final PsiElement parent = modifierList.getParent();
+        PsiElement parent = modifierList.getParent();
         if (parent instanceof PsiDocCommentOwner && parent.getNavigationElement() instanceof PsiDocCommentOwner docCommentOwner) {
           return docCommentOwner.getDocComment();
         }
@@ -747,10 +747,10 @@ public class JavaDocInfoGenerator {
     buffer.append("</b>");
   }
 
-  public static void enumConstantOrdinal(StringBuilder buffer, PsiField field, PsiClass parentClass, final String newLine) {
+  public static void enumConstantOrdinal(StringBuilder buffer, PsiField field, PsiClass parentClass, String newLine) {
     if (parentClass != null && field instanceof PsiEnumConstant) {
-      final PsiField[] fields = parentClass.getFields();
-      final int idx = ArrayUtil.find(fields, field);
+      PsiField[] fields = parentClass.getFields();
+      int idx = ArrayUtil.find(fields, field);
       if (idx >= 0) {
         buffer.append(newLine);
         buffer.append("Enum constant ordinal: ").append(idx);
@@ -803,13 +803,13 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generatePackageJavaDoc(final StringBuilder buffer, final PsiJavaPackage PsiJavaPackage, boolean generatePrologueAndEpilogue) {
+  private void generatePackageJavaDoc( StringBuilder buffer, PsiJavaPackage PsiJavaPackage, boolean generatePrologueAndEpilogue) {
     for (PsiDirectory directory : PsiJavaPackage.getDirectories(new EverythingGlobalScope(myProject))) {
-      final PsiFile packageInfoFile = directory.findFile(PsiJavaPackage.PACKAGE_INFO_FILE);
+      PsiFile packageInfoFile = directory.findFile(PsiJavaPackage.PACKAGE_INFO_FILE);
       if (packageInfoFile != null) {
-        final ASTNode node = packageInfoFile.getNode();
+        ASTNode node = packageInfoFile.getNode();
         if (node != null) {
-          final ASTNode docCommentNode = findRelevantCommentNode(node);
+          ASTNode docCommentNode = findRelevantCommentNode(node);
           if (docCommentNode != null) {
             generatePackageJavaDoc(buffer, (PsiDocComment) docCommentNode.getPsi(), generatePrologueAndEpilogue);
             break;
@@ -883,7 +883,7 @@ public class JavaDocInfoGenerator {
 
   @RequiredReadAction
   private void generateApiSection(StringBuilder buffer, PsiDocComment comment) {
-    final String[] tagNames = {
+    String[] tagNames = {
         "apiNote",
         "implSpec",
         "implNote"
@@ -901,13 +901,13 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generatePackageHtmlJavaDoc(final StringBuilder buffer, final PsiFile packageHtmlFile, boolean generatePrologueAndEpilogue) {
+  private void generatePackageHtmlJavaDoc( StringBuilder buffer, PsiFile packageHtmlFile, boolean generatePrologueAndEpilogue) {
     String htmlText = packageHtmlFile.getText();
 
     try {
-      final Document document = JDOMUtil.loadDocument(new ByteArrayInputStream(htmlText.getBytes(StandardCharsets.UTF_8)));
-      final Element rootTag = document.getRootElement();
-      final Element subTag = rootTag.getChild("body");
+      Document document = JDOMUtil.loadDocument(new ByteArrayInputStream(htmlText.getBytes(StandardCharsets.UTF_8)));
+      Element rootTag = document.getRootElement();
+      Element subTag = rootTag.getChild("body");
       if (subTag != null) {
         htmlText = subTag.getValue();
       }
@@ -916,9 +916,9 @@ public class JavaDocInfoGenerator {
 
     htmlText = StringUtil.replace(htmlText, "*/", "&#42;&#47;");
 
-    final String fileText = "/** " + htmlText + " */";
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(packageHtmlFile.getProject()).getElementFactory();
-    final PsiDocComment docComment;
+    String fileText = "/** " + htmlText + " */";
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(packageHtmlFile.getProject()).getElementFactory();
+    PsiDocComment docComment;
     try {
       docComment = elementFactory.createDocCommentFromText(fileText);
     } catch (IncorrectOperationException e) {
@@ -1026,7 +1026,7 @@ public class JavaDocInfoGenerator {
     boolean splitAnnotations,
     boolean useShortNames
   ) {
-    final PsiModifierList ownerModifierList = owner.getModifierList();
+    PsiModifierList ownerModifierList = owner.getModifierList();
     if (ownerModifierList == null) {
       return;
     }
@@ -1055,11 +1055,11 @@ public class JavaDocInfoGenerator {
     Set<String> shownAnnotations = new HashSet<>();
 
     for (PsiAnnotation annotation : annotations) {
-      final PsiJavaCodeReferenceElement nameReferenceElement = annotation.getNameReferenceElement();
+      PsiJavaCodeReferenceElement nameReferenceElement = annotation.getNameReferenceElement();
       if (nameReferenceElement == null) {
         continue;
       }
-      final PsiElement resolved = nameReferenceElement.resolve();
+      PsiElement resolved = nameReferenceElement.resolve();
       boolean inferred = AnnotationUtil.isInferredAnnotation(annotation);
       String qualifiedName = annotation.getQualifiedName();
       if (!(shownAnnotations.add(qualifiedName) || isRepeatableAnnotationType(resolved))) {
@@ -1072,14 +1072,14 @@ public class JavaDocInfoGenerator {
           if (inferred) {
             buffer.append("<i>");
           }
-          final PsiClassType type = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory().createType(annotationType, PsiSubstitutor.EMPTY);
+          PsiClassType type = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory().createType(annotationType, PsiSubstitutor.EMPTY);
           buffer.append("@");
           if (inferred && !generateLink) {
             buffer.append(type.getPresentableText());
           } else {
             generateType(buffer, type, owner, generateLink, useShortNames && !external);
           }
-          final PsiNameValuePair[] attributes = annotation.getParameterList().getAttributes();
+          PsiNameValuePair[] attributes = annotation.getParameterList().getAttributes();
           if (attributes.length > 0) {
             buffer.append("(");
             boolean first = true;
@@ -1088,12 +1088,12 @@ public class JavaDocInfoGenerator {
                 buffer.append(",&nbsp;");
               }
               first = false;
-              final String name = pair.getName();
+              String name = pair.getName();
               if (name != null) {
                 buffer.append(name);
                 buffer.append(" = ");
               }
-              final PsiAnnotationMemberValue value = pair.getValue();
+              PsiAnnotationMemberValue value = pair.getValue();
               if (value != null) {
                 if (value instanceof PsiArrayInitializerMemberValue) {
                   buffer.append("{");
@@ -1198,15 +1198,15 @@ public class JavaDocInfoGenerator {
     buffer.append("</b>");
     buffer.append("</PRE>");
 
-    final PsiElement method = PsiTreeUtil.getParentOfType(parameter, PsiMethod.class, PsiLambdaExpression.class);
+    PsiElement method = PsiTreeUtil.getParentOfType(parameter, PsiMethod.class, PsiLambdaExpression.class);
 
     if (method instanceof PsiMethod psiMethod) {
       PsiParameterList parameterList = psiMethod.getParameterList();
       if (parameter.getParent() == parameterList) { // this can also be a parameter in foreach statement or in catch clause
-        final PsiDocComment docComment = getDocComment(psiMethod);
-        final PsiDocTag[] localTags = docComment != null ? docComment.getTags() : PsiDocTag.EMPTY_ARRAY;
+        PsiDocComment docComment = getDocComment(psiMethod);
+        PsiDocTag[] localTags = docComment != null ? docComment.getTags() : PsiDocTag.EMPTY_ARRAY;
         int parameterIndex = parameterList.getParameterIndex(parameter);
-        final ParamInfo tagInfoProvider = findDocTag(localTags, parameterName, psiMethod, parameterLocator(parameterIndex));
+        ParamInfo tagInfoProvider = findDocTag(localTags, parameterName, psiMethod, parameterLocator(parameterIndex));
 
         if (tagInfoProvider != null) {
           generateOneParameter(buffer, tagInfoProvider);
@@ -1286,7 +1286,7 @@ public class JavaDocInfoGenerator {
       indent += modifiers.length() + 1;
     }
 
-    final String typeParamsString = generateTypeParameters(method, useShortNames);
+    String typeParamsString = generateTypeParameters(method, useShortNames);
     indent += StringUtil.unescapeXml(StringUtil.stripHtml(typeParamsString, true)).length();
     if (!typeParamsString.isEmpty()) {
       buffer.append(typeParamsString);
@@ -1540,7 +1540,7 @@ public class JavaDocInfoGenerator {
       predictOffset = elements[i].getTextOffset() + elements[i].getText().length();
       PsiElement element = elements[i];
       if (element instanceof PsiInlineDocTag tag) {
-        final String tagName = tag.getName();
+        String tagName = tag.getName();
         if (tagName.equals(LINK_TAG)) {
           generateLinkValue(tag, subBuffer, false);
         } else if (tagName.equals(LITERAL_TAG)) {
@@ -1687,7 +1687,7 @@ public class JavaDocInfoGenerator {
     return false;
   }
 
-  private static void appendPlainText(String text, final StringBuilder buffer) {
+  private static void appendPlainText(String text, StringBuilder buffer) {
     buffer.append(StringUtil.replaceUnicodeEscapeSequences(text));
   }
 
@@ -1707,7 +1707,7 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generateValueValue(final PsiInlineDocTag tag, final StringBuilder buffer, final PsiElement element) {
+  private void generateValueValue( PsiInlineDocTag tag, StringBuilder buffer, PsiElement element) {
     String text = createLinkText(tag.getDataElements());
     PsiField valueField = null;
     if (text.isEmpty()) {
@@ -1746,7 +1746,7 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  protected String createLinkText(final PsiElement[] tagElements) {
+  protected String createLinkText( PsiElement[] tagElements) {
     int predictOffset = tagElements.length > 0 ? tagElements[0].getTextOffset() + tagElements[0].getText().length() : 0;
     StringBuilder buffer = new StringBuilder();
     for (int j = 0; j < tagElements.length; j++) {
@@ -1868,7 +1868,7 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generateParametersSection(StringBuilder buffer, final PsiMethod method, final PsiDocComment comment) {
+  private void generateParametersSection(StringBuilder buffer, PsiMethod method, PsiDocComment comment) {
     PsiParameter[] params = method.getParameterList().getParameters();
     PsiDocTag[] localTags = comment != null ? comment.findTagsByName("param") : PsiDocTag.EMPTY_ARRAY;
 
@@ -1888,13 +1888,13 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generateTypeParametersSection(final StringBuilder buffer, final PsiMethod method, PsiDocComment comment) {
-    final PsiDocTag[] localTags = comment == null ? PsiDocTag.EMPTY_ARRAY : comment.findTagsByName("param");
-    final PsiTypeParameter[] typeParameters = method.getTypeParameters();
-    final LinkedList<ParamInfo> collectedTags = new LinkedList<>();
+  private void generateTypeParametersSection( StringBuilder buffer, PsiMethod method, PsiDocComment comment) {
+    PsiDocTag[] localTags = comment == null ? PsiDocTag.EMPTY_ARRAY : comment.findTagsByName("param");
+    PsiTypeParameter[] typeParameters = method.getTypeParameters();
+    LinkedList<ParamInfo> collectedTags = new LinkedList<>();
     for (int i = 0; i < typeParameters.length; i++) {
       PsiTypeParameter typeParameter = typeParameters[i];
-      final String paramName = "<" + typeParameter.getName() + ">";
+      String paramName = "<" + typeParameter.getName() + ">";
       DocTagLocator<PsiDocTag> tagLocator = typeParameterLocator(i);
       ParamInfo parmTag = findDocTag(localTags, paramName, method, tagLocator);
       if (parmTag != null) {
@@ -1961,7 +1961,7 @@ public class JavaDocInfoGenerator {
   }
 
   @RequiredReadAction
-  private void generateReturnsSection(StringBuilder buffer, final PsiMethod method, final PsiDocComment comment) {
+  private void generateReturnsSection(StringBuilder buffer, final PsiMethod method, PsiDocComment comment) {
     PsiDocTag tag = comment == null ? null : comment.findTagByName("return");
     Pair<PsiDocTag, InheritDocProvider<PsiDocTag>> pair = tag == null ? null : new Pair<>(tag, new InheritDocProvider<PsiDocTag>() {
       @Override
@@ -2290,12 +2290,12 @@ public class JavaDocInfoGenerator {
     if (type instanceof PsiDisjunctionType || type instanceof PsiIntersectionType) {
       if (!generateLink) {
         String canonicalText = useShortNames ? type.getPresentableText() : type.getCanonicalText();
-        final String text = StringUtil.escapeXml(canonicalText);
+        String text = StringUtil.escapeXml(canonicalText);
         buffer.append(text);
         return canonicalText.length();
       } else {
-        final String separator = type instanceof PsiDisjunctionType ? " | " : " & ";
-        final List<PsiType> componentTypes;
+        String separator = type instanceof PsiDisjunctionType ? " | " : " & ";
+        List<PsiType> componentTypes;
         if (type instanceof PsiIntersectionType intersectionType) {
           componentTypes = Arrays.asList(intersectionType.getConjuncts());
         } else {

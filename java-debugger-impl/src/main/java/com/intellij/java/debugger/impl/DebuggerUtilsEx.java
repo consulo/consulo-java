@@ -115,9 +115,9 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
      * @return all CodeFragmentFactoryProviders that provide code fragment factories suitable in the context given
      */
     public static List<CodeFragmentFactory> getCodeFragmentFactories(@Nullable PsiElement context) {
-        final DefaultCodeFragmentFactory defaultFactory = DefaultCodeFragmentFactory.getInstance();
-        final List<CodeFragmentFactory> providers = ApplicationManager.getApplication().getExtensionList(CodeFragmentFactory.class);
-        final List<CodeFragmentFactory> suitableFactories = new ArrayList<>(providers.size());
+        DefaultCodeFragmentFactory defaultFactory = DefaultCodeFragmentFactory.getInstance();
+        List<CodeFragmentFactory> providers = ApplicationManager.getApplication().getExtensionList(CodeFragmentFactory.class);
+        List<CodeFragmentFactory> suitableFactories = new ArrayList<>(providers.size());
         if (providers.size() > 0) {
             for (CodeFragmentFactory factory : providers) {
                 if (factory != defaultFactory && factory.isContextAccepted(context)) {
@@ -162,14 +162,14 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         return range;
     }
 
-    public static boolean isAssignableFrom(final String baseQualifiedName, ReferenceType checkedType) {
+    public static boolean isAssignableFrom( String baseQualifiedName, ReferenceType checkedType) {
         if (CommonClassNames.JAVA_LANG_OBJECT.equals(baseQualifiedName)) {
             return true;
         }
         return getSuperClass(baseQualifiedName, checkedType) != null;
     }
 
-    public static ReferenceType getSuperClass(final String baseQualifiedName, ReferenceType checkedType) {
+    public static ReferenceType getSuperClass( String baseQualifiedName, ReferenceType checkedType) {
         if (baseQualifiedName.equals(checkedType.name())) {
             return checkedType;
         }
@@ -217,7 +217,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         return val1.equals(val2);
     }
 
-    public static String getValueOrErrorAsString(final EvaluationContext evaluationContext, Value value) {
+    public static String getValueOrErrorAsString( EvaluationContext evaluationContext, Value value) {
         try {
             return getValueAsString(evaluationContext, value);
         }
@@ -319,8 +319,8 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         if (filters1.length != filters2.length) {
             return false;
         }
-        final Set<ClassFilter> f1 = new HashSet<>(Math.max((int)(filters1.length / .75f) + 1, 16));
-        final Set<ClassFilter> f2 = new HashSet<>(Math.max((int)(filters2.length / .75f) + 1, 16));
+        Set<ClassFilter> f1 = new HashSet<>(Math.max((int)(filters1.length / .75f) + 1, 16));
+        Set<ClassFilter> f2 = new HashSet<>(Math.max((int)(filters2.length / .75f) + 1, 16));
         Collections.addAll(f1, filters1);
         Collections.addAll(f2, filters2);
         return f2.equals(f1);
@@ -429,11 +429,11 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         return Collections.emptyList();
     }
 
-    public static TextWithImports getEditorText(final Editor editor) {
+    public static TextWithImports getEditorText( Editor editor) {
         if (editor == null) {
             return null;
         }
-        final Project project = editor.getProject();
+        Project project = editor.getProject();
         if (project == null) {
             return null;
         }
@@ -445,9 +445,9 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
             if (psiFile != null) {
                 PsiElement elementAtCursor = psiFile.findElementAt(offset);
                 if (elementAtCursor != null) {
-                    final EditorTextProvider textProvider = EditorTextProvider.forLanguage(elementAtCursor.getLanguage());
+                    EditorTextProvider textProvider = EditorTextProvider.forLanguage(elementAtCursor.getLanguage());
                     if (textProvider != null) {
-                        final TextWithImports editorText = textProvider.getEditorText(elementAtCursor);
+                        TextWithImports editorText = textProvider.getEditorText(elementAtCursor);
                         if (editorText != null) {
                             return editorText;
                         }
@@ -466,16 +466,16 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
 
     private static final String THREAD_DUMP_CONTENT_PREFIX = "Dump";
 
-    public static void addThreadDump(Project project, List<ThreadState> threads, final RunnerLayoutUi ui, DebuggerSession session) {
-        final TextConsoleBuilder consoleBuilder = TextConsoleBuilderFactory.getInstance().createBuilder(project);
+    public static void addThreadDump(Project project, List<ThreadState> threads, RunnerLayoutUi ui, DebuggerSession session) {
+        TextConsoleBuilder consoleBuilder = TextConsoleBuilderFactory.getInstance().createBuilder(project);
         consoleBuilder.filters(ExceptionFilters.getFilters(session.getSearchScope()));
-        final ConsoleView consoleView = consoleBuilder.getConsole();
-        final DefaultActionGroup toolbarActions = new DefaultActionGroup();
+        ConsoleView consoleView = consoleBuilder.getConsole();
+        DefaultActionGroup toolbarActions = new DefaultActionGroup();
         consoleView.allowHeavyFilters();
-        final ThreadDumpPanel panel = ThreadDumpPanel.create(project, consoleView, toolbarActions, threads);
+        ThreadDumpPanel panel = ThreadDumpPanel.create(project, consoleView, toolbarActions, threads);
 
-        final String id = THREAD_DUMP_CONTENT_PREFIX + " #" + myCurrentThreadDumpId;
-        final Content content = ui.createContent(id, panel.getComponent(), id, null, null);
+        String id = THREAD_DUMP_CONTENT_PREFIX + " #" + myCurrentThreadDumpId;
+        Content content = ui.createContent(id, panel.getComponent(), id, null, null);
         content.putUserData(RunContentManager.LIGHTWEIGHT_CONTENT_MARKER, Boolean.TRUE);
         content.setCloseable(true);
         content.setDescription("Thread Dump");
@@ -529,7 +529,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         return defaultFactory;
     }
 
-    public static CodeFragmentFactory findAppropriateCodeFragmentFactory(final TextWithImports text, final PsiElement context) {
+    public static CodeFragmentFactory findAppropriateCodeFragmentFactory( TextWithImports text, PsiElement context) {
         CodeFragmentFactory factory = ReadAction.compute(() -> getCodeFragmentFactory(context, text.getFileType()));
         return new CodeFragmentFactoryContextWrapper(factory);
     }
@@ -619,7 +619,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         return fqn.substring(fqn.lastIndexOf('.') + 1);
     }
 
-    public static String methodName(final Method m) {
+    public static String methodName( Method m) {
         return methodName(signatureToName(m.declaringType().signature()), m.name(), m.signature());
     }
 
@@ -1145,7 +1145,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         if (element == null) {
             return Collections.emptyList();
         }
-        final TextRange lineRange = DocumentUtil.getLineTextRange(document, line);
+        TextRange lineRange = DocumentUtil.getLineTextRange(document, line);
         do {
             PsiElement parent = element.getParent();
             if (parent == null || (parent.getTextOffset() < lineRange.getStartOffset())) {
@@ -1156,7 +1156,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         while (true);
 
         final List<PsiLambdaExpression> lambdas = new SmartList<>();
-        final PsiElementVisitor lambdaCollector = new JavaRecursiveElementVisitor() {
+        PsiElementVisitor lambdaCollector = new JavaRecursiveElementVisitor() {
             @Override
             public void visitLambdaExpression(PsiLambdaExpression expression) {
                 super.visitLambdaExpression(expression);

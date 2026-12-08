@@ -49,7 +49,7 @@ public class ThreadsViewSettings implements PersistentStateComponent<ThreadsView
   }
 
   @Override
-  public void loadState(final ThreadsViewSettings state) {
+  public void loadState( ThreadsViewSettings state) {
     XmlSerializerUtil.copyBean(state, this);
   }
 }

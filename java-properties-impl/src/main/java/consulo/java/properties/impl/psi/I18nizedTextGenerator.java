@@ -26,10 +26,10 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class I18nizedTextGenerator {
 
-  public abstract String getI18nizedText(String propertyKey, final @Nullable PropertiesFile propertiesFile,
-                                         final PsiLiteralExpression context);
+  public abstract String getI18nizedText(String propertyKey, @Nullable PropertiesFile propertiesFile,
+                                         PsiLiteralExpression context);
 
   public abstract String getI18nizedConcatenationText(String propertyKey, String parametersString,
-                                                      final @Nullable PropertiesFile propertiesFile, final PsiLiteralExpression context);
+                                                      @Nullable PropertiesFile propertiesFile, PsiLiteralExpression context);
 
 }

@@ -46,24 +46,24 @@ public class JavaCreatePropertyFix extends CreatePropertyFix implements Syntheti
 
   public JavaCreatePropertyFix() {}
 
-  public JavaCreatePropertyFix(PsiElement element, String key, final List<PropertiesFile> propertiesFiles) {
+  public JavaCreatePropertyFix(PsiElement element, String key, List<PropertiesFile> propertiesFiles) {
     super(element, key, propertiesFiles);
   }
 
   @Override
   protected Couple<String> doAction(Project project, PsiElement psiElement, I18nizeQuickFixModel model) {
-    final Couple<String> result = super.doAction(project, psiElement, model);
+    Couple<String> result = super.doAction(project, psiElement, model);
     if (result != null && psiElement instanceof PsiLiteralExpression) {
-      final String key = result.first;
+      String key = result.first;
 
-      final StringBuilder buffer = new StringBuilder();
+      StringBuilder buffer = new StringBuilder();
       buffer.append('"');
       StringUtil.escapeStringCharacters(key.length(), key, buffer);
       buffer.append('"');
 
       WriteAction.run(() -> {
         try {
-          final PsiExpression newKeyLiteral = JavaPsiFacade.getElementFactory(project).createExpressionFromText(buffer.toString(), null);
+          PsiExpression newKeyLiteral = JavaPsiFacade.getElementFactory(project).createExpressionFromText(buffer.toString(), null);
           psiElement.replace(newKeyLiteral);
         }
         catch (IncorrectOperationException e) {
@@ -75,16 +75,16 @@ public class JavaCreatePropertyFix extends CreatePropertyFix implements Syntheti
   }
 
   @Nullable
-  protected Pair<String, String> invokeAction(final Project project,
+  protected Pair<String, String> invokeAction( Project project,
                                               PsiFile file,
                                               PsiElement psiElement,
-                                              @Nullable final String suggestedKey,
+                                              @Nullable String suggestedKey,
                                               @Nullable String suggestedValue,
-                                              @Nullable final List<PropertiesFile> propertiesFiles) {
-    final PsiLiteralExpression literalExpression = psiElement instanceof PsiLiteralExpression ? (PsiLiteralExpression)psiElement : null;
-    final String propertyValue = suggestedValue == null ? "" : suggestedValue;
+                                              @Nullable List<PropertiesFile> propertiesFiles) {
+    PsiLiteralExpression literalExpression = psiElement instanceof PsiLiteralExpression ? (PsiLiteralExpression)psiElement : null;
+    String propertyValue = suggestedValue == null ? "" : suggestedValue;
 
-    final I18nizeQuickFixDialog dialog = new JavaI18nizeQuickFixDialog(
+    I18nizeQuickFixDialog dialog = new JavaI18nizeQuickFixDialog(
       project,
       file,
       literalExpression,

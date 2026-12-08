@@ -101,7 +101,7 @@ public class AlternativeSourceNotificationProvider implements EditorNotification
             return null;
         }
 
-        final PsiFile psiFile = PsiManager.getInstance(myProject).findFile(file);
+        PsiFile psiFile = PsiManager.getInstance(myProject).findFile(file);
         if (psiFile == null) {
             return null;
         }
@@ -163,7 +163,7 @@ public class AlternativeSourceNotificationProvider implements EditorNotification
 
     public static void build(
         List<PsiClass> alternatives,
-        final String aClass,
+        String aClass,
         final Project project,
         final VirtualFile file,
         String locationDeclName,
@@ -188,7 +188,7 @@ public class AlternativeSourceNotificationProvider implements EditorNotification
                 @Override
                 public PopupStep onChosen(PsiClass item, boolean finalChoice) {
                     if (finalChoice) {
-                        final DebuggerContextImpl context = DebuggerManagerEx.getInstanceEx(project).getContext();
+                        DebuggerContextImpl context = DebuggerManagerEx.getInstanceEx(project).getContext();
                         final DebuggerSession session = context.getDebuggerSession();
                         final VirtualFile vFile = item.getContainingFile().getVirtualFile();
                         if (session != null && vFile != null) {

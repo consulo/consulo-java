@@ -45,11 +45,11 @@ import java.io.IOException;
 import java.util.*;
 
 public class TestDiscoverySearchHelper {
-  public static Set<String> search(final Project project,
-                                   final Pair<String, String> position,
-                                   final String changeList,
-                                   final String frameworkPrefix) {
-    final Set<String> patterns = new LinkedHashSet<>();
+  public static Set<String> search( Project project,
+                                   Pair<String, String> position,
+                                   String changeList,
+                                   String frameworkPrefix) {
+    Set<String> patterns = new LinkedHashSet<>();
     if (position != null) {
       try {
         collectPatterns(project, patterns, position.first, position.second, frameworkPrefix);
@@ -57,48 +57,48 @@ public class TestDiscoverySearchHelper {
       catch (IOException ignore) {
       }
     }
-    final List<VirtualFile> files = getAffectedFiles(changeList, project);
-    final PsiManager psiManager = PsiManager.getInstance(project);
-    final TestDiscoveryIndex discoveryIndex = TestDiscoveryIndex.getInstance(project);
-    for (final VirtualFile file : files) {
+    List<VirtualFile> files = getAffectedFiles(changeList, project);
+    PsiManager psiManager = PsiManager.getInstance(project);
+    TestDiscoveryIndex discoveryIndex = TestDiscoveryIndex.getInstance(project);
+    for ( VirtualFile file : files) {
       ApplicationManager.getApplication().runReadAction(() ->
                                                         {
-                                                          final PsiFile psiFile = psiManager.findFile(file);
+                                                          PsiFile psiFile = psiManager.findFile(file);
                                                           if (psiFile instanceof PsiClassOwner) {
                                                             if (position != null) {
-                                                              final PsiClass[] classes = ((PsiClassOwner)psiFile).getClasses();
+                                                              PsiClass[] classes = ((PsiClassOwner)psiFile).getClasses();
                                                               if (classes.length == 0 || TestFrameworks.detectFramework(classes[0]) == null) {
                                                                 return;
                                                               }
                                                             }
                                                             try {
-                                                              final List<TextRange> changedTextRanges =
+                                                              List<TextRange> changedTextRanges =
                                                                 FormatChangedTextUtil.getInstance().getChangedTextRanges(project, psiFile);
                                                               for (TextRange textRange : changedTextRanges) {
-                                                                final PsiElement start = psiFile.findElementAt(textRange.getStartOffset());
-                                                                final PsiElement end = psiFile.findElementAt(textRange.getEndOffset());
-                                                                final PsiElement parent = PsiTreeUtil.findCommonParent(new PsiElement[]{
+                                                                PsiElement start = psiFile.findElementAt(textRange.getStartOffset());
+                                                                PsiElement end = psiFile.findElementAt(textRange.getEndOffset());
+                                                                PsiElement parent = PsiTreeUtil.findCommonParent(new PsiElement[]{
                                                                   start,
                                                                   end
                                                                 });
-                                                                final Collection<PsiMethod> methods =
+                                                                Collection<PsiMethod> methods =
                                                                   new ArrayList<>(PsiTreeUtil.findChildrenOfType(parent, PsiMethod.class));
-                                                                final PsiMethod containingMethod =
+                                                                PsiMethod containingMethod =
                                                                   PsiTreeUtil.getParentOfType(parent, PsiMethod.class);
                                                                 if (containingMethod != null) {
                                                                   methods.add(containingMethod);
                                                                 }
                                                                 for (PsiMethod changedMethod : methods) {
-                                                                  final LinkedHashSet<String> detectedPatterns =
+                                                                  LinkedHashSet<String> detectedPatterns =
                                                                     position == null ? collectPatterns(changedMethod,
                                                                                                        frameworkPrefix) : null;
                                                                   if (detectedPatterns != null) {
                                                                     patterns.addAll(detectedPatterns);
                                                                   }
-                                                                  final PsiClass containingClass = changedMethod.getContainingClass();
+                                                                  PsiClass containingClass = changedMethod.getContainingClass();
                                                                   if (containingClass != null && containingClass.getParent() == psiFile) {
-                                                                    final String classQualifiedName = containingClass.getQualifiedName();
-                                                                    final String changedMethodName = changedMethod.getName();
+                                                                    String classQualifiedName = containingClass.getQualifiedName();
+                                                                    String changedMethodName = changedMethod.getName();
                                                                     try {
                                                                       if (classQualifiedName != null && (position == null && TestFrameworks.detectFramework(
                                                                         containingClass) != null || position != null && !discoveryIndex
@@ -118,20 +118,20 @@ public class TestDiscoverySearchHelper {
                                                         });
     }
 
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
-    final GlobalSearchScope searchScope = GlobalSearchScope.projectScope(project);
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    GlobalSearchScope searchScope = GlobalSearchScope.projectScope(project);
     return new HashSet<>(ContainerUtil.filter(patterns,
                                               fqn -> ReadAction.compute(() -> psiFacade.findClass(StringUtil.getPackageName(fqn, ','),
                                                                                                   searchScope) != null)));
   }
 
-  private static void collectPatterns(final Project project,
-                                      final Set<String> patterns,
-                                      final String classFQName,
-                                      final String methodName,
-                                      final String frameworkId) throws IOException {
-    final TestDiscoveryIndex discoveryIndex = TestDiscoveryIndex.getInstance(project);
-    final Collection<String> testsByMethodName = discoveryIndex.getTestsByMethodName(classFQName, methodName);
+  private static void collectPatterns( Project project,
+                                      Set<String> patterns,
+                                      String classFQName,
+                                      String methodName,
+                                      String frameworkId) throws IOException {
+    TestDiscoveryIndex discoveryIndex = TestDiscoveryIndex.getInstance(project);
+    Collection<String> testsByMethodName = discoveryIndex.getTestsByMethodName(classFQName, methodName);
     if (testsByMethodName != null) {
       for (String pattern : ContainerUtil.filter(testsByMethodName, s -> s.startsWith(frameworkId))) {
         patterns.add(pattern.substring(frameworkId.length()).replace('-', ','));
@@ -140,17 +140,17 @@ public class TestDiscoverySearchHelper {
   }
 
   private static List<VirtualFile> getAffectedFiles(String changeListName, Project project) {
-    final ChangeListManager changeListManager = ChangeListManager.getInstance(project);
+    ChangeListManager changeListManager = ChangeListManager.getInstance(project);
     if ("All".equals(changeListName)) {
       return changeListManager.getAffectedFiles();
     }
-    final LocalChangeList changeList = changeListManager.findChangeList(changeListName);
+    LocalChangeList changeList = changeListManager.findChangeList(changeListName);
     if (changeList != null) {
       List<VirtualFile> files = new ArrayList<>();
       for (Change change : changeList.getChanges()) {
-        final ContentRevision afterRevision = change.getAfterRevision();
+        ContentRevision afterRevision = change.getAfterRevision();
         if (afterRevision != null) {
-          final VirtualFile file = afterRevision.getFile().getVirtualFile();
+          VirtualFile file = afterRevision.getFile().getVirtualFile();
           if (file != null) {
             files.add(file);
           }
@@ -165,9 +165,9 @@ public class TestDiscoverySearchHelper {
   @Nullable
   private static LinkedHashSet<String> collectPatterns(PsiMethod psiMethod, String frameworkId) {
     LinkedHashSet<String> patterns = new LinkedHashSet<>();
-    final PsiClass containingClass = psiMethod.getContainingClass();
+    PsiClass containingClass = psiMethod.getContainingClass();
     if (containingClass != null) {
-      final String qualifiedName = containingClass.getQualifiedName();
+      String qualifiedName = containingClass.getQualifiedName();
       if (qualifiedName != null) {
         try {
           collectPatterns(psiMethod.getProject(), patterns, qualifiedName, psiMethod.getName(), frameworkId);

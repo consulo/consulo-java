@@ -82,7 +82,7 @@ public abstract class AbstractApplicationConfigurationProducer<T extends Applica
     }
 
     @Nullable
-    private static PsiMethod findMain(final PsiElement element) {
+    private static PsiMethod findMain( PsiElement element) {
         return ReadAction.compute(() -> {
             PsiElement target = element;
 

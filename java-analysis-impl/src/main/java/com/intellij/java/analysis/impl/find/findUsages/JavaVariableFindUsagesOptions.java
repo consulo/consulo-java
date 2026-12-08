@@ -17,12 +17,12 @@ public class JavaVariableFindUsagesOptions extends JavaFindUsagesOptions {
     isSearchForTextOccurrences = false;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (!super.equals(this)) return false;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final JavaVariableFindUsagesOptions that = (JavaVariableFindUsagesOptions)o;
+    JavaVariableFindUsagesOptions that = (JavaVariableFindUsagesOptions)o;
 
     if (isReadAccess != that.isReadAccess) return false;
     if (isWriteAccess != that.isWriteAccess) return false;

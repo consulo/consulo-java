@@ -23,7 +23,7 @@ public class IfCanBeSwitchFixTest extends IGQuickFixesTestCase {
   @Override
   public void setUp() throws Exception {
     super.setUp();
-    final IfCanBeSwitchInspection inspection = new IfCanBeSwitchInspection();
+    IfCanBeSwitchInspection inspection = new IfCanBeSwitchInspection();
     inspection.suggestIntSwitches = true;
     myFixture.enableInspections(inspection);
     myRelativePath = "migration/if_can_be_switch";

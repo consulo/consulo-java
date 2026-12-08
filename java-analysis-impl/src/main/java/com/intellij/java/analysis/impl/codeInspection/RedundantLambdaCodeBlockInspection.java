@@ -75,11 +75,11 @@ public class RedundantLambdaCodeBlockInspection extends BaseJavaBatchLocalInspec
       public void visitLambdaExpression(PsiLambdaExpression expression) {
         super.visitLambdaExpression(expression);
         if (PsiUtil.isLanguageLevel8OrHigher(expression)) {
-          final PsiElement body = expression.getBody();
-          final PsiExpression psiExpression = isCodeBlockRedundant(body);
+          PsiElement body = expression.getBody();
+          PsiExpression psiExpression = isCodeBlockRedundant(body);
           if (psiExpression != null) {
-            final PsiElement errorElement;
-            final PsiElement parent = psiExpression.getParent();
+            PsiElement errorElement;
+            PsiElement parent = psiExpression.getParent();
             if (parent instanceof PsiReturnStatement) {
               errorElement = parent.getFirstChild();
             } else {
@@ -97,16 +97,16 @@ public class RedundantLambdaCodeBlockInspection extends BaseJavaBatchLocalInspec
       PsiExpression psiExpression = LambdaUtil.extractSingleExpressionFromBody(body);
       if (psiExpression != null && !findCommentsOutsideExpression(body, psiExpression)) {
         if (LambdaUtil.isExpressionStatementExpression(psiExpression)) {
-          final PsiCall call = LambdaUtil.treeWalkUp(body);
+          PsiCall call = LambdaUtil.treeWalkUp(body);
           if (call != null && call.resolveMethod() != null) {
-            final int offsetInTopCall = body.getTextRange().getStartOffset() - call.getTextRange().getStartOffset();
+            int offsetInTopCall = body.getTextRange().getStartOffset() - call.getTextRange().getStartOffset();
             PsiCall copyCall = LambdaUtil.copyTopLevelCall(call);
             if (copyCall == null) {
               return null;
             }
-            final PsiCodeBlock codeBlock = PsiTreeUtil.getParentOfType(copyCall.findElementAt(offsetInTopCall), PsiCodeBlock.class);
+            PsiCodeBlock codeBlock = PsiTreeUtil.getParentOfType(copyCall.findElementAt(offsetInTopCall), PsiCodeBlock.class);
             if (codeBlock != null) {
-              final PsiElement parent = codeBlock.getParent();
+              PsiElement parent = codeBlock.getParent();
               if (parent instanceof PsiLambdaExpression) {
                 codeBlock.replace(psiExpression);
                 if (copyCall.resolveMethod() == null || ((PsiLambdaExpression) parent).getFunctionalInterfaceType() == null) {
@@ -123,7 +123,7 @@ public class RedundantLambdaCodeBlockInspection extends BaseJavaBatchLocalInspec
   }
 
   private static boolean findCommentsOutsideExpression(PsiElement body, PsiExpression psiExpression) {
-    final Collection<PsiComment> comments = PsiTreeUtil.findChildrenOfType(body, PsiComment.class);
+    Collection<PsiComment> comments = PsiTreeUtil.findChildrenOfType(body, PsiComment.class);
     for (PsiComment comment : comments) {
       if (!PsiTreeUtil.isAncestor(psiExpression, comment, true)) {
         return true;
@@ -140,11 +140,11 @@ public class RedundantLambdaCodeBlockInspection extends BaseJavaBatchLocalInspec
 
     @Override
     public void applyFix(Project project, ProblemDescriptor descriptor) {
-      final PsiElement element = descriptor.getPsiElement();
+      PsiElement element = descriptor.getPsiElement();
       if (element != null) {
-        final PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
+        PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
         if (lambdaExpression != null) {
-          final PsiElement body = lambdaExpression.getBody();
+          PsiElement body = lambdaExpression.getBody();
           if (body != null) {
             PsiExpression expression = LambdaUtil.extractSingleExpressionFromBody(body);
             if (expression != null) {

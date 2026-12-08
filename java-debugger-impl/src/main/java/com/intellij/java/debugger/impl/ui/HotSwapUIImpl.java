@@ -55,7 +55,7 @@ public class HotSwapUIImpl extends HotSwapUI {
     protected boolean myPerformHotswapAfterThisCompilation = true;
 
     @Inject
-    public HotSwapUIImpl(final Project project) {
+    public HotSwapUIImpl( Project project) {
         myProject = project;
     }
 
@@ -110,13 +110,13 @@ public class HotSwapUIImpl extends HotSwapUI {
                 Project project = (Project) myProject;
 
                 if (myModifiedClasses.isEmpty()) {
-                    final String message = JavaDebuggerLocalize.statusHotswapUptodate().get();
+                    String message = JavaDebuggerLocalize.statusHotswapUptodate().get();
                     HotSwapProgressImpl.NOTIFICATION_GROUP.createNotification(message, NotificationType.INFORMATION).notify(project);
                     return;
                 }
 
                 if (shouldAskBeforeHotswap && !DebuggerSettings.RUN_HOTSWAP_ALWAYS.equals(runHotswap)) {
-                    final RunHotswapDialog dialog = new RunHotswapDialog(project, sessions, shouldDisplayHangWarning);
+                    RunHotswapDialog dialog = new RunHotswapDialog(project, sessions, shouldDisplayHangWarning);
                     dialog.show();
                     if (!dialog.isOK()) {
                         for (DebuggerSession session : myModifiedClasses.keySet()) {
@@ -124,7 +124,7 @@ public class HotSwapUIImpl extends HotSwapUI {
                         }
                         return;
                     }
-                    final Set<DebuggerSession> toReload = new HashSet<>(dialog.getSessionsToReload());
+                    Set<DebuggerSession> toReload = new HashSet<>(dialog.getSessionsToReload());
                     for (DebuggerSession session : myModifiedClasses.keySet()) {
                         if (!toReload.contains(session)) {
                             session.setModifiedClassesScanRequired(true);
@@ -135,7 +135,7 @@ public class HotSwapUIImpl extends HotSwapUI {
                 }
                 else {
                     if (shouldDisplayHangWarning) {
-                        final int answer = Messages.showCheckboxMessageDialog(
+                        int answer = Messages.showCheckboxMessageDialog(
                             DebuggerBundle.message("hotswap.dialog.hang.warning"),
                             DebuggerBundle.message("hotswap.dialog.title"),
                             new String[]{
@@ -176,7 +176,7 @@ public class HotSwapUIImpl extends HotSwapUI {
     }
 
     @Override
-    public void reloadChangedClasses(final DebuggerSession session, boolean compileBeforeHotswap) {
+    public void reloadChangedClasses( DebuggerSession session, boolean compileBeforeHotswap) {
         dontAskHotswapAfterThisCompilation();
         if (compileBeforeHotswap) {
             CompilerManager.getInstance(session.getProject()).make(null);

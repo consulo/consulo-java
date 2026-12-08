@@ -61,7 +61,7 @@ class TailRecursion
     public Something getSomething() {
         if (something == null) {
             if (isDuplicate()) {
-                final TailRecursion recursion = getOriginal();
+                TailRecursion recursion = getOriginal();
                 return recursion.getSomething();
             } else {
                 something = new Something();

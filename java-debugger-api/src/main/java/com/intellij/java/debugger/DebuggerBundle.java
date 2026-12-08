@@ -29,13 +29,13 @@ import com.intellij.java.execution.configurations.RemoteConnection;
 public class DebuggerBundle extends AbstractBundle
 {
 	@Deprecated
-	public static String getAddressDisplayName(final RemoteConnection connection)
+	public static String getAddressDisplayName( RemoteConnection connection)
 	{
 		return DebuggerUtils.getAddressDisplayName(connection);
 	}
 
 	@Deprecated
-	public static String getTransportName(final RemoteConnection connection)
+	public static String getTransportName( RemoteConnection connection)
 	{
 		return DebuggerUtils.getTransportName(connection).get();
 	}

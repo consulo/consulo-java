@@ -47,35 +47,35 @@ public class JavaModifierListElementType extends JavaStubElementType<PsiModifier
   }
 
   @Override
-  public PsiModifierList createPsi(final PsiModifierListStub stub) {
+  public PsiModifierList createPsi( PsiModifierListStub stub) {
     return getPsiFactory(stub).createModifierList(stub);
   }
 
   @Override
-  public PsiModifierList createPsi(final ASTNode node) {
+  public PsiModifierList createPsi( ASTNode node) {
     return new PsiModifierListImpl(node);
   }
 
   @Override
-  public PsiModifierListStub createStub(final LighterAST tree, final LighterASTNode node, final StubElement parentStub) {
+  public PsiModifierListStub createStub( LighterAST tree, LighterASTNode node, StubElement parentStub) {
     return new PsiModifierListStubImpl(parentStub, RecordUtil.packModifierList(tree, node));
   }
 
   @Override
-  public void serialize(final PsiModifierListStub stub, final StubOutputStream dataStream) throws IOException {
+  public void serialize( PsiModifierListStub stub, StubOutputStream dataStream) throws IOException {
     dataStream.writeVarInt(stub.getModifiersMask());
   }
 
   @Override
-  public boolean shouldCreateStub(final ASTNode node) {
-    final IElementType parentType = node.getTreeParent().getElementType();
+  public boolean shouldCreateStub( ASTNode node) {
+    IElementType parentType = node.getTreeParent().getElementType();
     return shouldCreateStub(parentType);
   }
 
   @Override
-  public boolean shouldCreateStub(final LighterAST tree, final LighterASTNode node, final StubElement parentStub) {
-    final LighterASTNode parent = tree.getParent(node);
-    final IElementType parentType = parent != null ? parent.getTokenType() : null;
+  public boolean shouldCreateStub( LighterAST tree, LighterASTNode node, StubElement parentStub) {
+    LighterASTNode parent = tree.getParent(node);
+    IElementType parentType = parent != null ? parent.getTokenType() : null;
     return shouldCreateStub(parentType);
   }
 
@@ -86,11 +86,11 @@ public class JavaModifierListElementType extends JavaStubElementType<PsiModifier
   }
 
   @Override
-  public PsiModifierListStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException {
+  public PsiModifierListStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException {
     return new PsiModifierListStubImpl(parentStub, dataStream.readVarInt());
   }
 
   @Override
-  public void indexStub(final PsiModifierListStub stub, final IndexSink sink) {
+  public void indexStub( PsiModifierListStub stub, IndexSink sink) {
   }
 }

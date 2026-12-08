@@ -48,15 +48,15 @@ public class DeclarationParser {
 
   private final JavaParser myParser;
 
-  public DeclarationParser(final JavaParser javaParser) {
+  public DeclarationParser( JavaParser javaParser) {
     myParser = javaParser;
   }
 
-  public void parseClassBodyWithBraces(final PsiBuilder builder, final boolean isAnnotation, final boolean isEnum) {
+  public void parseClassBodyWithBraces( PsiBuilder builder, boolean isAnnotation, boolean isEnum) {
     assert builder.getTokenType() == JavaTokenType.LBRACE : builder.getTokenType();
     builder.advanceLexer();
 
-    final PsiBuilder builderWrapper = braceMatchingBuilder(builder);
+    PsiBuilder builderWrapper = braceMatchingBuilder(builder);
     if (isEnum) {
       parseEnumConstants(builderWrapper);
     }
@@ -70,13 +70,13 @@ public class DeclarationParser {
                                                   boolean isAnnotation,
                                                   Context context) {
     IElementType keywordTokenType = builder.getTokenType();
-    final boolean isRecord = isRecordToken(builder, keywordTokenType);
+    boolean isRecord = isRecordToken(builder, keywordTokenType);
     if (isRecord) {
       if (builder.lookAhead(1) != JavaTokenType.IDENTIFIER) {
         declaration.drop();
         return null;
       }
-      final IElementType afterIdent = builder.lookAhead(2);
+      IElementType afterIdent = builder.lookAhead(2);
       // No parser recovery for local records without < or ( to support light stubs
       // (look at com.intellij.psi.impl.source.JavaLightStubBuilder.CodeBlockVisitor.visit)
       if (context == Context.CODE_BLOCK && afterIdent != JavaTokenType.LPARENTH && afterIdent != JavaTokenType.LT) {
@@ -91,7 +91,7 @@ public class DeclarationParser {
     }
     assert ElementType.CLASS_KEYWORD_BIT_SET.contains(keywordTokenType) : keywordTokenType;
     builder.advanceLexer();
-    final boolean isEnum = (keywordTokenType == JavaTokenType.ENUM_KEYWORD);
+    boolean isEnum = (keywordTokenType == JavaTokenType.ENUM_KEYWORD);
 
     if (!expect(builder, JavaTokenType.IDENTIFIER)) {
       error(builder, JavaErrorBundle.message("expected.identifier"));
@@ -99,7 +99,7 @@ public class DeclarationParser {
       return null;
     }
 
-    final ReferenceParser refParser = myParser.getReferenceParser();
+    ReferenceParser refParser = myParser.getReferenceParser();
     refParser.parseTypeParameters(builder);
 
     if (builder.getTokenType() == JavaTokenType.LPARENTH) {
@@ -116,7 +116,7 @@ public class DeclarationParser {
     }
 
     if (builder.getTokenType() != JavaTokenType.LBRACE) {
-      final PsiBuilder.Marker error = builder.mark();
+      PsiBuilder.Marker error = builder.mark();
       while (BEFORE_LBRACE_ELEMENTS_SET.contains(builder.getTokenType())) {
         builder.advanceLexer();
       }
@@ -131,8 +131,8 @@ public class DeclarationParser {
       boolean declarationsAfterEnd = false;
 
       while (builder.getTokenType() != null && builder.getTokenType() != JavaTokenType.RBRACE) {
-        final PsiBuilder.Marker position = builder.mark();
-        final PsiBuilder.Marker extra = parse(builder, Context.CLASS);
+        PsiBuilder.Marker position = builder.mark();
+        PsiBuilder.Marker extra = parse(builder, Context.CLASS);
         if (extra != null && AFTER_END_DECLARATION_SET.contains(exprType(extra))) {
           if (!declarationsAfterEnd) {
             error(builder, JavaErrorBundle.message("expected.class.or.interface"), extra);
@@ -155,7 +155,7 @@ public class DeclarationParser {
     return declaration;
   }
 
-  private void parseEnumConstants(final PsiBuilder builder) {
+  private void parseEnumConstants( PsiBuilder builder) {
     boolean first = true;
     while (builder.getTokenType() != null) {
       if (expect(builder, JavaTokenType.SEMICOLON)) {
@@ -186,8 +186,8 @@ public class DeclarationParser {
     }
   }
 
-  public PsiBuilder.@Nullable Marker parseEnumConstant(final PsiBuilder builder) {
-    final PsiBuilder.Marker constant = builder.mark();
+  public PsiBuilder.@Nullable Marker parseEnumConstant( PsiBuilder builder) {
+    PsiBuilder.Marker constant = builder.mark();
 
     parseModifierList(builder);
 
@@ -200,7 +200,7 @@ public class DeclarationParser {
       }
 
       if (builder.getTokenType() == JavaTokenType.LBRACE) {
-        final PsiBuilder.Marker constantInit = builder.mark();
+        PsiBuilder.Marker constantInit = builder.mark();
         parseClassBodyWithBraces(builder, false, false);
         done(constantInit, JavaElementType.ENUM_CONSTANT_INITIALIZER, builder);
       }
@@ -214,12 +214,12 @@ public class DeclarationParser {
     }
   }
 
-  public void parseClassBodyDeclarations(final PsiBuilder builder, final boolean isAnnotation) {
-    final Context context = isAnnotation ? Context.ANNOTATION_INTERFACE : Context.CLASS;
+  public void parseClassBodyDeclarations( PsiBuilder builder, boolean isAnnotation) {
+    Context context = isAnnotation ? Context.ANNOTATION_INTERFACE : Context.CLASS;
 
     PsiBuilder.Marker invalidElements = null;
     while (true) {
-      final IElementType tokenType = builder.getTokenType();
+      IElementType tokenType = builder.getTokenType();
       if (tokenType == null || tokenType == JavaTokenType.RBRACE) {
         break;
       }
@@ -233,7 +233,7 @@ public class DeclarationParser {
         continue;
       }
 
-      final PsiBuilder.Marker declaration = parse(builder, context);
+      PsiBuilder.Marker declaration = parse(builder, context);
       if (declaration != null) {
         if (invalidElements != null) {
           invalidElements.errorBefore(JavaErrorBundle.message("unexpected.token"), declaration);
@@ -247,7 +247,7 @@ public class DeclarationParser {
       }
 
       // adding a reference, not simple tokens allows "Browse ..." to work well
-      final PsiBuilder.Marker ref = myParser.getReferenceParser().parseJavaCodeReference(builder, true, true, false, false);
+      PsiBuilder.Marker ref = myParser.getReferenceParser().parseJavaCodeReference(builder, true, true, false, false);
       if (ref == null) {
         builder.advanceLexer();
       }
@@ -258,7 +258,7 @@ public class DeclarationParser {
     }
   }
 
-  public PsiBuilder.@Nullable Marker parse(final PsiBuilder builder, final Context context) {
+  public PsiBuilder.@Nullable Marker parse( PsiBuilder builder, Context context) {
     IElementType tokenType = builder.getTokenType();
     if (tokenType == null) return null;
 
@@ -280,15 +280,15 @@ public class DeclarationParser {
       }
     }
 
-    final PsiBuilder.Marker declaration = builder.mark();
-    final int declarationStart = builder.getCurrentOffset();
+    PsiBuilder.Marker declaration = builder.mark();
+    int declarationStart = builder.getCurrentOffset();
 
-    final Pair<PsiBuilder.Marker, Boolean> modListInfo = parseModifierList(builder);
-    final PsiBuilder.Marker modList = modListInfo.first;
+    Pair<PsiBuilder.Marker, Boolean> modListInfo = parseModifierList(builder);
+    PsiBuilder.Marker modList = modListInfo.first;
 
     if (expect(builder, JavaTokenType.AT)) {
       if (builder.getTokenType() == JavaTokenType.INTERFACE_KEYWORD) {
-        final PsiBuilder.Marker result = parseClassFromKeyword(builder, declaration, true, context);
+        PsiBuilder.Marker result = parseClassFromKeyword(builder, declaration, true, context);
         return result != null ? result : modList;
       }
       else {
@@ -297,7 +297,7 @@ public class DeclarationParser {
       }
     }
     if (ElementType.CLASS_KEYWORD_BIT_SET.contains(builder.getTokenType()) || isRecordToken(builder, builder.getTokenType())) {
-      final PsiBuilder.Marker result = parseClassFromKeyword(builder, declaration, false, context);
+      PsiBuilder.Marker result = parseClassFromKeyword(builder, declaration, false, context);
       return result != null ? result : modList;
     }
 
@@ -442,12 +442,12 @@ public class DeclarationParser {
     return isNonSealed;
   }
 
-  public Pair<PsiBuilder.Marker, Boolean> parseModifierList(final PsiBuilder builder) {
+  public Pair<PsiBuilder.Marker, Boolean> parseModifierList( PsiBuilder builder) {
     return parseModifierList(builder, ElementType.MODIFIER_BIT_SET);
   }
 
-  public Pair<PsiBuilder.Marker, Boolean> parseModifierList(final PsiBuilder builder, final TokenSet modifiers) {
-    final PsiBuilder.Marker modList = builder.mark();
+  public Pair<PsiBuilder.Marker, Boolean> parseModifierList( PsiBuilder builder, TokenSet modifiers) {
+    PsiBuilder.Marker modList = builder.mark();
     boolean isEmpty = true;
 
     while (true) {
@@ -562,26 +562,26 @@ public class DeclarationParser {
   }
 
   private void parseElementList(PsiBuilder builder, ListType type) {
-    final boolean lambda = (type == ListType.LAMBDA_TYPED || type == ListType.LAMBDA_UNTYPED);
-    final boolean resources = (type == ListType.RESOURCE);
-    final PsiBuilder.Marker elementList = builder.mark();
-    final boolean leftParenth = expect(builder, JavaTokenType.LPARENTH);
+    boolean lambda = (type == ListType.LAMBDA_TYPED || type == ListType.LAMBDA_UNTYPED);
+    boolean resources = (type == ListType.RESOURCE);
+    PsiBuilder.Marker elementList = builder.mark();
+    boolean leftParenth = expect(builder, JavaTokenType.LPARENTH);
     assert lambda || leftParenth : builder.getTokenType();
 
-    final IElementType delimiter = resources ? JavaTokenType.SEMICOLON : JavaTokenType.COMMA;
-    final String noDelimiterMsg = resources ? "expected.semicolon" : "expected.comma";
-    final String noElementMsg = resources ? "expected.resource" : "expected.parameter";
+    IElementType delimiter = resources ? JavaTokenType.SEMICOLON : JavaTokenType.COMMA;
+    String noDelimiterMsg = resources ? "expected.semicolon" : "expected.comma";
+    String noElementMsg = resources ? "expected.resource" : "expected.parameter";
 
     PsiBuilder.Marker invalidElements = null;
     String errorMessage = null;
     boolean delimiterExpected = false;
     boolean noElements = true;
     while (true) {
-      final IElementType tokenType = builder.getTokenType();
+      IElementType tokenType = builder.getTokenType();
       if (tokenType == null || PARAM_LIST_STOPPERS.contains(tokenType)) {
-        final boolean noLastElement = !delimiterExpected && (!noElements && !resources || noElements && resources);
+        boolean noLastElement = !delimiterExpected && (!noElements && !resources || noElements && resources);
         if (noLastElement) {
-          final String key = lambda ? "expected.parameter" : "expected.identifier.or.type";
+          String key = lambda ? "expected.parameter" : "expected.identifier.or.type";
           error(builder, JavaErrorBundle.message(key));
         }
         if (tokenType == JavaTokenType.RPARENTH) {
@@ -617,7 +617,7 @@ public class DeclarationParser {
         }
       }
       else {
-        final PsiBuilder.Marker listElement =
+        PsiBuilder.Marker listElement =
           type == ListType.RECORD_COMPONENTS ? parseParameterOrRecordComponent(builder, true, false, false, false) :
             resources ? parseResource(builder) :
               lambda ? parseLambdaParameter(builder, type == ListType.LAMBDA_TYPED) :
@@ -649,7 +649,7 @@ public class DeclarationParser {
       }
 
       // adding a reference, not simple tokens allows "Browse .." to work well
-      final PsiBuilder.Marker ref = myParser.getReferenceParser().parseJavaCodeReference(builder, true, true, false, false);
+      PsiBuilder.Marker ref = myParser.getReferenceParser().parseJavaCodeReference(builder, true, true, false, false);
       if (ref == null && builder.getTokenType() != null) {
         builder.advanceLexer();
       }
@@ -771,7 +771,7 @@ public class DeclarationParser {
                                                       PsiBuilder.Marker declaration,
                                                       int declarationStart,
                                                       Context context) {
-    final IElementType varType;
+    IElementType varType;
     if (context == Context.CLASS || context == Context.ANNOTATION_INTERFACE || context == Context.FILE) {
       varType = JavaElementType.FIELD;
     }
@@ -797,7 +797,7 @@ public class DeclarationParser {
       }
 
       if (expect(builder, JavaTokenType.EQ)) {
-        final PsiBuilder.Marker expr = myParser.getExpressionParser().parse(builder);
+        PsiBuilder.Marker expr = myParser.getExpressionParser().parse(builder);
         if (expr != null) {
           shouldRollback = false;
         }
@@ -830,13 +830,13 @@ public class DeclarationParser {
     else {
       // special treatment (see DeclarationParserTest.testMultiLineUnclosed())
       if (!builder.eof() && shouldRollback) {
-        final CharSequence text = builder.getOriginalText();
-        final int spaceEnd = builder.getCurrentOffset();
-        final int spaceStart = CharArrayUtil.shiftBackward(text, spaceEnd - 1, WHITESPACES);
-        final int lineStart = CharArrayUtil.shiftBackwardUntil(text, spaceEnd, LINE_ENDS);
+        CharSequence text = builder.getOriginalText();
+        int spaceEnd = builder.getCurrentOffset();
+        int spaceStart = CharArrayUtil.shiftBackward(text, spaceEnd - 1, WHITESPACES);
+        int lineStart = CharArrayUtil.shiftBackwardUntil(text, spaceEnd, LINE_ENDS);
 
         if (declarationStart < lineStart && lineStart < spaceStart) {
-          final int newBufferEnd = CharArrayUtil.shiftForward(text, lineStart, WHITESPACES);
+          int newBufferEnd = CharArrayUtil.shiftForward(text, lineStart, WHITESPACES);
           declaration.rollbackTo();
           return parse(stoppingBuilder(builder, newBufferEnd), context);
         }
@@ -895,11 +895,11 @@ public class DeclarationParser {
     return paired;
   }
 
-  public PsiBuilder.@Nullable Marker parseAnnotations(final PsiBuilder builder) {
+  public PsiBuilder.@Nullable Marker parseAnnotations( PsiBuilder builder) {
     PsiBuilder.Marker firstAnno = null;
 
     while (builder.getTokenType() == JavaTokenType.AT) {
-      final PsiBuilder.Marker anno = parseAnnotation(builder);
+      PsiBuilder.Marker anno = parseAnnotation(builder);
       if (firstAnno == null) {
         firstAnno = anno;
       }
@@ -908,9 +908,9 @@ public class DeclarationParser {
     return firstAnno;
   }
 
-  public PsiBuilder.Marker parseAnnotation(final PsiBuilder builder) {
+  public PsiBuilder.Marker parseAnnotation( PsiBuilder builder) {
     assert builder.getTokenType() == JavaTokenType.AT : builder.getTokenType();
-    final PsiBuilder.Marker anno = builder.mark();
+    PsiBuilder.Marker anno = builder.mark();
     builder.advanceLexer();
 
     PsiBuilder.Marker classRef = null;
@@ -927,7 +927,7 @@ public class DeclarationParser {
     return anno;
   }
 
-  private void parseAnnotationParameterList(final PsiBuilder builder) {
+  private void parseAnnotationParameterList( PsiBuilder builder) {
     PsiBuilder.Marker list = builder.mark();
 
     if (!expect(builder, JavaTokenType.LPARENTH)) {
@@ -940,12 +940,12 @@ public class DeclarationParser {
       return;
     }
 
-    final boolean isFirstParamNamed = parseAnnotationParameter(builder, true);
+    boolean isFirstParamNamed = parseAnnotationParameter(builder, true);
     boolean isFirstParamWarned = false;
 
     boolean afterBad = false;
     while (true) {
-      final IElementType tokenType = builder.getTokenType();
+      IElementType tokenType = builder.getTokenType();
       if (tokenType == null) {
         error(builder, JavaErrorBundle.message("expected.parameter"));
         break;
@@ -954,10 +954,10 @@ public class DeclarationParser {
         break;
       }
       else if (tokenType == JavaTokenType.COMMA) {
-        final PsiBuilder.Marker errorStart = builder.mark();
-        final PsiBuilder.Marker errorEnd = builder.mark();
+        PsiBuilder.Marker errorStart = builder.mark();
+        PsiBuilder.Marker errorEnd = builder.mark();
         builder.advanceLexer();
-        final boolean hasParamName = parseAnnotationParameter(builder, false);
+        boolean hasParamName = parseAnnotationParameter(builder, false);
         if (!isFirstParamNamed && hasParamName && !isFirstParamWarned) {
           errorStart.errorBefore(JavaErrorBundle.message("annotation.name.is.missing"), errorEnd);
           isFirstParamWarned = true;
@@ -981,7 +981,7 @@ public class DeclarationParser {
     done(list, JavaElementType.ANNOTATION_PARAMETER_LIST, builder);
   }
 
-  private boolean parseAnnotationParameter(final PsiBuilder builder, final boolean mayBeSimple) {
+  private boolean parseAnnotationParameter( PsiBuilder builder, boolean mayBeSimple) {
     PsiBuilder.Marker pair = builder.mark();
 
     if (mayBeSimple) {
@@ -995,7 +995,7 @@ public class DeclarationParser {
       pair = builder.mark();
     }
 
-    final boolean hasName = expectOrError(builder, JavaTokenType.IDENTIFIER, "expected.identifier");
+    boolean hasName = expectOrError(builder, JavaTokenType.IDENTIFIER, "expected.identifier");
 
     expectOrError(builder, JavaTokenType.EQ, "expected.eq");
 

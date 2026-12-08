@@ -260,7 +260,7 @@ public class PsiImplUtil {
         }
 
         if (fromBody) {
-            final PsiParameter[] parameters = element.getParameterList().getParameters();
+            PsiParameter[] parameters = element.getParameterList().getParameters();
             for (PsiParameter parameter : parameters) {
                 if (parameter.isUnnamed() &&
                     !Boolean.TRUE.equals(processor.getHint(ElementClassHint.PROCESS_UNNAMED_VARIABLES))) {
@@ -282,7 +282,7 @@ public class PsiImplUtil {
         ResolveState state,
         PsiElement lastParent
     ) {
-        final ElementClassHint hint = processor.getHint(ElementClassHint.KEY);
+        ElementClassHint hint = processor.getHint(ElementClassHint.KEY);
         if (hint != null && !hint.shouldProcess(ElementClassHint.DeclarationKind.VARIABLE)) {
             return true;
         }

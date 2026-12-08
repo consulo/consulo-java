@@ -7,14 +7,14 @@ public class ThisEscapedInConstructorInspection{
     private boolean foo = Testing.foo(ThisEscapedInConstructorInspection.this, this);
 
     {
-        final NoEscape escape = new NoEscape(this); // safe
+        NoEscape escape = new NoEscape(this); // safe
         new NoEscape(null).field = this; // safe
         System.out.println(this);
     }
 
     public ThisEscapedInConstructorInspection(){
         super();
-        final List list = new ArrayList(3);
+        List list = new ArrayList(3);
         list.add(this); //escape
         new Testing().boom = this; // escape
     }

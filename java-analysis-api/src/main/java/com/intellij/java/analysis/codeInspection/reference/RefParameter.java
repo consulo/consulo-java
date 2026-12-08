@@ -64,7 +64,7 @@ public interface RefParameter extends RefJavaElement
 	 * @param forWriting true if the parameter is marked as referenced for writing, false
 	 *                   otherwise.
 	 */
-	void parameterReferenced(final boolean forWriting);
+	void parameterReferenced( boolean forWriting);
 
 	@Override
 	@Nullable

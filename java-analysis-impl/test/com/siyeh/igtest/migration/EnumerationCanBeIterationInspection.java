@@ -36,7 +36,7 @@ public class EnumerationCanBeIterationInspection {
 
     public void before(Vector<String> vector) {
 
-        final Enumeration<String> iterator = vector.elements();
+        Enumeration<String> iterator = vector.elements();
         while (iterator.hasMoreElements()) {
             String s = iterator.nextElement();
         }

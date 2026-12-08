@@ -75,13 +75,13 @@ public class FilterPattern
 		{
 			return true;
 		}
-		final Pattern fieldNamePattern = getFieldNamePattern();
+		Pattern fieldNamePattern = getFieldNamePattern();
 		if((fieldNamePattern != null) && fieldNamePattern.matcher(field.getName()).matches())
 		{
 			return true;
 		}
-		final String typeText = field.getType().getCanonicalText();
-		final Pattern fieldTypePattern = getFieldTypePattern();
+		String typeText = field.getType().getCanonicalText();
+		Pattern fieldTypePattern = getFieldTypePattern();
 		if((fieldTypePattern != null) && fieldTypePattern.matcher(typeText).matches())
 		{
 			return true;
@@ -95,19 +95,19 @@ public class FilterPattern
 
 	public boolean methodMatches(PsiMethod method)
 	{
-		final String methodName = method.getName();
-		final Pattern methodNamePattern = getMethodNamePattern();
+		String methodName = method.getName();
+		Pattern methodNamePattern = getMethodNamePattern();
 		if((methodNamePattern != null) && methodNamePattern.matcher(methodName).matches())
 		{
 			return true;
 		}
-		final PsiType returnType = method.getReturnType();
+		PsiType returnType = method.getReturnType();
 		if(returnType == null)
 		{
 			return false;
 		}
-		final Pattern patternTypePattern = getMethodTypePattern();
-		final String methodType = returnType.getCanonicalText();
+		Pattern patternTypePattern = getMethodTypePattern();
+		String methodType = returnType.getCanonicalText();
 		return (patternTypePattern != null) && methodTypePattern.matcher(methodType).matches();
 	}
 

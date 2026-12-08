@@ -89,14 +89,14 @@ public class ProcessorProfilePanel extends JPanel {
     {
       myRbRelativeToContentRoot = new JRadioButton("Module content root");
       myRbRelativeToOutputRoot = new JRadioButton("Module output directory");
-      final ButtonGroup group = new ButtonGroup();
+      ButtonGroup group = new ButtonGroup();
       group.add(myRbRelativeToContentRoot);
       group.add(myRbRelativeToOutputRoot);
     }
 
     myProcessorPathField = new TextFieldWithBrowseButton(new ActionListener() {
       public void actionPerformed(ActionEvent e) {
-        final FileChooserDescriptor descriptor = FileChooserDescriptorFactory.createAllButJarContentsDescriptor();
+        FileChooserDescriptor descriptor = FileChooserDescriptorFactory.createAllButJarContentsDescriptor();
         FileChooserFactory.getInstance()
           .newBuilder(descriptor)
           .project(myProject)
@@ -106,7 +106,7 @@ public class ProcessorProfilePanel extends JPanel {
             if (paths == null) {
               return;
             }
-            final StringBuilder builder = new StringBuilder();
+            StringBuilder builder = new StringBuilder();
             for (Path path : paths) {
               if (builder.length() > 0) {
                 builder.append(File.pathSeparator);
@@ -209,9 +209,9 @@ public class ProcessorProfilePanel extends JPanel {
     (config.isObtainProcessorsFromClasspath()? myRbClasspath : myRbProcessorsPath).setSelected(true);
     myProcessorPathField.setText(FileUtil.toSystemDependentName(config.getProcessorPath()));
 
-    final String productionDirName = config.getGeneratedSourcesDirectoryName(false);
+    String productionDirName = config.getGeneratedSourcesDirectoryName(false);
     myGeneratedProductionDirField.setText(productionDirName != null? productionDirName.trim() : "");
-    final String testsDirName = config.getGeneratedSourcesDirectoryName(true);
+    String testsDirName = config.getGeneratedSourcesDirectoryName(true);
     myGeneratedTestsDirField.setText(testsDirName != null? testsDirName.trim() : "");
     if (config.isOutputRelativeToContentRoot()) {
       myRbRelativeToContentRoot.setSelected(true);
@@ -230,9 +230,9 @@ public class ProcessorProfilePanel extends JPanel {
     profile.setObtainProcessorsFromClasspath(myRbClasspath.isSelected());
     profile.setProcessorPath(myProcessorPathField.getText().trim());
 
-    final String productionDir = myGeneratedProductionDirField.getText().trim();
+    String productionDir = myGeneratedProductionDirField.getText().trim();
     profile.setGeneratedSourcesDirectoryName(StringUtil.isEmpty(productionDir)? null : productionDir, false);
-    final String testsDir = myGeneratedTestsDirField.getText().trim();
+    String testsDir = myGeneratedTestsDirField.getText().trim();
     profile.setGeneratedSourcesDirectoryName(StringUtil.isEmpty(testsDir)? null : testsDir, true);
 
     profile.setOutputRelativeToContentRoot(myRbRelativeToContentRoot.isSelected());
@@ -254,11 +254,11 @@ public class ProcessorProfilePanel extends JPanel {
       .setAddAction(new AnActionButtonRunnable() {
         @Override
         public void run(AnActionButton anActionButton) {
-          final TableCellEditor cellEditor = table.getCellEditor();
+          TableCellEditor cellEditor = table.getCellEditor();
           if (cellEditor != null) {
             cellEditor.stopCellEditing();
           }
-          final TableModel model = table.getModel();
+          TableModel model = table.getModel();
           ((EditableModel)model).addRow();
           TableUtil.editCellAt(table, model.getRowCount() - 1, 0);
         }
@@ -267,8 +267,8 @@ public class ProcessorProfilePanel extends JPanel {
   }
 
   private void updateEnabledState() {
-   final boolean enabled = myCbEnableProcessing.isSelected();
-    final boolean useProcessorpath = !myRbClasspath.isSelected();
+   boolean enabled = myCbEnableProcessing.isSelected();
+    boolean useProcessorpath = !myRbClasspath.isSelected();
     myRbClasspath.setEnabled(enabled);
     myRbProcessorsPath.setEnabled(enabled);
     myProcessorPathField.setEnabled(enabled && useProcessorpath);
@@ -286,17 +286,17 @@ public class ProcessorProfilePanel extends JPanel {
     myOptionsTablePanel.setEnabled(enabled);
   }
 
-  private static void updateTable(final JPanel tablePanel, final JBTable table, boolean enabled) {
-    final AnActionButton addButton = ToolbarDecorator.findAddButton(tablePanel);
+  private static void updateTable( JPanel tablePanel, JBTable table, boolean enabled) {
+    AnActionButton addButton = ToolbarDecorator.findAddButton(tablePanel);
     if (addButton != null) {
       addButton.setEnabled(enabled);
     }
-    final AnActionButton removeButton = ToolbarDecorator.findRemoveButton(tablePanel);
+    AnActionButton removeButton = ToolbarDecorator.findRemoveButton(tablePanel);
     if (removeButton != null) {
       removeButton.setEnabled(enabled && table.getSelectedRow() >= 0);
     }
     table.setEnabled(enabled);
-    final JTableHeader header = table.getTableHeader();
+    JTableHeader header = table.getTableHeader();
     if (header != null) {
       header.repaint();
     }
@@ -366,7 +366,7 @@ public class ProcessorProfilePanel extends JPanel {
 
     public void addRow() {
       myRows.add(new KeyValuePair());
-      final int index = myRows.size() - 1;
+      int index = myRows.size() - 1;
       fireTableRowsInserted(index, index);
     }
 
@@ -387,7 +387,7 @@ public class ProcessorProfilePanel extends JPanel {
     }
 
     public void clear() {
-      final int count = myRows.size();
+      int count = myRows.size();
       if (count > 0) {
         myRows.clear();
         fireTableRowsDeleted(0, count-1);
@@ -395,7 +395,7 @@ public class ProcessorProfilePanel extends JPanel {
     }
 
     public Map<String, String> getOptions() {
-      final Map<String, String> map = new HashMap<String, String>();
+      Map<String, String> map = new HashMap<String, String>();
       for (KeyValuePair pair : myRows) {
         map.put(pair.key.trim(), pair.value.trim());
       }
@@ -477,7 +477,7 @@ public class ProcessorProfilePanel extends JPanel {
 
     public void addRow() {
       myRows.add("");
-      final int index = myRows.size() - 1;
+      int index = myRows.size() - 1;
       fireTableRowsInserted(index, index);
     }
 
@@ -497,7 +497,7 @@ public class ProcessorProfilePanel extends JPanel {
     }
 
     public void clear() {
-      final int count = myRows.size();
+      int count = myRows.size();
       if (count > 0) {
         myRows.clear();
         fireTableRowsDeleted(0, count-1);
@@ -505,7 +505,7 @@ public class ProcessorProfilePanel extends JPanel {
     }
 
     public Collection<String> getProcessors() {
-      final Set<String> set = new HashSet<String>();
+      Set<String> set = new HashSet<String>();
       for (String row : myRows) {
         if (row != null) {
           set.add(row.trim());

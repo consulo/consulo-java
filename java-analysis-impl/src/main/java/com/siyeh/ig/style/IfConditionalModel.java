@@ -130,7 +130,7 @@ public final class IfConditionalModel extends ConditionalModel {
     if (thenExpression == null || thenExpression.getOperationTokenType() != JavaTokenType.EQ) return null;
     PsiExpression thenRhs = thenExpression.getRExpression();
     if (thenRhs == null) return null;
-    final ReadBeforeWrittenVisitor visitor = new ReadBeforeWrittenVisitor(local);
+    ReadBeforeWrittenVisitor visitor = new ReadBeforeWrittenVisitor(local);
     condition.accept(visitor);
     thenRhs.accept(visitor);
     if (visitor.isReadBeforeWritten()) return null;
@@ -178,7 +178,7 @@ public final class IfConditionalModel extends ConditionalModel {
     IElementType thenTokenType = thenExpression.getOperationTokenType();
     IElementType elseTokenType = elseExpression.getOperationTokenType();
     if (!explicit && !thenTokenType.equals(JavaTokenType.EQ)) return null;
-    final boolean operationIsOpposite = areOppositeAssignmentTokens(thenTokenType, elseTokenType);
+    boolean operationIsOpposite = areOppositeAssignmentTokens(thenTokenType, elseTokenType);
     // Will be warned about equivalent if branches; no need to add ?: warning as well
     if (!operationIsOpposite && EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(thenRhs, elseRhs)) return null;
     if (!(thenTokenType.equals(elseTokenType) || operationIsOpposite)) return null;
@@ -188,17 +188,17 @@ public final class IfConditionalModel extends ConditionalModel {
     if (!EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(thenLhs, elseLhs)) return null;
     PsiType type = thenLhs.getType();
     if (type == null) return null;
-    final PsiExpression resultElseRhs = getResultElseRhs(elseRhs, operationIsOpposite);
+    PsiExpression resultElseRhs = getResultElseRhs(elseRhs, operationIsOpposite);
     if (!explicit && !ExpressionUtils.isSafelyRecomputableExpression(elseRhs)) return null;
     return new IfConditionalModel(condition, thenRhs, resultElseRhs, thenBranch, elseBranch, type);
   }
 
   private static PsiExpression getResultElseRhs(PsiExpression elseRhs, boolean operationIsOpposite) {
     if (!operationIsOpposite) return elseRhs;
-    final PsiElementFactory factory = JavaPsiFacade.getElementFactory(elseRhs.getProject());
-    final String elseRhsText;
+    PsiElementFactory factory = JavaPsiFacade.getElementFactory(elseRhs.getProject());
+    String elseRhsText;
     if (elseRhs instanceof PsiPrefixExpression && ((PsiPrefixExpression)elseRhs).getOperationTokenType().equals(JavaTokenType.MINUS)) {
-      final PsiExpression operand = ((PsiPrefixExpression)elseRhs).getOperand();
+      PsiExpression operand = ((PsiPrefixExpression)elseRhs).getOperand();
       if (operand != null) {
         return operand;
       }
@@ -253,9 +253,9 @@ public final class IfConditionalModel extends ConditionalModel {
                                                      PsiYieldStatement thenBranch,
                                                      PsiYieldStatement elseBranch) {
     if (thenBranch == null || elseBranch == null) return null;
-    final PsiExpression thenBreak = thenBranch.getExpression();
+    PsiExpression thenBreak = thenBranch.getExpression();
     if (thenBreak == null) return null;
-    final PsiExpression elseBreak = elseBranch.getExpression();
+    PsiExpression elseBreak = elseBranch.getExpression();
     if (elseBreak == null) return null;
     PsiType type = getType(condition, thenBreak, elseBreak);
     if (type == null) return null;
@@ -266,9 +266,9 @@ public final class IfConditionalModel extends ConditionalModel {
                                                                 PsiReturnStatement thenBranch,
                                                                 PsiReturnStatement elseBranch) {
     if (thenBranch == null || elseBranch == null) return null;
-    final PsiExpression thenReturn = thenBranch.getReturnValue();
+    PsiExpression thenReturn = thenBranch.getReturnValue();
     if (thenReturn == null) return null;
-    final PsiExpression elseReturn = elseBranch.getReturnValue();
+    PsiExpression elseReturn = elseBranch.getReturnValue();
     if (elseReturn == null) return null;
     PsiType type = getEnclosingReturnType(condition);
     if (type == null) return null;
@@ -299,8 +299,8 @@ public final class IfConditionalModel extends ConditionalModel {
     PsiMethod thenMethod = thenCall.resolveMethod();
     PsiMethod elseMethod = elseCall.resolveMethod();
     if (thenMethod == null || !thenMethod.equals(elseMethod)) return null;
-    final PsiExpression[] thenArguments = thenCall.getArgumentList().getExpressions();
-    final PsiExpression[] elseArguments = elseCall.getArgumentList().getExpressions();
+    PsiExpression[] thenArguments = thenCall.getArgumentList().getExpressions();
+    PsiExpression[] elseArguments = elseCall.getArgumentList().getExpressions();
     if (thenArguments.length != elseArguments.length) return null;
     PsiParameter[] parameterList = thenMethod.getParameterList().getParameters();
     if (parameterList.length > thenArguments.length) return null;
@@ -309,8 +309,8 @@ public final class IfConditionalModel extends ConditionalModel {
     if (!vararg && parameterList.length != thenArguments.length) return null;
     IfConditionalModel model = null;
     for (int i = 0; i < thenArguments.length; i++) {
-      final PsiExpression thenArgument = thenArguments[i];
-      final PsiExpression elseArgument = elseArguments[i];
+      PsiExpression thenArgument = thenArguments[i];
+      PsiExpression elseArgument = elseArguments[i];
       if (!EquivalenceChecker.getCanonicalPsiEquivalence().expressionsAreEquivalent(thenArgument, elseArgument)) {
         if (model != null) return null;
         PsiType type;

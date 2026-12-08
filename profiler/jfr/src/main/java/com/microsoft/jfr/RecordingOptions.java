@@ -254,7 +254,7 @@ public class RecordingOptions {
     private RecordingOptions(Builder builder) {
 
         // Note we're converting from Map<Option<?>,String> to Map<String,String>
-        final Map<Option,String> options = builder.options;
+        Map<Option,String> options = builder.options;
 
         //
         // For each option,
@@ -369,7 +369,7 @@ public class RecordingOptions {
         Matcher durationStringMatcher = durationPattern.matcher(durationString);
         if (durationStringMatcher.matches()) {
 
-            final long value;
+            long value;
             try {
                 value = Long.parseLong(durationStringMatcher.group(1));
             } catch (NumberFormatException e) {
@@ -378,7 +378,7 @@ public class RecordingOptions {
 
             if (value >= 0L) {
 
-                final String units = durationStringMatcher.group(2);
+                String units = durationStringMatcher.group(2);
                 switch (units) {
                     case "":
                         return Long.toString(value);

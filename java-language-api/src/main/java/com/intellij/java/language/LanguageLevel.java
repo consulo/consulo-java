@@ -157,7 +157,7 @@ public enum LanguageLevel implements Named, NamedPointer<LanguageLevel> {
         }
     }
 
-    public boolean isAtLeast(final LanguageLevel level) {
+    public boolean isAtLeast( LanguageLevel level) {
         return compareTo(level) >= 0;
     }
 
@@ -203,7 +203,7 @@ public enum LanguageLevel implements Named, NamedPointer<LanguageLevel> {
     }
 
     @Nullable
-    public static LanguageLevel parse(final String compilerComplianceOption) {
+    public static LanguageLevel parse( String compilerComplianceOption) {
         if (StringUtil.isEmpty(compilerComplianceOption)) {
             return null;
         }

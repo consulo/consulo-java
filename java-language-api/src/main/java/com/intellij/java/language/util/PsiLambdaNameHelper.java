@@ -34,7 +34,7 @@ public class PsiLambdaNameHelper
 	@Nullable
 	public static String getVMName(PsiLambdaExpression lambdaExpression)
 	{
-		final PsiClass upper = PsiTreeUtil.getParentOfType(lambdaExpression, PsiClass.class);
+		PsiClass upper = PsiTreeUtil.getParentOfType(lambdaExpression, PsiClass.class);
 		if(upper == null)
 		{
 			return null;
@@ -79,7 +79,7 @@ public class PsiLambdaNameHelper
 	public static String getLambdaPrefix(PsiLambdaExpression lambdaExpression)
 	{
 		PsiMember member = PsiTreeUtil.getParentOfType(lambdaExpression, PsiMethod.class, PsiClass.class, PsiField.class);
-		final String methodPrefix;
+		String methodPrefix;
 		if(member instanceof PsiMethod)
 		{
 			methodPrefix = member.getContainingClass() instanceof PsiAnonymousClass ? "" : "$" + member.getName();

@@ -40,8 +40,8 @@ public class DeleteUnnecessaryStatementFix extends InspectionGadgetsFix {
 
   @Override
   protected void doFix(Project project, ProblemDescriptor descriptor) {
-    final PsiElement keywordElement = descriptor.getPsiElement();
-    final PsiStatement statement = PsiTreeUtil.getParentOfType(keywordElement, PsiStatement.class);
+    PsiElement keywordElement = descriptor.getPsiElement();
+    PsiStatement statement = PsiTreeUtil.getParentOfType(keywordElement, PsiStatement.class);
     if (statement == null) {
       return;
     }
@@ -50,7 +50,7 @@ public class DeleteUnnecessaryStatementFix extends InspectionGadgetsFix {
 
   public static void deleteUnnecessaryStatement(PsiStatement statement) {
     CommentTracker ct = new CommentTracker();
-    final PsiElement parent = statement.getParent();
+    PsiElement parent = statement.getParent();
     if (parent instanceof PsiIfStatement ||
         parent instanceof PsiWhileStatement ||
         parent instanceof PsiDoWhileStatement ||

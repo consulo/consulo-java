@@ -36,20 +36,20 @@ public class PsiClassStubImpl<T extends PsiClass> extends StubBase<T> implements
     private String mySourceFileName;
 
     public PsiClassStubImpl(JavaClassElementType type,
-                            final StubElement parent,
-                            @Nullable final String qualifiedName,
-                            @Nullable final String name,
-                            @Nullable final String baseRefText,
-                            final short flags) {
+                            StubElement parent,
+                            @Nullable String qualifiedName,
+                            @Nullable String name,
+                            @Nullable String baseRefText,
+                            short flags) {
         this(type, parent, TypeInfo.fromString(qualifiedName), name, baseRefText, flags);
     }
 
     public PsiClassStubImpl(JavaClassElementType type,
-                            final StubElement parent,
-                            final TypeInfo typeInfo,
-                            @Nullable final String name,
-                            @Nullable final String baseRefText,
-                            final short flags) {
+                            StubElement parent,
+                            TypeInfo typeInfo,
+                            @Nullable String name,
+                            @Nullable String baseRefText,
+                            short flags) {
         super(parent, type);
         myTypeInfo = typeInfo;
         myQualifiedName = typeInfo.text();
@@ -116,11 +116,11 @@ public class PsiClassStubImpl<T extends PsiClass> extends StubBase<T> implements
         return isEnumConstInitializer(myFlags);
     }
 
-    public static boolean isEnumConstInitializer(final short flags) {
+    public static boolean isEnumConstInitializer( short flags) {
         return BitUtil.isSet(flags, ENUM_CONSTANT_INITIALIZER);
     }
 
-    public static boolean isImplicit(final short flags) {
+    public static boolean isImplicit( short flags) {
         return BitUtil.isSet(flags, IMPLICIT);
     }
 
@@ -129,7 +129,7 @@ public class PsiClassStubImpl<T extends PsiClass> extends StubBase<T> implements
         return isAnonymous(myFlags);
     }
 
-    public static boolean isAnonymous(final short flags) {
+    public static boolean isAnonymous( short flags) {
         return BitUtil.isSet(flags, ANONYMOUS);
     }
 

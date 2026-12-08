@@ -52,7 +52,7 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 				return new ReferencerSetHolder(key);
 			}
 
-			protected void onDropFromCache(Integer key, final ReferencerSetHolder holder)
+			protected void onDropFromCache(Integer key, ReferencerSetHolder holder)
 			{
 				if(key.equals(myKeyToRemove) || !holder.isDirty())
 				{
@@ -106,7 +106,7 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 	{
 		if(myMap.containsMapping(qName))
 		{
-			final ReferencerSetHolder set = myCache.get(qName);
+			ReferencerSetHolder set = myCache.get(qName);
 			set.removeReferencer(referencerQName);
 		}
 	}
@@ -145,21 +145,21 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 
 	private static Dependency[] convertToDependencies(int classToSkip, Set<ReferencerItem> data)
 	{
-		final IntObjectMap<Dependency> dependencies = IntMaps.newIntObjectHashMap();
+		IntObjectMap<Dependency> dependencies = IntMaps.newIntObjectHashMap();
 		for(ReferencerItem item : data)
 		{
 			if(item.qName == classToSkip)
 			{
 				continue; // skip self-dependencies
 			}
-			final Dependency dependency = addDependency(dependencies, item.qName);
+			Dependency dependency = addDependency(dependencies, item.qName);
 			if(item instanceof FieldReferencerItem)
 			{
 				dependency.addField(((FieldReferencerItem) item).name);
 			}
 			else if(item instanceof MethodReferencerItem)
 			{
-				final MethodReferencerItem methodItem = (MethodReferencerItem) item;
+				MethodReferencerItem methodItem = (MethodReferencerItem) item;
 				dependency.addMethod(methodItem.name, methodItem.descriptor);
 			}
 		}
@@ -419,7 +419,7 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 		{
 			if(myData == null)
 			{
-				final DependenciesSet ds = myMap.get(myKey);
+				DependenciesSet ds = myMap.get(myKey);
 				Set<ReferencerItem> set = null;
 				if(ds != null)
 				{
@@ -445,14 +445,14 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 	{
 		public void save(DataOutput out, DependenciesSet ds) throws IOException
 		{
-			final IntSet classes = IntSets.newHashSet();
-			final Map<Dependency.FieldRef, IntSet> fieldsMap = new HashMap<Dependency.FieldRef, IntSet>();
-			final Map<Dependency.MethodRef, IntSet> methodsMap = new HashMap<Dependency.MethodRef, IntSet>();
+			IntSet classes = IntSets.newHashSet();
+			Map<Dependency.FieldRef, IntSet> fieldsMap = new HashMap<Dependency.FieldRef, IntSet>();
+			Map<Dependency.MethodRef, IntSet> methodsMap = new HashMap<Dependency.MethodRef, IntSet>();
 			for(ReferencerItem item : ds.set)
 			{
 				if(item instanceof FieldReferencerItem)
 				{
-					final Dependency.FieldRef ref = new Dependency.FieldRef(((FieldReferencerItem) item).name);
+					Dependency.FieldRef ref = new Dependency.FieldRef(((FieldReferencerItem) item).name);
 					IntSet referencers = fieldsMap.get(ref);
 					if(referencers == null)
 					{
@@ -463,8 +463,8 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 				}
 				else if(item instanceof MethodReferencerItem)
 				{
-					final MethodReferencerItem _item = (MethodReferencerItem) item;
-					final Dependency.MethodRef ref = new Dependency.MethodRef(_item.name, _item.descriptor);
+					MethodReferencerItem _item = (MethodReferencerItem) item;
+					Dependency.MethodRef ref = new Dependency.MethodRef(_item.name, _item.descriptor);
 					IntSet referencers = methodsMap.get(ref);
 					if(referencers == null)
 					{
@@ -489,7 +489,7 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 			for(Map.Entry<Dependency.FieldRef, IntSet> entry : fieldsMap.entrySet())
 			{
 				out.writeInt(entry.getKey().name);
-				final IntSet referencers = entry.getValue();
+				IntSet referencers = entry.getValue();
 				out.writeInt(referencers.size());
 				for(PrimitiveIterator.OfInt rit = referencers.iterator(); rit.hasNext(); )
 				{
@@ -500,10 +500,10 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 			out.writeInt(methodsMap.size());
 			for(Map.Entry<Dependency.MethodRef, IntSet> entry : methodsMap.entrySet())
 			{
-				final Dependency.MethodRef ref = entry.getKey();
+				Dependency.MethodRef ref = entry.getKey();
 				out.writeInt(ref.name);
 				out.writeInt(ref.descriptor);
-				final IntSet referencers = entry.getValue();
+				IntSet referencers = entry.getValue();
 				out.writeInt(referencers.size());
 				for(PrimitiveIterator.OfInt rit = referencers.iterator(); rit.hasNext(); )
 				{
@@ -514,7 +514,7 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 
 		public DependenciesSet read(DataInput in) throws IOException
 		{
-			final Set<ReferencerItem> set = new HashSet<ReferencerItem>();
+			Set<ReferencerItem> set = new HashSet<ReferencerItem>();
 
 			int classesCount = in.readInt();
 			while(classesCount-- > 0)
@@ -525,7 +525,7 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 			int fieldsCount = in.readInt();
 			while(fieldsCount-- > 0)
 			{
-				final int fieldName = in.readInt();
+				int fieldName = in.readInt();
 				int referencersCount = in.readInt();
 				while(referencersCount-- > 0)
 				{
@@ -536,8 +536,8 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 			int methodsCount = in.readInt();
 			while(methodsCount-- > 0)
 			{
-				final int methodName = in.readInt();
-				final int methodDescriptor = in.readInt();
+				int methodName = in.readInt();
+				int methodDescriptor = in.readInt();
 				int referensersCount = in.readInt();
 				while(referensersCount-- > 0)
 				{
@@ -546,26 +546,26 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 			}
 			boolean needsCompacting = false;
 			// manage appends if exist qName, kind, {field | method}
-			final DataInputStream _in = (DataInputStream) in;
+			DataInputStream _in = (DataInputStream) in;
 			while(_in.available() > 0)
 			{
 				needsCompacting = true;
-				final int qName = _in.readInt();
+				int qName = _in.readInt();
 				if(qName < 0)
 				{
 					removeAllReferencerItems(set, -qName);
 				}
 				else
 				{
-					final byte kind = _in.readByte();
+					byte kind = _in.readByte();
 					if(kind == FIELD)
 					{
 						set.add(new FieldReferencerItem(qName, _in.readInt()));
 					}
 					else if(kind == METHOD)
 					{
-						final int name = _in.readInt();
-						final int descriptor = _in.readInt();
+						int name = _in.readInt();
+						int descriptor = _in.readInt();
 						set.add(new MethodReferencerItem(qName, name, descriptor));
 					}
 					else if(kind == CLASS)
@@ -597,12 +597,12 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 	}
 
 
-	private static boolean removeAllReferencerItems(final Set<ReferencerItem> from, final IntSet qNames)
+	private static boolean removeAllReferencerItems( Set<ReferencerItem> from, IntSet qNames)
 	{
 		boolean removed = false;
 		for(Iterator<ReferencerItem> it = from.iterator(); it.hasNext(); )
 		{
-			final ReferencerItem item = it.next();
+			ReferencerItem item = it.next();
 			if(qNames.contains(item.qName))
 			{
 				it.remove();
@@ -612,12 +612,12 @@ public class BackwardDependenciesStorage implements Flushable, Disposable
 		return removed;
 	}
 
-	private static boolean removeAllReferencerItems(final Set<ReferencerItem> from, final int qNames)
+	private static boolean removeAllReferencerItems( Set<ReferencerItem> from, int qNames)
 	{
 		boolean removed = false;
 		for(Iterator<ReferencerItem> it = from.iterator(); it.hasNext(); )
 		{
-			final ReferencerItem item = it.next();
+			ReferencerItem item = it.next();
 			if(qNames == item.qName)
 			{
 				it.remove();

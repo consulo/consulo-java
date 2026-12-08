@@ -68,10 +68,10 @@ public class JavaMethodBreakpointType extends JavaLineBreakpointTypeBase<JavaMet
     }
 
     static String getText(XBreakpoint<JavaMethodBreakpointProperties> breakpoint) {
-        final StringBuilder buffer = new StringBuilder();
+        StringBuilder buffer = new StringBuilder();
         //if(isValid()) {
-        final String className = breakpoint.getProperties().myClassPattern;
-        final boolean classNameExists = className != null && className.length() > 0;
+        String className = breakpoint.getProperties().myClassPattern;
+        boolean classNameExists = className != null && className.length() > 0;
         if (classNameExists) {
             buffer.append(className);
         }

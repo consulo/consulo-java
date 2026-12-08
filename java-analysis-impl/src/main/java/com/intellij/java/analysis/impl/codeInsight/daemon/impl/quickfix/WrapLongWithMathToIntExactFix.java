@@ -36,7 +36,7 @@ public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActi
 
     private final PsiType myType;
 
-    public WrapLongWithMathToIntExactFix(final PsiType type, final PsiExpression expression) {
+    public WrapLongWithMathToIntExactFix( PsiType type, PsiExpression expression) {
         super(expression);
         myType = type;
     }
@@ -99,17 +99,17 @@ public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActi
     public static class MyMethodArgumentFixerFactory extends ArgumentFixerActionFactory {
         @Nullable
         @Override
-        protected PsiExpression getModifiedArgument(final PsiExpression expression, final PsiType toType) throws IncorrectOperationException {
+        protected PsiExpression getModifiedArgument( PsiExpression expression, PsiType toType) throws IncorrectOperationException {
             return areSameTypes(toType, PsiType.INT) ? (PsiExpression) getModifiedExpression(expression) : null;
         }
 
         @Override
-        public boolean areTypesConvertible(final PsiType exprType, final PsiType parameterType, final PsiElement context) {
+        public boolean areTypesConvertible( PsiType exprType, PsiType parameterType, PsiElement context) {
             return parameterType.isConvertibleFrom(exprType) || (areSameTypes(parameterType, PsiType.INT) && areSameTypes(exprType, PsiType.LONG));
         }
 
         @Override
-        public MethodArgumentFix createFix(final PsiExpressionList list, final int i, final PsiType toType) {
+        public MethodArgumentFix createFix( PsiExpressionList list, int i, PsiType toType) {
             return new MyMethodArgumentFix(list, i, toType, this);
         }
     }

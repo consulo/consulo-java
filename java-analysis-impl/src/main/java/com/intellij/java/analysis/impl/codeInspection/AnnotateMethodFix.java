@@ -80,13 +80,13 @@ public class AnnotateMethodFix implements LocalQuickFix {
 
   @Override
   public void applyFix(Project project, ProblemDescriptor descriptor) {
-    final PsiElement psiElement = descriptor.getPsiElement();
+    PsiElement psiElement = descriptor.getPsiElement();
 
     PsiMethod method = PsiTreeUtil.getParentOfType(psiElement, PsiMethod.class);
     if (method == null) {
       return;
     }
-    final List<PsiMethod> toAnnotate = new ArrayList<>();
+    List<PsiMethod> toAnnotate = new ArrayList<>();
     if (annotateSelf()) {
       toAnnotate.add(method);
     }

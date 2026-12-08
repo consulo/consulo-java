@@ -8,8 +8,8 @@ public class NonShortCircuitBoolean
 
     public NonShortCircuitBoolean()
     {
-        final boolean nonShortAnd = m_bar & m_baz & m_foo;
-        final boolean nonShortOr = m_bar | m_baz;
+        boolean nonShortAnd = m_bar & m_baz & m_foo;
+        boolean nonShortOr = m_bar | m_baz;
         m_bar |= m_baz;
         m_bar &= m_baz;
     }

@@ -82,7 +82,7 @@ public class ChangeNewOperatorTypeFix implements SyntheticIntentionAction {
         int caretOffset;
         TextRange selection;
         if (toType instanceof PsiArrayType) {
-            final PsiExpression[] originalExpressionArrayDimensions = originalExpression.getArrayDimensions();
+            PsiExpression[] originalExpressionArrayDimensions = originalExpression.getArrayDimensions();
             caretOffset = 0;
             String text = "new " + toType.getDeepComponentType().getCanonicalText() + "[";
             if (originalExpressionArrayDimensions.length > 0) {

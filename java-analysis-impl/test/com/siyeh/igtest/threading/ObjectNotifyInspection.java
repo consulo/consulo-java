@@ -6,7 +6,7 @@ public class ObjectNotifyInspection
 {
     public void foo()
     {
-        final Object bar = new Object();
+        Object bar = new Object();
         bar.notify();
         notify();
         Condition condition = null;

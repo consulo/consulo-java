@@ -65,7 +65,7 @@ public class PsiParameterListImpl extends JavaStubPsiElement<PsiParameterListStu
 	@Override
 	public int getParametersCount()
 	{
-		final PsiParameterListStub stub = getStub();
+		PsiParameterListStub stub = getStub();
 		if(stub != null)
 		{
 			return stub.getChildrenStubs().size();
@@ -82,7 +82,7 @@ public class PsiParameterListImpl extends JavaStubPsiElement<PsiParameterListStu
 		{
 			throw new IllegalArgumentException("index is negative: " + index);
 		}
-		final PsiParameterListStub stub = getGreenStub();
+		PsiParameterListStub stub = getGreenStub();
 		if(stub != null)
 		{
 			int count = 0;
@@ -120,7 +120,7 @@ public class PsiParameterListImpl extends JavaStubPsiElement<PsiParameterListStu
 	@Override
 	public boolean isEmpty()
 	{
-		final PsiParameterListStub stub = getGreenStub();
+		PsiParameterListStub stub = getGreenStub();
 		if(stub != null)
 		{
 			for(StubElement<?> child : stub.getChildrenStubs())

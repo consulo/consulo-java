@@ -31,14 +31,14 @@ public class PsiDocParamRef extends CompositePsiElement implements PsiDocTagValu
   @Override
   @RequiredReadAction
   public PsiReference getReference() {
-    final PsiDocComment comment = PsiTreeUtil.getParentOfType(this, PsiDocComment.class);
+    PsiDocComment comment = PsiTreeUtil.getParentOfType(this, PsiDocComment.class);
     if (comment == null) return null;
-    final PsiJavaDocumentedElement owner = comment.getOwner();
+    PsiJavaDocumentedElement owner = comment.getOwner();
     if (!(owner instanceof PsiMethod) &&
       !(owner instanceof PsiClass)) return null;
     ASTNode valueToken = getValueToken();
     if (valueToken == null) return null;
-    final String name = valueToken.getText();
+    String name = valueToken.getText();
     boolean isTypeParamRef = isTypeParamRef();
     PsiElement target = ContainerUtil.find(getAllParameters(comment),
                                            param -> isTypeParamRef == param instanceof PsiTypeParameter && name.equals(param.getName()));
@@ -53,7 +53,7 @@ public class PsiDocParamRef extends CompositePsiElement implements PsiDocTagValu
 
       @Override
       public PsiElement handleElementRename(String newElementName) {
-        final CharTable charTableByTree = SharedImplUtil.findCharTableByTree(getNode());
+        CharTable charTableByTree = SharedImplUtil.findCharTableByTree(getNode());
         LeafElement newElement =
           Factory.createSingleLeafElement(JavaDocTokenType.DOC_TAG_VALUE_TOKEN, newElementName, charTableByTree, getManager());
         replaceChild(valueToken, newElement);

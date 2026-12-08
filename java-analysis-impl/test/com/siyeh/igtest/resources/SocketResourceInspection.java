@@ -12,12 +12,12 @@ public class SocketResourceInspection {
     }
 
     public void foo2() throws IOException, UnknownHostException {
-        final Socket socket = new Socket(InetAddress.getLocalHost(), 1);
+        Socket socket = new Socket(InetAddress.getLocalHost(), 1);
     }
 
     public void foo25() throws IOException, UnknownHostException {
         try {
-            final Socket socket = new Socket(InetAddress.getLocalHost(), 1);
+            Socket socket = new Socket(InetAddress.getLocalHost(), 1);
         } finally {
         }
 
@@ -25,7 +25,7 @@ public class SocketResourceInspection {
 
 
     public void foo3() throws IOException {
-        final Socket socket = new Socket(InetAddress.getLocalHost(), 1);
+        Socket socket = new Socket(InetAddress.getLocalHost(), 1);
         socket.close();
     }
 

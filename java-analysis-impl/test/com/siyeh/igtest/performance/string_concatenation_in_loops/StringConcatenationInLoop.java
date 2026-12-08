@@ -38,9 +38,9 @@ public class StringConcatenationInLoop
     }
 
     public void oper() {
-        final String[] array = new String[] { "a", "a", "a" };
+        String[] array = new String[] { "a", "a", "a" };
         String s = "asdf";
-        final int len =  array.length;
+        int len =  array.length;
         for (int k = 0; k < len; k++) {
             array[k] += "b";
             s += k;

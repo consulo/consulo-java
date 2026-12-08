@@ -36,7 +36,7 @@ public class PsiAnnotationPattern extends PsiElementPattern<PsiAnnotation, PsiAn
   public PsiAnnotationPattern qName(final ElementPattern<String> pattern) {
     return with(new PatternCondition<PsiAnnotation>("qName") {
       @Override
-      public boolean accepts(final PsiAnnotation psiAnnotation, final ProcessingContext context) {
+      public boolean accepts( PsiAnnotation psiAnnotation, ProcessingContext context) {
         return pattern.getCondition().accepts(psiAnnotation.getQualifiedName(), context);
       }
     });

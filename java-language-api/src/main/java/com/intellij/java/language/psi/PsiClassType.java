@@ -107,8 +107,8 @@ public abstract class PsiClassType extends PsiType implements JvmReferenceType {
             return true;
         }
 
-        final PsiClass aClass = result.getElement();
-        final PsiClass otherClass = otherResult.getElement();
+        PsiClass aClass = result.getElement();
+        PsiClass otherClass = otherResult.getElement();
         if (aClass == null || otherClass == null) {
             return aClass == otherClass;
         }
@@ -128,7 +128,7 @@ public abstract class PsiClassType extends PsiType implements JvmReferenceType {
      * @return true if the class type has non-substituted parameters, false otherwise
      */
     public boolean hasParameters() {
-        final ClassResolveResult resolveResult = resolveGenerics();
+        ClassResolveResult resolveResult = resolveGenerics();
         PsiClass aClass = resolveResult.getElement();
         if (aClass == null) {
             return false;
@@ -157,7 +157,7 @@ public abstract class PsiClassType extends PsiType implements JvmReferenceType {
      * @return true if the class type has nontrivial non-substituted parameters, false otherwise
      */
     public boolean hasNonTrivialParameters() {
-        final ClassResolveResult resolveResult = resolveGenerics();
+        ClassResolveResult resolveResult = resolveGenerics();
         PsiClass aClass = resolveResult.getElement();
         if (aClass == null) {
             return false;
@@ -168,10 +168,10 @@ public abstract class PsiClassType extends PsiType implements JvmReferenceType {
                 if (!(type instanceof PsiWildcardType)) {
                     return true;
                 }
-                final PsiType bound = ((PsiWildcardType) type).getBound();
+                PsiType bound = ((PsiWildcardType) type).getBound();
                 if (bound != null) {
                     if (((PsiWildcardType) type).isExtends()) {
-                        final PsiClass superClass = parameter.getSuperClass();
+                        PsiClass superClass = parameter.getSuperClass();
                         if (superClass != null && PsiUtil.resolveClassInType(bound) == superClass) {
                             continue;
                         }
@@ -185,7 +185,7 @@ public abstract class PsiClassType extends PsiType implements JvmReferenceType {
 
     @Override
     public int hashCode() {
-        final String className = getClassName();
+        String className = getClassName();
         if (className == null) {
             return 0;
         }

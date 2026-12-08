@@ -53,12 +53,12 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 
 			public int[] read(DataInput in) throws IOException
 			{
-				final IntSet set = IntSets.newHashSet();
+				IntSet set = IntSets.newHashSet();
 				DataInputStream stream = (DataInputStream) in;
 				while(stream.available() > 0)
 				{
-					final int size = stream.readInt();
-					final int _size = Math.abs(size);
+					int size = stream.readInt();
+					int _size = Math.abs(size);
 					for(int idx = 0; idx < _size; idx++)
 					{
 						if(size > 0)
@@ -82,7 +82,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 				return new IntInfo(key);
 			}
 
-			protected void onDropFromCache(Key key, final IntInfo set)
+			protected void onDropFromCache(Key key, IntInfo set)
 			{
 				if(key == myKeyToRemove || !set.isDirty())
 				{
@@ -97,7 +97,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 					else
 					{
 						myMap.appendData(key, out -> {
-							final IntWriter saveProc = out::writeInt;
+							IntWriter saveProc = out::writeInt;
 
 							out.writeInt(-set.getRemovedCount());
 							set.processRemovedValues(saveProc);
@@ -131,7 +131,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 
 	public synchronized void removeValue(Key key, int value) throws IOException
 	{
-		final IntInfo set = myCache.get(key);
+		IntInfo set = myCache.get(key);
 		set.remove(value);
 		if(set.needsFlushing())
 		{
@@ -142,7 +142,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 
 	public synchronized void addValue(Key key, int value) throws IOException
 	{
-		final IntInfo set = myCache.get(key);
+		IntInfo set = myCache.get(key);
 		set.add(value);
 		if(set.needsFlushing())
 		{
@@ -249,7 +249,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 			return myAdded.size();
 		}
 
-		public void processAddedValues(final IntWriter procedure) throws IOException
+		public void processAddedValues( IntWriter procedure) throws IOException
 		{
 			PrimitiveIterator.OfInt iterator = myAdded.iterator();
 			while(iterator.hasNext())
@@ -263,7 +263,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 			return myRemoved.size();
 		}
 
-		public void processRemovedValues(final IntWriter procedure) throws IOException
+		public void processRemovedValues( IntWriter procedure) throws IOException
 		{
 			PrimitiveIterator.OfInt iterator = myRemoved.iterator();
 			while(iterator.hasNext())
@@ -282,7 +282,7 @@ public class CompilerDependencyStorage<Key> implements Flushable, Disposable
 			if(myMerged == null)
 			{
 				myMerged = IntSets.newHashSet();
-				final int[] fromDisk = myMap.get(myKey);
+				int[] fromDisk = myMap.get(myKey);
 				if(fromDisk != null)
 				{
 					myMerged.addAll(fromDisk);

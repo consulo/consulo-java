@@ -59,7 +59,7 @@ public class TestDiscoveryIndex implements Disposable {
     this(project, TestDiscoveryExtension.baseTestDiscoveryPathForProject(project));
   }
 
-  public TestDiscoveryIndex(final Project project, Path basePath) {
+  public TestDiscoveryIndex( Project project, Path basePath) {
     if (project.isDefault()) {
       return;
     }
@@ -83,13 +83,13 @@ public class TestDiscoveryIndex implements Disposable {
   public boolean hasTestTrace(String testName) throws IOException {
     Boolean result = myLocalTestRunDataController.withTestDataHolder(localHolder ->
                                                                      {          // todo: remote run data
-                                                                       final int testNameId =
+                                                                       int testNameId =
                                                                          localHolder.myTestNameEnumerator.tryEnumerate(testName);
                                                                        if (testNameId == 0) {
                                                                          return myRemoteTestRunDataController.withTestDataHolder(
                                                                            remoteHolder ->
                                                                            {
-                                                                             final int testNameId1 =
+                                                                             int testNameId1 =
                                                                                remoteHolder.myTestNameEnumerator.tryEnumerate(testName);
                                                                              return testNameId1 != 0 && remoteHolder.myTestNameToUsedClassesAndMethodMap
                                                                                .get(testNameId1) != null;
@@ -103,7 +103,7 @@ public class TestDiscoveryIndex implements Disposable {
   public void removeTestTrace(String testName) throws IOException {
     myLocalTestRunDataController.withTestDataHolder(localHolder ->
                                                     {
-                                                      final int testNameId =
+                                                      int testNameId =
                                                         localHolder.myTestNameEnumerator.tryEnumerate(testName);  // todo remove remote data isn't possible
                                                       if (testNameId != 0) {
                                                         localHolder.doUpdateFromDiff(testNameId,
@@ -134,7 +134,7 @@ public class TestDiscoveryIndex implements Disposable {
               .myClassEnumerator.enumerate(classFQName),
             remoteHolder.myMethodEnumerator.enumerate(methodName))));
 
-        final IntList localList =
+        IntList localList =
           localHolder.myMethodQNameToTestNames.get(TestInfoHolder.createKey(localHolder.myClassEnumerator.enumerate(classFQName),
                                                                             localHolder.myMethodEnumerator
                                                                               .enumerate(methodName)));
@@ -167,7 +167,7 @@ public class TestDiscoveryIndex implements Disposable {
           return Collections.emptyList();
         }
 
-        final ArrayList<String> result = new ArrayList<>(localList.size());
+        ArrayList<String> result = new ArrayList<>(localList.size());
         for (int testNameId : localList.toArray()) {
           if (testNameId < 0) {
             int a = 1;
@@ -198,15 +198,15 @@ public class TestDiscoveryIndex implements Disposable {
 
       private List<String> getTestModules(TestInfoHolder holder) throws IOException {
         // todo merging with remote
-        final IntList list = holder.myTestNameToNearestModule.get(TestInfoHolder.createKey(holder.myClassEnumerator.enumerate(classFQName),
+        IntList list = holder.myTestNameToNearestModule.get(TestInfoHolder.createKey(holder.myClassEnumerator.enumerate(classFQName),
                                                                                            holder.myMethodEnumerator.enumerate
                                                                                              (methodName)));
         if (list == null) {
           return Collections.emptyList();
         }
-        final ArrayList<String> result = new ArrayList<>(list.size());
+        ArrayList<String> result = new ArrayList<>(list.size());
         for (int moduleNameId : list.toArray()) {
-          final String moduleNameWithPrefix = holder.myModuleNameEnumerator.valueOf(moduleNameId);
+          String moduleNameWithPrefix = holder.myModuleNameEnumerator.valueOf(moduleNameId);
           if (moduleNameWithPrefix != null && moduleNameWithPrefix.startsWith(prefix)) {
             result.add(moduleNameWithPrefix.substring(prefix.length()));
           }
@@ -312,17 +312,17 @@ public class TestDiscoveryIndex implements Disposable {
   }
 
   public void updateFromTestTrace(File file,
-                                  @Nullable final String moduleName,
-                                  final String frameworkPrefix) throws IOException {
+                                  @Nullable String moduleName,
+                                  String frameworkPrefix) throws IOException {
     int fileNameDotIndex = file.getName().lastIndexOf('.');
-    final String testName = fileNameDotIndex != -1 ? file.getName().substring(0, fileNameDotIndex) : file.getName();
+    String testName = fileNameDotIndex != -1 ? file.getName().substring(0, fileNameDotIndex) : file.getName();
     doUpdateFromTestTrace(file, testName, moduleName != null ? frameworkPrefix + moduleName : null);
   }
 
-  private void doUpdateFromTestTrace(File file, final String testName, @Nullable final String moduleName) throws IOException {
+  private void doUpdateFromTestTrace(File file, String testName, @Nullable String moduleName) throws IOException {
     myLocalTestRunDataController.withTestDataHolder(localHolder ->
                                                     {
-                                                      final int testNameId = localHolder.myTestNameEnumerator.enumerate(testName);
+                                                      int testNameId = localHolder.myTestNameEnumerator.enumerate(testName);
                                                       IntObjectMap<IntList> classData = loadClassAndMethodsMap(file, localHolder);
                                                       IntObjectMap<IntList> previousClassData =
                                                         localHolder.myTestNameToUsedClassesAndMethodMap.get(testNameId);

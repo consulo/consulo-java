@@ -32,7 +32,7 @@ public class SpilledVariablesTransformer {
         private static final String NULL_OUT_SPILLED_VARIABLE_DESC = "(Ljava/lang/Object;)Ljava/lang/Object;";
 
         @Override
-        public byte[] transform(final ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+        public byte[] transform( ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
             if (!"kotlin/coroutines/jvm/internal/SpillingKt".equals(className)) {
                 return classfileBuffer;
             }

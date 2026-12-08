@@ -58,8 +58,8 @@ public class OldBackendCompilerProcessBuilder extends BackendCompilerProcessBuil
                                                   JpsJavaCompilerOptions javacOptions,
                                                   boolean annotationProcessorsEnabled) throws IOException
 	{
-		final Sdk jdk = JavacCompiler.getJdkForStartupCommand(chunk);
-		final String versionString = jdk.getVersionString();
+		Sdk jdk = JavacCompiler.getJdkForStartupCommand(chunk);
+		String versionString = jdk.getVersionString();
 		JavaSdkVersion version = JavaSdkTypeUtil.getVersion(jdk);
 		if(versionString == null || version == null || !(jdk.getSdkType() instanceof JavaSdkType))
 		{
@@ -70,7 +70,7 @@ public class OldBackendCompilerProcessBuilder extends BackendCompilerProcessBuil
 
 		if(!version.isAtLeast(JavaSdkVersion.JDK_1_9))
 		{
-			final String toolsJarPath = sdkType.getToolsPath(jdk);
+			String toolsJarPath = sdkType.getToolsPath(jdk);
 			if(toolsJarPath == null)
 			{
 				throw new IllegalArgumentException(JavaCompilerBundle.message("javac.error.tools.jar.missing", jdk.getName()));
@@ -83,7 +83,7 @@ public class OldBackendCompilerProcessBuilder extends BackendCompilerProcessBuil
 		ParametersList parametersList = commandLine.getParametersList();
 		parametersList.add("-Xmx" + javacOptions.MAXIMUM_HEAP_SIZE + "m");
 
-		final List<String> additionalOptions = JavacCompiler.addAdditionalSettings(parametersList, javacOptions, myAnnotationProcessorsEnabled, version, chunk, annotationProcessorsEnabled);
+		List<String> additionalOptions = JavacCompiler.addAdditionalSettings(parametersList, javacOptions, myAnnotationProcessorsEnabled, version, chunk, annotationProcessorsEnabled);
 
 		JavaCompilerUtil.addLocaleOptions(parametersList, false);
 
@@ -112,7 +112,7 @@ public class OldBackendCompilerProcessBuilder extends BackendCompilerProcessBuil
 
 		parametersList.addAll(additionalOptions);
 
-		final List<Path> files = chunk.getFilesToCompile();
+		List<Path> files = chunk.getFilesToCompile();
 
 		if(version == JavaSdkVersion.JDK_1_0)
 		{
@@ -129,11 +129,11 @@ public class OldBackendCompilerProcessBuilder extends BackendCompilerProcessBuil
 		else
 		{
 			List<String> sourceLines = new ArrayList<>(files.size());
-			for(final Path file : files)
+			for( Path file : files)
 			{
 				// Important: should use "/" slashes!
 				// but not for JDK 1.5 - see SCR 36673
-				final String path = version.isAtLeast(JavaSdkVersion.JDK_1_5) ? file.toString() : FileUtil.toSystemIndependentName(file.toString());
+				String path = version.isAtLeast(JavaSdkVersion.JDK_1_5) ? file.toString() : FileUtil.toSystemIndependentName(file.toString());
 				if(LOG.isDebugEnabled())
 				{
 					LOG.debug("Adding path for compilation " + path);

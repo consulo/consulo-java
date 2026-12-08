@@ -58,7 +58,7 @@ public class InstanceFilter implements JDOMExternalizable{
     return new InstanceFilter(Long.parseLong(pattern), true);
   }
 
-  public static InstanceFilter create(final ClassFilter filter) {
+  public static InstanceFilter create( ClassFilter filter) {
     return new InstanceFilter(Long.parseLong(filter.getPattern()), filter.isEnabled());
   }
 

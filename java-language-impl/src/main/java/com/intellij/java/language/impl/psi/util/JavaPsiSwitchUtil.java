@@ -478,7 +478,7 @@ public final class JavaPsiSwitchUtil {
      * or {@link PsiCaseLabelElement}
      */
     public static List<PsiElement> getSwitchBranches(PsiSwitchBlock block) {
-        final PsiCodeBlock body = block.getBody();
+        PsiCodeBlock body = block.getBody();
         if (body == null) {
             return Collections.emptyList();
         }

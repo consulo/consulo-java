@@ -14,8 +14,8 @@ public class LongLiteralWithLowercaseLInspection
         System.out.println("s_bar = " + s_bar);
         System.out.println("s_foo = " + s_foo);
 
-        final long foo = 3l;
-        final long bar = 3L;
+        long foo = 3l;
+        long bar = 3L;
         System.out.println("bar = " + bar);
         System.out.println("foo = " + foo);
     }

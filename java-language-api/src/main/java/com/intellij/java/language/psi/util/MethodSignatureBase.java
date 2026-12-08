@@ -51,7 +51,8 @@ public abstract class MethodSignatureBase implements MethodSignature {
       myParameterTypes = PsiType.EMPTY_ARRAY;
     }
     else {
-      final PsiParameter[] parameters = parameterList.getParameters();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter[] parameters = parameterList.getParameters();
       myParameterTypes = parameters.length == 0 ? PsiType.EMPTY_ARRAY : new PsiType[parameters.length];
       for (int i = 0; i < parameters.length; i++) {
         PsiType type = parameters[i].getType();
@@ -85,13 +86,15 @@ public abstract class MethodSignatureBase implements MethodSignature {
     if (this == o) return true;
     if (!(o instanceof MethodSignature)) return false;
 
-    final MethodSignature methodSignature = (MethodSignature)o;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MethodSignature methodSignature = (MethodSignature)o;
     return MethodSignatureUtil.areSignaturesEqual(methodSignature, this);
   }
 
   public int hashCode() {
     int result = getName().hashCode();
-    final PsiType[] parameterTypes = getErasedParameterTypes();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType[] parameterTypes = getErasedParameterTypes();
     result = 31 * result + parameterTypes.length;
     for (int i = 0, length = Math.min(3, parameterTypes.length); i < length; i++) {
       PsiType type = parameterTypes[i];
@@ -104,7 +107,8 @@ public abstract class MethodSignatureBase implements MethodSignature {
   @SuppressWarnings({"HardCodedStringLiteral"})
   public String toString() {
     String s = getClass().getSimpleName() + ": ";
-    final PsiTypeParameter[] typeParameters = getTypeParameters();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiTypeParameter[] typeParameters = getTypeParameters();
     if (typeParameters.length != 0) {
       String sep = "<";
       for (PsiTypeParameter typeParameter : typeParameters) {

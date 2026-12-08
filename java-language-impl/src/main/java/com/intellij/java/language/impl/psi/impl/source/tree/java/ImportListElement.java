@@ -38,9 +38,9 @@ public class ImportListElement extends CompositeElement
 		{
 			if(first == last && (first.getElementType() == JavaElementType.IMPORT_STATEMENT || first.getElementType() == JavaElementType.IMPORT_STATIC_STATEMENT))
 			{
-				final PsiImportList list = (PsiImportList) SourceTreeToPsiMap.treeElementToPsi(this);
-				final PsiImportStatementBase statement = (PsiImportStatementBase) SourceTreeToPsiMap.treeElementToPsi(first);
-				final JavaPsiImplementationHelper instance = JavaPsiImplementationHelper.getInstance(list.getProject());
+				PsiImportList list = (PsiImportList) SourceTreeToPsiMap.treeElementToPsi(this);
+				PsiImportStatementBase statement = (PsiImportStatementBase) SourceTreeToPsiMap.treeElementToPsi(first);
+				JavaPsiImplementationHelper instance = JavaPsiImplementationHelper.getInstance(list.getProject());
 				if(instance != null)
 				{
 					anchor = instance.getDefaultImportAnchor(list, statement);

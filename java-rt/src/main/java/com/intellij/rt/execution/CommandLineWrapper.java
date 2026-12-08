@@ -33,13 +33,18 @@ public class CommandLineWrapper {
   private static final String PREFIX = "-D";
 
   public static void main(String[] args) throws Exception {
-    final List urls = new ArrayList();
-    final File file = new File(args[0]);
-    final StringBuilder buf = new StringBuilder();
-    final BufferedReader reader = new BufferedReader(new FileReader(file));
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List urls = new ArrayList();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+File file = new File(args[0]);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+StringBuilder buf = new StringBuilder();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BufferedReader reader = new BufferedReader(new FileReader(file));
     try {
       while(reader.ready()) {
-        final String fileName = reader.readLine();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String fileName = reader.readLine();
         if (buf.length() > 0) {
           buf.append(File.pathSeparator);
         }
@@ -63,12 +68,16 @@ public class CommandLineWrapper {
     int startArgsIdx = 2;
     if (args[1].equals("@vm_params")) {
       startArgsIdx = 4;
-      final File vmParamsFile = new File(args[2]);
-      final BufferedReader vmParamsReader = new BufferedReader(new FileReader(vmParamsFile));
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+File vmParamsFile = new File(args[2]);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BufferedReader vmParamsReader = new BufferedReader(new FileReader(vmParamsFile));
       try {
         while (vmParamsReader.ready()) {
-          final String vmParam = vmParamsReader.readLine().trim();
-          final int eqIdx = vmParam.indexOf('=');
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String vmParam = vmParamsReader.readLine().trim();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int eqIdx = vmParam.indexOf('=');
           String vmParamName;
           String vmParamValue;
 
@@ -102,7 +111,8 @@ public class CommandLineWrapper {
     }
 
     ClassLoader loader = new URLClassLoader((URL[])urls.toArray(new URL[urls.size()]), null);
-    final String classLoader = System.getProperty("java.system.class.loader");
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String classLoader = System.getProperty("java.system.class.loader");
     if (classLoader != null) {
       try {
         loader = (ClassLoader)Class.forName(classLoader).getConstructor(new Class[]{ClassLoader.class}).newInstance(new Object[]{loader});
@@ -135,9 +145,11 @@ public class CommandLineWrapper {
   private static void ensureAccess(Object reflectionObject) {
    // need to call setAccessible here in order to be able to launch package-local classes
    // calling setAccessible() via reflection because the method is missing from java version 1.1.x
-   final Class aClass = reflectionObject.getClass();
+   //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Class aClass = reflectionObject.getClass();
    try {
-     final Method setAccessibleMethod = aClass.getMethod("setAccessible", new Class[] {boolean.class});
+     //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Method setAccessibleMethod = aClass.getMethod("setAccessible", new Class[] {boolean.class});
      setAccessibleMethod.invoke(reflectionObject, new Object[] {Boolean.TRUE});
    }
    catch (Exception e) {

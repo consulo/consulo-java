@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 @SuppressWarnings("ExtensionImplIsNotAnnotatedInspection")
 public class DefaultResourceBundleManager extends ResourceBundleManager {
-  public DefaultResourceBundleManager(final Project project) {
+  public DefaultResourceBundleManager( Project project) {
     super(project);
   }
 

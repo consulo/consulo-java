@@ -73,14 +73,14 @@ public class JavaExecutionUtil {
   private JavaExecutionUtil() {
   }
 
-  public static boolean executeRun(final Project project, String contentName, Image icon, final DataContext dataContext) throws ExecutionException {
+  public static boolean executeRun( Project project, String contentName, Image icon, DataContext dataContext) throws ExecutionException {
     return executeRun(project, contentName, icon, dataContext, null);
   }
 
-  public static boolean executeRun(final Project project, String contentName, Image icon, DataContext dataContext, Filter[] filters) throws ExecutionException {
-    final OwnJavaParameters cmdLine = dataContext.getData(OwnJavaParameters.JAVA_PARAMETERS);
-    final DefaultRunProfile profile = new DefaultRunProfile(project, cmdLine, contentName, icon, filters);
-    final ProgramRunner runner = RunnerRegistry.getInstance().getRunner(DefaultRunExecutor.EXECUTOR_ID, profile);
+  public static boolean executeRun( Project project, String contentName, Image icon, DataContext dataContext, Filter[] filters) throws ExecutionException {
+    OwnJavaParameters cmdLine = dataContext.getData(OwnJavaParameters.JAVA_PARAMETERS);
+    DefaultRunProfile profile = new DefaultRunProfile(project, cmdLine, contentName, icon, filters);
+    ProgramRunner runner = RunnerRegistry.getInstance().getRunner(DefaultRunExecutor.EXECUTOR_ID, profile);
     if (runner != null) {
       Executor executor = DefaultRunExecutor.getRunExecutorInstance();
       runner.execute(new ExecutionEnvironment(profile, executor, project, null));
@@ -92,27 +92,27 @@ public class JavaExecutionUtil {
 
   @RequiredReadAction
   public static Module findModule(
-    final Module contextModule,
-    final Set<String> patterns,
-    final Project project,
+    Module contextModule,
+    Set<String> patterns,
+    Project project,
     Condition<PsiClass> isTestMethod
   ) {
-    final Set<Module> modules = new HashSet<>();
+    Set<Module> modules = new HashSet<>();
     for (String className : patterns) {
-      final PsiClass psiClass = findMainClass(project, className.contains(",") ? className.substring(0, className.indexOf(',')) : className, GlobalSearchScope.allScope(project));
+      PsiClass psiClass = findMainClass(project, className.contains(",") ? className.substring(0, className.indexOf(',')) : className, GlobalSearchScope.allScope(project));
       if (psiClass != null && isTestMethod.value(psiClass)) {
         modules.add(ModuleUtilCore.findModuleForPsiElement(psiClass));
       }
     }
 
     if (modules.size() == 1) {
-      final Module nextModule = modules.iterator().next();
+      Module nextModule = modules.iterator().next();
       if (nextModule != null) {
         return nextModule;
       }
     }
     if (contextModule != null && modules.size() > 1) {
-      final HashSet<Module> moduleDependencies = new HashSet<>();
+      HashSet<Module> moduleDependencies = new HashSet<>();
       ModuleUtilCore.getDependencies(contextModule, moduleDependencies);
       if (moduleDependencies.containsAll(modules)) {
         return contextModule;
@@ -128,7 +128,7 @@ public class JavaExecutionUtil {
     private final Project myProject;
     private final Image myIcon;
 
-    public DefaultRunProfile(final Project project, final OwnJavaParameters parameters, final String contentName, final Image icon, Filter[] filters) {
+    public DefaultRunProfile( Project project, OwnJavaParameters parameters, String contentName, Image icon, Filter[] filters) {
       myProject = project;
       myParameters = parameters;
       myContentName = contentName;
@@ -142,14 +142,14 @@ public class JavaExecutionUtil {
     }
 
     @Override
-    public RunProfileState getState(final Executor executor, final ExecutionEnvironment env) throws ExecutionException {
-      final JavaCommandLineState state = new JavaCommandLineState(env) {
+    public RunProfileState getState( Executor executor, final ExecutionEnvironment env) throws ExecutionException {
+      JavaCommandLineState state = new JavaCommandLineState(env) {
         @Override
         protected OwnJavaParameters createJavaParameters() {
           return myParameters;
         }
       };
-      final TextConsoleBuilder builder = TextConsoleBuilderFactory.getInstance().createBuilder(myProject);
+      TextConsoleBuilder builder = TextConsoleBuilderFactory.getInstance().createBuilder(myProject);
       if (myFilters != null) {
         builder.filters(myFilters);
       }
@@ -164,7 +164,7 @@ public class JavaExecutionUtil {
   }
 
   @Nullable
-  public static String getRuntimeQualifiedName(final PsiClass aClass) {
+  public static String getRuntimeQualifiedName( PsiClass aClass) {
     return ClassUtil.getJVMClassName(aClass);
   }
 
@@ -184,39 +184,39 @@ public class JavaExecutionUtil {
   @DeprecationInfo("Use JavaExecutionUtil#getPresentableClassName(java.lang.String)")
   @Deprecated
   @Nullable
-  public static String getPresentableClassName(final String rtClassName, final JavaRunConfigurationModule configurationModule) {
+  public static String getPresentableClassName( String rtClassName, JavaRunConfigurationModule configurationModule) {
     return getPresentableClassName(rtClassName);
   }
 
   @RequiredReadAction
-  public static Module findModule(final PsiClass psiClass) {
+  public static Module findModule( PsiClass psiClass) {
     return ModuleUtilCore.findModuleForPsiElement(psiClass);
   }
 
   @Nullable
-  public static PsiClass findMainClass(final Module module, final String mainClassName) {
+  public static PsiClass findMainClass( Module module, String mainClassName) {
     return findMainClass(module.getProject(), mainClassName, GlobalSearchScope.moduleRuntimeScope(module, true));
   }
 
   @Nullable
-  public static PsiClass findMainClass(final Project project, final String mainClassName, final GlobalSearchScope scope) {
+  public static PsiClass findMainClass( Project project, String mainClassName, GlobalSearchScope scope) {
     if (project.isDefault()) {
       return null;
     }
-    final PsiManager psiManager = PsiManager.getInstance(project);
-    final String shortName = StringUtil.getShortName(mainClassName);
-    final String packageName = StringUtil.getPackageName(mainClassName);
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(psiManager.getProject());
-    final PsiClass psiClass = psiFacade.findClass(StringUtil.getQualifiedName(packageName, shortName.replace('$', '.')), scope);
+    PsiManager psiManager = PsiManager.getInstance(project);
+    String shortName = StringUtil.getShortName(mainClassName);
+    String packageName = StringUtil.getPackageName(mainClassName);
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(psiManager.getProject());
+    PsiClass psiClass = psiFacade.findClass(StringUtil.getQualifiedName(packageName, shortName.replace('$', '.')), scope);
     return psiClass == null ? psiFacade.findClass(mainClassName, scope) : psiClass;
   }
 
 
-  public static boolean isNewName(final String name) {
+  public static boolean isNewName( String name) {
     return name == null || name.startsWith(ExecutionLocalize.runConfigurationUnnamedNamePrefix().get());
   }
 
-  public static Location stepIntoSingleClass(final Location location) {
+  public static Location stepIntoSingleClass( Location location) {
     PsiElement element = location.getPsiElement();
     if (!(element instanceof PsiClassOwner)) {
       if (PsiTreeUtil.getParentOfType(element, PsiClass.class) != null) {
@@ -227,22 +227,22 @@ public class JavaExecutionUtil {
         return location;
       }
     }
-    final PsiClassOwner psiFile = (PsiClassOwner) element;
-    final PsiClass[] classes = psiFile.getClasses();
+    PsiClassOwner psiFile = (PsiClassOwner) element;
+    PsiClass[] classes = psiFile.getClasses();
     if (classes.length != 1) {
       return location;
     }
     return PsiLocation.fromPsiElement(classes[0]);
   }
 
-  public static String getShortClassName(final String fqName) {
+  public static String getShortClassName( String fqName) {
     if (fqName == null) {
       return "";
     }
     return StringUtil.getShortName(fqName);
   }
 
-  public static boolean isRunnableClass(final PsiClass aClass) {
+  public static boolean isRunnableClass( PsiClass aClass) {
     return PsiClassUtil.isRunnableClass(aClass, true);
   }
 

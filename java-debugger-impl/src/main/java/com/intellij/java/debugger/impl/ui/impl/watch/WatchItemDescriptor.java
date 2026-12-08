@@ -67,7 +67,7 @@ public class WatchItemDescriptor extends EvaluationDescriptor
 	@Override
 	public String getName()
 	{
-		final String customName = myCustomName;
+		String customName = myCustomName;
 		return customName == null ? getEvaluationText().getText() : customName;
 	}
 

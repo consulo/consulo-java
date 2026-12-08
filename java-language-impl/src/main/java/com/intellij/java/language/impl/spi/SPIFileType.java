@@ -48,10 +48,10 @@ public class SPIFileType extends LanguageFileType implements FileTypeIdentifiabl
 		VirtualFile parent = file.getParent();
 		if(parent != null && Objects.equals("services", parent.getNameSequence()))
 		{
-			final VirtualFile gParent = parent.getParent();
+			VirtualFile gParent = parent.getParent();
 			if(gParent != null && Objects.equals("META-INF", gParent.getNameSequence()))
 			{
-				final String fileName = file.getName();
+				String fileName = file.getName();
 				return FileTypeRegistry.getInstance().getFileTypeByFileName(fileName) == UnknownFileType.INSTANCE;
 			}
 		}

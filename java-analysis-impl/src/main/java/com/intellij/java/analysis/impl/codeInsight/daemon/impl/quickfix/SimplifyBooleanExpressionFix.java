@@ -83,13 +83,13 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     });
   }
 
-  public static void simplifyExpression(Project project, final PsiExpression subExpression, final Boolean subExpressionValue) {
+  public static void simplifyExpression(Project project, PsiExpression subExpression, Boolean subExpressionValue) {
     PsiExpression expression;
     if (subExpressionValue == null) {
       expression = subExpression;
     } else {
-      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
-      final PsiExpression constExpression = factory.createExpressionFromText(Boolean.toString(subExpressionValue.booleanValue()), subExpression);
+      PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
+      PsiExpression constExpression = factory.createExpressionFromText(Boolean.toString(subExpressionValue.booleanValue()), subExpression);
       expression = (PsiExpression) subExpression.replace(constExpression);
     }
     while (expression.getParent() instanceof PsiExpression) {
@@ -98,7 +98,7 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     simplifyExpression(expression);
   }
 
-  public static void simplifyIfStatement(final PsiExpression expression) throws IncorrectOperationException {
+  public static void simplifyIfStatement( PsiExpression expression) throws IncorrectOperationException {
     PsiElement parent = expression.getParent();
     if (!(parent instanceof PsiIfStatement) || ((PsiIfStatement) parent).getCondition() != expression) return;
     if (!(expression instanceof PsiLiteralExpression) || !PsiType.BOOLEAN.equals(expression.getType())) return;
@@ -116,7 +116,7 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     }
   }
 
-  private static void replaceWithStatements(final PsiStatement orig, final PsiStatement statement) throws IncorrectOperationException {
+  private static void replaceWithStatements( PsiStatement orig, PsiStatement statement) throws IncorrectOperationException {
     if (statement == null) {
       orig.delete();
       return;
@@ -133,14 +133,14 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
       if (lBrace == null || rBrace == null) return;
 
 
-      final PsiElement[] children = codeBlock.getChildren();
+      PsiElement[] children = codeBlock.getChildren();
       if (children.length > 2) {
-        final PsiElement added =
+        PsiElement added =
             parent.addRangeBefore(
                 children[1],
                 children[children.length - 2],
                 orig);
-        final CodeStyleManager codeStyleManager = CodeStyleManager.getInstance(orig.getManager());
+        CodeStyleManager codeStyleManager = CodeStyleManager.getInstance(orig.getManager());
         codeStyleManager.reformat(added);
       }
       orig.delete();
@@ -187,7 +187,7 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     }
     PsiExpression newExpression = (PsiExpression) expression.replace(result[0]);
     if (newExpression instanceof PsiLiteralExpression) {
-      final PsiElement parent = newExpression.getParent();
+      PsiElement parent = newExpression.getParent();
       if (parent instanceof PsiAssertStatement && ((PsiLiteralExpression) newExpression).getValue() == Boolean.TRUE) {
         parent.delete();
         return;
@@ -235,13 +235,13 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     private final boolean isCreateResult;
     boolean canBeSimplifiedFlag;
 
-    private ExpressionVisitor(PsiManager psiManager, final boolean createResult) {
+    private ExpressionVisitor(PsiManager psiManager, boolean createResult) {
       isCreateResult = createResult;
       trueExpression = createResult ? createExpression(psiManager, Boolean.toString(true)) : null;
       falseExpression = createResult ? createExpression(psiManager, Boolean.toString(false)) : null;
     }
 
-    private static PsiExpression createExpression(final PsiManager psiManager, String text) {
+    private static PsiExpression createExpression( PsiManager psiManager, String text) {
       try {
         return JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory().createExpressionFromText(text, null);
       } catch (IncorrectOperationException e) {
@@ -265,7 +265,7 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
         boolean negate = false;
         List<PsiExpression> expressions = new ArrayList<PsiExpression>();
         for (PsiExpression operand : operands) {
-          final Boolean constBoolean = getConstBoolean(operand);
+          Boolean constBoolean = getConstBoolean(operand);
           if (constBoolean != null) {
             markAndCheckCreateResult();
             if (constBoolean == Boolean.TRUE) {
@@ -298,7 +298,7 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
           } else if (r != null) {
             simplifyBinary(tokenType, r, lExpr);
           } else {
-            final PsiJavaToken javaToken = expression.getTokenBeforeOperand(operand);
+            PsiJavaToken javaToken = expression.getTokenBeforeOperand(operand);
             if (javaToken != null && !PsiTreeUtil.hasErrorElements(operand) && !PsiTreeUtil.hasErrorElements(lExpr)) {
               try {
                 resultExpression = JavaPsiFacade.getElementFactory(expression.getProject()).createExpressionFromText(lExpr.getText() + javaToken.getText() + operand.getText(), expression);

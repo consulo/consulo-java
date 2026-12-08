@@ -15,7 +15,7 @@
  */
 class C {
     void m(boolean b) {
-        final boolean isCxf = true;
+        boolean isCxf = true;
         if (b) {
           //comment
         }

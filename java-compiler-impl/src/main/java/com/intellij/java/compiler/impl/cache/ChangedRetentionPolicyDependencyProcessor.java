@@ -44,7 +44,7 @@ public class ChangedRetentionPolicyDependencyProcessor {
   }
 
   public void checkAnnotationRetentionPolicyChanges(final int annotationQName) throws CacheCorruptedException {
-    final Cache oldCache = myDependencyCache.getCache();
+    Cache oldCache = myDependencyCache.getCache();
     if (!ClsUtil.isAnnotation(oldCache.getFlags(annotationQName))) {
       return;
     }
@@ -55,15 +55,15 @@ public class ChangedRetentionPolicyDependencyProcessor {
     ApplicationManager.getApplication().runReadAction(new Runnable() {
       public void run() {
         try {
-          final String qName = myDependencyCache.resolve(annotationQName);
+          String qName = myDependencyCache.resolve(annotationQName);
           PsiClass[] classes = JavaPsiFacade.getInstance(myProject).findClasses(qName.replace('$', '.'), GlobalSearchScope.allScope(myProject));
-          for (final PsiClass aClass : classes) {
+          for ( PsiClass aClass : classes) {
             if (!aClass.isAnnotationType()) {
               continue;
             }
-            final Collection<PsiReference> references = mySearcher.findReferences(aClass, true);
+            Collection<PsiReference> references = mySearcher.findReferences(aClass, true);
             for (PsiReference reference : references) {
-              final PsiClass ownerClass = getOwnerClass(reference.getElement());
+              PsiClass ownerClass = getOwnerClass(reference.getElement());
               if (ownerClass != null && !ownerClass.equals(aClass)) {
                 int qualifiedName = myDependencyCache.getSymbolTable().getId(ownerClass.getQualifiedName());
                 if (myDependencyCache.markClass(qualifiedName, false)) {
@@ -90,10 +90,10 @@ public class ChangedRetentionPolicyDependencyProcessor {
     }
   }
 
-  private boolean hasRetentionPolicyChanged(int annotationQName, final Cache oldCache, final Cache newCache, SymbolTable symbolTable) throws CacheCorruptedException {
+  private boolean hasRetentionPolicyChanged(int annotationQName, Cache oldCache, Cache newCache, SymbolTable symbolTable) throws CacheCorruptedException {
     // if retention policy changed from SOURCE to CLASS or RUNTIME, all sources should be recompiled to propagate changes
-    final int oldPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(annotationQName, oldCache, symbolTable);
-    final int newPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(annotationQName, newCache, symbolTable);
+    int oldPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(annotationQName, oldCache, symbolTable);
+    int newPolicy = JavaMakeUtil.getAnnotationRetentionPolicy(annotationQName, newCache, symbolTable);
     if ((oldPolicy == RetentionPolicies.SOURCE) && (newPolicy == RetentionPolicies.CLASS || newPolicy == RetentionPolicies.RUNTIME)) {
       return true;
     }

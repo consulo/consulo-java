@@ -106,7 +106,7 @@ public class PsiExpressionListImpl extends CompositePsiElement implements PsiExp
 
   @Override
   public TreeElement addInternal(TreeElement first, ASTNode last, ASTNode anchor, Boolean before) {
-    final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+    CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
     if (anchor == null) {
       if (before == null || before.booleanValue()) {
         anchor = findChildByRole(ChildRole.RPARENTH);

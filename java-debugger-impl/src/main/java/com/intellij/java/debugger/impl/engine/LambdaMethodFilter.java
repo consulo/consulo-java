@@ -49,16 +49,16 @@ public class LambdaMethodFilter implements BreakpointStepMethodFilter
 
 		SourcePosition firstStatementPosition = null;
 		SourcePosition lastStatementPosition = null;
-		final PsiElement body = lambda.getBody();
+		PsiElement body = lambda.getBody();
 		if(body instanceof PsiCodeBlock)
 		{
-			final PsiStatement[] statements = ((PsiCodeBlock) body).getStatements();
+			PsiStatement[] statements = ((PsiCodeBlock) body).getStatements();
 			if(statements.length > 0)
 			{
 				firstStatementPosition = SourcePosition.createFromElement(statements[0]);
 				if(firstStatementPosition != null)
 				{
-					final PsiStatement lastStatement = statements[statements.length - 1];
+					PsiStatement lastStatement = statements[statements.length - 1];
 					lastStatementPosition = SourcePosition.createFromOffset(firstStatementPosition.getFile(),
 							lastStatement.getTextRange().getEndOffset());
 				}
@@ -93,8 +93,8 @@ public class LambdaMethodFilter implements BreakpointStepMethodFilter
 	@Override
 	public boolean locationMatches(DebugProcessImpl process, Location location) throws EvaluateException
 	{
-		final VirtualMachineProxyImpl vm = process.getVirtualMachineProxy();
-		final Method method = location.method();
+		VirtualMachineProxyImpl vm = process.getVirtualMachineProxy();
+		Method method = location.method();
 		return isLambdaName(method.name()) && (!vm.canGetSyntheticAttribute() || method.isSynthetic());
 	}
 

@@ -30,7 +30,7 @@ public abstract class JavaPatchableProgramRunner<Settings extends RunnerSettings
         OwnJavaParameters javaParameters,
         RunnerSettings settings,
         RunProfile runProfile,
-        final boolean beforeExecution
+        boolean beforeExecution
     ) throws ExecutionException;
 
     protected static void runCustomPatchers(OwnJavaParameters javaParameters, Executor executor, RunProfile runProfile) {

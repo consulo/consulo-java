@@ -21,7 +21,7 @@ import com.intellij.java.language.psi.PsiClass;
  * @author dyoma
  */
 public interface SingleClassConfiguration {
-  void setMainClass(final PsiClass psiClass);
+  void setMainClass( PsiClass psiClass);
 
   PsiClass getMainClass();
 

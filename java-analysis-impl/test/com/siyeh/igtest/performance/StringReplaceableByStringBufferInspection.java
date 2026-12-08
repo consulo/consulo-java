@@ -17,7 +17,7 @@ public class StringReplaceableByStringBufferInspection {
     
     public void foobaz()
     {
-        final String buffer = "bar";
+        String buffer = "bar";
         System.out.println(buffer);
     }
 }

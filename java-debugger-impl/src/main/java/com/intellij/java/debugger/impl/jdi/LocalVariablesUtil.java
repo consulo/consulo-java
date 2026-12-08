@@ -100,7 +100,7 @@ public class LocalVariablesUtil
 
 		Location location = frameProxy.location();
 		consulo.internal.com.sun.jdi.Method method = location.method();
-		final int firstLocalVariableSlot = getFirstLocalsSlot(method);
+		int firstLocalVariableSlot = getFirstLocalsSlot(method);
 
 		// gather code variables names
 		MultiMap<Integer, String> namesMap = full ? calcNames(new SimpleStackFrameContext(frameProxy, process), firstLocalVariableSlot) : MultiMap.empty();
@@ -142,20 +142,20 @@ public class LocalVariablesUtil
 
 	private static Map<DecompiledLocalVariable, Value> fetchSlotValues(Map<DecompiledLocalVariable, Value> map, List<DecompiledLocalVariable> vars, StackFrame frame) throws Exception
 	{
-		final Long frameId = ((StackFrameImpl) frame).id();
-		final VirtualMachineImpl vm = (VirtualMachineImpl) frame.virtualMachine();
+		Long frameId = ((StackFrameImpl) frame).id();
+		VirtualMachineImpl vm = (VirtualMachineImpl) frame.virtualMachine();
 
 		JDWP.StackFrame.GetValues.SlotInfo[] slotInfoArray = createSlotInfoArray(vars);
 
 		PacketStream ps;
-		final VMState vmState = vm.state();
+		VMState vmState = vm.state();
 		synchronized(vmState)
 		{
 			ps = JDWP.StackFrame.GetValues.enqueueCommand(vm, (ThreadReferenceImpl) frame.thread(), frameId, slotInfoArray);
 		}
 
 		JDWP.StackFrame.GetValues reply = JDWP.StackFrame.GetValues.waitForReply(vm, ps);
-		final Value[] values = reply.values;
+		Value[] values = reply.values;
 		if(vars.size() != values.length)
 		{
 			throw new InternalException("Wrong number of values returned from target VM");
@@ -173,13 +173,13 @@ public class LocalVariablesUtil
 		try
 		{
 			StackFrameImpl stackFrameImpl = (StackFrameImpl) frame;
-			final long frameId = stackFrameImpl.id();
-			final VirtualMachineImpl vm = (VirtualMachineImpl) frame.virtualMachine();
+			long frameId = stackFrameImpl.id();
+			VirtualMachineImpl vm = (VirtualMachineImpl) frame.virtualMachine();
 
 			JDWP.StackFrame.SetValues.SlotInfo[] slotInfoArray = createSlotInfoArraySet(slot, value);
 
 			PacketStream ps;
-			final VMState vmState = vm.state();
+			VMState vmState = vm.state();
 			synchronized(vmState)
 			{
 				ps = JDWP.StackFrame.SetValues.enqueueCommand(vm, (ThreadReferenceImpl) frame.thread(), frameId, slotInfoArray);
@@ -200,7 +200,7 @@ public class LocalVariablesUtil
 
 	private static JDWP.StackFrame.GetValues.SlotInfo[] createSlotInfoArray(List<DecompiledLocalVariable> vars)
 	{
-		final JDWP.StackFrame.GetValues.SlotInfo[] slots = new JDWP.StackFrame.GetValues.SlotInfo[vars.size()];
+		JDWP.StackFrame.GetValues.SlotInfo[] slots = new JDWP.StackFrame.GetValues.SlotInfo[vars.size()];
 
 		for(int i = 0; i < vars.size(); i++)
 		{
@@ -221,8 +221,8 @@ public class LocalVariablesUtil
 		try
 		{
 			LOG.assertTrue(location != null);
-			final consulo.internal.com.sun.jdi.Method method = location.method();
-			final Location methodLocation = method.location();
+			consulo.internal.com.sun.jdi.Method method = location.method();
+			Location methodLocation = method.location();
 			if(methodLocation == null || methodLocation.codeIndex() < 0)
 			{
 				// native or abstract method
@@ -232,7 +232,7 @@ public class LocalVariablesUtil
 			long codeIndex = location.codeIndex();
 			if(codeIndex > 0)
 			{
-				final byte[] bytecodes = method.bytecodes();
+				byte[] bytecodes = method.bytecodes();
 				if(bytecodes != null && bytecodes.length > 0)
 				{
 					final int firstLocalVariableSlot = getFirstLocalsSlot(method);
@@ -275,7 +275,7 @@ public class LocalVariablesUtil
 		return Collections.emptyList();
 	}
 
-	private static MultiMap<Integer, String> calcNames(final StackFrameContext context, final int firstLocalsSlot)
+	private static MultiMap<Integer, String> calcNames( StackFrameContext context, int firstLocalsSlot)
 	{
 		SourcePosition position = ContextUtil.getSourcePosition(context);
 		if(position != null)

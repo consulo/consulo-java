@@ -47,8 +47,9 @@ public class IdeaTestUtil extends PlatformTestUtil {
     System.out.println(Timings.getStatistics());
   }
 
-  public static void withLevel(final Module module, final LanguageLevel level, final Runnable r) {
-    final LanguageLevel moduleLevel = ModuleUtilCore.getExtension(module, JavaModuleExtension.class).getLanguageLevel();
+  public static void withLevel( Module module, LanguageLevel level, Runnable r) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+LanguageLevel moduleLevel = ModuleUtilCore.getExtension(module, JavaModuleExtension.class).getLanguageLevel();
     try {
       setModuleLanguageLevel(module, level);
       r.run();
@@ -58,7 +59,7 @@ public class IdeaTestUtil extends PlatformTestUtil {
     }
   }
 
-  public static void setModuleLanguageLevel(Module module, final LanguageLevel level) {
+  public static void setModuleLanguageLevel(Module module, LanguageLevel level) {
     ModifiableRootModel modifiableModel = ModuleRootManager.getInstance(module).getModifiableModel();
     modifiableModel.getExtension(JavaMutableModuleExtension.class).getInheritableLanguageLevel().set(null, level);
     modifiableModel.commit();
@@ -112,7 +113,7 @@ public class IdeaTestUtil extends PlatformTestUtil {
   }
 
   @TestOnly
-  public static void setTestVersion(@Nonnull final JavaSdkVersion testVersion, @Nonnull Module module, @Nonnull Disposable parentDisposable) {
+  public static void setTestVersion(@Nonnull JavaSdkVersion testVersion, @Nonnull Module module, @Nonnull Disposable parentDisposable) {
     ModuleRootManager rootManager = ModuleRootManager.getInstance(module);
    /* final Sdk sdk = rootManager.getSdk();
     final String oldVersionString = sdk.getVersionString();

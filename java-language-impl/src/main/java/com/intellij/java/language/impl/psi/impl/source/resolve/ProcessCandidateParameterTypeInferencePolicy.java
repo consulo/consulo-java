@@ -66,16 +66,16 @@ public class ProcessCandidateParameterTypeInferencePolicy extends DefaultParamet
 
 		try
 		{
-			final JavaResolveResult[] results = getResults(contextCall, i);
-			final PsiType innerReturnType = owner.getReturnType();
-			for(final JavaResolveResult result : results)
+			JavaResolveResult[] results = getResults(contextCall, i);
+			PsiType innerReturnType = owner.getReturnType();
+			for( JavaResolveResult result : results)
 			{
 				if(result == null)
 				{
 					continue;
 				}
-				final PsiSubstitutor substitutor = getSubstitutor(contextCall, expressions, i, result);
-				final Pair<PsiType, ConstraintType> constraint = inferConstraint(typeParameter, innerMethodCall, i, innerReturnType, result, substitutor);
+				PsiSubstitutor substitutor = getSubstitutor(contextCall, expressions, i, result);
+				Pair<PsiType, ConstraintType> constraint = inferConstraint(typeParameter, innerMethodCall, i, innerReturnType, result, substitutor);
 				if(constraint != null)
 				{
 					return constraint;
@@ -115,11 +115,11 @@ public class ProcessCandidateParameterTypeInferencePolicy extends DefaultParamet
 			JavaResolveResult result,
 			final PsiSubstitutor substitutor)
 	{
-		final PsiElement element = result.getElement();
+		PsiElement element = result.getElement();
 		if(element instanceof PsiMethod)
 		{
-			final PsiMethod method = (PsiMethod) element;
-			final PsiParameter[] parameters = method.getParameterList().getParameters();
+			PsiMethod method = (PsiMethod) element;
+			PsiParameter[] parameters = method.getParameterList().getParameters();
 			PsiParameter parameter = null;
 			if(parameters.length > parameterIdx)
 			{
@@ -140,8 +140,8 @@ public class ProcessCandidateParameterTypeInferencePolicy extends DefaultParamet
 						return substitutor.substitute(finalParameter.getType());
 					}
 				});
-				final LanguageLevel languageLevel = PsiUtil.getLanguageLevel(finalParameter);
-				final Pair<PsiType, ConstraintType> constraint = new PsiOldInferenceHelper(element.getManager()).getSubstitutionForTypeParameterConstraint(typeParameter, innerReturnType, type,
+				LanguageLevel languageLevel = PsiUtil.getLanguageLevel(finalParameter);
+				Pair<PsiType, ConstraintType> constraint = new PsiOldInferenceHelper(element.getManager()).getSubstitutionForTypeParameterConstraint(typeParameter, innerReturnType, type,
 						false, languageLevel);
 				if(constraint != null)
 				{
@@ -152,10 +152,10 @@ public class ProcessCandidateParameterTypeInferencePolicy extends DefaultParamet
 		return null;
 	}
 
-	protected JavaResolveResult[] getResults(PsiCallExpression contextCall, final int exprIdx) throws MethodProcessorSetupFailedException
+	protected JavaResolveResult[] getResults(PsiCallExpression contextCall, int exprIdx) throws MethodProcessorSetupFailedException
 	{
 		PsiFile containingFile = contextCall.getContainingFile();
-		final MethodCandidatesProcessor processor = new MethodCandidatesProcessor(contextCall, containingFile);
+		MethodCandidatesProcessor processor = new MethodCandidatesProcessor(contextCall, containingFile);
 		//can't call resolve() since it obtains full substitution, that may result in infinite recursion
 		PsiScopesUtil.setupAndRunProcessor(processor, contextCall, false);
 		return processor.getResult();

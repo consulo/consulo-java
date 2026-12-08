@@ -16,7 +16,7 @@ public class HeaderTableModel extends ListTableModel<Clause> {
   private final Header myHeader;
   private final boolean myIsReadonlyFile;
 
-  public HeaderTableModel(final Header header, final HeaderParser headerParser, boolean isReadonlyFile) {
+  public HeaderTableModel( Header header, HeaderParser headerParser, boolean isReadonlyFile) {
     super(new ColumnInfo.StringColumn(""));
     myHeader = header;
     myIsReadonlyFile = isReadonlyFile;
@@ -29,7 +29,8 @@ public class HeaderTableModel extends ListTableModel<Clause> {
 
   @Override
   public void setValueAt(final Object aValue, int rowIndex, int columnIndex) {
-    final Clause rowValue = getRowValue(rowIndex);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Clause rowValue = getRowValue(rowIndex);
     if (rowValue == null) {
       return;
     }

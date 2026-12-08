@@ -46,11 +46,13 @@ public class ComparisonDetailsExtractor
 
 	private static void init(Class exceptionClass) throws NoSuchFieldException
 	{
-		final Field expectedField = exceptionClass.getDeclaredField("fExpected");
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Field expectedField = exceptionClass.getDeclaredField("fExpected");
 		expectedField.setAccessible(true);
 		EXPECTED.put(exceptionClass, expectedField);
 
-		final Field actualField = exceptionClass.getDeclaredField("fActual");
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Field actualField = exceptionClass.getDeclaredField("fActual");
 		actualField.setAccessible(true);
 		ACTUAL.put(exceptionClass, actualField);
 	}
@@ -72,7 +74,7 @@ public class ComparisonDetailsExtractor
 		return get(assertion, EXPECTED, "fExpected");
 	}
 
-	private static String get(final Throwable assertion, final Map staticMap, final String fieldName) throws IllegalAccessException, NoSuchFieldException
+	private static String get( Throwable assertion, Map staticMap, String fieldName) throws IllegalAccessException, NoSuchFieldException
 	{
 		String actual;
 		if(assertion instanceof ComparisonFailure)

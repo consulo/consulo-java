@@ -254,13 +254,13 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
    */
   @RequiredUIAccess
   private CompletableFuture<Boolean> setupRootAndAnnotateExternally(
-    final OrderEntry entry,
-    final Project project,
-    final PsiModifierListOwner listOwner,
-    final String annotationFQName,
-    final PsiFile fromFile,
-    final String packageName,
-    @Nullable final PsiNameValuePair[] value
+    OrderEntry entry,
+    Project project,
+    PsiModifierListOwner listOwner,
+    String annotationFQName,
+    PsiFile fromFile,
+    String packageName,
+    @Nullable PsiNameValuePair[] value
   ) {
     FileChooserDescriptor descriptor = FileChooserDescriptorFactory.createSingleFolderDescriptor();
     descriptor.withTitle(ProjectLocalize.externalAnnotationsRootChooserTitle(entry.getPresentableName()));

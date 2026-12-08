@@ -56,9 +56,9 @@ public class InferenceSessionContainer {
   }
 
   void registerNestedSession(InferenceSession session, PsiType returnType, PsiExpression returnExpression) {
-    final PsiSubstitutor callSession = findNestedSubstitutor(((PsiCallExpression) returnExpression).getArgumentList(), null);
+    PsiSubstitutor callSession = findNestedSubstitutor(((PsiCallExpression) returnExpression).getArgumentList(), null);
     if (callSession == null) {
-      final InferenceSession inferenceSession = ExpressionCompatibilityConstraint.reduceExpressionCompatibilityConstraint(session, returnExpression, returnType);
+      InferenceSession inferenceSession = ExpressionCompatibilityConstraint.reduceExpressionCompatibilityConstraint(session, returnExpression, returnType);
       if (inferenceSession != null && inferenceSession != session) {
         registerNestedSession(inferenceSession);
         session.propagateVariables(inferenceSession.getInferenceVariables(), inferenceSession.getRestoreNameSubstitution());
@@ -73,8 +73,8 @@ public class InferenceSessionContainer {
                               final PsiElement parent,
                               final ParameterTypeInferencePolicy policy) {
     if (parent instanceof PsiCall) {
-      final PsiExpressionList argumentList = ((PsiCall) parent).getArgumentList();
-      final MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(argumentList);
+      PsiExpressionList argumentList = ((PsiCall) parent).getArgumentList();
+      MethodCandidateInfo.CurrentCandidateProperties properties = MethodCandidateInfo.getCurrentMethod(argumentList);
       //overload resolution can't depend on outer call => should not traverse to top
       if (properties != null && !properties.isApplicabilityCheck() &&
           //in order to to avoid caching of candidates's errors on parent (!) , so check for overload resolution is left here
@@ -108,8 +108,8 @@ public class InferenceSessionContainer {
               //reject cached top level session if it was based on wrong candidate: check nested session if candidate (it's type parameters) are the same
               //such situations are avoided when overload resolution is performed (MethodCandidateInfo.isOverloadCheck above)
               //but situations when client code iterates through PsiResolveHelper.getReferencedMethodCandidates or similar are impossible to guess
-              final Map<PsiElement, InferenceSession> sessions = session.getInferenceSessionContainer().myNestedSessions;
-              final InferenceSession childSession = sessions.get(parent);
+              Map<PsiElement, InferenceSession> sessions = session.getInferenceSessionContainer().myNestedSessions;
+              InferenceSession childSession = sessions.get(parent);
               if (childSession != null) {
                 for (PsiTypeParameter parameter : typeParameters) {
                   if (!childSession.getInferenceSubstitution().getSubstitutionMap().containsKey(parameter)) {
@@ -122,7 +122,7 @@ public class InferenceSessionContainer {
           }
 
           if (session != null) {
-            final PsiSubstitutor childSubstitutor = inferNested(typeParameters, parameters, arguments, partialSubstitutor, (PsiCall) parent, policy, properties, session);
+            PsiSubstitutor childSubstitutor = inferNested(typeParameters, parameters, arguments, partialSubstitutor, (PsiCall) parent, policy, properties, session);
             if (childSubstitutor != null) {
               return childSubstitutor;
             }
@@ -133,7 +133,7 @@ public class InferenceSessionContainer {
       }
     }
 
-    final InferenceSession inferenceSession = new InferenceSession(typeParameters, partialSubstitutor, parent.getManager(), parent, policy);
+    InferenceSession inferenceSession = new InferenceSession(typeParameters, partialSubstitutor, parent.getManager(), parent, policy);
     inferenceSession.initExpressionConstraints(parameters, arguments, parent);
     return inferenceSession.infer(parameters, arguments, parent);
   }
@@ -145,12 +145,12 @@ public class InferenceSessionContainer {
                                             final PsiCall parent,
                                             final ParameterTypeInferencePolicy policy,
                                             final MethodCandidateInfo.CurrentCandidateProperties properties,
-                                            final InferenceSession parentSession) {
-    final CompoundInitialState compoundInitialState = createState(parentSession);
+                                            InferenceSession parentSession) {
+    CompoundInitialState compoundInitialState = createState(parentSession);
     InitialInferenceState initialInferenceState = compoundInitialState.getInitialState(parent);
     if (initialInferenceState != null) {
-      final InferenceSession childSession = new InferenceSession(initialInferenceState);
-      final List<String> errorMessages = parentSession.getIncompatibleErrorMessages();
+      InferenceSession childSession = new InferenceSession(initialInferenceState);
+      List<String> errorMessages = parentSession.getIncompatibleErrorMessages();
       if (errorMessages != null) {
         properties.getInfo().setInferenceError(StringUtil.join(errorMessages, "\n"));
         return childSession.prepareSubstitution();
@@ -165,7 +165,7 @@ public class InferenceSessionContainer {
       //find the nearest parent which appears in the map and start inference with a provided target type for a nested lambda
       while (true) {
         if (gParent instanceof PsiReturnStatement) { //process code block lambda
-          final PsiElement returnContainer = gParent.getParent();
+          PsiElement returnContainer = gParent.getParent();
           if (returnContainer instanceof PsiCodeBlock) {
             gParent = returnContainer.getParent();
           }
@@ -175,16 +175,16 @@ public class InferenceSessionContainer {
           if (call != null) {
             initialInferenceState = compoundInitialState.getInitialState(call);
             if (initialInferenceState != null) {
-              final int idx = LambdaUtil.getLambdaIdx(call.getArgumentList(), gParent);
-              final PsiMethod method = call.resolveMethod();
+              int idx = LambdaUtil.getLambdaIdx(call.getArgumentList(), gParent);
+              PsiMethod method = call.resolveMethod();
               if (method != null && idx > -1) {
-                final PsiParameter[] methodParameters = method.getParameterList().getParameters();
+                PsiParameter[] methodParameters = method.getParameterList().getParameters();
                 if (methodParameters.length == 0) {
                   break;
                 }
-                final PsiType parameterType = PsiTypesUtil.getParameterType(methodParameters, idx, true);
-                final PsiType parameterTypeInTermsOfSession = initialInferenceState.getInferenceSubstitutor().substitute(parameterType);
-                final PsiType lambdaTargetType = compoundInitialState.getInitialSubstitutor().substitute(parameterTypeInTermsOfSession);
+                PsiType parameterType = PsiTypesUtil.getParameterType(methodParameters, idx, true);
+                PsiType parameterTypeInTermsOfSession = initialInferenceState.getInferenceSubstitutor().substitute(parameterType);
+                PsiType lambdaTargetType = compoundInitialState.getInitialSubstitutor().substitute(parameterTypeInTermsOfSession);
                 return LambdaUtil.performWithLambdaTargetType((PsiLambdaExpression) gParent, lambdaTargetType, new Supplier<PsiSubstitutor>() {
                   @Nullable
                   @Override
@@ -192,13 +192,13 @@ public class InferenceSessionContainer {
                     if (call.equals(PsiTreeUtil.getParentOfType(parent, PsiCall.class, true))) {
                       //parent was mentioned in the top inference session
                       //just proceed with the target type
-                      final InferenceSession inferenceSession = new InferenceSession(typeParameters, partialSubstitutor, parent.getManager(), parent, policy);
+                      InferenceSession inferenceSession = new InferenceSession(typeParameters, partialSubstitutor, parent.getManager(), parent, policy);
                       inferenceSession.initExpressionConstraints(parameters, arguments, parent);
                       return inferenceSession.infer(parameters, arguments, parent);
                     }
                     //one of the grand parents were found in the top inference session
                     //start from it as it is the top level call
-                    final InferenceSession sessionInsideLambda = startTopLevelInference(call, policy);
+                    InferenceSession sessionInsideLambda = startTopLevelInference(call, policy);
                     return inferNested(typeParameters, parameters, arguments, partialSubstitutor, parent, policy, properties, sessionInsideLambda);
                   }
                 });
@@ -216,38 +216,38 @@ public class InferenceSessionContainer {
   }
 
   private static CompoundInitialState createState(InferenceSession topLevelSession) {
-    final PsiSubstitutor topInferenceSubstitutor = replaceVariables(topLevelSession.getInferenceVariables());
+    PsiSubstitutor topInferenceSubstitutor = replaceVariables(topLevelSession.getInferenceVariables());
     final Map<PsiElement, InitialInferenceState> nestedStates = new LinkedHashMap<PsiElement, InitialInferenceState>();
 
-    final InferenceSessionContainer copy = new InferenceSessionContainer() {
+    InferenceSessionContainer copy = new InferenceSessionContainer() {
       @Override
       public PsiSubstitutor findNestedSubstitutor(PsiElement arg, @Nullable PsiSubstitutor defaultSession) {
         //for the case foo(bar(a -> m())): top level inference won't touch lambda "a -> m()"
         //for the case foo(a -> bar(b -> m())): top level inference would go till nested lambda "b -> m()" and the state from top level could be found here by "bar(b -> m())"
         //but proceeding with additional constraints from saved point would produce new expression constraints with different inference variables (could be found in myNestedSessions)
         //which won't be found in the system if we won't reject stored sessions in such cases
-        final PsiSubstitutor substitutor = super.findNestedSubstitutor(arg, null);
+        PsiSubstitutor substitutor = super.findNestedSubstitutor(arg, null);
         if (substitutor != null) {
           return substitutor;
         }
 
-        final InitialInferenceState state = nestedStates.get(PsiTreeUtil.getParentOfType(arg, PsiCall.class));
+        InitialInferenceState state = nestedStates.get(PsiTreeUtil.getParentOfType(arg, PsiCall.class));
         if (state != null) {
           return state.getInferenceSubstitutor();
         }
         return super.findNestedSubstitutor(arg, defaultSession);
       }
     };
-    final Map<PsiElement, InferenceSession> nestedSessions = topLevelSession.getInferenceSessionContainer().myNestedSessions;
+    Map<PsiElement, InferenceSession> nestedSessions = topLevelSession.getInferenceSessionContainer().myNestedSessions;
     for (Map.Entry<PsiElement, InferenceSession> entry : nestedSessions.entrySet()) {
       nestedStates.put(entry.getKey(), entry.getValue().createInitialState(copy, topLevelSession.getInferenceVariables(), topInferenceSubstitutor));
     }
 
     PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
     for (InferenceVariable variable : topLevelSession.getInferenceVariables()) {
-      final PsiType instantiation = variable.getInstantiation();
+      PsiType instantiation = variable.getInstantiation();
       if (instantiation != PsiType.NULL) {
-        final PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(topInferenceSubstitutor.substitute(variable));
+        PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(topInferenceSubstitutor.substitute(variable));
         if (psiClass instanceof InferenceVariable) {
           substitutor = substitutor.put((PsiTypeParameter) psiClass, instantiation);
         }
@@ -263,13 +263,13 @@ public class InferenceSessionContainer {
     if (result instanceof MethodCandidateInfo) {
       final PsiMethod method = ((MethodCandidateInfo) result).getElement();
       final PsiParameter[] topLevelParameters = method.getParameterList().getParameters();
-      final PsiExpressionList topLevelCallArgumentList = topLevelCall.getArgumentList();
+      PsiExpressionList topLevelCallArgumentList = topLevelCall.getArgumentList();
       LOG.assertTrue(topLevelCallArgumentList != null, topLevelCall);
       final PsiExpression[] topLevelArguments = topLevelCallArgumentList.getExpressions();
       return PsiResolveHelper.ourGraphGuard.doPreventingRecursion(topLevelCall, true, new Computable<InferenceSession>() {
         @Override
         public InferenceSession compute() {
-          final InferenceSession topLevelSession = new InferenceSession(method.getTypeParameters(), ((MethodCandidateInfo) result).getSiteSubstitutor(), topLevelCall.getManager(),
+          InferenceSession topLevelSession = new InferenceSession(method.getTypeParameters(), ((MethodCandidateInfo) result).getSiteSubstitutor(), topLevelCall.getManager(),
               topLevelCall, policy);
           topLevelSession.initExpressionConstraints(topLevelParameters, topLevelArguments, topLevelCall, method, ((MethodCandidateInfo) result).isVarargs());
           topLevelSession.infer(topLevelParameters, topLevelArguments, topLevelCall, ((MethodCandidateInfo) result).createProperties());
@@ -281,11 +281,11 @@ public class InferenceSessionContainer {
   }
 
   private static PsiSubstitutor replaceVariables(Collection<InferenceVariable> inferenceVariables) {
-    final List<InferenceVariable> targetVars = new ArrayList<InferenceVariable>();
+    List<InferenceVariable> targetVars = new ArrayList<InferenceVariable>();
     PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
-    final InferenceVariable[] oldVars = inferenceVariables.toArray(new InferenceVariable[inferenceVariables.size()]);
+    InferenceVariable[] oldVars = inferenceVariables.toArray(new InferenceVariable[inferenceVariables.size()]);
     for (InferenceVariable variable : oldVars) {
-      final InferenceVariable newVariable = new InferenceVariable(variable.getCallContext(), variable.getParameter(), variable.getName());
+      InferenceVariable newVariable = new InferenceVariable(variable.getCallContext(), variable.getParameter(), variable.getName());
       substitutor = substitutor.put(variable, JavaPsiFacade.getElementFactory(variable.getProject()).createType(newVariable));
       targetVars.add(newVariable);
       if (variable.isThrownBound()) {

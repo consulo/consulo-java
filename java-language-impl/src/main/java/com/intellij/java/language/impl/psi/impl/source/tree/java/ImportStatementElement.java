@@ -26,7 +26,7 @@ public class ImportStatementElement extends ImportStatementBaseElement {
 
   @Override
   public ASTNode findChildByRole(int role) {
-    final ASTNode result = super.findChildByRole(role);
+    ASTNode result = super.findChildByRole(role);
     if (result != null) return result;
     switch (role) {
       default:

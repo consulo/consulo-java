@@ -39,7 +39,7 @@ public class ClsTypeParametersListImpl extends ClsRepositoryPsiElement<PsiTypePa
 
   @Override
   public void appendMirrorText(int indentLevel, StringBuilder buffer) {
-    final PsiTypeParameter[] params = getTypeParameters();
+    PsiTypeParameter[] params = getTypeParameters();
     if (params.length != 0) {
       buffer.append('<');
       for (int i = 0; i < params.length; i++) {
@@ -82,7 +82,7 @@ public class ClsTypeParametersListImpl extends ClsRepositoryPsiElement<PsiTypePa
                                      ResolveState state,
                                      PsiElement lastParent,
                                      PsiElement place) {
-    final PsiTypeParameter[] typeParameters = getTypeParameters();
+    PsiTypeParameter[] typeParameters = getTypeParameters();
     for (PsiTypeParameter parameter : typeParameters) {
       if (!processor.execute(parameter, state)) return false;
     }

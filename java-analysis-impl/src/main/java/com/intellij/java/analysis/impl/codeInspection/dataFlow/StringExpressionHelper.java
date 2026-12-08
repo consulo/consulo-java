@@ -59,7 +59,7 @@ public final class StringExpressionHelper {
     }
 
     if (expression instanceof PsiMethodCallExpression) {
-      final PsiElement element = ((PsiMethodCallExpression)expression).getMethodExpression().resolve();
+      PsiElement element = ((PsiMethodCallExpression)expression).getMethodExpression().resolve();
       if (element instanceof PsiMethod) {
         PsiCodeBlock body = ((PsiMethod)element).getBody();
         if (body != null) {
@@ -143,16 +143,16 @@ public final class StringExpressionHelper {
     return null;
   }
 
-  public static Set<Pair<PsiElement, String>> searchStringExpressions(final PsiMethod psiMethod,
+  public static Set<Pair<PsiElement, String>> searchStringExpressions( PsiMethod psiMethod,
                                                                                SearchScope searchScope,
                                                                                int expNum) {
     Set<Pair<PsiElement, String>> pairs = new HashSet<>();
     for (PsiCall methodCallExpression : searchMethodCalls(psiMethod, searchScope)) {
       PsiExpressionList argumentList = methodCallExpression.getArgumentList();
       if (argumentList == null) continue;
-      final PsiExpression[] expressions = argumentList.getExpressions();
+      PsiExpression[] expressions = argumentList.getExpressions();
       if (expressions.length > expNum) {
-        final PsiExpression expression = expressions[expNum];
+        PsiExpression expression = expressions[expNum];
         Pair<PsiElement, String> pair = evaluateExpression(expression);
         if (pair != null) {
           pairs.add(pair);
@@ -163,14 +163,14 @@ public final class StringExpressionHelper {
     return pairs;
   }
 
-  public static Set<PsiCall> searchMethodCalls(final PsiMethod psiMethod, SearchScope searchScope) {
-    final Set<PsiCall> callExpressions = new HashSet<>();
-    final CommonProcessors.CollectUniquesProcessor<PsiReference> consumer = new CommonProcessors.CollectUniquesProcessor<>();
+  public static Set<PsiCall> searchMethodCalls( PsiMethod psiMethod, SearchScope searchScope) {
+    Set<PsiCall> callExpressions = new HashSet<>();
+    CommonProcessors.CollectUniquesProcessor<PsiReference> consumer = new CommonProcessors.CollectUniquesProcessor<>();
 
     MethodReferencesSearch.search(psiMethod, searchScope, true).forEach(consumer);
 
     for (PsiReference psiReference : consumer.getResults()) {
-      final PsiCall methodCallExpression = PsiTreeUtil.getParentOfType(psiReference.getElement(), PsiCall.class);
+      PsiCall methodCallExpression = PsiTreeUtil.getParentOfType(psiReference.getElement(), PsiCall.class);
 
       if (methodCallExpression != null) {
         callExpressions.add(methodCallExpression);

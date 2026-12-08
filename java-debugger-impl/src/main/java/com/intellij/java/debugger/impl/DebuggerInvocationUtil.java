@@ -26,11 +26,11 @@ import javax.swing.*;
 
 public class DebuggerInvocationUtil {
     @Deprecated
-    public static void swingInvokeLater(final Project project, @RequiredUIAccess Runnable runnable) {
+    public static void swingInvokeLater( Project project, @RequiredUIAccess Runnable runnable) {
         invokeLater(project, runnable);
     }
 
-    public static void invokeLater(final Project project, final Runnable runnable) {
+    public static void invokeLater( Project project, Runnable runnable) {
         if (project == null) {
             return;
         }
@@ -38,7 +38,7 @@ public class DebuggerInvocationUtil {
         project.getUIAccess().give(runnable);
     }
 
-    public static void invokeLater(final Project project, final Runnable runnable, ModalityState state) {
+    public static void invokeLater( Project project, Runnable runnable, ModalityState state) {
         if (project == null) {
             return;
         }
@@ -46,7 +46,7 @@ public class DebuggerInvocationUtil {
         project.getUIAccess().giveLater(runnable, state);
     }
 
-    public static void invokeAndWait(final Project project, final Runnable runnable, ModalityState state) {
+    public static void invokeAndWait( Project project, Runnable runnable, ModalityState state) {
         Application.get().invokeAndWait(() -> {
             if (project == null || project.isDisposed()) {
                 return;
@@ -56,8 +56,8 @@ public class DebuggerInvocationUtil {
         }, state);
     }
 
-    public static <T> T commitAndRunReadAction(Project project, final EvaluatingComputable<T> computable) throws EvaluateException {
-        final Throwable[] ex = new Throwable[]{null};
+    public static <T> T commitAndRunReadAction(Project project, EvaluatingComputable<T> computable) throws EvaluateException {
+        Throwable[] ex = new Throwable[]{null};
         T result = PsiDocumentManager.getInstance(project).commitAndRunReadAction(() -> {
             try {
                 return computable.compute();

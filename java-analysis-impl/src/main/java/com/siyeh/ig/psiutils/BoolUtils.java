@@ -70,8 +70,8 @@ public class BoolUtils {
     if (!(expression instanceof PsiPrefixExpression)) {
       return false;
     }
-    final PsiPrefixExpression prefixExp = (PsiPrefixExpression) expression;
-    final IElementType tokenType = prefixExp.getOperationTokenType();
+    PsiPrefixExpression prefixExp = (PsiPrefixExpression) expression;
+    IElementType tokenType = prefixExp.getOperationTokenType();
     return JavaTokenType.EXCL.equals(tokenType);
   }
 
@@ -90,12 +90,12 @@ public class BoolUtils {
     if (!(expression instanceof PsiPrefixExpression)) {
       return null;
     }
-    final PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
-    final IElementType tokenType = prefixExpression.getOperationTokenType();
+    PsiPrefixExpression prefixExpression = (PsiPrefixExpression) expression;
+    IElementType tokenType = prefixExpression.getOperationTokenType();
     if (!JavaTokenType.EXCL.equals(tokenType)) {
       return null;
     }
-    final PsiExpression operand = prefixExpression.getOperand();
+    PsiExpression operand = prefixExpression.getOperand();
     return ParenthesesUtils.stripParentheses(operand);
   }
 
@@ -108,40 +108,40 @@ public class BoolUtils {
       return "";
     }
     if (expression instanceof PsiParenthesizedExpression) {
-      final PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
+      PsiParenthesizedExpression parenthesizedExpression = (PsiParenthesizedExpression) expression;
       return '(' + getNegatedExpressionText(parenthesizedExpression.getExpression()) + ')';
     }
     if (expression instanceof PsiConditionalExpression) {
-      final PsiConditionalExpression conditionalExpression = (PsiConditionalExpression) expression;
-      final boolean needParenthesis = ParenthesesUtils.getPrecedence(conditionalExpression) >= precedence;
-      final String text = conditionalExpression.getCondition().getText() + '?' + getNegatedExpressionText(conditionalExpression.getThenExpression()) + ':' + getNegatedExpressionText
+      PsiConditionalExpression conditionalExpression = (PsiConditionalExpression) expression;
+      boolean needParenthesis = ParenthesesUtils.getPrecedence(conditionalExpression) >= precedence;
+      String text = conditionalExpression.getCondition().getText() + '?' + getNegatedExpressionText(conditionalExpression.getThenExpression()) + ':' + getNegatedExpressionText
           (conditionalExpression.getElseExpression());
       return needParenthesis ? "(" + text + ")" : text;
     }
     if (isNegation(expression)) {
-      final PsiExpression negated = getNegated(expression);
+      PsiExpression negated = getNegated(expression);
       if (negated == null) {
         return "";
       }
       return ParenthesesUtils.getText(negated, precedence);
     }
     if (expression instanceof PsiPolyadicExpression) {
-      final PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
+      PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression) expression;
       IElementType tokenType = polyadicExpression.getOperationTokenType();
-      final PsiExpression[] operands = polyadicExpression.getOperands();
+      PsiExpression[] operands = polyadicExpression.getOperands();
       if (ComparisonUtils.isComparison(polyadicExpression)) {
-        final String negatedComparison = ComparisonUtils.getNegatedComparison(tokenType);
-        final StringBuilder result = new StringBuilder();
-        final boolean isEven = (operands.length & 1) != 1;
+        String negatedComparison = ComparisonUtils.getNegatedComparison(tokenType);
+        StringBuilder result = new StringBuilder();
+        boolean isEven = (operands.length & 1) != 1;
         for (int i = 0, length = operands.length; i < length; i++) {
-          final PsiExpression operand = operands[i];
+          PsiExpression operand = operands[i];
           if (TypeUtils.hasFloatingPointType(operand)) {
             // preserve semantics for NaNs
             return "!(" + polyadicExpression.getText() + ')';
           }
           if (i > 0) {
             if (isEven && (i & 1) != 1) {
-              final PsiJavaToken token = polyadicExpression.getTokenBeforeOperand(operand);
+              PsiJavaToken token = polyadicExpression.getTokenBeforeOperand(operand);
               if (token != null) {
                 result.append(token.getText());
               }
@@ -180,7 +180,7 @@ public class BoolUtils {
       parent = ancestor.getParent();
     }
     if (parent instanceof PsiPrefixExpression) {
-      final PsiPrefixExpression prefixAncestor = (PsiPrefixExpression) parent;
+      PsiPrefixExpression prefixAncestor = (PsiPrefixExpression) parent;
       if (JavaTokenType.EXCL.equals(prefixAncestor.getOperationTokenType())) {
         return prefixAncestor;
       }
@@ -193,8 +193,8 @@ public class BoolUtils {
     if (!(expression instanceof PsiLiteralExpression)) {
       return false;
     }
-    final PsiLiteralExpression literalExpression = (PsiLiteralExpression) expression;
-    final String text = literalExpression.getText();
+    PsiLiteralExpression literalExpression = (PsiLiteralExpression) expression;
+    String text = literalExpression.getText();
     return PsiKeyword.TRUE.equals(text) || PsiKeyword.FALSE.equals(text);
   }
 
@@ -280,34 +280,34 @@ public class BoolUtils {
       }
     }
     if (expression instanceof PsiConditionalExpression conditionalExpression) {
-      final boolean needParenthesis = ParenthesesUtils.getPrecedence(conditionalExpression) >= precedence;
-      final String text = tracker.text(conditionalExpression.getCondition()) +
+      boolean needParenthesis = ParenthesesUtils.getPrecedence(conditionalExpression) >= precedence;
+      String text = tracker.text(conditionalExpression.getCondition()) +
                           '?' + getNegatedExpressionText(conditionalExpression.getThenExpression(), tracker) +
                           ':' + getNegatedExpressionText(conditionalExpression.getElseExpression(), tracker);
       return needParenthesis ? "(" + text + ")" : text;
     }
     if (isNegation(expression)) {
-      final PsiExpression negated = getNegated(expression);
+      PsiExpression negated = getNegated(expression);
       if (negated != null) {
         return ParenthesesUtils.getText(tracker.markUnchanged(negated), precedence);
       }
     }
     if (expression instanceof PsiPolyadicExpression polyadicExpression) {
-      final IElementType tokenType = polyadicExpression.getOperationTokenType();
-      final PsiExpression[] operands = polyadicExpression.getOperands();
+      IElementType tokenType = polyadicExpression.getOperationTokenType();
+      PsiExpression[] operands = polyadicExpression.getOperands();
       if (ComparisonUtils.isComparison(polyadicExpression)) {
-        final String negatedComparison = ComparisonUtils.getNegatedComparison(tokenType);
-        final StringBuilder result = new StringBuilder();
-        final boolean isEven = (operands.length & 1) != 1;
+        String negatedComparison = ComparisonUtils.getNegatedComparison(tokenType);
+        StringBuilder result = new StringBuilder();
+        boolean isEven = (operands.length & 1) != 1;
         for (int i = 0, length = operands.length; i < length; i++) {
-          final PsiExpression operand = operands[i];
+          PsiExpression operand = operands[i];
           if (TypeUtils.hasFloatingPointType(operand) && !ComparisonUtils.isEqualityComparison(polyadicExpression)) {
             // preserve semantics for NaNs
             return "!(" + polyadicExpression.getText() + ')';
           }
           if (i > 0) {
             if (isEven && (i & 1) != 1) {
-              final PsiJavaToken token = polyadicExpression.getTokenBeforeOperand(operand);
+              PsiJavaToken token = polyadicExpression.getTokenBeforeOperand(operand);
               if (token != null) {
                 result.append(token.getText());
               }
@@ -321,8 +321,8 @@ public class BoolUtils {
         return result.toString();
       }
       if (tokenType.equals(ANDAND) || tokenType.equals(OROR)) {
-        final String targetToken;
-        final int newPrecedence;
+        String targetToken;
+        int newPrecedence;
         if (tokenType.equals(ANDAND)) {
           targetToken = "||";
           newPrecedence = ParenthesesUtils.OR_PRECEDENCE;
@@ -331,13 +331,13 @@ public class BoolUtils {
           targetToken = "&&";
           newPrecedence = ParenthesesUtils.AND_PRECEDENCE;
         }
-        final Function<PsiElement, String> replacer = child -> {
+        Function<PsiElement, String> replacer = child -> {
           if (child instanceof PsiExpression) {
             return getNegatedExpressionText((PsiExpression)child, newPrecedence, tracker);
           }
           return child instanceof PsiJavaToken ? targetToken : tracker.text(child);
         };
-        final String join = StringUtil.join(polyadicExpression.getChildren(), replacer, "");
+        String join = StringUtil.join(polyadicExpression.getChildren(), replacer, "");
         return (newPrecedence > precedence) ? '(' + join + ')' : join;
       }
     }
@@ -462,7 +462,7 @@ public class BoolUtils {
       case null, default -> null;
     };
     if (result == null || !(ref.resolve() instanceof PsiField field)) return null;
-    final PsiClass containingClass = field.getContainingClass();
+    PsiClass containingClass = field.getContainingClass();
     if (containingClass == null) return null;
     return CommonClassNames.JAVA_LANG_BOOLEAN.equals(field.getContainingClass().getQualifiedName()) ? result : null;
   }

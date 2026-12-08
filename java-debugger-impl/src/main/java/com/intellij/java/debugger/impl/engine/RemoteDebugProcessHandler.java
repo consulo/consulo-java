@@ -36,7 +36,7 @@ public class RemoteDebugProcessHandler extends BaseProcessHandler
 	public void startNotify()
 	{
 		final DebugProcess debugProcess = DebuggerManager.getInstance(myProject).getDebugProcess(this);
-		final DebugProcessAdapter listener = new DebugProcessAdapter()
+		DebugProcessAdapter listener = new DebugProcessAdapter()
 		{
 			//executed in manager thread
 			@Override

@@ -43,17 +43,17 @@ public class EqualsToEqualityFix extends InspectionGadgetsFix {
 
     @Override
     protected void doFix(Project project, ProblemDescriptor descriptor) {
-        final PsiMethodCallExpression call = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), PsiMethodCallExpression.class, false);
+        PsiMethodCallExpression call = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), PsiMethodCallExpression.class, false);
         EqualityCheck check = EqualityCheck.from(call);
         if (check == null) {
             return;
         }
         PsiExpression lhs = check.getLeft();
         PsiExpression rhs = check.getRight();
-        final PsiElement parent = ParenthesesUtils.getParentSkipParentheses(call);
-        final CommentTracker commentTracker = new CommentTracker();
-        final String lhsText = commentTracker.text(lhs, ParenthesesUtils.EQUALITY_PRECEDENCE);
-        final String rhsText = commentTracker.text(rhs, ParenthesesUtils.EQUALITY_PRECEDENCE);
+        PsiElement parent = ParenthesesUtils.getParentSkipParentheses(call);
+        CommentTracker commentTracker = new CommentTracker();
+        String lhsText = commentTracker.text(lhs, ParenthesesUtils.EQUALITY_PRECEDENCE);
+        String rhsText = commentTracker.text(rhs, ParenthesesUtils.EQUALITY_PRECEDENCE);
         if (parent instanceof PsiExpression && BoolUtils.isNegation((PsiExpression) parent)) {
             PsiReplacementUtil.replaceExpression((PsiExpression) parent, lhsText + "!=" + rhsText, commentTracker);
         }

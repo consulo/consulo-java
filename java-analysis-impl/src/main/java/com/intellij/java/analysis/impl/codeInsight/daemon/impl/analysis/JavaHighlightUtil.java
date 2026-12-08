@@ -86,8 +86,8 @@ public class JavaHighlightUtil {
   }
 
   @Nullable
-  private static PsiType getArrayInitializerType(final PsiArrayInitializerExpression element) {
-    final PsiType typeCheckResult = sameType(element.getInitializers());
+  private static PsiType getArrayInitializerType( PsiArrayInitializerExpression element) {
+    PsiType typeCheckResult = sameType(element.getInitializers());
     if (typeCheckResult != null) {
       return typeCheckResult.createArrayType();
     }
@@ -98,7 +98,7 @@ public class JavaHighlightUtil {
   public static PsiType sameType(PsiExpression[] expressions) {
     PsiType type = null;
     for (PsiExpression expression : expressions) {
-      final PsiType currentType;
+      PsiType currentType;
       if (expression instanceof PsiArrayInitializerExpression) {
         currentType = getArrayInitializerType((PsiArrayInitializerExpression) expression);
       } else {
@@ -126,7 +126,7 @@ public class JavaHighlightUtil {
     if (!(expression instanceof PsiMethodCallExpression)) {
       return false;
     }
-    final PsiReferenceExpression methodExpression = ((PsiMethodCallExpression) expression).getMethodExpression();
+    PsiReferenceExpression methodExpression = ((PsiMethodCallExpression) expression).getMethodExpression();
     if (testForSuper) {
       if ("super".equals(methodExpression.getText())) {
         return true;
@@ -148,7 +148,7 @@ public class JavaHighlightUtil {
    * @return referring constructor
    */
   public static List<PsiMethod> getChainedConstructors(PsiMethod constructor) {
-    final ConstructorVisitorInfo info = new ConstructorVisitorInfo();
+    ConstructorVisitorInfo info = new ConstructorVisitorInfo();
     visitConstructorChain(constructor, info);
     if (info.visitedConstructors != null) {
       info.visitedConstructors.remove(constructor);

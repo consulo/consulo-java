@@ -41,7 +41,7 @@ public abstract class LightInspectionTestCase extends LightCodeInsightFixtureTes
   }
 
   protected final void doTest(@Language("JAVA") String classText) {
-    final StringBuilder newText = new StringBuilder();
+    StringBuilder newText = new StringBuilder();
     int start = 0;
     int end = classText.indexOf("/*");
     while (end >= 0) {
@@ -51,7 +51,7 @@ public abstract class LightInspectionTestCase extends LightCodeInsightFixtureTes
       if (end < 0) {
         throw new IllegalArgumentException("invalid class text");
       }
-      final String warning = classText.substring(start, end);
+      String warning = classText.substring(start, end);
       if (warning.isEmpty()) {
         newText.append("</warning>");
       } else {

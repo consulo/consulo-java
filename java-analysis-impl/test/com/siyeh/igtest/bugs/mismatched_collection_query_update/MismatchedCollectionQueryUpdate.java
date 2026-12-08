@@ -15,25 +15,25 @@ public class MismatchedCollectionQueryUpdate {
     public void bar()
     {
         foo.add(new Integer(bar.size()));
-        final boolean found = foo.add(new Integer(bar2.size()));
+        boolean found = foo.add(new Integer(bar2.size()));
     }
 
     public void bar2()
     {
-        final List barzoom = new ArrayList(3);
+        List barzoom = new ArrayList(3);
         barzoom.add(new Integer(3));
     }
 
     public List bar4()
     {
-        final List barzoom = new ArrayList(3);
+        List barzoom = new ArrayList(3);
         barzoom.add(new Integer(3));
         return true?null:barzoom;
     }
 
     public List bar3()
     {
-        final List barzoom = new ArrayList(3);
+        List barzoom = new ArrayList(3);
         barzoom.add(new Integer(3));
         return barzoom;
     }
@@ -104,7 +104,7 @@ public class MismatchedCollectionQueryUpdate {
 
         {
             try {
-                final Object o = deque.takeFirst();
+                Object o = deque.takeFirst();
                 deque.putLast(o);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
@@ -114,8 +114,8 @@ public class MismatchedCollectionQueryUpdate {
     }
 
     class Test {
-        public String add(final String value) {
-            final List<String> list = getList();
+        public String add( String value) {
+            List<String> list = getList();
             list.add(value);
             return value;
         }
@@ -126,7 +126,7 @@ public class MismatchedCollectionQueryUpdate {
     }
 
   private static String foos() {
-    final List bar = new ArrayList();
+    List bar = new ArrayList();
     bar.add("okay");
     return "not " + bar + "";
   }
@@ -135,14 +135,14 @@ public class MismatchedCollectionQueryUpdate {
 
   public void foo()
   {
-    final Set localFoo = foo;
+    Set localFoo = foo;
   }
 
   public void foofoo()
   {
-    final Map<String, String> anotherMap = new HashMap<String, String>();
-    final SortedMap<String, String> map = new TreeMap<String, String>(anotherMap);
-    final Iterator<String> it = map.keySet().iterator();
+    Map<String, String> anotherMap = new HashMap<String, String>();
+    SortedMap<String, String> map = new TreeMap<String, String>(anotherMap);
+    Iterator<String> it = map.keySet().iterator();
     while(it.hasNext()){
       Object o = it.next();
 
@@ -155,7 +155,7 @@ public class MismatchedCollectionQueryUpdate {
     }};
 
     public void foo() {
-      for (final String value : ourValues) {}
+      for ( String value : ourValues) {}
     }
   }
 
@@ -165,12 +165,12 @@ public class MismatchedCollectionQueryUpdate {
     }};
 
     public void foo() {
-      for (final String value : ourValues) {}
+      for ( String value : ourValues) {}
     }
   }
 
-  private void updateAttachmentWarning(final String message) {
-    final List<String> includedAttachments;
+  private void updateAttachmentWarning( String message) {
+    List<String> includedAttachments;
     if (message instanceof Object &&
         !(includedAttachments = boo()).isEmpty()) {
       if (includedAttachments.size() == 1) {

@@ -4,7 +4,7 @@ public class SwitchStatementWithTooManyCases
 {
     public void foo()
     {
-        final int x = barangus();
+        int x = barangus();
         switch(x)
         {
             case 1:

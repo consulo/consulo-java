@@ -42,7 +42,7 @@ public class PackageScope extends GlobalSearchScope {
   protected final String myPackageQualifiedName;
   protected final String myPackageQNamePrefix;
 
-  public PackageScope(PsiJavaPackage aPackage, boolean includeSubpackages, final boolean includeLibraries) {
+  public PackageScope(PsiJavaPackage aPackage, boolean includeSubpackages, boolean includeLibraries) {
     super(aPackage.getProject());
     myPackage = aPackage;
     myIncludeSubpackages = includeSubpackages;
@@ -65,9 +65,9 @@ public class PackageScope extends GlobalSearchScope {
       if (inDir) return true;
     }
     if (myPartOfPackagePrefix && myIncludeSubpackages) {
-      final PsiFile psiFile = myPackage.getManager().findFile(file);
+      PsiFile psiFile = myPackage.getManager().findFile(file);
       if (psiFile instanceof PsiClassOwner) {
-        final String packageName = ((PsiClassOwner) psiFile).getPackageName();
+        String packageName = ((PsiClassOwner) psiFile).getPackageName();
         if (myPackageQualifiedName.equals(packageName) ||
             packageName.startsWith(myPackageQNamePrefix)) return true;
       }

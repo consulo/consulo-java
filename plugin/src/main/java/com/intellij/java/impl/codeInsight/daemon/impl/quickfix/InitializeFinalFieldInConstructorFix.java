@@ -67,21 +67,24 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
       return false;
     }
 
-    final PsiClass containingClass = myField.getContainingClass();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = myField.getContainingClass();
     if (containingClass == null || containingClass.getName() == null) {
       return false;
     }
 
-    final PsiManager manager = myField.getManager();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiManager manager = myField.getManager();
     return manager != null && manager.isInProject(myField);
   }
 
   @Override
   @RequiredUIAccess
-  public void invoke(final Project project, final Editor editor, final PsiFile file) throws IncorrectOperationException {
+  public void invoke( Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
 
-    final PsiClass myClass = myField.getContainingClass();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass myClass = myField.getContainingClass();
     if (myClass == null) {
       return;
     }
@@ -89,17 +92,23 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
       createDefaultConstructor(myClass, project, editor, file);
     }
 
-    final List<PsiMethod> constructors = choose(filterIfFieldAlreadyAssigned(myField, myClass.getConstructors()), project);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiMethod> constructors = choose(filterIfFieldAlreadyAssigned(myField, myClass.getConstructors()), project);
 
     project.getApplication().runWriteAction(() -> {
-      final List<PsiExpressionStatement> statements = addFieldInitialization(constructors, myField, project);
-      final PsiExpressionStatement highestStatement = getHighestElement(statements);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiExpressionStatement> statements = addFieldInitialization(constructors, myField, project);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpressionStatement highestStatement = getHighestElement(statements);
       if (highestStatement == null) return;
 
-      final PsiAssignmentExpression expression = (PsiAssignmentExpression)highestStatement.getExpression();
-      final PsiElement rightExpression = expression.getRExpression();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAssignmentExpression expression = (PsiAssignmentExpression)highestStatement.getExpression();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement rightExpression = expression.getRExpression();
 
-      final TextRange expressionRange = rightExpression.getTextRange();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TextRange expressionRange = rightExpression.getTextRange();
       editor.getCaretModel().moveToOffset(expressionRange.getStartOffset());
       editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
       editor.getSelectionModel().setSelection(expressionRange.getStartOffset(), expressionRange.getEndOffset());
@@ -112,8 +121,10 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
     T highest = null;
     int highestTextOffset = Integer.MAX_VALUE;
     for (T element : elements) {
-      final T forcedElem = CodeInsightUtilCore.forcePsiPostprocessAndRestoreElement(element);
-      final int startOffset = forcedElem.getTextOffset();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T forcedElem = CodeInsightUtilCore.forcePsiPostprocessAndRestoreElement(element);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int startOffset = forcedElem.getTextOffset();
       if (startOffset < highestTextOffset) {
         highest = forcedElem;
         highestTextOffset = startOffset;
@@ -127,9 +138,11 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
     PsiField field,
     Project project
   ) {
-    final List<PsiExpressionStatement> statements = new ArrayList<>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiExpressionStatement> statements = new ArrayList<>();
     for (PsiMethod constructor : constructors) {
-      final PsiExpressionStatement statement = addFieldInitialization(constructor, field, project);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpressionStatement statement = addFieldInitialization(constructor, field, project);
       if (statement != null) {
         statements.add(statement);
       }
@@ -146,15 +159,19 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
     PsiCodeBlock methodBody = constructor.getBody();
     if (methodBody == null) return null;
 
-    final String fieldName = field.getName();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String fieldName = field.getName();
     String stmtText = fieldName + " = " + suggestInitValue(field) + ";";
     if (methodContainsParameterWithName(constructor, fieldName)) {
       stmtText = "this." + stmtText;
     }
 
-    final PsiManager psiManager = PsiManager.getInstance(project);
-    final PsiElementFactory factory = JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory();
-    final CodeStyleManager codeStyleManager = CodeStyleManager.getInstance(project);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiManager psiManager = PsiManager.getInstance(project);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElementFactory factory = JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+CodeStyleManager codeStyleManager = CodeStyleManager.getInstance(project);
 
     return (PsiExpressionStatement)methodBody.add(codeStyleManager.reformat(factory.createStatementFromText(stmtText, methodBody)));
   }
@@ -168,7 +185,7 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
     return false;
   }
 
-  private static List<PsiMethod> choose(PsiMethod[] ctors, final Project project) {
+  private static List<PsiMethod> choose(PsiMethod[] ctors, Project project) {
     if (project.getApplication().isUnitTestMode()) {
       return Arrays.asList(ctors);
     }
@@ -178,11 +195,13 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
     }
 
     if (ctors.length > 1) {
-      final MemberChooser<PsiMethodMember> chooser = new MemberChooser<>(toPsiMethodMemberArray(ctors), false, true, project);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MemberChooser<PsiMethodMember> chooser = new MemberChooser<>(toPsiMethodMemberArray(ctors), false, true, project);
       chooser.setTitle(JavaQuickFixBundle.message("initialize.final.field.in.constructor.choose.dialog.title"));
       chooser.show();
 
-      final List<PsiMethodMember> chosenMembers = chooser.getSelectedElements();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiMethodMember> chosenMembers = chooser.getSelectedElements();
       if (chosenMembers != null) {
         return Arrays.asList(toPsiMethodArray(chosenMembers));
       }
@@ -192,7 +211,8 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
   }
 
   private static PsiMethodMember[] toPsiMethodMemberArray(PsiMethod[] methods) {
-    final PsiMethodMember[] result = new PsiMethodMember[methods.length];
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethodMember[] result = new PsiMethodMember[methods.length];
     for (int i = 0; i < methods.length; i++) {
       result[i] = new PsiMethodMember(methods[i]);
     }
@@ -200,7 +220,8 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
   }
 
   private static PsiMethod[] toPsiMethodArray(List<PsiMethodMember> methodMembers) {
-    final PsiMethod[] result = new PsiMethod[methodMembers.size()];
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod[] result = new PsiMethod[methodMembers.size()];
     int i = 0;
     for (PsiMethodMember methodMember : methodMembers) {
       result[i++] = methodMember.getElement();
@@ -209,16 +230,19 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
   }
 
   @RequiredUIAccess
-  private static void createDefaultConstructor(PsiClass psiClass, final Project project, final Editor editor, final PsiFile file) {
-    final AddDefaultConstructorFix defaultConstructorFix = new AddDefaultConstructorFix(psiClass);
+  private static void createDefaultConstructor(PsiClass psiClass, Project project, Editor editor, PsiFile file) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+AddDefaultConstructorFix defaultConstructorFix = new AddDefaultConstructorFix(psiClass);
     project.getApplication().runWriteAction(() -> defaultConstructorFix.invoke(project, editor, file));
   }
 
   @RequiredReadAction
   private static PsiMethod[] filterIfFieldAlreadyAssigned(PsiField field, PsiMethod[] ctors) {
-    final List<PsiMethod> result = new ArrayList<>(Arrays.asList(ctors));
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiMethod> result = new ArrayList<>(Arrays.asList(ctors));
     for (PsiReference reference : ReferencesSearch.search(field, new LocalSearchScope(ctors))) {
-      final PsiElement element = reference.getElement();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = reference.getElement();
       if (element instanceof PsiReferenceExpression referenceExpression && PsiUtil.isOnAssignmentLeftHand(referenceExpression)) {
         result.remove(PsiTreeUtil.getParentOfType(element, PsiMethod.class));
       }

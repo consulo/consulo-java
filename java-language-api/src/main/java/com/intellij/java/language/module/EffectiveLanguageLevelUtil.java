@@ -24,9 +24,9 @@ import consulo.module.Module;
 
 public class EffectiveLanguageLevelUtil {
   @RequiredReadAction
-  public static LanguageLevel getEffectiveLanguageLevel(final Module module) {
+  public static LanguageLevel getEffectiveLanguageLevel( Module module) {
     ApplicationManager.getApplication().assertReadAccessAllowed();
-    final JavaModuleExtension extension = ModuleUtilCore.getExtension(module, JavaModuleExtension.class);
+    JavaModuleExtension extension = ModuleUtilCore.getExtension(module, JavaModuleExtension.class);
     return extension == null ? LanguageLevel.HIGHEST : extension.getLanguageLevel();
   }
 }

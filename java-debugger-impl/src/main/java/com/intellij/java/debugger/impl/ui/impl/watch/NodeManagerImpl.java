@@ -76,7 +76,7 @@ public class NodeManagerImpl extends NodeDescriptorFactoryImpl implements NodeMa
         return DebuggerTreeNodeImpl.createNodeNoUpdate(getTree(), new MessageDescriptor(message));
     }
 
-    public void setHistoryByContext(final DebuggerContextImpl context) {
+    public void setHistoryByContext( DebuggerContextImpl context) {
         setHistoryByContext(context.getFrameProxy());
     }
 
@@ -85,10 +85,10 @@ public class NodeManagerImpl extends NodeDescriptorFactoryImpl implements NodeMa
             myHistories.put(myHistoryKey, getCurrentHistoryTree());
         }
 
-        final String historyKey = getContextKey(frameProxy);
-        final DescriptorTree descriptorTree;
+        String historyKey = getContextKey(frameProxy);
+        DescriptorTree descriptorTree;
         if (historyKey != null) {
-            final DescriptorTree historyTree = myHistories.get(historyKey);
+            DescriptorTree historyTree = myHistories.get(historyKey);
             descriptorTree = (historyTree != null) ? historyTree : new DescriptorTree(true);
         }
         else {
@@ -101,20 +101,20 @@ public class NodeManagerImpl extends NodeDescriptorFactoryImpl implements NodeMa
 
 
     @Nullable
-    public String getContextKey(final StackFrameProxyImpl frame) {
+    public String getContextKey( StackFrameProxyImpl frame) {
         return getContextKeyForFrame(frame);
     }
 
     @Nullable
-    public static String getContextKeyForFrame(final StackFrameProxyImpl frame) {
+    public static String getContextKeyForFrame( StackFrameProxyImpl frame) {
         if (frame == null) {
             return null;
         }
         try {
-            final Location location = frame.location();
-            final Method method = location.method();
-            final ReferenceType referenceType = location.declaringType();
-            final StringBuilder builder = new StringBuilder();
+            Location location = frame.location();
+            Method method = location.method();
+            ReferenceType referenceType = location.declaringType();
+            StringBuilder builder = new StringBuilder();
             return builder.append(referenceType.signature()).append("#").append(method.name()).append(method.signature()).toString();
         }
         catch (EvaluateException e) {

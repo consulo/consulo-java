@@ -44,7 +44,7 @@ class VariableAssignedFromVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitAssignmentExpression(assignment);
-    final PsiExpression arg = assignment.getRExpression();
+    PsiExpression arg = assignment.getRExpression();
     if (VariableAccessUtils.mayEvaluateToVariable(arg, variable)) {
       assignedFrom = true;
     }
@@ -57,12 +57,12 @@ class VariableAssignedFromVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitDeclarationStatement(statement);
-    final PsiElement[] declaredElements = statement.getDeclaredElements();
+    PsiElement[] declaredElements = statement.getDeclaredElements();
     for (PsiElement declaredElement : declaredElements) {
       if (declaredElement instanceof PsiVariable) {
-        final PsiVariable declaredVariable =
+        PsiVariable declaredVariable =
             (PsiVariable) declaredElement;
-        final PsiExpression initializer =
+        PsiExpression initializer =
             declaredVariable.getInitializer();
         if (initializer != null &&
             VariableAccessUtils.mayEvaluateToVariable(initializer,
@@ -80,7 +80,7 @@ class VariableAssignedFromVisitor extends JavaRecursiveElementVisitor {
       return;
     }
     super.visitVariable(var);
-    final PsiExpression arg = var.getInitializer();
+    PsiExpression arg = var.getInitializer();
     if (VariableAccessUtils.mayEvaluateToVariable(arg, variable)) {
       assignedFrom = true;
     }

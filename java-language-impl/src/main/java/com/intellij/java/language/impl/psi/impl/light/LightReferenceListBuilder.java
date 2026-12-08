@@ -54,15 +54,15 @@ public class LightReferenceListBuilder extends LightElement implements PsiRefere
   }
 
   public void addReference(String qualifiedName) {
-    final PsiJavaCodeReferenceElement ref = myFactory.createReferenceElementByFQClassName(qualifiedName, getResolveScope());
+    PsiJavaCodeReferenceElement ref = myFactory.createReferenceElementByFQClassName(qualifiedName, getResolveScope());
     myRefs.add(ref);
   }
 
   public void addReference(PsiClassType type) {
-    final PsiClass resolved = type.resolve();
+    PsiClass resolved = type.resolve();
     if (resolved == null) return;
 
-    final PsiJavaCodeReferenceElement ref = myFactory.createReferenceElementByType(type);
+    PsiJavaCodeReferenceElement ref = myFactory.createReferenceElementByType(type);
     myRefs.add(ref);
   }
 
@@ -84,7 +84,7 @@ public class LightReferenceListBuilder extends LightElement implements PsiRefere
       if (myRefs.isEmpty()) {
         myCachedTypes = PsiClassType.EMPTY_ARRAY;
       } else {
-        final int size = myRefs.size();
+        int size = myRefs.size();
         myCachedTypes = new PsiClassType[size];
         for (int i = 0; i < size; i++) {
           myCachedTypes[i] = myFactory.createType(myRefs.get(i));

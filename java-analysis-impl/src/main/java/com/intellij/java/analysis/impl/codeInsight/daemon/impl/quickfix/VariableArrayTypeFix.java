@@ -65,7 +65,7 @@ public class VariableArrayTypeFix extends LocalQuickFixOnPsiElement {
 
   private static String formatType(PsiVariable variable) {
     FindUsagesProvider provider = FindUsagesProvider.forLanguage(variable.getLanguage());
-    final String type = provider.getType(variable);
+    String type = provider.getType(variable);
     if (StringUtil.isNotEmpty(type)) {
       return type;
     }
@@ -85,12 +85,12 @@ public class VariableArrayTypeFix extends LocalQuickFixOnPsiElement {
   private static PsiVariable getVariableLocal(PsiArrayInitializerExpression initializer) {
     PsiVariable variableLocal = null;
 
-    final PsiElement parent = initializer.getParent();
+    PsiElement parent = initializer.getParent();
     if (parent instanceof PsiVariable) {
       variableLocal = (PsiVariable) parent;
     } else if (parent instanceof PsiNewExpression) {
       PsiNewExpression newExpressionLocal = (PsiNewExpression) parent;
-      final PsiElement newParent = newExpressionLocal.getParent();
+      PsiElement newParent = newExpressionLocal.getParent();
       if (newParent instanceof PsiAssignmentExpression) {
         variableLocal = getFromAssignment((PsiAssignmentExpression) newParent);
       } else if (newParent instanceof PsiVariable) {
@@ -105,7 +105,7 @@ public class VariableArrayTypeFix extends LocalQuickFixOnPsiElement {
   private static PsiNewExpression getNewExpressionLocal(PsiArrayInitializerExpression initializer) {
     PsiNewExpression newExpressionLocal = null;
 
-    final PsiElement parent = initializer.getParent();
+    PsiElement parent = initializer.getParent();
     if (parent instanceof PsiVariable) {
 
     } else if (parent instanceof PsiNewExpression) {
@@ -116,15 +116,15 @@ public class VariableArrayTypeFix extends LocalQuickFixOnPsiElement {
   }
 
   @Nullable
-  private static PsiVariable getFromAssignment(final PsiAssignmentExpression assignment) {
-    final PsiExpression reference = assignment.getLExpression();
-    final PsiElement referencedElement = reference instanceof PsiReferenceExpression ? ((PsiReferenceExpression) reference).resolve() : null;
+  private static PsiVariable getFromAssignment( PsiAssignmentExpression assignment) {
+    PsiExpression reference = assignment.getLExpression();
+    PsiElement referencedElement = reference instanceof PsiReferenceExpression ? ((PsiReferenceExpression) reference).resolve() : null;
     return referencedElement != null && referencedElement instanceof PsiVariable ? (PsiVariable) referencedElement : null;
   }
 
   private static String getNewText(PsiElement myNewExpression, PsiArrayInitializerExpression myInitializer) {
-    final String newText = myNewExpression.getText();
-    final int initializerIdx = newText.indexOf(myInitializer.getText());
+    String newText = myNewExpression.getText();
+    int initializerIdx = newText.indexOf(myInitializer.getText());
     if (initializerIdx != -1) {
       return newText.substring(0, initializerIdx).trim();
     }
@@ -138,23 +138,23 @@ public class VariableArrayTypeFix extends LocalQuickFixOnPsiElement {
 
   @Override
   public boolean isAvailable(Project project, PsiFile file, PsiElement startElement, PsiElement endElement) {
-    final PsiArrayInitializerExpression myInitializer = (PsiArrayInitializerExpression) startElement;
-    final PsiVariable myVariable = getVariableLocal(myInitializer);
+    PsiArrayInitializerExpression myInitializer = (PsiArrayInitializerExpression) startElement;
+    PsiVariable myVariable = getVariableLocal(myInitializer);
 
     return myVariable != null && myVariable.isValid() && myVariable.getManager().isInProject(myVariable) && myTargetType.isValid() && myInitializer.isValid();
   }
 
   @Override
   public void invoke(Project project, PsiFile file, PsiElement startElement, PsiElement endElement) {
-    final PsiArrayInitializerExpression myInitializer = (PsiArrayInitializerExpression) startElement;
-    final PsiVariable myVariable = getVariableLocal(myInitializer);
+    PsiArrayInitializerExpression myInitializer = (PsiArrayInitializerExpression) startElement;
+    PsiVariable myVariable = getVariableLocal(myInitializer);
     if (myVariable == null) {
       return;
     }
     /**
      only for the case when in same statement with initialization
      */
-    final PsiNewExpression myNewExpression = getNewExpressionLocal(myInitializer);
+    PsiNewExpression myNewExpression = getNewExpressionLocal(myInitializer);
 
     if (!FileModificationService.getInstance().prepareFileForWrite(myVariable.getContainingFile())) {
       return;
@@ -185,8 +185,8 @@ public class VariableArrayTypeFix extends LocalQuickFixOnPsiElement {
 
   private void fixArrayInitializer(PsiArrayInitializerExpression myInitializer, PsiNewExpression myNewExpression) {
     String text = "new " + myTargetType.getCanonicalText() + "{}";
-    final PsiNewExpression newExpression = (PsiNewExpression) JavaPsiFacade.getElementFactory(myNewExpression.getProject()).createExpressionFromText(text, myNewExpression.getParent());
-    final PsiElement[] children = newExpression.getChildren();
+    PsiNewExpression newExpression = (PsiNewExpression) JavaPsiFacade.getElementFactory(myNewExpression.getProject()).createExpressionFromText(text, myNewExpression.getParent());
+    PsiElement[] children = newExpression.getChildren();
     children[children.length - 1].replace(myInitializer);
     myNewExpression.replace(newExpression);
   }

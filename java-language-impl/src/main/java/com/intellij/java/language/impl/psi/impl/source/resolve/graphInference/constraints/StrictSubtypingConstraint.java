@@ -52,8 +52,8 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 	@Override
 	public boolean reduce(InferenceSession session, List<ConstraintFormula> constraints)
 	{
-		final HashSet<InferenceVariable> dependencies = new HashSet<InferenceVariable>();
-		final boolean reduceResult = doReduce(session, dependencies, constraints);
+		HashSet<InferenceVariable> dependencies = new HashSet<InferenceVariable>();
+		boolean reduceResult = doReduce(session, dependencies, constraints);
 		if(!reduceResult)
 		{
 			session.registerIncompatibleErrorMessage(dependencies, session.getPresentableText(myS) + " conforms to " + session.getPresentableText(myT));
@@ -107,7 +107,7 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 			PsiType sType = myS;
 			if(myS instanceof PsiCapturedWildcardType)
 			{
-				final PsiType upperBound = ((PsiCapturedWildcardType) myS).getUpperBound();
+				PsiType upperBound = ((PsiCapturedWildcardType) myS).getUpperBound();
 				if(upperBound instanceof PsiArrayType)
 				{
 					sType = upperBound;
@@ -117,8 +117,8 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 			{
 				return false; //todo most specific array supertype
 			}
-			final PsiType tComponentType = ((PsiArrayType) myT).getComponentType();
-			final PsiType sComponentType = ((PsiArrayType) sType).getComponentType();
+			PsiType tComponentType = ((PsiArrayType) myT).getComponentType();
+			PsiType sComponentType = ((PsiArrayType) sType).getComponentType();
 			if(!(tComponentType instanceof PsiPrimitiveType) && !(sComponentType instanceof PsiPrimitiveType))
 			{
 				constraints.add(new StrictSubtypingConstraint(tComponentType, sComponentType));
@@ -128,8 +128,8 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 		}
 		if(myT instanceof PsiClassType)
 		{
-			final PsiClassType.ClassResolveResult TResult = ((PsiClassType) myT).resolveGenerics();
-			final PsiClass CClass = TResult.getElement();
+			PsiClassType.ClassResolveResult TResult = ((PsiClassType) myT).resolveGenerics();
+			PsiClass CClass = TResult.getElement();
 			if(CClass != null)
 			{
 				if(CClass instanceof PsiTypeParameter)
@@ -144,7 +144,7 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 							}
 						}
 					}
-					final PsiType lowerBound = InferenceSession.getLowerBound(CClass);
+					PsiType lowerBound = InferenceSession.getLowerBound(CClass);
 					if(lowerBound != null)
 					{
 						constraints.add(new StrictSubtypingConstraint(lowerBound, myS));
@@ -160,7 +160,7 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 					{
 						if(conjunct instanceof PsiClassType)
 						{
-							final PsiClassType.ClassResolveResult conjunctResult = ((PsiClassType) conjunct).resolveGenerics();
+							PsiClassType.ClassResolveResult conjunctResult = ((PsiClassType) conjunct).resolveGenerics();
 							if(InheritanceUtil.isInheritorOrSelf(conjunctResult.getElement(), CClass, true))
 							{
 								sType = (PsiClassType) conjunct;
@@ -179,7 +179,7 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 				}
 				else if(myS instanceof PsiCapturedWildcardType)
 				{
-					final PsiType upperBound = ((PsiCapturedWildcardType) myS).getUpperBound();
+					PsiType upperBound = ((PsiCapturedWildcardType) myS).getUpperBound();
 					if(upperBound instanceof PsiClassType)
 					{
 						sType = (PsiClassType) upperBound;
@@ -202,7 +202,7 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 				{
 					return false;
 				}
-				final PsiClassType.ClassResolveResult SResult = sType.resolveGenerics();
+				PsiClassType.ClassResolveResult SResult = sType.resolveGenerics();
 				PsiClass SClass = SResult.getElement();
 
 				if(SClass == null)
@@ -220,14 +220,14 @@ public class StrictSubtypingConstraint implements ConstraintFormula
 				{
 					return InheritanceUtil.isInheritorOrSelf(SClass, CClass, true);
 				}
-				final PsiSubstitutor tSubstitutor = TResult.getSubstitutor();
-				final PsiSubstitutor sSubstitutor = TypeConversionUtil.getClassSubstitutor(CClass, SClass, substitutor);
+				PsiSubstitutor tSubstitutor = TResult.getSubstitutor();
+				PsiSubstitutor sSubstitutor = TypeConversionUtil.getClassSubstitutor(CClass, SClass, substitutor);
 				if(sSubstitutor != null)
 				{
 					for(PsiTypeParameter parameter : CClass.getTypeParameters())
 					{
-						final PsiType tSubstituted = tSubstitutor.substitute(parameter);
-						final PsiType sSubstituted = sSubstitutor.substitute(parameter);
+						PsiType tSubstituted = tSubstitutor.substitute(parameter);
+						PsiType sSubstituted = sSubstitutor.substitute(parameter);
 						if(tSubstituted == null ^ sSubstituted == null)
 						{
 							return false;

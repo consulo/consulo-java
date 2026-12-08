@@ -27,29 +27,29 @@ public class JavaChainTransformerImpl implements ChainTransformer.Java {
     @Override
     public StreamChain transform(List<PsiMethodCallExpression> streamExpressions,
                                           PsiElement context) {
-        final PsiMethodCallExpression firstCall = streamExpressions.get(0);
+        PsiMethodCallExpression firstCall = streamExpressions.get(0);
 
-        final PsiExpression qualifierExpression = firstCall.getMethodExpression().getQualifierExpression();
-        final PsiType qualifierType = qualifierExpression == null ? null : qualifierExpression.getType();
-        final GenericType typeAfterQualifier = qualifierType == null
+        PsiExpression qualifierExpression = firstCall.getMethodExpression().getQualifierExpression();
+        PsiType qualifierType = qualifierExpression == null ? null : qualifierExpression.getType();
+        GenericType typeAfterQualifier = qualifierType == null
             ? getGenericTypeOfThis(qualifierExpression)
             : JavaTypes.INSTANCE.fromStreamPsiType(qualifierType);
-        final QualifierExpressionImpl qualifier =
+        QualifierExpressionImpl qualifier =
             qualifierExpression == null
                 ? new QualifierExpressionImpl("", TextRange.EMPTY_RANGE, typeAfterQualifier)
                 : new QualifierExpressionImpl(qualifierExpression.getText(), qualifierExpression.getTextRange(), typeAfterQualifier);
-        final List<IntermediateStreamCall> intermediateCalls =
+        List<IntermediateStreamCall> intermediateCalls =
             createIntermediateCalls(typeAfterQualifier, streamExpressions.subList(0, streamExpressions.size() - 1));
 
-        final GenericType typeBefore =
+        GenericType typeBefore =
             intermediateCalls.isEmpty() ? qualifier.getTypeAfter() : intermediateCalls.get(intermediateCalls.size() - 1).getTypeAfter();
-        final TerminatorStreamCall terminationCall = createTerminationCall(typeBefore, streamExpressions.get(streamExpressions.size() - 1));
+        TerminatorStreamCall terminationCall = createTerminationCall(typeBefore, streamExpressions.get(streamExpressions.size() - 1));
 
         return new StreamChainImpl(qualifier, intermediateCalls, terminationCall, context);
     }
 
     private static GenericType getGenericTypeOfThis(PsiExpression expression) {
-        final PsiClass klass = PsiUtil.getContainingClass(expression);
+        PsiClass klass = PsiUtil.getContainingClass(expression);
 
         return klass == null ? JavaTypes.INSTANCE.ANY()
             : JavaTypes.INSTANCE.fromPsiClass(klass);
@@ -57,13 +57,13 @@ public class JavaChainTransformerImpl implements ChainTransformer.Java {
 
     private static List<IntermediateStreamCall> createIntermediateCalls(GenericType producerAfterType,
                                                                                  List<PsiMethodCallExpression> expressions) {
-        final List<IntermediateStreamCall> result = new ArrayList<>();
+        List<IntermediateStreamCall> result = new ArrayList<>();
 
         GenericType typeBefore = producerAfterType;
-        for (final PsiMethodCallExpression callExpression : expressions) {
-            final String name = resolveMethodName(callExpression);
-            final List<CallArgument> args = resolveArguments(callExpression);
-            final GenericType type = resolveType(callExpression);
+        for ( PsiMethodCallExpression callExpression : expressions) {
+            String name = resolveMethodName(callExpression);
+            List<CallArgument> args = resolveArguments(callExpression);
+            GenericType type = resolveType(callExpression);
             result.add(new IntermediateStreamCallImpl(name, "", args, typeBefore, type, callExpression.getTextRange()));
             typeBefore = type;
         }
@@ -72,14 +72,14 @@ public class JavaChainTransformerImpl implements ChainTransformer.Java {
     }
 
     private static TerminatorStreamCall createTerminationCall(GenericType typeBefore, PsiMethodCallExpression expression) {
-        final String name = resolveMethodName(expression);
-        final List<CallArgument> args = resolveArguments(expression);
-        final GenericType resultType = resolveTerminationCallType(expression);
+        String name = resolveMethodName(expression);
+        List<CallArgument> args = resolveArguments(expression);
+        GenericType resultType = resolveTerminationCallType(expression);
         return new TerminatorStreamCallImpl(name, "", args, typeBefore, resultType, expression.getTextRange(), resultType.equals(JavaTypes.INSTANCE.VOID()));
     }
 
     private static List<CallArgument> resolveArguments(PsiMethodCallExpression methodCall) {
-        final PsiExpressionList list = methodCall.getArgumentList();
+        PsiExpressionList list = methodCall.getArgumentList();
         return StreamEx.of(list.getExpressions())
             .zipWith(StreamEx.of(list.getExpressionTypes()),
                 (expression, type) -> new CallArgumentImpl(GenericsUtil.getVariableTypeByExpressionType(type).getCanonicalText(),
@@ -88,13 +88,13 @@ public class JavaChainTransformerImpl implements ChainTransformer.Java {
     }
 
     private static String resolveMethodName(PsiMethodCallExpression methodCall) {
-        final String name = methodCall.getMethodExpression().getReferenceName();
+        String name = methodCall.getMethodExpression().getReferenceName();
         Objects.requireNonNull(name, "Method reference must be not null" + methodCall.getText());
         return name;
     }
 
     private static PsiType extractType(PsiMethodCallExpression expression) {
-        final PsiType returnType = expression.getType();
+        PsiType returnType = expression.getType();
         Objects.requireNonNull(returnType, "Method return type must be not null" + expression.getText());
         return returnType;
     }

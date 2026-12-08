@@ -64,7 +64,7 @@ public class PsiDeclarationStatementImpl extends CompositePsiElement implements 
                 else {
                     if (SourceTreeToPsiMap.psiElementToTree(declaredElements[length - 1]) == child) {
                         removeCommaBefore(child);
-                        final LeafElement semicolon = Factory.createSingleLeafElement(JavaTokenType.SEMICOLON, ";", 0, 1,
+                        LeafElement semicolon = Factory.createSingleLeafElement(JavaTokenType.SEMICOLON, ";", 0, 1,
                             SharedImplUtil.findCharTableByTree(this), getManager());
                         SourceTreeToPsiMap.psiElementToTree(declaredElements[length - 2]).addChild(semicolon, null);
                     }

@@ -141,13 +141,13 @@ public class PsiMethodCallExpressionImpl extends ExpressionPsiElement implements
   private static class TypeEvaluator implements Function<PsiMethodCallExpression, PsiType> {
     @Override
     @Nullable
-    public PsiType apply(final PsiMethodCallExpression call) {
+    public PsiType apply( PsiMethodCallExpression call) {
       PsiReferenceExpression methodExpression = call.getMethodExpression();
       PsiType theOnly = null;
-      final JavaResolveResult[] results = methodExpression.multiResolve(false);
+      JavaResolveResult[] results = methodExpression.multiResolve(false);
       LanguageLevel languageLevel = PsiUtil.getLanguageLevel(call);
       for (int i = 0; i < results.length; i++) {
-        final PsiType type = getResultType(call, methodExpression, results[i], languageLevel);
+        PsiType type = getResultType(call, methodExpression, results[i], languageLevel);
         if (type == null) {
           return null;
         }
@@ -166,12 +166,12 @@ public class PsiMethodCallExpressionImpl extends ExpressionPsiElement implements
     private static PsiType getResultType(PsiMethodCallExpression call,
                                          PsiReferenceExpression methodExpression,
                                          JavaResolveResult result,
-                                         final LanguageLevel languageLevel) {
-      final PsiMethod method = (PsiMethod) result.getElement();
+                                         LanguageLevel languageLevel) {
+      PsiMethod method = (PsiMethod) result.getElement();
       if (method == null) return null;
 
       boolean is15OrHigher = languageLevel.compareTo(LanguageLevel.JDK_1_5) >= 0;
-      final PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(call, methodExpression, method,
+      PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(call, methodExpression, method,
           new Condition<IElementType>() {
             @Override
             public boolean value(IElementType type) {
@@ -202,7 +202,7 @@ public class PsiMethodCallExpressionImpl extends ExpressionPsiElement implements
     PsiType substitutedReturnType = substitutor.substitute(ret);
     if (substitutedReturnType == null) return TypeConversionUtil.erasure(ret);
     if (PsiUtil.isRawSubstitutor(method, substitutor)) {
-      final PsiType returnTypeErasure = TypeConversionUtil.erasure(ret);
+      PsiType returnTypeErasure = TypeConversionUtil.erasure(ret);
       if (Comparing.equal(TypeConversionUtil.erasure(substitutedReturnType), returnTypeErasure)) {
         return returnTypeErasure;
       }
@@ -214,14 +214,14 @@ public class PsiMethodCallExpressionImpl extends ExpressionPsiElement implements
       lowerBound = ((PsiWildcardType) substitutedReturnType).getSuperBound();
     }
     if (lowerBound != PsiType.NULL) { //? super
-      final PsiClass containingClass = method.getContainingClass();
-      final PsiExpression qualifierExpression = call.getMethodExpression().getQualifierExpression();
-      final PsiClass childClass = qualifierExpression != null ? PsiUtil.resolveClassInClassTypeOnly(qualifierExpression.getType()) : null;
+      PsiClass containingClass = method.getContainingClass();
+      PsiExpression qualifierExpression = call.getMethodExpression().getQualifierExpression();
+      PsiClass childClass = qualifierExpression != null ? PsiUtil.resolveClassInClassTypeOnly(qualifierExpression.getType()) : null;
       if (containingClass != null && childClass != null) {
-        final PsiType typeInChildClassTypeParams = TypeConversionUtil.getSuperClassSubstitutor(containingClass, childClass, PsiSubstitutor.EMPTY).substitute(ret);
-        final PsiClass substituted = PsiUtil.resolveClassInClassTypeOnly(typeInChildClassTypeParams);
+        PsiType typeInChildClassTypeParams = TypeConversionUtil.getSuperClassSubstitutor(containingClass, childClass, PsiSubstitutor.EMPTY).substitute(ret);
+        PsiClass substituted = PsiUtil.resolveClassInClassTypeOnly(typeInChildClassTypeParams);
         if (substituted instanceof PsiTypeParameter) {
-          final PsiClassType[] extendsListTypes = substituted.getExtendsListTypes();
+          PsiClassType[] extendsListTypes = substituted.getExtendsListTypes();
           if (extendsListTypes.length == 1) {
             return extendsListTypes[0];
           }

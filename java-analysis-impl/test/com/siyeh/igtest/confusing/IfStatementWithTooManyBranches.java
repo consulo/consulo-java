@@ -4,7 +4,7 @@ public class IfStatementWithTooManyBranches
 {
     public void foo()
     {
-        final int x = barangus();
+        int x = barangus();
         if(x == 1){
         } else if(x == 2){
         } else if(x == 3){

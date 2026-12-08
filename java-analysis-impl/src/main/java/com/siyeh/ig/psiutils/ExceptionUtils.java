@@ -51,12 +51,12 @@ public class ExceptionUtils {
       return out;
     }
     if (element instanceof PsiResourceList) {
-      final PsiResourceList resourceList = (PsiResourceList) element;
+      PsiResourceList resourceList = (PsiResourceList) element;
       for (PsiResourceListElement resource : resourceList) {
         out.addAll(ExceptionUtil.getCloserExceptions(resource));
       }
     }
-    final ExceptionsThrownVisitor visitor = new ExceptionsThrownVisitor(out);
+    ExceptionsThrownVisitor visitor = new ExceptionsThrownVisitor(out);
     element.accept(visitor);
     return out;
   }
@@ -65,23 +65,23 @@ public class ExceptionUtils {
     if (!(exceptionType instanceof PsiClassType)) {
       return false;
     }
-    final PsiClassType classType = (PsiClassType) exceptionType;
-    final String className = classType.getCanonicalText();
+    PsiClassType classType = (PsiClassType) exceptionType;
+    String className = classType.getCanonicalText();
     return s_genericExceptionTypes.contains(className);
   }
 
   public static boolean isThrowableRethrown(PsiParameter throwable, PsiCodeBlock catchBlock) {
-    final PsiStatement lastStatement = ControlFlowUtils.getLastStatementInBlock(catchBlock);
+    PsiStatement lastStatement = ControlFlowUtils.getLastStatementInBlock(catchBlock);
     if (!(lastStatement instanceof PsiThrowStatement)) {
       return false;
     }
-    final PsiThrowStatement throwStatement = (PsiThrowStatement) lastStatement;
-    final PsiExpression expression = throwStatement.getException();
+    PsiThrowStatement throwStatement = (PsiThrowStatement) lastStatement;
+    PsiExpression expression = throwStatement.getException();
     if (!(expression instanceof PsiReferenceExpression)) {
       return false;
     }
-    final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
-    final PsiElement element = referenceExpression.resolve();
+    PsiReferenceExpression referenceExpression = (PsiReferenceExpression) expression;
+    PsiElement element = referenceExpression.resolve();
     return throwable.equals(element);
   }
 
@@ -102,16 +102,16 @@ public class ExceptionUtils {
     } else if (statement instanceof PsiDoWhileStatement) {
       return doWhileThrowsException((PsiDoWhileStatement) statement);
     } else if (statement instanceof PsiSynchronizedStatement) {
-      final PsiSynchronizedStatement synchronizedStatement = (PsiSynchronizedStatement) statement;
-      final PsiCodeBlock body = synchronizedStatement.getBody();
+      PsiSynchronizedStatement synchronizedStatement = (PsiSynchronizedStatement) statement;
+      PsiCodeBlock body = synchronizedStatement.getBody();
       return blockThrowsException(body);
     } else if (statement instanceof PsiBlockStatement) {
-      final PsiBlockStatement blockStatement = (PsiBlockStatement) statement;
-      final PsiCodeBlock codeBlock = blockStatement.getCodeBlock();
+      PsiBlockStatement blockStatement = (PsiBlockStatement) statement;
+      PsiCodeBlock codeBlock = blockStatement.getCodeBlock();
       return blockThrowsException(codeBlock);
     } else if (statement instanceof PsiLabeledStatement) {
-      final PsiLabeledStatement labeledStatement = (PsiLabeledStatement) statement;
-      final PsiStatement statementLabeled = labeledStatement.getStatement();
+      PsiLabeledStatement labeledStatement = (PsiLabeledStatement) statement;
+      PsiStatement statementLabeled = labeledStatement.getStatement();
       return statementThrowsException(statementLabeled);
     } else if (statement instanceof PsiIfStatement) {
       return ifStatementThrowsException((PsiIfStatement) statement);
@@ -129,7 +129,7 @@ public class ExceptionUtils {
     if (block == null) {
       return false;
     }
-    final PsiStatement[] statements = block.getStatements();
+    PsiStatement[] statements = block.getStatements();
     for (PsiStatement statement : statements) {
       if (statementThrowsException(statement)) {
         return true;
@@ -139,14 +139,14 @@ public class ExceptionUtils {
   }
 
   private static boolean tryStatementThrowsException(PsiTryStatement tryStatement) {
-    final PsiCodeBlock[] catchBlocks = tryStatement.getCatchBlocks();
+    PsiCodeBlock[] catchBlocks = tryStatement.getCatchBlocks();
     if (catchBlocks.length == 0) {
-      final PsiCodeBlock tryBlock = tryStatement.getTryBlock();
+      PsiCodeBlock tryBlock = tryStatement.getTryBlock();
       if (blockThrowsException(tryBlock)) {
         return true;
       }
     }
-    final PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
+    PsiCodeBlock finallyBlock = tryStatement.getFinallyBlock();
     return blockThrowsException(finallyBlock);
   }
 
@@ -159,9 +159,9 @@ public class ExceptionUtils {
   }
 
   private static boolean whileStatementThrowsException(PsiWhileStatement whileStatement) {
-    final PsiExpression condition = whileStatement.getCondition();
+    PsiExpression condition = whileStatement.getCondition();
     if (BoolUtils.isTrue(condition)) {
-      final PsiStatement body = whileStatement.getBody();
+      PsiStatement body = whileStatement.getBody();
       if (statementThrowsException(body)) {
         return true;
       }
@@ -170,17 +170,17 @@ public class ExceptionUtils {
   }
 
   private static boolean forStatementThrowsException(PsiForStatement forStatement) {
-    final PsiStatement initialization = forStatement.getInitialization();
+    PsiStatement initialization = forStatement.getInitialization();
     if (statementThrowsException(initialization)) {
       return true;
     }
-    final PsiExpression test = forStatement.getCondition();
+    PsiExpression test = forStatement.getCondition();
     if (BoolUtils.isTrue(test)) {
-      final PsiStatement body = forStatement.getBody();
+      PsiStatement body = forStatement.getBody();
       if (statementThrowsException(body)) {
         return true;
       }
-      final PsiStatement update = forStatement.getUpdate();
+      PsiStatement update = forStatement.getUpdate();
       if (statementThrowsException(update)) {
         return true;
       }
@@ -189,11 +189,11 @@ public class ExceptionUtils {
   }
 
   public static Set<PsiType> getExceptionTypesHandled(PsiTryStatement statement) {
-    final Set<PsiType> out = new HashSet<>(5);
+    Set<PsiType> out = new HashSet<>(5);
     for (PsiParameter parameter : statement.getCatchBlockParameters()) {
-      final PsiType type = parameter.getType();
+      PsiType type = parameter.getType();
       if (type instanceof PsiDisjunctionType) {
-        final PsiDisjunctionType disjunctionType = (PsiDisjunctionType) type;
+        PsiDisjunctionType disjunctionType = (PsiDisjunctionType) type;
         out.addAll(disjunctionType.getDisjunctions());
       } else {
         out.add(type);
@@ -203,14 +203,14 @@ public class ExceptionUtils {
   }
 
   public static boolean isExceptionArgument(PsiExpression expression) {
-    final PsiNewExpression newExpression = PsiTreeUtil.getParentOfType(expression, PsiNewExpression.class, true, PsiCodeBlock.class, PsiClass.class);
+    PsiNewExpression newExpression = PsiTreeUtil.getParentOfType(expression, PsiNewExpression.class, true, PsiCodeBlock.class, PsiClass.class);
     if (newExpression != null) {
-      final PsiType newExpressionType = newExpression.getType();
+      PsiType newExpressionType = newExpression.getType();
       if (InheritanceUtil.isInheritor(newExpressionType, CommonClassNames.JAVA_LANG_THROWABLE)) {
         return true;
       }
     } else {
-      final PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(expression, PsiMethodCallExpression.class, true, PsiCodeBlock.class, PsiClass.class);
+      PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(expression, PsiMethodCallExpression.class, true, PsiCodeBlock.class, PsiClass.class);
       if (RefactoringChangeUtil.isSuperOrThisMethodCall(methodCallExpression)) {
         return true;
       }
@@ -237,23 +237,23 @@ public class ExceptionUtils {
     @Override
     public void visitCallExpression(PsiCallExpression callExpression) {
       super.visitCallExpression(callExpression);
-      final JavaResolveResult resolveResult = callExpression.resolveMethodGenerics();
-      final PsiElement target = resolveResult.getElement();
+      JavaResolveResult resolveResult = callExpression.resolveMethodGenerics();
+      PsiElement target = resolveResult.getElement();
       if (!(target instanceof PsiMethod)) {
         return;
       }
-      final PsiClassType[] referencedTypes = ((PsiMethod) target).getThrowsList().getReferencedTypes();
+      PsiClassType[] referencedTypes = ((PsiMethod) target).getThrowsList().getReferencedTypes();
       m_exceptionsThrown.addAll(ExceptionUtil.collectSubstituted(resolveResult.getSubstitutor(), referencedTypes, callExpression.getResolveScope()));
     }
 
     @Override
     public void visitThrowStatement(PsiThrowStatement statement) {
       super.visitThrowStatement(statement);
-      final PsiExpression exception = statement.getException();
+      PsiExpression exception = statement.getException();
       if (exception == null) {
         return;
       }
-      final PsiType type = exception.getType();
+      PsiType type = exception.getType();
       if (type instanceof PsiClassType) {
         m_exceptionsThrown.add((PsiClassType) type);
       }
@@ -261,7 +261,7 @@ public class ExceptionUtils {
 
     @Override
     public void visitTryStatement(PsiTryStatement statement) {
-      final Set<PsiType> exceptionsHandled = getExceptionTypesHandled(statement);
+      Set<PsiType> exceptionsHandled = getExceptionTypesHandled(statement);
 
       for (PsiClassType resourceException : calculateExceptionsThrown(statement.getResourceList())) {
         if (!isExceptionHandled(exceptionsHandled, resourceException)) {

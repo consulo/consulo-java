@@ -45,7 +45,7 @@ public class JavaCacheUtils {
     }
 
     public static String getMethodSignature(String name, String descriptor) {
-        final StringBuilder builder = new StringBuilder();
+        StringBuilder builder = new StringBuilder();
         builder.append(name);
         builder.append(descriptor.substring(0, descriptor.indexOf(')') + 1));
         return builder.toString();
@@ -61,7 +61,7 @@ public class JavaCacheUtils {
     }
 
     private static String[] parseSignature(String signature) {
-        final ArrayList<String> list = new ArrayList<String>();
+        ArrayList<String> list = new ArrayList<String>();
         String paramSignature = parseParameterSignature(signature);
         while (paramSignature != null && !"".equals(paramSignature)) {
             list.add(paramSignature);

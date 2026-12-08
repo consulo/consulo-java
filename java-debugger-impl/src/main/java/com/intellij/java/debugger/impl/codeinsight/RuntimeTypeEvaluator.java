@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class RuntimeTypeEvaluator extends EditorEvaluationCommand<PsiType>
 {
-	public RuntimeTypeEvaluator(@Nullable Editor editor, PsiElement expression, DebuggerContextImpl context, final ProgressIndicator indicator)
+	public RuntimeTypeEvaluator(@Nullable Editor editor, PsiElement expression, DebuggerContextImpl context, ProgressIndicator indicator)
 	{
 		super(editor, expression, context, indicator);
 	}
@@ -74,7 +74,7 @@ public abstract class RuntimeTypeEvaluator extends EditorEvaluationCommand<PsiTy
 	@Nullable
 	protected PsiType evaluate(final EvaluationContextImpl evaluationContext) throws EvaluateException
 	{
-		final Project project = evaluationContext.getProject();
+		Project project = evaluationContext.getProject();
 
 		ExpressionEvaluator evaluator = DebuggerInvocationUtil.commitAndRunReadAction(project, new EvaluatingComputable<ExpressionEvaluator>()
 		{
@@ -85,7 +85,7 @@ public abstract class RuntimeTypeEvaluator extends EditorEvaluationCommand<PsiTy
 			}
 		});
 
-		final Value value = evaluator.evaluate(evaluationContext);
+		Value value = evaluator.evaluate(evaluationContext);
 		if(value != null)
 		{
 			return getCastableRuntimeType(project, value);
@@ -135,14 +135,14 @@ public abstract class RuntimeTypeEvaluator extends EditorEvaluationCommand<PsiTy
 
 	public static boolean isSubtypeable(PsiExpression expr)
 	{
-		final PsiType type = expr.getType();
+		PsiType type = expr.getType();
 		if(type instanceof PsiPrimitiveType)
 		{
 			return false;
 		}
 		if(type instanceof PsiClassType)
 		{
-			final PsiClass psiClass = ((PsiClassType) type).resolve();
+			PsiClass psiClass = ((PsiClassType) type).resolve();
 			if(psiClass != null && psiClass.hasModifierProperty(PsiModifier.FINAL))
 			{
 				return false;

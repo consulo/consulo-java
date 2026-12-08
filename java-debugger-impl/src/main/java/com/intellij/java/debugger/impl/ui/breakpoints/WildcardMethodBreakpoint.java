@@ -105,7 +105,7 @@ public class WildcardMethodBreakpoint extends Breakpoint<JavaMethodBreakpointPro
         if (!isValid()) {
             return DebuggerBundle.message("status.breakpoint.invalid");
         }
-        final StringBuilder buffer = new StringBuilder();
+        StringBuilder buffer = new StringBuilder();
         buffer.append(getClassPattern());
         buffer.append(".");
         buffer.append(getMethodName());
@@ -116,7 +116,7 @@ public class WildcardMethodBreakpoint extends Breakpoint<JavaMethodBreakpointPro
     @Override
     public Image getIcon() {
         if (!isEnabled()) {
-            final Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
+            Breakpoint master = DebuggerManagerEx.getInstanceEx(myProject).getBreakpointManager().findMasterBreakpoint(this);
             return master == null ? ExecutionDebugIconGroup.breakpointBreakpointmethoddisabled() : ExecutionDebugIconGroup.breakpointBreakpointmethoddependent();
         }
         return ExecutionDebugIconGroup.breakpointBreakpointmethod();
@@ -184,8 +184,8 @@ public class WildcardMethodBreakpoint extends Breakpoint<JavaMethodBreakpointPro
 
     @Override
     public String getEventMessage(LocatableEvent event) {
-        final Location location = event.location();
-        final String locationQName = DebuggerUtilsEx.getLocationMethodQName(location);
+        Location location = event.location();
+        String locationQName = DebuggerUtilsEx.getLocationMethodQName(location);
         String locationFileName;
         try {
             locationFileName = location.sourceName();
@@ -193,17 +193,17 @@ public class WildcardMethodBreakpoint extends Breakpoint<JavaMethodBreakpointPro
         catch (AbsentInformationException e) {
             locationFileName = "";
         }
-        final int locationLine = location.lineNumber();
+        int locationLine = location.lineNumber();
 
         if (event instanceof MethodEntryEvent) {
             MethodEntryEvent entryEvent = (MethodEntryEvent) event;
-            final Method method = entryEvent.method();
+            Method method = entryEvent.method();
             return DebuggerBundle.message("status.method.entry.breakpoint.reached", method.declaringType().name() + "." + method.name() + "()", locationQName, locationFileName, locationLine);
         }
 
         if (event instanceof MethodExitEvent) {
             MethodExitEvent exitEvent = (MethodExitEvent) event;
-            final Method method = exitEvent.method();
+            Method method = exitEvent.method();
             return DebuggerBundle.message("status.method.exit.breakpoint.reached", method.declaringType().name() + "." + method.name() + "()", locationQName, locationFileName, locationLine);
         }
         return "";
@@ -281,7 +281,7 @@ public class WildcardMethodBreakpoint extends Breakpoint<JavaMethodBreakpointPro
         }
     }
 
-    public static WildcardMethodBreakpoint create(Project project, final String classPattern, final String methodName, XBreakpoint<JavaMethodBreakpointProperties> xBreakpoint) {
+    public static WildcardMethodBreakpoint create(Project project, String classPattern, String methodName, XBreakpoint<JavaMethodBreakpointProperties> xBreakpoint) {
         return new WildcardMethodBreakpoint(project, classPattern, methodName, xBreakpoint);
     }
 

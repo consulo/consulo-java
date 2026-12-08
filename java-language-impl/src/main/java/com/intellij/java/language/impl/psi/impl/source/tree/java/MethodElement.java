@@ -63,19 +63,19 @@ public class MethodElement extends CompositeElement implements Constants {
   @Override
   public ASTNode copyElement() {
     CharTable table = SharedImplUtil.findCharTableByTree(this);
-    final PsiClass psiClass = ((PsiMethod) getPsi()).getContainingClass();
+    PsiClass psiClass = ((PsiMethod) getPsi()).getContainingClass();
     return psiClass != null ? ChangeUtil.copyElement(this, psiClass.getTypeParameterList(), table) : super.copyElement();
   }
 
   @Override
   public void deleteChildInternal(ASTNode child) {
     if (child.getElementType() == CODE_BLOCK) {
-      final ASTNode prevWS = TreeUtil.prevLeaf(child);
+      ASTNode prevWS = TreeUtil.prevLeaf(child);
       if (prevWS != null && prevWS.getElementType() == TokenType.WHITE_SPACE) {
         removeChild(prevWS);
       }
       super.deleteChildInternal(child);
-      final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+      CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
       LeafElement semicolon = Factory.createSingleLeafElement(SEMICOLON, ";", 0, 1, treeCharTab, getManager());
       addInternal(semicolon, semicolon, null, Boolean.TRUE);
     } else {

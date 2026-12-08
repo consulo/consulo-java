@@ -67,17 +67,17 @@ public class PsiDisjunctionType extends PsiType.Stub {
     return myTypes;
   }
 
-  public PsiDisjunctionType newDisjunctionType(final List<PsiType> types) {
+  public PsiDisjunctionType newDisjunctionType( List<PsiType> types) {
     return new PsiDisjunctionType(types, myManager);
   }
 
   @Override
-  public String getPresentableText(final boolean annotated) {
+  public String getPresentableText( boolean annotated) {
     return StringUtil.join(myTypes, psiType -> psiType.getPresentableText(annotated), " | ");
   }
 
   @Override
-  public String getCanonicalText(final boolean annotated) {
+  public String getCanonicalText( boolean annotated) {
     return StringUtil.join(myTypes, psiType -> psiType.getCanonicalText(annotated), " | ");
   }
 
@@ -97,12 +97,12 @@ public class PsiDisjunctionType extends PsiType.Stub {
   }
 
   @Override
-  public boolean equalsToText(final String text) {
+  public boolean equalsToText( String text) {
     return Comparing.equal(text, getCanonicalText());
   }
 
   @Override
-  public <A> A accept(final PsiTypeVisitor<A> visitor) {
+  public <A> A accept( PsiTypeVisitor<A> visitor) {
     return visitor.visitDisjunctionType(this);
   }
 
@@ -113,7 +113,7 @@ public class PsiDisjunctionType extends PsiType.Stub {
 
   @Override
   public PsiType[] getSuperTypes() {
-    final PsiType lub = getLeastUpperBound();
+    PsiType lub = getLeastUpperBound();
     if (lub instanceof PsiIntersectionType) {
       return ((PsiIntersectionType) lub).getConjuncts();
     } else {
@@ -135,7 +135,7 @@ public class PsiDisjunctionType extends PsiType.Stub {
       return false;
     }
 
-    final PsiDisjunctionType that = (PsiDisjunctionType) o;
+    PsiDisjunctionType that = (PsiDisjunctionType) o;
     if (that.myTypes.size() != myTypes.size()) {
       return false;
     }

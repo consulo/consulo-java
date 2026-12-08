@@ -94,7 +94,7 @@ public class BreakpointManager {
         return XDebuggerManager.getInstance(myProject).getBreakpointManager();
     }
 
-    public void editBreakpoint(final Breakpoint breakpoint, final Editor editor) {
+    public void editBreakpoint( Breakpoint breakpoint, Editor editor) {
         DebuggerInvocationUtil.swingInvokeLater(myProject, () -> {
             XBreakpoint xBreakpoint = breakpoint.myXBreakpoint;
             if (xBreakpoint instanceof XLineBreakpoint) {
@@ -110,7 +110,7 @@ public class BreakpointManager {
     }
 
     @Nullable
-    public RunToCursorBreakpoint addRunToCursorBreakpoint(XSourcePosition position, final boolean ignoreBreakpoints) {
+    public RunToCursorBreakpoint addRunToCursorBreakpoint(XSourcePosition position, boolean ignoreBreakpoints) {
         return RunToCursorBreakpoint.create(myProject, position, ignoreBreakpoints);
     }
 
@@ -181,8 +181,8 @@ public class BreakpointManager {
      * @param category breakpoint category, null if the category does not matter
      */
     @Nullable
-    public <T extends BreakpointWithHighlighter> T findBreakpoint(final Document document, final int offset, @Nullable final Key<T> category) {
-        for (final Breakpoint breakpoint : getBreakpoints()) {
+    public <T extends BreakpointWithHighlighter> T findBreakpoint( Document document, int offset, @Nullable Key<T> category) {
+        for ( Breakpoint breakpoint : getBreakpoints()) {
             if (breakpoint instanceof BreakpointWithHighlighter && ((BreakpointWithHighlighter) breakpoint).isAt(document, offset)) {
                 if (category == null || category.equals(breakpoint.getCategory())) {
                     //noinspection CastConflictsWithInstanceof,unchecked
@@ -199,7 +199,7 @@ public class BreakpointManager {
         checkAndNotifyPossiblySlowBreakpoint(breakpoint.myXBreakpoint);
     }
 
-    public void removeBreakpoint(@Nullable final Breakpoint breakpoint) {
+    public void removeBreakpoint(@Nullable Breakpoint breakpoint) {
         if (breakpoint == null) {
             return;
         }
@@ -212,7 +212,7 @@ public class BreakpointManager {
     }
 
     @Nullable
-    public static Breakpoint getJavaBreakpoint(@Nullable final XBreakpoint xBreakpoint) {
+    public static Breakpoint getJavaBreakpoint(@Nullable XBreakpoint xBreakpoint) {
         if (xBreakpoint == null) {
             return null;
         }
@@ -226,10 +226,10 @@ public class BreakpointManager {
     }
 
     //interaction with RequestManagerImpl
-    public void disableBreakpoints(final DebugProcessImpl debugProcess) {
-        final List<Breakpoint> breakpoints = getBreakpoints();
+    public void disableBreakpoints( DebugProcessImpl debugProcess) {
+        List<Breakpoint> breakpoints = getBreakpoints();
         if (!breakpoints.isEmpty()) {
-            final RequestManagerImpl requestManager = debugProcess.getRequestsManager();
+            RequestManagerImpl requestManager = debugProcess.getRequestsManager();
             for (Breakpoint breakpoint : breakpoints) {
                 breakpoint.markVerified(requestManager.isVerified(breakpoint));
                 requestManager.deleteRequest(breakpoint);
@@ -238,8 +238,8 @@ public class BreakpointManager {
         }
     }
 
-    public void enableBreakpoints(final DebugProcessImpl debugProcess) {
-        final List<Breakpoint> breakpoints = getBreakpoints();
+    public void enableBreakpoints( DebugProcessImpl debugProcess) {
+        List<Breakpoint> breakpoints = getBreakpoints();
         if (!breakpoints.isEmpty()) {
             for (Breakpoint breakpoint : breakpoints) {
                 breakpoint.markVerified(false); // clean cached state
@@ -249,16 +249,16 @@ public class BreakpointManager {
         }
     }
 
-    public void applyThreadFilter(final DebugProcessImpl debugProcess, @Nullable ThreadReference newFilterThread) {
-        final RequestManagerImpl requestManager = debugProcess.getRequestsManager();
-        final ThreadReference oldFilterThread = requestManager.getFilterThread();
+    public void applyThreadFilter( DebugProcessImpl debugProcess, @Nullable ThreadReference newFilterThread) {
+        RequestManagerImpl requestManager = debugProcess.getRequestsManager();
+        ThreadReference oldFilterThread = requestManager.getFilterThread();
         if (Comparing.equal(newFilterThread, oldFilterThread)) {
             // the filter already added
             return;
         }
         requestManager.setFilterThread(newFilterThread);
         if (newFilterThread == null || oldFilterThread != null) {
-            final List<Breakpoint> breakpoints = getBreakpoints();
+            List<Breakpoint> breakpoints = getBreakpoints();
             for (Breakpoint breakpoint : breakpoints) {
                 if (LineBreakpoint.CATEGORY.equals(breakpoint.getCategory()) || MethodBreakpoint.CATEGORY.equals(breakpoint.getCategory())) {
                     requestManager.deleteRequest(breakpoint);
@@ -270,10 +270,10 @@ public class BreakpointManager {
             // important! need to add filter to _existing_ requests, otherwise Requestor->Request mapping will be lost
             // and debugger trees will not be restored to original state
             abstract class FilterSetter<T extends EventRequest> {
-                void applyFilter(final List<T> requests, final ThreadReference thread) {
+                void applyFilter( List<T> requests, ThreadReference thread) {
                     for (T request : requests) {
                         try {
-                            final boolean wasEnabled = request.isEnabled();
+                            boolean wasEnabled = request.isEnabled();
                             if (wasEnabled) {
                                 request.disable();
                             }
@@ -288,28 +288,28 @@ public class BreakpointManager {
                     }
                 }
 
-                protected abstract void addFilter(final T request, final ThreadReference thread);
+                protected abstract void addFilter( T request, ThreadReference thread);
             }
 
-            final EventRequestManager eventRequestManager = requestManager.getVMRequestManager();
+            EventRequestManager eventRequestManager = requestManager.getVMRequestManager();
             if (eventRequestManager != null) {
                 new FilterSetter<BreakpointRequest>() {
                     @Override
-                    protected void addFilter(final BreakpointRequest request, final ThreadReference thread) {
+                    protected void addFilter( BreakpointRequest request, ThreadReference thread) {
                         request.addThreadFilter(thread);
                     }
                 }.applyFilter(eventRequestManager.breakpointRequests(), newFilterThread);
 
                 new FilterSetter<MethodEntryRequest>() {
                     @Override
-                    protected void addFilter(final MethodEntryRequest request, final ThreadReference thread) {
+                    protected void addFilter( MethodEntryRequest request, ThreadReference thread) {
                         request.addThreadFilter(thread);
                     }
                 }.applyFilter(eventRequestManager.methodEntryRequests(), newFilterThread);
 
                 new FilterSetter<MethodExitRequest>() {
                     @Override
-                    protected void addFilter(final MethodExitRequest request, final ThreadReference thread) {
+                    protected void addFilter( MethodExitRequest request, ThreadReference thread) {
                         request.addThreadFilter(thread);
                     }
                 }.applyFilter(eventRequestManager.methodExitRequests(), newFilterThread);
@@ -339,7 +339,7 @@ public class BreakpointManager {
         breakpoint.updateUI();
     }
 
-    public void setBreakpointEnabled(final Breakpoint breakpoint, final boolean enabled) {
+    public void setBreakpointEnabled( Breakpoint breakpoint, boolean enabled) {
         if (breakpoint.isEnabled() != enabled) {
             breakpoint.setEnabled(enabled);
         }

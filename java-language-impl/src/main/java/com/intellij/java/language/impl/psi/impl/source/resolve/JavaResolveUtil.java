@@ -175,7 +175,7 @@ public class JavaResolveUtil {
     if (!facade.arePackagesTheSame(member, place)) return false;
     //if (modifierList.hasModifierProperty(PsiModifier.STATIC)) return true;
     // maybe inheritance lead through package-private class in other package ?
-    final PsiClass placeClass = getContextClass(place);
+    PsiClass placeClass = getContextClass(place);
     if (memberClass == null || placeClass == null) return true;
     // check only classes since interface members are public,  and if placeClass is interface,
     // then its members are static, and cannot refer to non-static members of memberClass
@@ -226,7 +226,7 @@ public class JavaResolveUtil {
       !PsiImplUtil.isInServerPage(placeFile);
   }
 
-  public static boolean isInJavaDoc(final PsiElement place) {
+  public static boolean isInJavaDoc( PsiElement place) {
     PsiElement scope = place;
     while (scope != null) {
       if (scope instanceof PsiDocComment) {
@@ -245,7 +245,7 @@ public class JavaResolveUtil {
     Boolean isAtLeast17 = null;
     for (PsiElement placeParent = place; placeParent != null; placeParent = placeParent.getContext()) {
       if (placeParent instanceof PsiClass && !(placeParent instanceof PsiAnonymousClass)) {
-        final boolean isTypeParameter = placeParent instanceof PsiTypeParameter;
+        boolean isTypeParameter = placeParent instanceof PsiTypeParameter;
         if (isTypeParameter && isAtLeast17 == null) {
           isAtLeast17 = JavaVersionService.getInstance().isAtLeast(placeParent, JavaSdkVersion.JDK_1_7);
         }
@@ -264,9 +264,9 @@ public class JavaResolveUtil {
     return lastClass;
   }
 
-  public static boolean processImplicitlyImportedPackages(final PsiScopeProcessor processor,
-                                                          final ResolveState state,
-                                                          final PsiElement place,
+  public static boolean processImplicitlyImportedPackages( PsiScopeProcessor processor,
+                                                          ResolveState state,
+                                                          PsiElement place,
                                                           PsiManager manager) {
     PsiPackage defaultPackage = JavaPsiFacade.getInstance(manager.getProject()).findPackage("");
     if (defaultPackage != null) {
@@ -290,7 +290,7 @@ public class JavaResolveUtil {
       PsiDeconstructionPattern pattern = ObjectUtil.tryCast(ref.getParent().getParent(), PsiDeconstructionPattern.class);
       for (int i = 0; i < result.length; i++) {
         final CandidateInfo resolveResult = (CandidateInfo)result[i];
-        final PsiElement resultElement = resolveResult.getElement();
+        PsiElement resultElement = resolveResult.getElement();
         if (resultElement instanceof PsiClass) {
           PsiClass resultClass = (PsiClass)resultElement;
           if (resultClass.hasTypeParameters()) {
@@ -334,8 +334,8 @@ public class JavaResolveUtil {
                                                                 Project project,
                                                                 PsiClass superClassWhichTheSuperCallMustResolveTo) {
     PsiExpressionListImpl expressionList = new PsiExpressionListImpl();
-    final DummyHolder result = DummyHolderFactory.createHolder(PsiManager.getInstance(project), place);
-    final FileElement holder = result.getTreeElement();
+    DummyHolder result = DummyHolderFactory.createHolder(PsiManager.getInstance(project), place);
+    FileElement holder = result.getTreeElement();
     holder.rawAddChildren((TreeElement)expressionList.getNode());
 
     return PsiResolveHelper.getInstance(project)

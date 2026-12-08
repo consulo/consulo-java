@@ -100,7 +100,7 @@ public class ClsParameterImpl extends ClsRepositoryPsiElement<PsiParameterStub> 
 
   @Override
   public PsiModifierList getModifierList() {
-    final StubElement<PsiModifierList> child = getStub().findChildStubByType(JavaStubElementTypes.MODIFIER_LIST);
+    StubElement<PsiModifierList> child = getStub().findChildStubByType(JavaStubElementTypes.MODIFIER_LIST);
     assert child != null;
     return child.getPsi();
   }
@@ -210,14 +210,14 @@ public class ClsParameterImpl extends ClsRepositoryPsiElement<PsiParameterStub> 
   }
 
   private int getIndex() {
-    final PsiParameterStub stub = getStub();
+    PsiParameterStub stub = getStub();
     return stub.getParentStub().getChildrenStubs().indexOf(stub);
   }
 
   @Override
   public boolean isVarArgs() {
-    final PsiParameterList paramList = (PsiParameterList) getParent();
-    final PsiMethod method = (PsiMethod) paramList.getParent();
+    PsiParameterList paramList = (PsiParameterList) getParent();
+    PsiMethod method = (PsiMethod) paramList.getParent();
     return method.isVarArgs() && getIndex() == paramList.getParametersCount() - 1;
   }
 

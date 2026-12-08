@@ -47,7 +47,7 @@ public class AnnotationProcessorsConfigurable implements ProjectConfigurable, Se
   private JavaCompilerConfiguration myCompilerConfiguration;
 
   @Inject
-  public AnnotationProcessorsConfigurable(final Project project, JavaCompilerConfiguration javaCompilerConfiguration) {
+  public AnnotationProcessorsConfigurable( Project project, JavaCompilerConfiguration javaCompilerConfiguration) {
     myProject = project;
     myCompilerConfiguration = javaCompilerConfiguration;
   }
@@ -85,16 +85,16 @@ public class AnnotationProcessorsConfigurable implements ProjectConfigurable, Se
       return true;
     }
 
-    final Map<String, ProcessorConfigProfile> configProfiles = new HashMap<String, ProcessorConfigProfile>();
+    Map<String, ProcessorConfigProfile> configProfiles = new HashMap<String, ProcessorConfigProfile>();
     for (ProcessorConfigProfile profile : myCompilerConfiguration.getModuleProcessorProfiles()) {
       configProfiles.put(profile.getName(), profile);
     }
-    final List<ProcessorConfigProfile> panelProfiles = myMainPanel.getModuleProfiles();
+    List<ProcessorConfigProfile> panelProfiles = myMainPanel.getModuleProfiles();
     if (configProfiles.size() != panelProfiles.size()) {
       return true;
     }
     for (ProcessorConfigProfile panelProfile : panelProfiles) {
-      final ProcessorConfigProfile configProfile = configProfiles.get(panelProfile.getName());
+      ProcessorConfigProfile configProfile = configProfiles.get(panelProfile.getName());
       if (configProfile == null || !configProfile.equals(panelProfile)) {
         return true;
       }

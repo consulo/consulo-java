@@ -24,7 +24,7 @@ public class ParameterHidingMemberVariable
     @Override
     public String toString() {
         new Object() {
-            public void foo(final String x) {
+            public void foo( String x) {
                 System.out.println(x);
             }
         };

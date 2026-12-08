@@ -47,7 +47,7 @@ public interface JavaDocElementType {
   class JavaDocCompositeElementType extends IJavaDocElementType implements ICompositeElementType {
     private final Supplier<ASTNode> myFactory;
 
-    private JavaDocCompositeElementType(final String debugName, final Supplier<ASTNode> factory) {
+    private JavaDocCompositeElementType( String debugName, Supplier<ASTNode> factory) {
       super(debugName);
       myFactory = factory;
     }
@@ -59,7 +59,7 @@ public interface JavaDocElementType {
   }
 
   class JavaDocLazyElementType extends ILazyParseableElementType {
-    private JavaDocLazyElementType(final String debugName) {
+    private JavaDocLazyElementType( String debugName) {
       super(debugName, JavaLanguage.INSTANCE);
     }
 
@@ -116,13 +116,13 @@ public interface JavaDocElementType {
   ILazyParseableElementType DOC_TYPE_HOLDER = new DocTypeHolderElementType();
   ILazyParseableElementType DOC_COMMENT = new DocCommentElementType("DOC_COMMENT") {
     @Override
-    public ASTNode createNode(final CharSequence text) {
+    public ASTNode createNode( CharSequence text) {
       return new PsiDocCommentImpl(text);
     }
   };
   ILazyParseableElementType DOC_MARKDOWN_COMMENT = new DocCommentElementType("DOC_MARKDOWN_COMMENT") {
     @Override
-    public ASTNode createNode(final CharSequence text) {
+    public ASTNode createNode( CharSequence text) {
       return new PsiDocCommentImpl(text, true);
     }
   };
@@ -148,7 +148,7 @@ public interface JavaDocElementType {
     }
 
     @Override
-    public @Nullable ASTNode parseContents(final ASTNode chameleon) {
+    public @Nullable ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragment(
         chameleon,
         builder -> new JavaDocParser(builder, JavaParserUtil.getLanguageLevel(builder)).parseJavadocReference(JavaParser.INSTANCE),
@@ -168,7 +168,7 @@ public interface JavaDocElementType {
     }
 
     @Override
-    public @Nullable ASTNode parseContents(final ASTNode chameleon) {
+    public @Nullable ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragment(
         chameleon,
         builder -> new JavaDocParser(builder, JavaParserUtil.getLanguageLevel(builder)).parseJavadocType(JavaParser.INSTANCE),
@@ -188,7 +188,7 @@ public interface JavaDocElementType {
     }
 
     @Override
-    public @Nullable ASTNode parseContents(final ASTNode chameleon) {
+    public @Nullable ASTNode parseContents( ASTNode chameleon) {
       return JavaParserUtil.parseFragmentWithHighestLanguageLevel(chameleon, myParser, JavaDocLexer::new);
     }
 
@@ -209,7 +209,7 @@ public interface JavaDocElementType {
       }
 
       PsiFile psiFile = parent.getPsi().getContainingFile();
-      final Module moduleForPsiElement = ModuleUtilCore.findModuleForPsiElement(psiFile);
+      Module moduleForPsiElement = ModuleUtilCore.findModuleForPsiElement(psiFile);
       LanguageLevel languageLevel =
         moduleForPsiElement == null ? LanguageLevel.HIGHEST : EffectiveLanguageLevelUtil.getEffectiveLanguageLevel(moduleForPsiElement);
 

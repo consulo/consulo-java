@@ -89,7 +89,7 @@ public class CoreJavaFileManager implements JavaFileManager {
   @Override
   public PsiClass findClass(String qName, GlobalSearchScope scope) {
     for (VirtualFile root : roots()) {
-      final PsiClass psiClass = findClassInClasspathRoot(qName, root, myPsiManager);
+      PsiClass psiClass = findClassInClasspathRoot(qName, root, myPsiManager);
       if (psiClass != null) {
         return psiClass;
       }
@@ -141,9 +141,9 @@ public class CoreJavaFileManager implements JavaFileManager {
         return null;
       }
 
-      final PsiFile file = psiManager.findFile(vFile);
+      PsiFile file = psiManager.findFile(vFile);
       if (file instanceof PsiClassOwner) {
-        final PsiClass[] classes = ((PsiClassOwner)file).getClasses();
+        PsiClass[] classes = ((PsiClassOwner)file).getClasses();
         if (classes.length == 1) {
           PsiClass curClass = classes[0];
 
@@ -185,7 +185,7 @@ public class CoreJavaFileManager implements JavaFileManager {
   public PsiClass[] findClasses(String qName, GlobalSearchScope scope) {
     List<PsiClass> result = new ArrayList<PsiClass>();
     for (VirtualFile file : roots()) {
-      final PsiClass psiClass = findClassInClasspathRoot(qName, file, myPsiManager);
+      PsiClass psiClass = findClassInClasspathRoot(qName, file, myPsiManager);
       if (psiClass != null) {
         result.add(psiClass);
       }

@@ -35,7 +35,7 @@ public class DefaultUserResponse implements JamUserResponse {
     myProject = project;
   }
 
-  public DefaultUserResponse(final CommonModelElement element) {
+  public DefaultUserResponse( CommonModelElement element) {
     myProject = element.getPsiManager().getProject();
   }
 
@@ -68,7 +68,7 @@ public class DefaultUserResponse implements JamUserResponse {
   public void onDeletingHasBeenFinished() {
     if (!myErrors.isEmpty()) {
       StringBuffer errors = new StringBuffer();
-      for (final DeleteError deleteError : myErrors) {
+      for ( DeleteError deleteError : myErrors) {
         errors.append(deleteError.getLocalizedMessage());
         errors.append("\n");
       }

@@ -56,7 +56,7 @@ public interface BackendCompiler {
         return null;
     }
 
-    default boolean checkCompiler(final CompileScope scope) {
+    default boolean checkCompiler( CompileScope scope) {
         return true;
     }
 

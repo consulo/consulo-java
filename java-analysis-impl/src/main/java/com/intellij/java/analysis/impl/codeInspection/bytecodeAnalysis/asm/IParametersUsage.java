@@ -68,7 +68,7 @@ class IParametersUsage extends Interpreter<IParamsValue>
 	}
 
 	@Override
-	public IParamsValue newOperation(final AbstractInsnNode insn)
+	public IParamsValue newOperation( AbstractInsnNode insn)
 	{
 		int size;
 		switch(insn.getOpcode())

@@ -34,7 +34,7 @@ public class PsiMethodCallPattern extends PsiExpressionPattern<PsiMethodCallExpr
     return with(new PatternCondition<PsiMethodCallExpression>("withArguments") {
       @Override
       public boolean accepts(PsiMethodCallExpression callExpression, ProcessingContext context) {
-        final PsiExpression[] actualArguments = callExpression.getArgumentList().getExpressions();
+        PsiExpression[] actualArguments = callExpression.getArgumentList().getExpressions();
         if (arguments.length != actualArguments.length) {
           return false;
         }

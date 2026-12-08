@@ -80,14 +80,14 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
   public void initialize() {
     myDefaultConstructor = null;
 
-    final PsiClass psiClass = getElement();
+    PsiClass psiClass = getElement();
 
     LOG.assertTrue(psiClass != null);
 
     PsiElement psiParent = psiClass.getParent();
     if (psiParent instanceof PsiFile) {
       if (isSyntheticJSP()) {
-        final RefFileImpl refFile = (RefFileImpl) getRefManager().getReference(getJspFile(psiClass));
+        RefFileImpl refFile = (RefFileImpl) getRefManager().getReference(getJspFile(psiClass));
         LOG.assertTrue(refFile != null);
         refFile.add(this);
       } else if (psiParent instanceof PsiJavaFile) {
@@ -99,9 +99,9 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
           ((RefPackageImpl) getRefJavaManager().getDefaultPackage()).add(this);
         }
       }
-      final Module module = ModuleUtilCore.findModuleForPsiElement(psiClass);
+      Module module = ModuleUtilCore.findModuleForPsiElement(psiClass);
       LOG.assertTrue(module != null);
-      final RefModuleImpl refModule = ((RefModuleImpl) getRefManager().getRefModule(module));
+      RefModuleImpl refModule = ((RefModuleImpl) getRefManager().getRefModule(module));
       LOG.assertTrue(refModule != null);
       refModule.add(this);
     } else {
@@ -132,11 +132,11 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
     }
 
     if (!isApplet()) {
-      final PsiClass servlet = getRefJavaManager().getServlet();
+      PsiClass servlet = getRefJavaManager().getServlet();
       setServlet(servlet != null && psiClass.isInheritor(servlet, true));
     }
     if (!isApplet() && !isServlet()) {
-      final boolean isTestClass = TestFrameworks.getInstance().isTestClass(psiClass);
+      boolean isTestClass = TestFrameworks.getInstance().isTestClass(psiClass);
       setTestCase(isTestClass);
       if (isTestClass) {
         for (RefClass refBase : getBaseClasses()) {
@@ -182,7 +182,7 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
     }
 
 
-    final PsiClass applet = getRefJavaManager().getApplet();
+    PsiClass applet = getRefJavaManager().getApplet();
     setApplet(applet != null && psiClass.isInheritor(applet, true));
     PsiManager psiManager = getRefManager().getPsiManager();
     psiManager.dropResolveCaches();
@@ -207,7 +207,7 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
   }
 
   private static ServerPageFile getJspFile(PsiClass psiClass) {
-    final PsiFile psiFile = PsiUtilCore.getTemplateLanguageFile(psiClass);
+    PsiFile psiFile = PsiUtilCore.getTemplateLanguageFile(psiClass);
     return psiFile instanceof ServerPageFile ? (ServerPageFile) psiFile : null;
   }
 
@@ -266,7 +266,7 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
       PsiField[] psiFields = psiClass.getFields();
       for (PsiField psiField : psiFields) {
         getRefManager().getReference(psiField);
-        final PsiExpression initializer = psiField.getInitializer();
+        PsiExpression initializer = psiField.getInitializer();
         if (initializer != null) {
           RefJavaUtil.getInstance().addReferences(psiClass, this, initializer);
         }
@@ -281,7 +281,7 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
   }
 
   @Override
-  public void accept(final RefVisitor visitor) {
+  public void accept( RefVisitor visitor) {
     if (visitor instanceof RefJavaVisitor) {
       ApplicationManager.getApplication().runReadAction(() -> ((RefJavaVisitor) visitor).visitClass(RefClassImpl.this));
     } else {
@@ -431,10 +431,10 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
 
   @Override
   public String getExternalName() {
-    final String[] result = new String[1];
+    String[] result = new String[1];
     ApplicationManager.getApplication().runReadAction(() ->
     {//todo synthetic JSP
-      final PsiClass psiClass = getElement();
+      PsiClass psiClass = getElement();
       LOG.assertTrue(psiClass != null);
       result[0] = PsiFormatUtil.getExternalName(psiClass);
     });
@@ -461,7 +461,7 @@ public class RefClassImpl extends RefJavaElementImpl implements RefClass {
   }
 
   private void removeBase(RefClass superClass) {
-    final Set<RefClass> baseClasses = getBaseClasses();
+    Set<RefClass> baseClasses = getBaseClasses();
     if (baseClasses.contains(superClass)) {
       if (baseClasses.size() == 1) {
         myBases = null;

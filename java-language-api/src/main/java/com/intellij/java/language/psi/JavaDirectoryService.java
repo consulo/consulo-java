@@ -84,7 +84,7 @@ public abstract class JavaDirectoryService {
                                        String name,
                                        String templateName,
                                        boolean askForUndefinedVariables,
-                                       final Map<String, String> additionalProperties) throws IncorrectOperationException;
+                                       Map<String, String> additionalProperties) throws IncorrectOperationException;
 
   /**
    * Checks if it's possible to create a class with the specified name in the directory,

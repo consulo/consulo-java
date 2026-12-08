@@ -70,7 +70,7 @@ public class LightClassReference extends LightClassReferenceBase implements PsiJ
   @Override
   public PsiElement resolve() {
     if (myClassName != null) {
-      final JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
+      JavaPsiFacade facade = JavaPsiFacade.getInstance(getProject());
       if (myContext != null) {
         return facade.getResolveHelper().resolveReferencedClass(myClassName, myContext);
       } else {
@@ -83,7 +83,7 @@ public class LightClassReference extends LightClassReferenceBase implements PsiJ
 
   @Override
   public JavaResolveResult advancedResolve(boolean incompleteCode) {
-    final PsiElement resolved = resolve();
+    PsiElement resolved = resolve();
     if (resolved == null) {
       return JavaResolveResult.EMPTY;
     }

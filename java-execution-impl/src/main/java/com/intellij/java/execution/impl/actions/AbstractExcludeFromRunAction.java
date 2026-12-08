@@ -43,31 +43,30 @@ public abstract class AbstractExcludeFromRunAction<T extends ModuleBasedConfigur
   @RequiredUIAccess
   @Override
   public void actionPerformed(AnActionEvent e) {
-    final Project project = e.getData(Project.KEY);
+    Project project = e.getData(Project.KEY);
     LOG.assertTrue(project != null);
-    @SuppressWarnings("unchecked")
-    final T configuration = (T) e.getData(RunConfiguration.DATA_KEY);
+    @SuppressWarnings("unchecked") T configuration = (T) e.getData(RunConfiguration.DATA_KEY);
     LOG.assertTrue(configuration != null);
-    final GlobalSearchScope searchScope = configuration.getConfigurationModule().getSearchScope();
-    final AbstractTestProxy testProxy = e.getData(AbstractTestProxy.KEY);
+    GlobalSearchScope searchScope = configuration.getConfigurationModule().getSearchScope();
+    AbstractTestProxy testProxy = e.getData(AbstractTestProxy.KEY);
     LOG.assertTrue(testProxy != null);
-    final String qualifiedName = ((PsiClass) testProxy.getLocation(project, searchScope).getPsiElement()).getQualifiedName();
+    String qualifiedName = ((PsiClass) testProxy.getLocation(project, searchScope).getPsiElement()).getQualifiedName();
     getPattern(configuration).remove(qualifiedName);
   }
 
   @Override
   public void update(AnActionEvent e) {
-    final Presentation presentation = e.getPresentation();
+    Presentation presentation = e.getPresentation();
     presentation.setVisible(false);
-    final Project project = e.getData(Project.KEY);
+    Project project = e.getData(Project.KEY);
     if (project != null) {
-      final RunConfiguration configuration = e.getData(RunConfiguration.DATA_KEY);
+      RunConfiguration configuration = e.getData(RunConfiguration.DATA_KEY);
       if (isPatternBasedConfiguration(configuration)) {
-        final AbstractTestProxy testProxy = e.getData(AbstractTestProxy.KEY);
+        AbstractTestProxy testProxy = e.getData(AbstractTestProxy.KEY);
         if (testProxy != null) {
-          final Location location = testProxy.getLocation(project, ((T) configuration).getConfigurationModule().getSearchScope());
+          Location location = testProxy.getLocation(project, ((T) configuration).getConfigurationModule().getSearchScope());
           if (location != null) {
-            final PsiElement psiElement = location.getPsiElement();
+            PsiElement psiElement = location.getPsiElement();
             if (psiElement instanceof PsiClass psiClass && getPattern((T) configuration).contains(psiClass.getQualifiedName())) {
               presentation.setVisible(true);
             }

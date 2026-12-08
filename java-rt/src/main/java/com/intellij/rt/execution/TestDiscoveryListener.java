@@ -25,7 +25,8 @@ public abstract class TestDiscoveryListener
 	{
 		try
 		{
-			final Object data = getData();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object data = getData();
 			Method testStarted = data.getClass().getMethod("testDiscoveryStarted", new Class[]{String.class});
 			testStarted.invoke(data, new Object[]{className + "-" + methodName});
 		}
@@ -41,7 +42,8 @@ public abstract class TestDiscoveryListener
 		{
 			try
 			{
-				final Object data = getData();
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object data = getData();
 				Method testEnded = data.getClass().getMethod("testDiscoveryEnded", new Class[]{String.class});
 				testEnded.invoke(data, new Object[]{getFrameworkId() + className + "-" + methodName});
 			}

@@ -36,14 +36,14 @@ public class MethodLocation extends Location<PsiMethod> {
   private final PsiMethod myMethod;
   private final Location<PsiClass> myClassLocation;
 
-  public MethodLocation(final Project project, final PsiMethod method, final Location<PsiClass> classLocation) {
+  public MethodLocation( Project project, PsiMethod method, Location<PsiClass> classLocation) {
     myProject = project;
     myMethod = method;
     myClassLocation = classLocation;
   }
 
-  public static MethodLocation elementInClass(final PsiMethod psiElement, final PsiClass psiClass) {
-    final Location<PsiClass> classLocation = PsiLocation.fromPsiElement(psiClass);
+  public static MethodLocation elementInClass( PsiMethod psiElement, PsiClass psiClass) {
+    Location<PsiClass> classLocation = PsiLocation.fromPsiElement(psiClass);
     return new MethodLocation(classLocation.getProject(), psiElement, classLocation);
   }
 
@@ -65,7 +65,7 @@ public class MethodLocation extends Location<PsiMethod> {
     return myClassLocation.getPsiElement();
   }
 
-  public <T extends PsiElement> Iterator<Location<T>> getAncestors(final Class<T> ancestorClass, final boolean strict) {
+  public <T extends PsiElement> Iterator<Location<T>> getAncestors(final Class<T> ancestorClass, boolean strict) {
     final Iterator<Location<T>> fromClass = myClassLocation.getAncestors(ancestorClass, false);
     if (strict) return fromClass;
     return new Iterator<Location<T>>() {
@@ -75,7 +75,7 @@ public class MethodLocation extends Location<PsiMethod> {
       }
 
       public Location<T> next() {
-        final Location<T> location = myFirstStep ? (Location<T>)(Location)MethodLocation.this : fromClass.next();
+        Location<T> location = myFirstStep ? (Location<T>)(Location)MethodLocation.this : fromClass.next();
         myFirstStep = false;
         return location;
       }

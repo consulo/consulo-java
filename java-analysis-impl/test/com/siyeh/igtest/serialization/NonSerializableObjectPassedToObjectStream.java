@@ -7,7 +7,7 @@ import java.io.IOException;
 
 public class NonSerializableObjectPassedToObjectStream {
     public void foo() throws IOException {
-        final ObjectOutputStream stream = new ObjectOutputStream(null);
+        ObjectOutputStream stream = new ObjectOutputStream(null);
         stream.writeObject(new Integer(3));
         stream.writeObject(new RenameFix());
     }

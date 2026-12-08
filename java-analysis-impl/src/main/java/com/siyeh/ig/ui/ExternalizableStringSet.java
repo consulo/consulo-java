@@ -89,7 +89,7 @@ public class ExternalizableStringSet extends OrderedSet<String> implements JDOME
     }
     for (String value : this) {
       if (value != null) {
-        final Element item = new Element(ITEM);
+        Element item = new Element(ITEM);
         item.setAttribute(VALUE, StringUtil.escapeXml(value));
         element.addContent(item);
       }

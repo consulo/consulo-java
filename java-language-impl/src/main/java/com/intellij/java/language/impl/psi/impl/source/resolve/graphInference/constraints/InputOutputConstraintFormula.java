@@ -44,28 +44,28 @@ public abstract class InputOutputConstraintFormula implements ConstraintFormula
 
 	public Set<InferenceVariable> getInputVariables(InferenceSession session)
 	{
-		final PsiExpression psiExpression = getExpression();
-		final PsiType type = getT();
+		PsiExpression psiExpression = getExpression();
+		PsiType type = getT();
 		if(psiExpression instanceof PsiFunctionalExpression)
 		{
-			final InferenceVariable inferenceVariable = session.getInferenceVariable(type);
+			InferenceVariable inferenceVariable = session.getInferenceVariable(type);
 			if(inferenceVariable != null)
 			{
-				final HashSet<InferenceVariable> result = new HashSet<InferenceVariable>();
+				HashSet<InferenceVariable> result = new HashSet<InferenceVariable>();
 				result.add(inferenceVariable);
 				return result;
 			}
 			if(LambdaUtil.isFunctionalType(type))
 			{
-				final PsiType functionType = psiExpression instanceof PsiLambdaExpression ? FunctionalInterfaceParameterizationUtil.getGroundTargetType(type, (PsiLambdaExpression) psiExpression,
+				PsiType functionType = psiExpression instanceof PsiLambdaExpression ? FunctionalInterfaceParameterizationUtil.getGroundTargetType(type, (PsiLambdaExpression) psiExpression,
 						false) : type;
-				final PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionType);
-				final PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
+				PsiClassType.ClassResolveResult resolveResult = PsiUtil.resolveGenericsClassInType(functionType);
+				PsiMethod interfaceMethod = LambdaUtil.getFunctionalInterfaceMethod(resolveResult);
 				if(interfaceMethod != null)
 				{
 
-					final Set<InferenceVariable> result = new HashSet<InferenceVariable>();
-					final PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
+					Set<InferenceVariable> result = new HashSet<InferenceVariable>();
+					PsiSubstitutor substitutor = LambdaUtil.getSubstitutor(interfaceMethod, resolveResult);
 					if(psiExpression instanceof PsiLambdaExpression && !((PsiLambdaExpression) psiExpression).hasFormalParameterTypes() || psiExpression instanceof PsiMethodReferenceExpression && !(
 							(PsiMethodReferenceExpression) psiExpression).isExact())
 					{
@@ -75,7 +75,7 @@ public abstract class InputOutputConstraintFormula implements ConstraintFormula
 						}
 					}
 
-					final PsiType returnType = interfaceMethod.getReturnType();
+					PsiType returnType = interfaceMethod.getReturnType();
 					if(returnType != null)
 					{
 						collectReturnTypeVariables(session, psiExpression, substitutor.substitute(returnType), result);
@@ -88,16 +88,16 @@ public abstract class InputOutputConstraintFormula implements ConstraintFormula
 
 		if(psiExpression instanceof PsiParenthesizedExpression)
 		{
-			final PsiExpression expression = ((PsiParenthesizedExpression) psiExpression).getExpression();
+			PsiExpression expression = ((PsiParenthesizedExpression) psiExpression).getExpression();
 			return expression != null ? createSelfConstraint(type, expression).getInputVariables(session) : null;
 		}
 
 		if(psiExpression instanceof PsiConditionalExpression)
 		{
-			final PsiExpression thenExpression = ((PsiConditionalExpression) psiExpression).getThenExpression();
-			final PsiExpression elseExpression = ((PsiConditionalExpression) psiExpression).getElseExpression();
-			final Set<InferenceVariable> thenResult = thenExpression != null ? createSelfConstraint(type, thenExpression).getInputVariables(session) : null;
-			final Set<InferenceVariable> elseResult = elseExpression != null ? createSelfConstraint(type, elseExpression).getInputVariables(session) : null;
+			PsiExpression thenExpression = ((PsiConditionalExpression) psiExpression).getThenExpression();
+			PsiExpression elseExpression = ((PsiConditionalExpression) psiExpression).getElseExpression();
+			Set<InferenceVariable> thenResult = thenExpression != null ? createSelfConstraint(type, thenExpression).getInputVariables(session) : null;
+			Set<InferenceVariable> elseResult = elseExpression != null ? createSelfConstraint(type, elseExpression).getInputVariables(session) : null;
 			if(thenResult == null)
 			{
 				return elseResult;
@@ -119,7 +119,7 @@ public abstract class InputOutputConstraintFormula implements ConstraintFormula
 	@Nullable
 	public Set<InferenceVariable> getOutputVariables(Set<InferenceVariable> inputVariables, InferenceSession session)
 	{
-		final HashSet<InferenceVariable> mentionedVariables = new HashSet<InferenceVariable>();
+		HashSet<InferenceVariable> mentionedVariables = new HashSet<InferenceVariable>();
 		session.collectDependencies(getT(), mentionedVariables);
 		if(inputVariables != null)
 		{

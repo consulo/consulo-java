@@ -23,12 +23,12 @@ import consulo.language.psi.scope.GlobalSearchScope;
 public class ExceptionFilter implements Filter, DumbAware {
   private final ExceptionInfoCache myCache;
 
-  public ExceptionFilter(final GlobalSearchScope scope) {
+  public ExceptionFilter( GlobalSearchScope scope) {
     myCache = new ExceptionInfoCache(scope);
   }
 
   @Override
-  public Result applyFilter(final String line, final int textEndOffset) {
+  public Result applyFilter( String line, int textEndOffset) {
     ExceptionWorker worker = new ExceptionWorker(myCache);
     worker.execute(line, textEndOffset);
     return worker.getResult();

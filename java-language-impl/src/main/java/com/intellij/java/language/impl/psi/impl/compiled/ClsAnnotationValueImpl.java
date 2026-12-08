@@ -107,7 +107,7 @@ abstract class ClsAnnotationValueImpl extends ClsElementImpl implements PsiAnnot
 
   @Override
   @Nullable
-  public PsiAnnotationMemberValue findDeclaredAttributeValue(final String attributeName) {
+  public PsiAnnotationMemberValue findDeclaredAttributeValue( String attributeName) {
     return PsiImplUtil.findDeclaredAttributeValue(this, attributeName);
   }
 
@@ -118,7 +118,7 @@ abstract class ClsAnnotationValueImpl extends ClsElementImpl implements PsiAnnot
 
   @Override
   public String getText() {
-    final StringBuilder buffer = new StringBuilder();
+    StringBuilder buffer = new StringBuilder();
     appendMirrorText(0, buffer);
     return buffer.toString();
   }

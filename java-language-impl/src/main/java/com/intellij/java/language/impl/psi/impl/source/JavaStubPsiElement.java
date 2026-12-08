@@ -151,7 +151,7 @@ public abstract class JavaStubPsiElement<T extends StubElement> extends StubBase
 
     @Override
     public void navigate(boolean requestFocus) {
-        final Navigatable navigatable = PsiNavigationSupport.getInstance().getDescriptor(this);
+        Navigatable navigatable = PsiNavigationSupport.getInstance().getDescriptor(this);
         if (navigatable != null) {
             navigatable.navigate(requestFocus);
         }
@@ -194,7 +194,7 @@ public abstract class JavaStubPsiElement<T extends StubElement> extends StubBase
 
     @Override
     public void subtreeChanged() {
-        final CompositeElement compositeElement = calcTreeElement();
+        CompositeElement compositeElement = calcTreeElement();
         if (compositeElement != null) {
             compositeElement.clearCaches();
         }

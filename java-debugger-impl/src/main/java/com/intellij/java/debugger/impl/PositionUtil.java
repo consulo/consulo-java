@@ -35,13 +35,13 @@ import org.jspecify.annotations.Nullable;
  * Time: 9:29:36 PM
  */
 public class PositionUtil extends ContextUtil {
-  public static SourcePosition getSourcePosition(final StackFrameContext context) {
+  public static SourcePosition getSourcePosition( StackFrameContext context) {
     if(context instanceof DebuggerContextImpl) return ((DebuggerContextImpl)context).getSourcePosition();
 
     return ContextUtil.getSourcePosition(context);
   }
 
-  public static PsiElement getContextElement(final StackFrameContext context) {
+  public static PsiElement getContextElement( StackFrameContext context) {
     if(context instanceof DebuggerContextImpl) return ((DebuggerContextImpl) context).getContextElement();
 
     return ContextUtil.getContextElement(context);
@@ -51,16 +51,16 @@ public class PositionUtil extends ContextUtil {
   public static <T extends PsiElement> T getPsiElementAt(final Project project, final Class<T> expectedPsiElementClass, final SourcePosition sourcePosition) {
     return ApplicationManager.getApplication().runReadAction(new Computable<T>() {
       public T compute() {
-        final PsiFile psiFile = sourcePosition.getFile();
-        final Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
+        PsiFile psiFile = sourcePosition.getFile();
+        Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
         if(document == null) {
           return null;
         }
-        final int spOffset = sourcePosition.getOffset();
+        int spOffset = sourcePosition.getOffset();
         if (spOffset < 0) {
           return null;
         }
-        final int offset = CharArrayUtil.shiftForward(document.getCharsSequence(), spOffset, " \t");
+        int offset = CharArrayUtil.shiftForward(document.getCharsSequence(), spOffset, " \t");
         return PsiTreeUtil.getParentOfType(psiFile.findElementAt(offset), expectedPsiElementClass, false);
       }
     });

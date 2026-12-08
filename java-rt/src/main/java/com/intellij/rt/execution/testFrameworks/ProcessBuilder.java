@@ -45,12 +45,12 @@ public class ProcessBuilder
 	private final List myParameters = new ArrayList();
 	private File myWorkingDir = null;
 
-	public void add(final String parameter)
+	public void add( String parameter)
 	{
 		myParameters.add(parameter);
 	}
 
-	public void add(final List parameters)
+	public void add( List parameters)
 	{
 		for(int i = 0; i < parameters.size(); i++)
 		{

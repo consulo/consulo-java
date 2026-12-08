@@ -45,14 +45,14 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 	private static final int STATIC = 0x02;
 	private static final int MODULE = 0x04;
 
-	public PsiImportStatementStubImpl(final StubElement parent, final String text, final byte flags)
+	public PsiImportStatementStubImpl( StubElement parent, String text, byte flags)
 	{
 		super(parent, getImportType(flags));
 		myText = text;
 		myFlags = flags;
 	}
 
-	private static JavaImportStatementElementType getImportType(final byte flags)
+	private static JavaImportStatementElementType getImportType( byte flags)
 	{
 		if(isStatic(flags))
 		{
@@ -71,7 +71,7 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 		return isStatic(myFlags);
 	}
 
-	private static boolean isStatic(final byte flags)
+	private static boolean isStatic( byte flags)
 	{
 		return BitUtil.isSet(flags, STATIC);
 	}
@@ -82,7 +82,7 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 		return isModule(myFlags);
 	}
 
-	private static boolean isModule(final byte flags)
+	private static boolean isModule( byte flags)
 	{
 		return BitUtil.isSet(flags, MODULE);
 	}
@@ -155,14 +155,14 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 	@Nullable
 	private PsiJavaModuleReferenceElement createModuleReference()
 	{
-		final String refText = getImportReferenceText();
+		String refText = getImportReferenceText();
 		if(refText == null)
 		{
 			return null;
 		}
 		try
 		{
-			final PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(getProject()).getParserFacade();
+			PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(getProject()).getParserFacade();
 			return parserFacade.createModuleReferenceFromText(refText, getPsi());
 		}
 		catch(IncorrectOperationException ignore)
@@ -174,7 +174,7 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 	@Nullable
 	private PsiJavaCodeReferenceElement getStaticReference()
 	{
-		final PsiJavaCodeReferenceElement refElement = createReference();
+		PsiJavaCodeReferenceElement refElement = createReference();
 		if(refElement == null)
 		{
 			return null;
@@ -189,7 +189,7 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 	@Nullable
 	private PsiJavaCodeReferenceElement getRegularReference()
 	{
-		final PsiJavaCodeReferenceElement refElement = createReference();
+		PsiJavaCodeReferenceElement refElement = createReference();
 		if(refElement == null)
 		{
 			return null;
@@ -203,13 +203,13 @@ public class PsiImportStatementStubImpl extends StubBase<PsiImportStatementBase>
 	@Nullable
 	private PsiJavaCodeReferenceElement createReference()
 	{
-		final String refText = getImportReferenceText();
+		String refText = getImportReferenceText();
 		if(refText == null)
 		{
 			return null;
 		}
 
-		final PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(getProject()).getParserFacade();
+		PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(getProject()).getParserFacade();
 		try
 		{
 			return parserFacade.createReferenceFromText(refText, getPsi());

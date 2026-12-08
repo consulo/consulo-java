@@ -16,8 +16,8 @@ class SynchronizationOnLocalVariableOrMethodParameter {
     return op.operation(a, b);
   }
   public static void foo() {
-    final Object lock = new Object();
-    final SynchronizationOnLocalVariableOrMethodParameter x = new SynchronizationOnLocalVariableOrMethodParameter();
+    Object lock = new Object();
+    SynchronizationOnLocalVariableOrMethodParameter x = new SynchronizationOnLocalVariableOrMethodParameter();
     IntegerMath addition = (a, b) -> {
       synchronized(lock) {return a + b;} // no warning
     };
@@ -26,7 +26,7 @@ class SynchronizationOnLocalVariableOrMethodParameter {
   }
 
   void bar() {
-    final Object lock = new Object();
+    Object lock = new Object();
     synchronized (lock) {
 
     }

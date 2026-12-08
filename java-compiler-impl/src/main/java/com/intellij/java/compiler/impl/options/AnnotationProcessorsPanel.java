@@ -70,30 +70,30 @@ public class AnnotationProcessorsPanel extends JPanel {
         }
         myTree = new Tree(new MyTreeModel());
         myTree.setRootVisible(false);
-        final JPanel treePanel =
+        JPanel treePanel =
             ToolbarDecorator.createDecorator(myTree).addExtraAction(new AnActionButton("Move to", PlatformIconGroup.actionsForward()) {
                 @Override
                 public void actionPerformed(AnActionEvent e) {
-                    final MyModuleNode node = (MyModuleNode) myTree.getSelectionPath().getLastPathComponent();
-                    final TreePath[] selectedNodes = myTree.getSelectionPaths();
-                    final ProcessorConfigProfile nodeProfile = ((ProfileNode) node.getParent()).myProfile;
-                    final List<ProcessorConfigProfile> profiles = new ArrayList<ProcessorConfigProfile>();
+                    MyModuleNode node = (MyModuleNode) myTree.getSelectionPath().getLastPathComponent();
+                    TreePath[] selectedNodes = myTree.getSelectionPaths();
+                    ProcessorConfigProfile nodeProfile = ((ProfileNode) node.getParent()).myProfile;
+                    List<ProcessorConfigProfile> profiles = new ArrayList<ProcessorConfigProfile>();
                     profiles.add(myDefaultProfile);
                     for (ProcessorConfigProfile profile : myModuleProfiles) {
                         profiles.add(profile);
                     }
                     profiles.remove(nodeProfile);
-                    final JBPopup popup = JBPopupFactory.getInstance().createPopupChooserBuilder(profiles)
+                    JBPopup popup = JBPopupFactory.getInstance().createPopupChooserBuilder(profiles)
                         .setTitle("Move to")
                         .setItemChosenCallback((value) -> {
                             if (value instanceof ProcessorConfigProfile) {
-                                final ProcessorConfigProfile chosenProfile = (ProcessorConfigProfile) value;
-                                final Module toSelect = (Module) node.getUserObject();
+                                ProcessorConfigProfile chosenProfile = (ProcessorConfigProfile) value;
+                                Module toSelect = (Module) node.getUserObject();
                                 if (selectedNodes != null) {
                                     for (TreePath selectedNode : selectedNodes) {
-                                        final Object node1 = selectedNode.getLastPathComponent();
+                                        Object node1 = selectedNode.getLastPathComponent();
                                         if (node1 instanceof MyModuleNode) {
-                                            final Module module = (Module) ((MyModuleNode) node1).getUserObject();
+                                            Module module = (Module) ((MyModuleNode) node1).getUserObject();
                                             if (nodeProfile != myDefaultProfile) {
                                                 nodeProfile.removeModuleName(module.getName());
                                             }
@@ -104,9 +104,9 @@ public class AnnotationProcessorsPanel extends JPanel {
                                     }
                                 }
 
-                                final RootNode root = (RootNode) myTree.getModel().getRoot();
+                                RootNode root = (RootNode) myTree.getModel().getRoot();
                                 root.sync();
-                                final DefaultMutableTreeNode node1 = TreeUtil.findNodeWithObject(root, toSelect);
+                                DefaultMutableTreeNode node1 = TreeUtil.findNodeWithObject(root, toSelect);
                                 if (node1 != null) {
                                     TreeUtil.selectNode(myTree, node1);
                                 }
@@ -141,15 +141,15 @@ public class AnnotationProcessorsPanel extends JPanel {
         myTree.addTreeSelectionListener(new TreeSelectionListener() {
             @Override
             public void valueChanged(TreeSelectionEvent e) {
-                final TreePath path = myTree.getSelectionPath();
+                TreePath path = myTree.getSelectionPath();
                 if (path != null) {
                     Object node = path.getLastPathComponent();
                     if (node instanceof MyModuleNode) {
                         node = ((MyModuleNode) node).getParent();
                     }
                     if (node instanceof ProfileNode) {
-                        final ProcessorConfigProfile nodeProfile = ((ProfileNode) node).myProfile;
-                        final ProcessorConfigProfile selectedProfile = mySelectedProfile;
+                        ProcessorConfigProfile nodeProfile = ((ProfileNode) node).myProfile;
+                        ProcessorConfigProfile selectedProfile = mySelectedProfile;
                         if (nodeProfile != selectedProfile) {
                             if (selectedProfile != null) {
                                 myProfilePanel.saveTo(selectedProfile);
@@ -174,9 +174,9 @@ public class AnnotationProcessorsPanel extends JPanel {
             copy.initFrom(profile);
             myModuleProfiles.add(copy);
         }
-        final RootNode root = (RootNode) myTree.getModel().getRoot();
+        RootNode root = (RootNode) myTree.getModel().getRoot();
         root.sync();
-        final DefaultMutableTreeNode node = TreeUtil.findNodeWithObject(root, myDefaultProfile);
+        DefaultMutableTreeNode node = TreeUtil.findNodeWithObject(root, myDefaultProfile);
         if (node != null) {
             TreeUtil.selectNode(myTree, node);
         }
@@ -184,7 +184,7 @@ public class AnnotationProcessorsPanel extends JPanel {
     }
 
     public ProcessorConfigProfile getDefaultProfile() {
-        final ProcessorConfigProfile selectedProfile = mySelectedProfile;
+        ProcessorConfigProfile selectedProfile = mySelectedProfile;
         if (myDefaultProfile == selectedProfile) {
             myProfilePanel.saveTo(selectedProfile);
         }
@@ -192,7 +192,7 @@ public class AnnotationProcessorsPanel extends JPanel {
     }
 
     public List<ProcessorConfigProfile> getModuleProfiles() {
-        final ProcessorConfigProfile selectedProfile = mySelectedProfile;
+        ProcessorConfigProfile selectedProfile = mySelectedProfile;
         if (myDefaultProfile != selectedProfile) {
             myProfilePanel.saveTo(selectedProfile);
         }
@@ -221,7 +221,7 @@ public class AnnotationProcessorsPanel extends JPanel {
 
         @Override
         public TreePath addNode(TreePath parentOrNeighbour) {
-            final String newProfileName = Messages.showInputDialog(
+            String newProfileName = Messages.showInputDialog(
                 myProject, "Profile name", "Create new profile", null, "",
                 new InputValidatorEx() {
                     @Override
@@ -254,10 +254,10 @@ public class AnnotationProcessorsPanel extends JPanel {
                     }
                 });
             if (newProfileName != null) {
-                final ProcessorConfigProfile profile = new ProcessorConfigProfileImpl(newProfileName);
+                ProcessorConfigProfile profile = new ProcessorConfigProfileImpl(newProfileName);
                 myModuleProfiles.add(profile);
                 ((DataSynchronizable) getRoot()).sync();
-                final DefaultMutableTreeNode object = TreeUtil.findNodeWithObject((DefaultMutableTreeNode) getRoot(), profile);
+                DefaultMutableTreeNode object = TreeUtil.findNodeWithObject((DefaultMutableTreeNode) getRoot(), profile);
                 if (object != null) {
                     TreeUtil.selectNode(myTree, object);
                 }
@@ -269,14 +269,14 @@ public class AnnotationProcessorsPanel extends JPanel {
         public void removeNode(TreePath nodePath) {
             Object node = nodePath.getLastPathComponent();
             if (node instanceof ProfileNode) {
-                final ProcessorConfigProfile nodeProfile = ((ProfileNode) node).myProfile;
+                ProcessorConfigProfile nodeProfile = ((ProfileNode) node).myProfile;
                 if (nodeProfile != myDefaultProfile) {
                     if (mySelectedProfile == nodeProfile) {
                         mySelectedProfile = null;
                     }
                     myModuleProfiles.remove(nodeProfile);
                     ((DataSynchronizable) getRoot()).sync();
-                    final DefaultMutableTreeNode object = TreeUtil.findNodeWithObject((DefaultMutableTreeNode) getRoot(), myDefaultProfile);
+                    DefaultMutableTreeNode object = TreeUtil.findNodeWithObject((DefaultMutableTreeNode) getRoot(), myDefaultProfile);
                     if (object != null) {
                         TreeUtil.selectNode(myTree, object);
                     }
@@ -294,7 +294,7 @@ public class AnnotationProcessorsPanel extends JPanel {
     private class RootNode extends DefaultMutableTreeNode implements DataSynchronizable {
         @Override
         public DataSynchronizable sync() {
-            final Vector newKids = new Vector();
+            Vector newKids = new Vector();
             newKids.add(new ProfileNode(myDefaultProfile, this, true).sync());
             for (ProcessorConfigProfile profile : myModuleProfiles) {
                 newKids.add(new ProfileNode(profile, this, false).sync());
@@ -323,9 +323,9 @@ public class AnnotationProcessorsPanel extends JPanel {
 
         @Override
         public DataSynchronizable sync() {
-            final List<Module> nodeModules = new ArrayList<Module>();
+            List<Module> nodeModules = new ArrayList<Module>();
             if (myIsDefault) {
-                final Set<String> nonDefaultProfileModules = new HashSet<String>();
+                Set<String> nonDefaultProfileModules = new HashSet<String>();
                 for (ProcessorConfigProfile profile : myModuleProfiles) {
                     nonDefaultProfileModules.addAll(profile.getModuleNames());
                 }
@@ -337,14 +337,14 @@ public class AnnotationProcessorsPanel extends JPanel {
             }
             else {
                 for (String moduleName : myProfile.getModuleNames()) {
-                    final Module module = myAllModulesMap.get(moduleName);
+                    Module module = myAllModulesMap.get(moduleName);
                     if (module != null) {
                         nodeModules.add(module);
                     }
                 }
             }
             Collections.sort(nodeModules, ModuleComparator.INSTANCE);
-            final Vector vector = new Vector();
+            Vector vector = new Vector();
             for (Module module : nodeModules) {
                 vector.add(new MyModuleNode(module, this));
             }
@@ -369,7 +369,7 @@ public class AnnotationProcessorsPanel extends JPanel {
                 append(((ProfileNode) value).myProfile.getName());
             }
             else if (value instanceof MyModuleNode) {
-                final Module module = (Module) ((MyModuleNode) value).getUserObject();
+                Module module = (Module) ((MyModuleNode) value).getUserObject();
                 setIcon(AllIcons.Nodes.Module);
                 append(module.getName());
             }

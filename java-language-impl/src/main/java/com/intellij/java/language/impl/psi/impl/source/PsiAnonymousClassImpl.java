@@ -33,11 +33,11 @@ import consulo.util.lang.ref.SoftReference;
 public class PsiAnonymousClassImpl extends PsiClassImpl implements PsiAnonymousClass {
   private SoftReference<PsiClassType> myCachedBaseType;
 
-  public PsiAnonymousClassImpl(final PsiClassStub stub) {
+  public PsiAnonymousClassImpl( PsiClassStub stub) {
     super(stub, JavaStubElementTypes.ANONYMOUS_CLASS);
   }
 
-  public PsiAnonymousClassImpl(final ASTNode node) {
+  public PsiAnonymousClassImpl( ASTNode node) {
     super(node);
   }
 
@@ -61,14 +61,14 @@ public class PsiAnonymousClassImpl extends PsiClassImpl implements PsiAnonymousC
 
   @Override
   public PsiJavaCodeReferenceElement getBaseClassReference() {
-    final PsiElement baseRef = getFirstChild();
+    PsiElement baseRef = getFirstChild();
     assert baseRef instanceof PsiJavaCodeReferenceElement : getText();
     return (PsiJavaCodeReferenceElement) baseRef;
   }
 
   @Override
   public PsiClassType getBaseClassType() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub == null) {
       myCachedBaseType = null;
       return getTypeByTree();
@@ -80,13 +80,13 @@ public class PsiAnonymousClassImpl extends PsiClassImpl implements PsiAnonymousC
     }
 
     if (!isInQualifiedNew() && !isDiamond(stub)) {
-      final String refText = stub.getBaseClassReferenceText();
+      String refText = stub.getBaseClassReferenceText();
       assert refText != null : stub;
-      final PsiElementFactory factory = JavaPsiFacade.getInstance(getProject()).getElementFactory();
+      PsiElementFactory factory = JavaPsiFacade.getInstance(getProject()).getElementFactory();
 
-      final PsiElement context = calcBasesResolveContext(PsiNameHelper.getShortClassName(refText), getExtendsList());
+      PsiElement context = calcBasesResolveContext(PsiNameHelper.getShortClassName(refText), getExtendsList());
       try {
-        final PsiJavaCodeReferenceElement ref = factory.createReferenceFromText(refText, context);
+        PsiJavaCodeReferenceElement ref = factory.createReferenceFromText(refText, context);
         ((PsiJavaCodeReferenceElementImpl) ref).setKindWhenDummy(PsiJavaCodeReferenceElementImpl.Kind.CLASS_NAME_KIND);
         type = factory.createType(ref);
       } catch (IncorrectOperationException e) {
@@ -102,7 +102,7 @@ public class PsiAnonymousClassImpl extends PsiClassImpl implements PsiAnonymousC
 
   private boolean isDiamond(PsiClassStub stub) {
     if (PsiUtil.isLanguageLevel9OrHigher(this)) {
-      final String referenceText = stub.getBaseClassReferenceText();
+      String referenceText = stub.getBaseClassReferenceText();
       if (referenceText != null && referenceText.endsWith(">")) {
         return StringUtil.trimEnd(referenceText, ">").trim().endsWith("<");
       }
@@ -202,12 +202,12 @@ public class PsiAnonymousClassImpl extends PsiClassImpl implements PsiAnonymousC
 
   @Override
   public boolean isInQualifiedNew() {
-    final PsiClassStub stub = getGreenStub();
+    PsiClassStub stub = getGreenStub();
     if (stub != null) {
       return stub.isAnonymousInQualifiedNew();
     }
 
-    final PsiElement parent = getParent();
+    PsiElement parent = getParent();
     return parent instanceof PsiNewExpression && ((PsiNewExpression) parent).getQualifier() != null;
   }
 }

@@ -37,7 +37,7 @@ public class JavaSdkVersionUtil {
 
   @RequiredReadAction
   public static JavaSdkVersion getJavaSdkVersion(PsiElement element) {
-    final Sdk sdk = ModuleUtilCore.getSdk(element, JavaModuleExtension.class);
+    Sdk sdk = ModuleUtilCore.getSdk(element, JavaModuleExtension.class);
     return getJavaSdkVersion(sdk);
   }
 

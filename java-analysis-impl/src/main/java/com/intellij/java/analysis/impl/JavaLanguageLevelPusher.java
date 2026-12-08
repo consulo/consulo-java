@@ -40,7 +40,7 @@ import java.io.IOException;
  */
 @ExtensionImpl
 public class JavaLanguageLevelPusher implements FilePropertyPusher<LanguageLevel> {
-    public static void pushLanguageLevel(final Project project) {
+    public static void pushLanguageLevel( Project project) {
         PushedFilePropertiesUpdater.getInstance(project).pushAll(new JavaLanguageLevelPusher());
     }
 
@@ -64,7 +64,7 @@ public class JavaLanguageLevelPusher implements FilePropertyPusher<LanguageLevel
         if (file == null) {
             return null;
         }
-        final Module moduleForFile = ModuleUtilCore.findModuleForFile(file, project);
+        Module moduleForFile = ModuleUtilCore.findModuleForFile(file, project);
         if (moduleForFile == null) {
             return null;
         }
@@ -75,7 +75,7 @@ public class JavaLanguageLevelPusher implements FilePropertyPusher<LanguageLevel
     public LanguageLevel getImmediateValue(Module module) {
         ModuleRootManager moduleRootManager = ModuleRootManager.getInstance(module);
 
-        final JavaModuleExtension extension = moduleRootManager.getExtension(JavaModuleExtension.class);
+        JavaModuleExtension extension = moduleRootManager.getExtension(JavaModuleExtension.class);
         return extension == null ? null : extension.getLanguageLevel();
     }
 

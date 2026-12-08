@@ -39,7 +39,7 @@ public class VariableAssignedVisitor extends JavaRecursiveElementWalkingVisitor 
 
   public VariableAssignedVisitor(PsiVariable variable, boolean recurseIntoClasses) {
     variables = Collections.singleton(variable);
-    final PsiType type = variable.getType();
+    PsiType type = variable.getType();
     checkUnaryExpressions = TypeConversionUtil.isNumericType(type);
     this.recurseIntoClasses = recurseIntoClasses;
   }
@@ -66,7 +66,7 @@ public class VariableAssignedVisitor extends JavaRecursiveElementWalkingVisitor 
       return;
     }
     super.visitAssignmentExpression(assignment);
-    final PsiExpression lhs = assignment.getLExpression();
+    PsiExpression lhs = assignment.getLExpression();
     for (PsiVariable variable : variables) {
       if (VariableAccessUtils.evaluatesToVariable(lhs, variable)) {
         assigned = true;
@@ -92,11 +92,11 @@ public class VariableAssignedVisitor extends JavaRecursiveElementWalkingVisitor 
     if (!checkUnaryExpressions) {
       return;
     }
-    final IElementType tokenType = prefixExpression.getOperationTokenType();
+    IElementType tokenType = prefixExpression.getOperationTokenType();
     if (!tokenType.equals(JavaTokenType.PLUSPLUS) && !tokenType.equals(JavaTokenType.MINUSMINUS)) {
       return;
     }
-    final PsiExpression operand = prefixExpression.getOperand();
+    PsiExpression operand = prefixExpression.getOperand();
     for (PsiVariable variable : variables) {
       if (VariableAccessUtils.evaluatesToVariable(operand, variable)) {
         assigned = true;
@@ -114,11 +114,11 @@ public class VariableAssignedVisitor extends JavaRecursiveElementWalkingVisitor 
     if (!checkUnaryExpressions) {
       return;
     }
-    final IElementType tokenType = postfixExpression.getOperationTokenType();
+    IElementType tokenType = postfixExpression.getOperationTokenType();
     if (!tokenType.equals(JavaTokenType.PLUSPLUS) && !tokenType.equals(JavaTokenType.MINUSMINUS)) {
       return;
     }
-    final PsiExpression operand = postfixExpression.getOperand();
+    PsiExpression operand = postfixExpression.getOperand();
     for (PsiVariable variable : variables) {
       if (VariableAccessUtils.evaluatesToVariable(operand, variable)) {
         assigned = true;

@@ -54,15 +54,17 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
   }
 
   @Override
-  public void invoke(final Project project, Editor editor, PsiFile file) {
+  public void invoke( Project project, Editor editor, PsiFile file) {
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
       return;
     }
 
     PsiDocumentManager.getInstance(project).commitAllDocuments();
 
-    final List<PsiClassType> exceptions = new ArrayList<>();
-    final PsiMethod targetMethod = collectExceptions(exceptions);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiClassType> exceptions = new ArrayList<>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod targetMethod = collectExceptions(exceptions);
     if (targetMethod == null) {
       return;
     }
@@ -72,14 +74,16 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
     addExceptionsToThrowsList(project, targetMethod, unhandledExceptions);
   }
 
-  static void addExceptionsToThrowsList(final Project project,
-                                        final PsiMethod targetMethod,
-                                        final Set<PsiClassType> unhandledExceptions) {
-    final PsiMethod[] superMethods = getSuperMethods(targetMethod);
+  static void addExceptionsToThrowsList( Project project,
+                                        PsiMethod targetMethod,
+                                        Set<PsiClassType> unhandledExceptions) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod[] superMethods = getSuperMethods(targetMethod);
 
     boolean hasSuperMethodsWithoutExceptions = hasSuperMethodsWithoutExceptions(superMethods, unhandledExceptions);
 
-    final boolean processSuperMethods;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+boolean processSuperMethods;
     if (hasSuperMethodsWithoutExceptions && superMethods.length > 0) {
       int result = project.getApplication().isUnitTestMode() ? Messages.YES : Messages.showYesNoCancelDialog(
         JavaQuickFixBundle.message("add.exception.to.throws.inherited.method.warning.text", targetMethod.getName()),
@@ -178,7 +182,8 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
       return false;
     }
 
-    final List<PsiClassType> unhandled = new ArrayList<>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiClassType> unhandled = new ArrayList<>();
     if (collectExceptions(unhandled) == null) {
       return false;
     }
@@ -192,7 +197,8 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
     PsiElement targetElement = null;
     PsiMethod targetMethod = null;
 
-    final PsiElement psiElement = myWrongElement instanceof PsiMethodReferenceExpression ? myWrongElement
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement psiElement = myWrongElement instanceof PsiMethodReferenceExpression ? myWrongElement
       : PsiTreeUtil.getParentOfType(myWrongElement, PsiFunctionalExpression.class, PsiMethod.class);
     if (psiElement instanceof PsiFunctionalExpression) {
       targetMethod = LambdaUtil.getFunctionalInterfaceMethod(psiElement);

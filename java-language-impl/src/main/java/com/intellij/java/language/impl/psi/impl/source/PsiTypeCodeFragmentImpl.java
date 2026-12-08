@@ -43,7 +43,7 @@ public class PsiTypeCodeFragmentImpl extends PsiCodeFragmentImpl implements PsiT
 	private final boolean myAllowDisjunction;
 	private final boolean myAllowConjunction;
 
-	public PsiTypeCodeFragmentImpl(final Project project, final boolean isPhysical, final String name, final CharSequence text, final int flags, PsiElement context)
+	public PsiTypeCodeFragmentImpl( Project project, boolean isPhysical, String name, CharSequence text, int flags, PsiElement context)
 	{
 		super(project, isSet(flags, JavaCodeFragmentFactory.ALLOW_INTERSECTION) ? JavaElementType.TYPE_WITH_CONJUNCTIONS_TEXT : JavaElementType.TYPE_WITH_DISJUNCTIONS_TEXT, isPhysical, name, text,
 				context);
@@ -66,7 +66,7 @@ public class PsiTypeCodeFragmentImpl extends PsiCodeFragmentImpl implements PsiT
 		{
 			final PsiErrorElement error;
 
-			MyTypeSyntaxException(final PsiErrorElement e)
+			MyTypeSyntaxException( PsiErrorElement e)
 			{
 				super(e.getErrorDescription());
 				error = e;
@@ -89,13 +89,13 @@ public class PsiTypeCodeFragmentImpl extends PsiCodeFragmentImpl implements PsiT
 			throw new TypeSyntaxException(e.getMessage(), e.error.getTextRange().getStartOffset());
 		}
 
-		final PsiTypeElement typeElement = PsiTreeUtil.getChildOfType(this, PsiTypeElement.class);
+		PsiTypeElement typeElement = PsiTreeUtil.getChildOfType(this, PsiTypeElement.class);
 		if(typeElement == null)
 		{
 			throw new NoTypeException("No type found in '" + getText() + "'");
 		}
 
-		final PsiType type = typeElement.getType();
+		PsiType type = typeElement.getType();
 		if(type instanceof PsiEllipsisType && !myAllowEllipsis)
 		{
 			throw new TypeSyntaxException("Ellipsis not allowed: " + type);

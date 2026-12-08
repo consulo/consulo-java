@@ -83,17 +83,17 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
     private final Map<PsiMethod, MethodParameterInjection.MethodInfo> myData = new HashMap<>();
 
     @RequiredUIAccess
-    public MethodParameterPanel(MethodParameterInjection injection, final Project project) {
+    public MethodParameterPanel(MethodParameterInjection injection, Project project) {
         super(injection, project);
 
         myClassField = new ReferenceEditorWithBrowseButton(
             new BrowseClassListener(project),
             project,
             s -> {
-                final Document document = PsiUtilEx.createDocument(s, project);
+                Document document = PsiUtilEx.createDocument(s, project);
                 document.addDocumentListener(new DocumentAdapter() {
                     @Override
-                    public void documentChanged(final DocumentEvent e) {
+                    public void documentChanged( DocumentEvent e) {
                         updateParamTree();
                         updateTree();
                     }
@@ -107,17 +107,17 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
         myParamsTable.getTree().setCellRenderer(new ColoredTreeCellRenderer() {
 
             public void customizeCellRenderer(
-                final JTree tree,
-                final Object value,
-                final boolean selected,
-                final boolean expanded,
-                final boolean leaf,
-                final int row,
-                final boolean hasFocus
+                JTree tree,
+                Object value,
+                boolean selected,
+                boolean expanded,
+                boolean leaf,
+                int row,
+                boolean hasFocus
             ) {
-                final Object o = ((DefaultMutableTreeNode) value).getUserObject();
+                Object o = ((DefaultMutableTreeNode) value).getUserObject();
                 setIcon(o instanceof PsiMethod ? AllIcons.Nodes.Method : o instanceof PsiParameter ? AllIcons.Nodes.Parameter : null);
-                final String name;
+                String name;
                 if (o instanceof PsiMethod method) {
                     name = PsiFormatUtil.formatMethod(
                         method,
@@ -132,7 +132,7 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
                 else {
                     name = null;
                 }
-                final boolean missing = o instanceof PsiElement element && !element.isPhysical();
+                boolean missing = o instanceof PsiElement element && !element.isPhysical();
                 if (name != null) {
                     append(name, missing ? SimpleTextAttributes.ERROR_ATTRIBUTES : SimpleTextAttributes.REGULAR_ATTRIBUTES);
                 }
@@ -141,24 +141,24 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
         });
         init(injection.copy());
         new TreeTableSpeedSearch(myParamsTable, o -> {
-            final Object userObject = ((DefaultMutableTreeNode) o.getLastPathComponent()).getUserObject();
+            Object userObject = ((DefaultMutableTreeNode) o.getLastPathComponent()).getUserObject();
             return userObject instanceof PsiNamedElement namedElement ? namedElement.getName() : null;
         });
         new AnAction("Toggle") {
             @Override
             @RequiredUIAccess
-            public void actionPerformed(final AnActionEvent e) {
+            public void actionPerformed( AnActionEvent e) {
                 performToggleAction();
             }
         }.registerCustomShortcutSet(new CustomShortcutSet(KeyStroke.pressed(KeyCode.SPACE)), myParamsTable);
     }
 
     private void performToggleAction() {
-        final Collection<DefaultMutableTreeNode> selectedInjections = myParamsTable.getSelection();
+        Collection<DefaultMutableTreeNode> selectedInjections = myParamsTable.getSelection();
         boolean enabledExists = false;
         boolean disabledExists = false;
         for (DefaultMutableTreeNode node : selectedInjections) {
-            final Boolean nodeSelected = isNodeSelected(node);
+            Boolean nodeSelected = isNodeSelected(node);
             if (Boolean.TRUE == nodeSelected) {
                 enabledExists = true;
             }
@@ -178,10 +178,10 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
 
     @Nullable
     private PsiType getClassType() {
-        final Document document = myClassField.getEditorTextField().getDocument();
-        final PsiDocumentManager dm = PsiDocumentManager.getInstance(getProject());
+        Document document = myClassField.getEditorTextField().getDocument();
+        PsiDocumentManager dm = PsiDocumentManager.getInstance(getProject());
         dm.commitDocument(document);
-        final PsiFile psiFile = dm.getPsiFile(document);
+        PsiFile psiFile = dm.getPsiFile(document);
         if (psiFile == null) {
             return null;
         }
@@ -208,16 +208,16 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
     private void rebuildTreeModel() {
         myData.clear();
         Application.get().runReadAction(() -> {
-            final PsiType classType = getClassType();
-            final PsiClass[] classes = classType instanceof PsiClassType ? JavaPsiFacade.getInstance(getProject()).
+            PsiType classType = getClassType();
+            PsiClass[] classes = classType instanceof PsiClassType ? JavaPsiFacade.getInstance(getProject()).
                 findClasses(classType.getCanonicalText(), GlobalSearchScope.allScope(getProject())) : PsiClass.EMPTY_ARRAY;
             if (classes.length == 0) {
                 return;
             }
-            final Set<String> visitedSignatures = new HashSet<>();
+            Set<String> visitedSignatures = new HashSet<>();
             for (PsiClass psiClass : classes) {
                 for (PsiMethod method : psiClass.getMethods()) {
-                    final PsiModifierList modifiers = method.getModifierList();
+                    PsiModifierList modifiers = method.getModifierList();
                     if (modifiers.hasModifierProperty(PsiModifier.PRIVATE) || modifiers.hasModifierProperty(PsiModifier.PACKAGE_LOCAL)) {
                         continue;
                     }
@@ -226,7 +226,7 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
                         method.getProject()) || ContainerUtil.find(method.getParameterList().getParameters(),
                         p -> MethodParameterInjection.isInjectable(p.getType(), p.getProject())
                     ) != null) {
-                        final MethodParameterInjection.MethodInfo info = MethodParameterInjection.createMethodInfo(method);
+                        MethodParameterInjection.MethodInfo info = MethodParameterInjection.createMethodInfo(method);
                         if (!visitedSignatures.add(info.getMethodSignature())) {
                             continue;
                         }
@@ -239,30 +239,30 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
 
     private void refreshTreeStructure() {
         myRootNode.removeAllChildren();
-        final ArrayList<PsiMethod> methods = new ArrayList<>(myData.keySet());
+        ArrayList<PsiMethod> methods = new ArrayList<>(myData.keySet());
         Collections.sort(methods, (o1, o2) -> {
-            final int names = o1.getName().compareTo(o2.getName());
+            int names = o1.getName().compareTo(o2.getName());
             if (names != 0) {
                 return names;
             }
             return o1.getParameterList().getParametersCount() - o2.getParameterList().getParametersCount();
         });
         for (PsiMethod method : methods) {
-            final PsiParameter[] params = method.getParameterList().getParameters();
-            final DefaultMutableTreeNode methodNode = new DefaultMutableTreeNode(method, true);
+            PsiParameter[] params = method.getParameterList().getParameters();
+            DefaultMutableTreeNode methodNode = new DefaultMutableTreeNode(method, true);
             myRootNode.add(methodNode);
-            for (final PsiParameter parameter : params) {
+            for ( PsiParameter parameter : params) {
                 methodNode.add(new DefaultMutableTreeNode(parameter, false));
             }
         }
-        final ListTreeTableModelOnColumns tableModel = (ListTreeTableModelOnColumns) myParamsTable.getTableModel();
+        ListTreeTableModelOnColumns tableModel = (ListTreeTableModelOnColumns) myParamsTable.getTableModel();
         tableModel.reload();
         TreeUtil.expandAll(myParamsTable.getTree());
         myParamsTable.revalidate();
     }
 
     private String getClassName() {
-        final PsiType type = getClassType();
+        PsiType type = getClassType();
         if (type == null) {
             return myClassField.getText();
         }
@@ -270,8 +270,8 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
     }
 
 
-    protected void apply(final MethodParameterInjection other) {
-        final boolean applyMethods = Application.get().runReadAction((Computable<Boolean>) () -> {
+    protected void apply( MethodParameterInjection other) {
+        boolean applyMethods = Application.get().runReadAction((Computable<Boolean>) () -> {
             other.setClassName(getClassName());
             return getClassType() != null;
         });
@@ -284,24 +284,24 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
         setPsiClass(getOrigInjection().getClassName());
 
         rebuildTreeModel();
-        final Map<String, MethodParameterInjection.MethodInfo> map = new HashMap<>();
+        Map<String, MethodParameterInjection.MethodInfo> map = new HashMap<>();
         for (PsiMethod method : myData.keySet()) {
-            final MethodParameterInjection.MethodInfo methodInfo = myData.get(method);
+            MethodParameterInjection.MethodInfo methodInfo = myData.get(method);
             map.put(methodInfo.getMethodSignature(), methodInfo);
         }
         for (MethodParameterInjection.MethodInfo info : getOrigInjection().getMethodInfos()) {
-            final MethodParameterInjection.MethodInfo curInfo = map.get(info.getMethodSignature());
+            MethodParameterInjection.MethodInfo curInfo = map.get(info.getMethodSignature());
             if (curInfo != null) {
                 System.arraycopy(info.getParamFlags(), 0, curInfo.getParamFlags(), 0, Math.min(info.getParamFlags().length, curInfo.getParamFlags().length));
                 curInfo.setReturnFlag(info.isReturnFlag());
             }
             else {
-                final PsiMethod missingMethod = MethodParameterInjection.makeMethod(getProject(), info.getMethodSignature());
+                PsiMethod missingMethod = MethodParameterInjection.makeMethod(getProject(), info.getMethodSignature());
                 myData.put(missingMethod, info.copy());
             }
         }
         refreshTreeStructure();
-        final Enumeration enumeration = myRootNode.children();
+        Enumeration enumeration = myRootNode.children();
         while (enumeration.hasMoreElements()) {
             PsiMethod method = (PsiMethod) ((DefaultMutableTreeNode) enumeration.nextElement()).getUserObject();
             assert myData.containsKey(method);
@@ -320,34 +320,34 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
     }
 
     @Nullable
-    private Boolean isNodeSelected(final DefaultMutableTreeNode o) {
-        final Object userObject = o.getUserObject();
+    private Boolean isNodeSelected( DefaultMutableTreeNode o) {
+        Object userObject = o.getUserObject();
         if (userObject instanceof PsiMethod method) {
             return MethodParameterInjection.isInjectable(method.getReturnType(), method.getProject()) ? myData.get(method).isReturnFlag() : null;
         }
         else if (userObject instanceof PsiParameter parameter) {
-            final PsiMethod method = getMethodByNode(o);
-            final int index = method.getParameterList().getParameterIndex(parameter);
+            PsiMethod method = getMethodByNode(o);
+            int index = method.getParameterList().getParameterIndex(parameter);
             return MethodParameterInjection.isInjectable(parameter.getType(), method.getProject())
                 ? myData.get(method).getParamFlags()[index] : null;
         }
         return null;
     }
 
-    private void setNodeSelected(final DefaultMutableTreeNode o, final boolean value) {
-        final Object userObject = o.getUserObject();
+    private void setNodeSelected( DefaultMutableTreeNode o, boolean value) {
+        Object userObject = o.getUserObject();
         if (userObject instanceof PsiMethod method) {
             myData.get(method).setReturnFlag(value);
         }
         else if (userObject instanceof PsiParameter parameter) {
-            final PsiMethod method = getMethodByNode(o);
-            final int index = method.getParameterList().getParameterIndex(parameter);
+            PsiMethod method = getMethodByNode(o);
+            int index = method.getParameterList().getParameterIndex(parameter);
             myData.get(method).getParamFlags()[index] = value;
         }
     }
 
-    private static PsiMethod getMethodByNode(final DefaultMutableTreeNode o) {
-        final Object userObject = o.getUserObject();
+    private static PsiMethod getMethodByNode( DefaultMutableTreeNode o) {
+        Object userObject = o.getUserObject();
         if (userObject instanceof PsiMethod method) {
             return method;
         }
@@ -400,10 +400,10 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
         }
 
         public void actionPerformed(ActionEvent e) {
-            final TreeClassChooserFactory factory = TreeClassChooserFactory.getInstance(myProject);
-            final TreeClassChooser chooser = factory.createAllProjectScopeChooser("Select Class");
+            TreeClassChooserFactory factory = TreeClassChooserFactory.getInstance(myProject);
+            TreeClassChooser chooser = factory.createAllProjectScopeChooser("Select Class");
             chooser.showDialog();
-            final PsiClass psiClass = chooser.getSelected();
+            PsiClass psiClass = chooser.getSelected();
             if (psiClass != null) {
                 setPsiClass(psiClass.getQualifiedName());
                 updateParamTree();
@@ -419,9 +419,9 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
 
         @Override
         public void uiDataSnapshot(DataSink sink) {
-            final Collection selection = getSelection();
+            Collection selection = getSelection();
             if (!selection.isEmpty()) {
-                final Object o = ((DefaultMutableTreeNode) selection.iterator().next()).getUserObject();
+                Object o = ((DefaultMutableTreeNode) selection.iterator().next()).getUserObject();
                 if (o instanceof PsiElement element) {
                     sink.set(PsiElement.KEY, element);
                 }

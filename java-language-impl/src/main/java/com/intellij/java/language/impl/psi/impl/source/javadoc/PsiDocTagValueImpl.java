@@ -31,9 +31,9 @@ public class PsiDocTagValueImpl extends CorePsiDocTagValueImpl {
     if (docTag == null) {
       return null;
     }
-    final String name = docTag.getName();
-    final JavadocManager manager = JavadocManager.SERVICE.getInstance(getProject());
-    final JavadocTagInfo info = manager.getTagInfo(name);
+    String name = docTag.getName();
+    JavadocManager manager = JavadocManager.SERVICE.getInstance(getProject());
+    JavadocTagInfo info = manager.getTagInfo(name);
     if (info == null) return null;
 
     return info.getReference(this);

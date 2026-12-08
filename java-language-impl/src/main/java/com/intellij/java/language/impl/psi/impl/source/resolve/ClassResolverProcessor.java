@@ -58,16 +58,16 @@ public class ClassResolverProcessor extends BaseScopeProcessor implements NameHi
     PsiElement place = containingFile instanceof JavaCodeFragment && ((JavaCodeFragment) containingFile).getVisibilityChecker() != null ? null : startPlace;
     myPlace = place;
     if (place instanceof PsiJavaCodeReferenceElement) {
-      final PsiJavaCodeReferenceElement expression = (PsiJavaCodeReferenceElement) place;
-      final PsiElement qualifierExpression = expression.getQualifier();
+      PsiJavaCodeReferenceElement expression = (PsiJavaCodeReferenceElement) place;
+      PsiElement qualifierExpression = expression.getQualifier();
       if (qualifierExpression instanceof PsiExpression) {
-        final PsiType type = ((PsiExpression) qualifierExpression).getType();
+        PsiType type = ((PsiExpression) qualifierExpression).getType();
         if (type instanceof PsiClassType) {
           myAccessClass = ((PsiClassType) type).resolve();
         }
       } else if (qualifierExpression instanceof PsiJavaCodeReferenceElement) {
         LOG.assertTrue(qualifierExpression.isValid());
-        final PsiElement resolve = ((PsiJavaCodeReferenceElement) qualifierExpression).resolve();
+        PsiElement resolve = ((PsiJavaCodeReferenceElement) qualifierExpression).resolve();
         if (resolve instanceof PsiClass) {
           myAccessClass = (PsiClass) resolve;
         }
@@ -143,14 +143,14 @@ public class ClassResolverProcessor extends BaseScopeProcessor implements NameHi
   }
 
   private Domination dominates(PsiClass aClass, boolean accessible, String fqName, ClassCandidateInfo info) {
-    final PsiClass otherClass = info.getElement();
+    PsiClass otherClass = info.getElement();
     String otherQName = otherClass.getQualifiedName();
     if (fqName.equals(otherQName)) {
       return Domination.DOMINATED_BY;
     }
 
-    final PsiClass containingClass1 = aClass.getContainingClass();
-    final PsiClass containingClass2 = otherClass.getContainingClass();
+    PsiClass containingClass1 = aClass.getContainingClass();
+    PsiClass containingClass2 = otherClass.getContainingClass();
     if (myAccessClass != null && !Comparing.equal(containingClass1, containingClass2)) {
       if (myAccessClass.equals(containingClass1)) {
         return Domination.DOMINATES;
@@ -204,7 +204,7 @@ public class ClassResolverProcessor extends BaseScopeProcessor implements NameHi
 
   private boolean isAccessible(PsiClass otherClass) {
     if (otherClass.hasModifierProperty(PsiModifier.PRIVATE)) {
-      final PsiClass containingClass = otherClass.getContainingClass();
+      PsiClass containingClass = otherClass.getContainingClass();
       PsiClass containingPlaceClass = PsiTreeUtil.getParentOfType(myPlace, PsiClass.class, false);
       while (containingPlaceClass != null) {
         if (containingClass == containingPlaceClass) {
@@ -233,8 +233,8 @@ public class ClassResolverProcessor extends BaseScopeProcessor implements NameHi
     if (!(element instanceof PsiClass)) {
       return true;
     }
-    final PsiClass aClass = (PsiClass) element;
-    final String name = aClass.getName();
+    PsiClass aClass = (PsiClass) element;
+    String name = aClass.getName();
     if (!myClassName.equals(name)) {
       return true;
     }
@@ -265,7 +265,7 @@ public class ClassResolverProcessor extends BaseScopeProcessor implements NameHi
       return true;
     }
     if (aClass.hasModifierProperty(PsiModifier.PRIVATE)) {
-      final PsiClass containingPlaceClass = PsiTreeUtil.getParentOfType(myPlace, PsiClass.class, false);
+      PsiClass containingPlaceClass = PsiTreeUtil.getParentOfType(myPlace, PsiClass.class, false);
       if (containingPlaceClass != null && !PsiTreeUtil.isAncestor(containingPlaceClass, aClass, false)) {
         return true;
       }
@@ -273,7 +273,7 @@ public class ClassResolverProcessor extends BaseScopeProcessor implements NameHi
     return myCurrentFileContext instanceof PsiImportStatementBase;
   }
 
-  private boolean checkAccessibility(final PsiClass aClass) {
+  private boolean checkAccessibility( PsiClass aClass) {
     return myResolveHelper.isAccessible(aClass, myPlace, myAccessClass);
   }
 

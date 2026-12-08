@@ -529,7 +529,7 @@ public final class DfaPsiUtil {
           }
         };
         DfaMemoryState state = DfaUtil.createStateWithEnabledAssertions(factory);
-        final RunnerResult rc = interpreter.interpret(state);
+        RunnerResult rc = interpreter.interpret(state);
         Set<PsiField> notNullFields = new HashSet<>();
         if (rc == RunnerResult.OK) {
           interpreter.map.forEach((key, value) -> {
@@ -551,10 +551,10 @@ public final class DfaPsiUtil {
    * @return the initializers found.
    */
   public static List<PsiExpression> findAllConstructorInitializers(PsiField field) {
-    final List<PsiExpression> result = Lists.newLockFreeCopyOnWriteList();
+    List<PsiExpression> result = Lists.newLockFreeCopyOnWriteList();
     ContainerUtil.addIfNotNull(result, field.getInitializer());
 
-    final PsiClass containingClass = field.getContainingClass();
+    PsiClass containingClass = field.getContainingClass();
     if (containingClass != null && !(containingClass instanceof PsiCompiledElement)) {
       result.addAll(getAllConstructorFieldInitializers(containingClass).get(field));
     }
@@ -636,8 +636,8 @@ public final class DfaPsiUtil {
   }
 
   public static Collection<PsiExpression> getVariableAssignmentsInFile(PsiVariable psiVariable,
-                                                                                final boolean literalsOnly,
-                                                                                final PsiElement place) {
+                                                                                boolean literalsOnly,
+                                                                                PsiElement place) {
     Ref<Boolean> modificationRef = Ref.create(Boolean.FALSE);
     PsiElement codeBlock = place == null? null : getTopmostBlockInSameClass(place);
     int placeOffset = codeBlock != null? place.getTextRange().getStartOffset() : 0;
@@ -648,12 +648,12 @@ public final class DfaPsiUtil {
       references,
       (Function<PsiReference, PsiExpression>)psiReference -> {
         if (modificationRef.get()) return null;
-        final PsiElement parent = psiReference.getElement().getParent();
+        PsiElement parent = psiReference.getElement().getParent();
         if (parent instanceof PsiAssignmentExpression assignmentExpression) {
-          final IElementType operation = assignmentExpression.getOperationTokenType();
+          IElementType operation = assignmentExpression.getOperationTokenType();
           if (assignmentExpression.getLExpression() == psiReference) {
             if (JavaTokenType.EQ.equals(operation)) {
-              final PsiExpression rValue = assignmentExpression.getRExpression();
+              PsiExpression rValue = assignmentExpression.getRExpression();
               if (!literalsOnly || allOperandsAreLiterals(rValue)) {
                 // if there's a codeBlock omit the values assigned later
                 if (PsiTreeUtil.isAncestor(codeBlock, parent, true)
@@ -681,7 +681,7 @@ public final class DfaPsiUtil {
     return list;
   }
 
-  private static boolean allOperandsAreLiterals(final @Nullable PsiExpression expression) {
+  private static boolean allOperandsAreLiterals( @Nullable PsiExpression expression) {
     if (expression == null) return false;
     if (expression instanceof PsiLiteralExpression) return true;
     if (expression instanceof PsiPolyadicExpression) {

@@ -50,13 +50,13 @@ public class PsiMemberParameterizedLocation extends PsiLocation<PsiElement>
 
 	public static Location getParameterizedLocation(PsiClass psiClass, String paramSetName, String parameterizedClassName)
 	{
-		final PsiAnnotation annotation = AnnotationUtil.findAnnotationInHierarchy(psiClass, Collections.singleton(JUnitUtil.RUN_WITH));
+		PsiAnnotation annotation = AnnotationUtil.findAnnotationInHierarchy(psiClass, Collections.singleton(JUnitUtil.RUN_WITH));
 		if(annotation != null)
 		{
-			final PsiAnnotationMemberValue attributeValue = annotation.findAttributeValue("value");
+			PsiAnnotationMemberValue attributeValue = annotation.findAttributeValue("value");
 			if(attributeValue instanceof PsiClassObjectAccessExpression)
 			{
-				final PsiTypeElement operand = ((PsiClassObjectAccessExpression) attributeValue).getOperand();
+				PsiTypeElement operand = ((PsiClassObjectAccessExpression) attributeValue).getOperand();
 				if(InheritanceUtil.isInheritor(operand.getType(), parameterizedClassName))
 				{
 					return new PsiMemberParameterizedLocation(psiClass.getProject(), psiClass, null, paramSetName);

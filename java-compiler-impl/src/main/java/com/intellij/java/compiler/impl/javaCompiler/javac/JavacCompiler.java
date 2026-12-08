@@ -96,21 +96,21 @@ public class JavacCompiler implements BackendCompiler {
    * @return previous value
    */
   public boolean setAnnotationProcessorMode(boolean annotationProcessorMode) {
-    final boolean oldValue = myAnnotationProcessorMode;
+    boolean oldValue = myAnnotationProcessorMode;
     myAnnotationProcessorMode = annotationProcessorMode;
     return oldValue;
   }
 
   @Override
-  public boolean checkCompiler(final CompileScope scope) {
-    final Module[] modules = scope.getAffectedModules();
-    final Set<Sdk> checkedJdks = new HashSet<>();
-    for (final Module module : modules) {
+  public boolean checkCompiler( CompileScope scope) {
+    Module[] modules = scope.getAffectedModules();
+    Set<Sdk> checkedJdks = new HashSet<>();
+    for ( Module module : modules) {
       JavaModuleExtension extension = ModuleUtilCore.getExtension(module, JavaModuleExtension.class);
       if (extension == null) {
         continue;
       }
-      final Sdk javaSdk = JavaCompilerUtil.getSdkForCompilation(module);
+      Sdk javaSdk = JavaCompilerUtil.getSdkForCompilation(module);
       if (javaSdk == null) {
         Messages.showMessageDialog(
           myProject,
@@ -126,10 +126,10 @@ public class JavacCompiler implements BackendCompiler {
       }
 
       checkedJdks.add(javaSdk);
-      final SdkTypeId sdkType = javaSdk.getSdkType();
+      SdkTypeId sdkType = javaSdk.getSdkType();
       assert sdkType instanceof JavaSdkType;
 
-      final VirtualFile homeDirectory = javaSdk.getHomeDirectory();
+      VirtualFile homeDirectory = javaSdk.getHomeDirectory();
       if (homeDirectory == null) {
         Messages.showMessageDialog(
           myProject,
@@ -139,7 +139,7 @@ public class JavacCompiler implements BackendCompiler {
         );
         return false;
       }
-      final String versionString = javaSdk.getVersionString();
+      String versionString = javaSdk.getVersionString();
       if (versionString == null) {
         Messages.showMessageDialog(
           myProject,
@@ -162,7 +162,7 @@ public class JavacCompiler implements BackendCompiler {
       }
 
       if (!javaSdkVersion.isAtLeast(JavaSdkVersion.JDK_1_9)) {
-        final String toolsJarPath = ((JavaSdkType)sdkType).getToolsPath(javaSdk);
+        String toolsJarPath = ((JavaSdkType)sdkType).getToolsPath(javaSdk);
         if (toolsJarPath == null) {
           Messages.showMessageDialog(
             myProject,
@@ -196,7 +196,7 @@ public class JavacCompiler implements BackendCompiler {
   @Override
   public OutputParser createErrorParser(
     BackendCompilerProcessBuilder processBuilder,
-    final String outputDir,
+    String outputDir,
     ProcessHandler process
   ) {
     if (processBuilder instanceof NewBackendCompilerProcessBuilder) {
@@ -223,7 +223,7 @@ public class JavacCompiler implements BackendCompiler {
 
     //noinspection ConstantConditions
     return AccessRule.read(() -> {
-      final Sdk jdk = getJdkForStartupCommand(chunk);
+      Sdk jdk = getJdkForStartupCommand(chunk);
 
       JavaSdkVersion version = JavaSdkTypeUtil.getVersion(jdk);
 
@@ -249,24 +249,24 @@ public class JavacCompiler implements BackendCompiler {
                                                    JavaSdkVersion version,
                                                    ModuleChunk chunk,
                                                    boolean annotationProcessorsEnabled) {
-    final List<String> additionalOptions = new ArrayList<>();
+    List<String> additionalOptions = new ArrayList<>();
     StringTokenizer tokenizer = new StringTokenizer(new JavacSettingsBuilder(javacOptions).getOptionsString(chunk), " ");
     if (!version.isAtLeast(JavaSdkVersion.JDK_1_6)) {
       isAnnotationProcessing = false; // makes no sense for these versions
       annotationProcessorsEnabled = false;
     }
     if (isAnnotationProcessing) {
-      final AnnotationProcessingConfiguration config =
+      AnnotationProcessingConfiguration config =
         JavaCompilerConfiguration.getInstance(chunk.getProject()).getAnnotationProcessingConfiguration(chunk.getModules()[0]);
       additionalOptions.add("-Xprefer:source");
       additionalOptions.add("-implicit:none");
       additionalOptions.add("-proc:only");
       if (!config.isObtainProcessorsFromClasspath()) {
-        final String processorPath = config.getProcessorPath();
+        String processorPath = config.getProcessorPath();
         additionalOptions.add("-processorpath");
         additionalOptions.add(FileUtil.toSystemDependentName(processorPath));
       }
-      final Set<String> processors = config.getProcessors();
+      Set<String> processors = config.getProcessors();
       if (!processors.isEmpty()) {
         additionalOptions.add("-processor");
         additionalOptions.add(StringUtil.join(processors, ","));
@@ -356,10 +356,10 @@ public class JavacCompiler implements BackendCompiler {
 
     commandLine.add("-verbose");
 
-    final Set<Path> cp = JavaCompilerUtil.getCompilationClasspath(compileContext, chunk);
-    final Set<Path> bootCp = filterModFiles(JavaCompilerUtil.getCompilationBootClasspath(compileContext, chunk));
+    Set<Path> cp = JavaCompilerUtil.getCompilationClasspath(compileContext, chunk);
+    Set<Path> bootCp = filterModFiles(JavaCompilerUtil.getCompilationBootClasspath(compileContext, chunk));
 
-    final List<String> classPath;
+    List<String> classPath;
     if (version == JavaSdkVersion.JDK_1_0 || version == JavaSdkVersion.JDK_1_1) {
       classPath = new ArrayList<>();
       classPath.addAll(toStringList(bootCp));
@@ -453,7 +453,7 @@ public class JavacCompiler implements BackendCompiler {
       // this way we tell the compiler that the sourcepath is "empty". However, javac thinks that sourcepath is 'new File("")'
       // this may cause problems if we have java code in IDEA working directory
       if (isAnnotationProcessingMode) {
-        final int currentSourcesMode = chunk.getSourcesFilter();
+        int currentSourcesMode = chunk.getSourcesFilter();
         Path[] sourcePaths =
           chunk.getSourceRoots(currentSourcesMode == ModuleChunk.TEST_SOURCES ? ModuleChunk.ALL_SOURCES : currentSourcesMode);
         if (newCompiler) {
@@ -476,7 +476,7 @@ public class JavacCompiler implements BackendCompiler {
     if (isAnnotationProcessingMode) {
       commandLine.add("-s");
       commandLine.add(outputPath.replace('/', File.separatorChar));
-      final String moduleOutputPath =
+      String moduleOutputPath =
         CompilerPaths.getModuleOutputPath(chunk.getModules()[0], ProductionContentFolderTypeProvider.getInstance());
       if (moduleOutputPath != null) {
         commandLine.add("-d");
@@ -555,11 +555,11 @@ public class JavacCompiler implements BackendCompiler {
   }
 
   private static void addClassPathValue(
-    final Sdk jdk,
-    final JavaSdkVersion version,
-    final ParametersList parametersList,
-    final List<String> cpString,
-    final String tempFileName,
+    Sdk jdk,
+    JavaSdkVersion version,
+    ParametersList parametersList,
+    List<String> cpString,
+    String tempFileName,
     List<Path> tempFiles
   ) throws IOException {
     // a file of the machine of the JDK - javac reads it
@@ -568,7 +568,7 @@ public class JavacCompiler implements BackendCompiler {
     parametersList.add("@" + cpFile);
   }
 
-  public static Sdk getJdkForStartupCommand(final ModuleChunk chunk) {
+  public static Sdk getJdkForStartupCommand( ModuleChunk chunk) {
     return JavaCompilerUtil.getSdkForCompilation(chunk);
   }
 }

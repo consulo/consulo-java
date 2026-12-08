@@ -45,30 +45,30 @@ public class BatchSuppressManagerImpl implements BatchSuppressManager {
   }
 
   @Override
-  public boolean isSuppressedFor(final PsiElement element, final String toolId) {
+  public boolean isSuppressedFor( PsiElement element, String toolId) {
     return JavaSuppressionUtil.getElementToolSuppressedIn(element, toolId) != null;
   }
 
   @Override
   @Nullable
-  public PsiElement getElementMemberSuppressedIn(final PsiDocCommentOwner owner, final String inspectionToolID) {
+  public PsiElement getElementMemberSuppressedIn( PsiDocCommentOwner owner, String inspectionToolID) {
     return JavaSuppressionUtil.getElementMemberSuppressedIn(owner, inspectionToolID);
   }
 
   @Override
   @Nullable
-  public PsiElement getAnnotationMemberSuppressedIn(final PsiModifierListOwner owner, final String inspectionToolID) {
+  public PsiElement getAnnotationMemberSuppressedIn( PsiModifierListOwner owner, String inspectionToolID) {
     return JavaSuppressionUtil.getAnnotationMemberSuppressedIn(owner, inspectionToolID);
   }
 
   @Override
   @Nullable
-  public PsiElement getDocCommentToolSuppressedIn(final PsiDocCommentOwner owner, final String inspectionToolID) {
+  public PsiElement getDocCommentToolSuppressedIn( PsiDocCommentOwner owner, String inspectionToolID) {
     return JavaSuppressionUtil.getDocCommentToolSuppressedIn(owner, inspectionToolID);
   }
 
   @Override
-  public Collection<String> getInspectionIdsSuppressedInAnnotation(final PsiModifierListOwner owner) {
+  public Collection<String> getInspectionIdsSuppressedInAnnotation( PsiModifierListOwner owner) {
     return JavaSuppressionUtil.getInspectionIdsSuppressedInAnnotation(owner);
   }
 
@@ -80,17 +80,17 @@ public class BatchSuppressManagerImpl implements BatchSuppressManager {
 
   @Override
   @Nullable
-  public PsiElement getElementToolSuppressedIn(final PsiElement place, final String toolId) {
+  public PsiElement getElementToolSuppressedIn( PsiElement place, String toolId) {
     return JavaSuppressionUtil.getElementToolSuppressedIn(place, toolId);
   }
 
   @Override
-  public boolean canHave15Suppressions(final PsiElement file) {
+  public boolean canHave15Suppressions( PsiElement file) {
     return JavaSuppressionUtil.canHave15Suppressions(file);
   }
 
   @Override
-  public boolean alreadyHas14Suppressions(final PsiDocCommentOwner commentOwner) {
+  public boolean alreadyHas14Suppressions( PsiDocCommentOwner commentOwner) {
     return JavaSuppressionUtil.alreadyHas14Suppressions(commentOwner);
   }
 }

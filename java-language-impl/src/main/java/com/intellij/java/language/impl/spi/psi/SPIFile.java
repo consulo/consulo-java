@@ -54,23 +54,23 @@ public class SPIFile extends PsiFileBase {
 
   @Override
   public PsiReference[] getReferences() {
-    final List<PsiReference> refs = new ArrayList<PsiReference>();
+    List<PsiReference> refs = new ArrayList<PsiReference>();
     int idx = 0;
     int d;
-    final String fileName = getName();
+    String fileName = getName();
     while ((d = fileName.indexOf(".", idx)) > -1) {
-      final PsiJavaPackage aPackage = JavaPsiFacade.getInstance(getProject()).findPackage(fileName.substring(0, d));
+      PsiJavaPackage aPackage = JavaPsiFacade.getInstance(getProject()).findPackage(fileName.substring(0, d));
       if (aPackage != null) {
         refs.add(new SPIFileName2PackageReference(this, aPackage));
       }
       idx = d + 1;
     }
-    final PsiReference reference = getReference();
+    PsiReference reference = getReference();
     PsiElement resolve = reference.resolve();
     while (resolve instanceof PsiClass) {
       resolve = ((PsiClass) resolve).getContainingClass();
       if (resolve != null) {
-        final String jvmClassName = ClassUtil.getJVMClassName((PsiClass) resolve);
+        String jvmClassName = ClassUtil.getJVMClassName((PsiClass) resolve);
         if (jvmClassName != null) {
           refs.add(new SPIFileName2PackageReference(this, resolve));
         }
@@ -102,9 +102,9 @@ public class SPIFile extends PsiFileBase {
     @Override
     public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException {
       if (myClass != null) {
-        final String className = ClassUtil.getJVMClassName(myClass);
+        String className = ClassUtil.getJVMClassName(myClass);
         if (className != null) {
-          final String newFileName = className.substring(0, className.lastIndexOf(myClass.getName())) + newElementName;
+          String newFileName = className.substring(0, className.lastIndexOf(myClass.getName())) + newElementName;
           return getElement().setName(newFileName);
         }
       }
@@ -114,7 +114,7 @@ public class SPIFile extends PsiFileBase {
     @Override
     public PsiElement bindToElement(PsiElement element) throws IncorrectOperationException {
       if (element instanceof PsiClass) {
-        final String className = ClassUtil.getJVMClassName((PsiClass) element);
+        String className = ClassUtil.getJVMClassName((PsiClass) element);
         if (className != null) {
           return getElement().setName(className);
         }
@@ -153,7 +153,7 @@ public class SPIFile extends PsiFileBase {
       if (element instanceof PsiPackage) {
         return handleElementRename(((PsiPackage) element).getQualifiedName());
       } else if (element instanceof PsiClass) {
-        final String className = ClassUtil.getJVMClassName((PsiClass) element);
+        String className = ClassUtil.getJVMClassName((PsiClass) element);
         if (className != null) {
           return handleElementRename(className);
         }

@@ -28,17 +28,17 @@ import java.util.List;
 import java.util.Set;
 
 abstract class JavaMethodElementType extends JavaStubElementType<PsiMethodStub, PsiMethod> {
-  JavaMethodElementType(final String name) {
+  JavaMethodElementType( String name) {
     super(name);
   }
 
   @Override
-  public PsiMethod createPsi(final PsiMethodStub stub) {
+  public PsiMethod createPsi( PsiMethodStub stub) {
     return getPsiFactory(stub).createMethod(stub);
   }
 
   @Override
-  public PsiMethod createPsi(final ASTNode node) {
+  public PsiMethod createPsi( ASTNode node) {
     if (node instanceof AnnotationMethodElement) {
       return new PsiAnnotationMethodImpl(node);
     }
@@ -46,9 +46,9 @@ abstract class JavaMethodElementType extends JavaStubElementType<PsiMethodStub, 
   }
 
   @Override
-  public PsiMethodStub createStub(final LighterAST tree,
-                                  final LighterASTNode node,
-                                  final StubElement parentStub) {
+  public PsiMethodStub createStub( LighterAST tree,
+                                  LighterASTNode node,
+                                  StubElement parentStub) {
     String name = null;
     boolean isConstructor = true;
     boolean isVarArgs = false;
@@ -58,8 +58,8 @@ abstract class JavaMethodElementType extends JavaStubElementType<PsiMethodStub, 
     String defValueText = null;
 
     boolean expectingDef = false;
-    for (final LighterASTNode child : tree.getChildren(node)) {
-      final IElementType type = child.getTokenType();
+    for ( LighterASTNode child : tree.getChildren(node)) {
+      IElementType type = child.getTokenType();
       if (JavaDocElementType.DOC_COMMENT_TOKENS.contains(type)) {
         hasDocComment = true;
         isDeprecatedByComment = RecordUtil.isDeprecatedByDocComment(tree, child);
@@ -74,9 +74,9 @@ abstract class JavaMethodElementType extends JavaStubElementType<PsiMethodStub, 
         name = RecordUtil.intern(tree.getCharTable(), child);
       }
       else if (type == JavaElementType.PARAMETER_LIST) {
-        final List<LighterASTNode> params = LightTreeUtil.getChildrenOfType(tree, child, JavaElementType.PARAMETER);
+        List<LighterASTNode> params = LightTreeUtil.getChildrenOfType(tree, child, JavaElementType.PARAMETER);
         if (!params.isEmpty()) {
-          final LighterASTNode pType = LightTreeUtil.firstChildOfType(tree, params.get(params.size() - 1), JavaElementType.TYPE);
+          LighterASTNode pType = LightTreeUtil.firstChildOfType(tree, params.get(params.size() - 1), JavaElementType.TYPE);
           if (pType != null) {
             isVarArgs = LightTreeUtil.firstChildOfType(tree, pType, JavaTokenType.ELLIPSIS) != null;
           }
@@ -101,7 +101,7 @@ abstract class JavaMethodElementType extends JavaStubElementType<PsiMethodStub, 
   }
 
   @Override
-  public void serialize(final PsiMethodStub stub, final StubOutputStream dataStream) throws IOException {
+  public void serialize( PsiMethodStub stub, StubOutputStream dataStream) throws IOException {
     dataStream.writeName(stub.getName());
     TypeInfo.writeTYPE(dataStream, stub.getReturnTypeText());
     dataStream.writeByte(((PsiMethodStubImpl)stub).getFlags());
@@ -111,17 +111,17 @@ abstract class JavaMethodElementType extends JavaStubElementType<PsiMethodStub, 
   }
 
   @Override
-  public PsiMethodStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException {
+  public PsiMethodStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException {
     String name = dataStream.readNameString();
-    final TypeInfo type = TypeInfo.readTYPE(dataStream);
+    TypeInfo type = TypeInfo.readTYPE(dataStream);
     byte flags = dataStream.readByte();
     String defaultMethodValue = PsiMethodStubImpl.isAnnotationMethod(flags) ? dataStream.readNameString() : null;
     return new PsiMethodStubImpl(parentStub, name, type, flags, defaultMethodValue);
   }
 
   @Override
-  public void indexStub(final PsiMethodStub stub, final IndexSink sink) {
-    final String name = stub.getName();
+  public void indexStub( PsiMethodStub stub, IndexSink sink) {
+    String name = stub.getName();
     if (name != null) {
       sink.occurrence(JavaStubIndexKeys.METHODS, name);
       if (RecordUtil.isStaticNonPrivateMember(stub)) {

@@ -7,7 +7,7 @@ import java.util.Iterator;
 public class LoopConditionNotUpdatedInsideLoopInspection {
 
     void foo(InputStream in) throws IOException {
-        final int i = in.read();
+        int i = in.read();
         while (i != -1) {
 
         }

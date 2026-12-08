@@ -31,5 +31,5 @@ public interface ExpressionEvaluator
 	//call evaluate before
 	Modifier getModifier();
 
-	Value evaluate(final EvaluationContext context) throws EvaluateException;
+	Value evaluate( EvaluationContext context) throws EvaluateException;
 }

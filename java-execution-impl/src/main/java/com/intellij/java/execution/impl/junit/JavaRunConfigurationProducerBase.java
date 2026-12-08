@@ -28,14 +28,14 @@ public abstract class JavaRunConfigurationProducerBase<T extends ModuleBasedConf
 
   protected boolean setupConfigurationModule(@Nullable ConfigurationContext context, T configuration) {
     if (context != null) {
-      final RunnerAndConfigurationSettings template = context.getRunManager().getConfigurationTemplate(getConfigurationFactory());
-      final Module contextModule = context.getModule();
-      final Module predefinedModule = ((ModuleBasedConfiguration) template.getConfiguration()).getConfigurationModule().getModule();
+      RunnerAndConfigurationSettings template = context.getRunManager().getConfigurationTemplate(getConfigurationFactory());
+      Module contextModule = context.getModule();
+      Module predefinedModule = ((ModuleBasedConfiguration) template.getConfiguration()).getConfigurationModule().getModule();
       if (predefinedModule != null) {
         configuration.setModule(predefinedModule);
         return true;
       }
-      final Module module = findModule(configuration, contextModule);
+      Module module = findModule(configuration, contextModule);
       if (module != null) {
         configuration.setModule(module);
         return true;

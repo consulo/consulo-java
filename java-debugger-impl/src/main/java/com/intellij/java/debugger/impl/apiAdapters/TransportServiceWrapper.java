@@ -58,7 +58,7 @@ public class TransportServiceWrapper {
     private TransportServiceWrapper(Class<?> delegateClass) throws NoSuchMethodException, IllegalAccessException, InvocationTargetException,
         InstantiationException {
         myDelegateClass = delegateClass;
-        final Constructor constructor = delegateClass.getDeclaredConstructor(ArrayUtil.EMPTY_CLASS_ARRAY);
+        Constructor constructor = delegateClass.getDeclaredConstructor(ArrayUtil.EMPTY_CLASS_ARRAY);
         constructor.setAccessible(true);
         myDelegateObject = (TransportService) constructor.newInstance(ArrayUtil.EMPTY_OBJECT_ARRAY);
     }
@@ -67,7 +67,7 @@ public class TransportServiceWrapper {
         return myDelegateObject.startListening();
     }
 
-    public void stopListening(final TransportService.ListenKey listenKey) throws IOException {
+    public void stopListening( TransportService.ListenKey listenKey) throws IOException {
         myDelegateObject.stopListening(listenKey);
     }
 

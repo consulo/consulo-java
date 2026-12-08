@@ -35,39 +35,39 @@ public class JavaReferenceEditorUtil {
   private JavaReferenceEditorUtil() {
   }
 
-  public static ReferenceEditorWithBrowseButton createReferenceEditorWithBrowseButton(final ActionListener browseActionListener,
-                                                                                      final String text,
-                                                                                      final Project project,
-                                                                                      final boolean toAcceptClasses) {
+  public static ReferenceEditorWithBrowseButton createReferenceEditorWithBrowseButton( ActionListener browseActionListener,
+                                                                                      String text,
+                                                                                      Project project,
+                                                                                      boolean toAcceptClasses) {
     return new ReferenceEditorWithBrowseButton(browseActionListener, project,
         s -> createDocument(s, project, toAcceptClasses), text);
   }
 
   @Nullable
   @RequiredReadAction
-  public static Document createDocument(final String text, Project project, boolean isClassesAccepted) {
+  public static Document createDocument( String text, Project project, boolean isClassesAccepted) {
     return createDocument(text, project, isClassesAccepted, JavaCodeFragment.VisibilityChecker.EVERYTHING_VISIBLE);
   }
 
   @Nullable
   @RequiredReadAction
-  public static Document createDocument(final String text,
+  public static Document createDocument( String text,
                                         Project project,
                                         boolean isClassesAccepted,
                                         JavaCodeFragment.VisibilityChecker visibilityChecker) {
-    final PsiJavaPackage defaultPackage = JavaPsiFacade.getInstance(project).findPackage("");
-    final JavaCodeFragmentFactory factory = JavaCodeFragmentFactory.getInstance(project);
-    final JavaCodeFragment fragment = factory.createReferenceCodeFragment(text, defaultPackage, true, isClassesAccepted);
+    PsiJavaPackage defaultPackage = JavaPsiFacade.getInstance(project).findPackage("");
+    JavaCodeFragmentFactory factory = JavaCodeFragmentFactory.getInstance(project);
+    JavaCodeFragment fragment = factory.createReferenceCodeFragment(text, defaultPackage, true, isClassesAccepted);
     fragment.setVisibilityChecker(visibilityChecker);
     return PsiDocumentManager.getInstance(project).getDocument(fragment);
   }
 
   @Nullable
   @RequiredReadAction
-  public static Document createTypeDocument(final String text, Project project) {
-    final PsiJavaPackage defaultPackage = JavaPsiFacade.getInstance(project).findPackage("");
-    final JavaCodeFragmentFactory factory = JavaCodeFragmentFactory.getInstance(project);
-    final JavaCodeFragment fragment = factory.createTypeCodeFragment(text, defaultPackage, true);
+  public static Document createTypeDocument( String text, Project project) {
+    PsiJavaPackage defaultPackage = JavaPsiFacade.getInstance(project).findPackage("");
+    JavaCodeFragmentFactory factory = JavaCodeFragmentFactory.getInstance(project);
+    JavaCodeFragment fragment = factory.createTypeCodeFragment(text, defaultPackage, true);
     fragment.setVisibilityChecker(JavaCodeFragment.VisibilityChecker.EVERYTHING_VISIBLE);
     return PsiDocumentManager.getInstance(project).getDocument(fragment);
   }

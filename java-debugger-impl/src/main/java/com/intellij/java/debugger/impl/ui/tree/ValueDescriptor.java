@@ -57,7 +57,7 @@ public interface ValueDescriptor extends NodeDescriptor
 	boolean isString();
 
 	@Nullable
-	ValueMarkup getMarkup(final DebugProcess debugProcess);
+	ValueMarkup getMarkup( DebugProcess debugProcess);
 
-	void setMarkup(final DebugProcess debugProcess, @Nullable ValueMarkup markup);
+	void setMarkup( DebugProcess debugProcess, @Nullable ValueMarkup markup);
 }

@@ -152,7 +152,7 @@ public class LogCaptureStorage {
         if (BATCHING_ENABLED && !batchingSchedulerStarted) {
             batchingSchedulerStarted = true;
 
-            final Runnable flushAction = new Runnable() {
+            Runnable flushAction = new Runnable() {
                 @Override
                 public void run() {
                     CAPTURING.set(true);

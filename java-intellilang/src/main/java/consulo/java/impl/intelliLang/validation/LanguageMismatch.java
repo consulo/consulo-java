@@ -70,7 +70,7 @@ public class LanguageMismatch extends LocalInspectionTool {
 
   @Nullable
   public JComponent createOptionsPanel() {
-    final JPanel jPanel = new JPanel(new BorderLayout());
+    JPanel jPanel = new JPanel(new BorderLayout());
     final JCheckBox jCheckBox =
         new JCheckBox("Flag usages of non-annotated elements where the usage context " + "implies a certain language");
     jCheckBox.setSelected(CHECK_NON_ANNOTATED_REFERENCES);
@@ -93,14 +93,14 @@ public class LanguageMismatch extends LocalInspectionTool {
 
       @Override
       public void visitParenthesizedExpression(PsiParenthesizedExpression expression) {
-        final PsiExpression expr = expression.getExpression();
+        PsiExpression expr = expression.getExpression();
         if (expr != null) {
           expr.accept(this);
         }
       }
 
       public void visitReferenceExpression(PsiReferenceExpression expression) {
-        final PsiElement element = expression.resolve();
+        PsiElement element = expression.resolve();
         if (!(element instanceof PsiModifierListOwner)) {
           return;
         }
@@ -110,30 +110,30 @@ public class LanguageMismatch extends LocalInspectionTool {
   }
 
   private void checkExpression(PsiExpression expression, ProblemsHolder holder, Pair<String, ? extends Set<String>> annotationName) {
-    final PsiType type = expression.getType();
+    PsiType type = expression.getType();
     if (type == null || !PsiUtilEx.isStringOrStringArray(type)) {
       return;
     }
 
-    final PsiModifierListOwner contextOwner = AnnotationUtilEx.getAnnotatedElementFor(expression, AnnotationUtilEx.LookupType.CONTEXT_ONLY);
+    PsiModifierListOwner contextOwner = AnnotationUtilEx.getAnnotatedElementFor(expression, AnnotationUtilEx.LookupType.CONTEXT_ONLY);
     if (contextOwner != null && PsiUtilEx.isLanguageAnnotationTarget(contextOwner)) {
-      final PsiAnnotation[] annotations = AnnotationUtilEx.getAnnotationFrom(contextOwner, annotationName, true);
+      PsiAnnotation[] annotations = AnnotationUtilEx.getAnnotationFrom(contextOwner, annotationName, true);
       if (annotations.length > 0) {
-        final String expected = AnnotationUtilEx.calcAnnotationValue(annotations, "value");
+        String expected = AnnotationUtilEx.calcAnnotationValue(annotations, "value");
         if (expected != null) {
           final PsiModifierListOwner declOwner =
               AnnotationUtilEx.getAnnotatedElementFor(expression, AnnotationUtilEx.LookupType.PREFER_DECLARATION);
           if (declOwner != null && PsiUtilEx.isLanguageAnnotationTarget(declOwner)) {
-            final PsiAnnotation[] as = AnnotationUtilEx.getAnnotationFrom(declOwner, annotationName, true);
+            PsiAnnotation[] as = AnnotationUtilEx.getAnnotationFrom(declOwner, annotationName, true);
             if (as.length > 0) {
-              final String actual = AnnotationUtilEx.calcAnnotationValue(as, "value");
+              String actual = AnnotationUtilEx.calcAnnotationValue(as, "value");
               if (!expected.equals(actual)) {
                 // language annotation values from context and declaration don't match
                 holder.registerProblem(expression, "Language mismatch: Expected '" + expected + "', got '" + actual + "'");
               }
             }
             else if (CHECK_NON_ANNOTATED_REFERENCES) {
-              final PsiElement var =
+              PsiElement var =
                   PsiTreeUtil.getParentOfType(expression, PsiVariable.class, PsiExpressionList.class, PsiAssignmentExpression.class);
               // only nag about direct assignment or passing the reference as parameter
               if (var instanceof PsiVariable) {
@@ -142,13 +142,13 @@ public class LanguageMismatch extends LocalInspectionTool {
                 }
               }
               else if (var instanceof PsiExpressionList) {
-                final PsiExpressionList list = (PsiExpressionList)var;
+                PsiExpressionList list = (PsiExpressionList)var;
                 if (Arrays.asList(list.getExpressions()).indexOf(expression) == -1) {
                   return;
                 }
               }
               else if (var instanceof PsiAssignmentExpression) {
-                final PsiAssignmentExpression a = (PsiAssignmentExpression)var;
+                PsiAssignmentExpression a = (PsiAssignmentExpression)var;
                 if (a.getRExpression() != expression) {
                   return;
                 }
@@ -156,7 +156,7 @@ public class LanguageMismatch extends LocalInspectionTool {
               // context implies language, but declaration isn't annotated
               final PsiAnnotation annotation = annotations[annotations.length - 1];
               final String initializer = annotation.getParameterList().getText();
-              final AnnotateFix fix = new AnnotateFix(declOwner, annotation.getQualifiedName(), initializer) {
+              AnnotateFix fix = new AnnotateFix(declOwner, annotation.getQualifiedName(), initializer) {
                 public LocalizeValue getName() {
                   return initializer == null ? super.getName() : LocalizeValue.join(super.getName(), LocalizeValue.of(initializer));
                 }

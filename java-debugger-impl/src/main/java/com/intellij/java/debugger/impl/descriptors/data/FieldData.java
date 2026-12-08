@@ -37,7 +37,7 @@ public final class FieldData extends DescriptorData<FieldDescriptorImpl>{
     if(!(object instanceof FieldData)) {
       return false;
     }
-    final FieldData fieldData = (FieldData)object;
+    FieldData fieldData = (FieldData)object;
     return fieldData.myField == myField && fieldData.myObjRef.equals(myObjRef);
   }
 

@@ -103,11 +103,13 @@ public class ClassFilter implements JDOMExternalizable, Cloneable{
     return getMatcher(name).matches();
   }
 
-  private Matcher getMatcher(final String name) {
+  private Matcher getMatcher( String name) {
     if (myMatcher == null) {
       // need to quote dots and dollars
-      final String regex = getPattern().replaceAll("\\.", "\\\\.").replaceAll("\\$", "\\\\\\$").replaceAll("\\*", ".*");
-      final Pattern pattern = Pattern.compile(regex);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String regex = getPattern().replaceAll("\\.", "\\\\.").replaceAll("\\$", "\\\\\\$").replaceAll("\\*", ".*");
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Pattern pattern = Pattern.compile(regex);
       myMatcher = pattern.matcher("");
     }
     myMatcher.reset(name);

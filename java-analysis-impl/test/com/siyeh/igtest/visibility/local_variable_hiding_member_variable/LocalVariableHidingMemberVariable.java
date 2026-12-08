@@ -17,7 +17,7 @@ public class LocalVariableHidingMemberVariable extends DifferentPackageClass
     public void foo()
     {
         int fooBar;
-        final Object m_barangus = new Object();
+        Object m_barangus = new Object();
         System.out.println("bar" + m_barangus);
     }
 
@@ -42,11 +42,11 @@ public class LocalVariableHidingMemberVariable extends DifferentPackageClass
     }
 
     {
-        final Object m_barangus = new Object();
+        Object m_barangus = new Object();
     }
 
     static {
-        final Object m_barangus = new Object();
+        Object m_barangus = new Object();
     }
 
     static void silentForeach(List<String> list) {

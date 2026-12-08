@@ -153,7 +153,7 @@ public class PsiParameterImpl extends JavaStubPsiElement<PsiParameterStub> imple
     }
 
     private boolean isLambdaParameter() {
-        final PsiElement parent = getParent();
+        PsiElement parent = getParent();
         return parent instanceof PsiParameterList && parent.getParent() instanceof PsiLambdaExpression;
     }
 
@@ -217,7 +217,7 @@ public class PsiParameterImpl extends JavaStubPsiElement<PsiParameterStub> imple
 
     @Override
     public PsiElement getDeclarationScope() {
-        final PsiElement parent = getParent();
+        PsiElement parent = getParent();
         if (parent == null) {
             return this;
         }
@@ -255,13 +255,13 @@ public class PsiParameterImpl extends JavaStubPsiElement<PsiParameterStub> imple
 
     @Override
     public boolean isVarArgs() {
-        final PsiParameterStub stub = getStub();
+        PsiParameterStub stub = getStub();
         if (stub != null) {
             return stub.isParameterTypeEllipsis();
         }
 
         myCachedType = null;
-        final PsiTypeElement typeElement = getTypeElement();
+        PsiTypeElement typeElement = getTypeElement();
         return typeElement != null && SourceTreeToPsiMap.psiToTreeNotNull(typeElement).findChildByType(JavaTokenType
             .ELLIPSIS) != null;
     }
@@ -273,7 +273,7 @@ public class PsiParameterImpl extends JavaStubPsiElement<PsiParameterStub> imple
 
     @Override
     public SearchScope getUseScope() {
-        final PsiElement declarationScope = getDeclarationScope();
+        PsiElement declarationScope = getDeclarationScope();
         return new LocalSearchScope(declarationScope);
     }
 

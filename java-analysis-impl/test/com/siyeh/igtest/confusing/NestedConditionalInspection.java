@@ -8,7 +8,7 @@ public class NestedConditionalInspection
 
     public void foo()
     {
-       final int val = bar()?3:(bar()?4:5);
+       int val = bar()?3:(bar()?4:5);
         System.out.println("val = " + val);
     }
 

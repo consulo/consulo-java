@@ -46,7 +46,7 @@ public final class TextWithImportsImpl implements TextWithImports {
 
   public TextWithImportsImpl(PsiElement expression) {
     myKind = CodeFragmentKind.EXPRESSION;
-    final String text = expression.getText();
+    String text = expression.getText();
     PsiFile containingFile = expression.getContainingFile();
     if (containingFile instanceof PsiExpressionCodeFragment) {
       myText = text;

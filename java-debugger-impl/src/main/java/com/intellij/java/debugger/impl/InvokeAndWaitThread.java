@@ -43,7 +43,7 @@ public abstract class InvokeAndWaitThread<E extends DebuggerTask> extends Invoke
 		return super.pushBack(e);
 	}
 
-	public void invokeAndWait(final E runnable)
+	public void invokeAndWait( E runnable)
 	{
 		runnable.hold();
 		schedule(runnable);

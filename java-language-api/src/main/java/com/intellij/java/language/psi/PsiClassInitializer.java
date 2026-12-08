@@ -28,7 +28,7 @@ public interface PsiClassInitializer extends PsiMember {
 
   ArrayFactory<PsiClassInitializer> ARRAY_FACTORY = new ArrayFactory<PsiClassInitializer>() {
     @Override
-    public PsiClassInitializer[] create(final int count) {
+    public PsiClassInitializer[] create( int count) {
       return count == 0 ? EMPTY_ARRAY : new PsiClassInitializer[count];
     }
   };

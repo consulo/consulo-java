@@ -44,7 +44,7 @@ public abstract class ToStringBasedRenderer extends CompoundReferenceRenderer
 
 	protected String calcToStringLabel(ValueDescriptor descriptor, EvaluationContext evaluationContext, DescriptorLabelListener listener) throws EvaluateException
 	{
-		final ToStringRenderer toStringRenderer = myRendererSettings.getToStringRenderer();
+		ToStringRenderer toStringRenderer = myRendererSettings.getToStringRenderer();
 		if(toStringRenderer.isEnabled() && DebuggerManagerEx.getInstanceEx(evaluationContext.getProject()).getContext().isEvaluationPossible())
 		{
 			return toStringRenderer.calcLabel(descriptor, evaluationContext, listener);

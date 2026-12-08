@@ -75,7 +75,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
         myTemporaryPlacesRegistry = temporaryPlacesRegistry;
         mySupport = InjectorUtils.findNotNullInjectionSupport(JavaLanguageInjectionSupport.JAVA_SUPPORT_ID);
         myXmlIndex = CachedValuesManager.getManager(myProject).createCachedValue((CachedValueProvider<Collection<String>>) () -> {
-            final Map<ElementPattern<?>, BaseInjection> map = new HashMap<>();
+            Map<ElementPattern<?>, BaseInjection> map = new HashMap<>();
             for (BaseInjection injection : myConfiguration.getInjections(JavaLanguageInjectionSupport.JAVA_SUPPORT_ID)) {
                 for (InjectionPlace place : injection.getInjectionPlaces()) {
                     if (!place.isEnabled() || place.getElementPattern() == null) {
@@ -84,25 +84,25 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                     map.put(place.getElementPattern(), injection);
                 }
             }
-            final Set<String> stringSet = PatternValuesIndex.buildStringIndex(map.keySet());
+            Set<String> stringSet = PatternValuesIndex.buildStringIndex(map.keySet());
             return new CachedValueProvider.Result<>(stringSet, myConfiguration);
         }, false);
         myAnnoIndex = CachedValuesManager.getManager(myProject).createCachedValue(() -> {
-            final String annotationClass = myConfiguration.getAdvancedConfiguration().getLanguageAnnotationClass();
-            final Collection<String> result = new HashSet<>();
-            final ArrayList<String> annoClasses = new ArrayList<>(3);
+            String annotationClass = myConfiguration.getAdvancedConfiguration().getLanguageAnnotationClass();
+            Collection<String> result = new HashSet<>();
+            ArrayList<String> annoClasses = new ArrayList<>(3);
             annoClasses.add(StringUtil.getShortName(annotationClass));
             for (int cursor = 0; cursor < annoClasses.size(); cursor++) {
-                final String annoClass = annoClasses.get(cursor);
+                String annoClass = annoClasses.get(cursor);
                 for (PsiAnnotation annotation : JavaAnnotationIndex.getInstance()
                     .get(annoClass, myProject, GlobalSearchScope.allScope(myProject))) {
-                    final PsiElement modList = annotation.getParent();
+                    PsiElement modList = annotation.getParent();
                     if (!(modList instanceof PsiModifierList)) {
                         continue;
                     }
-                    final PsiElement element = modList.getParent();
+                    PsiElement element = modList.getParent();
                     if (element instanceof PsiParameter) {
-                        final PsiElement scope = ((PsiParameter) element).getDeclarationScope();
+                        PsiElement scope = ((PsiParameter) element).getDeclarationScope();
                         if (scope instanceof PsiNamedElement) {
                             ContainerUtil.addIfNotNull(result, ((PsiNamedElement) scope).getName());
                         }
@@ -112,7 +112,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                     }
                     else if (element instanceof PsiNamedElement) {
                         if (element instanceof PsiClass && ((PsiClass) element).isAnnotationType()) {
-                            final String s = ((PsiClass) element).getName();
+                            String s = ((PsiClass) element).getName();
                             if (!annoClasses.contains(s)) {
                                 annoClasses.add(s);
                             }
@@ -151,7 +151,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
         if (!hasLiteral) {
             return;
         }
-        final Language tempLanguage = tempInjectedLanguage == null ? null : tempInjectedLanguage.getLanguage();
+        Language tempLanguage = tempInjectedLanguage == null ? null : tempInjectedLanguage.getLanguage();
         final PsiFile finalContainingFile = containingFile;
         InjectionProcessor injectionProcessor = new InjectionProcessor(myConfiguration, mySupport, operands) {
             @Override
@@ -211,8 +211,8 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
         }
 
         public void processInjections() {
-            final PsiElement firstOperand = myOperands[0];
-            final PsiElement topBlock = PsiUtil.getTopLevelEnclosingCodeBlock(firstOperand, null);
+            PsiElement firstOperand = myOperands[0];
+            PsiElement topBlock = PsiUtil.getTopLevelEnclosingCodeBlock(firstOperand, null);
             final LocalSearchScope searchScope = new LocalSearchScope(new PsiElement[]{
                 topBlock instanceof PsiCodeBlock
                     ? topBlock : firstOperand.getContainingFile()
@@ -220,19 +220,19 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
             final Set<PsiModifierListOwner> visitedVars = new HashSet<>();
             final LinkedList<PsiElement> places = new LinkedList<>();
             places.add(firstOperand);
-            final AnnotationUtilEx.AnnotatedElementVisitor visitor = new AnnotationUtilEx.AnnotatedElementVisitor() {
+            AnnotationUtilEx.AnnotatedElementVisitor visitor = new AnnotationUtilEx.AnnotatedElementVisitor() {
                 @Override
                 @RequiredReadAction
                 public boolean visitMethodParameter(PsiExpression expression, PsiCallExpression psiCallExpression) {
-                    final PsiExpressionList list = psiCallExpression.getArgumentList();
+                    PsiExpressionList list = psiCallExpression.getArgumentList();
                     assert list != null;
-                    final int index = ArrayUtil.indexOf(list.getExpressions(), expression);
-                    final String methodName;
+                    int index = ArrayUtil.indexOf(list.getExpressions(), expression);
+                    String methodName;
                     if (psiCallExpression instanceof PsiMethodCallExpression) {
-                        final String referenceName = ((PsiMethodCallExpression) psiCallExpression).getMethodExpression().getReferenceName();
+                        String referenceName = ((PsiMethodCallExpression) psiCallExpression).getMethodExpression().getReferenceName();
                         if ("super".equals(referenceName) || "this".equals(referenceName)) { // constructor call
-                            final PsiClass psiClass = PsiTreeUtil.getParentOfType(psiCallExpression, PsiClass.class, true);
-                            final PsiClass psiTargetClass = "super".equals(referenceName) ? psiClass == null ? null : psiClass.getSuperClass() : psiClass;
+                            PsiClass psiClass = PsiTreeUtil.getParentOfType(psiCallExpression, PsiClass.class, true);
+                            PsiClass psiTargetClass = "super".equals(referenceName) ? psiClass == null ? null : psiClass.getSuperClass() : psiClass;
                             methodName = psiTargetClass == null ? null : psiTargetClass.getName();
                         }
                         else {
@@ -240,15 +240,15 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                         }
                     }
                     else if (psiCallExpression instanceof PsiNewExpression) {
-                        final PsiJavaCodeReferenceElement classRef = ((PsiNewExpression) psiCallExpression).getClassOrAnonymousClassReference();
+                        PsiJavaCodeReferenceElement classRef = ((PsiNewExpression) psiCallExpression).getClassOrAnonymousClassReference();
                         methodName = classRef == null ? null : classRef.getReferenceName();
                     }
                     else {
                         methodName = null;
                     }
                     if (methodName != null && areThereInjectionsWithName(methodName, false)) {
-                        final PsiMethod method = psiCallExpression.resolveMethod();
-                        final PsiParameter[] parameters = method == null ? PsiParameter.EMPTY_ARRAY : method.getParameterList().getParameters();
+                        PsiMethod method = psiCallExpression.resolveMethod();
+                        PsiParameter[] parameters = method == null ? PsiParameter.EMPTY_ARRAY : method.getParameterList().getParameters();
                         if (index >= 0 && index < parameters.length && method != null) {
                             process(parameters[index], method, index);
                         }
@@ -270,9 +270,9 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                 public boolean visitVariable(PsiVariable variable) {
                     if (myConfiguration.getAdvancedConfiguration().getDfaOption() != Configuration.DfaOption.OFF && visitedVars.add(variable)) {
                         ReferencesSearch.search(variable, searchScope).forEach(psiReference -> {
-                            final PsiElement element = psiReference.getElement();
+                            PsiElement element = psiReference.getElement();
                             if (element instanceof PsiExpression) {
-                                final PsiExpression refExpression = (PsiExpression) element;
+                                PsiExpression refExpression = (PsiExpression) element;
                                 places.add(refExpression);
                                 if (!myUnparsable) {
                                     myUnparsable = checkUnparsableReference(refExpression);
@@ -293,11 +293,11 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                 @Override
                 @RequiredReadAction
                 public boolean visitAnnotationParameter(PsiNameValuePair nameValuePair, PsiAnnotation psiAnnotation) {
-                    final String paramName = nameValuePair.getName();
-                    final String methodName = paramName != null ? paramName : PsiAnnotation.DEFAULT_REFERENCED_METHOD_NAME;
+                    String paramName = nameValuePair.getName();
+                    String methodName = paramName != null ? paramName : PsiAnnotation.DEFAULT_REFERENCED_METHOD_NAME;
                     if (areThereInjectionsWithName(methodName, false)) {
-                        final PsiReference reference = nameValuePair.getReference();
-                        final PsiElement element = reference == null ? null : reference.resolve();
+                        PsiReference reference = nameValuePair.getReference();
+                        PsiElement element = reference == null ? null : reference.resolve();
                         if (element instanceof PsiMethod) {
                             process((PsiMethod) element, (PsiMethod) element, -1);
                         }
@@ -311,17 +311,17 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                     if (myConfiguration.getAdvancedConfiguration().getDfaOption() == Configuration.DfaOption.OFF) {
                         return true;
                     }
-                    final PsiElement e = expression.resolve();
+                    PsiElement e = expression.resolve();
                     if (e instanceof PsiVariable) {
                         if (e instanceof PsiParameter) {
-                            final PsiParameter p = (PsiParameter) e;
-                            final PsiElement declarationScope = p.getDeclarationScope();
-                            final PsiMethod method = declarationScope instanceof PsiMethod ? (PsiMethod) declarationScope : null;
-                            final PsiParameterList parameterList = method == null ? null : method.getParameterList();
+                            PsiParameter p = (PsiParameter) e;
+                            PsiElement declarationScope = p.getDeclarationScope();
+                            PsiMethod method = declarationScope instanceof PsiMethod ? (PsiMethod) declarationScope : null;
+                            PsiParameterList parameterList = method == null ? null : method.getParameterList();
                             // don't check catchblock parameters & etc.
                             if (!(parameterList == null || parameterList != e.getParent()) &&
                                 areThereInjectionsWithName(method.getName(), false)) {
-                                final int parameterIndex = parameterList.getParameterIndex((PsiParameter) e);
+                                int parameterIndex = parameterList.getParameterIndex((PsiParameter) e);
                                 process((PsiModifierListOwner) e, method, parameterIndex);
                             }
                         }
@@ -332,7 +332,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
             };
 
             while (!places.isEmpty() && !myShouldStop) {
-                final PsiElement curPlace = places.removeFirst();
+                PsiElement curPlace = places.removeFirst();
                 AnnotationUtilEx.visitAnnotatedElements(curPlace, visitor);
             }
         }
@@ -353,7 +353,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
             return false;
         }
 
-        private void process(final PsiModifierListOwner owner, PsiMethod method, int paramIndex) {
+        private void process( PsiModifierListOwner owner, PsiMethod method, int paramIndex) {
             if (!processAnnotationInjections(owner)) {
                 myShouldStop = true;
             }
@@ -367,10 +367,10 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
             }
         }
 
-        private boolean processAnnotationInjections(final PsiModifierListOwner annoElement) {
-            final String checkName;
+        private boolean processAnnotationInjections( PsiModifierListOwner annoElement) {
+            String checkName;
             if (annoElement instanceof PsiParameter) {
-                final PsiElement scope = ((PsiParameter) annoElement).getDeclarationScope();
+                PsiElement scope = ((PsiParameter) annoElement).getDeclarationScope();
                 checkName = scope instanceof PsiMethod ? ((PsiNamedElement) scope).getName() : ((PsiNamedElement) annoElement).getName();
             }
             else if (annoElement instanceof PsiNamedElement) {
@@ -382,7 +382,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
             if (checkName == null || !areThereInjectionsWithName(checkName, true)) {
                 return true;
             }
-            final PsiAnnotation[] annotations =
+            PsiAnnotation[] annotations =
                 AnnotationUtilEx.getAnnotationFrom(annoElement, myConfiguration.getAdvancedConfiguration().getLanguageAnnotationPair(), true);
             if (annotations.length > 0) {
                 return processAnnotationInjectionInner(annoElement, annotations);
@@ -391,10 +391,10 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
         }
 
         protected boolean processAnnotationInjectionInner(PsiModifierListOwner owner, PsiAnnotation[] annotations) {
-            final String id = AnnotationUtilEx.calcAnnotationValue(annotations, "value");
-            final String prefix = AnnotationUtilEx.calcAnnotationValue(annotations, "prefix");
-            final String suffix = AnnotationUtilEx.calcAnnotationValue(annotations, "suffix");
-            final BaseInjection injection = new BaseInjection(JavaLanguageInjectionSupport.JAVA_SUPPORT_ID);
+            String id = AnnotationUtilEx.calcAnnotationValue(annotations, "value");
+            String prefix = AnnotationUtilEx.calcAnnotationValue(annotations, "prefix");
+            String suffix = AnnotationUtilEx.calcAnnotationValue(annotations, "suffix");
+            BaseInjection injection = new BaseInjection(JavaLanguageInjectionSupport.JAVA_SUPPORT_ID);
             if (prefix != null) {
                 injection.setPrefix(prefix);
             }
@@ -426,16 +426,16 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                 return List.of();
             }
 
-            final boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
+            boolean separateFiles = !injection.isSingleFile() && StringUtil.isNotEmpty(injection.getValuePattern());
 
-            final Ref<Boolean> unparsableRef = Ref.create(myUnparsable);
-            final List<Object> objects =
+            Ref<Boolean> unparsableRef = Ref.create(myUnparsable);
+            List<Object> objects =
                 ContextComputationProcessor.collectOperands(injection.getPrefix(), injection.getSuffix(), unparsableRef, myOperands);
             if (objects.isEmpty()) {
                 return List.of();
             }
-            final List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> result = new ArrayList<>();
-            final int len = objects.size();
+            List<Trinity<PsiLanguageInjectionHost, InjectedLanguage, TextRange>> result = new ArrayList<>();
+            int len = objects.size();
             for (int i = 0; i < len; i++) {
                 String curPrefix = null;
                 Object o = objects.get(i);
@@ -451,7 +451,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                 if (o instanceof PsiLanguageInjectionHost) {
                     curHost = (PsiLanguageInjectionHost) o;
                     if (i == len - 2) {
-                        final Object next = objects.get(i + 1);
+                        Object next = objects.get(i + 1);
                         if (next instanceof String) {
                             i++;
                             curSuffix = (String) next;
@@ -469,7 +469,7 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
                             textRange));
                     }
                     else {
-                        final List<TextRange> injectedArea = injection.getInjectedArea(curHost);
+                        List<TextRange> injectedArea = injection.getInjectedArea(curHost);
                         for (int j = 0, injectedAreaSize = injectedArea.size(); j < injectedAreaSize; j++) {
                             TextRange textRange = injectedArea.get(j);
                             ProperTextRange.assertProperRange(textRange, injection);
@@ -524,11 +524,11 @@ public class ConcatenationInjector implements ConcatenationAwareInjector {
         }
     }
 
-    private static boolean checkUnparsableReference(final PsiExpression refExpression) {
-        final PsiElement parent = refExpression.getParent();
+    private static boolean checkUnparsableReference( PsiExpression refExpression) {
+        PsiElement parent = refExpression.getParent();
         if (parent instanceof PsiAssignmentExpression) {
-            final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) parent;
-            final IElementType operation = assignmentExpression.getOperationTokenType();
+            PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression) parent;
+            IElementType operation = assignmentExpression.getOperationTokenType();
             if (assignmentExpression.getLExpression() == refExpression && JavaTokenType.PLUSEQ.equals(operation)) {
                 return true;
             }

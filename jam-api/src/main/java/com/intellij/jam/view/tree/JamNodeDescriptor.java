@@ -56,7 +56,8 @@ public abstract class JamNodeDescriptor<P> extends SimpleNode implements DataPro
 
   protected void doUpdate() {
     setIcon(getNewIcon());
-    final String nodeText = getNewNodeText();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String nodeText = getNewNodeText();
     setNodeText(StringUtil.isNotEmpty(nodeText) ? nodeText : JamMessages.message("unnamed.element.presentable.name"), null, !isValid());
     myTooltip = getNewTooltip();
   }
@@ -127,7 +128,7 @@ public abstract class JamNodeDescriptor<P> extends SimpleNode implements DataPro
   }
 
   @Override
-  public void handleDoubleClickOrEnter(final SimpleTree tree, final InputEvent inputEvent) {
+  public void handleDoubleClickOrEnter( SimpleTree tree, InputEvent inputEvent) {
     OpenSourceUtil.openSourcesFrom(DataManager.getInstance().getDataContext(tree), false);
   }
 

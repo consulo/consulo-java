@@ -56,18 +56,18 @@ public class FunctionalExpressionSearch extends ExtensibleQueryFactory<PsiFuncti
     super(FunctionalExpressionSearchExecutor.class);
   }
 
-  public static Query<PsiFunctionalExpression> search(final PsiClass aClass, SearchScope scope) {
+  public static Query<PsiFunctionalExpression> search( PsiClass aClass, SearchScope scope) {
     return INSTANCE.createUniqueResultsQuery(new SearchParameters(aClass, scope));
   }
 
-  public static Query<PsiFunctionalExpression> search(final PsiMethod psiMethod) {
+  public static Query<PsiFunctionalExpression> search( PsiMethod psiMethod) {
     return search(psiMethod, GlobalSearchScope.allScope(PsiUtilCore.getProjectInReadAction(psiMethod)));
   }
 
-  public static Query<PsiFunctionalExpression> search(final PsiMethod psiMethod, final SearchScope scope) {
+  public static Query<PsiFunctionalExpression> search( PsiMethod psiMethod, SearchScope scope) {
     return ApplicationManager.getApplication().runReadAction((Computable<Query<PsiFunctionalExpression>>) () -> {
       if (!psiMethod.hasModifierProperty(PsiModifier.STATIC) && !psiMethod.hasModifierProperty(PsiModifier.DEFAULT)) {
-        final PsiClass containingClass = psiMethod.getContainingClass();
+        PsiClass containingClass = psiMethod.getContainingClass();
         if (containingClass != null) {
           return INSTANCE.createUniqueResultsQuery(new SearchParameters(containingClass, scope));
         }
@@ -77,7 +77,7 @@ public class FunctionalExpressionSearch extends ExtensibleQueryFactory<PsiFuncti
     });
   }
 
-  public static Query<PsiFunctionalExpression> search(final PsiClass aClass) {
+  public static Query<PsiFunctionalExpression> search( PsiClass aClass) {
     return search(aClass, GlobalSearchScope.allScope(PsiUtilCore.getProjectInReadAction(aClass)));
   }
 }

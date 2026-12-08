@@ -12,13 +12,13 @@ public class JavaLangReflectInspection
 
     public void fooBar() throws IOException
     {
-        final Class thisClass = getClass();
-        final Field[] fields = thisClass.getFields();
+        Class thisClass = getClass();
+        Field[] fields = thisClass.getFields();
         for(int i = 0; i < fields.length; i++)
         {
-            final Field field = fields[i];
+            Field field = fields[i];
             System.out.println("field = " + field);
         }
-        final Constructor[] constructors = thisClass.getConstructors();
+        Constructor[] constructors = thisClass.getConstructors();
     }
 }

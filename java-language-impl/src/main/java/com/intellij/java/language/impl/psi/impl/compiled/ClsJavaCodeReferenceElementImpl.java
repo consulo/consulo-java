@@ -146,7 +146,7 @@ public class ClsJavaCodeReferenceElementImpl extends ClsElementImpl implements P
 
         @Override
         public JavaResolveResult[] resolve(ClsJavaCodeReferenceElementImpl ref, PsiFile containingFile, boolean incompleteCode) {
-            final JavaResolveResult resolveResult = ref.advancedResolveImpl(containingFile);
+            JavaResolveResult resolveResult = ref.advancedResolveImpl(containingFile);
             return resolveResult == null ? JavaResolveResult.EMPTY_ARRAY : new JavaResolveResult[]{resolveResult};
         }
     }
@@ -178,15 +178,15 @@ public class ClsJavaCodeReferenceElementImpl extends ClsElementImpl implements P
     }
 
     private void collectOuterClassTypeArgs(PsiClass psiClass,
-                                           final String canonicalText,
-                                           final Map<PsiTypeParameter, PsiType> substitutionMap) {
-        final PsiClass containingClass = psiClass.getContainingClass();
+                                           String canonicalText,
+                                           Map<PsiTypeParameter, PsiType> substitutionMap) {
+        PsiClass containingClass = psiClass.getContainingClass();
         if (containingClass != null) {
-            final String outerClassRef = PsiNameHelper.getOuterClassReference(canonicalText);
-            final String[] classParameters = PsiNameHelper.getClassParametersText(outerClassRef);
-            final PsiType[] args = classParameters.length == 0 ? null :
+            String outerClassRef = PsiNameHelper.getOuterClassReference(canonicalText);
+            String[] classParameters = PsiNameHelper.getClassParametersText(outerClassRef);
+            PsiType[] args = classParameters.length == 0 ? null :
                 new ClsReferenceParameterListImpl(this, classParameters, TypeAnnotationContainer.EMPTY).getTypeArguments();
-            final PsiTypeParameter[] typeParameters = containingClass.getTypeParameters();
+            PsiTypeParameter[] typeParameters = containingClass.getTypeParameters();
             for (int i = 0; i < typeParameters.length; i++) {
                 if (args != null) {
                     if (i < args.length) {
@@ -205,7 +205,7 @@ public class ClsJavaCodeReferenceElementImpl extends ClsElementImpl implements P
 
     @Override
     public JavaResolveResult advancedResolve(boolean incompleteCode) {
-        final JavaResolveResult[] results = multiResolve(incompleteCode);
+        JavaResolveResult[] results = multiResolve(incompleteCode);
         if (results.length == 1) {
             return results[0];
         }
@@ -218,7 +218,7 @@ public class ClsJavaCodeReferenceElementImpl extends ClsElementImpl implements P
         if (file == null) {
             return diagnoseNoFile();
         }
-        final ResolveCache resolveCache = ResolveCache.getInstance(file.getProject());
+        ResolveCache resolveCache = ResolveCache.getInstance(file.getProject());
         ResolveResult[] results = resolveCache.resolveWithCaching(this, Resolver.INSTANCE, true, incompleteCode, file);
         if (results.length == 0) {
             return JavaResolveResult.EMPTY_ARRAY;
@@ -327,7 +327,7 @@ public class ClsJavaCodeReferenceElementImpl extends ClsElementImpl implements P
     }
 
     @Override
-    public void appendMirrorText(final int indentLevel, final StringBuilder buffer) {
+    public void appendMirrorText( int indentLevel, StringBuilder buffer) {
         buffer.append(getCanonicalText());
     }
 

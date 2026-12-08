@@ -45,20 +45,20 @@ public class FormPreviewFrame {
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
     // Add menu bar
-    final JMenuBar menuBar = new JMenuBar();
+    JMenuBar menuBar = new JMenuBar();
     frame.setJMenuBar(menuBar);
 
-    final JMenu menuFile = new JMenu(ourBundle.getString("form.menu.preview"));
+    JMenu menuFile = new JMenu(ourBundle.getString("form.menu.preview"));
     menuFile.setMnemonic(ourBundle.getString("form.menu.preview.mnemonic").charAt(0));
     menuFile.add(new JMenuItem(new MyPackAction(frame)));
     menuFile.add(new JMenuItem(new MyExitAction()));
     menuBar.add(menuFile);
 
-    final JMenu viewMenu = new JMenu(ourBundle.getString("form.menu.laf"));
+    JMenu viewMenu = new JMenu(ourBundle.getString("form.menu.laf"));
     viewMenu.setMnemonic(ourBundle.getString("form.menu.laf.mnemonic").charAt(0));
     menuBar.add(viewMenu);
 
-    final UIManager.LookAndFeelInfo[] lafs = UIManager.getInstalledLookAndFeels();
+    UIManager.LookAndFeelInfo[] lafs = UIManager.getInstalledLookAndFeels();
     for(int i = 0; i < lafs.length; i++){
       viewMenu.add(new MySetLafAction(frame, lafs[i]));
     }
@@ -76,7 +76,7 @@ public class FormPreviewFrame {
       super(ourBundle.getString("form.menu.file.exit"));
     }
 
-    public void actionPerformed(final ActionEvent e) {
+    public void actionPerformed( ActionEvent e) {
       System.exit(0);
     }
   }
@@ -84,12 +84,12 @@ public class FormPreviewFrame {
   private static final class MyPackAction extends AbstractAction{
     private final JFrame myFrame;
 
-    public MyPackAction(final JFrame frame) {
+    public MyPackAction( JFrame frame) {
       super(ourBundle.getString("form.menu.view.pack"));
       myFrame = frame;
     }
 
-    public void actionPerformed(final ActionEvent e) {
+    public void actionPerformed( ActionEvent e) {
       myFrame.pack();
     }
   }
@@ -98,7 +98,7 @@ public class FormPreviewFrame {
     private final JFrame myFrame;
     private final UIManager.LookAndFeelInfo myInfo;
 
-    public MySetLafAction(final JFrame frame, final UIManager.LookAndFeelInfo info) {
+    public MySetLafAction( JFrame frame, UIManager.LookAndFeelInfo info) {
       super(info.getName());
       myFrame = frame;
       myInfo = info;

@@ -11,7 +11,7 @@ public class StringConcatetationInsideStringBufferAppendInspection
 
     public void foo(String other) throws IOException
     {
-        final StringBuffer buffer = new StringBuffer(3);
+        StringBuffer buffer = new StringBuffer(3);
         buffer.append(other + "foo" + 3 + "bar");
         buffer.append("this" + "foo" + "bar" + other);
         buffer.append("pure" + "constant");

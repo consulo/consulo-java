@@ -26,7 +26,7 @@ import consulo.language.psi.stub.StubBase;
 import consulo.language.psi.stub.StubElement;
 
 public class PsiClassInitializerStubImpl extends StubBase<PsiClassInitializer> implements PsiClassInitializerStub {
-  public PsiClassInitializerStubImpl(final StubElement parent) {
+  public PsiClassInitializerStubImpl( StubElement parent) {
     super(parent, JavaStubElementTypes.CLASS_INITIALIZER);
   }
 

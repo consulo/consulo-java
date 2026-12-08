@@ -92,23 +92,23 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
 
   @Contract(pure = true)
   public List<TextRange> getContentRanges() {
-    final PsiSnippetDocTagValue valueElement = getValueElement();
+    PsiSnippetDocTagValue valueElement = getValueElement();
     if (valueElement == null) return Collections.emptyList();
 
-    final PsiSnippetDocTagBody body = valueElement.getBody();
+    PsiSnippetDocTagBody body = valueElement.getBody();
     if (body == null) return Collections.emptyList();
 
-    final ASTNode colon = getColonElement(body);
+    ASTNode colon = getColonElement(body);
     if (colon == null) return Collections.emptyList();
 
-    final int startOffset = colon.getTextRange().getEndOffset();
+    int startOffset = colon.getTextRange().getEndOffset();
 
-    final TextRange snippetBodyRange = body.getTextRange();
+    TextRange snippetBodyRange = body.getTextRange();
 
-    final TextRange range = TextRange.create(startOffset, snippetBodyRange.getEndOffset());
-    final TextRange snippetBodyTextRangeRelativeToSnippetTag = range.shiftLeft(getStartOffset());
+    TextRange range = TextRange.create(startOffset, snippetBodyRange.getEndOffset());
+    TextRange snippetBodyTextRangeRelativeToSnippetTag = range.shiftLeft(getStartOffset());
 
-    final String[] lines = snippetBodyTextRangeRelativeToSnippetTag.substring(getText()).split("\n");
+    String[] lines = snippetBodyTextRangeRelativeToSnippetTag.substring(getText()).split("\n");
     if (lines.length == 0) return Collections.singletonList(snippetBodyTextRangeRelativeToSnippetTag);
 
     return getRanges(snippetBodyTextRangeRelativeToSnippetTag, lines);
@@ -117,29 +117,29 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
   @Contract(pure = true)
   private static List<TextRange> getRanges(TextRange snippetBodyTextRangeRelativeToSnippet,
                                            String[] lines) {
-    final int firstLine = getFirstNonEmptyLine(lines);
-    final int lastLine = getLastNonEmptyLine(lines);
+    int firstLine = getFirstNonEmptyLine(lines);
+    int lastLine = getLastNonEmptyLine(lines);
 
     int totalMinIndent = getIndent(lines, firstLine, lastLine);
 
     int startOffset = getStartOffsetOfFirstNonEmptyLine(snippetBodyTextRangeRelativeToSnippet, lines, firstLine);
 
-    final List<TextRange> ranges = new ArrayList<>();
+    List<TextRange> ranges = new ArrayList<>();
     for (int i = firstLine; i < Math.min(lastLine, lines.length); i++) {
-      final String line = lines[i];
-      final int size = line.length() + 1;
-      final int indentSize = getIndentSize(line, totalMinIndent);
+      String line = lines[i];
+      int size = line.length() + 1;
+      int indentSize = getIndentSize(line, totalMinIndent);
 
       ranges.add(TextRange.create(0, size - indentSize).shiftRight(startOffset + indentSize));
       startOffset += size;
     }
 
-    final String line = lines[lastLine];
-    final int indentSize = getIndentSize(line, totalMinIndent);
+    String line = lines[lastLine];
+    int indentSize = getIndentSize(line, totalMinIndent);
 
-    final int endOffset = snippetBodyTextRangeRelativeToSnippet.getEndOffset();
-    final int lastLineStartOffset = Math.min(endOffset, startOffset + indentSize);
-    final int lastLineEndOffset = startOffset + line.length();
+    int endOffset = snippetBodyTextRangeRelativeToSnippet.getEndOffset();
+    int lastLineStartOffset = Math.min(endOffset, startOffset + indentSize);
+    int lastLineEndOffset = startOffset + line.length();
 
     ranges.add(TextRange.create(lastLineStartOffset, Math.min(endOffset, lastLineEndOffset)));
     return ranges;
@@ -156,11 +156,11 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
    * @return the indent that is either the passed indent, or a new indent that goes after the last leading asterisk.
    */
   @Contract(pure = true)
-  private static int getIndentSize(final String line, int indent) {
-    final int ownLineIndent = CharArrayUtil.shiftForward(line, 0, " *");
+  private static int getIndentSize( String line, int indent) {
+    int ownLineIndent = CharArrayUtil.shiftForward(line, 0, " *");
 
-    final String maxPossibleIndent = line.substring(0, ownLineIndent);
-    final int lastAsteriskInIndent = maxPossibleIndent.lastIndexOf('*', ownLineIndent);
+    String maxPossibleIndent = line.substring(0, ownLineIndent);
+    int lastAsteriskInIndent = maxPossibleIndent.lastIndexOf('*', ownLineIndent);
 
     return lastAsteriskInIndent >= indent ? lastAsteriskInIndent + 1 : indent;
   }
@@ -181,7 +181,7 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
     int minIndent = Integer.MAX_VALUE;
     for (int i = firstLine; i <= lastLine && i < lines.length; i++) {
       String line = lines[i];
-      final int indentLength;
+      int indentLength;
       if (isEmptyOrSpacesWithLeadingAsterisksOnly(line)) {
         indentLength = line.length();
       }
@@ -221,7 +221,7 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
   @Contract(pure = true)
   private static int calculateIndent(String content) {
     if (content.isEmpty()) return 0;
-    final String noIndent = content.replaceAll("^\\s*\\*\\s*", "");
+    String noIndent = content.replaceAll("^\\s*\\*\\s*", "");
     return content.length() - noIndent.length();
   }
 
@@ -229,7 +229,7 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
   private static
   @Nullable
   ASTNode getColonElement(PsiSnippetDocTagBody snippetBodyBody) {
-    final ASTNode[] colonElements = snippetBodyBody.getNode().getChildren(TokenSet.create(JavaDocTokenType.DOC_TAG_VALUE_COLON));
+    ASTNode[] colonElements = snippetBodyBody.getNode().getChildren(TokenSet.create(JavaDocTokenType.DOC_TAG_VALUE_COLON));
     return colonElements.length == 1 ? colonElements[0] : null;
   }
 
@@ -247,9 +247,9 @@ public class PsiSnippetDocTagImpl extends CompositePsiElement implements PsiSnip
 
       @Override
       public boolean decode(TextRange rangeInsideHost, StringBuilder outChars) {
-        final List<TextRange> ranges = myHost.getContentRanges();
+        List<TextRange> ranges = myHost.getContentRanges();
 
-        final String content = rangeInsideHost.substring(myHost.getText());
+        String content = rangeInsideHost.substring(myHost.getText());
 
         myOffsets = new int[content.length() + 1];
         Arrays.fill(myOffsets, -1);

@@ -54,11 +54,11 @@ public class BoundsParser extends SignatureParser{
 
   public void parseClassTypeSignature(CharacterIterator it, StringBuilder buf) throws SignatureParsingException {
     if (myParsingBound > 0) {
-      final int start = buf.length();
+      int start = buf.length();
 
       super.parseClassTypeSignature(it, buf);
 
-      final String qName = convertToQualifiedName(buf.substring(start + 1, buf.length() - 1));
+      String qName = convertToQualifiedName(buf.substring(start + 1, buf.length() - 1));
       myInterfaceBounds.add(qName);
     }
     else {
@@ -76,7 +76,7 @@ public class BoundsParser extends SignatureParser{
   }
 
   public static String[] getBounds(String classSignature) throws SignatureParsingException {
-    final BoundsParser parser = new BoundsParser();
+    BoundsParser parser = new BoundsParser();
     parser.parseClassSignature(new StringCharacterIterator(classSignature), new StringBuilder());
     return parser.getBounds();
   }

@@ -230,7 +230,7 @@ public class StackFrameDescriptorImpl extends NodeDescriptorImpl implements Stac
             return LocalizeValue.empty();
         }
         ThreadsViewSettings settings = ThreadsViewSettings.getInstance();
-        final StringBuilder label = new StringBuilder();
+        StringBuilder label = new StringBuilder();
         Method method = myMethod;
         if (method != null) {
             myName = method.name();

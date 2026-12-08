@@ -45,7 +45,7 @@ public class PsiParenthesizedPatternImpl extends CompositePsiElement implements 
                                      ResolveState state,
                                      PsiElement lastParent,
                                      PsiElement place) {
-    final PsiPattern pattern = getPattern();
+    PsiPattern pattern = getPattern();
     if (pattern == null) return true;
 
     return pattern.processDeclarations(processor, state, null, place);

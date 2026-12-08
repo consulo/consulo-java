@@ -44,7 +44,7 @@ class VariableUsedInInnerClassVisitor extends JavaRecursiveElementVisitor {
     if (usedInInnerClass) {
       return;
     }
-    final boolean wasInInnerClass = inInnerClass;
+    boolean wasInInnerClass = inInnerClass;
     inInnerClass = true;
     super.visitClass(psiClass);
     inInnerClass = wasInInnerClass;
@@ -60,7 +60,7 @@ class VariableUsedInInnerClassVisitor extends JavaRecursiveElementVisitor {
     if (!inInnerClass) {
       return;
     }
-    final PsiElement target = referenceExpression.resolve();
+    PsiElement target = referenceExpression.resolve();
     if (variable.equals(target)) {
       usedInInnerClass = true;
     }

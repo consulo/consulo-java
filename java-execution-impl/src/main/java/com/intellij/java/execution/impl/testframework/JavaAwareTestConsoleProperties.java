@@ -38,14 +38,14 @@ import java.util.Collection;
 import java.util.Iterator;
 
 public abstract class JavaAwareTestConsoleProperties<T extends ModuleBasedConfiguration<JavaRunConfigurationModule> & CommonJavaRunConfigurationParameters> extends SMTRunnerConsoleProperties {
-  public JavaAwareTestConsoleProperties(final String testFrameworkName, RunConfiguration configuration, Executor executor) {
+  public JavaAwareTestConsoleProperties( String testFrameworkName, RunConfiguration configuration, Executor executor) {
     super(configuration, testFrameworkName, executor);
     setPrintTestingStartedTime(false);
   }
 
   @Override
   public boolean isPaused() {
-    final DebuggerSession debuggerSession = getDebugSession();
+    DebuggerSession debuggerSession = getDebugSession();
     return debuggerSession != null && debuggerSession.isPaused();
   }
 
@@ -73,18 +73,18 @@ public abstract class JavaAwareTestConsoleProperties<T extends ModuleBasedConfig
 
   @Nullable
   public static Navigatable getStackTraceErrorNavigatable(Location<?> location, String stacktrace) {
-    final PsiLocation<?> psiLocation = location.toPsiLocation();
-    final PsiClass containingClass = psiLocation.getParentElement(PsiClass.class);
+    PsiLocation<?> psiLocation = location.toPsiLocation();
+    PsiClass containingClass = psiLocation.getParentElement(PsiClass.class);
     if (containingClass == null) {
       return null;
     }
-    final String qualifiedName = containingClass.getQualifiedName();
+    String qualifiedName = containingClass.getQualifiedName();
     if (qualifiedName == null) {
       return null;
     }
     String containingMethod = null;
     for (Iterator<Location<PsiMethod>> iterator = psiLocation.getAncestors(PsiMethod.class, false); iterator.hasNext(); ) {
-      final PsiMethod psiMethod = iterator.next().getPsiElement();
+      PsiMethod psiMethod = iterator.next().getPsiElement();
       if (containingClass.equals(psiMethod.getContainingClass())) {
         containingMethod = psiMethod.getName();
       }
@@ -93,9 +93,9 @@ public abstract class JavaAwareTestConsoleProperties<T extends ModuleBasedConfig
       return null;
     }
     StackTraceLine lastLine = null;
-    final String[] stackTrace = LineTokenizer.tokenize(stacktrace, false);
+    String[] stackTrace = LineTokenizer.tokenize(stacktrace, false);
     for (String aStackTrace : stackTrace) {
-      final StackTraceLine line = new StackTraceLine(containingClass.getProject(), aStackTrace);
+      StackTraceLine line = new StackTraceLine(containingClass.getProject(), aStackTrace);
       if (containingMethod.equals(line.getMethodName()) && qualifiedName.equals(line.getClassName())) {
         lastLine = line;
         break;
@@ -106,12 +106,12 @@ public abstract class JavaAwareTestConsoleProperties<T extends ModuleBasedConfig
 
   @Nullable
   public DebuggerSession getDebugSession() {
-    final DebuggerManagerEx debuggerManager = DebuggerManagerEx.getInstanceEx(getProject());
+    DebuggerManagerEx debuggerManager = DebuggerManagerEx.getInstanceEx(getProject());
     if (debuggerManager == null) {
       return null;
     }
-    final Collection<DebuggerSession> sessions = debuggerManager.getSessions();
-    for (final DebuggerSession debuggerSession : sessions) {
+    Collection<DebuggerSession> sessions = debuggerManager.getSessions();
+    for ( DebuggerSession debuggerSession : sessions) {
       if (getConsole() == debuggerSession.getProcess().getExecutionResult().getExecutionConsole()) {
         return debuggerSession;
       }

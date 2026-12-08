@@ -256,7 +256,7 @@ public class PsiFormatUtil extends PsiFormatUtilBase {
     }
     if ((options & SHOW_NAME) != 0){
       if (aClass instanceof PsiAnonymousClass && (options & SHOW_ANONYMOUS_CLASS_VERBOSE) != 0) {
-        final PsiClassType baseClassReference = ((PsiAnonymousClass) aClass).getBaseClassType();
+        PsiClassType baseClassReference = ((PsiAnonymousClass) aClass).getBaseClassType();
         PsiClass baseClass = baseClassReference.resolve();
         String name = baseClass == null ? baseClassReference.getPresentableText() : formatClass(baseClass, options);
         buffer.append(PsiBundle.message("anonymous.class.derived.display", name));
@@ -385,7 +385,7 @@ public class PsiFormatUtil extends PsiFormatUtilBase {
     }
   }
 
-  private static void appendModifier(final StringBuilder buffer, final String modifier) {
+  private static void appendModifier( StringBuilder buffer, String modifier) {
     appendSpaceIfNeeded(buffer);
     buffer.append(modifier);
   }
@@ -409,7 +409,7 @@ public class PsiFormatUtil extends PsiFormatUtilBase {
       type = TypeConversionUtil.erasure(type);
     } else if ((options & SHOW_RAW_NON_TOP_TYPE) != 0) {
       if (!(PsiUtil.resolveClassInType(type) instanceof PsiTypeParameter)) {
-        final boolean preserveEllipsis = type instanceof PsiEllipsisType;
+        boolean preserveEllipsis = type instanceof PsiEllipsisType;
         type = TypeConversionUtil.erasure(type);
         if (preserveEllipsis && type instanceof PsiArrayType) {
           type = new PsiEllipsisType(((PsiArrayType)type).getComponentType());
@@ -429,18 +429,18 @@ public class PsiFormatUtil extends PsiFormatUtilBase {
   }
 
   @Nullable
-  public static String getExternalName(PsiModifierListOwner owner, final boolean showParamName) {
+  public static String getExternalName(PsiModifierListOwner owner, boolean showParamName) {
     return getExternalName(owner, showParamName, MAX_PARAMS_TO_SHOW);
   }
 
   @Nullable
-  public static String getExternalName(PsiModifierListOwner owner, final boolean showParamName, int maxParamsToShow) {
-    final StringBuilder builder = new StringBuilder();
+  public static String getExternalName(PsiModifierListOwner owner, boolean showParamName, int maxParamsToShow) {
+    StringBuilder builder = new StringBuilder();
     if (owner instanceof PsiClass) {
       ClassUtil.formatClassName((PsiClass)owner, builder);
       return builder.toString();
     }
-    final PsiClass psiClass = PsiTreeUtil.getParentOfType(owner, PsiClass.class, false);
+    PsiClass psiClass = PsiTreeUtil.getParentOfType(owner, PsiClass.class, false);
     if (psiClass == null) return null;
     ClassUtil.formatClassName(psiClass, builder);
     if (owner instanceof PsiMethod) {
@@ -453,11 +453,11 @@ public class PsiFormatUtil extends PsiFormatUtilBase {
       builder.append(" ").append(((PsiField)owner).getName());
     }
     else if (owner instanceof PsiParameter) {
-      final PsiElement declarationScope = ((PsiParameter)owner).getDeclarationScope();
+      PsiElement declarationScope = ((PsiParameter)owner).getDeclarationScope();
       if (!(declarationScope instanceof PsiMethod)) {
         return null;
       }
-      final PsiMethod psiMethod = (PsiMethod)declarationScope;
+      PsiMethod psiMethod = (PsiMethod)declarationScope;
 
       builder.append(" ");
       formatMethod(psiMethod, PsiSubstitutor.EMPTY,
@@ -478,7 +478,7 @@ public class PsiFormatUtil extends PsiFormatUtilBase {
     return builder.toString();
   }
 
-  public static String getPackageDisplayName(final PsiClass psiClass) {
+  public static String getPackageDisplayName( PsiClass psiClass) {
     if (psiClass instanceof PsiTypeParameter) {
       PsiTypeParameterListOwner owner = ((PsiTypeParameter)psiClass).getOwner();
       String ownerName = null;

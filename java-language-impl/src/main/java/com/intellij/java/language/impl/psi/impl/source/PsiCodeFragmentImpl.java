@@ -78,7 +78,7 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 	@Override
 	protected PsiCodeFragmentImpl clone()
 	{
-		final PsiCodeFragmentImpl clone = (PsiCodeFragmentImpl) cloneImpl((FileElement) calcTreeElement().clone());
+		PsiCodeFragmentImpl clone = (PsiCodeFragmentImpl) cloneImpl((FileElement) calcTreeElement().clone());
 		clone.myPhysical = false;
 		clone.myOriginalFile = this;
 		clone.myPseudoImports = new LinkedHashMap<>(myPseudoImports);
@@ -131,7 +131,7 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 	}
 
 	@Override
-	public void setSuperType(final PsiType superType)
+	public void setSuperType( PsiType superType)
 	{
 		mySuperType = superType;
 	}
@@ -188,12 +188,12 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 	@Override
 	public boolean processDeclarations(PsiScopeProcessor processor, ResolveState state, PsiElement lastParent, PsiElement place)
 	{
-		final ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
+		ElementClassHint classHint = processor.getHint(ElementClassHint.KEY);
 
 		if(classHint == null || classHint.shouldProcess(ElementClassHint.DeclarationKind.CLASS))
 		{
-			final NameHint nameHint = processor.getHint(NameHint.KEY);
-			final String name = nameHint != null ? nameHint.getName(state) : null;
+			NameHint nameHint = processor.getHint(NameHint.KEY);
+			String name = nameHint != null ? nameHint.getName(state) : null;
 			if(name != null)
 			{
 				String qNameImported = myPseudoImports.get(name);
@@ -256,8 +256,8 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 	@Override
 	public boolean importClass(PsiClass aClass)
 	{
-		final String className = aClass.getName();
-		final String qName = aClass.getQualifiedName();
+		String className = aClass.getName();
+		String qName = aClass.getQualifiedName();
 		if(qName == null)
 		{
 			return false;
@@ -265,11 +265,11 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 		//if (!myPseudoImports.containsKey(className)){
 		myPseudoImports.put(className, qName);
 
-		final Project project = getManager().getProject();
+		Project project = getManager().getProject();
 		getManager().notifyAnyPsiChangeListener(true, false);  // to clear resolve caches!
 		if(isPhysical())
 		{
-			final Document document = PsiDocumentManager.getInstance(project).getDocument(this);
+			Document document = PsiDocumentManager.getInstance(project).getDocument(this);
 			ProjectUndoManager.getInstance(project).undoableActionPerformed(new ImportClassUndoableAction(className, qName, document, myPseudoImports));
 		}
 		return true;
@@ -285,7 +285,7 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 		private final String myQName;
 		private final LinkedHashMap<String, String> myPseudoImports;
 
-		public ImportClassUndoableAction(final String className, final String qName, final Document document, final LinkedHashMap<String, String> pseudoImportsMap)
+		public ImportClassUndoableAction( String className, String qName, Document document, LinkedHashMap<String, String> pseudoImportsMap)
 		{
 			super(document);
 			myClassName = className;
@@ -313,7 +313,7 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 	}
 
 	@Override
-	public void setIntentionActionsFilter(final IntentionActionsFilter filter)
+	public void setIntentionActionsFilter( IntentionActionsFilter filter)
 	{
 		myIntentionActionsFilter = filter;
 	}
@@ -347,7 +347,7 @@ public class PsiCodeFragmentImpl extends PsiFileImpl implements JavaCodeFragment
 	}
 
 	@Override
-	public void setExceptionHandler(final ExceptionHandler exceptionHandler)
+	public void setExceptionHandler( ExceptionHandler exceptionHandler)
 	{
 		myExceptionHandler = exceptionHandler;
 	}

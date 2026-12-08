@@ -35,7 +35,7 @@ public class DocCommentTokenizer extends Tokenizer<PsiDocComment>
 
   @Override
   public void tokenize(PsiDocComment comment, TokenConsumer consumer) {
-    final CommentTokenSplitter splitter = CommentTokenSplitter.getInstance();
+    CommentTokenSplitter splitter = CommentTokenSplitter.getInstance();
 
     for (PsiElement el : comment.getChildren()) {
       if (el instanceof PsiDocTag) {

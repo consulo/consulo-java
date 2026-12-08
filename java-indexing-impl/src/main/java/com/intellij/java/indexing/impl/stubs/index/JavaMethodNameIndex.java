@@ -45,7 +45,7 @@ public class JavaMethodNameIndex extends StringStubIndexExtension<PsiMethod> {
   }
 
   @Override
-  public Collection<PsiMethod> get(final String s, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiMethod> get( String s, Project project, ProjectAwareSearchScope scope) {
     return super.get(s, project, new JavaSourceFilterScope(scope));
   }
 }

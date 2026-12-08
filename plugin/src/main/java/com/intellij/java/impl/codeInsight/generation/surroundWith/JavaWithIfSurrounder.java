@@ -94,7 +94,8 @@ public class JavaWithIfSurrounder extends JavaStatementsSurrounder{
     ifStatement = (PsiIfStatement)CodeStyleManager.getInstance(project).reformat(ifStatement);
     ifStatement = (PsiIfStatement)container.addAfter(ifStatement, statements[statements.length - 1]);
 
-    final PsiStatement thenBranch = ifStatement.getThenBranch();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiStatement thenBranch = ifStatement.getThenBranch();
     if (thenBranch != null) {
       PsiCodeBlock thenBlock = ((PsiBlockStatement)thenBranch).getCodeBlock();
       SurroundWithUtil.indentCommentIfNecessary(thenBlock, statements);

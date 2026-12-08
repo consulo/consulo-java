@@ -34,17 +34,17 @@ public class PsiClassPattern extends PsiMemberPattern<PsiClass, PsiClassPattern>
 
   public PsiClassPattern inheritorOf(final boolean strict, final PsiClassPattern pattern) {
     return with(new PatternCondition<PsiClass>("inheritorOf") {
-      public boolean accepts(PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts(PsiClass psiClass, ProcessingContext context) {
         return isInheritor(psiClass, pattern, context, !strict);
       }
     });
   }
 
-  private static boolean isInheritor(PsiClass psiClass, ElementPattern pattern, final ProcessingContext matchingContext, boolean checkThisClass) {
+  private static boolean isInheritor(PsiClass psiClass, ElementPattern pattern, ProcessingContext matchingContext, boolean checkThisClass) {
     if (psiClass == null) return false;
     if (checkThisClass && pattern.getCondition().accepts(psiClass, matchingContext)) return true;
     if (isInheritor(psiClass.getSuperClass(), pattern, matchingContext, true)) return true;
-    for (final PsiClass aClass : psiClass.getInterfaces()) {
+    for ( PsiClass aClass : psiClass.getInterfaces()) {
       if (isInheritor(aClass, pattern, matchingContext, true)) return true;
     }
     return false;
@@ -52,7 +52,7 @@ public class PsiClassPattern extends PsiMemberPattern<PsiClass, PsiClassPattern>
 
   public PsiClassPattern inheritorOf(final boolean strict, final String className) {
     return with(new PatternCondition<PsiClass>("inheritorOf") {
-      public boolean accepts(PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts(PsiClass psiClass, ProcessingContext context) {
         return InheritanceUtil.isInheritor(psiClass, strict, className);
       }
     });
@@ -60,20 +60,20 @@ public class PsiClassPattern extends PsiMemberPattern<PsiClass, PsiClassPattern>
 
   public PsiClassPattern isInterface() {
     return with(new PatternCondition<PsiClass>("isInterface") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         return psiClass.isInterface();
       }
     });}
   public PsiClassPattern isAnnotationType() {
     return with(new PatternCondition<PsiClass>("isAnnotationType") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         return psiClass.isAnnotationType();
       }
     });}
 
   public PsiClassPattern withMethod(final boolean checkDeep, final ElementPattern<? extends PsiMethod> memberPattern) {
     return with(new PatternCondition<PsiClass>("withMethod") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         for (PsiMethod method : (checkDeep ? psiClass.getAllMethods() : psiClass.getMethods())) {
           if (memberPattern.accepts(method, context)) {
             return true;
@@ -85,7 +85,7 @@ public class PsiClassPattern extends PsiMemberPattern<PsiClass, PsiClassPattern>
   }
   public PsiClassPattern withField(final boolean checkDeep, final ElementPattern<? extends PsiField> memberPattern) {
     return with(new PatternCondition<PsiClass>("withField") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         for (PsiField field : (checkDeep ? psiClass.getAllFields() : psiClass.getFields())) {
           if (memberPattern.accepts(field, context)) {
             return true;
@@ -98,7 +98,7 @@ public class PsiClassPattern extends PsiMemberPattern<PsiClass, PsiClassPattern>
 
    public PsiClassPattern nonAnnotationType() {
     return with(new PatternCondition<PsiClass>("nonAnnotationType") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         return !psiClass.isAnnotationType();
       }
     });
@@ -106,14 +106,14 @@ public class PsiClassPattern extends PsiMemberPattern<PsiClass, PsiClassPattern>
 
   public PsiClassPattern withQualifiedName(final String qname) {
     return with(new PatternCondition<PsiClass>("withQualifiedName") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         return qname.equals(psiClass.getQualifiedName());
       }
     });
   }
   public PsiClassPattern withQualifiedName(final ElementPattern<String> qname) {
     return with(new PatternCondition<PsiClass>("withQualifiedName") {
-      public boolean accepts(final PsiClass psiClass, final ProcessingContext context) {
+      public boolean accepts( PsiClass psiClass, ProcessingContext context) {
         return qname.accepts(psiClass.getQualifiedName(), context);
       }
     });

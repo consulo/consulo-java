@@ -46,36 +46,36 @@ public class JavaImportListElementType extends JavaStubElementType<PsiImportList
 	}
 
 	@Override
-	public PsiImportList createPsi(final PsiImportListStub stub)
+	public PsiImportList createPsi( PsiImportListStub stub)
 	{
 		return getPsiFactory(stub).createImportList(stub);
 	}
 
 	@Override
-	public PsiImportList createPsi(final ASTNode node)
+	public PsiImportList createPsi( ASTNode node)
 	{
 		return new PsiImportListImpl(node);
 	}
 
 	@Override
-	public PsiImportListStub createStub(final LighterAST tree, final LighterASTNode node, final StubElement parentStub)
+	public PsiImportListStub createStub( LighterAST tree, LighterASTNode node, StubElement parentStub)
 	{
 		return new PsiImportListStubImpl(parentStub);
 	}
 
 	@Override
-	public void serialize(final PsiImportListStub stub, final StubOutputStream dataStream) throws IOException
+	public void serialize( PsiImportListStub stub, StubOutputStream dataStream) throws IOException
 	{
 	}
 
 	@Override
-	public PsiImportListStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException
+	public PsiImportListStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException
 	{
 		return new PsiImportListStubImpl(parentStub);
 	}
 
 	@Override
-	public void indexStub(final PsiImportListStub stub, final IndexSink sink)
+	public void indexStub( PsiImportListStub stub, IndexSink sink)
 	{
 	}
 }

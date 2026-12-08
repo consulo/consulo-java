@@ -26,7 +26,7 @@ public class TailCallContinuationTransformer {
         private static final String WRAP_CONTINUATION_REAL_DESC = "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I[Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Lkotlin/coroutines/Continuation;";
 
         @Override
-        public byte[] transform(final ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+        public byte[] transform( ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
             if (!"kotlin/coroutines/jvm/internal/TailCallAsyncStackTraceEntryKt".equals(className)) {
                 return classfileBuffer;
             }

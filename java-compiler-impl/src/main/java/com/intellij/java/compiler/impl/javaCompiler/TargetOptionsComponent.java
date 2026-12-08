@@ -77,7 +77,7 @@ public class TargetOptionsComponent extends JPanel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-      final Item item = myItems.get(rowIndex);
+      Item item = myItems.get(rowIndex);
       return columnIndex == 0 ? item.module : item.targetLevel;
     }
 
@@ -89,7 +89,7 @@ public class TargetOptionsComponent extends JPanel {
 
     @Override
     public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
-      final Item item = myItems.get(rowIndex);
+      Item item = myItems.get(rowIndex);
       item.targetLevel = ((String)aValue).trim();
       fireTableCellUpdated(rowIndex, columnIndex);
     }
@@ -174,7 +174,7 @@ public class TargetOptionsComponent extends JPanel {
         return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
       }
       finally {
-        final Module module = (Module)value;
+        Module module = (Module)value;
         setText(module.getName());
         setIcon(TargetAWT.to(AllIcons.Nodes.Module));
       }
@@ -191,9 +191,9 @@ public class TargetOptionsComponent extends JPanel {
   private static class TargetLevelCellRenderer extends DefaultTableCellRenderer {
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-      final Component component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+      Component component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
       if (component instanceof JLabel) {
-        final JLabel comp = (JLabel)component;
+        JLabel comp = (JLabel)component;
         comp.setHorizontalAlignment(SwingConstants.CENTER);
         if ("".equals(value)) {
           comp.setForeground(JBColor.GRAY);
@@ -210,11 +210,11 @@ public class TargetOptionsComponent extends JPanel {
   static class HintTextField extends JTextField {
     private final char[] myHint;
 
-    public HintTextField(final String hint) {
+    public HintTextField( String hint) {
       this(hint, 0);
     }
 
-    public HintTextField(final String hint, final int columns) {
+    public HintTextField( String hint, int columns) {
       super(hint, columns);
       myHint = hint.toCharArray();
     }
@@ -222,14 +222,14 @@ public class TargetOptionsComponent extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
       super.paintComponent(g);
-      final boolean isFocused = isFocusOwner();
+      boolean isFocused = isFocusOwner();
       if (!isFocused && getText().isEmpty()) {
-        final Color oldColor = g.getColor();
-        final Font oldFont = g.getFont();
+        Color oldColor = g.getColor();
+        Font oldFont = g.getFont();
         try {
           g.setColor(JBColor.GRAY);
           //g.setFont(oldFont.deriveFont(Font.ITALIC));
-          final FontMetrics metrics = g.getFontMetrics();
+          FontMetrics metrics = g.getFontMetrics();
           int x = Math.abs(getWidth() - metrics.charsWidth(myHint, 0, myHint.length)) / 2;
           int y = Math.abs(getHeight() - metrics.getHeight()) / 2 + metrics.getAscent();
           g.drawChars(myHint, 0, myHint.length, x, y);
@@ -257,16 +257,16 @@ public class TargetOptionsComponent extends JPanel {
     myTable.setRowHeight(22);
     myTable.getEmptyText().setText("All modules will be compiled with project bytecode version");
 
-    final TableColumn moduleColumn = myTable.getColumnModel().getColumn(0);
+    TableColumn moduleColumn = myTable.getColumnModel().getColumn(0);
     moduleColumn.setHeaderValue("Module");
     moduleColumn.setCellRenderer(new ModuleCellRenderer());
 
-    final TableColumn targetLevelColumn = myTable.getColumnModel().getColumn(1);
-    final String columnTitle = "Target bytecode version";
+    TableColumn targetLevelColumn = myTable.getColumnModel().getColumn(1);
+    String columnTitle = "Target bytecode version";
     targetLevelColumn.setHeaderValue(columnTitle);
     targetLevelColumn.setCellEditor(new TargetLevelCellEditor());
     targetLevelColumn.setCellRenderer(new TargetLevelCellRenderer());
-    final int width = myTable.getFontMetrics(myTable.getFont()).stringWidth(columnTitle) + 10;
+    int width = myTable.getFontMetrics(myTable.getFont()).stringWidth(columnTitle) + 10;
     targetLevelColumn.setPreferredWidth(width);
     targetLevelColumn.setMinWidth(width);
     targetLevelColumn.setMaxWidth(width);
@@ -275,7 +275,7 @@ public class TargetOptionsComponent extends JPanel {
     add(myCbProjectTargetLevel, constraints(1, 0, 1, 1, 1.0, 0.0, GridBagConstraints.NONE));
     add(new JLabel("Per-module bytecode version(obsolete - use module extension settings):"),
         constraints(0, 1, 2, 1, 1.0, 0.0, GridBagConstraints.NONE));
-    final JPanel tableComp = ToolbarDecorator.createDecorator(myTable)
+    JPanel tableComp = ToolbarDecorator.createDecorator(myTable)
                                              .disableUpAction()
                                              .disableDownAction()
                                              .setRemoveAction(anActionButton -> removeSelectedModules())
@@ -285,13 +285,13 @@ public class TargetOptionsComponent extends JPanel {
     add(tableComp, constraints(0, 2, 2, 1, 1.0, 1.0, GridBagConstraints.BOTH));
   }
 
-  private static GridBagConstraints constraints(final int gridX,
-                                                final int gridY,
-                                                final int gridWidth,
-                                                final int gridHeight,
-                                                final double weightX,
-                                                final double weightY,
-                                                final int fill) {
+  private static GridBagConstraints constraints( int gridX,
+                                                int gridY,
+                                                int gridWidth,
+                                                int gridHeight,
+                                                double weightX,
+                                                double weightY,
+                                                int fill) {
     return new GridBagConstraints(gridX,
                                   gridY,
                                   gridWidth,
@@ -306,7 +306,7 @@ public class TargetOptionsComponent extends JPanel {
   }
 
   public static ComboBox createTargetOptionsCombo() {
-    final ComboBox combo = new ComboBox(new TargetLevelComboboxModel());
+    ComboBox combo = new ComboBox(new TargetLevelComboboxModel());
     //combo.setRenderer(new DefaultListCellRenderer() {
     //  @Override
     //  public Component getListCellRendererComponent(JList list, Object value, int index, boolean isSelected, boolean cellHasFocus) {

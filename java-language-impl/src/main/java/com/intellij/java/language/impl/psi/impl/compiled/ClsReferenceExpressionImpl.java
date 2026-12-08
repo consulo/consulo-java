@@ -116,7 +116,7 @@ public class ClsReferenceExpressionImpl extends ClsElementImpl implements PsiRef
 
   @Override
   public JavaResolveResult[] multiResolve(boolean incompleteCode) {
-    final JavaResolveResult result = advancedResolve(incompleteCode);
+    JavaResolveResult result = advancedResolve(incompleteCode);
     return result != JavaResolveResult.EMPTY ? new JavaResolveResult[]{result} : JavaResolveResult.EMPTY_ARRAY;
   }
 

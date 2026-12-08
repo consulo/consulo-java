@@ -46,7 +46,7 @@ public class GenerateToStringQuickFix implements LocalQuickFix {
 
   @Override
   public void applyFix(Project project, ProblemDescriptor desc) {
-    final PsiClass clazz = PsiTreeUtil.getParentOfType(desc.getPsiElement(), PsiClass.class);
+    PsiClass clazz = PsiTreeUtil.getParentOfType(desc.getPsiElement(), PsiClass.class);
     if (clazz == null) {
       return; // no class to fix
     }

@@ -26,7 +26,7 @@ import jakarta.inject.Inject;
 @ExtensionImpl
 public class FileObjectRenderer extends ToStringBasedRenderer {
   @Inject
-  public FileObjectRenderer(final NodeRendererSettings rendererSettings) {
+  public FileObjectRenderer( NodeRendererSettings rendererSettings) {
     super(rendererSettings, "File", null, NodeRendererSettings.createExpressionChildrenRenderer("listFiles()", null));
     setClassName(CommonClassNames.JAVA_IO_FILE);
     setEnabled(true);

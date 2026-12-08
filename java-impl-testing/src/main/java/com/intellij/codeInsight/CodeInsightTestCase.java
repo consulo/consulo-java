@@ -94,7 +94,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 
 	protected Editor createEditor(VirtualFile file)
 	{
-		final FileEditorManager instance = FileEditorManager.getInstance(myProject);
+		FileEditorManager instance = FileEditorManager.getInstance(myProject);
 
 		if(file.getFileType().isBinary())
 		{
@@ -136,11 +136,11 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 
 	protected VirtualFile configureByFiles(@Nullable String projectRoot, String... files) throws Exception
 	{
-		final VirtualFile[] vFiles = new VirtualFile[files.length];
+		VirtualFile[] vFiles = new VirtualFile[files.length];
 		for(int i = 0; i < files.length; i++)
 		{
 			String path = files[i];
-			final String fullPath = FileUtil.toSystemIndependentName(getTestDataPath() + path);
+			String fullPath = FileUtil.toSystemIndependentName(getTestDataPath() + path);
 			VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath);
 			vFiles[i] = vFile;
 			assertNotNull("file " + fullPath + " not found", vFile);
@@ -155,7 +155,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 	{
 		String fullPath = getTestDataPath() + filePath;
 
-		final VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath.replace(File.separatorChar, '/'));
+		VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath.replace(File.separatorChar, '/'));
 		assertNotNull("file " + fullPath + " not found", vFile);
 
 		File projectFile = projectRoot == null ? null : new File(getTestDataPath() + projectRoot);
@@ -163,17 +163,17 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		return configureByFile(vFile, projectFile);
 	}
 
-	protected PsiFile configureByText(final FileType fileType, final String text) throws Exception
+	protected PsiFile configureByText( FileType fileType, String text) throws Exception
 	{
 		return configureByText(fileType, text, null);
 	}
 
-	protected PsiFile configureByText(final FileType fileType, final String text, @Nullable String _extension) throws Exception
+	protected PsiFile configureByText(final FileType fileType, String text, @Nullable String _extension) throws Exception
 	{
 		final String extension = _extension == null ? fileType.getDefaultExtension() : _extension;
 
 		File dir = createTempDirectory();
-		final File tempFile = FileUtil.createTempFile(dir, "aaa", "." + extension, true);
+		File tempFile = FileUtil.createTempFile(dir, "aaa", "." + extension, true);
 		final FileTypeManager fileTypeManager = FileTypeManager.getInstance();
 		if(fileTypeManager.getFileTypeByExtension(extension) != fileType)
 		{
@@ -186,11 +186,11 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 				}
 			}.execute();
 		}
-		final VirtualFile vFile = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(tempFile);
+		VirtualFile vFile = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(tempFile);
 		assert vFile != null;
 		VirtualFileUtil.saveText(vFile, text);
 
-		final VirtualFile vdir = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(dir);
+		VirtualFile vdir = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(dir);
 
 		PsiTestUtil.addSourceRoot(myModule, vdir);
 
@@ -207,7 +207,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		return "/";
 	}
 
-	protected void configureByFile(final VirtualFile vFile) throws IOException
+	protected void configureByFile( VirtualFile vFile) throws IOException
 	{
 		configureByFile(vFile, null);
 	}
@@ -267,8 +267,8 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 			{
 				try
 				{
-					final ModuleRootManager rootManager = ModuleRootManager.getInstance(myModule);
-					final ModifiableRootModel rootModel = rootManager.getModifiableModel();
+					ModuleRootManager rootManager = ModuleRootManager.getInstance(myModule);
+					ModifiableRootModel rootModel = rootManager.getModifiableModel();
 					if(clearModelBeforeConfiguring())
 					{
 						rootModel.clear();
@@ -276,7 +276,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 
 					// auxiliary files should be copied first
 					VirtualFile[] reversed = ArrayUtil.reverseArray(vFiles);
-					final LinkedHashMap<VirtualFile, EditorInfo> editorInfos;
+					LinkedHashMap<VirtualFile, EditorInfo> editorInfos;
 					if(rawProjectRoot != null)
 					{
 						final File projectRoot = rawProjectRoot.getCanonicalFile();
@@ -285,7 +285,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 						editorInfos = copyFilesFillingEditorInfos(fromDir, toDir, ContainerUtil.map2Array(reversed, String.class, new Function<VirtualFile, String>()
 						{
 							@Override
-							public String fun(final VirtualFile s)
+							public String fun( VirtualFile s)
 							{
 								return s.getPath().substring(projectRoot.getPath().length());
 							}
@@ -296,7 +296,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 					else
 					{
 						editorInfos = new LinkedHashMap<VirtualFile, EditorInfo>();
-						for(final VirtualFile vFile : reversed)
+						for( VirtualFile vFile : reversed)
 						{
 							VirtualFile parent = vFile.getParent();
 							assert parent.isDirectory() : parent;
@@ -307,7 +307,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 					boolean sourceRootAdded = false;
 					if(isAddDirToContentRoot())
 					{
-						final ContentEntry contentEntry = rootModel.addContentEntry(toDir);
+						ContentEntry contentEntry = rootModel.addContentEntry(toDir);
 						if(isAddDirToSource())
 						{
 							sourceRootAdded = true;
@@ -338,16 +338,16 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		return false;
 	}
 
-	protected void doCommitModel(final ModifiableRootModel rootModel)
+	protected void doCommitModel( ModifiableRootModel rootModel)
 	{
 		rootModel.commit();
 	}
 
-	protected void sourceRootAdded(final VirtualFile dir)
+	protected void sourceRootAdded( VirtualFile dir)
 	{
 	}
 
-	protected LinkedHashMap<VirtualFile, EditorInfo> copyFilesFillingEditorInfos(String testDataFromDir, final VirtualFile toDir, final String... relativePaths) throws IOException
+	protected LinkedHashMap<VirtualFile, EditorInfo> copyFilesFillingEditorInfos(String testDataFromDir, VirtualFile toDir, String... relativePaths) throws IOException
 	{
 		if(!testDataFromDir.startsWith("/"))
 		{
@@ -356,7 +356,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		return copyFilesFillingEditorInfos(LocalFileSystem.getInstance().refreshAndFindFileByPath(getTestDataPath() + testDataFromDir), toDir, relativePaths);
 	}
 
-	protected LinkedHashMap<VirtualFile, EditorInfo> copyFilesFillingEditorInfos(final VirtualFile fromDir, final VirtualFile toDir, final String... relativePaths) throws IOException
+	protected LinkedHashMap<VirtualFile, EditorInfo> copyFilesFillingEditorInfos( VirtualFile fromDir, VirtualFile toDir, String... relativePaths) throws IOException
 	{
 		LinkedHashMap<VirtualFile, EditorInfo> editorInfos = new LinkedHashMap<VirtualFile, EditorInfo>();
 
@@ -368,12 +368,12 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 			{
 				relativePath = relativePath.substring(1);
 			}
-			final VirtualFile fromFile = fromDir.findFileByRelativePath(relativePath);
+			VirtualFile fromFile = fromDir.findFileByRelativePath(relativePath);
 			assertNotNull(fromDir.getPath() + "/" + relativePath, fromFile);
 			VirtualFile toFile = toDir.findFileByRelativePath(relativePath);
 			if(toFile == null)
 			{
-				final File file = new File(toDir.getPath(), relativePath);
+				File file = new File(toDir.getPath(), relativePath);
 				FileUtil.createIfDoesntExist(file);
 				toFile = LocalFileSystem.getInstance().refreshAndFindFileByIoFile(file);
 				assertNotNull(file.getCanonicalPath(), toFile);
@@ -415,10 +415,10 @@ public abstract class CodeInsightTestCase extends PsiTestCase
     }
   }*/
 
-	private EditorInfo copyContent(final VirtualFile from, final VirtualFile to, final List<OutputStream> streamsToClose) throws IOException
+	private EditorInfo copyContent( VirtualFile from, VirtualFile to, List<OutputStream> streamsToClose) throws IOException
 	{
 		byte[] content = from.getFileType().isBinary() ? from.contentsToByteArray() : null;
-		final String fileText = from.getFileType().isBinary() ? null : StringUtil.convertLineSeparators(VirtualFileUtil.loadText(from));
+		String fileText = from.getFileType().isBinary() ? null : StringUtil.convertLineSeparators(VirtualFileUtil.loadText(from));
 
 		EditorInfo editorInfo = fileText != null ? new EditorInfo(fileText) : null;
 		String newFileText = fileText != null ? editorInfo.getNewFileText() : null;
@@ -432,9 +432,9 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		myFile = getPsiFile(editor.getDocument());
 	}
 
-	protected List<Editor> openEditorsAndActivateLast(final LinkedHashMap<VirtualFile, EditorInfo> editorInfos)
+	protected List<Editor> openEditorsAndActivateLast( LinkedHashMap<VirtualFile, EditorInfo> editorInfos)
 	{
-		final List<Editor> list = openEditors(editorInfos);
+		List<Editor> list = openEditors(editorInfos);
 		setActiveEditor(list.get(list.size() - 1));
 		return list;
 	}
@@ -444,7 +444,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		return ContainerUtil.map(editorInfos.keySet(), new Function<VirtualFile, Editor>()
 		{
 			@Override
-			public Editor fun(final VirtualFile newVFile)
+			public Editor fun( VirtualFile newVFile)
 			{
 				PsiFile file = myPsiManager.findFile(newVFile);
 				if(myFile == null)
@@ -468,7 +468,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		});
 	}
 
-	private void doWrite(final String newFileText, final VirtualFile newVFile, final byte[] content, final List<OutputStream> streamsToClose) throws IOException
+	private void doWrite( String newFileText, VirtualFile newVFile, byte[] content, List<OutputStream> streamsToClose) throws IOException
 	{
 		if(newFileText != null)
 		{
@@ -476,7 +476,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		}
 		else
 		{
-			final OutputStream outputStream = newVFile.getOutputStream(this, -1, -1);
+			OutputStream outputStream = newVFile.getOutputStream(this, -1, -1);
 			outputStream.write(content);
 			streamsToClose.add(outputStream);
 		}
@@ -492,7 +492,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 		return true;
 	}
 
-	protected VirtualFile configureByFile(final VirtualFile vFile, final File projectRoot) throws IOException
+	protected VirtualFile configureByFile( VirtualFile vFile, File projectRoot) throws IOException
 	{
 		return configureByFiles(projectRoot, vFile);
 	}
@@ -509,15 +509,15 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 			public void run()
 			{
 				Document document = editor.getDocument();
-				final String text = document.getText();
+				String text = document.getText();
 
 				int caretIndex = text.indexOf(CARET_MARKER);
 				int selStartIndex = text.indexOf(SELECTION_START_MARKER);
 				int selEndIndex = text.indexOf(SELECTION_END_MARKER);
 
-				final RangeMarker caretMarker = caretIndex >= 0 ? document.createRangeMarker(caretIndex, caretIndex) : null;
-				final RangeMarker selStartMarker = selStartIndex >= 0 ? document.createRangeMarker(selStartIndex, selStartIndex) : null;
-				final RangeMarker selEndMarker = selEndIndex >= 0 ? document.createRangeMarker(selEndIndex, selEndIndex) : null;
+				RangeMarker caretMarker = caretIndex >= 0 ? document.createRangeMarker(caretIndex, caretIndex) : null;
+				RangeMarker selStartMarker = selStartIndex >= 0 ? document.createRangeMarker(selStartIndex, selStartIndex) : null;
+				RangeMarker selEndMarker = selEndIndex >= 0 ? document.createRangeMarker(selEndIndex, selEndIndex) : null;
 
 				if(caretMarker != null)
 				{
@@ -532,7 +532,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 					document.deleteString(selEndMarker.getStartOffset(), selEndMarker.getStartOffset() + SELECTION_END_MARKER.length());
 				}
 
-				final String newText = document.getText();
+				String newText = document.getText();
 
 				if(caretMarker != null)
 				{
@@ -598,7 +598,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 
 				String fullPath = getTestDataPath() + filePath;
 
-				final VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath.replace(File.separatorChar, '/'));
+				VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath.replace(File.separatorChar, '/'));
 				assertNotNull("Cannot find file " + fullPath, vFile);
 				String ft = null;
 				try
@@ -617,9 +617,9 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 				int selStartIndex = fileText.indexOf(SELECTION_START_MARKER);
 				int selEndIndex = fileText.indexOf(SELECTION_END_MARKER);
 
-				final RangeMarker caretMarker = caretIndex >= 0 ? document.createRangeMarker(caretIndex, caretIndex) : null;
-				final RangeMarker selStartMarker = selStartIndex >= 0 ? document.createRangeMarker(selStartIndex, selStartIndex) : null;
-				final RangeMarker selEndMarker = selEndIndex >= 0 ? document.createRangeMarker(selEndIndex, selEndIndex) : null;
+				RangeMarker caretMarker = caretIndex >= 0 ? document.createRangeMarker(caretIndex, caretIndex) : null;
+				RangeMarker selStartMarker = selStartIndex >= 0 ? document.createRangeMarker(selStartIndex, selStartIndex) : null;
+				RangeMarker selEndMarker = selEndIndex >= 0 ? document.createRangeMarker(selEndIndex, selEndIndex) : null;
 
 				if(caretMarker != null)
 				{
@@ -738,7 +738,7 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 	{
 		String fullPath = getTestDataPath() + filePath;
 
-		final VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath.replace(File.separatorChar, '/'));
+		VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(fullPath.replace(File.separatorChar, '/'));
 		assertNotNull("file " + fullPath + " not found", vFile);
 		return vFile;
 	}
@@ -851,17 +851,17 @@ public abstract class CodeInsightTestCase extends PsiTestCase
 	}
 
 	@Nonnull
-	protected PsiClass findClass(@Nonnull final String name)
+	protected PsiClass findClass(@Nonnull String name)
 	{
-		final PsiClass aClass = myJavaFacade.findClass(name, ProjectScope.getProjectScope(getProject()));
+		PsiClass aClass = myJavaFacade.findClass(name, ProjectScope.getProjectScope(getProject()));
 		assertNotNull("Class " + name + " not found", aClass);
 		return aClass;
 	}
 
 	@Nonnull
-	protected PsiJavaPackage findPackage(@Nonnull final String name)
+	protected PsiJavaPackage findPackage(@Nonnull String name)
 	{
-		final PsiJavaPackage aPackage = myJavaFacade.findPackage(name);
+		PsiJavaPackage aPackage = myJavaFacade.findPackage(name);
 		assertNotNull("Package " + name + " not found", aPackage);
 		return aPackage;
 	}

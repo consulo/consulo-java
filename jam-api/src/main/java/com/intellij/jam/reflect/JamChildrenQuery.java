@@ -79,35 +79,35 @@ public abstract class JamChildrenQuery<Jam extends JamElement> {
     return AnnotationUtil.isAnnotated(member, fqn, false, true);
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> composite(final JamChildrenQuery<? extends Jam>... components) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> composite( JamChildrenQuery<? extends Jam>... components) {
     return new CompositeQuery<Jam>(components);
   }
   
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedMethods(final JamAnnotationMeta annotationMeta, final Class<Jam> jamClass) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedMethods( JamAnnotationMeta annotationMeta, Class<Jam> jamClass) {
     return annotatedMethods(annotationMeta, new JamMethodMeta<Jam>(jamClass).addAnnotation(annotationMeta));
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedMethods(final JamAnnotationMeta annotationMeta, final JamMemberMeta<PsiMethod, Jam> methodMeta) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedMethods( JamAnnotationMeta annotationMeta, JamMemberMeta<PsiMethod, Jam> methodMeta) {
     return new AnnotatedMethodsQuery<Jam>(annotationMeta, methodMeta);
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedFields(final String annotation, final Class<Jam> jamClass) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedFields( String annotation, Class<Jam> jamClass) {
     return annotatedFields(new JamAnnotationMeta(annotation), jamClass);
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedFields(final JamAnnotationMeta annotationMeta, final Class<Jam> jamClass) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedFields( JamAnnotationMeta annotationMeta, Class<Jam> jamClass) {
     return annotatedFields(annotationMeta, new JamFieldMeta<Jam>(jamClass).addAnnotation(annotationMeta));
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedFields(final JamAnnotationMeta annotationMeta, final JamMemberMeta<PsiField, Jam> fieldMeta) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedFields( JamAnnotationMeta annotationMeta, JamMemberMeta<PsiField, Jam> fieldMeta) {
     return new AnnotatedFieldsQuery<Jam>(annotationMeta, fieldMeta);
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedParameters(final JamAnnotationMeta annotationMeta, final Class<Jam> jamClass) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedParameters( JamAnnotationMeta annotationMeta, Class<Jam> jamClass) {
     return annotatedParameters(annotationMeta, new JamParameterMeta<Jam>(jamClass).addAnnotation(annotationMeta));
   }
 
-  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedParameters(final JamAnnotationMeta annotationMeta, final JamMemberMeta<PsiParameter, Jam> paramMeta) {
+  public static <Jam extends JamElement> JamChildrenQuery<Jam> annotatedParameters( JamAnnotationMeta annotationMeta, JamMemberMeta<PsiParameter, Jam> paramMeta) {
     return new AnnotatedParametersQuery<Jam>(annotationMeta, paramMeta);
   }
 
@@ -162,8 +162,9 @@ public abstract class JamChildrenQuery<Jam extends JamElement> {
 
     @Override
     public JamMemberMeta<?, ? extends Jam> getMeta(PsiModifierListOwner member) {
-      for (final JamChildrenQuery<? extends Jam> component : myComponents) {
-        final JamMemberMeta<?, ? extends Jam> meta = component.getMeta(member);
+      for ( JamChildrenQuery<? extends Jam> component : myComponents) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JamMemberMeta<?, ? extends Jam> meta = component.getMeta(member);
         if (meta != null) {
           return meta;
         }
@@ -180,7 +181,7 @@ public abstract class JamChildrenQuery<Jam extends JamElement> {
     }
 
     public void registerSem(SemRegistrar registrar, ElementPattern<? extends PsiElement> parentPattern) {
-      for (final JamChildrenQuery<? extends Jam> component : myComponents) {
+      for ( JamChildrenQuery<? extends Jam> component : myComponents) {
         if (component instanceof JamRegisteringChildrenQuery) {
           ((JamRegisteringChildrenQuery)component).registerSem(registrar, parentPattern);
         }

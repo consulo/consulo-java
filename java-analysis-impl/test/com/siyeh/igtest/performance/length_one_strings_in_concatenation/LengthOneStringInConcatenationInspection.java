@@ -10,12 +10,12 @@ public class LengthOneStringInConcatenationInspection
 
     public void foo() throws IOException
     {
-        final String s = "foo" + "i" + "bar" + " " + "baz" + "\t";
+        String s = "foo" + "i" + "bar" + " " + "baz" + "\t";
         System.out.println(s);
-        final StringBuffer buffer = new StringBuffer();
+        StringBuffer buffer = new StringBuffer();
         buffer.append("foo");
         buffer.append("f");
-        final StringBuilder buffer2 = new StringBuilder();
+        StringBuilder buffer2 = new StringBuilder();
         buffer2.append("foo");
         buffer2.append("f");
         System.out.println("asdf" + 1 + "a");

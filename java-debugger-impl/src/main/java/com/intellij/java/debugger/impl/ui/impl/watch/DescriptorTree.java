@@ -42,11 +42,11 @@ public class DescriptorTree {
     myRootChildren.clear();
   }
 
-  public boolean frameIdEquals(final int frameCount, final int frameIndex) {
+  public boolean frameIdEquals( int frameCount, int frameIndex) {
     return myFrameCount == frameCount && myFrameIndex == frameIndex;
   }
 
-  public void setFrameId(final int frameCount, final int frameIndex) {
+  public void setFrameId( int frameCount, int frameIndex) {
     myFrameIndex = frameIndex;
     myFrameCount = frameCount;
   }

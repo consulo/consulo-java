@@ -69,11 +69,11 @@ public class ClassRenderer extends NodeRendererImpl {
         myProperties.setEnabled(true);
     }
 
-    public final String renderTypeName(final String typeName) {
+    public final String renderTypeName( String typeName) {
         if (SHOW_FQ_TYPE_NAMES) {
             return typeName;
         }
-        final int dotIndex = typeName.lastIndexOf('.');
+        int dotIndex = typeName.lastIndexOf('.');
         if (dotIndex > 0) {
             return typeName.substring(dotIndex + 1);
         }
@@ -106,8 +106,8 @@ public class ClassRenderer extends NodeRendererImpl {
     }
 
     protected static String calcLabel(ValueDescriptor descriptor) {
-        final ValueDescriptorImpl valueDescriptor = (ValueDescriptorImpl) descriptor;
-        final Value value = valueDescriptor.getValue();
+        ValueDescriptorImpl valueDescriptor = (ValueDescriptorImpl) descriptor;
+        Value value = valueDescriptor.getValue();
         if (value instanceof ObjectReference) {
             if (value instanceof StringReference) {
                 return ((StringReference) value).value();
@@ -117,10 +117,10 @@ public class ClassRenderer extends NodeRendererImpl {
                 return (type != null) ? type.name() : "{...}";
             }
             else {
-                final ObjectReference objRef = (ObjectReference) value;
-                final Type type = objRef.type();
+                ObjectReference objRef = (ObjectReference) value;
+                Type type = objRef.type();
                 if (type instanceof ClassType && ((ClassType) type).isEnum()) {
-                    final String name = getEnumConstantName(objRef, (ClassType) type);
+                    String name = getEnumConstantName(objRef, (ClassType) type);
                     if (name != null) {
                         return name;
                     }
@@ -143,16 +143,16 @@ public class ClassRenderer extends NodeRendererImpl {
     }
 
     @Override
-    public void buildChildren(final Value value, final ChildrenBuilder builder, final EvaluationContext evaluationContext) {
+    public void buildChildren( Value value, ChildrenBuilder builder, EvaluationContext evaluationContext) {
         DebuggerManagerThreadImpl.assertIsManagerThread();
-        final ValueDescriptorImpl parentDescriptor = (ValueDescriptorImpl) builder.getParentDescriptor();
-        final NodeManager nodeManager = builder.getNodeManager();
-        final NodeDescriptorFactory nodeDescriptorFactory = builder.getDescriptorManager();
+        ValueDescriptorImpl parentDescriptor = (ValueDescriptorImpl) builder.getParentDescriptor();
+        NodeManager nodeManager = builder.getNodeManager();
+        NodeDescriptorFactory nodeDescriptorFactory = builder.getDescriptorManager();
 
         List<DebuggerTreeNode> children = new ArrayList<DebuggerTreeNode>();
         if (value instanceof ObjectReference) {
-            final ObjectReference objRef = (ObjectReference) value;
-            final ReferenceType refType = objRef.referenceType();
+            ObjectReference objRef = (ObjectReference) value;
+            ReferenceType refType = objRef.referenceType();
             // default ObjectReference processing
             List<Field> fields = refType.allFields();
             if (!fields.isEmpty()) {
@@ -194,15 +194,15 @@ public class ClassRenderer extends NodeRendererImpl {
     }
 
     protected boolean shouldDisplay(EvaluationContext context, ObjectReference objInstance, Field field) {
-        final boolean isSynthetic = DebuggerUtils.isSynthetic(field);
+        boolean isSynthetic = DebuggerUtils.isSynthetic(field);
         if (!SHOW_SYNTHETICS && isSynthetic) {
             return false;
         }
         if (SHOW_VAL_FIELDS_AS_LOCAL_VARIABLES && isSynthetic) {
             try {
-                final StackFrameProxy frameProxy = context.getFrameProxy();
+                StackFrameProxy frameProxy = context.getFrameProxy();
                 if (frameProxy != null) {
-                    final Location location = frameProxy.location();
+                    Location location = frameProxy.location();
                     if (location != null && objInstance.equals(context.getThisObject()) && Comparing.equal(objInstance.referenceType(), location.declaringType()) && StringUtil.startsWith(field.name()
                         , FieldDescriptorImpl.OUTER_LOCAL_VAR_FIELD_PREFIX)) {
                         return false;
@@ -295,11 +295,11 @@ public class ClassRenderer extends NodeRendererImpl {
         }
         while (!(CommonClassNames.JAVA_LANG_ENUM.equals(classType.name())));
         //noinspection HardCodedStringLiteral
-        final Field field = classType.fieldByName("name");
+        Field field = classType.fieldByName("name");
         if (field == null) {
             return null;
         }
-        final Value value = objRef.getValue(field);
+        Value value = objRef.getValue(field);
         if (!(value instanceof StringReference)) {
             return null;
         }

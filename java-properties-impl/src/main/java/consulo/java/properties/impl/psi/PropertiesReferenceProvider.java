@@ -48,7 +48,7 @@ public class PropertiesReferenceProvider extends PsiReferenceProviderByType {
     this(false);
   }
 
-  public PropertiesReferenceProvider(final boolean defaultSoft) {
+  public PropertiesReferenceProvider( boolean defaultSoft) {
     myDefaultSoft = defaultSoft;
   }
 
@@ -62,7 +62,7 @@ public class PropertiesReferenceProvider extends PsiReferenceProviderByType {
     return target instanceof IProperty;
   }
 
-  public PsiReference[] getReferencesByElement(PsiElement element, final ProcessingContext context) {
+  public PsiReference[] getReferencesByElement(PsiElement element, ProcessingContext context) {
     Object value = null;
     String bundleName = null;
     boolean propertyRefWithPrefix = false;
@@ -72,14 +72,14 @@ public class PropertiesReferenceProvider extends PsiReferenceProviderByType {
       PsiLiteralExpression literalExpression = (PsiLiteralExpression)element;
       value = literalExpression.getValue();
 
-      final Map<String, Object> annotationParams = new HashMap<String, Object>();
+      Map<String, Object> annotationParams = new HashMap<String, Object>();
       annotationParams.put(AnnotationUtil.PROPERTY_KEY_RESOURCE_BUNDLE_PARAMETER, null);
       if (JavaI18nUtil.mustBePropertyKey(element.getProject(), literalExpression, annotationParams)) {
         soft = false;
-        final Object resourceBundleName = annotationParams.get(AnnotationUtil.PROPERTY_KEY_RESOURCE_BUNDLE_PARAMETER);
+        Object resourceBundleName = annotationParams.get(AnnotationUtil.PROPERTY_KEY_RESOURCE_BUNDLE_PARAMETER);
         if (resourceBundleName instanceof PsiExpression) {
           PsiExpression expr = (PsiExpression)resourceBundleName;
-          final Object bundleValue =
+          Object bundleValue =
             JavaPsiFacade.getInstance(expr.getProject()).getConstantEvaluationHelper().computeConstantExpression(expr);
           bundleName = bundleValue == null ? null : bundleValue.toString();
         }
@@ -90,9 +90,9 @@ public class PropertiesReferenceProvider extends PsiReferenceProviderByType {
         return PsiReference.EMPTY_ARRAY;
       }
       value = ((XmlAttributeValue)element).getValue();
-      final XmlAttribute attribute = (XmlAttribute)element.getParent();
+      XmlAttribute attribute = (XmlAttribute)element.getParent();
       if ("key".equals(attribute.getName())) {
-        final XmlTag parent = attribute.getParent();
+        XmlTag parent = attribute.getParent();
         if ("message".equals(parent.getLocalName()) && Arrays.binarySearch(JSTLXmlUtil.JSTL_FORMAT_URIS, parent.getNamespace()) >= 0) {
           propertyRefWithPrefix = true;
         }
@@ -109,7 +109,7 @@ public class PropertiesReferenceProvider extends PsiReferenceProviderByType {
     return PsiReference.EMPTY_ARRAY;
   }
 
-  static boolean isNonDynamicAttribute(final PsiElement element) {
+  static boolean isNonDynamicAttribute( PsiElement element) {
     return PsiTreeUtil.getChildOfAnyType(element, OuterLanguageElement.class) == null;
   }
 

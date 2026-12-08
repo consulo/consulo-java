@@ -58,7 +58,8 @@ public abstract class LightCodeInsightFixtureTestCase extends UsefulTestCase {
 
     IdeaTestFixtureFactory factory = IdeaTestFixtureFactory.getFixtureFactory();
     TestFixtureBuilder<IdeaProjectTestFixture> fixtureBuilder = factory.createLightFixtureBuilder(getProjectDescriptor());
-    final IdeaProjectTestFixture fixture = fixtureBuilder.getFixture();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IdeaProjectTestFixture fixture = fixtureBuilder.getFixture();
     myFixture = JavaTestFixtureFactory.getFixtureFactory().createCodeInsightFixture(fixture, new LightTempDirTestFixtureImpl(true));
 
     myFixture.setUp();
@@ -117,11 +118,11 @@ public abstract class LightCodeInsightFixtureTestCase extends UsefulTestCase {
     return JavaPsiFacade.getInstance(getProject()).getElementFactory();
   }
 
-  protected PsiFile createLightFile(final FileType fileType, final String text) {
+  protected PsiFile createLightFile( FileType fileType, String text) {
     return PsiFileFactory.getInstance(getProject()).createFileFromText("a." + fileType.getDefaultExtension(), fileType, text);
   }
 
-  public PsiFile createLightFile(final String fileName, final Language language, final String text) {
+  public PsiFile createLightFile( String fileName, Language language, String text) {
     return PsiFileFactory.getInstance(getProject()).createFileFromText(fileName, language, text, false, true);
   }
 

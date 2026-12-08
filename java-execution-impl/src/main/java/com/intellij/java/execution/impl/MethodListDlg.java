@@ -44,24 +44,24 @@ public class MethodListDlg extends DialogWrapper {
   private final JList<PsiMethod> myList = new JBList<>(myListModel);
   private final JPanel myWholePanel = new JPanel(new BorderLayout());
 
-  public MethodListDlg(final PsiClass psiClass, final Condition<PsiMethod> filter, final JComponent parent) {
+  public MethodListDlg( PsiClass psiClass, Condition<PsiMethod> filter, JComponent parent) {
     super(parent, false);
     myClass = psiClass;
     createList(psiClass.getAllMethods(), filter);
     myWholePanel.add(ScrollPaneFactory.createScrollPane(myList));
     myList.setCellRenderer(new ColoredListCellRenderer<>() {
       protected void customizeCellRenderer(
-        final JList<? extends PsiMethod> list,
-        final PsiMethod psiMethod,
-        final int index,
-        final boolean selected,
-        final boolean hasFocus
+        JList<? extends PsiMethod> list,
+        PsiMethod psiMethod,
+        int index,
+        boolean selected,
+        boolean hasFocus
       ) {
         append(
           PsiFormatUtil.formatMethod(psiMethod, PsiSubstitutor.EMPTY, PsiFormatUtil.SHOW_NAME, 0),
           StructureNodeRenderer.applyDeprecation(psiMethod, SimpleTextAttributes.REGULAR_ATTRIBUTES)
         );
-        final PsiClass containingClass = psiMethod.getContainingClass();
+        PsiClass containingClass = psiMethod.getContainingClass();
         if (!myClass.equals(containingClass)) {
           append(
             " (" + containingClass.getQualifiedName() + ")",
@@ -85,8 +85,8 @@ public class MethodListDlg extends DialogWrapper {
     init();
   }
 
-  private void createList(final PsiMethod[] allMethods, final Condition<PsiMethod> filter) {
-    for (final PsiMethod method : allMethods) {
+  private void createList( PsiMethod[] allMethods, Condition<PsiMethod> filter) {
+    for ( PsiMethod method : allMethods) {
       if (filter.value(method)) {
         myListModel.add(method);
       }

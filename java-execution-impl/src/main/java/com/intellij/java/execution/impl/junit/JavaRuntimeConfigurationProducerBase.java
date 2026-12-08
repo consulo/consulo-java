@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class JavaRuntimeConfigurationProducerBase extends RuntimeConfigurationProducer {
 
-  protected JavaRuntimeConfigurationProducerBase(final ConfigurationType configurationType) {
+  protected JavaRuntimeConfigurationProducerBase( ConfigurationType configurationType) {
     super(configurationType);
   }
 
@@ -52,19 +52,19 @@ public abstract class JavaRuntimeConfigurationProducerBase extends RuntimeConfig
   }
 
   @Nullable
-  public static PsiJavaPackage checkPackage(final PsiElement element) {
+  public static PsiJavaPackage checkPackage( PsiElement element) {
     if (element == null || !element.isValid()) return null;
-    final Project project = element.getProject();
-    final ProjectFileIndex fileIndex = ProjectRootManager.getInstance(project).getFileIndex();
+    Project project = element.getProject();
+    ProjectFileIndex fileIndex = ProjectRootManager.getInstance(project).getFileIndex();
     if (element instanceof PsiJavaPackage) {
-      final PsiJavaPackage aPackage = (PsiJavaPackage) element;
-      final PsiDirectory[] directories = aPackage.getDirectories(GlobalSearchScope.projectScope(project));
-      for (final PsiDirectory directory : directories) {
+      PsiJavaPackage aPackage = (PsiJavaPackage) element;
+      PsiDirectory[] directories = aPackage.getDirectories(GlobalSearchScope.projectScope(project));
+      for ( PsiDirectory directory : directories) {
         if (isSource(directory, fileIndex)) return aPackage;
       }
       return null;
     } else if (element instanceof PsiDirectory) {
-      final PsiDirectory directory = (PsiDirectory) element;
+      PsiDirectory directory = (PsiDirectory) element;
       if (isSource(directory, fileIndex)) {
         return JavaDirectoryService.getInstance().getPackage(directory);
       }
@@ -73,8 +73,8 @@ public abstract class JavaRuntimeConfigurationProducerBase extends RuntimeConfig
     return null;
   }
 
-  private static boolean isSource(final PsiDirectory directory, final ProjectFileIndex fileIndex) {
-    final VirtualFile virtualFile = directory.getVirtualFile();
+  private static boolean isSource( PsiDirectory directory, ProjectFileIndex fileIndex) {
+    VirtualFile virtualFile = directory.getVirtualFile();
     return fileIndex.getSourceRootForFile(virtualFile) != null;
   }
 
@@ -89,14 +89,14 @@ public abstract class JavaRuntimeConfigurationProducerBase extends RuntimeConfig
 
   protected boolean setupConfigurationModule(@Nullable ConfigurationContext context, ModuleBasedConfiguration configuration) {
     if (context != null) {
-      final RunnerAndConfigurationSettings template = context.getRunManager().getConfigurationTemplate(getConfigurationFactory());
-      final Module contextModule = context.getModule();
-      final Module predefinedModule = ((ModuleBasedConfiguration) template.getConfiguration()).getConfigurationModule().getModule();
+      RunnerAndConfigurationSettings template = context.getRunManager().getConfigurationTemplate(getConfigurationFactory());
+      Module contextModule = context.getModule();
+      Module predefinedModule = ((ModuleBasedConfiguration) template.getConfiguration()).getConfigurationModule().getModule();
       if (predefinedModule != null) {
         configuration.setModule(predefinedModule);
         return true;
       }
-      final Module module = findModule(configuration, contextModule);
+      Module module = findModule(configuration, contextModule);
       if (module != null) {
         configuration.setModule(module);
         return true;

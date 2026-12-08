@@ -43,7 +43,7 @@ public class ConfigurationModuleSelector extends BaseConfigurationModuleSelector
     /**
      * @deprecated use {@link #ConfigurationModuleSelector(Project, ModulesComboBox)} instead
      */
-    public ConfigurationModuleSelector(final Project project, final JComboBox<Module> modulesList) {
+    public ConfigurationModuleSelector( Project project, JComboBox<Module> modulesList) {
         this(project, modulesList, NO_MODULE_TEXT);
     }
 
@@ -72,7 +72,7 @@ public class ConfigurationModuleSelector extends BaseConfigurationModuleSelector
     /**
      * @deprecated use {@link #ConfigurationModuleSelector(Project, ModulesComboBox, String)} instead
      */
-    public ConfigurationModuleSelector(final Project project, final JComboBox<Module> modulesList, final String noModule) {
+    public ConfigurationModuleSelector( Project project, final JComboBox<Module> modulesList, final String noModule) {
         super(project);
         myModulesList = modulesList;
         myModulesDescriptionsComboBox = null;
@@ -92,7 +92,7 @@ public class ConfigurationModuleSelector extends BaseConfigurationModuleSelector
     }
 
     @Override
-    public void applyTo(final ModuleBasedConfiguration configurationModule) {
+    public void applyTo( ModuleBasedConfiguration configurationModule) {
         if (myModulesList != null) {
             configurationModule.setModule((Module) myModulesList.getSelectedItem());
         }
@@ -102,7 +102,7 @@ public class ConfigurationModuleSelector extends BaseConfigurationModuleSelector
     }
 
     @Override
-    public void reset(final ModuleBasedConfiguration configuration) {
+    public void reset( ModuleBasedConfiguration configuration) {
         reset();
         if (myModulesList != null) {
             myModulesList.setSelectedItem(configuration.getConfigurationModule().getModule());
@@ -113,7 +113,7 @@ public class ConfigurationModuleSelector extends BaseConfigurationModuleSelector
     }
 
     @Override
-    protected void setModules(final Collection<Module> modules) {
+    protected void setModules( Collection<Module> modules) {
         if (myModulesDescriptionsComboBox != null) {
             myModulesDescriptionsComboBox.setModules(modules);
         }

@@ -57,9 +57,9 @@ public class GenericMethodSignature {
   }
 
   public static GenericMethodSignature parse(String methodSignature) throws SignatureParsingException {
-    final StringCharacterIterator it = new StringCharacterIterator(methodSignature);
+    StringCharacterIterator it = new StringCharacterIterator(methodSignature);
 
-    final StringBuilder formals = new StringBuilder();
+    StringBuilder formals = new StringBuilder();
     if (it.current() == '<') {
       SignatureParser.INSTANCE.parseFormalTypeParameters(it, formals);
     }
@@ -70,11 +70,11 @@ public class GenericMethodSignature {
 
     it.next(); // skip '('
 
-    final String[] paramSignatures;
+    String[] paramSignatures;
     if (it.current() != ')') {
-      final List<String> params = new ArrayList<>();
+      List<String> params = new ArrayList<>();
       while (it.current() != ')') {
-        final StringBuilder typeSignature = new StringBuilder();
+        StringBuilder typeSignature = new StringBuilder();
         SignatureParser.INSTANCE.parseTypeSignature(it, typeSignature);
         params.add(typeSignature.toString());
       }
@@ -85,10 +85,10 @@ public class GenericMethodSignature {
     }
     it.next(); // skip ')'
 
-    final StringBuilder returnTypeSignature = new StringBuilder();
+    StringBuilder returnTypeSignature = new StringBuilder();
     SignatureParser.INSTANCE.parseReturnType(it, returnTypeSignature);
 
-    final StringBuilder throwsSignature = new StringBuilder();
+    StringBuilder throwsSignature = new StringBuilder();
     if (it.current() != CharacterIterator.DONE) {
       SignatureParser.INSTANCE.parseThrowsSignature(it, throwsSignature);
     }

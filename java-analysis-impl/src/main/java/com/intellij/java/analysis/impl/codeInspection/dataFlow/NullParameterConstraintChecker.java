@@ -44,8 +44,8 @@ final class NullParameterConstraintChecker {
   static PsiParameter [] checkMethodParameters(PsiMethod method) {
     if (method.getBody() == null) return PsiParameter.EMPTY_ARRAY;
 
-    final Set<PsiParameter> nullableParameters = new HashSet<>();
-    final PsiParameter[] parameters = method.getParameterList().getParameters();
+    Set<PsiParameter> nullableParameters = new HashSet<>();
+    PsiParameter[] parameters = method.getParameterList().getParameters();
     for (int index = 0; index < parameters.length; index++) {
       PsiParameter parameter = parameters[index];
       if (!(parameter.getType() instanceof PsiPrimitiveType) &&
@@ -91,9 +91,9 @@ final class NullParameterConstraintChecker {
     protected DfaInstructionState [] acceptInstruction(DfaInstructionState instructionState) {
       Instruction instruction = instructionState.getInstruction();
       if (instruction instanceof PushInstruction) {
-        final DfaValue var = ((PushInstruction)instruction).getValue();
+        DfaValue var = ((PushInstruction)instruction).getValue();
         if (var instanceof DfaVariableValue) {
-          final PsiElement psiVar = ((DfaVariableValue)var).getPsiVariable();
+          PsiElement psiVar = ((DfaVariableValue)var).getPsiVariable();
           if (psiVar instanceof PsiParameter) {
             myUsedParameters.add((PsiParameter)psiVar);
           }
@@ -101,9 +101,9 @@ final class NullParameterConstraintChecker {
       }
 
       if (instruction instanceof AssignInstruction) {
-        final DfaValue value = ((AssignInstruction)instruction).getAssignedValue();
+        DfaValue value = ((AssignInstruction)instruction).getAssignedValue();
         if (value instanceof DfaVariableValue) {
-          final PsiElement psiVariable = ((DfaVariableValue)value).getPsiVariable();
+          PsiElement psiVariable = ((DfaVariableValue)value).getPsiVariable();
           if (psiVariable instanceof PsiParameter) {
             myPossiblyViolatedParameters.remove(psiVariable);
           }
@@ -113,7 +113,7 @@ final class NullParameterConstraintChecker {
       if (instruction instanceof ReturnInstruction) {
         DfaMemoryState memState = instructionState.getMemoryState();
         for (PsiParameter parameter : myPossiblyViolatedParameters.toArray(PsiParameter.EMPTY_ARRAY)) {
-          final DfaVariableValue dfaVar = PlainDescriptor.createVariableValue(getFactory(), parameter);
+          DfaVariableValue dfaVar = PlainDescriptor.createVariableValue(getFactory(), parameter);
           if (!memState.getDfType(dfaVar).isSuperType(DfTypes.NULL)) {
             myParametersWithSuccessfulExecutionInNotNullState.add(parameter);
           }

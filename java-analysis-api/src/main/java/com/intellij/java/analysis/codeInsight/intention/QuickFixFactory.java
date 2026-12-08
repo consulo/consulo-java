@@ -121,7 +121,7 @@ public abstract class QuickFixFactory {
 
     public abstract LocalQuickFixAndIntentionActionOnPsiElement createMakeClassInterfaceFix(
         PsiClass aClass,
-        final boolean makeInterface
+        boolean makeInterface
     );
 
     public abstract LocalQuickFixAndIntentionActionOnPsiElement createExtendsListFix(
@@ -138,16 +138,16 @@ public abstract class QuickFixFactory {
     public abstract IntentionAction createCreateClassOrPackageFix(
         PsiElement context,
         String qualifiedName,
-        final boolean createClass,
-        final String superClass
+        boolean createClass,
+        String superClass
     );
 
     @Nullable
     public abstract IntentionAction createCreateClassOrInterfaceFix(
         PsiElement context,
         String qualifiedName,
-        final boolean createClass,
-        final String superClass
+        boolean createClass,
+        String superClass
     );
 
     public abstract IntentionAction createCreateFieldOrPropertyFix(

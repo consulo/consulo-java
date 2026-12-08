@@ -80,7 +80,7 @@ public class SubtypingConstraint implements ConstraintFormula
 	@Override
 	public boolean reduce(InferenceSession session, List<ConstraintFormula> constraints)
 	{
-		final boolean reduceResult = doReduce(constraints);
+		boolean reduceResult = doReduce(constraints);
 		if(!reduceResult)
 		{
 			session.registerIncompatibleErrorMessage(session.getInferenceVariables(), session.getPresentableText(myS) + " can be converted to " + session.getPresentableText(myT));
@@ -102,7 +102,7 @@ public class SubtypingConstraint implements ConstraintFormula
 			{
 				if(myS instanceof PsiWildcardType)
 				{
-					final PsiType sBound = ((PsiWildcardType) myS).getBound();
+					PsiType sBound = ((PsiWildcardType) myS).getBound();
 					if(sBound == null)
 					{
 						constraints.add(new StrictSubtypingConstraint(tBound, ((PsiWildcardType) myS).getExtendsBound()));
@@ -135,7 +135,7 @@ public class SubtypingConstraint implements ConstraintFormula
 
 				if(myS instanceof PsiWildcardType)
 				{
-					final PsiType sBound = ((PsiWildcardType) myS).getBound();
+					PsiType sBound = ((PsiWildcardType) myS).getBound();
 					if(sBound != null && ((PsiWildcardType) myS).isSuper())
 					{
 						constraints.add(new StrictSubtypingConstraint(sBound, tBound));

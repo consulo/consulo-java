@@ -42,7 +42,7 @@ public class LightReferenceParameterList extends LightElement implements PsiRefe
 
   private String calculateText() {
     if (myTypeElements.length == 0) return "";
-    final StringBuilder buffer = new StringBuilder();
+    StringBuilder buffer = new StringBuilder();
     buffer.append("<");
     for (int i = 0; i < myTypeElements.length; i++) {
       PsiTypeElement type = myTypeElements[i];
@@ -75,7 +75,7 @@ public class LightReferenceParameterList extends LightElement implements PsiRefe
 
   @Override
   public PsiElement copy() {
-    final PsiTypeElement[] elements = new PsiTypeElement[myTypeElements.length];
+    PsiTypeElement[] elements = new PsiTypeElement[myTypeElements.length];
     for (int i = 0; i < myTypeElements.length; i++) {
       PsiTypeElement typeElement = myTypeElements[i];
       elements[i] = (PsiTypeElement) typeElement.copy();

@@ -38,14 +38,14 @@ public class FieldReturnValue implements ReturnValue {
     return myField;
   }
 
-  public PsiStatement createReplacement(final PsiMethod extractedMethod, final PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
+  public PsiStatement createReplacement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
 
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
-    final CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getProject());
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
+    CodeStyleManager styleManager = CodeStyleManager.getInstance(methodCallExpression.getProject());
     PsiExpressionStatement expressionStatement;
     expressionStatement = (PsiExpressionStatement)elementFactory.createStatementFromText("x = y();", null);
     expressionStatement = (PsiExpressionStatement)styleManager.reformat(expressionStatement);
-    final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression)expressionStatement.getExpression();
+    PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression)expressionStatement.getExpression();
     assignmentExpression.getLExpression().replace(elementFactory.createExpressionFromText(myField.getName(), myField));
     assignmentExpression.getRExpression().replace(methodCallExpression);
     return expressionStatement;

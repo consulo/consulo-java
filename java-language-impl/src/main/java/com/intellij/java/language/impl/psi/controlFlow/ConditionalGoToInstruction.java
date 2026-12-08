@@ -19,15 +19,15 @@ import com.intellij.java.language.psi.PsiExpression;
 
 
 public class ConditionalGoToInstruction extends ConditionalBranchingInstruction {
-  public ConditionalGoToInstruction(int offset, final PsiExpression expression) {
+  public ConditionalGoToInstruction(int offset, PsiExpression expression) {
     this(offset, Role.END, expression);
   }
-  public ConditionalGoToInstruction(int offset, Role role, final PsiExpression expression) {
+  public ConditionalGoToInstruction(int offset, Role role, PsiExpression expression) {
     super(offset, expression, role);
   }
 
   public String toString() {
-    final String sRole = "["+role.toString()+"]";
+    String sRole = "["+role.toString()+"]";
     return "COND_GOTO " + sRole + " " + offset;
   }
 

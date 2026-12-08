@@ -98,7 +98,7 @@ class ReloadClassesWorker
 		}
 	}
 
-	public void reloadClasses(final Map<String, HotSwapFile> modifiedClasses)
+	public void reloadClasses( Map<String, HotSwapFile> modifiedClasses)
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
 
@@ -109,10 +109,10 @@ class ReloadClassesWorker
 		}
 
 		final DebugProcessImpl debugProcess = getDebugProcess();
-		final VirtualMachineProxyImpl virtualMachineProxy = debugProcess.getVirtualMachineProxy();
+		VirtualMachineProxyImpl virtualMachineProxy = debugProcess.getVirtualMachineProxy();
 
 		final Project project = debugProcess.getProject();
-		final BreakpointManager breakpointManager = (DebuggerManagerEx.getInstanceEx(project)).getBreakpointManager();
+		BreakpointManager breakpointManager = (DebuggerManagerEx.getInstanceEx(project)).getBreakpointManager();
 		breakpointManager.disableBreakpoints(debugProcess);
 
 		//virtualMachineProxy.suspend();
@@ -122,7 +122,7 @@ class ReloadClassesWorker
 			RedefineProcessor redefineProcessor = new RedefineProcessor(virtualMachineProxy);
 
 			int processedClassesCount = 0;
-			for(final String qualifiedName : modifiedClasses.keySet())
+			for( String qualifiedName : modifiedClasses.keySet())
 			{
 				processedClassesCount++;
 				if(qualifiedName != null)
@@ -130,8 +130,8 @@ class ReloadClassesWorker
 					myProgress.setText(qualifiedName);
 					myProgress.setFraction(processedClassesCount / (double) modifiedClasses.size());
 				}
-				final HotSwapFile fileDescr = modifiedClasses.get(qualifiedName);
-				final byte[] content;
+				HotSwapFile fileDescr = modifiedClasses.get(qualifiedName);
+				byte[] content;
 				try
 				{
 					content = Files.readAllBytes(fileDescr.file);
@@ -146,14 +146,14 @@ class ReloadClassesWorker
 			redefineProcessor.processPending();
 			myProgress.setFraction(1);
 
-			final int partiallyRedefinedClassesCount = redefineProcessor.getPartiallyRedefinedClassesCount();
+			int partiallyRedefinedClassesCount = redefineProcessor.getPartiallyRedefinedClassesCount();
 			if(partiallyRedefinedClassesCount == 0)
 			{
 				myProgress.addMessage(myDebuggerSession, MessageCategory.INFORMATION, DebuggerBundle.message("status.classes.reloaded", redefineProcessor.getProcessedClassesCount()));
 			}
 			else
 			{
-				final String message = DebuggerBundle.message("status.classes.not.all.versions.reloaded", partiallyRedefinedClassesCount, redefineProcessor.getProcessedClassesCount());
+				String message = DebuggerBundle.message("status.classes.not.all.versions.reloaded", partiallyRedefinedClassesCount, redefineProcessor.getProcessedClassesCount());
 				myProgress.addMessage(myDebuggerSession, MessageCategory.WARNING, message);
 			}
 
@@ -176,7 +176,7 @@ class ReloadClassesWorker
 				{
 					return;
 				}
-				final BreakpointManager breakpointManager = (DebuggerManagerEx.getInstanceEx(project)).getBreakpointManager();
+				BreakpointManager breakpointManager = (DebuggerManagerEx.getInstanceEx(project)).getBreakpointManager();
 				breakpointManager.reloadBreakpoints();
 				debugProcess.getRequestsManager().clearWarnings();
 				if(LOG.isDebugEnabled())
@@ -220,7 +220,7 @@ class ReloadClassesWorker
 		}
 	}
 
-	private void reportProblem(final String qualifiedName, @Nullable Exception ex)
+	private void reportProblem( String qualifiedName, @Nullable Exception ex)
 	{
 		String reason = null;
 		if(ex != null)
@@ -232,7 +232,7 @@ class ReloadClassesWorker
 		{
 			reason = DebuggerBundle.message("error.io.error");
 		}
-		final StringBuilder buf = new StringBuilder();
+		StringBuilder buf = new StringBuilder();
 		buf.append(qualifiedName).append(" : ").append(reason);
 		myProgress.addMessage(myDebuggerSession, MessageCategory.ERROR, buf.toString());
 	}
@@ -256,7 +256,7 @@ class ReloadClassesWorker
 
 		public void processClass(String qualifiedName, byte[] content) throws Throwable
 		{
-			final List<ReferenceType> vmClasses = myVirtualMachineProxy.classesByName(qualifiedName);
+			List<ReferenceType> vmClasses = myVirtualMachineProxy.classesByName(qualifiedName);
 			if(vmClasses.isEmpty())
 			{
 				return;

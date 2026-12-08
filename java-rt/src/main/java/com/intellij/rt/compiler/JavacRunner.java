@@ -40,19 +40,23 @@ public class JavacRunner
 			throw new IOException("Unsupported compiler: " + System.getProperty("java.version"));
 		}
 
-		final String versionString = args[0];
-		final Class<?> aClass = Class.forName(args[1]);
-		//noinspection HardCodedStringLiteral
-		final Method mainMethod = aClass.getMethod("main", new Class[]{String[].class});
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String versionString = args[0];
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Class<?> aClass = Class.forName(args[1]);
+		//noinspection HardCodedStringLiteral,UnnecessaryFinalOnLocalVariableOrParameter
+		Method mainMethod = aClass.getMethod("main", new Class[]{String[].class});
 		String[] newArgs;
 		if (versionString.contains("1.1"))
 		{
 			// expand the file
-			final Vector<String> arguments = new Vector<String>();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Vector<String> arguments = new Vector<String>();
 			boolean isClasspath = false;
 			for (int idx = 3; idx < args.length; idx++)
 			{
-				final String arg = args[idx];
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String arg = args[idx];
 				if (arg.startsWith("@") && !isClasspath)
 				{
 					addFilesToCompile(arguments, arg);
@@ -112,11 +116,13 @@ public class JavacRunner
 	{
 		for (int idx = 0; idx < args.length; idx++)
 		{
-			final String arg = args[idx];
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String arg = args[idx];
 			//noinspection HardCodedStringLiteral
 			if ("-classpath".equals(arg) || "-cp".equals(arg) || "-bootclasspath".equals(arg) || "--module-path".equals(arg))
 			{
-				final String cpValue = args[idx + 1];
+				//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String cpValue = args[idx + 1];
 				if (cpValue.startsWith("@"))
 				{
 					args[idx + 1] = readClassPathWithAt(cpValue);

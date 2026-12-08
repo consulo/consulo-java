@@ -181,7 +181,7 @@ public class CompoundPositionManager extends PositionManagerEx implements MultiR
 		}
 	}
 
-	public CompletableFuture<SourcePosition> getSourcePositionFuture(final Location location)
+	public CompletableFuture<SourcePosition> getSourcePositionFuture( Location location)
 	{
 		return DebuggerUtilsAsync.reschedule(getCachedSourcePosition(location,
 				fileType -> iterateAsync(positionManager -> getSourcePositionAsync(positionManager, location), fileType, false)));
@@ -202,7 +202,7 @@ public class CompoundPositionManager extends PositionManagerEx implements MultiR
 		catch(IllegalArgumentException ignored)
 		{ // Invalid method id
 		}
-		final SourcePosition cached = res;
+		SourcePosition cached = res;
 		if(ReadAction.compute(() -> checkCacheEntry(cached, location)))
 		{
 			return completedFuture(cached);
@@ -241,7 +241,7 @@ public class CompoundPositionManager extends PositionManagerEx implements MultiR
 
 	@Nullable
 	@Override
-	public SourcePosition getSourcePosition(final Location location)
+	public SourcePosition getSourcePosition( Location location)
 	{
 		if(location == null)
 		{
@@ -297,13 +297,13 @@ public class CompoundPositionManager extends PositionManagerEx implements MultiR
 	}
 
 	@Override
-	public List<ReferenceType> getAllClasses(final SourcePosition classPosition)
+	public List<ReferenceType> getAllClasses( SourcePosition classPosition)
 	{
 		return iterate(positionManager -> positionManager.getAllClasses(classPosition), Collections.emptyList(), classPosition);
 	}
 
 	@Override
-	public List<Location> locationsOfLine(final ReferenceType type, SourcePosition position)
+	public List<Location> locationsOfLine( ReferenceType type, SourcePosition position)
 	{
 		VirtualFile file = position.getFile().getVirtualFile();
 		if(file != null)
@@ -319,18 +319,18 @@ public class CompoundPositionManager extends PositionManagerEx implements MultiR
 			}
 		}
 
-		final SourcePosition finalPosition = position;
+		SourcePosition finalPosition = position;
 		return iterate(positionManager -> positionManager.locationsOfLine(type, finalPosition), Collections.emptyList(), position);
 	}
 
 	@Override
-	public ClassPrepareRequest createPrepareRequest(final ClassPrepareRequestor requestor, final SourcePosition position)
+	public ClassPrepareRequest createPrepareRequest( ClassPrepareRequestor requestor, SourcePosition position)
 	{
 		return iterate(positionManager -> positionManager.createPrepareRequest(requestor, position), null, position);
 	}
 
 	@Override
-	public List<ClassPrepareRequest> createPrepareRequests(final ClassPrepareRequestor requestor, final SourcePosition position)
+	public List<ClassPrepareRequest> createPrepareRequests( ClassPrepareRequestor requestor, SourcePosition position)
 	{
 		return iterate(positionManager ->
 		{

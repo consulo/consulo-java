@@ -51,8 +51,8 @@ public class TypeEqualityConstraint implements ConstraintFormula
 	{
 		if(myT instanceof PsiWildcardType && myS instanceof PsiWildcardType)
 		{
-			final PsiType tBound = ((PsiWildcardType) myT).getBound();
-			final PsiType sBound = ((PsiWildcardType) myS).getBound();
+			PsiType tBound = ((PsiWildcardType) myT).getBound();
+			PsiType sBound = ((PsiWildcardType) myS).getBound();
 
 			if(tBound == null && sBound == null)
 			{
@@ -91,7 +91,7 @@ public class TypeEqualityConstraint implements ConstraintFormula
 
 		if(session.isProperType(myT) && session.isProperType(myS))
 		{
-			final boolean equal = Comparing.equal(myT, myS);
+			boolean equal = Comparing.equal(myT, myS);
 			if(!equal)
 			{
 				session.registerIncompatibleErrorMessage("Incompatible equality constraint: " + session.getPresentableText(myT) + " and " + session.getPresentableText(myS));
@@ -122,18 +122,18 @@ public class TypeEqualityConstraint implements ConstraintFormula
 		}
 		if(myT instanceof PsiClassType && myS instanceof PsiClassType)
 		{
-			final PsiClassType.ClassResolveResult tResult = ((PsiClassType) myT).resolveGenerics();
-			final PsiClassType.ClassResolveResult sResult = ((PsiClassType) myS).resolveGenerics();
-			final PsiClass tClass = tResult.getElement();
+			PsiClassType.ClassResolveResult tResult = ((PsiClassType) myT).resolveGenerics();
+			PsiClassType.ClassResolveResult sResult = ((PsiClassType) myS).resolveGenerics();
+			PsiClass tClass = tResult.getElement();
 			//equal erasure
 			if(tClass != null && tClass.getManager().areElementsEquivalent(tClass, sResult.getElement()))
 			{
-				final PsiSubstitutor tSubstitutor = tResult.getSubstitutor();
-				final PsiSubstitutor sSubstitutor = sResult.getSubstitutor();
+				PsiSubstitutor tSubstitutor = tResult.getSubstitutor();
+				PsiSubstitutor sSubstitutor = sResult.getSubstitutor();
 				for(PsiTypeParameter typeParameter : tClass.getTypeParameters())
 				{
-					final PsiType tSubstituted = tSubstitutor.substitute(typeParameter);
-					final PsiType sSubstituted = sSubstitutor.substitute(typeParameter);
+					PsiType tSubstituted = tSubstitutor.substitute(typeParameter);
+					PsiType sSubstituted = sSubstitutor.substitute(typeParameter);
 					if(tSubstituted != null && sSubstituted != null)
 					{
 						constraints.add(new TypeEqualityConstraint(tSubstituted, sSubstituted));

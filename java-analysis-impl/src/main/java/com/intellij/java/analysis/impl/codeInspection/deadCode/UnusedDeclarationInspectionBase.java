@@ -140,16 +140,16 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
     if (!method.hasModifierProperty(PsiModifier.PUBLIC)) {
       return false;
     }
-    final PsiParameterList parameterList = method.getParameterList();
+    PsiParameterList parameterList = method.getParameterList();
     if (parameterList.getParametersCount() != 0) {
       return false;
     }
-    final PsiClass aClass = method.getContainingClass();
+    PsiClass aClass = method.getContainingClass();
     return aClass == null || isExternalizable(aClass, refClass);
   }
 
   private static boolean isSerializationImplicitlyUsedField(PsiField field) {
-    final String name = field.getName();
+    String name = field.getName();
     if (!HighlightUtilBase.SERIAL_VERSION_UID_FIELD_NAME.equals(name) && !"serialPersistentFields".equals(name)) {
       return false;
     }
@@ -161,7 +161,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
   }
 
   private static boolean isWriteObjectMethod(PsiMethod method, RefClass refClass) {
-    final String name = method.getName();
+    String name = method.getName();
     if (!"writeObject".equals(name)) {
       return false;
     }
@@ -180,7 +180,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
   }
 
   private static boolean isReadObjectMethod(PsiMethod method, RefClass refClass) {
-    final String name = method.getName();
+    String name = method.getName();
     if (!"readObject".equals(name)) {
       return false;
     }
@@ -199,7 +199,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
   }
 
   private static boolean isWriteReplaceMethod(PsiMethod method, RefClass refClass) {
-    final String name = method.getName();
+    String name = method.getName();
     if (!"writeReplace".equals(name)) {
       return false;
     }
@@ -218,7 +218,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
   }
 
   private static boolean isReadResolveMethod(PsiMethod method, RefClass refClass) {
-    final String name = method.getName();
+    String name = method.getName();
     if (!"readResolve".equals(name)) {
       return false;
     }
@@ -232,20 +232,20 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
     if (method.hasModifierProperty(PsiModifier.STATIC)) {
       return false;
     }
-    final PsiClass aClass = method.getContainingClass();
+    PsiClass aClass = method.getContainingClass();
     return !(aClass != null && !isSerializable(aClass, refClass));
   }
 
   private static boolean isSerializable(PsiClass aClass, @Nullable RefClass refClass) {
-    final PsiClass serializableClass = JavaPsiFacade.getInstance(aClass.getProject()).findClass("java.io" +
+    PsiClass serializableClass = JavaPsiFacade.getInstance(aClass.getProject()).findClass("java.io" +
                                                                                                   ".Serializable",
                                                                                                 aClass.getResolveScope());
     return serializableClass != null && isSerializable(aClass, refClass, serializableClass);
   }
 
   private static boolean isExternalizable(PsiClass aClass, RefClass refClass) {
-    final GlobalSearchScope scope = aClass.getResolveScope();
-    final PsiClass externalizableClass = JavaPsiFacade.getInstance(aClass.getProject()).findClass("java.io" +
+    GlobalSearchScope scope = aClass.getResolveScope();
+    PsiClass externalizableClass = JavaPsiFacade.getInstance(aClass.getProject()).findClass("java.io" +
                                                                                                     ".Externalizable", scope);
     return externalizableClass != null && isSerializable(aClass, refClass, externalizableClass);
   }
@@ -258,7 +258,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
       return true;
     }
     if (refClass != null) {
-      final Set<RefClass> subClasses = refClass.getSubClasses();
+      Set<RefClass> subClasses = refClass.getSubClasses();
       for (RefClass subClass : subClasses) {
         if (isSerializable(subClass.getElement(), subClass, serializableClass)) {
           return true;
@@ -280,9 +280,9 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
 
     globalContext.getRefManager().iterate(new RefJavaVisitor() {
       @Override
-      public void visitElement(final RefEntity refEntity) {
+      public void visitElement( RefEntity refEntity) {
         if (refEntity instanceof RefJavaElement) {
-          final RefElementImpl refElement = (RefElementImpl)refEntity;
+          RefElementImpl refElement = (RefElementImpl)refEntity;
           if (!refElement.isSuspicious()) {
             return;
           }
@@ -292,7 +292,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
           if (file == null) {
             return;
           }
-          final boolean isSuppressed = refElement.isSuppressed(getShortName(), ALTERNATIVE_ID);
+          boolean isSuppressed = refElement.isSuppressed(getShortName(), ALTERNATIVE_ID);
           if (isSuppressed || !globalContext.isToCheckFile(file, UnusedDeclarationInspectionBase.this)) {
             if (isSuppressed || !scope.contains(file)) {
               getEntryPointsManager().addEntryPoint(refElement, false);
@@ -330,7 +330,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
           final PsiSearchHelper helper = PsiSearchHelper.getInstance(refManager.getProject());
           refManager.iterate(new RefJavaVisitor() {
             @Override
-            public void visitElement(final RefEntity refEntity) {
+            public void visitElement( RefEntity refEntity) {
               if (refEntity instanceof RefClass && strictUnreferencedFilter.accepts((RefClass)refEntity)) {
                 findExternalClassReferences((RefClass)refEntity);
               }
@@ -342,17 +342,17 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
               }
             }
 
-            private void findExternalClassReferences(final RefClass refElement) {
-              final PsiClass psiClass = refElement.getElement();
+            private void findExternalClassReferences( RefClass refElement) {
+              PsiClass psiClass = refElement.getElement();
               String qualifiedName = psiClass != null ? psiClass.getQualifiedName() : null;
               if (qualifiedName != null) {
                 final GlobalSearchScope projectScope = GlobalSearchScope.projectScope(globalContext
                                                                                         .getProject());
-                final PsiNonJavaFileReferenceProcessor processor = (file, startOffset, endOffset) -> {
+                PsiNonJavaFileReferenceProcessor processor = (file, startOffset, endOffset) -> {
                   getEntryPointsManager().addEntryPoint(refElement, false);
                   return false;
                 };
-                final DelegatingGlobalSearchScope globalSearchScope = new DelegatingGlobalSearchScope
+                DelegatingGlobalSearchScope globalSearchScope = new DelegatingGlobalSearchScope
                   (projectScope) {
                   @Override
                   public boolean contains(VirtualFile file) {
@@ -361,12 +361,12 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
                 };
 
                 if (helper.processUsagesInNonJavaFiles(qualifiedName, processor, globalSearchScope)) {
-                  final PsiReference reference = ReferencesSearch.search(psiClass,
+                  PsiReference reference = ReferencesSearch.search(psiClass,
                                                                          globalSearchScope).findFirst();
                   if (reference != null) {
                     getEntryPointsManager().addEntryPoint(refElement, false);
                     for (PsiMethod method : psiClass.getMethods()) {
-                      final RefElement refMethod = refManager.getReference(method);
+                      RefElement refMethod = refManager.getReference(method);
                       if (refMethod != null) {
                         getEntryPointsManager().addEntryPoint(refMethod, false);
                       }
@@ -386,12 +386,12 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
 
   @SuppressWarnings("unchecked")
   public boolean isEntryPoint(RefElement owner, UnusedDeclarationInspectionState state) {
-    final PsiElement element = owner.getPsiElement();
+    PsiElement element = owner.getPsiElement();
     if (RefUtil.isImplicitUsage(element)) {
       return true;
     }
     if (element instanceof PsiModifierListOwner) {
-      final EntryPointsManager entryPointsManager = EntryPointsManager.getInstance(element.getProject());
+      EntryPointsManager entryPointsManager = EntryPointsManager.getInstance(element.getProject());
       if (entryPointsManager.isEntryPoint(element)) {
         return true;
       }
@@ -410,20 +410,20 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
 
   @SuppressWarnings("unchecked")
   public boolean isEntryPoint(PsiElement element, UnusedDeclarationInspectionState state) {
-    final Project project = element.getProject();
-    final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
+    Project project = element.getProject();
+    JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(project);
     if (element instanceof PsiMethod && state.isAddMainsEnabled() && PsiClassImplUtil.isMainOrPremainMethod((PsiMethod)
                                                                                                               element)) {
       return true;
     }
     if (element instanceof PsiClass) {
       PsiClass aClass = (PsiClass)element;
-      final PsiClass applet = psiFacade.findClass("java.applet.Applet", GlobalSearchScope.allScope(project));
+      PsiClass applet = psiFacade.findClass("java.applet.Applet", GlobalSearchScope.allScope(project));
       if (state.isAddAppletEnabled() && applet != null && aClass.isInheritor(applet, true)) {
         return true;
       }
 
-      final PsiClass servlet = psiFacade.findClass("javax.servlet.Servlet", GlobalSearchScope.allScope(project));
+      PsiClass servlet = psiFacade.findClass("javax.servlet.Servlet", GlobalSearchScope.allScope(project));
       if (state.isAddServletEnabled() && servlet != null && aClass.isInheritor(servlet, true)) {
         return true;
       }
@@ -432,7 +432,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
       }
     }
     if (element instanceof PsiModifierListOwner) {
-      final EntryPointsManager entryPointsManager = EntryPointsManager.getInstance(project);
+      EntryPointsManager entryPointsManager = EntryPointsManager.getInstance(project);
       if (entryPointsManager.isEntryPoint(element)) {
         return true;
       }
@@ -461,7 +461,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
 
     @Override
     public int getElementProblemCount(RefJavaElement refElement) {
-      final int problemCount = super.getElementProblemCount(refElement);
+      int problemCount = super.getElementProblemCount(refElement);
       if (problemCount > -1) {
         return problemCount;
       }
@@ -492,7 +492,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
         if (filter.accepts(refElement) && !myProcessedSuspicious.contains(refElement)) {
           refEntity.accept(new RefJavaVisitor() {
             @Override
-            public void visitField(final RefField refField) {
+            public void visitField( RefField refField) {
               myProcessedSuspicious.add(refField);
               PsiField psiField = refField.getElement();
               if (psiField != null && isSerializationImplicitlyUsedField(psiField)) {
@@ -508,7 +508,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
             }
 
             @Override
-            public void visitMethod(final RefMethod refMethod) {
+            public void visitMethod( RefMethod refMethod) {
               myProcessedSuspicious.add(refMethod);
               if (refMethod instanceof RefImplicitConstructor) {
                 visitClass(refMethod.getOwnerClass());
@@ -521,7 +521,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
                 }
                 else if (!refMethod.isExternalOverride() && !PsiModifier.PRIVATE.equals(refMethod
                                                                                           .getAccessModifier())) {
-                  for (final RefMethod derivedMethod : refMethod.getDerivedMethods()) {
+                  for ( RefMethod derivedMethod : refMethod.getDerivedMethods()) {
                     myProcessedSuspicious.add(derivedMethod);
                   }
 
@@ -532,7 +532,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
             }
 
             @Override
-            public void visitClass(final RefClass refClass) {
+            public void visitClass( RefClass refClass) {
               myProcessedSuspicious.add(refClass);
               if (!refClass.isAnonymous()) {
                 getJavaContext().enqueueDerivedClassesProcessor(
@@ -578,7 +578,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
                                                                                           refClass);
   }
 
-  private void enqueueMethodUsages(final RefMethod refMethod) {
+  private void enqueueMethodUsages( RefMethod refMethod) {
     if (refMethod.getSuperMethods().isEmpty()) {
       getJavaContext().enqueueMethodUsagesProcessor(refMethod, psiReference -> {
         getEntryPointsManager().addEntryPoint(refMethod, false);
@@ -613,7 +613,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
       @Override
       public void visitElement(RefEntity refEntity) {
         if (refEntity instanceof RefJavaElement) {
-          final RefJavaElementImpl refElement = (RefJavaElementImpl)refEntity;
+          RefJavaElementImpl refElement = (RefJavaElementImpl)refEntity;
           if (!context.isToCheckMember(refElement, UnusedDeclarationInspectionBase.this)) {
             return;
           }
@@ -701,7 +701,7 @@ public abstract class UnusedDeclarationInspectionBase extends GlobalInspectionTo
         ((RefClassImpl)refClass).setReachable(true);
         myInstantiatedClassesCount++;
 
-        final List<RefMethod> refMethods = refClass.getLibraryMethods();
+        List<RefMethod> refMethods = refClass.getLibraryMethods();
         for (RefMethod refMethod : refMethods) {
           refMethod.accept(this);
         }

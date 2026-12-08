@@ -36,7 +36,7 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
   protected TypeSelectorManagerImpl myTypeSelectorManager;
 
   public AbstractJavaInplaceIntroducer(
-    final Project project,
+    Project project,
     Editor editor,
     PsiExpression expr,
     PsiVariable localVariable,
@@ -57,15 +57,21 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
   @Override
   protected String[] suggestNames(boolean replaceAll, PsiVariable variable) {
     myTypeSelectorManager.setAllOccurrences(replaceAll);
-    final PsiType defaultType = myTypeSelectorManager.getTypeSelector().getSelectedType();
-    final String propertyName = variable != null
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType defaultType = myTypeSelectorManager.getTypeSelector().getSelectedType();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String propertyName = variable != null
       ? JavaCodeStyleManager.getInstance(myProject).variableNameToPropertyName(variable.getName(), VariableKind.LOCAL_VARIABLE)
       : null;
-    final String[] names = suggestNames(defaultType, propertyName);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String[] names = suggestNames(defaultType, propertyName);
     if (propertyName != null && names.length > 1) {
-      final JavaCodeStyleManager javaCodeStyleManager = JavaCodeStyleManager.getInstance(myProject);
-      final String paramName = javaCodeStyleManager.propertyNameToVariableName(propertyName, getVariableKind());
-      final int idx = ArrayUtil.find(names, paramName);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JavaCodeStyleManager javaCodeStyleManager = JavaCodeStyleManager.getInstance(myProject);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String paramName = javaCodeStyleManager.propertyNameToVariableName(propertyName, getVariableKind());
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int idx = ArrayUtil.find(names, paramName);
       if (idx > -1) {
         ArrayUtil.swap(names, 0, idx);
       }
@@ -82,7 +88,8 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
   @Override
   @RequiredUIAccess
   protected void correctExpression() {
-    final PsiElement parent = getExpr().getParent();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement parent = getExpr().getParent();
     if (parent instanceof PsiExpressionStatement && parent.getLastChild() instanceof PsiErrorElement) {
       myExpr = ((PsiExpressionStatement)Application.get().runWriteAction(
         (Computable<PsiElement>)() ->
@@ -100,7 +107,8 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
 
   @Override
   protected void restoreState(PsiVariable psiField) {
-    final SmartTypePointer typePointer = SmartTypePointerManager.getInstance(myProject).createSmartTypePointer(getType());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+SmartTypePointer typePointer = SmartTypePointerManager.getInstance(myProject).createSmartTypePointer(getType());
     super.restoreState(psiField);
     for (PsiExpression occurrence : myOccurrences) {
       if (!occurrence.isValid()) return;
@@ -126,9 +134,10 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
   }
 
   @RequiredReadAction
-  public static String[] appendUnresolvedExprName(String[] names, final PsiExpression expr) {
+  public static String[] appendUnresolvedExprName(String[] names, PsiExpression expr) {
     if (expr instanceof PsiReferenceExpression referenceExpression && referenceExpression.resolve() == null) {
-      final String name = expr.getText();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = expr.getText();
       if (PsiNameHelper.getInstance(expr.getProject()).isIdentifier(name, LanguageLevel.HIGHEST)) {
         names = ArrayUtil.mergeArrays(new String[]{name}, names);
       }
@@ -146,12 +155,15 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
   ) {
     if (exprText == null) return null;
     if (psiVariable == null || !psiVariable.isValid()) return null;
-    final PsiElement refVariableElement = containingFile.findElementAt(marker.getStartOffset());
-    final PsiElement refVariableElementParent = refVariableElement != null ? refVariableElement.getParent() : null;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement refVariableElement = containingFile.findElementAt(marker.getStartOffset());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement refVariableElementParent = refVariableElement != null ? refVariableElement.getParent() : null;
     PsiExpression expression = refVariableElement instanceof PsiKeyword && refVariableElementParent instanceof PsiNewExpression newExpression
       ? newExpression : PsiTreeUtil.getParentOfType(refVariableElement, PsiReferenceExpression.class);
     if (expression instanceof PsiReferenceExpression referenceExpression && !(expression.getParent() instanceof PsiMethodCallExpression)) {
-      final String referenceName = referenceExpression.getReferenceName();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String referenceName = referenceExpression.getReferenceName();
       if (referenceExpression.resolve() == psiVariable || Comparing.strEqual(psiVariable.getName(), referenceName)
         || Comparing.strEqual(exprText, referenceName)) {
         return (PsiExpression)expression.replace(elementFactory.createExpressionFromText(exprText, psiVariable));
@@ -161,7 +173,8 @@ public abstract class AbstractJavaInplaceIntroducer extends AbstractInplaceIntro
       expression = PsiTreeUtil.getParentOfType(refVariableElement, PsiExpression.class);
     }
     while (expression instanceof PsiReferenceExpression) {
-      final PsiElement parent = expression.getParent();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement parent = expression.getParent();
       if (parent instanceof PsiMethodCallExpression methodCallExpression) {
         if (parent.getText().equals(exprText)) return methodCallExpression;
       }

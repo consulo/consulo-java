@@ -6,7 +6,7 @@ public class LimitedScopeInnerClassInspection {
             public void run() {
             }
         }
-        final Runnable runnable = new MyRunnable();
+        Runnable runnable = new MyRunnable();
         runnable.run();
     }
 

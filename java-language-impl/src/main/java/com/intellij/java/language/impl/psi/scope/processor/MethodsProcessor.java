@@ -78,7 +78,7 @@ public abstract class MethodsProcessor extends ConflictFilterProcessor implement
 
 	public void obtainTypeArguments(PsiCallExpression callExpression)
 	{
-		final PsiType[] typeArguments = callExpression.getTypeArguments();
+		PsiType[] typeArguments = callExpression.getTypeArguments();
 		if(typeArguments.length > 0)
 		{
 			setTypeArguments(typeArguments);

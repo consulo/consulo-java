@@ -476,7 +476,7 @@ public class ExceptionUtil {
      */
     public static List<PsiClassType> getOwnUnhandledExceptions(PsiElement element) {
         if (element instanceof PsiEnumConstant) {
-            final PsiMethod method = ((PsiEnumConstant) element).resolveMethod();
+            PsiMethod method = ((PsiEnumConstant) element).resolveMethod();
             if (method != null) {
                 return getUnhandledExceptions(method, element, null, PsiSubstitutor.EMPTY);
             }

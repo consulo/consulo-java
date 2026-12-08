@@ -22,7 +22,7 @@ public final class JavaImplicitClassUtil {
   @Nullable
   public static PsiImplicitClass getImplicitClassFor(PsiElement file) {
     if (file instanceof PsiJavaFile) {
-      final PsiJavaFile javaFile = (PsiJavaFile)file;
+      PsiJavaFile javaFile = (PsiJavaFile)file;
       PsiClass[] classes = javaFile.getClasses();
       if (classes.length == 1 && classes[0] instanceof PsiImplicitClass) {
         return (PsiImplicitClass)classes[0];

@@ -17,14 +17,14 @@ public class StringLiteralEscaper<T extends PsiLanguageInjectionHost> extends Li
     }
 
     @Override
-    public boolean decode(final @NonNull TextRange rangeInsideHost, @NonNull StringBuilder outChars) {
+    public boolean decode( @NonNull TextRange rangeInsideHost, @NonNull StringBuilder outChars) {
         String subText = rangeInsideHost.substring(myHost.getText());
         outSourceOffsets = new int[subText.length() + 1];
         return PsiLiteralExpressionImpl.parseStringCharacters(subText, outChars, outSourceOffsets);
     }
 
     @Override
-    public int getOffsetInHost(int offsetInDecoded, final @NonNull TextRange rangeInsideHost) {
+    public int getOffsetInHost(int offsetInDecoded, @NonNull TextRange rangeInsideHost) {
         int result = offsetInDecoded < outSourceOffsets.length ? outSourceOffsets[offsetInDecoded] : -1;
         if (result == -1) {
             return -1;
@@ -46,7 +46,7 @@ public class StringLiteralEscaper<T extends PsiLanguageInjectionHost> extends Li
             int length = fragment.getTextLength();
             IElementType tokenType = fragment.getTokenType();
             if (tokenType == JavaTokenType.TEXT_BLOCK_TEMPLATE_BEGIN) {
-                final String text = fragment.getText();
+                String text = fragment.getText();
                 int startOffset = findBlockStart(text);
                 return startOffset < 0
                     ? new TextRange(0, length)
@@ -82,14 +82,14 @@ public class StringLiteralEscaper<T extends PsiLanguageInjectionHost> extends Li
             PsiLiteralExpression expression = (PsiLiteralExpression) myHost;
             int length = expression.getTextLength();
             if (expression.isTextBlock()) {
-                final String text = expression.getText();
+                String text = expression.getText();
                 int startOffset = findBlockStart(text);
                 return startOffset < 0
                     ? new TextRange(0, length)
                     : new TextRange(startOffset, length - (text.endsWith("\"\"\"") ? 3 : 0));
             }
             // avoid calling PsiLiteralExpression.getValue(): it allocates new string, it returns null for invalid escapes
-            final PsiType type = expression.getType();
+            PsiType type = expression.getType();
             boolean isQuoted = PsiTypes.charType().equals(type) || type != null && type.equalsToText(CommonClassNames.JAVA_LANG_STRING);
             return isQuoted ? new TextRange(1, Math.max(1, length - 1)) : TextRange.from(0, length);
         }
@@ -106,9 +106,9 @@ public class StringLiteralEscaper<T extends PsiLanguageInjectionHost> extends Li
         if (!text.startsWith("\"\"\"")) {
             return -1;
         }
-        final int length = text.length();
+        int length = text.length();
         for (int i = 3; i < length; i++) {
-            final char c = text.charAt(i);
+            char c = text.charAt(i);
             if (c == '\n') {
                 return i + 1;
             }

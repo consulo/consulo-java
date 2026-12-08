@@ -47,7 +47,7 @@ public class RunHotswapDialog extends OptionsDialog {
     super(project);
     myDisplayHangWarning = displayHangWarning;
     myPanel = new JPanel(new BorderLayout());
-    final List<SessionItem> items = new ArrayList<SessionItem>(sessions.size());
+    List<SessionItem> items = new ArrayList<SessionItem>(sessions.size());
     for (DebuggerSession session : sessions) {
       items.add(new SessionItem(session));
     }
@@ -113,7 +113,7 @@ public class RunHotswapDialog extends OptionsDialog {
       label.setIconTextGap(7);
     }
     if (myDisplayHangWarning) {
-      final JLabel warningLabel = new JLabel("WARNING! " + DebuggerBundle.message("hotswap.dialog.hang.warning"));
+      JLabel warningLabel = new JLabel("WARNING! " + DebuggerBundle.message("hotswap.dialog.hang.warning"));
       warningLabel.setUI(new MultiLineLabelUI());
       panel.add(warningLabel, BorderLayout.SOUTH);
     }
@@ -125,8 +125,8 @@ public class RunHotswapDialog extends OptionsDialog {
   }
 
   public Collection<DebuggerSession> getSessionsToReload() {
-    final List<SessionItem> markedElements = myElementsChooser.getMarkedElements();
-    final List<DebuggerSession>  sessions = new ArrayList<>(markedElements.size());
+    List<SessionItem> markedElements = myElementsChooser.getMarkedElements();
+    List<DebuggerSession>  sessions = new ArrayList<>(markedElements.size());
     for (SessionItem item : markedElements) {
       sessions.add(item.getSession());
     }

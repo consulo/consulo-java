@@ -71,14 +71,14 @@ public class GroupDisplayNameUtil {
   }
 
   public static LocalizeValue getGroupDisplayName(Class<?> aClass) {
-    final Package thisPackage = aClass.getPackage();
+    Package thisPackage = aClass.getPackage();
     assert thisPackage != null : "need package to determine group display name";
-    final String name = thisPackage.getName();
+    String name = thisPackage.getName();
     assert name != null :
       "inspection has default package, group display name cannot be determined";
-    final int index = name.lastIndexOf('.');
-    final String key = name.substring(index + 1);
-    final LocalizeValue groupDisplayName = packageGroupDisplayNameMap.get(key);
+    int index = name.lastIndexOf('.');
+    String key = name.substring(index + 1);
+    LocalizeValue groupDisplayName = packageGroupDisplayNameMap.get(key);
     assert groupDisplayName != null : "No display name found for " + key;
     return groupDisplayName;
   }

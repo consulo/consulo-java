@@ -17,7 +17,7 @@ class CastToConcreteClass {
   void foo(Object o) {
     CastToConcreteClass c = (CastToConcreteClass)o;
     CastToConcreteClass c2 = CastToConcreteClass.class.cast(o);
-    final Class<CastToConcreteClass> aClass = CastToConcreteClass.class;
-    final CastToConcreteClass c3 = aClass.cast(o);
+    Class<CastToConcreteClass> aClass = CastToConcreteClass.class;
+    CastToConcreteClass c3 = aClass.cast(o);
   }
 }

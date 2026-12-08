@@ -44,7 +44,7 @@ public class JavaFieldNameIndex extends StringStubIndexExtension<PsiField> {
   }
 
   @Override
-  public Collection<PsiField> get(final String s, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiField> get( String s, Project project, ProjectAwareSearchScope scope) {
     return super.get(s, project, new JavaSourceFilterScope(scope));
   }
 }

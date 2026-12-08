@@ -221,23 +221,23 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
     }
 
     @Nullable
-    private static ObjectReference getTargetExceptionWithStackTraceFilled(final EvaluationContextImpl evaluationContext, EvaluateException ex) {
-        final ObjectReference exceptionObj = ex.getExceptionFromTargetVM();
+    private static ObjectReference getTargetExceptionWithStackTraceFilled( EvaluationContextImpl evaluationContext, EvaluateException ex) {
+        ObjectReference exceptionObj = ex.getExceptionFromTargetVM();
         if (exceptionObj != null && evaluationContext != null) {
             try {
-                final ReferenceType refType = exceptionObj.referenceType();
-                final List<Method> methods = refType.methodsByName("getStackTrace", "()[Ljava/lang/StackTraceElement;");
+                ReferenceType refType = exceptionObj.referenceType();
+                List<Method> methods = refType.methodsByName("getStackTrace", "()[Ljava/lang/StackTraceElement;");
                 if (methods.size() > 0) {
-                    final DebugProcessImpl process = evaluationContext.getDebugProcess();
+                    DebugProcessImpl process = evaluationContext.getDebugProcess();
                     process.invokeMethod(evaluationContext, exceptionObj, methods.get(0), Collections.emptyList());
 
                     // print to console as well
 
-                    final Field traceField = refType.fieldByName("stackTrace");
-                    final Value trace = traceField != null ? exceptionObj.getValue(traceField) : null;
+                    Field traceField = refType.fieldByName("stackTrace");
+                    Value trace = traceField != null ? exceptionObj.getValue(traceField) : null;
                     if (trace instanceof ArrayReference) {
-                        final ArrayReference traceArray = (ArrayReference) trace;
-                        final Type componentType = ((ArrayType) traceArray.referenceType()).componentType();
+                        ArrayReference traceArray = (ArrayReference) trace;
+                        Type componentType = ((ArrayType) traceArray.referenceType()).componentType();
                         if (componentType instanceof ClassType) {
                             process.printToConsole(DebuggerUtils.getValueAsString(evaluationContext, exceptionObj));
                             process.printToConsole("\n");
@@ -359,9 +359,9 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
     private String calcIdLabel() {
         //translate only strings in quotes
         if (isShowIdLabel() && myValueReady) {
-            final Value value = getValue();
+            Value value = getValue();
             Renderer lastRenderer = getLastRenderer();
-            final EvaluationContextImpl evalContext = myStoredEvaluationContext;
+            EvaluationContextImpl evalContext = myStoredEvaluationContext;
             return evalContext != null && lastRenderer != null && !evalContext.getSuspendContext().isResumed() ? ((NodeRendererImpl) lastRenderer).getIdLabel(value, evalContext.getDebugProcess()) :
                 null;
         }
@@ -405,7 +405,7 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
 
     @Override
     public String setValueLabelFailed(EvaluateException e) {
-        final String label = setFailed(e);
+        String label = setFailed(e);
         setValueLabel(label);
         return label;
     }
@@ -596,12 +596,12 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
     public abstract PsiExpression getDescriptorEvaluation(DebuggerContext context) throws EvaluateException;
 
     public static String getIdLabel(ObjectReference objRef) {
-        final ClassRenderer classRenderer = NodeRendererSettings.getInstance().getClassRenderer();
+        ClassRenderer classRenderer = NodeRendererSettings.getInstance().getClassRenderer();
         if (objRef instanceof StringReference && !classRenderer.SHOW_STRINGS_TYPE) {
             return null;
         }
         StringBuilder buf = new StringBuilder();
-        final boolean showConcreteType = !classRenderer.SHOW_DECLARED_TYPE || (!(objRef instanceof StringReference) && !(objRef instanceof ClassObjectReference) && !isEnumConstant(objRef));
+        boolean showConcreteType = !classRenderer.SHOW_DECLARED_TYPE || (!(objRef instanceof StringReference) && !(objRef instanceof ClassObjectReference) && !isEnumConstant(objRef));
         if (showConcreteType || classRenderer.SHOW_OBJECT_ID) {
             //buf.append('{');
             if (showConcreteType) {
@@ -630,7 +630,7 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
         return buf.toString();
     }
 
-    private static boolean isEnumConstant(final ObjectReference objRef) {
+    private static boolean isEnumConstant( ObjectReference objRef) {
         try {
             Type type = objRef.type();
             return type instanceof ClassType && ((ClassType) type).isEnum();
@@ -674,11 +674,11 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
 
     @Override
     @Nullable
-    public ValueMarkup getMarkup(final DebugProcess debugProcess) {
-        final Value value = getValue();
+    public ValueMarkup getMarkup( DebugProcess debugProcess) {
+        Value value = getValue();
         if (value instanceof ObjectReference) {
-            final ObjectReference objRef = (ObjectReference) value;
-            final Map<ObjectReference, ValueMarkup> map = getMarkupMap(debugProcess);
+            ObjectReference objRef = (ObjectReference) value;
+            Map<ObjectReference, ValueMarkup> map = getMarkupMap(debugProcess);
             if (map != null) {
                 return map.get(objRef);
             }
@@ -687,12 +687,12 @@ public abstract class ValueDescriptorImpl extends NodeDescriptorImpl implements 
     }
 
     @Override
-    public void setMarkup(final DebugProcess debugProcess, @Nullable final ValueMarkup markup) {
-        final Value value = getValue();
+    public void setMarkup( DebugProcess debugProcess, @Nullable ValueMarkup markup) {
+        Value value = getValue();
         if (value instanceof ObjectReference) {
-            final Map<ObjectReference, ValueMarkup> map = getMarkupMap(debugProcess);
+            Map<ObjectReference, ValueMarkup> map = getMarkupMap(debugProcess);
             if (map != null) {
-                final ObjectReference objRef = (ObjectReference) value;
+                ObjectReference objRef = (ObjectReference) value;
                 if (markup != null) {
                     map.put(objRef, markup);
                 }

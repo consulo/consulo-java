@@ -145,7 +145,7 @@ public abstract class Breakpoint<P extends JavaBreakpointProperties> implements 
 	 * @param debuggerProcess the requesting process
 	 */
 	@Override
-	public abstract void processClassPrepare(DebugProcess debuggerProcess, final ReferenceType referenceType);
+	public abstract void processClassPrepare(DebugProcess debuggerProcess, ReferenceType referenceType);
 
 	public abstract String getDisplayName();
 
@@ -181,13 +181,13 @@ public abstract class Breakpoint<P extends JavaBreakpointProperties> implements 
 	@Nullable
 	public String getShortClassName()
 	{
-		final String className = getClassName();
+		String className = getClassName();
 		if(className == null)
 		{
 			return null;
 		}
 
-		final int dotIndex = className.lastIndexOf('.');
+		int dotIndex = className.lastIndexOf('.');
 		return dotIndex >= 0 && dotIndex + 1 < className.length() ? className.substring(dotIndex + 1) : className;
 	}
 
@@ -223,7 +223,7 @@ public abstract class Breakpoint<P extends JavaBreakpointProperties> implements 
 		debugProcess.getVirtualMachineProxy().classesByName(classToBeLoaded).stream().filter(ReferenceType::isPrepared).forEach(aList -> processClassPrepare(debugProcess, aList));
 	}
 
-	protected void createOrWaitPrepare(final DebugProcessImpl debugProcess, final SourcePosition classPosition)
+	protected void createOrWaitPrepare( DebugProcessImpl debugProcess, SourcePosition classPosition)
 	{
 		debugProcess.getRequestsManager().callbackOnPrepareClasses(this, classPosition);
 
@@ -275,7 +275,7 @@ public abstract class Breakpoint<P extends JavaBreakpointProperties> implements 
 			title = DebuggerBundle.message("title.error.evaluating.breakpoint.action");
 			runAction(evaluationContext, event);
 		}
-		catch(final EvaluateException ex)
+		catch( EvaluateException ex)
 		{
 			if(ApplicationManager.getApplication().isUnitTestMode())
 			{
@@ -341,7 +341,7 @@ public abstract class Breakpoint<P extends JavaBreakpointProperties> implements 
 		return Arrays.stream(getInstanceFilters()).anyMatch(instanceFilter -> instanceFilter.getId() == id);
 	}
 
-	public boolean evaluateCondition(final EvaluationContextImpl context, LocatableEvent event) throws EvaluateException
+	public boolean evaluateCondition( EvaluationContextImpl context, LocatableEvent event) throws EvaluateException
 	{
 		DebugProcessImpl debugProcess = context.getDebugProcess();
 		if(isCountFilterEnabled() && !isConditionEnabled())

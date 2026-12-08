@@ -52,7 +52,7 @@ public class PsiClassReferenceTypePointerFactory implements ClassTypePointerFact
       super(type);
       myProject = project;
 
-      final PsiJavaCodeReferenceElement reference = type.getReference();
+      PsiJavaCodeReferenceElement reference = type.getReference();
       mySmartPsiElementPointer = SmartPointerManager.getInstance(myProject).createSmartPsiElementPointer
         (reference);
       myReferenceText = reference.getText();
@@ -61,9 +61,9 @@ public class PsiClassReferenceTypePointerFactory implements ClassTypePointerFact
     @Override
     protected PsiClassReferenceType calcType() {
       PsiClassReferenceType myType = null;
-      final PsiJavaCodeReferenceElement referenceElement = (PsiJavaCodeReferenceElement)
+      PsiJavaCodeReferenceElement referenceElement = (PsiJavaCodeReferenceElement)
         mySmartPsiElementPointer.getElement();
-      final PsiElementFactory factory = JavaPsiFacade.getInstance(myProject).getElementFactory();
+      PsiElementFactory factory = JavaPsiFacade.getInstance(myProject).getElementFactory();
       if (referenceElement != null) {
         myType = (PsiClassReferenceType)factory.createType(referenceElement);
       }

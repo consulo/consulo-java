@@ -39,7 +39,7 @@ public class AllOverridingMethodsSearch extends ExtensibleQueryFactory<Pair<PsiM
     private final PsiClass myClass;
     private final SearchScope myScope;
 
-    public SearchParameters(final PsiClass aClass, SearchScope scope) {
+    public SearchParameters( PsiClass aClass, SearchScope scope) {
       myClass = aClass;
       myScope = scope;
     }
@@ -57,14 +57,14 @@ public class AllOverridingMethodsSearch extends ExtensibleQueryFactory<Pair<PsiM
     super(AllOverridingMethodsSearchExecutor.class);
   }
 
-  public static Query<Pair<PsiMethod, PsiMethod>> search(final PsiClass aClass, SearchScope scope) {
+  public static Query<Pair<PsiMethod, PsiMethod>> search( PsiClass aClass, SearchScope scope) {
     if (aClass.hasModifierProperty(PsiModifier.FINAL)) {
       return EmptyQuery.getEmptyQuery(); // Optimization
     }
     return INSTANCE.createUniqueResultsQuery(new SearchParameters(aClass, scope));
   }
 
-  public static Query<Pair<PsiMethod, PsiMethod>> search(final PsiClass aClass) {
+  public static Query<Pair<PsiMethod, PsiMethod>> search( PsiClass aClass) {
     return search(aClass, GlobalSearchScope.allScope(PsiUtilCore.getProjectInReadAction(aClass)));
   }
 }

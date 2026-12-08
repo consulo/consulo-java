@@ -92,9 +92,11 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
     @Nullable
     @RequiredReadAction
     private static String getExprText(PsiExpression expr, PsiLocalVariable localVariable) {
-        final String exprText = expr != null ? expr.getText() : null;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String exprText = expr != null ? expr.getText() : null;
         if (localVariable != null) {
-            final PsiExpression initializer = localVariable.getInitializer();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression initializer = localVariable.getInitializer();
             return initializer != null ? initializer.getText() : exprText;
         }
         else {
@@ -103,8 +105,10 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
     }
 
     private JPanel createRightPanel() {
-        final JPanel right = new JPanel(new GridBagLayout());
-        final GridBagConstraints rgc = new GridBagConstraints(
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JPanel right = new JPanel(new GridBagLayout());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+GridBagConstraints rgc = new GridBagConstraints(
             0, GridBagConstraints.RELATIVE, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL,
             JBUI.emptyInsets(), 0, 0
         );
@@ -118,7 +122,8 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
     }
 
     private JPanel createLeftPanel() {
-        final JPanel left = new JPanel(new GridBagLayout());
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+JPanel left = new JPanel(new GridBagLayout());
         myMoveToAnotherClassCb =
             new JCheckBox("Move to another class", JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_MOVE_TO_ANOTHER_CLASS);
         myMoveToAnotherClassCb.setMnemonic('m');
@@ -148,8 +153,9 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
     @Override
     @RequiredReadAction
     @RequiredUIAccess
-    protected PsiVariable createFieldToStartTemplateOn(final String[] names, final PsiType psiType) {
-        final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
+    protected PsiVariable createFieldToStartTemplateOn( String[] names, PsiType psiType) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
         return myProject.getApplication().runWriteAction((Computable<PsiField>) () -> {
 
             PsiField field = elementFactory.createFieldFromText(
@@ -158,11 +164,13 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
             );
             PsiUtil.setModifierProperty(field, PsiModifier.FINAL, true);
             PsiUtil.setModifierProperty(field, PsiModifier.STATIC, true);
-            final String visibility = getSelectedVisibility();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String visibility = getSelectedVisibility();
             if (visibility != null) {
                 PsiUtil.setModifierProperty(field, visibility, true);
             }
-            final PsiElement anchorElementIfAll = getAnchorElementIfAll();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement anchorElementIfAll = getAnchorElementIfAll();
             PsiElement finalAnchorElement;
             for (finalAnchorElement = anchorElementIfAll;
                  finalAnchorElement != null && finalAnchorElement.getParent() != myParentClass;
@@ -221,8 +229,10 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
             myProject.getApplication().invokeLater(() -> {
                 myEditor.putUserData(ACTIVE_INTRODUCE, InplaceIntroduceConstantPopup.this);
                 try {
-                    final IntroduceConstantHandlerImpl constantHandler = new IntroduceConstantHandlerImpl();
-                    final PsiLocalVariable localVariable = (PsiLocalVariable) getLocalVariable();
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+IntroduceConstantHandlerImpl constantHandler = new IntroduceConstantHandlerImpl();
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiLocalVariable localVariable = (PsiLocalVariable) getLocalVariable();
                     if (localVariable != null) {
                         constantHandler.invokeImpl(myProject, localVariable, myEditor);
                     }
@@ -270,7 +280,8 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
             @Override
             protected void run(Result result) throws Throwable {
                 if (getLocalVariable() != null) {
-                    final LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable =
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable =
                         new LocalToFieldHandler.IntroduceFieldRunnable(
                             false,
                             (PsiLocalVariable) getLocalVariable(),
@@ -282,7 +293,8 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
                     fieldRunnable.run();
                 }
                 else {
-                    final BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
+                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
                         new BaseExpressionToFieldHandler.ConvertToFieldRunnable(myExpr, settings, settings.getForcedType(),
                             myOccurrences, myOccurrenceManager,
                             getAnchorElementIfAll(), getAnchorElement(), myEditor, myParentClass

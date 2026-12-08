@@ -42,11 +42,11 @@ public class DirectClassInheritorsSearch extends ExtensibleQueryFactory<PsiClass
       myCheckInheritance = checkInheritance;
     }
 
-    public SearchParameters(final PsiClass aClass, SearchScope scope, final boolean includeAnonymous) {
+    public SearchParameters( PsiClass aClass, SearchScope scope, boolean includeAnonymous) {
       this(aClass, scope, includeAnonymous, true);
     }
 
-    public SearchParameters(final PsiClass aClass, final SearchScope scope) {
+    public SearchParameters( PsiClass aClass, SearchScope scope) {
       this(aClass, scope, true);
     }
 
@@ -71,20 +71,21 @@ public class DirectClassInheritorsSearch extends ExtensibleQueryFactory<PsiClass
     super(DirectClassInheritorsSearchExecutor.class);
   }
 
-  public static Query<PsiClass> search(final PsiClass aClass) {
+  public static Query<PsiClass> search( PsiClass aClass) {
     return search(aClass, GlobalSearchScope.allScope(aClass.getProject()));
   }
 
-  public static Query<PsiClass> search(final PsiClass aClass, SearchScope scope) {
+  public static Query<PsiClass> search( PsiClass aClass, SearchScope scope) {
     return INSTANCE.createUniqueResultsQuery(new SearchParameters(aClass, scope));
   }
 
-  public static Query<PsiClass> search(final PsiClass aClass, SearchScope scope, boolean includeAnonymous) {
+  public static Query<PsiClass> search( PsiClass aClass, SearchScope scope, boolean includeAnonymous) {
     return search(aClass, scope, includeAnonymous, true);
   }
 
-  public static Query<PsiClass> search(final PsiClass aClass, SearchScope scope, boolean includeAnonymous, final boolean checkInheritance) {
-    final Query<PsiClass> raw = INSTANCE.createUniqueResultsQuery(new SearchParameters(aClass, scope, includeAnonymous, checkInheritance));
+  public static Query<PsiClass> search( PsiClass aClass, SearchScope scope, boolean includeAnonymous, boolean checkInheritance) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Query<PsiClass> raw = INSTANCE.createUniqueResultsQuery(new SearchParameters(aClass, scope, includeAnonymous, checkInheritance));
 
     if (!includeAnonymous) {
       return new FilteredQuery<PsiClass>(raw, psiClass -> !(psiClass instanceof PsiAnonymousClass));

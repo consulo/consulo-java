@@ -110,7 +110,7 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
   public void updateByteCode(PsiElement element,
                              ByteCodeViewerComponent component,
                              Content content,
-                             final String byteCode) {
+                             String byteCode) {
     if (!StringUtil.isEmpty(byteCode)) {
       component.setText(byteCode, element);
     }
@@ -124,7 +124,7 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
 
   @Override
   protected void doUpdateComponent(PsiElement element, PsiElement originalElement, ByteCodeViewerComponent component) {
-    final Content content = myToolWindow.getContentManager().getSelectedContent();
+    Content content = myToolWindow.getContentManager().getSelectedContent();
     if (content != null && element != null) {
       updateByteCode(element, component, content);
     }
@@ -133,9 +133,9 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
 
   @Override
   protected void doUpdateComponent(Editor editor, PsiFile psiFile) {
-    final Content content = myToolWindow.getContentManager().getSelectedContent();
+    Content content = myToolWindow.getContentManager().getSelectedContent();
     if (content != null) {
-      final ByteCodeViewerComponent component = (ByteCodeViewerComponent)content.getComponent();
+      ByteCodeViewerComponent component = (ByteCodeViewerComponent)content.getComponent();
       PsiElement element = psiFile.findElementAt(editor.getCaretModel().getOffset());
       if (element != null) {
         updateByteCode(element, component, content);
@@ -148,8 +148,8 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
     doUpdateComponent(element, getByteCode(element));
   }
 
-  protected void doUpdateComponent(PsiElement element, final String newText) {
-    final Content content = myToolWindow.getContentManager().getSelectedContent();
+  protected void doUpdateComponent(PsiElement element, String newText) {
+    Content content = myToolWindow.getContentManager().getSelectedContent();
     if (content != null) {
       updateByteCode(element, (ByteCodeViewerComponent)content.getComponent(), content, newText);
     }
@@ -160,15 +160,15 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
     PsiClass containingClass = getContainingClass(psiElement);
     //todo show popup
     if (containingClass == null) return null;
-    final String classVMName = JVMNameUtil.getClassVMName(containingClass);
+    String classVMName = JVMNameUtil.getClassVMName(containingClass);
     if (classVMName == null) return null;
 
     Module module = ModuleUtilCore.findModuleForPsiElement(psiElement);
     if (module == null) {
-      final Project project = containingClass.getProject();
-      final PsiClass aClass = JavaPsiFacade.getInstance(project).findClass(classVMName, psiElement.getResolveScope());
+      Project project = containingClass.getProject();
+      PsiClass aClass = JavaPsiFacade.getInstance(project).findClass(classVMName, psiElement.getResolveScope());
       if (aClass != null) {
-        final VirtualFile virtualFile = PsiUtilCore.getVirtualFile(aClass);
+        VirtualFile virtualFile = PsiUtilCore.getVirtualFile(aClass);
         if (virtualFile != null && ProjectRootManager.getInstance(project).getFileIndex().isInLibraryClasses(virtualFile)) {
           try {
             return processClassFile(virtualFile.contentsToByteArray());
@@ -183,25 +183,25 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
     }
 
     try {
-      final PsiFile containingFile = containingClass.getContainingFile();
-      final VirtualFile virtualFile = containingFile.getVirtualFile();
+      PsiFile containingFile = containingClass.getContainingFile();
+      VirtualFile virtualFile = containingFile.getVirtualFile();
       if (virtualFile == null) return null;
-      final ModuleCompilerPathsManager compilerPathsManager = ModuleCompilerPathsManager.getInstance(module);
+      ModuleCompilerPathsManager compilerPathsManager = ModuleCompilerPathsManager.getInstance(module);
       String classPath;
       if (ProjectRootManager.getInstance(module.getProject()).getFileIndex().isInTestSourceContent(virtualFile)) {
-        final Path pathForTests = compilerPathsManager.getCompilerOutputPath(TestContentFolderTypeProvider.getInstance());
+        Path pathForTests = compilerPathsManager.getCompilerOutputPath(TestContentFolderTypeProvider.getInstance());
         if (pathForTests == null) return null;
         classPath = pathForTests.toString();
       }
       else {
-        final Path compilerOutputPath = compilerPathsManager.getCompilerOutputPath(ProductionContentFolderTypeProvider.getInstance());
+        Path compilerOutputPath = compilerPathsManager.getCompilerOutputPath(ProductionContentFolderTypeProvider.getInstance());
         if (compilerOutputPath == null) return null;
         classPath = compilerOutputPath.toString();
       }
 
       classPath += "/" + classVMName.replace('.', '/') + ".class";
 
-      final File classFile = new File(classPath);
+      File classFile = new File(classPath);
       if (!classFile.exists()) {
         LOG.info("search in: " + classPath);
         return null;
@@ -215,9 +215,9 @@ public class ByteCodeViewerManager extends DockablePopupManager<ByteCodeViewerCo
   }
 
   private static String processClassFile(byte[] bytes) {
-    final ClassReader classReader = new ClassReader(bytes);
-    final StringWriter writer = new StringWriter();
-    final PrintWriter printWriter = new PrintWriter(writer);
+    ClassReader classReader = new ClassReader(bytes);
+    StringWriter writer = new StringWriter();
+    PrintWriter printWriter = new PrintWriter(writer);
     try {
       classReader.accept(new TraceClassVisitor(null, new Textifier(), printWriter), 0);
     }

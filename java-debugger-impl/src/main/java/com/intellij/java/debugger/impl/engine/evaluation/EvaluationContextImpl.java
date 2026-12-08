@@ -100,7 +100,7 @@ public final class EvaluationContextImpl implements EvaluationContext
 	@Override
 	public EvaluationContextImpl createEvaluationContext(Value value)
 	{
-		final EvaluationContextImpl copy = new EvaluationContextImpl(getSuspendContext(), getFrameProxy(), value);
+		EvaluationContextImpl copy = new EvaluationContextImpl(getSuspendContext(), getFrameProxy(), value);
 		copy.setAutoLoadClasses(myAutoLoadClasses);
 		return copy;
 	}
@@ -138,7 +138,7 @@ public final class EvaluationContextImpl implements EvaluationContext
 		return copy;
 	}
 
-	public void setAutoLoadClasses(final boolean autoLoadClasses)
+	public void setAutoLoadClasses( boolean autoLoadClasses)
 	{
 		myAutoLoadClasses = autoLoadClasses;
 	}

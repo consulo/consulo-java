@@ -80,7 +80,8 @@ public abstract class LightDaemonAnalyzerTestCase extends LightCodeInsightTestCa
   }
 
   protected void doTestNewInference(String filePath, boolean checkWarnings, boolean checkInfos) {
-    final PsiResolveHelperImpl helper = (PsiResolveHelperImpl)JavaPsiFacade.getInstance(LightPlatformTestCase.getProject()).getResolveHelper();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiResolveHelperImpl helper = (PsiResolveHelperImpl)JavaPsiFacade.getInstance(LightPlatformTestCase.getProject()).getResolveHelper();
     //helper.setTestHelper(new PsiGraphInferenceHelper(getPsiManager()));
     try {
       configureByFile(filePath);

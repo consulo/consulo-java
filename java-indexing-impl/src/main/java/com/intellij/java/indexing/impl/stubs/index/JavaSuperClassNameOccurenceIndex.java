@@ -46,7 +46,7 @@ public class JavaSuperClassNameOccurenceIndex extends StringStubIndexExtension<P
   }
 
   @Override
-  public Collection<PsiReferenceList> get(final String s, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiReferenceList> get( String s, Project project, ProjectAwareSearchScope scope) {
     return super.get(s, project, new JavaSourceFilterScope(scope));
   }
 

@@ -36,7 +36,8 @@ public class AbstractExpectedPatterns
 	{
 		for(int i = 0; i < patterns.size(); i++)
 		{
-			final Matcher matcher = ((Pattern) patterns.get(i)).matcher(message);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Matcher matcher = ((Pattern) patterns.get(i)).matcher(message);
 			if(matcher.matches())
 			{
 				return new ComparisonFailureData(matcher.group(1).replaceAll("\\\\n", "\n"), matcher.group(2).replaceAll("\\\\n", "\n"));

@@ -49,11 +49,11 @@ public class AnnotationConstantValue extends ConstantValue {
 
   public AnnotationConstantValue(DataInput in) throws IOException {
     myQName = in.readInt();
-    final int size = in.readInt();
+    int size = in.readInt();
     myMemberValues = new AnnotationNameValuePair[size];
     for (int idx = 0; idx < myMemberValues.length; idx++) {
-      final int name = in.readInt();
-      final ConstantValue constantValue = MemberInfoExternalizer.loadConstantValue(in);
+      int name = in.readInt();
+      ConstantValue constantValue = MemberInfoExternalizer.loadConstantValue(in);
       myMemberValues[idx] = new AnnotationNameValuePair(name, constantValue);
     }
   }
@@ -62,7 +62,7 @@ public class AnnotationConstantValue extends ConstantValue {
     out.writeInt(myQName);
     out.writeInt(myMemberValues.length);
     for (int idx = 0; idx < myMemberValues.length; idx++) {
-      final AnnotationNameValuePair nameValuePair = myMemberValues[idx];
+      AnnotationNameValuePair nameValuePair = myMemberValues[idx];
       out.writeInt(nameValuePair.getName());
       MemberInfoExternalizer.saveConstantValue(out, nameValuePair.getValue());
     }

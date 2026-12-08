@@ -379,7 +379,7 @@ public final class HardcodedContracts {
       return Collections.emptyList();
     }
 
-    final int paramCount = method.getParameterList().getParametersCount();
+    int paramCount = method.getParameterList().getParametersCount();
     String className = owner.getQualifiedName();
     if (className == null) return Collections.emptyList();
 

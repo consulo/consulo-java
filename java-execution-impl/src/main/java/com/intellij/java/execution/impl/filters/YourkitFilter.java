@@ -53,31 +53,31 @@ public class YourkitFilter implements Filter {
 
   private static final Pattern PATTERN = Pattern.compile("\\s*(\\w*)\\(\\):(-?\\d*), (\\w*\\.java)\\n");
 
-  public YourkitFilter(final Project project) {
+  public YourkitFilter( Project project) {
     myProject = project;
   }
 
-  public Result applyFilter(final String line, final int entireLength) {
+  public Result applyFilter( String line, int entireLength) {
     if (!line.endsWith(".java\n")) {
       return null;
     }
 
     try {
-      final Matcher matcher = PATTERN.matcher(line);
+      Matcher matcher = PATTERN.matcher(line);
       if (matcher.matches()) {
-        final String method = matcher.group(1);
-        final int lineNumber = Integer.parseInt(matcher.group(2));
-        final String fileName = matcher.group(3);
+        String method = matcher.group(1);
+        int lineNumber = Integer.parseInt(matcher.group(2));
+        String fileName = matcher.group(3);
 
-        final int textStartOffset = entireLength - line.length();
+        int textStartOffset = entireLength - line.length();
 
-        final PsiShortNamesCache cache = PsiShortNamesCache.getInstance(myProject);
-        final PsiFile[] psiFiles = cache.getFilesByName(fileName);
+        PsiShortNamesCache cache = PsiShortNamesCache.getInstance(myProject);
+        PsiFile[] psiFiles = cache.getFilesByName(fileName);
 
         if (psiFiles.length == 0) return null;
 
 
-        final HyperlinkInfo info = psiFiles.length == 1
+        HyperlinkInfo info = psiFiles.length == 1
           ? new OpenFileHyperlinkInfo(myProject, psiFiles[0].getVirtualFile(), lineNumber - 1)
           : new MyHyperlinkInfo(psiFiles);
 
@@ -93,21 +93,21 @@ public class YourkitFilter implements Filter {
   private static class MyHyperlinkInfo implements HyperlinkInfo {
     private final PsiFile[] myPsiFiles;
 
-    public MyHyperlinkInfo(final PsiFile[] psiFiles) {
+    public MyHyperlinkInfo( PsiFile[] psiFiles) {
       myPsiFiles = psiFiles;
     }
 
     @RequiredUIAccess
-    public void navigate(final Project project) {
+    public void navigate( Project project) {
       DefaultPsiElementListCellRenderer renderer = new DefaultPsiElementListCellRenderer();
 
-      final JList<PsiFile> list = new JBList<>(myPsiFiles);
+      JList<PsiFile> list = new JBList<>(myPsiFiles);
       list.setCellRenderer(renderer);
 
-      final AWTPopupChooserBuilder builder = ((AWTPopupFactory) JBPopupFactory.getInstance()).createListPopupBuilder(list);
+      AWTPopupChooserBuilder builder = ((AWTPopupFactory) JBPopupFactory.getInstance()).createListPopupBuilder(list);
       renderer.installSpeedSearch(builder);
 
-      final Runnable runnable = () -> {
+      Runnable runnable = () -> {
         int[] ids = list.getSelectedIndices();
         if (ids == null || ids.length == 0) return;
         Object[] selectedElements = list.getSelectedValues();
@@ -119,7 +119,7 @@ public class YourkitFilter implements Filter {
         }
       };
 
-      final Editor editor = DataManager.getInstance().getDataContext().getData(Editor.KEY);
+      Editor editor = DataManager.getInstance().getDataContext().getData(Editor.KEY);
 
       JBPopup popup = builder.setItemChoosenCallback(runnable).
           setTitle("Choose file").
@@ -131,15 +131,15 @@ public class YourkitFilter implements Filter {
 
   private static class DefaultPsiElementListCellRenderer extends PsiElementListCellRenderer<PsiFile> {
     @RequiredReadAction
-    public String getElementText(final PsiFile element) {
+    public String getElementText( PsiFile element) {
       return element.getContainingFile().getName();
     }
 
     @Nullable
-    protected String getContainerText(final PsiFile element, final String name) {
-      final PsiDirectory parent = element.getParent();
+    protected String getContainerText( PsiFile element, String name) {
+      PsiDirectory parent = element.getParent();
       if (parent == null) return null;
-      final PsiJavaPackage psiPackage = JavaDirectoryService.getInstance().getPackage(parent);
+      PsiJavaPackage psiPackage = JavaDirectoryService.getInstance().getPackage(parent);
       if (psiPackage == null) return null;
       return "(" + psiPackage.getQualifiedName() + ")";
     }

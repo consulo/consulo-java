@@ -263,18 +263,18 @@ public class ManifestFileUtil {
 
     @Nullable
     @RequiredUIAccess
-    public static VirtualFile createManifestFile(VirtualFile directory, final Project project) {
+    public static VirtualFile createManifestFile(VirtualFile directory, Project project) {
         UIAccess.assertIsUIThread();
-        final SimpleReference<IOException> exc = SimpleReference.create(null);
-        final VirtualFile file = WriteAction.compute(() -> {
+        SimpleReference<IOException> exc = SimpleReference.create(null);
+        VirtualFile file = WriteAction.compute(() -> {
             VirtualFile dir = directory;
             try {
                 if (!dir.getName().equals(MANIFEST_DIR_NAME)) {
                     dir = VirtualFileUtil.createDirectoryIfMissing(dir, MANIFEST_DIR_NAME);
                 }
-                final VirtualFile f = dir.createChildData(ManifestFileUtil.class, MANIFEST_FILE_NAME);
+                VirtualFile f = dir.createChildData(ManifestFileUtil.class, MANIFEST_FILE_NAME);
                 try (OutputStream output = f.getOutputStream(ManifestFileUtil.class)) {
-                    final Manifest manifest = new Manifest();
+                    Manifest manifest = new Manifest();
                     ManifestBuilder.setVersionAttribute(manifest.getMainAttributes());
                     manifest.write(output);
                 }
@@ -286,7 +286,7 @@ public class ManifestFileUtil {
             }
         });
 
-        final IOException exception = exc.get();
+        IOException exception = exc.get();
         if (exception != null) {
             LOGGER.info(exception);
             Messages.showErrorDialog(project, exception.getMessage(), CommonLocalize.titleError().get());

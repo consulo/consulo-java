@@ -189,13 +189,13 @@ public abstract class SuspendContextImpl extends XSuspendContext implements Susp
     }
 
     public void keep(ObjectReference reference) {
-        final boolean added = myKeptReferences.add(reference);
+        boolean added = myKeptReferences.add(reference);
         if (added) {
             DebuggerUtilsEx.disableCollection(reference);
         }
     }
 
-    public final void postponeCommand(final SuspendContextCommandImpl command) {
+    public final void postponeCommand( SuspendContextCommandImpl command) {
         if (!isResumed()) {
             // Important! when postponing increment the holds counter, so that the action is not released too early.
             // This will ensure that the counter becomes zero only when the command is actually executed or canceled

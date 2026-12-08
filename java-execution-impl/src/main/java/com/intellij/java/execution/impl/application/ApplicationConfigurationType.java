@@ -87,14 +87,14 @@ public class ApplicationConfigurationType implements ConfigurationType {
     public static PsiClass getMainClass(PsiElement element) {
         while (element != null) {
             if (element instanceof PsiClass) {
-                final PsiClass aClass = (PsiClass)element;
+                PsiClass aClass = (PsiClass)element;
                 if (PsiMethodUtil.findMainInClass(aClass) != null) {
                     return aClass;
                 }
             }
             else if (element instanceof PsiJavaFile) {
-                final PsiJavaFile javaFile = (PsiJavaFile)element;
-                final PsiClass[] classes = javaFile.getClasses();
+                PsiJavaFile javaFile = (PsiJavaFile)element;
+                PsiClass[] classes = javaFile.getClasses();
                 for (PsiClass aClass : classes) {
                     if (PsiMethodUtil.findMainInClass(aClass) != null) {
                         return aClass;

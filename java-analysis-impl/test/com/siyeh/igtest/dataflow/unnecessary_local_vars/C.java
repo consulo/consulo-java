@@ -38,7 +38,7 @@ class C {
   }
 
   public int bar2() throws Exception{
-    final Exception b = new Exception();
+    Exception b = new Exception();
     throw b;
   }
 
@@ -50,9 +50,9 @@ class C {
   }
 
   public int bazoom() {
-    final int i = foo();
+    int i = foo();
     bar();
-    final int value = i;
+    int value = i;
     System.out.println(value);
     return 3;
   }

@@ -20,7 +20,7 @@ public final class StreamApiUtil {
   }
 
   public static boolean isProducerStreamCall(PsiMethodCallExpression expression) {
-    final PsiMethod method = expression.resolveMethod();
+    PsiMethod method = expression.resolveMethod();
 
     return (method != null && method.hasModifierProperty(PsiModifier.STATIC)) ||
            checkStreamCall(expression, false, true);
@@ -37,9 +37,9 @@ public final class StreamApiUtil {
   private static boolean checkStreamCall(PsiMethodCallExpression expression,
                                          boolean mustReceiverBeStream,
                                          boolean mustResultBeStream) {
-    final PsiMethod method = expression.resolveMethod();
+    PsiMethod method = expression.resolveMethod();
     if (method != null && mustResultBeStream == isStreamType(expression.getType())) {
-      final PsiElement methodClass = method.getParent();
+      PsiElement methodClass = method.getParent();
       if (methodClass instanceof PsiClass) {
         if (mustReceiverBeStream && method.hasModifier(JvmModifier.STATIC)) return false;
         return mustReceiverBeStream == isStreamType((PsiClass)methodClass);

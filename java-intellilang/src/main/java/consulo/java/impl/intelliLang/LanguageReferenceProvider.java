@@ -40,17 +40,17 @@ public class LanguageReferenceProvider extends PsiReferenceContributor {
     registrar.registerReferenceProvider(
       literalExpression().annotationParam(StandardPatterns.string().with(new PatternCondition<String>("isLanguageAnnotation") {
         @Override
-        public boolean accepts(final String s, final ProcessingContext context) {
+        public boolean accepts( String s, ProcessingContext context) {
           return Comparing.equal(configuration.getAdvancedConfiguration().getLanguageAnnotationClass(), s);
         }
       }), "value").and(literalExpression().with(new PatternCondition<PsiLiteralExpression>("isStringLiteral") {
         @Override
-        public boolean accepts(final PsiLiteralExpression expression, final ProcessingContext context) {
+        public boolean accepts( PsiLiteralExpression expression, ProcessingContext context) {
           return PsiUtilEx.isStringOrCharacterLiteral(expression);
         }
       })), new PsiReferenceProvider() {
         @Override
-        public PsiReference[] getReferencesByElement(final PsiElement element, final ProcessingContext context) {
+        public PsiReference[] getReferencesByElement( PsiElement element, ProcessingContext context) {
           return new PsiReference[]{new LanguageReference((PsiLiteralExpression)element)};
         }
       });

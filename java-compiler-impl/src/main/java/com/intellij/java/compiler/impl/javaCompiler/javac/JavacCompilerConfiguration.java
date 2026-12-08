@@ -39,7 +39,7 @@ import jakarta.inject.Singleton;
 @ServiceImpl
 public class JavacCompilerConfiguration implements PersistentStateComponent<JpsJavaCompilerOptions> {
   public static JpsJavaCompilerOptions getInstance(Project project) {
-    final JavacCompilerConfiguration service = project.getInstance(JavacCompilerConfiguration.class);
+    JavacCompilerConfiguration service = project.getInstance(JavacCompilerConfiguration.class);
     return service.mySettings;
   }
 

@@ -45,20 +45,20 @@ public class JavaRunConfigurationModule extends RunConfigurationModule {
 
   private final boolean myClassesInLibraries;
 
-  public JavaRunConfigurationModule(final Project project, final boolean classesInLibs) {
+  public JavaRunConfigurationModule( Project project, boolean classesInLibs) {
     super(project);
 
     myClassesInLibraries = classesInLibs;
   }
 
   @Nullable
-  public PsiClass findClass(final String qualifiedName) {
+  public PsiClass findClass( String qualifiedName) {
     if (qualifiedName == null) return null;
     return JavaExecutionUtil.findMainClass(getProject(), qualifiedName, getSearchScope());
   }
 
   public GlobalSearchScope getSearchScope() {
-    final Module module = getModule();
+    Module module = getModule();
     if (module != null) {
       return myClassesInLibraries ? GlobalSearchScope.moduleRuntimeScope(module, true) : GlobalSearchScope.moduleWithDependenciesScope(module);
     }
@@ -66,12 +66,12 @@ public class JavaRunConfigurationModule extends RunConfigurationModule {
   }
 
   @RequiredReadAction
-  public static Collection<Module> getModulesForClass(final Project project, final @Nullable String className) {
+  public static Collection<Module> getModulesForClass( Project project, @Nullable String className) {
     if (project.isDefault() || StringUtil.isEmpty(className)) return Arrays.asList(ModuleManager.getInstance(project).getModules());
     PsiDocumentManager.getInstance(project).commitAllDocuments();
-    final PsiClass[] possibleClasses = JavaPsiFacade.getInstance(project).findClasses(className, GlobalSearchScope.projectScope(project));
+    PsiClass[] possibleClasses = JavaPsiFacade.getInstance(project).findClasses(className, GlobalSearchScope.projectScope(project));
 
-    final Set<Module> modules = new HashSet<>();
+    Set<Module> modules = new HashSet<>();
     for (PsiClass aClass : possibleClasses) {
       Module module = ModuleUtilCore.findModuleForPsiElement(aClass);
       if (module != null) {
@@ -81,7 +81,7 @@ public class JavaRunConfigurationModule extends RunConfigurationModule {
     if (modules.isEmpty()) {
       return Arrays.asList(ModuleManager.getInstance(project).getModules());
     } else {
-      final Set<Module> result = new HashSet<>();
+      Set<Module> result = new HashSet<>();
       for (Module module : modules) {
         ModuleUtilCore.collectModulesDependsOn(module, result);
       }
@@ -89,21 +89,21 @@ public class JavaRunConfigurationModule extends RunConfigurationModule {
     }
   }
 
-  public PsiClass findNotNullClass(final String className) throws RuntimeConfigurationWarning {
-    final PsiClass psiClass = findClass(className);
+  public PsiClass findNotNullClass( String className) throws RuntimeConfigurationWarning {
+    PsiClass psiClass = findClass(className);
     if (psiClass == null) {
       throw new RuntimeConfigurationWarning(ExecutionLocalize.classNotFoundInModuleErrorMessage(className, getModuleName()));
     }
     return psiClass;
   }
 
-  public PsiClass checkModuleAndClassName(final String className, final String expectedClassMessage) throws RuntimeConfigurationException {
+  public PsiClass checkModuleAndClassName( String className, String expectedClassMessage) throws RuntimeConfigurationException {
     checkForWarning();
     return checkClassName(className, expectedClassMessage);
   }
 
 
-  public PsiClass checkClassName(final String className, final String errorMessage) throws RuntimeConfigurationException {
+  public PsiClass checkClassName( String className, String errorMessage) throws RuntimeConfigurationException {
     if (className == null || className.length() == 0) {
       throw new RuntimeConfigurationError(errorMessage);
     }

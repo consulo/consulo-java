@@ -87,7 +87,7 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
         if (myProject == null) {
             myProject = JavaDebuggerSupport.getContextProjectForEditorFieldsInDebuggerConfigurables();
         }
-        final JPanel panel = new JPanel(new GridBagLayout());
+        JPanel panel = new JPanel(new GridBagLayout());
 
         myCbAutoscroll = new JCheckBox(DebuggerBundle.message("label.base.renderer.configurable.autoscroll"));
         myCbShowSyntheticFields = new JCheckBox(DebuggerBundle.message("label.base.renderer.configurable.show.synthetic.fields"));
@@ -121,7 +121,7 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
         myCbEnableToString.addItemListener(new ItemListener() {
             @Override
             public void itemStateChanged(ItemEvent e) {
-                final boolean enabled = myCbEnableToString.isSelected();
+                boolean enabled = myCbEnableToString.isSelected();
                 myRbAllThatOverride.setEnabled(enabled);
                 myRbFromList.setEnabled(enabled);
                 myToStringFilterEditor.setEnabled(enabled && myRbFromList.isSelected());
@@ -137,7 +137,7 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
         panel.add(myCbAutoscroll, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(4, 0, 0, 0), 0, 0));
 
 
-        final JPanel showPanel = new JPanel(new GridBagLayout());
+        JPanel showPanel = new JPanel(new GridBagLayout());
         showPanel.setBorder(IdeBorderFactory.createTitledBorder("Show", true));
 
         showPanel.add(myCbShowDeclaredType, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 0.0, 0.0, GridBagConstraints.WEST, GridBagConstraints.NONE, new Insets(0, 0, 0, 0), 0, 0));
@@ -176,14 +176,14 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
     @RequiredUIAccess
     @Override
     public void apply() {
-        final ViewsGeneralSettings generalSettings = ViewsGeneralSettings.getInstance();
-        final NodeRendererSettings rendererSettings = NodeRendererSettings.getInstance();
+        ViewsGeneralSettings generalSettings = ViewsGeneralSettings.getInstance();
+        NodeRendererSettings rendererSettings = NodeRendererSettings.getInstance();
 
         generalSettings.AUTOSCROLL_TO_NEW_LOCALS = myCbAutoscroll.isSelected();
         rendererSettings.setAlternateCollectionViewsEnabled(myCbEnableAlternateViews.isSelected());
         generalSettings.HIDE_NULL_ARRAY_ELEMENTS = myCbHideNullArrayElements.isSelected();
 
-        final ClassRenderer classRenderer = rendererSettings.getClassRenderer();
+        ClassRenderer classRenderer = rendererSettings.getClassRenderer();
         classRenderer.SHOW_SYNTHETICS = myCbShowSyntheticFields.isSelected();
         classRenderer.SHOW_VAL_FIELDS_AS_LOCAL_VARIABLES = myCbShowValFieldsAsLocalVariables.isSelectedWhenSelectable();
         classRenderer.SHOW_DECLARED_TYPE = myCbShowDeclaredType.isSelected();
@@ -191,7 +191,7 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
         classRenderer.SHOW_OBJECT_ID = myCbShowObjectId.isSelected();
         classRenderer.SHOW_STRINGS_TYPE = myCbShowStringsType.isSelected();
 
-        final ToStringRenderer toStringRenderer = rendererSettings.getToStringRenderer();
+        ToStringRenderer toStringRenderer = rendererSettings.getToStringRenderer();
         toStringRenderer.setEnabled(myCbEnableToString.isSelected());
         toStringRenderer.setUseClassFilters(myRbFromList.isSelected());
         toStringRenderer.setClassFilters(myToStringFilterEditor.getFilters());
@@ -205,8 +205,8 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
     @RequiredUIAccess
     @Override
     public void reset() {
-        final ViewsGeneralSettings generalSettings = ViewsGeneralSettings.getInstance();
-        final NodeRendererSettings rendererSettings = NodeRendererSettings.getInstance();
+        ViewsGeneralSettings generalSettings = ViewsGeneralSettings.getInstance();
+        NodeRendererSettings rendererSettings = NodeRendererSettings.getInstance();
 
         myCbAutoscroll.setSelected(generalSettings.AUTOSCROLL_TO_NEW_LOCALS);
         myCbHideNullArrayElements.setSelected(generalSettings.HIDE_NULL_ARRAY_ELEMENTS);
@@ -224,9 +224,9 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
         myCbShowObjectId.setSelected(classRenderer.SHOW_OBJECT_ID);
         myCbShowStringsType.setSelected(classRenderer.SHOW_STRINGS_TYPE);
 
-        final ToStringRenderer toStringRenderer = rendererSettings.getToStringRenderer();
-        final boolean toStringEnabled = toStringRenderer.isEnabled();
-        final boolean useClassFilters = toStringRenderer.isUseClassFilters();
+        ToStringRenderer toStringRenderer = rendererSettings.getToStringRenderer();
+        boolean toStringEnabled = toStringRenderer.isEnabled();
+        boolean useClassFilters = toStringRenderer.isUseClassFilters();
         myCbEnableToString.setSelected(toStringEnabled);
         myRbAllThatOverride.setSelected(!useClassFilters);
         myRbFromList.setSelected(useClassFilters);
@@ -255,10 +255,10 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
         //  return true;
         //}
 
-        final NodeRendererSettings rendererSettings = NodeRendererSettings.getInstance();
+        NodeRendererSettings rendererSettings = NodeRendererSettings.getInstance();
 
-        final ClassRenderer classRenderer = rendererSettings.getClassRenderer();
-        final boolean isClassRendererModified =
+        ClassRenderer classRenderer = rendererSettings.getClassRenderer();
+        boolean isClassRendererModified =
             (classRenderer.SHOW_SYNTHETICS != myCbShowSyntheticFields.isSelected()) ||
                 (classRenderer.SHOW_VAL_FIELDS_AS_LOCAL_VARIABLES != myCbShowValFieldsAsLocalVariables.isSelectedWhenSelectable()) ||
                 (classRenderer.SHOW_DECLARED_TYPE != myCbShowDeclaredType.isSelected()) ||
@@ -270,8 +270,8 @@ public class DebuggerDataViewsConfigurable implements SearchableConfigurable {
             return true;
         }
 
-        final ToStringRenderer toStringRenderer = rendererSettings.getToStringRenderer();
-        final boolean isToStringRendererModified = (toStringRenderer.isEnabled() != myCbEnableToString.isSelected()) ||
+        ToStringRenderer toStringRenderer = rendererSettings.getToStringRenderer();
+        boolean isToStringRendererModified = (toStringRenderer.isEnabled() != myCbEnableToString.isSelected()) ||
             (toStringRenderer.isUseClassFilters() != myRbFromList.isSelected()) ||
             (!DebuggerUtilsEx.filterEquals(toStringRenderer.getClassFilters(), myToStringFilterEditor.getFilters()));
         if (isToStringRendererModified) {

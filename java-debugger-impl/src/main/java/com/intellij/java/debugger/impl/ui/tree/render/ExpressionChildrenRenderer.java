@@ -69,17 +69,17 @@ public class ExpressionChildrenRenderer extends TypeRenderer implements Children
         return clone;
     }
 
-    public void buildChildren(final Value value, final ChildrenBuilder builder, final EvaluationContext evaluationContext) {
-        final NodeManager nodeManager = builder.getNodeManager();
+    public void buildChildren( Value value, ChildrenBuilder builder, EvaluationContext evaluationContext) {
+        NodeManager nodeManager = builder.getNodeManager();
 
         try {
-            final ValueDescriptor parentDescriptor = builder.getParentDescriptor();
-            final Value childrenValue = evaluateChildren(evaluationContext.createEvaluationContext(value), parentDescriptor);
+            ValueDescriptor parentDescriptor = builder.getParentDescriptor();
+            Value childrenValue = evaluateChildren(evaluationContext.createEvaluationContext(value), parentDescriptor);
 
             NodeRenderer renderer = getChildrenRenderer(childrenValue, parentDescriptor);
             renderer.buildChildren(childrenValue, builder, evaluationContext);
         }
-        catch (final EvaluateException e) {
+        catch ( EvaluateException e) {
             List<DebuggerTreeNode> errorChildren = new ArrayList<>();
             errorChildren.add(nodeManager.createMessageNode(LocalizeValue.join(
                     JavaDebuggerLocalize.errorUnableToEvaluateExpression(),
@@ -105,7 +105,7 @@ public class ExpressionChildrenRenderer extends TypeRenderer implements Children
     }
 
     private Value evaluateChildren(EvaluationContext context, NodeDescriptor descriptor) throws EvaluateException {
-        final ExpressionEvaluator evaluator = myChildrenExpression.getEvaluator(context.getProject());
+        ExpressionEvaluator evaluator = myChildrenExpression.getEvaluator(context.getProject());
 
         Value value = evaluator.evaluate(context);
         DebuggerUtilsEx.keep(value, context);
@@ -160,8 +160,8 @@ public class ExpressionChildrenRenderer extends TypeRenderer implements Children
         return renderer;
     }
 
-    public boolean isExpandable(Value value, final EvaluationContext context, NodeDescriptor parentDescriptor) {
-        final EvaluationContext evaluationContext = context.createEvaluationContext(value);
+    public boolean isExpandable(Value value, EvaluationContext context, NodeDescriptor parentDescriptor) {
+        EvaluationContext evaluationContext = context.createEvaluationContext(value);
 
         if (!StringUtil.isEmpty(myChildrenExpandable.getReferenceExpression().getText())) {
             try {

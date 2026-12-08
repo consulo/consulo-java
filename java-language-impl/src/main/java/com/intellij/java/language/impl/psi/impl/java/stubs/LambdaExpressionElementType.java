@@ -55,7 +55,7 @@ public class LambdaExpressionElementType extends FunctionalExpressionElementType
 
       @Override
       public int getChildRole(ASTNode child) {
-        final IElementType elType = child.getElementType();
+        IElementType elType = child.getElementType();
         if (elType == JavaTokenType.ARROW) {
           return ChildRole.ARROW;
         } else if (elType == JavaElementType.PARAMETER_LIST) {
@@ -83,11 +83,11 @@ public class LambdaExpressionElementType extends FunctionalExpressionElementType
   }
 
   private static void formatParameterList(LighterAST tree, LighterASTNode parameterList, StringBuilder buf) {
-    final List<LighterASTNode> children = tree.getChildren(parameterList);
+    List<LighterASTNode> children = tree.getChildren(parameterList);
     boolean isFirstParameter = true;
     boolean appendCloseBracket = false;
-    for (final LighterASTNode node : children) {
-      final IElementType tokenType = node.getTokenType();
+    for ( LighterASTNode node : children) {
+      IElementType tokenType = node.getTokenType();
       if (tokenType == JavaTokenType.LPARENTH) {
         buf.append('(');
         appendCloseBracket = true;
@@ -107,9 +107,9 @@ public class LambdaExpressionElementType extends FunctionalExpressionElementType
   }
 
   private static void formatParameter(LighterAST tree, LighterASTNode parameter, StringBuilder buf) {
-    final List<LighterASTNode> children = tree.getChildren(parameter);
+    List<LighterASTNode> children = tree.getChildren(parameter);
     for (LighterASTNode node : children) {
-      final IElementType tokenType = node.getTokenType();
+      IElementType tokenType = node.getTokenType();
       if (tokenType == JavaElementType.TYPE) {
         formatType(tree, node, buf);
         buf.append(' ');
@@ -121,7 +121,7 @@ public class LambdaExpressionElementType extends FunctionalExpressionElementType
 
   private static void formatType(LighterAST tree, LighterASTNode typeElement, StringBuilder buf) {
     for (LighterASTNode node : tree.getChildren(typeElement)) {
-      final IElementType tokenType = node.getTokenType();
+      IElementType tokenType = node.getTokenType();
       if (tokenType == JavaElementType.JAVA_CODE_REFERENCE) {
         formatCodeReference(tree, node, buf);
       } else if (tokenType == JavaElementType.TYPE) {
@@ -145,7 +145,7 @@ public class LambdaExpressionElementType extends FunctionalExpressionElementType
 
   private static void formatCodeReference(LighterAST tree, LighterASTNode codeRef, StringBuilder buf) {
     for (LighterASTNode node : tree.getChildren(codeRef)) {
-      final IElementType tokenType = node.getTokenType();
+      IElementType tokenType = node.getTokenType();
       if (tokenType == JavaTokenType.IDENTIFIER) {
         buf.append(RecordUtil.intern(tree.getCharTable(), node));
       } else if (tokenType == JavaElementType.REFERENCE_PARAMETER_LIST) {
@@ -155,7 +155,7 @@ public class LambdaExpressionElementType extends FunctionalExpressionElementType
   }
 
   private static void formatTypeParameters(LighterAST tree, LighterASTNode typeParameters, StringBuilder buf) {
-    final List<LighterASTNode> children = LightTreeUtil.getChildrenOfType(tree, typeParameters, JavaElementType.TYPE);
+    List<LighterASTNode> children = LightTreeUtil.getChildrenOfType(tree, typeParameters, JavaElementType.TYPE);
     if (children.isEmpty()) {
       return;
     }

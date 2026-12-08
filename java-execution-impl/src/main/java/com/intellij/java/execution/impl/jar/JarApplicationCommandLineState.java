@@ -26,14 +26,14 @@ import consulo.util.io.FileUtil;
  * @author nik
  */
 public class JarApplicationCommandLineState extends BaseJavaApplicationCommandLineState<JarApplicationConfiguration> {
-  public JarApplicationCommandLineState(final JarApplicationConfiguration configuration, final ExecutionEnvironment environment) {
+  public JarApplicationCommandLineState( JarApplicationConfiguration configuration, ExecutionEnvironment environment) {
     super(environment, configuration);
   }
 
   @Override
   protected OwnJavaParameters createJavaParameters() throws ExecutionException {
-    final OwnJavaParameters params = new OwnJavaParameters();
-    final String jreHome = myConfiguration.isAlternativeJrePathEnabled() ? myConfiguration.getAlternativeJrePath() : null;
+    OwnJavaParameters params = new OwnJavaParameters();
+    String jreHome = myConfiguration.isAlternativeJrePathEnabled() ? myConfiguration.getAlternativeJrePath() : null;
     params.setJdk(JavaParametersUtil.createProjectJdk(myConfiguration.getProject(), jreHome));
     setupJavaParameters(params);
     params.setJarPath(FileUtil.toSystemDependentName(myConfiguration.getJarPath()));

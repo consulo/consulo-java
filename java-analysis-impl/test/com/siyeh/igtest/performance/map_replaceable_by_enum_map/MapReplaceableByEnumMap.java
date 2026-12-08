@@ -6,7 +6,7 @@ import java.util.Map; import java.util.TreeMap;
 public class MapReplaceableByEnumMap {
 
     public static void main(String[] args) {
-        final HashMap<MyEnum, Object> myEnums = new HashMap<MyEnum, Object>();
+        HashMap<MyEnum, Object> myEnums = new HashMap<MyEnum, Object>();
     }
 
     enum MyEnum{
@@ -16,6 +16,6 @@ public class MapReplaceableByEnumMap {
     }
 
     void foo() {
-        final Map<MyEnum, Object> map = new TreeMap(Collections.reverseOrder());
+        Map<MyEnum, Object> map = new TreeMap(Collections.reverseOrder());
     }
 }

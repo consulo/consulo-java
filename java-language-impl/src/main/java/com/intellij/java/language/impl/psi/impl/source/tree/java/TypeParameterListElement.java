@@ -41,9 +41,9 @@ public class TypeParameterListElement extends CompositeElement {
   }
 
   @Override
-  public int getChildRole(final ASTNode child) {
+  public int getChildRole( ASTNode child) {
     LOG.assertTrue(child.getTreeParent() == this);
-    final IElementType elType = child.getElementType();
+    IElementType elType = child.getElementType();
     if (elType == JavaElementType.TYPE_PARAMETER) {
       return ChildRole.TYPE_PARAMETER_IN_LIST;
     } else if (elType == JavaTokenType.COMMA) {
@@ -58,9 +58,9 @@ public class TypeParameterListElement extends CompositeElement {
   }
 
   @Override
-  public TreeElement addInternal(final TreeElement first, final ASTNode last, ASTNode anchor, Boolean before) {
+  public TreeElement addInternal( TreeElement first, ASTNode last, ASTNode anchor, Boolean before) {
     TreeElement lt = (TreeElement) findChildByRole(ChildRole.LT_IN_TYPE_LIST);
-    final CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
+    CharTable treeCharTab = SharedImplUtil.findCharTableByTree(this);
     if (lt == null) {
       lt = Factory.createSingleLeafElement(JavaTokenType.LT, "<", 0, 1, treeCharTab, getManager());
       super.addInternal(lt, lt, getFirstChildNode(), Boolean.TRUE);
@@ -82,13 +82,13 @@ public class TypeParameterListElement extends CompositeElement {
       }
     }
 
-    final TreeElement firstAdded = super.addInternal(first, last, anchor, before);
+    TreeElement firstAdded = super.addInternal(first, last, anchor, before);
 
     if (first == last && first.getElementType() == JavaElementType.TYPE_PARAMETER) {
       for (ASTNode child = first.getTreeNext(); child != null; child = child.getTreeNext()) {
         if (child.getElementType() == JavaTokenType.COMMA) break;
         if (child.getElementType() == JavaElementType.TYPE_PARAMETER) {
-          final TreeElement comma = Factory.createSingleLeafElement(JavaTokenType.COMMA, ",", 0, 1, treeCharTab, getManager());
+          TreeElement comma = Factory.createSingleLeafElement(JavaTokenType.COMMA, ",", 0, 1, treeCharTab, getManager());
           super.addInternal(comma, comma, first, Boolean.FALSE);
           break;
         }
@@ -96,7 +96,7 @@ public class TypeParameterListElement extends CompositeElement {
       for (ASTNode child = first.getTreePrev(); child != null; child = child.getTreePrev()) {
         if (child.getElementType() == JavaTokenType.COMMA) break;
         if (child.getElementType() == JavaElementType.TYPE_PARAMETER) {
-          final TreeElement comma = Factory.createSingleLeafElement(JavaTokenType.COMMA, ",", 0, 1, treeCharTab, getManager());
+          TreeElement comma = Factory.createSingleLeafElement(JavaTokenType.COMMA, ",", 0, 1, treeCharTab, getManager());
           super.addInternal(comma, comma, child, Boolean.FALSE);
           break;
         }
@@ -106,13 +106,13 @@ public class TypeParameterListElement extends CompositeElement {
   }
 
   @Override
-  public void deleteChildInternal(final ASTNode child) {
+  public void deleteChildInternal( ASTNode child) {
     if (child.getElementType() == JavaElementType.TYPE_PARAMETER) {
-      final ASTNode next = PsiImplUtil.skipWhitespaceAndComments(child.getTreeNext());
+      ASTNode next = PsiImplUtil.skipWhitespaceAndComments(child.getTreeNext());
       if (next != null && next.getElementType() == JavaTokenType.COMMA) {
         deleteChildInternal(next);
       } else {
-        final ASTNode prev = PsiImplUtil.skipWhitespaceAndCommentsBack(child.getTreePrev());
+        ASTNode prev = PsiImplUtil.skipWhitespaceAndCommentsBack(child.getTreePrev());
         if (prev != null && prev.getElementType() == JavaTokenType.COMMA) {
           deleteChildInternal(prev);
         }
@@ -120,8 +120,8 @@ public class TypeParameterListElement extends CompositeElement {
     }
     super.deleteChildInternal(child);
     if (child.getElementType() == JavaElementType.TYPE_PARAMETER) {
-      final ASTNode lt = findChildByRole(ChildRole.LT_IN_TYPE_LIST);
-      final ASTNode next = PsiImplUtil.skipWhitespaceAndComments(lt.getTreeNext());
+      ASTNode lt = findChildByRole(ChildRole.LT_IN_TYPE_LIST);
+      ASTNode next = PsiImplUtil.skipWhitespaceAndComments(lt.getTreeNext());
       if (next != null && next.getElementType() == JavaTokenType.GT) {
         deleteChildInternal(lt);
         deleteChildInternal(next);

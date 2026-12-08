@@ -104,7 +104,7 @@ public class FlightRecorderConnection {
         try {
             Object[] args = new Object[]{};
             String[] argTypes = new String[]{};
-            final long id = (long) mBeanServerConnection.invoke(objectName, "newRecording", args, argTypes);
+            long id = (long) mBeanServerConnection.invoke(objectName, "newRecording", args, argTypes);
 
             if (recordingConfiguration != null) {
                 setConfiguration(recordingConfiguration, id);

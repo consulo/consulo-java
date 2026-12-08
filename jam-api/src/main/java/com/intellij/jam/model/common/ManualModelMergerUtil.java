@@ -51,13 +51,17 @@ public class ManualModelMergerUtil {
   }
 
   public static <T, V> List<T> join(Iterable<? extends V> list, Joiner<V, T> joiner) {
-    final Set<T> notToBeMergedSet = new HashSet<T>();
-    final LinkedHashMap<Object, T> map = new LinkedHashMap<Object,T>();
-    for (final V v : list) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<T> notToBeMergedSet = new HashSet<T>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+LinkedHashMap<Object, T> map = new LinkedHashMap<Object,T>();
+    for ( V v : list) {
       ProgressManager.checkCanceled();
       for (T t : joiner.map(v)) {
-        final Object key = joiner.key(t);
-        final T prev = map.get(key);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object key = joiner.key(t);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T prev = map.get(key);
         if (notToBeMergedSet.contains(prev)) continue;
         map.put(key, joiner.join(prev, t, notToBeMergedSet));
       }
@@ -68,18 +72,18 @@ public class ManualModelMergerUtil {
   public static <T, V, X extends T> List<GenericValue<X>> joinValues(Iterable<? extends V> list, final Function<V, Collection<? extends GenericValue<X>>> mapper) {
     return join(list, new Joiner<V, GenericValue<X>>() {
       @Override
-      public Collection<? extends GenericValue<X>> map(final V v) {
+      public Collection<? extends GenericValue<X>> map( V v) {
         return mapper.apply(v);
       }
 
       @Override
-      public Object key(final GenericValue<X> value) {
+      public Object key( GenericValue<X> value) {
         return value.getValue();
       }
 
       @Override
-      public GenericValue<X> join(@Nullable final GenericValue<X> prev, final GenericValue<X> next,
-                                  final Collection<GenericValue<X>> notToBeMergedSet) {
+      public GenericValue<X> join(@Nullable GenericValue<X> prev, GenericValue<X> next,
+                                  Collection<GenericValue<X>> notToBeMergedSet) {
         return prev == null? next : prev instanceof MyGenericValue? ((MyGenericValue<X>)prev).addImplementation(next) : new MyGenericValue<X>(prev, next);
       }
     });
@@ -87,8 +91,9 @@ public class ManualModelMergerUtil {
 
   public static <T, V, X extends T> GenericValue<X> joinValue(Iterable<? extends V> list, Function<V, GenericValue<X>> mapper) {
     GenericValue<X> prev = null;
-    for (final V v : list) {
-      final GenericValue<X> value = mapper.apply(v);
+    for ( V v : list) {
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+GenericValue<X> value = mapper.apply(v);
       if (prev == null) prev = value;
       else if (prev instanceof MyGenericValue) ((MyGenericValue<X>)prev).addImplementation(value);
       else prev = new MyGenericValue<X>(prev, value);
@@ -107,19 +112,24 @@ public class ManualModelMergerUtil {
   }
 
   public static <T, V> V findLast(List<? extends T> list, Function<T, V> mapping, V defValue) {
-    final ListIterator<? extends T> listIterator = list.listIterator(list.size());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ListIterator<? extends T> listIterator = list.listIterator(list.size());
     while (listIterator.hasPrevious()) {
-      final V v = mapping.apply(listIterator.previous());
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+V v = mapping.apply(listIterator.previous());
       if (v != null) return v;
     }
     return defValue;
   }
 
   public static <T, V, X> X findLast(List<? extends T> list, Function<T, V> mapping, Function<T, X> resultMapping, X defValue) {
-    final ListIterator<? extends T> listIterator = list.listIterator(list.size());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ListIterator<? extends T> listIterator = list.listIterator(list.size());
     while (listIterator.hasPrevious()) {
-      final T dom = listIterator.previous();
-      final V v = mapping.apply(dom);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T dom = listIterator.previous();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+V v = mapping.apply(dom);
       if (v != null) return resultMapping.apply(dom);
     }
     return defValue;
@@ -134,7 +144,7 @@ public class ManualModelMergerUtil {
 
   public static abstract class SimpleJoiner<V, T extends CommonModelElement> implements Joiner<V, T> {
     @Override
-    public final T join(@Nullable T prev, T next, final Collection<T> notToBeMergedSet) {
+    public final T join(@Nullable T prev, T next, Collection<T> notToBeMergedSet) {
       return prev == null ? next : prev instanceof MyMergedObject ? ((MyMergedObject<T>)prev).addImplementation(next) : createMergedImplementation(prev, next);
     }
 
@@ -143,14 +153,14 @@ public class ManualModelMergerUtil {
 
   public static abstract class NextJoiner<V, T> implements Joiner<V, T> {
     @Override
-    public final T join(@Nullable T prev, T next, final Collection<T> notToBeMergedSet) {
+    public final T join(@Nullable T prev, T next, Collection<T> notToBeMergedSet) {
       return next;
     }
   }
 
   public static abstract class AnnoJoiner<V, T extends CommonModelElement, Psi extends PsiMember> implements Joiner<V, T> {
     @Override
-    public final T join(@Nullable T prev, T next, final Collection<T> notToBeMergedSet) {
+    public final T join(@Nullable T prev, T next, Collection<T> notToBeMergedSet) {
       if (shouldNotBeMerged(next)) {
         notToBeMergedSet.add(next);
         return next;
@@ -162,14 +172,16 @@ public class ManualModelMergerUtil {
       if (prev instanceof MyMergedObject) return ((MyMergedObject<T>)prev).addImplementation(next);
       if (prev != null) return createMergedImplementation(prev, next);
       if (next instanceof JamElement) return next;
-      final Psi psiMember = getPsiMember(next);
-      final T anno;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Psi psiMember = getPsiMember(next);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T anno;
       if (psiMember == null || (anno = getCurrentJam(next, psiMember)) == null) return next;
       return createMergedImplementation(anno, next);
     }
 
     @Nullable
-    protected abstract T getCurrentJam(final T next, final Psi psiMember);
+    protected abstract T getCurrentJam( T next, Psi psiMember);
 
     protected abstract T createMergedImplementation(T prev, T next);
     @Nullable
@@ -183,13 +195,13 @@ public class ManualModelMergerUtil {
   public static class MyMergedObject<T extends CommonModelElement> implements MergedObject<T>, CommonModelElement {
     protected final List<T> myTs;
 
-    protected MyMergedObject(final T... ts) {
+    protected MyMergedObject( T... ts) {
       assert ts.length > 0;
       myTs = new ArrayList<T>(ts.length);
       ContainerUtil.addAll(myTs, ts);
     }
 
-    protected MyMergedObject(final List<T> ts) {
+    protected MyMergedObject( List<T> ts) {
       assert !ts.isEmpty();
       myTs = ts;
     }
@@ -199,7 +211,7 @@ public class ManualModelMergerUtil {
       return myTs;
     }
 
-    public T addImplementation(final T next) {
+    public T addImplementation( T next) {
       myTs.add(next);
       return (T)this;
     }
@@ -215,7 +227,7 @@ public class ManualModelMergerUtil {
     @Override
     public XmlTag getXmlTag() {
       return findDom(myTs, new Function<T, XmlTag>() {
-        public XmlTag apply(final T t) {
+        public XmlTag apply( T t) {
           return t.getXmlTag();
         }
       }, null);
@@ -229,9 +241,11 @@ public class ManualModelMergerUtil {
     @Override
     public Module getModule() {
       for (T t : myTs) {
-        final PsiElement element = t.getIdentifyingPsiElement();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = t.getIdentifyingPsiElement();
         if (element != null) {
-          final Module module = ModuleUtilCore.findModuleForPsiElement(element);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Module module = ModuleUtilCore.findModuleForPsiElement(element);
           if (module != null) {
             return module;
           }
@@ -243,7 +257,8 @@ public class ManualModelMergerUtil {
     @Override
     public PsiElement getIdentifyingPsiElement() {
       if (myTs.size() == 1) return myTs.get(0).getIdentifyingPsiElement();
-      final List<? extends PomTarget> targets = getPomTargets(this);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<? extends PomTarget> targets = getPomTargets(this);
       if (targets.isEmpty()) return myTs.get(0).getIdentifyingPsiElement();
 
       boolean notRenameable = false;
@@ -253,7 +268,8 @@ public class ManualModelMergerUtil {
           break;
         }
       }
-      final PomTarget target =
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PomTarget target =
         targets.size() == 1? targets.get(0) :
           notRenameable? new MyTarget<PomTarget>(this, (List<PomTarget>)targets) :
           new MyRenameableTarget(this, (List<PomRenameableTarget>)targets);
@@ -262,16 +278,18 @@ public class ManualModelMergerUtil {
 
     @Override
     public PsiFile getContainingFile() {
-      final PsiElement element = getIdentifyingPsiElement();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = getIdentifyingPsiElement();
       return element == null? null : element.getContainingFile();
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
       if (this == o) return true;
       if (o == null || getClass() != o.getClass()) return false;
 
-      final MyMergedObject object = (MyMergedObject)o;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MyMergedObject object = (MyMergedObject)o;
 
       if (!myTs.equals(object.myTs)) return false;
 
@@ -287,8 +305,9 @@ public class ManualModelMergerUtil {
 
   private static <T extends CommonModelElement> List<PomTarget> getPomTargets(MyMergedObject<T> object) {
     return ContainerUtil.mapNotNull(object.getImplementations(), new Function<T, PomTarget>() {
-      public PomTarget apply(final T t) {
-        final PsiElement element = t.getIdentifyingPsiElement();
+      public PomTarget apply( T t) {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = t.getIdentifyingPsiElement();
         if (element instanceof PomTarget) return (PomTarget)element;
         if (element instanceof PomTargetPsiElement) {
           return ((PomTargetPsiElement)element).getTarget();
@@ -302,7 +321,7 @@ public class ManualModelMergerUtil {
     private final CommonModelElement myObject;
     protected final List<T> myTargets;
 
-    public MyTarget(CommonModelElement object, final List<T> targets) {
+    public MyTarget(CommonModelElement object, List<T> targets) {
       myObject = object;
       myTargets = targets;
     }
@@ -321,9 +340,10 @@ public class ManualModelMergerUtil {
     }
 
     @Override
-    public void navigate(final boolean requestFocus) {
-      final PomTarget target = findLast(myTargets, new Function<T, PomTarget>() {
-        public PomTarget apply(final PomTarget target) {
+    public void navigate( boolean requestFocus) {
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter,UnnecessaryFinalOnLocalVariableOrParameter
+PomTarget target = findLast(myTargets, new Function<T, PomTarget>() {
+        public PomTarget apply( PomTarget target) {
           return target.canNavigate() ? target : null;
         }
       }, null);
@@ -333,7 +353,7 @@ public class ManualModelMergerUtil {
     @Override
     public boolean canNavigate() {
       return findLast(myTargets, new Function<PomTarget, PomTarget>() {
-        public PomTarget apply(final PomTarget target) {
+        public PomTarget apply( PomTarget target) {
           return target.canNavigate() ? target : null;
         }
       }, null) != null;
@@ -342,17 +362,18 @@ public class ManualModelMergerUtil {
     @Override
     public boolean canNavigateToSource() {
       return findLast(myTargets, new Function<PomTarget, PomTarget>() {
-        public PomTarget apply(final PomTarget target) {
+        public PomTarget apply( PomTarget target) {
           return target.canNavigateToSource() ? target : null;
         }
       }, null) != null;
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
       if (this == o) return true;
       if (!(o instanceof PomTarget)) return false;
-      final PomTarget target = (PomTarget)o;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PomTarget target = (PomTarget)o;
 
       if (target instanceof MyTarget) {
         return myTargets.equals(((MyTarget)target).myTargets);
@@ -369,7 +390,7 @@ public class ManualModelMergerUtil {
     @Override
     public PsiElement getNavigationElement() {
       return findLast(myTargets, new Function<T, PsiElement>() {
-        public PsiElement apply(final T t) {
+        public PsiElement apply( T t) {
           return t instanceof PsiTarget ? ((PsiTarget)t).getNavigationElement() : null;
         }
       }, null);
@@ -382,7 +403,7 @@ public class ManualModelMergerUtil {
   }
 
   public static class MyRenameableTarget extends MyTarget<PomRenameableTarget> implements PomRenameableTarget<MyRenameableTarget> {
-    public MyRenameableTarget(CommonModelElement object, final List<PomRenameableTarget> targets) {
+    public MyRenameableTarget(CommonModelElement object, List<PomRenameableTarget> targets) {
       super(object, targets);
     }
 
@@ -395,10 +416,12 @@ public class ManualModelMergerUtil {
     }
 
     @Override
-    public MyRenameableTarget setName(final String newName) {
-      final ArrayList<PomRenameableTarget> list = new ArrayList<PomRenameableTarget>(myTargets.size());
+    public MyRenameableTarget setName( String newName) {
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ArrayList<PomRenameableTarget> list = new ArrayList<PomRenameableTarget>(myTargets.size());
       for (PomRenameableTarget target : myTargets) {
-        final Object result = target.setName(newName);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object result = target.setName(newName);
         if (result instanceof PomRenameableTarget) {
           list.add((PomRenameableTarget)result);
         }
@@ -408,8 +431,9 @@ public class ManualModelMergerUtil {
 
     @Override
     public String getName() {
-      final PomRenameableTarget target = findLast(myTargets, new Function<PomRenameableTarget, PomRenameableTarget>() {
-        public PomRenameableTarget apply(final PomRenameableTarget target) {
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter,UnnecessaryFinalOnLocalVariableOrParameter
+PomRenameableTarget target = findLast(myTargets, new Function<PomRenameableTarget, PomRenameableTarget>() {
+        public PomRenameableTarget apply( PomRenameableTarget target) {
           return target.getName() != null ? target : null;
         }
       }, null);
@@ -421,7 +445,7 @@ public class ManualModelMergerUtil {
 
     final List<GenericValue<? extends T>> myTs;
 
-    MyGenericValue(final GenericValue<? extends T>... ts) {
+    MyGenericValue( GenericValue<? extends T>... ts) {
       assert ts.length > 0;
       myTs = new ArrayList<GenericValue<? extends T>>(ts.length);
       ContainerUtil.addAll(myTs, ts);
@@ -432,7 +456,7 @@ public class ManualModelMergerUtil {
       return myTs;
     }
 
-    public GenericValue<T> addImplementation(final GenericValue<T> next) {
+    public GenericValue<T> addImplementation( GenericValue<T> next) {
       myTs.add(next);
       return this;
     }
@@ -440,7 +464,7 @@ public class ManualModelMergerUtil {
     @Override
     public String getStringValue() {
       return findLast(myTs, new Function<GenericValue<? extends T>, String>() {
-        public String apply(final GenericValue<? extends T> value) {
+        public String apply( GenericValue<? extends T> value) {
           return value.getStringValue();
         }
       }, null);
@@ -449,7 +473,7 @@ public class ManualModelMergerUtil {
     @Override
     public T getValue() {
       return findLast(myTs, new Function<GenericValue<? extends T>, T>() {
-        public T apply(final GenericValue<? extends T> value) {
+        public T apply( GenericValue<? extends T> value) {
           if (value instanceof DomElement && !DomUtil.hasXml(((DomElement)value))) return null;
           return value.getValue();
         }
@@ -457,11 +481,11 @@ public class ManualModelMergerUtil {
     }
 
     @Override
-    public boolean equals(final Object o) {
+    public boolean equals( Object o) {
       if (this == o) return true;
       if (o == null || getClass() != o.getClass()) return false;
 
-      final MyGenericValue value = (MyGenericValue)o;
+      MyGenericValue value = (MyGenericValue)o;
 
       if (!myTs.equals(value.myTs)) return false;
 

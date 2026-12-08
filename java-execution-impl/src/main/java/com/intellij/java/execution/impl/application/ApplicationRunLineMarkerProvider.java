@@ -38,12 +38,12 @@ import org.jspecify.annotations.Nullable;
 public class ApplicationRunLineMarkerProvider extends RunLineMarkerContributor {
   @Nullable
   @Override
-  public Info getInfo(final PsiElement e) {
+  public Info getInfo( PsiElement e) {
     if (isIdentifier(e)) {
       PsiElement element = e.getParent();
       if (element instanceof PsiClass && PsiMethodUtil.findMainInClass((PsiClass) element) != null || element instanceof PsiMethod && "main".equals(((PsiMethod) element).getName()) &&
           PsiMethodUtil.isMainMethod((PsiMethod) element)) {
-        final AnAction[] actions = ExecutorAction.getActions(0);
+        AnAction[] actions = ExecutorAction.getActions(0);
         return new Info(ExecutionIconGroup.gutterRun(), element1 -> StringUtil.join(ContainerUtil.mapNotNull(actions, action -> getText(action, element1)), "\n"), actions);
       }
     }

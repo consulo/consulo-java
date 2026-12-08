@@ -423,7 +423,7 @@ public interface PsiElementFactory extends PsiJavaParserFacade, JVMElementFactor
    * @param languageLevel language level used to construct array class.
    * @return the class type the array synthetic class.
    */
-  PsiClassType getArrayClassType(PsiType componentType, final LanguageLevel languageLevel);
+  PsiClassType getArrayClassType(PsiType componentType, LanguageLevel languageLevel);
 
   /**
    * Creates a package statement for the specified package name.

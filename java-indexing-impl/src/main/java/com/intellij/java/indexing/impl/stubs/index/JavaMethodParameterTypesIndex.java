@@ -46,9 +46,9 @@ public class JavaMethodParameterTypesIndex extends StringStubIndexExtension<PsiM
   }
 
   @Override
-  public Collection<PsiMethod> get(final String s,
-                                   final Project project,
-                                   final ProjectAwareSearchScope scope) {
+  public Collection<PsiMethod> get( String s,
+                                   Project project,
+                                   ProjectAwareSearchScope scope) {
     return StubIndex.getElements(getKey(), s, project, new JavaSourceFilterScope(scope), PsiMethod.class);
   }
 }

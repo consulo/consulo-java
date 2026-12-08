@@ -32,12 +32,14 @@ public class JamTypeAttributeElement extends JamAttributeElement<PsiType> {
   }
 
   public String getStringValue() {
-    final PsiType value = getValue();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType value = getValue();
     return value == null ? null : value.getCanonicalText();
   }
 
   public PsiType getValue() {
-    final PsiAnnotationMemberValue psiAnnotationMemberValue = getPsiElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMemberValue psiAnnotationMemberValue = getPsiElement();
     PsiType psiType = null;
     if (psiAnnotationMemberValue instanceof PsiClassObjectAccessExpression) {
       psiType = ((PsiClassObjectAccessExpression) psiAnnotationMemberValue).getOperand().getType();

@@ -39,9 +39,9 @@ public class HotSwapUIImplListeners implements DebuggerManagerListener {
           }
         }
 
-        final List<DebuggerSession> sessions = new ArrayList<>();
+        List<DebuggerSession> sessions = new ArrayList<>();
         Collection<DebuggerSession> debuggerSessions = DebuggerManagerEx.getInstanceEx(myProject).getSessions();
-        for (final DebuggerSession debuggerSession : debuggerSessions) {
+        for ( DebuggerSession debuggerSession : debuggerSessions) {
           if (debuggerSession.isAttached() && debuggerSession.getProcess().canRedefineClasses()) {
             sessions.add(debuggerSession);
           }
@@ -71,7 +71,7 @@ public class HotSwapUIImplListeners implements DebuggerManagerListener {
   public void sessionDetached(DebuggerSession session) {
     mySessionCount = Math.max(0, mySessionCount - 1);
     if (mySessionCount == 0) {
-      final MessageBusConnection conn = myConn;
+      MessageBusConnection conn = myConn;
       if (conn != null) {
         conn.disconnect();
         myConn = null;

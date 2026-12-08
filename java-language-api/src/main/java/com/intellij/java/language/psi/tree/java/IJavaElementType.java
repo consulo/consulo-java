@@ -21,11 +21,11 @@ import consulo.language.ast.IElementType;
 public class IJavaElementType extends IElementType {
   private final boolean myLeftBound;
 
-  public IJavaElementType(final String debugName) {
+  public IJavaElementType( String debugName) {
     this(debugName, false);
   }
 
-  public IJavaElementType(final String debugName, final boolean leftBound) {
+  public IJavaElementType( String debugName, boolean leftBound) {
     super(debugName, JavaLanguage.INSTANCE);
     myLeftBound = leftBound;
   }

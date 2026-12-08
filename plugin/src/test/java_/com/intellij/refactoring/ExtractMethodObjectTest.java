@@ -34,9 +34,11 @@ public abstract class ExtractMethodObjectTest extends LightRefactoringTestCase {
     assertTrue(element instanceof PsiMethod);
     PsiMethod method = (PsiMethod) element;
 
-    final ExtractMethodObjectProcessor processor =
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ExtractMethodObjectProcessor processor =
       new ExtractMethodObjectProcessor(getProject(), getEditor(), method.getBody().getStatements(), "InnerClass");
-    final ExtractMethodObjectProcessor.MyExtractMethodProcessor extractProcessor = processor.getExtractProcessor();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ExtractMethodObjectProcessor.MyExtractMethodProcessor extractProcessor = processor.getExtractProcessor();
     processor.setCreateInnerClass(createInnerClass);
     extractProcessor.setShowErrorDialogs(false);
     extractProcessor.prepare();

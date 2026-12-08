@@ -37,17 +37,17 @@ public class JreVersionDetector {
   private boolean myLastIsJre50;
 
 
-  public boolean isModuleJre50Configured(final ModuleBasedConfiguration configuration) {
-    final Module module = configuration.getConfigurationModule().getModule();
+  public boolean isModuleJre50Configured( ModuleBasedConfiguration configuration) {
+    Module module = configuration.getConfigurationModule().getModule();
     if (module != null && !module.isDisposed()) {
-      final Sdk sdk = ModuleUtilCore.getSdk(module, JavaModuleExtension.class);
+      Sdk sdk = ModuleUtilCore.getSdk(module, JavaModuleExtension.class);
       return isJre50(sdk);
     }
 
     return false;
   }
 
-  public boolean isJre50Configured(final CommonJavaRunConfigurationParameters configuration) {
+  public boolean isJre50Configured( CommonJavaRunConfigurationParameters configuration) {
     if (configuration.isAlternativeJrePathEnabled()) {
       if (configuration.getAlternativeJrePath().equals(myLastAlternativeJrePath)) {
         return myLastIsJre50;
@@ -60,7 +60,7 @@ public class JreVersionDetector {
     return false;
   }
 
-  private static boolean isJre50(final Sdk jdk) {
+  private static boolean isJre50( Sdk jdk) {
     if (jdk == null) {
       return false;
     }

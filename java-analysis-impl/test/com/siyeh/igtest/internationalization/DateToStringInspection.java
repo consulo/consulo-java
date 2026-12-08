@@ -11,7 +11,7 @@ public class DateToStringInspection
 
     public void foo() throws IOException
     {
-        final Date date = new Date();
+        Date date = new Date();
         date.toString();
     }
 }

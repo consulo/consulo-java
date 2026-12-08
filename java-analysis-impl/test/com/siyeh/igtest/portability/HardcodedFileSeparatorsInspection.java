@@ -8,12 +8,12 @@ public class HardcodedFileSeparatorsInspection
 
     public static void foo()
     {
-        final String backSlash = "\\";
-        final String slash           = "/";
-        final String date           = "dd/MM/yy";
-        final String date2           = "sdd/MM/yy";
-        final String tag1           = "<foo/>";
-        final String tag2           = "</foo>";
-        final String url            = "jdbc:hsqldb:hsql://localhost:9013";
+        String backSlash = "\\";
+        String slash           = "/";
+        String date           = "dd/MM/yy";
+        String date2           = "sdd/MM/yy";
+        String tag1           = "<foo/>";
+        String tag2           = "</foo>";
+        String url            = "jdbc:hsqldb:hsql://localhost:9013";
     }
 }

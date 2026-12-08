@@ -52,36 +52,36 @@ public class JavaFileElementType extends ILightStubFileElementType<PsiJavaFileSt
     }
 
     @Override
-    public boolean shouldBuildStubFor(final VirtualFile file) {
+    public boolean shouldBuildStubFor( VirtualFile file) {
         return isInSourceContent(file);
     }
 
     public static boolean isInSourceContent(VirtualFile file) {
-        final VirtualFile dir = file.getParent();
+        VirtualFile dir = file.getParent();
         return dir == null || dir.getUserData(LanguageLevel.KEY) != null;
     }
 
     @Override
-    public ASTNode createNode(final CharSequence text) {
+    public ASTNode createNode( CharSequence text) {
         return new JavaFileElement(text);
     }
 
     @Override
-    public FlyweightCapableTreeStructure<LighterASTNode> parseContentsLight(final ASTNode chameleon) {
-        final PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
+    public FlyweightCapableTreeStructure<LighterASTNode> parseContentsLight( ASTNode chameleon) {
+        PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
         doParse(builder);
         return builder.getLightTree();
     }
 
     @Override
-    public ASTNode parseContents(final ASTNode chameleon) {
-        final PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
+    public ASTNode parseContents( ASTNode chameleon) {
+        PsiBuilder builder = JavaParserUtil.createBuilder(chameleon);
         doParse(builder);
         return builder.getTreeBuilt().getFirstChildNode();
     }
 
-    private void doParse(final PsiBuilder builder) {
-        final PsiBuilder.Marker root = builder.mark();
+    private void doParse( PsiBuilder builder) {
+        PsiBuilder.Marker root = builder.mark();
         JavaParser.INSTANCE.getFileParser().parse(builder);
         root.done(this);
     }

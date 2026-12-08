@@ -40,7 +40,7 @@ public class ImplicitArrayToString {
 
     void foo2() {
         System.out.println("new String[10]" + new String[10]);
-        final String[] var = new String[10];
+        String[] var = new String[10];
         System.out.println("new String[10]" + var);
         System.out.println("new String[10]" + meth());
     }

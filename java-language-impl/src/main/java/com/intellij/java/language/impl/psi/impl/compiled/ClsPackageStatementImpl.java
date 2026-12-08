@@ -33,7 +33,7 @@ public class ClsPackageStatementImpl extends ClsRepositoryPsiElement<PsiPackageS
 
     @Override
     public PsiModifierList getAnnotationList() {
-        @SuppressWarnings("unchecked") final StubElement<PsiModifierList> child =
+        @SuppressWarnings("unchecked") StubElement<PsiModifierList> child =
             (StubElement<PsiModifierList>) getStub().findChildStubByType(JavaStubElementTypes.MODIFIER_LIST);
         return child == null ? null : child.getPsi();
     }
@@ -50,7 +50,7 @@ public class ClsPackageStatementImpl extends ClsRepositoryPsiElement<PsiPackageS
     }
 
     @Override
-    public void appendMirrorText(final int indentLevel, final StringBuilder buffer) {
+    public void appendMirrorText( int indentLevel, StringBuilder buffer) {
         if (!myPackageName.isEmpty()) { // an empty package name should not happen for a well-formed class file
             PsiModifierList list = getAnnotationList();
             if (list != null) {

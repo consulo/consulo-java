@@ -36,13 +36,15 @@ public class ContextComputationProcessor {
 
   private final SubstitutedExpressionEvaluationHelper myEvaluationHelper;
 
-  private ContextComputationProcessor(final Project project) {
+  private ContextComputationProcessor( Project project) {
     myEvaluationHelper = new SubstitutedExpressionEvaluationHelper(project);
   }
 
-  public static List<Object> collectOperands(final String prefix, final String suffix, final Ref<Boolean> unparsable, final PsiElement[] operands) {
-    final ArrayList<Object> result = new ArrayList<Object>();
-    final ContextComputationProcessor processor = new ContextComputationProcessor(operands[0].getProject());
+  public static List<Object> collectOperands( String prefix, String suffix, Ref<Boolean> unparsable, PsiElement[] operands) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ArrayList<Object> result = new ArrayList<Object>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ContextComputationProcessor processor = new ContextComputationProcessor(operands[0].getProject());
     addStringFragment(prefix, result);
     for (PsiElement operand : operands) {
       processor.collectOperands(operand, result, unparsable);
@@ -51,10 +53,12 @@ public class ContextComputationProcessor {
     return result;
   }
 
-  private static void addStringFragment(final String string, final List<Object> result) {
+  private static void addStringFragment( String string, List<Object> result) {
     if (StringUtil.isEmpty(string)) return;
-    final int size = result.size();
-    final Object last = size > 0? result.get(size -1) : null;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+int size = result.size();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object last = size > 0? result.get(size -1) : null;
     if (last instanceof String) {
       result.set(size - 1, last + string);
     }
@@ -63,7 +67,7 @@ public class ContextComputationProcessor {
     }
   }
 
-  public void collectOperands(final PsiElement expression, final List<Object> result, final Ref<Boolean> unparsable) {
+  public void collectOperands( PsiElement expression, List<Object> result, Ref<Boolean> unparsable) {
     if (expression instanceof PsiParenthesizedExpression) {
       collectOperands(((PsiParenthesizedExpression)expression).getExpression(), result, unparsable);
     }
@@ -78,7 +82,8 @@ public class ContextComputationProcessor {
     }
     else if (expression instanceof PsiPolyadicExpression &&
              ((PsiPolyadicExpression)expression).getOperationTokenType() == JavaTokenType.PLUS) {
-      final PsiPolyadicExpression binaryExpression = (PsiPolyadicExpression)expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiPolyadicExpression binaryExpression = (PsiPolyadicExpression)expression;
       for (PsiExpression operand : binaryExpression.getOperands()) {
         collectOperands(operand, result, unparsable);
       }
@@ -86,7 +91,8 @@ public class ContextComputationProcessor {
     else if (expression instanceof PsiAssignmentExpression &&
              ((PsiAssignmentExpression)expression).getOperationTokenType() == JavaTokenType.PLUSEQ) {
       unparsable.set(Boolean.TRUE);
-      final PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression)expression;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAssignmentExpression assignmentExpression = (PsiAssignmentExpression)expression;
       collectOperands(assignmentExpression.getLExpression(), result, unparsable);
       collectOperands(assignmentExpression.getRExpression(), result, unparsable);
     }
@@ -94,8 +100,10 @@ public class ContextComputationProcessor {
       result.add(expression);
     }
     else if (expression instanceof PsiExpression) {
-      final SmartList<PsiExpression> uncomputables = new SmartList<PsiExpression>();
-      final Object o = myEvaluationHelper.computeExpression((PsiExpression)expression, uncomputables);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+SmartList<PsiExpression> uncomputables = new SmartList<PsiExpression>();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Object o = myEvaluationHelper.computeExpression((PsiExpression)expression, uncomputables);
       // in many languages 'null' is a reserved word
       addStringFragment(o == null? "missingValue" : String.valueOf(o), result);
       if (uncomputables.size() > 0) {
@@ -108,7 +116,7 @@ public class ContextComputationProcessor {
     }
   }
 
-  public static PsiElement getTopLevelInjectionTarget(final PsiElement host) {
+  public static PsiElement getTopLevelInjectionTarget( PsiElement host) {
     PsiElement target = host;
     PsiElement parent = target.getParent();
     for (; parent != null; target = parent, parent = target.getParent()) {

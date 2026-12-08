@@ -27,7 +27,7 @@ public class PatternParser implements JavaElementType {
    * The result of the method makes sense only for places where pattern is expected (case label and instanceof expression).
    */
   @Contract(pure = true)
-  public boolean isPattern(final PsiBuilder builder) {
+  public boolean isPattern( PsiBuilder builder) {
     PsiBuilder.Marker patternStart = preParsePattern(builder, true);
     if (patternStart == null) {
       return false;
@@ -36,7 +36,7 @@ public class PatternParser implements JavaElementType {
     return true;
   }
 
-  private boolean parseUnnamedPattern(final PsiBuilder builder) {
+  private boolean parseUnnamedPattern( PsiBuilder builder) {
     PsiBuilder.Marker patternStart = builder.mark();
     if (builder.getTokenType() == JavaTokenType.IDENTIFIER &&
       "_".equals(builder.getTokenText())) {
@@ -53,7 +53,7 @@ public class PatternParser implements JavaElementType {
   /**
    * @return null when not pattern
    */
-  PsiBuilder.@Nullable Marker preParsePattern(final PsiBuilder builder, boolean parensAllowed) {
+  PsiBuilder.@Nullable Marker preParsePattern( PsiBuilder builder, boolean parensAllowed) {
     PsiBuilder.Marker patternStart = builder.mark();
     if (parensAllowed) {
       while (builder.getTokenType() == JavaTokenType.LPARENTH) {
@@ -75,15 +75,15 @@ public class PatternParser implements JavaElementType {
   /**
    * Must be called only if isPattern returned true
    */
-  public PsiBuilder.Marker parsePattern(final PsiBuilder builder) {
+  public PsiBuilder.Marker parsePattern( PsiBuilder builder) {
     return parsePattern(builder, false);
   }
 
-  private PsiBuilder.Marker parsePattern(final PsiBuilder builder, boolean expectVar) {
+  private PsiBuilder.Marker parsePattern( PsiBuilder builder, boolean expectVar) {
     return parsePrimaryPattern(builder, expectVar);
   }
 
-  PsiBuilder.Marker parsePrimaryPattern(final PsiBuilder builder, boolean expectVar) {
+  PsiBuilder.Marker parsePrimaryPattern( PsiBuilder builder, boolean expectVar) {
     if (builder.getTokenType() == JavaTokenType.LPARENTH) {
       PsiBuilder.Marker parenPattern = builder.mark();
       builder.advanceLexer();
@@ -97,7 +97,7 @@ public class PatternParser implements JavaElementType {
     return parseTypeOrRecordPattern(builder, expectVar);
   }
 
-  private void parseRecordStructurePattern(final PsiBuilder builder) {
+  private void parseRecordStructurePattern( PsiBuilder builder) {
     PsiBuilder.Marker recordStructure = builder.mark();
     boolean hasLparen = expect(builder, JavaTokenType.LPARENTH);
     assert hasLparen;
@@ -135,7 +135,7 @@ public class PatternParser implements JavaElementType {
     recordStructure.done(DECONSTRUCTION_LIST);
   }
 
-  private PsiBuilder.Marker parseTypeOrRecordPattern(final PsiBuilder builder, boolean expectVar) {
+  private PsiBuilder.Marker parseTypeOrRecordPattern( PsiBuilder builder, boolean expectVar) {
     PsiBuilder.Marker pattern = builder.mark();
     PsiBuilder.Marker patternVariable = builder.mark();
     Boolean hasNoModifiers = myParser.getDeclarationParser().parseModifierList(builder, PATTERN_MODIFIERS).second;
@@ -152,7 +152,7 @@ public class PatternParser implements JavaElementType {
       isRecord = true;
     }
 
-    final boolean hasIdentifier;
+    boolean hasIdentifier;
     if (builder.getTokenType() == JavaTokenType.IDENTIFIER &&
       (!PsiKeyword.WHEN.equals(builder.getTokenText()) || isWhenAsIdentifier(isRecord))) {
       // pattern variable after the record structure pattern

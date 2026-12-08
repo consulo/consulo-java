@@ -40,7 +40,7 @@ public abstract class JavaCodeFragmentFactory {
    *                     (see {@link PsiElement#isPhysical()}).
    * @return the created code fragment.
    */
-  public abstract PsiExpressionCodeFragment createExpressionCodeFragment(String text, @Nullable PsiElement context, @Nullable final PsiType expectedType, boolean isPhysical);
+  public abstract PsiExpressionCodeFragment createExpressionCodeFragment(String text, @Nullable PsiElement context, @Nullable PsiType expectedType, boolean isPhysical);
 
   /**
    * Creates a Java code fragment from the text of a Java code block.

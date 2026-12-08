@@ -146,7 +146,7 @@ public class PsiPatternVariableImpl extends CompositePsiElement implements PsiPa
 
   @Override
   public boolean hasModifierProperty(String name) {
-    final PsiModifierList modifierList = getModifierList();
+    PsiModifierList modifierList = getModifierList();
     return modifierList != null && modifierList.hasModifierProperty(name);
   }
 

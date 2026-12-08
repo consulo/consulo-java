@@ -43,7 +43,7 @@ public class ClassInfoConstantValue extends ConstantValue{
     if (this == o) return true;
     if (!(o instanceof ClassInfoConstantValue)) return false;
 
-    final ClassInfoConstantValue classInfoConstantValue = (ClassInfoConstantValue)o;
+    ClassInfoConstantValue classInfoConstantValue = (ClassInfoConstantValue)o;
 
     if (myValue != classInfoConstantValue.myValue) return false;
 

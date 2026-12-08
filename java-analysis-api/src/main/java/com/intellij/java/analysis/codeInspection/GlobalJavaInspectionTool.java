@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class GlobalJavaInspectionTool extends GlobalInspectionTool implements CustomSuppressableInspectionTool {
   @Override
-  public boolean queryExternalUsagesRequests(final InspectionManager manager,
-                                             final GlobalInspectionContext globalContext,
-                                             final ProblemDescriptionsProcessor problemDescriptionsProcessor,
+  public boolean queryExternalUsagesRequests( InspectionManager manager,
+                                             GlobalInspectionContext globalContext,
+                                             ProblemDescriptionsProcessor problemDescriptionsProcessor,
                                              Object state) {
     return queryExternalUsagesRequests(globalContext.getRefManager(), globalContext.getExtension(GlobalJavaInspectionContext.CONTEXT), problemDescriptionsProcessor,
             state);
@@ -51,12 +51,12 @@ public abstract class GlobalJavaInspectionTool extends GlobalInspectionTool impl
 
   @Override
   @Nullable
-  public SuppressIntentionAction[] getSuppressActions(final PsiElement element) {
+  public SuppressIntentionAction[] getSuppressActions( PsiElement element) {
     return SuppressManager.getInstance().createSuppressActions(HighlightDisplayKey.find(getShortName()));
   }
 
   @Override                                                           
-  public boolean isSuppressedFor(final PsiElement element) {
+  public boolean isSuppressedFor( PsiElement element) {
     return BatchSuppressManager.getInstance().isSuppressedFor(element, getShortName());
   }
 

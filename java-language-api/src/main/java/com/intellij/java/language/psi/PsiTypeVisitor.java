@@ -76,8 +76,10 @@ public class PsiTypeVisitor<A> {
 
     @Nullable
     public A visitLambdaExpressionType(PsiLambdaExpressionType lambdaExpressionType) {
-        final PsiLambdaExpression lambdaExpression = lambdaExpressionType.getExpression();
-        final PsiType interfaceType = lambdaExpression.getFunctionalInterfaceType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiLambdaExpression lambdaExpression = lambdaExpressionType.getExpression();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType interfaceType = lambdaExpression.getFunctionalInterfaceType();
         if (interfaceType != null && LambdaUtil.isFunctionalType(interfaceType)) {
             return interfaceType.accept(this);
         }
@@ -85,8 +87,10 @@ public class PsiTypeVisitor<A> {
     }
 
     public A visitMethodReferenceType(PsiMethodReferenceType methodReferenceType) {
-        final PsiMethodReferenceExpression expression = methodReferenceType.getExpression();
-        final PsiType interfaceType = expression.getFunctionalInterfaceType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethodReferenceExpression expression = methodReferenceType.getExpression();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType interfaceType = expression.getFunctionalInterfaceType();
         if (interfaceType != null && LambdaUtil.isFunctionalType(interfaceType)) {
             return interfaceType.accept(this);
         }

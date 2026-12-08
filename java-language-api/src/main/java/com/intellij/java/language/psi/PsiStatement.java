@@ -29,7 +29,7 @@ public interface PsiStatement extends PsiElement {
 
   ArrayFactory<PsiStatement> ARRAY_FACTORY = new ArrayFactory<PsiStatement>() {
     @Override
-    public PsiStatement[] create(final int count) {
+    public PsiStatement[] create( int count) {
       return count == 0 ? PsiStatement.EMPTY_ARRAY : new PsiStatement[count];
     }
   };

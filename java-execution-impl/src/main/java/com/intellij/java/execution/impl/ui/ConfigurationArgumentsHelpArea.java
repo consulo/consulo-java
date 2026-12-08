@@ -58,7 +58,7 @@ public class ConfigurationArgumentsHelpArea extends JPanel {
     myCopyButton = new FixedSizeButton();
     myCopyButton.setIcon(TargetAWT.to(PlatformIconGroup.actionsCopy()));
     myCopyButton.addActionListener(e -> {
-      final StringSelection contents = new StringSelection(myHelpArea.getValueOrError().trim());
+      StringSelection contents = new StringSelection(myHelpArea.getValueOrError().trim());
       CopyPasteManager.getInstance().setContents(contents);
     });
     myCopyButton.setVisible(false);
@@ -75,11 +75,11 @@ public class ConfigurationArgumentsHelpArea extends JPanel {
   }
 
   @RequiredUIAccess
-  public void updateText(final String text) {
+  public void updateText( String text) {
     myHelpArea.setValue(text);
   }
 
-  public void setLabelText(final String text) {
+  public void setLabelText( String text) {
     myLabel.setText(text);
   }
 

@@ -148,7 +148,7 @@ public class ClsPackageReferenceElementImpl extends ClsElementImpl implements Ps
   }
 
   @Override
-  public void appendMirrorText(final int indentLevel, final StringBuilder buffer) {
+  public void appendMirrorText( int indentLevel, StringBuilder buffer) {
     buffer.append(getCanonicalText());
   }
 

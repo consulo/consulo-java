@@ -9,7 +9,7 @@ import consulo.language.psi.stub.StubElement;
 
 public class PsiRecordHeaderStubImpl extends StubBase<PsiRecordHeader> implements PsiRecordHeaderStub
 {
-	public PsiRecordHeaderStubImpl(final StubElement parent)
+	public PsiRecordHeaderStubImpl( StubElement parent)
 	{
 		super(parent, JavaStubElementTypes.RECORD_HEADER);
 	}

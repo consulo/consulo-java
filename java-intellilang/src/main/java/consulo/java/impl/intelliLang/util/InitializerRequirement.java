@@ -31,10 +31,12 @@ enum InitializerRequirement {
     }
 
     InitializerRequirement r = NONE_REQUIRED;
-    final PsiMethod[] methods = psiClass.getMethods();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod[] methods = psiClass.getMethods();
     for (PsiMethod method : methods) {
       if (PsiUtil.isAnnotationMethod(method)) {
-        final PsiAnnotationMethod annotationMethod = (PsiAnnotationMethod)method;
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiAnnotationMethod annotationMethod = (PsiAnnotationMethod)method;
         if (annotationMethod.getDefaultValue() == null) {
           if (PsiAnnotation.DEFAULT_REFERENCED_METHOD_NAME.equals(annotationMethod.getName())) {
             return VALUE_REQUIRED;

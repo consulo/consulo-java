@@ -34,7 +34,7 @@ public class ReplaceExpressionUtil {
 
     @RequiredReadAction
     public static boolean isNeedParenthesis(ASTNode oldExpr, ASTNode newExpr) {
-        final ASTNode oldParent = oldExpr.getTreeParent();
+        ASTNode oldParent = oldExpr.getTreeParent();
         if (!ElementType.EXPRESSION_BIT_SET.contains(oldParent.getElementType())) {
             return false;
         }

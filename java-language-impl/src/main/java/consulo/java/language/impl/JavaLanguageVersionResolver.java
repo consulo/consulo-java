@@ -28,11 +28,11 @@ public class JavaLanguageVersionResolver implements LanguageVersionResolver {
     if (element == null) {
       return LanguageLevel.HIGHEST.toLangVersion();
     } else {
-      final Module moduleForPsiElement = ModuleUtilCore.findModuleForPsiElement(element);
+      Module moduleForPsiElement = ModuleUtilCore.findModuleForPsiElement(element);
       if (moduleForPsiElement == null) {
         return LanguageLevel.HIGHEST.toLangVersion();
       }
-      final JavaModuleExtension extension = ModuleUtilCore.getExtension(moduleForPsiElement, JavaModuleExtension.class);
+      JavaModuleExtension extension = ModuleUtilCore.getExtension(moduleForPsiElement, JavaModuleExtension.class);
       if (extension == null) {
         return LanguageLevel.HIGHEST.toLangVersion();
       }
@@ -46,11 +46,11 @@ public class JavaLanguageVersionResolver implements LanguageVersionResolver {
     if (project == null || virtualFile == null) {
       return LanguageLevel.HIGHEST.toLangVersion();
     }
-    final Module moduleForPsiElement = ModuleUtilCore.findModuleForFile(virtualFile, project);
+    Module moduleForPsiElement = ModuleUtilCore.findModuleForFile(virtualFile, project);
     if (moduleForPsiElement == null) {
       return LanguageLevel.HIGHEST.toLangVersion();
     }
-    final JavaModuleExtension extension = ModuleUtilCore.getExtension(moduleForPsiElement, JavaModuleExtension.class);
+    JavaModuleExtension extension = ModuleUtilCore.getExtension(moduleForPsiElement, JavaModuleExtension.class);
     if (extension == null) {
       return LanguageLevel.HIGHEST.toLangVersion();
     }

@@ -38,20 +38,20 @@ public class PrefixBasedPropertyReference extends PropertyReference {
   private String myKeyPrefix;
   private static final String PREFIX_ATTR_NAME = "prefix";
 
-  public PrefixBasedPropertyReference(String key, final PsiElement element, @Nullable final String bundleName, final boolean soft) {
+  public PrefixBasedPropertyReference(String key, PsiElement element, @Nullable String bundleName, boolean soft) {
     super(key, element, bundleName, soft);
   }
 
   protected String getKeyText() {
     String keyText = super.getKeyText();
-    final String keyPrefix = getKeyPrefix();
+    String keyPrefix = getKeyPrefix();
     if (keyPrefix != null) keyText = keyPrefix + keyText;
     return keyText;
   }
 
   public void addKey(Object property, Set<Object> variants) {
     String key = ((IProperty) property).getUnescapedKey();
-    final String keyPrefix = getKeyPrefix();
+    String keyPrefix = getKeyPrefix();
     if (keyPrefix != null && key != null) {
       if (!key.startsWith(keyPrefix)) return;
       key = key.substring(keyPrefix.length());
@@ -61,7 +61,7 @@ public class PrefixBasedPropertyReference extends PropertyReference {
   }
 
   public PsiElement handleElementRename(String newElementName) throws IncorrectOperationException {
-    final String keyPrefix = getKeyPrefix();
+    String keyPrefix = getKeyPrefix();
     if (keyPrefix != null) {
       if (newElementName.startsWith(keyPrefix)) {
         newElementName = newElementName.substring(keyPrefix.length());
@@ -81,14 +81,14 @@ public class PrefixBasedPropertyReference extends PropertyReference {
       for (PsiElement curParent = PsiTreeUtil.getParentOfType(getElement().getParent().getParent(), XmlTag.class);
            curParent instanceof XmlTag;
            curParent = curParent.getParent()) {
-        final XmlTag curParentTag = (XmlTag) curParent;
+        XmlTag curParentTag = (XmlTag) curParent;
 
         if ("bundle".equals(curParentTag.getLocalName()) &&
             Arrays.binarySearch(JSTLXmlUtil.JSTL_FORMAT_URIS, curParentTag.getNamespace()) >= 0) {
-          final String attributeValue = curParentTag.getAttributeValue(PREFIX_ATTR_NAME);
+          String attributeValue = curParentTag.getAttributeValue(PREFIX_ATTR_NAME);
 
           if (attributeValue != null && attributeValue.length() > 0) {
-            final XmlAttributeValue valueElement = curParentTag.getAttribute(PREFIX_ATTR_NAME, null).getValueElement();
+            XmlAttributeValue valueElement = curParentTag.getAttribute(PREFIX_ATTR_NAME, null).getValueElement();
             if (PropertiesReferenceProvider.isNonDynamicAttribute(valueElement)) {
               myKeyPrefix = attributeValue;
             } else {

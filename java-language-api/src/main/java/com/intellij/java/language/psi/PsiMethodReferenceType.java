@@ -23,7 +23,7 @@ import consulo.language.psi.scope.GlobalSearchScope;
 public class PsiMethodReferenceType extends PsiType {
   private final PsiMethodReferenceExpression myReference;
 
-  public PsiMethodReferenceType(final PsiMethodReferenceExpression reference) {
+  public PsiMethodReferenceType( PsiMethodReferenceExpression reference) {
     super(PsiAnnotation.EMPTY_ARRAY);
     myReference = reference;
   }
@@ -49,12 +49,12 @@ public class PsiMethodReferenceType extends PsiType {
   }
 
   @Override
-  public boolean equalsToText(final String text) {
+  public boolean equalsToText( String text) {
     return false;
   }
 
   @Override
-  public <A> A accept(final PsiTypeVisitor<A> visitor) {
+  public <A> A accept( PsiTypeVisitor<A> visitor) {
     return visitor.visitMethodReferenceType(this);
   }
 

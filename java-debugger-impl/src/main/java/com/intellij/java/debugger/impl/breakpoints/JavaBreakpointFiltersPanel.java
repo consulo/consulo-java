@@ -445,7 +445,7 @@ public class JavaBreakpointFiltersPanel<T extends JavaBreakpointProperties, B ex
 		}
 		myPassCountCheckbox.setEnabled(passCountApplicable);
 
-		final boolean passCountSelected = myPassCountCheckbox.isSelected();
+		boolean passCountSelected = myPassCountCheckbox.isSelected();
 		myInstanceFiltersCheckBox.setEnabled(!passCountSelected);
 		myClassFiltersCheckBox.setEnabled(!passCountSelected);
 

@@ -43,32 +43,32 @@ public class JavaClassInitializerElementType extends JavaStubElementType<PsiClas
   }
 
   @Override
-  public PsiClassInitializer createPsi(final PsiClassInitializerStub stub) {
+  public PsiClassInitializer createPsi( PsiClassInitializerStub stub) {
     return getPsiFactory(stub).createClassInitializer(stub);
   }
 
   @Override
-  public PsiClassInitializer createPsi(final ASTNode node) {
+  public PsiClassInitializer createPsi( ASTNode node) {
     return new PsiClassInitializerImpl(node);
   }
 
   @Override
-  public PsiClassInitializerStub createStub(final LighterAST tree,
-                                            final LighterASTNode node,
-                                            final StubElement parentStub) {
+  public PsiClassInitializerStub createStub( LighterAST tree,
+                                            LighterASTNode node,
+                                            StubElement parentStub) {
     return new PsiClassInitializerStubImpl(parentStub);
   }
 
   @Override
-  public void serialize(final PsiClassInitializerStub stub, final StubOutputStream dataStream) throws IOException {
+  public void serialize( PsiClassInitializerStub stub, StubOutputStream dataStream) throws IOException {
   }
 
   @Override
-  public PsiClassInitializerStub deserialize(final StubInputStream dataStream, final StubElement parentStub) throws IOException {
+  public PsiClassInitializerStub deserialize( StubInputStream dataStream, StubElement parentStub) throws IOException {
     return new PsiClassInitializerStubImpl(parentStub);
   }
 
   @Override
-  public void indexStub(final PsiClassInitializerStub stub, final IndexSink sink) {
+  public void indexStub( PsiClassInitializerStub stub, IndexSink sink) {
   }
 }

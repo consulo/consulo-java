@@ -128,7 +128,7 @@ public class TestClassCollector {
   }
 
   @Nullable
-  public static Path getRootPath(Module module, final boolean chooseSingleModule) {
+  public static Path getRootPath(Module module, boolean chooseSingleModule) {
     if (chooseSingleModule) {
       ModuleCompilerPathsManager moduleExtension = ModuleCompilerPathsManager.getInstance(module);
       return moduleExtension.getCompilerOutputPath(TestContentFolderTypeProvider.getInstance());

@@ -23,17 +23,17 @@ final class CompiledClass {
   public final String relativePathToSource;
   public final String pathToClass;
 
-  CompiledClass(final int qName, final String relativePathToSource, final String pathToClass) {
+  CompiledClass( int qName, String relativePathToSource, String pathToClass) {
     this.qName = qName;
     this.relativePathToSource = relativePathToSource;
     this.pathToClass = pathToClass;
   }
 
-  public boolean equals(final Object o) {
+  public boolean equals( Object o) {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
 
-    final CompiledClass that = (CompiledClass)o;
+    CompiledClass that = (CompiledClass)o;
 
     if (qName != that.qName) return false;
     if (!pathToClass.equals(that.pathToClass)) return false;

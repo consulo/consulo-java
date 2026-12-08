@@ -125,7 +125,8 @@ public class NewJavaRunner
 			}
 		};
 
-		final StandardJavaFileManager standardFileManager = systemJavaCompiler.getStandardFileManager(diagnosticListener, Locale.getDefault(), Charset.forName("UTF-8"));
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+StandardJavaFileManager standardFileManager = systemJavaCompiler.getStandardFileManager(diagnosticListener, Locale.getDefault(), Charset.forName("UTF-8"));
 		standardFileManager.setLocation(StandardLocation.CLASS_OUTPUT, Arrays.asList(new File(outputDir)));
 
 		if(!bootclasspath.isEmpty())

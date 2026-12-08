@@ -84,12 +84,12 @@ public class ChangedConstantsDependencyProcessor {
     DumbService.getInstance(myProject).runReadActionInSmartMode(new Runnable() {
       public void run() {
         try {
-          final String qName = myDependencyCache.resolve(myQName);
+          String qName = myDependencyCache.resolve(myQName);
           PsiClass[] classes = JavaPsiFacade.getInstance(myProject).findClasses(qName.replace('$', '.'), GlobalSearchScope.allScope(myProject));
           for (PsiClass aClass : classes) {
             PsiField[] psiFields = aClass.getFields();
             for (PsiField psiField : psiFields) {
-              final FieldChangeInfo changeInfo = findChangeInfo(psiField);
+              FieldChangeInfo changeInfo = findChangeInfo(psiField);
               if (changeInfo != null) { // this field has been changed
                 processFieldChanged(psiField, aClass, changeInfo.isAccessibilityChange);
               }
@@ -124,28 +124,28 @@ public class ChangedConstantsDependencyProcessor {
     }
     SearchScope searchScope = GlobalSearchScope.projectScope(myProject);
     if (info.isPackageLocal()) {
-      final PsiFile containingFile = aClass.getContainingFile();
+      PsiFile containingFile = aClass.getContainingFile();
       if (containingFile instanceof PsiJavaFile) {
-        final String packageName = ((PsiJavaFile)containingFile).getPackageName();
-        final PsiJavaPackage aPackage = JavaPsiFacade.getInstance(myProject).findPackage(packageName);
+        String packageName = ((PsiJavaFile)containingFile).getPackageName();
+        PsiJavaPackage aPackage = JavaPsiFacade.getInstance(myProject).findPackage(packageName);
         if (aPackage != null) {
           searchScope = PackageScope.packageScope(aPackage, false);
           searchScope = searchScope.intersectWith(aClass.getUseScope());
         }
       }
     }
-    final PsiSearchHelper psiSearchHelper = PsiSearchHelper.SERVICE.getInstance(myProject);
+    PsiSearchHelper psiSearchHelper = PsiSearchHelper.SERVICE.getInstance(myProject);
 
     final Ref<CacheCorruptedException> exRef = new Ref<CacheCorruptedException>(null);
     processIdentifiers(psiSearchHelper, new PsiElementProcessor<PsiIdentifier>() {
       @Override
       public synchronized boolean execute(PsiIdentifier identifier) {
         try {
-          final PsiElement parent = identifier.getParent();
+          PsiElement parent = identifier.getParent();
           if (parent instanceof PsiReferenceExpression) {
-            final PsiClass ownerClass = getOwnerClass(parent);
+            PsiClass ownerClass = getOwnerClass(parent);
             if (ownerClass != null && !ownerClass.equals(aClass)) {
-              final String _qName = ownerClass.getQualifiedName();
+              String _qName = ownerClass.getQualifiedName();
               if (_qName != null) {
                 int qualifiedName = myDependencyCache.getSymbolTable().getId(_qName);
                 // should force marking of the class no matter was it compiled or not
@@ -170,7 +170,7 @@ public class ChangedConstantsDependencyProcessor {
       }
     }, myDependencyCache.resolve(info.getName()), searchScope, UsageSearchContext.IN_CODE);
 
-    final CacheCorruptedException cacheCorruptedException = exRef.get();
+    CacheCorruptedException cacheCorruptedException = exRef.get();
     if (cacheCorruptedException != null) {
       throw cacheCorruptedException;
     }
@@ -178,7 +178,7 @@ public class ChangedConstantsDependencyProcessor {
 
   private static boolean processIdentifiers(PsiSearchHelper helper,
                                             final PsiElementProcessor<PsiIdentifier> processor,
-                                            final String identifier,
+                                            String identifier,
                                             SearchScope searchScope,
                                             short searchContext) {
     TextOccurenceProcessor processor1 = new TextOccurenceProcessor() {
@@ -189,7 +189,7 @@ public class ChangedConstantsDependencyProcessor {
     return helper.processElementsWithWord(processor1, searchScope, identifier, searchContext, true);
   }
 
-  private void processFieldChanged(PsiField field, PsiClass aClass, final boolean isAccessibilityChange)
+  private void processFieldChanged(PsiField field, PsiClass aClass, boolean isAccessibilityChange)
     throws CacheCorruptedException, ExitException {
     if (!isAccessibilityChange && field.hasModifierProperty(PsiModifier.PRIVATE)) {
       return; // optimization: don't need to search, cause may be used only in this class
@@ -200,7 +200,7 @@ public class ChangedConstantsDependencyProcessor {
       LOG.debug("++++++++++++++++++++++++++++++++++++++++++++++++");
       LOG.debug("Processing changed field: " + aClass.getQualifiedName() + "." + field.getName());
     }
-    for (final PsiElement usage : usages) {
+    for ( PsiElement usage : usages) {
       PsiClass ownerClass = getOwnerClass(usage);
       if (LOG.isDebugEnabled()) {
         if (ownerClass != null) {
@@ -225,9 +225,9 @@ public class ChangedConstantsDependencyProcessor {
         }
       }
       else if (ownerClass == null) {
-        final PsiFile containingFile = usage.getContainingFile();
+        PsiFile containingFile = usage.getContainingFile();
         if (containingFile != null) {
-          final VirtualFile file = containingFile.getVirtualFile();
+          VirtualFile file = containingFile.getVirtualFile();
           if (file != null && file.isInLocalFileSystem()) {
             myDependencyCache.markFile(file.toNioPath());
           }
@@ -239,8 +239,8 @@ public class ChangedConstantsDependencyProcessor {
     }
   }
 
-  private void addUsages(PsiField psiField, Collection<PsiElement> usages, final boolean ignoreAccessScope) throws ExitException {
-    final int count = getConstantSearchesCount();
+  private void addUsages(PsiField psiField, Collection<PsiElement> usages, boolean ignoreAccessScope) throws ExitException {
+    int count = getConstantSearchesCount();
     if (count > MAX_CONSTANT_SEARCHES) {
       myContext.requestRebuildNextTime("Too many changed compile-time constants, project rebuild scheduled");
       throw new ExitException(ExitStatus.CANCELLED);
@@ -249,7 +249,7 @@ public class ChangedConstantsDependencyProcessor {
 
     incConstantSearchesCount();
 
-    for (final PsiReference ref : references) {
+    for ( PsiReference ref : references) {
       if (!(ref instanceof PsiReferenceExpression)) {
         continue;
       }
@@ -302,7 +302,7 @@ public class ChangedConstantsDependencyProcessor {
   @Nullable
   private FieldChangeInfo findChangeInfo(PsiField field) throws CacheCorruptedException {
     String name = field.getName();
-    for (final FieldChangeInfo changeInfo : myChangedFields) {
+    for ( FieldChangeInfo changeInfo : myChangedFields) {
       if (name.equals(myDependencyCache.resolve(changeInfo.fieldInfo.getName()))) {
         return changeInfo;
       }
@@ -314,11 +314,11 @@ public class ChangedConstantsDependencyProcessor {
   private static PsiClass getOwnerClass(PsiElement element) {
     while (!(element instanceof PsiFile)) {
       if (element instanceof PsiClass && element.getParent() instanceof PsiJavaFile) { // top-level class
-        final PsiClass psiClass = (PsiClass)element;
+        PsiClass psiClass = (PsiClass)element;
        /* if (JspPsiUtil.isInJspFile(psiClass)) {
           return null;
         }  */
-        final PsiFile containingFile = psiClass.getContainingFile();
+        PsiFile containingFile = psiClass.getContainingFile();
         if (containingFile == null) {
           return null;
         }
@@ -333,11 +333,11 @@ public class ChangedConstantsDependencyProcessor {
     final FieldInfo fieldInfo;
     final boolean isAccessibilityChange;
 
-    public FieldChangeInfo(final FieldInfo fieldId) {
+    public FieldChangeInfo( FieldInfo fieldId) {
       this(fieldId, false);
     }
 
-    public FieldChangeInfo(final FieldInfo fieldInfo, final boolean accessibilityChange) {
+    public FieldChangeInfo( FieldInfo fieldInfo, boolean accessibilityChange) {
       this.fieldInfo = fieldInfo;
       isAccessibilityChange = accessibilityChange;
     }
@@ -346,7 +346,7 @@ public class ChangedConstantsDependencyProcessor {
       if (this == o) return true;
       if (o == null || getClass() != o.getClass()) return false;
 
-      final FieldChangeInfo fieldChangeInfo = (FieldChangeInfo)o;
+      FieldChangeInfo fieldChangeInfo = (FieldChangeInfo)o;
 
       if (isAccessibilityChange != fieldChangeInfo.isAccessibilityChange) return false;
       if (!fieldInfo.isNameAndDescriptorEqual(fieldChangeInfo.fieldInfo)) return false;
@@ -369,7 +369,7 @@ public class ChangedConstantsDependencyProcessor {
   }
 
   public static int getConstantSearchesCount(CompileContext context) {
-    final Integer value = CONSTANTS_COUNTER.get(context);
+    Integer value = CONSTANTS_COUNTER.get(context);
     return value != null? value.intValue() : 0;
   }
 

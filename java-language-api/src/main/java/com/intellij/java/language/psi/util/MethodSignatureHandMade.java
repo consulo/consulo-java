@@ -51,7 +51,7 @@ public class MethodSignatureHandMade extends MethodSignatureBase {
 
   @Override
   public boolean isRaw() {
-    for (final PsiTypeParameter typeParameter : myTypeParameters) {
+    for ( PsiTypeParameter typeParameter : myTypeParameters) {
       if (getSubstitutor().substitute(typeParameter) == null) return true;
     }
     return false;

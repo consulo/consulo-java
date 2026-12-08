@@ -36,7 +36,7 @@ public class JavaAwareFilter {
   public static Filter METHOD(final Project project, final GlobalSearchScope searchScope) {
     return new Filter() {
       @Override
-      public boolean shouldAccept(final AbstractTestProxy test) {
+      public boolean shouldAccept( AbstractTestProxy test) {
         Location location = test.getLocation(project, searchScope);
         return location instanceof MethodLocation || location instanceof PsiLocation && location.getPsiElement() instanceof PsiMethod;
       }

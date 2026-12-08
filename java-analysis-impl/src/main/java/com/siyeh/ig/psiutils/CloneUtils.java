@@ -29,12 +29,12 @@ public class CloneUtils {
   }
 
   public static boolean isDirectlyCloneable(PsiClass aClass) {
-    final PsiClass[] interfaces = aClass.getInterfaces();
+    PsiClass[] interfaces = aClass.getInterfaces();
     for (PsiClass anInterface : interfaces) {
       if (anInterface == null) {
         continue;
       }
-      final String qualifiedName = anInterface.getQualifiedName();
+      String qualifiedName = anInterface.getQualifiedName();
       if (CommonClassNames.JAVA_LANG_CLONEABLE.equals(qualifiedName)) {
         return true;
       }
@@ -43,7 +43,7 @@ public class CloneUtils {
   }
 
   public static boolean isClone(PsiMethod method) {
-    final PsiClassType javaLangObject;
+    PsiClassType javaLangObject;
     if (!PsiUtil.isLanguageLevel5OrHigher(method)) {
       javaLangObject = TypeUtils.getObjectType(method);
     }
@@ -57,31 +57,31 @@ public class CloneUtils {
 
   public static boolean onlyThrowsCloneNotSupportedException(
     PsiMethod method) {
-    final PsiCodeBlock body = method.getBody();
+    PsiCodeBlock body = method.getBody();
     if (body == null) {
       return false;
     }
-    final PsiStatement[] statements = body.getStatements();
+    PsiStatement[] statements = body.getStatements();
     if (statements.length != 1) {
       return false;
     }
-    final PsiStatement statement = statements[0];
+    PsiStatement statement = statements[0];
     if (!(statement instanceof PsiThrowStatement)) {
       return false;
     }
-    final PsiThrowStatement throwStatement =
+    PsiThrowStatement throwStatement =
       (PsiThrowStatement)statement;
-    final PsiExpression exception = throwStatement.getException();
+    PsiExpression exception = throwStatement.getException();
     if (!(exception instanceof PsiNewExpression)) {
       return false;
     }
-    final PsiNewExpression newExpression = (PsiNewExpression)exception;
-    final PsiJavaCodeReferenceElement classReference =
+    PsiNewExpression newExpression = (PsiNewExpression)exception;
+    PsiJavaCodeReferenceElement classReference =
       newExpression.getClassReference();
     if (classReference == null) {
       return false;
     }
-    final String qualifiedName = classReference.getQualifiedName();
+    String qualifiedName = classReference.getQualifiedName();
     return qualifiedName.equals("java.lang.CloneNotSupportedException");
   }
 }

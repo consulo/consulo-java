@@ -60,7 +60,8 @@ class InstrumentationItem implements FileProcessingCompiler.ProcessingItem
 			return false;
 		}
 
-		final InstrumentationItem item = (InstrumentationItem) o;
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+InstrumentationItem item = (InstrumentationItem) o;
 
 		if(!myClassFile.equals(item.myClassFile))
 		{

@@ -38,7 +38,7 @@ public abstract class JamSupportMetaData<T extends CommonModelElement> implement
   private static final Logger LOG = Logger.getInstance(JamSupportMetaData.class);
   private T myElement;
 
-  protected final void setElement(final T element) {
+  protected final void setElement( T element) {
     myElement = element;
   }
 
@@ -47,7 +47,8 @@ public abstract class JamSupportMetaData<T extends CommonModelElement> implement
   }
 
   public final PsiElement getDeclaration() {
-    final T element = myElement;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+T element = myElement;
     if (element == null) {
       LOG.error(getClass());
     }
@@ -56,10 +57,11 @@ public abstract class JamSupportMetaData<T extends CommonModelElement> implement
 
   public Object[] getDependences() {
     if (myElement != null) {
-      final List<Object> deps = new SmartList<Object>();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<Object> deps = new SmartList<Object>();
       deps.add(getDeclaration());
       deps.add(PsiModificationTracker.MODIFICATION_COUNT);
-      for (final DomElement domElement : ModelMergerUtil.getImplementations(myElement, DomElement.class)) {
+      for ( DomElement domElement : ModelMergerUtil.getImplementations(myElement, DomElement.class)) {
         if (domElement.isValid()) {
           deps.add(DomUtil.getFileElement(domElement));
         }

@@ -40,7 +40,7 @@ public class JavaSafeDeleteDelegateImpl implements JavaSafeDeleteDelegate {
   public void createUsageInfoForParameter(PsiReference reference,
                                           List<UsageInfo> usages,
                                           final PsiParameter parameter,
-                                          final PsiMethod method) {
+                                          PsiMethod method) {
     int index = method.getParameterList().getParameterIndex(parameter);
     final PsiElement element = reference.getElement();
     PsiCall call = null;

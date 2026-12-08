@@ -33,7 +33,7 @@ public abstract class ResourceBundleManager {
     (ResourceBundleManager.class);
   protected final Project myProject;
 
-  protected ResourceBundleManager(final Project project) {
+  protected ResourceBundleManager( Project project) {
     myProject = project;
   }
 
@@ -64,13 +64,13 @@ public abstract class ResourceBundleManager {
 
   @Nullable
   public static ResourceBundleManager getManager(PsiFile context) throws ResourceBundleNotFoundException {
-    final Project project = context.getProject();
+    Project project = context.getProject();
     for (ResourceBundleManager manager : RESOURCE_BUNDLE_MANAGER.getExtensionList()) {
       if (manager.isActive(context)) {
         return manager;
       }
     }
-    final DefaultResourceBundleManager manager = new DefaultResourceBundleManager(project);
+    DefaultResourceBundleManager manager = new DefaultResourceBundleManager(project);
     return manager.isActive(context) ? manager : null;
   }
 
@@ -80,14 +80,14 @@ public abstract class ResourceBundleManager {
   }
 
   @Nullable
-  public String suggestPropertyKey(final String value) {
+  public String suggestPropertyKey( String value) {
     return null;
   }
 
   public static class ResourceBundleNotFoundException extends Exception {
     private final IntentionAction myFix;
 
-    public ResourceBundleNotFoundException(final String message, IntentionAction setupResourceBundle) {
+    public ResourceBundleNotFoundException( String message, IntentionAction setupResourceBundle) {
       super(message);
       myFix = setupResourceBundle;
     }

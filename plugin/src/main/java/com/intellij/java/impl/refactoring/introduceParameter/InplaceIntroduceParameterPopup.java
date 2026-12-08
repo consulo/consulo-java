@@ -64,16 +64,16 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
 
 
   InplaceIntroduceParameterPopup(final Project project,
-                                 final Editor editor,
-                                 final List<UsageInfo> classMemberRefs,
+                                 Editor editor,
+                                 List<UsageInfo> classMemberRefs,
                                  final TypeSelectorManagerImpl typeSelectorManager,
                                  final PsiExpression expr,
                                  final PsiLocalVariable localVar,
                                  final PsiMethod method,
-                                 final PsiMethod methodToSearchFor,
-                                 final PsiExpression[] occurrences,
+                                 PsiMethod methodToSearchFor,
+                                 PsiExpression[] occurrences,
                                  final IntList parametersToRemove,
-                                 final boolean mustBeFinal) {
+                                 boolean mustBeFinal) {
     super(project, editor, expr, localVar, occurrences, typeSelectorManager, IntroduceParameterHandler.REFACTORING_NAME.get()
     );
     myMethod = method;
@@ -117,9 +117,12 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
     return ApplicationManager.getApplication().runWriteAction(new Computable<PsiParameter>() {
       @Override
       public PsiParameter compute() {
-        final String name = getInputName() != null ? getInputName() : names[0];
-        final PsiParameter anchor = JavaIntroduceParameterMethodUsagesProcessor.getAnchorParameter(myMethod);
-        final PsiParameter psiParameter = (PsiParameter) myMethod.getParameterList()
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = getInputName() != null ? getInputName() : names[0];
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter anchor = JavaIntroduceParameterMethodUsagesProcessor.getAnchorParameter(myMethod);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter psiParameter = (PsiParameter) myMethod.getParameterList()
             .addAfter(elementFactory.createParameter(name, defaultType), anchor);
         PsiUtil.setModifierProperty(psiParameter, PsiModifier.FINAL, myPanel.hasFinalModifier());
         myParameterIndex = myMethod.getParameterList().getParameterIndex(psiParameter);
@@ -155,7 +158,8 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
     if (!myMethod.isValid()) {
       return null;
     }
-    final PsiParameter[] parameters = myMethod.getParameterList().getParameters();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter[] parameters = myMethod.getParameterList().getParameters();
     return parameters.length > myParameterIndex && myParameterIndex >= 0 ? parameters[myParameterIndex] : null;
   }
 
@@ -208,9 +212,11 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
             isGenerateDelegate(),
             getType(),
             parametersToRemove);
-    final Runnable runnable = new Runnable() {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Runnable runnable = new Runnable() {
       public void run() {
-        final Runnable performRefactoring = new Runnable() {
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Runnable performRefactoring = new Runnable() {
           public void run() {
             processor.setPrepareSuccessfulSwingThreadCallback(new Runnable() {
               @Override
@@ -219,7 +225,8 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
             });
             processor.run();
             normalizeParameterIdxAccordingToRemovedParams(parametersToRemove);
-            final PsiParameter parameter = getParameter();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter parameter = getParameter();
             if (parameter != null) {
               InplaceIntroduceParameterPopup.super.saveSettings(parameter);
             }
@@ -248,14 +255,18 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
   }
 
   @Override
-  protected void updateTitle(@Nullable final PsiVariable variable, final String value) {
-    final PsiElement declarationScope = variable != null ? ((PsiParameter) variable).getDeclarationScope() : null;
+  protected void updateTitle(@Nullable PsiVariable variable, String value) {
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement declarationScope = variable != null ? ((PsiParameter) variable).getDeclarationScope() : null;
     if (declarationScope instanceof PsiMethod) {
-      final PsiMethod psiMethod = (PsiMethod) declarationScope;
-      final StringBuilder buf = new StringBuilder();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod psiMethod = (PsiMethod) declarationScope;
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+StringBuilder buf = new StringBuilder();
       buf.append(psiMethod.getName()).append(" (");
       boolean frst = true;
-      final List<TextRange> ranges2Remove = new ArrayList<TextRange>();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<TextRange> ranges2Remove = new ArrayList<TextRange>();
       TextRange addedRange = null;
       for (PsiParameter parameter : psiMethod.getParameterList().getParameters()) {
         if (frst) {
@@ -278,7 +289,8 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
 
       buf.append(")");
       setPreviewText(buf.toString());
-      final MarkupModel markupModel = DocumentMarkupModel.forDocument(getPreviewEditor().getDocument(), myProject, true);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MarkupModel markupModel = DocumentMarkupModel.forDocument(getPreviewEditor().getDocument(), myProject, true);
       markupModel.removeAllHighlighters();
       for (TextRange textRange : ranges2Remove) {
         markupModel.addRangeHighlighter(textRange.getStartOffset(), textRange.getEndOffset(), 0, getTestAttributesForRemoval(), HighlighterTargetArea.EXACT_RANGE);
@@ -289,14 +301,16 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
   }
 
   private static TextAttributes getTextAttributesForAdd() {
-    final TextAttributes textAttributes = new TextAttributes();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TextAttributes textAttributes = new TextAttributes();
     textAttributes.setEffectType(EffectType.ROUNDED_BOX);
     textAttributes.setEffectColor(StandardColors.RED);
     return textAttributes;
   }
 
   private static TextAttributes getTestAttributesForRemoval() {
-    final TextAttributes textAttributes = new TextAttributes();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+TextAttributes textAttributes = new TextAttributes();
     textAttributes.setEffectType(EffectType.STRIKEOUT);
     textAttributes.setEffectColor(StandardColors.BLACK);
     return textAttributes;

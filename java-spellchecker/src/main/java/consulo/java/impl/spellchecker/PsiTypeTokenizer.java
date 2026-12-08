@@ -43,34 +43,34 @@ public class PsiTypeTokenizer extends Tokenizer<PsiTypeElement>
 	@RequiredReadAction
 	public void tokenize(PsiTypeElement element, TokenConsumer consumer)
 	{
-		final PsiType type = element.getType();
+		PsiType type = element.getType();
 		if(type instanceof PsiDisjunctionType)
 		{
 			tokenizeComplexType(element, consumer);
 			return;
 		}
 
-		final PsiClass psiClass = PsiUtil.resolveClassInType(type);
+		PsiClass psiClass = PsiUtil.resolveClassInType(type);
 
 		if(psiClass == null || psiClass.getContainingFile() == null || psiClass.getContainingFile().getVirtualFile() == null)
 		{
 			return;
 		}
 
-		final String name = psiClass.getName();
+		String name = psiClass.getName();
 		if(name == null)
 		{
 			return;
 		}
 
-		final VirtualFile virtualFile = psiClass.getContainingFile().getVirtualFile();
+		VirtualFile virtualFile = psiClass.getContainingFile().getVirtualFile();
 
-		final ProjectFileIndex fileIndex = ProjectRootManager.getInstance(element.getProject()).getFileIndex();
+		ProjectFileIndex fileIndex = ProjectRootManager.getInstance(element.getProject()).getFileIndex();
 
-		final boolean isInSource = (virtualFile != null) && fileIndex.isInContent(virtualFile);
+		boolean isInSource = (virtualFile != null) && fileIndex.isInContent(virtualFile);
 		if(isInSource)
 		{
-			final String elementText = element.getText();
+			String elementText = element.getText();
 			if(elementText.contains(name))
 			{
 				consumer.consumeToken(element, elementText, true, 0, getRangeToCheck(elementText, name), IdentifierTokenSplitter.getInstance());
@@ -81,7 +81,7 @@ public class PsiTypeTokenizer extends Tokenizer<PsiTypeElement>
 	@RequiredReadAction
 	private void tokenizeComplexType(PsiTypeElement element, TokenConsumer consumer)
 	{
-		final List<PsiTypeElement> subTypes = PsiTreeUtil.getChildrenOfTypeAsList(element, PsiTypeElement.class);
+		List<PsiTypeElement> subTypes = PsiTreeUtil.getChildrenOfTypeAsList(element, PsiTypeElement.class);
 		for(PsiTypeElement subType : subTypes)
 		{
 			tokenize(subType, consumer);
@@ -90,7 +90,7 @@ public class PsiTypeTokenizer extends Tokenizer<PsiTypeElement>
 
 	private static TextRange getRangeToCheck(String text, String name)
 	{
-		final int i = text.indexOf(name);
+		int i = text.indexOf(name);
 		return new TextRange(i, i + name.length());
 	}
 }

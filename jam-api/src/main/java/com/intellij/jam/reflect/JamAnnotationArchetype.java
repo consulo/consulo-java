@@ -53,7 +53,7 @@ public class JamAnnotationArchetype {
   @Nullable
   public JamAttributeMeta<?> findAttribute(@Nullable String name) {
     if (name == null) name = "value";
-    for (final JamAttributeMeta<?> attribute : myAttributes) {
+    for ( JamAttributeMeta<?> attribute : myAttributes) {
       if (attribute.getAttributeLink().getAttributeName().equals(name)) {
         return attribute;
       }

@@ -66,9 +66,9 @@ public class ClassUtil {
           && !alreadyImplemented.contains(method)) {
         return method;
       }
-      final List<HierarchicalMethodSignature> superSignatures = signatureHierarchical.getSuperSignatures();
+      List<HierarchicalMethodSignature> superSignatures = signatureHierarchical.getSuperSignatures();
       for (HierarchicalMethodSignature superSignatureHierarchical : superSignatures) {
-        final PsiMethod superMethod = superSignatureHierarchical.getMethod();
+        PsiMethod superMethod = superSignatureHierarchical.getMethod();
         if (superMethod.hasModifierProperty(PsiModifier.ABSTRACT) && !resolveHelper.isAccessible(superMethod, method, null)) {
           return superMethod;
         }

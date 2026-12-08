@@ -26,5 +26,5 @@ import consulo.internal.com.sun.jdi.ReferenceType;
  * To change this template use Options | File Templates.
  */
 public interface ClassPrepareRequestor extends Requestor {
-  void processClassPrepare(DebugProcess debuggerProcess, final ReferenceType referenceType);
+  void processClassPrepare(DebugProcess debuggerProcess, ReferenceType referenceType);
 }

@@ -61,11 +61,11 @@ public abstract class TestFrameworks {
   }
 
   @Nullable
-  public static TestFramework detectFramework(final PsiClass psiClass) {
+  public static TestFramework detectFramework( PsiClass psiClass) {
     return LanguageCachedValueUtil.getCachedValue(psiClass, () -> CachedValueProvider.Result.create(computeFramework(psiClass), PsiModificationTracker.MODIFICATION_COUNT));
   }
 
-  public static Set<TestFramework> detectApplicableFrameworks(final PsiClass psiClass) {
+  public static Set<TestFramework> detectApplicableFrameworks( PsiClass psiClass) {
     return LanguageCachedValueUtil.getCachedValue(psiClass, () -> CachedValueProvider.Result.create(computeFrameworks(psiClass), PsiModificationTracker.MODIFICATION_COUNT));
   }
 

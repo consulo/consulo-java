@@ -150,8 +150,10 @@ public class ComparisonToNaNInspection extends BaseInspection {
     if (!ComparisonUtils.isComparison(expression)) {
       return null;
     }
-    final PsiExpression lhs = expression.getLOperand();
-    final PsiExpression rhs = expression.getROperand();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression lhs = expression.getLOperand();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression rhs = expression.getROperand();
     if (rhs == null || !TypeUtils.hasFloatingPointType(lhs) && !TypeUtils.hasFloatingPointType(rhs)) {
       return null;
     }
@@ -169,19 +171,23 @@ public class ComparisonToNaNInspection extends BaseInspection {
     if (!(expression instanceof PsiReferenceExpression referenceExpression)) {
       return false;
     }
-    final String referenceName = referenceExpression.getReferenceName();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String referenceName = referenceExpression.getReferenceName();
     if (!"NaN".equals(referenceName)) {
       return false;
     }
-    final PsiElement target = referenceExpression.resolve();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement target = referenceExpression.resolve();
     if (!(target instanceof PsiField field)) {
       return false;
     }
-    final PsiClass containingClass = field.getContainingClass();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = field.getContainingClass();
     if (containingClass == null) {
       return false;
     }
-    final String qualifiedName = containingClass.getQualifiedName();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String qualifiedName = containingClass.getQualifiedName();
     return CommonClassNames.JAVA_LANG_DOUBLE.equals(qualifiedName) || CommonClassNames.JAVA_LANG_FLOAT.equals(qualifiedName);
   }
 }

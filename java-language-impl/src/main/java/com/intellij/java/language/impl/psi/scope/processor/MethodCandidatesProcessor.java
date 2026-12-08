@@ -48,17 +48,17 @@ public class MethodCandidatesProcessor extends MethodsProcessor {
   @Override
   public void add(PsiElement element, PsiSubstitutor substitutor) {
     if (element instanceof PsiMethod) {
-      final PsiMethod method = (PsiMethod) element;
+      PsiMethod method = (PsiMethod) element;
       addMethod(method, substitutor, isInStaticScope() && !method.hasModifierProperty(PsiModifier.STATIC));
     }
   }
 
-  public void addMethod(PsiMethod method, final PsiSubstitutor substitutor, boolean staticProblem) {
-    final boolean isAccessible = JavaResolveUtil.isAccessible(method, getContainingClass(method), method.getModifierList(), myPlace, myAccessClass, myCurrentFileContext, myPlaceFile) &&
+  public void addMethod(PsiMethod method, PsiSubstitutor substitutor, boolean staticProblem) {
+    boolean isAccessible = JavaResolveUtil.isAccessible(method, getContainingClass(method), method.getModifierList(), myPlace, myAccessClass, myCurrentFileContext, myPlaceFile) &&
         !isShadowed(method);
     if (isAccepted(method) && !(isInterfaceStaticMethodAccessibleThroughInheritance(method) && ImportsUtil.hasStaticImportOn(myPlace, method, true))) {
       if (!staticProblem && myAccessClass != null && method.hasModifierProperty(PsiModifier.STATIC)) {
-        final PsiClass containingClass = method.getContainingClass();
+        PsiClass containingClass = method.getContainingClass();
         if (containingClass != null &&
             containingClass.isInterface() &&
             !(myAccessClass instanceof PsiTypeParameter) &&
@@ -79,7 +79,7 @@ public class MethodCandidatesProcessor extends MethodsProcessor {
         !(myCurrentFileContext instanceof PsiImportStaticStatement) &&
         myPlace instanceof PsiMethodCallExpression &&
         ((PsiMethodCallExpression) myPlace).getMethodExpression().getQualifierExpression() == null) {
-      final PsiClass containingClass = method.getContainingClass();
+      PsiClass containingClass = method.getContainingClass();
       return containingClass != null && containingClass.isInterface();
     }
     return false;
@@ -102,7 +102,7 @@ public class MethodCandidatesProcessor extends MethodsProcessor {
       @Override
       public PsiType[] getArgumentTypes() {
         if (myExpressionTypes == null && argumentList != null) {
-          final PsiType[] expressionTypes = getExpressionTypes(argumentList);
+          PsiType[] expressionTypes = getExpressionTypes(argumentList);
           if (MethodCandidateInfo.isOverloadCheck() || LambdaUtil.isLambdaParameterCheck()) {
             return expressionTypes;
           }
@@ -122,7 +122,7 @@ public class MethodCandidatesProcessor extends MethodsProcessor {
     return argumentList != null ? argumentList.getExpressionTypes() : null;
   }
 
-  protected boolean isAccepted(final PsiMethod candidate) {
+  protected boolean isAccepted( PsiMethod candidate) {
     if (!isConstructor()) {
       return !candidate.isConstructor() && candidate.getName().equals(getName(ResolveState.initial()));
     } else {
@@ -133,14 +133,14 @@ public class MethodCandidatesProcessor extends MethodsProcessor {
         return true;
       }
       if (myAccessClass instanceof PsiAnonymousClass) {
-        final PsiClass containingClass = getContainingClass(candidate);
+        PsiClass containingClass = getContainingClass(candidate);
         return containingClass != null && containingClass.equals(myAccessClass.getSuperClass());
       }
       return myAccessClass.isEquivalentTo(getContainingClass(candidate));
     }
   }
 
-  protected boolean isShadowed(final PsiMethod candidate) {
+  protected boolean isShadowed( PsiMethod candidate) {
     if (myCurrentFileContext instanceof PsiImportStaticStatement) {
       for (JavaResolveResult result : getResults()) {
         if (result.getElement() != candidate &&
@@ -154,11 +154,11 @@ public class MethodCandidatesProcessor extends MethodsProcessor {
   }
 
   public CandidateInfo[] getCandidates() {
-    final JavaResolveResult[] resolveResult = getResult();
+    JavaResolveResult[] resolveResult = getResult();
     if (resolveResult.length == 0) {
       return CandidateInfo.EMPTY_ARRAY;
     }
-    final CandidateInfo[] infos = new CandidateInfo[resolveResult.length];
+    CandidateInfo[] infos = new CandidateInfo[resolveResult.length];
     //noinspection SuspiciousSystemArraycopy
     System.arraycopy(resolveResult, 0, infos, 0, resolveResult.length);
     return infos;

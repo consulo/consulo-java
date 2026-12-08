@@ -53,15 +53,15 @@ public abstract class AbstractAddToTestsPatternAction<T extends JavaTestConfigur
     @RequiredUIAccess
     @Override
     public void actionPerformed(AnActionEvent e) {
-        final PsiElement[] psiElements = e.getData(PsiElement.KEY_OF_ARRAY);
+        PsiElement[] psiElements = e.getData(PsiElement.KEY_OF_ARRAY);
         final LinkedHashSet<PsiElement> classes = new LinkedHashSet<>();
         PsiElementProcessor.CollectElements<PsiElement> processor = new PsiElementProcessor.CollectElements<>(classes);
         getPatternBasedProducer().collectTestMembers(psiElements, true, true, processor);
 
-        final Project project = e.getData(Project.KEY);
+        Project project = e.getData(Project.KEY);
         final List<T> patternConfigurations = collectPatternConfigurations(classes, project);
         if (patternConfigurations.size() == 1) {
-            final T configuration = patternConfigurations.get(0);
+            T configuration = patternConfigurations.get(0);
             for (PsiElement aClass : classes) {
                 getPatterns(configuration).add(getPatternBasedProducer().getQName(aClass));
             }
@@ -97,7 +97,7 @@ public abstract class AbstractAddToTestsPatternAction<T extends JavaTestConfigur
             presentation.setVisible(project != null && hasPatternConfigurations(project));
         }, (presentation) -> {
             presentation.setVisible(false);
-            final PsiElement[] psiElements = e.getData(PsiElement.KEY_OF_ARRAY);
+            PsiElement[] psiElements = e.getData(PsiElement.KEY_OF_ARRAY);
             if (psiElements == null) {
                 return;
             }
@@ -108,8 +108,8 @@ public abstract class AbstractAddToTestsPatternAction<T extends JavaTestConfigur
             if (collection.isEmpty()) {
                 return;
             }
-            final Project project = e.getRequiredData(Project.KEY);
-            final List<T> foundConfigurations = collectPatternConfigurations(collection, project);
+            Project project = e.getRequiredData(Project.KEY);
+            List<T> foundConfigurations = collectPatternConfigurations(collection, project);
             if (!foundConfigurations.isEmpty()) {
                 presentation.setVisible(true);
                 if (foundConfigurations.size() == 1) {
@@ -131,8 +131,8 @@ public abstract class AbstractAddToTestsPatternAction<T extends JavaTestConfigur
 
     @SuppressWarnings("unchecked")
     private List<T> collectPatternConfigurations(Collection<PsiElement> foundClasses, Project project) {
-        final List<RunConfiguration> configurations = RunManager.getInstance(project).getConfigurationsList(getConfigurationType());
-        final List<T> foundConfigurations = new ArrayList<>();
+        List<RunConfiguration> configurations = RunManager.getInstance(project).getConfigurationsList(getConfigurationType());
+        List<T> foundConfigurations = new ArrayList<>();
         for (RunConfiguration configuration : configurations) {
             if (isPatternBasedConfiguration((T) configuration)) {
                 if (foundClasses.size() > 1 || foundClasses.size() == 1

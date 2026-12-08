@@ -93,7 +93,7 @@ public class AllClassesSearchExecutor implements com.intellij.java.indexing.sear
     ) {
         PsiShortNamesCache cache = PsiShortNamesCache.getInstance(project);
 
-        for (final String name : names) {
+        for ( String name : names) {
             ProgressIndicatorProvider.checkCanceled();
             if (!processByName(project, scope, processor, cache, name)) {
                 return false;

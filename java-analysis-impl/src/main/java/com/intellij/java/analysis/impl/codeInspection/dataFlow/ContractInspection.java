@@ -73,7 +73,7 @@ public final class ContractInspection extends AbstractBaseJavaLocalInspectionToo
 
   @Override
   public PsiElementVisitor buildVisitorImpl(final ProblemsHolder holder,
-                                            final boolean isOnTheFly,
+                                            boolean isOnTheFly,
                                             LocalInspectionToolSession session,
                                             Object state) {
     return new JavaElementVisitor() {

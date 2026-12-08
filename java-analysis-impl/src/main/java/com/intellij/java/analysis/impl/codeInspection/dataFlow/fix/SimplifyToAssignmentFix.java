@@ -43,22 +43,22 @@ public class SimplifyToAssignmentFix implements LocalQuickFix
 	@RequiredWriteAction
 	public void applyFix(Project project, ProblemDescriptor descriptor)
 	{
-		final PsiElement psiElement = descriptor.getPsiElement();
+		PsiElement psiElement = descriptor.getPsiElement();
 		if (psiElement == null)
 		{
 			return;
 		}
 
-		final PsiAssignmentExpression assignmentExpression = PsiTreeUtil.getParentOfType(psiElement, PsiAssignmentExpression.class);
+		PsiAssignmentExpression assignmentExpression = PsiTreeUtil.getParentOfType(psiElement, PsiAssignmentExpression.class);
 		if (assignmentExpression == null)
 		{
 			return;
 		}
 
-		final PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
-		final String lExpressionText = assignmentExpression.getLExpression().getText();
-		final PsiExpression rExpression = assignmentExpression.getRExpression();
-		final String rExpressionText = rExpression != null ? rExpression.getText() : "";
+		PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
+		String lExpressionText = assignmentExpression.getLExpression().getText();
+		PsiExpression rExpression = assignmentExpression.getRExpression();
+		String rExpressionText = rExpression != null ? rExpression.getText() : "";
 		assignmentExpression.replace(factory.createExpressionFromText(lExpressionText + " = " + rExpressionText, psiElement));
 	}
 }

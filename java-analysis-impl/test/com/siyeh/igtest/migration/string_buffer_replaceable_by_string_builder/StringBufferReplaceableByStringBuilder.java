@@ -4,7 +4,7 @@ public class StringBufferReplaceableByStringBuilder {
 
     public void foo()
     {
-        final StringBuffer buffer = new StringBuffer();
+        StringBuffer buffer = new StringBuffer();
         buffer.append("bar");
         buffer.append("bar");
         System.out.println(buffer.toString());
@@ -12,7 +12,7 @@ public class StringBufferReplaceableByStringBuilder {
 
     public StringBuffer foo2()
     {
-        final StringBuffer buffer = new StringBuffer();
+        StringBuffer buffer = new StringBuffer();
         buffer.append("bar");
         buffer.append("bar");
         System.out.println(buffer.toString());
@@ -20,13 +20,13 @@ public class StringBufferReplaceableByStringBuilder {
     }
 
     StringBuffer bar() {
-        final StringBuffer stringBuffer = new StringBuffer();
+        StringBuffer stringBuffer = new StringBuffer();
         return stringBuffer.append("asdf");
     }
 
     void argument(StringBuffer buffer) {}
     void caller() {
-        final StringBuffer sb = new StringBuffer();
+        StringBuffer sb = new StringBuffer();
         argument(sb.append("asdf").append("wait"));
     }
 }

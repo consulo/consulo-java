@@ -25,7 +25,8 @@ public abstract class JavaTestFixtureFactory {
 
   static {
     try {
-      final Class<?> aClass = Class.forName("com.intellij.testFramework.fixtures.impl.JavaTestFixtureFactoryImpl");
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Class<?> aClass = Class.forName("com.intellij.testFramework.fixtures.impl.JavaTestFixtureFactoryImpl");
       ourInstance = (JavaTestFixtureFactory)aClass.newInstance();
     }
     catch (Exception e) {

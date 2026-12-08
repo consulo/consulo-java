@@ -61,18 +61,18 @@ public abstract class JavaTestFrameworkDebuggerRunner extends GenericDebuggerRun
         @Override
         public void run() {
           try {
-            final Socket accept = socket.accept();
+            Socket accept = socket.accept();
             try {
               DataInputStream stream = new DataInputStream(accept.getInputStream());
               try {
                 int read = stream.readInt();
                 while (read != -1) {
-                  final DebugProcess process = DebuggerManager.getInstance(environment.getProject()).getDebugProcess(res.getProcessHandler());
+                  DebugProcess process = DebuggerManager.getInstance(environment.getProject()).getDebugProcess(res.getProcessHandler());
                   if (process == null) {
                     break;
                   }
-                  final RemoteConnection connection = new RemoteConnection(true, "127.0.0.1", String.valueOf(read), true);
-                  final DebugEnvironment env = new DefaultDebugEnvironment(environment, state, connection, true);
+                  RemoteConnection connection = new RemoteConnection(true, "127.0.0.1", String.valueOf(read), true);
+                  DebugEnvironment env = new DefaultDebugEnvironment(environment, state, connection, true);
                   SwingUtilities.invokeLater(() ->
                   {
                     try {

@@ -9,7 +9,7 @@ public class EqualsCalled {
     void one() {
         E.A.equals(E.C);
         E.B.equals(new Object());
-        final Object A = new Object();
+        Object A = new Object();
         A.equals(1);
     }
 }

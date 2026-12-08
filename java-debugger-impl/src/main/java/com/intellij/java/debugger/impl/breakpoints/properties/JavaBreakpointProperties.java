@@ -56,7 +56,7 @@ public class JavaBreakpointProperties<T extends JavaBreakpointProperties> extend
 
 	public void addInstanceFilter(long l)
 	{
-		final InstanceFilter[] filters = new InstanceFilter[myInstanceFilters.length + 1];
+		InstanceFilter[] filters = new InstanceFilter[myInstanceFilters.length + 1];
 		System.arraycopy(myInstanceFilters, 0, filters, 0, myInstanceFilters.length);
 		filters[myInstanceFilters.length] = InstanceFilter.create(String.valueOf(l));
 		myInstanceFilters = filters;

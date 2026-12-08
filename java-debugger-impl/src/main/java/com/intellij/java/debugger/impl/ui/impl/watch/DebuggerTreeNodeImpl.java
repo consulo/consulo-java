@@ -92,12 +92,12 @@ public class DebuggerTreeNodeImpl extends TreeBuilderNode implements DebuggerTre
     }
 
     private void updateCaches() {
-        final NodeDescriptorImpl descriptor = getDescriptor();
+        NodeDescriptorImpl descriptor = getDescriptor();
         myIcon = DebuggerTreeRenderer.getDescriptorIcon(descriptor);
-        final DebuggerContextImpl context = getTree().getDebuggerContext();
+        DebuggerContextImpl context = getTree().getDebuggerContext();
         myText = DebuggerTreeRenderer.getDescriptorText(context, descriptor, EditorColorsUtil.getColorSchemeForComponent(myTree), false);
         if (descriptor instanceof ValueDescriptor) {
-            final ValueMarkup markup = ((ValueDescriptor) descriptor).getMarkup(context.getDebugProcess());
+            ValueMarkup markup = ((ValueDescriptor) descriptor).getMarkup(context.getDebugProcess());
             myMarkupTooltipText = markup != null ? markup.getToolTipText() : null;
         }
         else {
@@ -168,7 +168,7 @@ public class DebuggerTreeNodeImpl extends TreeBuilderNode implements DebuggerTre
     }
 
     public void calcLabel() {
-        final DebuggerContextImpl context = getTree().getDebuggerContext();
+        DebuggerContextImpl context = getTree().getDebuggerContext();
         update(context, () -> getDescriptor().updateRepresentation(context.createEvaluationContext(), new DescriptorLabelListener() {
             @Override
             public void labelChanged() {
@@ -179,7 +179,7 @@ public class DebuggerTreeNodeImpl extends TreeBuilderNode implements DebuggerTre
     }
 
     public void calcRepresentation() {
-        final DebuggerContextImpl context = getTree().getDebuggerContext();
+        DebuggerContextImpl context = getTree().getDebuggerContext();
         update(context, () -> getDescriptor().updateRepresentation(context.createEvaluationContext(), new DescriptorLabelListener() {
             @Override
             public void labelChanged() {
@@ -190,7 +190,7 @@ public class DebuggerTreeNodeImpl extends TreeBuilderNode implements DebuggerTre
     }
 
     public void calcValue() {
-        final DebuggerContextImpl context = getTree().getDebuggerContext();
+        DebuggerContextImpl context = getTree().getDebuggerContext();
         update(context, () ->
         {
             EvaluationContextImpl evaluationContext = context.createEvaluationContext();
@@ -223,7 +223,7 @@ public class DebuggerTreeNodeImpl extends TreeBuilderNode implements DebuggerTre
         });
     }
 
-    public void childrenChanged(final boolean scrollToVisible) {
+    public void childrenChanged( boolean scrollToVisible) {
         invoke(() ->
         {
             getTree().getMutableModel().nodeStructureChanged(this);

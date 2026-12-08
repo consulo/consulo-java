@@ -39,12 +39,12 @@ public class JavaTemplateUtilImpl {
   private JavaTemplateUtilImpl() {
   }
 
-  public static void updateTypeBindings(Object item, PsiFile file, final Document document, final int segmentStart, final int segmentEnd) {
+  public static void updateTypeBindings(Object item, PsiFile file, Document document, int segmentStart, int segmentEnd) {
     updateTypeBindings(item, file, document, segmentStart, segmentEnd, false);
   }
 
-  public static void updateTypeBindings(Object item, PsiFile file, final Document document, final int segmentStart, final int segmentEnd, boolean noImport) {
-    final Project project = file.getProject();
+  public static void updateTypeBindings(Object item, PsiFile file, Document document, int segmentStart, int segmentEnd, boolean noImport) {
+    Project project = file.getProject();
     List<PsiClass> classes = new ArrayList<>();
     if (item instanceof PsiClass) {
       classes.add((PsiClass) item);
@@ -78,7 +78,7 @@ public class JavaTemplateUtilImpl {
             }
             try {
               if (paramList == null) {
-                final PsiTypeParameterList newList = JVMElementFactories.getFactory(method.getLanguage(), project).createTypeParameterList();
+                PsiTypeParameterList newList = JVMElementFactories.getFactory(method.getLanguage(), project).createTypeParameterList();
                 paramList = (PsiTypeParameterList) method.addAfter(newList, method.getModifierList());
               }
               paramList.add(aClass.copy());
@@ -109,8 +109,8 @@ public class JavaTemplateUtilImpl {
     }
   }
 
-  public static void addImportForClass(final Document document, final PsiClass aClass, final int start, final int end) {
-    final Project project = aClass.getProject();
+  public static void addImportForClass( Document document, PsiClass aClass, int start, int end) {
+    Project project = aClass.getProject();
     PsiDocumentManager.getInstance(project).commitAllDocuments();
     if (!aClass.isValid() || aClass.getQualifiedName() == null) {
       return;
@@ -119,7 +119,7 @@ public class JavaTemplateUtilImpl {
     JavaPsiFacade manager = JavaPsiFacade.getInstance(project);
     PsiResolveHelper helper = manager.getResolveHelper();
 
-    final PsiFile file = PsiDocumentManager.getInstance(project).getPsiFile(document);
+    PsiFile file = PsiDocumentManager.getInstance(project).getPsiFile(document);
     CharSequence chars = document.getCharsSequence();
 
     PsiElement element = file.findElementAt(start);
@@ -139,7 +139,7 @@ public class JavaTemplateUtilImpl {
         parent = tmp;
       }
       if (parent instanceof PsiJavaCodeReferenceElement && !((PsiJavaCodeReferenceElement) parent).isQualified()) {
-        final PsiJavaCodeReferenceElement ref = (PsiJavaCodeReferenceElement) parent;
+        PsiJavaCodeReferenceElement ref = (PsiJavaCodeReferenceElement) parent;
         ApplicationManager.getApplication().runWriteAction(() ->
         {
           try {

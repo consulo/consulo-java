@@ -26,13 +26,13 @@ import consulo.language.util.ProcessingContext;
  * @author peter
  */
 public class PsiExpressionPattern<T extends PsiExpression, Self extends PsiExpressionPattern<T,Self>> extends PsiJavaElementPattern<T,Self> {
-  protected PsiExpressionPattern(final Class<T> aClass) {
+  protected PsiExpressionPattern( Class<T> aClass) {
     super(aClass);
   }
 
   public Self ofType(final ElementPattern pattern) {
     return with(new PatternCondition<T>("ofType") {
-      public boolean accepts(final T t, final ProcessingContext context) {
+      public boolean accepts( T t, ProcessingContext context) {
         return pattern.getCondition().accepts(t.getType(), context);
       }
     });
@@ -41,7 +41,7 @@ public class PsiExpressionPattern<T extends PsiExpression, Self extends PsiExpre
   public PsiMethodCallPattern methodCall(final ElementPattern<? extends PsiMethod> method) {
     return new PsiMethodCallPattern().and(this).with(new PatternCondition<PsiMethodCallExpression>("methodCall") {
       public boolean accepts(PsiMethodCallExpression callExpression, ProcessingContext context) {
-        final JavaResolveResult[] results = callExpression.getMethodExpression().multiResolve(true);
+        JavaResolveResult[] results = callExpression.getMethodExpression().multiResolve(true);
         for (JavaResolveResult result : results) {
           if (method.getCondition().accepts(result.getElement(), context)) {
             return true;
@@ -66,7 +66,7 @@ public class PsiExpressionPattern<T extends PsiExpression, Self extends PsiExpre
   }
 
   public static class Capture<T extends PsiExpression> extends PsiExpressionPattern<T, Capture<T>> {
-    public Capture(final Class<T> aClass) {
+    public Capture( Class<T> aClass) {
       super(aClass);
     }
 

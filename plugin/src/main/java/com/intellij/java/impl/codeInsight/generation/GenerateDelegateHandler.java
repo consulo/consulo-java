@@ -71,7 +71,7 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
   @Override
   @RequiredUIAccess
-  public void invoke(final Project project, final Editor editor, final PsiFile file) {
+  public void invoke( Project project, Editor editor, PsiFile file) {
     if (!LanguageEditorUtil.checkModificationAllowed(editor)) {
       return;
     }
@@ -80,12 +80,14 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
     }
     PsiDocumentManager.getInstance(project).commitAllDocuments();
 
-    final PsiElementClassMember target = chooseTarget(file, editor, project);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElementClassMember target = chooseTarget(file, editor, project);
     if (target == null) {
       return;
     }
 
-    final PsiMethodMember[] candidates = chooseMethods(target, file, editor, project);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethodMember[] candidates = chooseMethods(target, file, editor, project);
     if (candidates == null || candidates.length == 0) {
       return;
     }
@@ -103,9 +105,11 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
         if (!results.isEmpty()) {
           PsiMethod firstMethod = results.get(0).getPsiMember();
-          final PsiCodeBlock block = firstMethod.getBody();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiCodeBlock block = firstMethod.getBody();
           assert block != null;
-          final PsiElement first = block.getFirstBodyElement();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement first = block.getFirstBodyElement();
           assert first != null;
           editor.getCaretModel().moveToOffset(first.getTextRange().getStartOffset());
           editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
@@ -142,9 +146,11 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
       if (isMethodStatic) {
         call.append(methodCandidate.getContainingClass().getQualifiedName());
       } else {
-        final String name = field.getName();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String name = field.getName();
 
-        final PsiParameter[] parameters = method.getParameterList().getParameters();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter[] parameters = method.getParameterList().getParameters();
         for (PsiParameter parameter : parameters) {
           if (name.equals(parameter.getName())) {
             call.append("this.");
@@ -167,7 +173,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
     call.append(method.getName());
     call.append("(");
-    final PsiParameter[] parameters = method.getParameterList().getParameters();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiParameter[] parameters = method.getParameterList().getParameters();
     for (int j = 0; j < parameters.length; j++) {
       PsiParameter parameter = parameters[j];
       if (j > 0) {
@@ -177,7 +184,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
     }
     call.append(");");
 
-    final PsiManager psiManager = method.getManager();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiManager psiManager = method.getManager();
     PsiStatement stmt = JavaPsiFacade.getInstance(psiManager.getProject()).getElementFactory().createStatementFromText(call.toString(), method);
     stmt = (PsiStatement) CodeStyleManager.getInstance(psiManager.getProject()).reformat(stmt);
     method.getBody().add(stmt);
@@ -195,7 +203,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
     PsiUtil.setModifierProperty(method, PsiModifier.PUBLIC, true);
 
-    final PsiClass targetClass = ((PsiMember) target).getContainingClass();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass targetClass = ((PsiMember) target).getContainingClass();
     LOG.assertTrue(targetClass != null);
     PsiMethod overridden = targetClass.findMethodBySignature(method, true);
     if (overridden != null && overridden.getContainingClass() != targetClass) {
@@ -215,7 +224,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
     }
 
     if (!myToCopyJavaDoc) {
-      final PsiDocComment docComment = method.getDocComment();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiDocComment docComment = method.getDocComment();
       if (docComment != null) {
         docComment.delete();
       }
@@ -224,7 +234,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
   @RequiredReadAction
   private static void clearModifiers(PsiMethod method) throws IncorrectOperationException {
-    final PsiElement[] children = method.getModifierList().getChildren();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement[] children = method.getModifierList().getChildren();
     for (PsiElement child : children) {
       if (child instanceof PsiKeyword) {
         child.delete();
@@ -236,7 +247,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
   @RequiredReadAction
   private PsiMethodMember[] chooseMethods(PsiElementClassMember targetMember, PsiFile file, Editor editor, Project project) {
     PsiClassType.ClassResolveResult resolveResult = null;
-    final PsiDocCommentOwner target = targetMember.getElement();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiDocCommentOwner target = targetMember.getElement();
     if (target instanceof PsiField field) {
       resolveResult = PsiUtil.resolveGenericsClassInType(targetMember.getSubstitutor().substitute(field.getType()));
     } else if (target instanceof PsiMethod method) {
@@ -261,7 +273,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
     List<PsiMethodMember> methodInstances = new ArrayList<>();
 
-    final PsiMethod[] allMethods;
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod[] allMethods;
     if (targetClass instanceof PsiTypeParameter) {
       LinkedHashSet<PsiMethod> meths = new LinkedHashSet<>();
       for (PsiClass superClass : targetClass.getSupers()) {
@@ -271,15 +284,20 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
     } else {
       allMethods = targetClass.getAllMethods();
     }
-    final Set<MethodSignature> signatures = new HashSet<>();
-    final Set<MethodSignature> existingSignatures = new HashSet<>(aClass.getVisibleSignatures());
-    final Set<PsiMethodMember> selection = new HashSet<>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<MethodSignature> signatures = new HashSet<>();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<MethodSignature> existingSignatures = new HashSet<>(aClass.getVisibleSignatures());
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<PsiMethodMember> selection = new HashSet<>();
     Map<PsiClass, PsiSubstitutor> superSubstitutors = new HashMap<>();
 
-    final PsiClass containingClass = targetMember.getContainingClass();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = targetMember.getContainingClass();
     JavaPsiFacade facade = JavaPsiFacade.getInstance(target.getProject());
     for (PsiMethod method : allMethods) {
-      final PsiClass superClass = method.getContainingClass();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass superClass = method.getContainingClass();
       if (CommonClassNames.JAVA_LANG_OBJECT.equals(superClass.getQualifiedName())) {
         continue;
       }
@@ -305,7 +323,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
       if (!signatures.contains(signature)) {
         signatures.add(signature);
         if (facade.getResolveHelper().isAccessible(method, target, aClass)) {
-          final PsiMethodMember methodMember = new PsiMethodMember(method, methodSubstitutor);
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethodMember methodMember = new PsiMethodMember(method, methodSubstitutor);
           methodInstances.add(methodMember);
           if (!existingSignatures.contains(signature)) {
             selection.add(methodMember);
@@ -334,7 +353,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
       }
 
       myToCopyJavaDoc = chooser.isCopyJavadoc();
-      final List<PsiElementClassMember> list = chooser.getSelectedElements();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiElementClassMember> list = chooser.getSelectedElements();
       result = list.toArray(new PsiMethodMember[list.size()]);
     } else {
       result = methodInstances.isEmpty() ? new PsiMethodMember[0] : new PsiMethodMember[]{methodInstances.get(0)};
@@ -354,7 +374,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
 
   @Nullable
   private static PsiElementClassMember chooseTarget(PsiFile file, Editor editor, Project project) {
-    final PsiElementClassMember[] targetElements = getTargetElements(file, editor);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElementClassMember[] targetElements = getTargetElements(file, editor);
     if (targetElements == null || targetElements.length == 0) {
       return null;
     }
@@ -368,7 +389,8 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
         return null;
       }
 
-      final List<PsiElementClassMember> selectedElements = chooser.getSelectedElements();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List<PsiElementClassMember> selectedElements = chooser.getSelectedElements();
 
       if (selectedElements != null && selectedElements.size() > 0) {
         return selectedElements.get(0);
@@ -405,25 +427,31 @@ public class GenerateDelegateHandler implements DelegateMethodHandler {
   }
 
   private static void collectTargetsInClass(PsiElement element, final PsiClass aClass, List<PsiElementClassMember> result) {
-    final PsiField[] fields = aClass.getAllFields();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiField[] fields = aClass.getAllFields();
     PsiResolveHelper helper = JavaPsiFacade.getInstance(aClass.getProject()).getResolveHelper();
     for (PsiField field : fields) {
-      final PsiType type = field.getType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = field.getType();
       if (helper.isAccessible(field, aClass, aClass) && type instanceof PsiClassType && !PsiTreeUtil.isAncestor(field, element, false)) {
-        final PsiClass containingClass = field.getContainingClass();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = field.getContainingClass();
         if (containingClass != null) {
           result.add(new PsiFieldMember(field, TypeConversionUtil.getSuperClassSubstitutor(containingClass, aClass, PsiSubstitutor.EMPTY)));
         }
       }
     }
 
-    final PsiMethod[] methods = aClass.getAllMethods();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiMethod[] methods = aClass.getAllMethods();
     for (PsiMethod method : methods) {
-      final PsiClass containingClass = method.getContainingClass();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiClass containingClass = method.getContainingClass();
       if (containingClass == null || CommonClassNames.JAVA_LANG_OBJECT.equals(containingClass.getQualifiedName())) {
         continue;
       }
-      final PsiType returnType = method.getReturnType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType returnType = method.getReturnType();
       if (returnType != null && PropertyUtil.isSimplePropertyGetter(method) && helper.isAccessible(method, aClass, aClass) &&
           returnType instanceof PsiClassType && !PsiTreeUtil.isAncestor(method, element, false)) {
         result.add(new PsiMethodMember(method, TypeConversionUtil.getSuperClassSubstitutor(containingClass, aClass, PsiSubstitutor.EMPTY)));

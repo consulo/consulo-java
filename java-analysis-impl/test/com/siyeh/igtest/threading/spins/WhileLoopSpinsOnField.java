@@ -4,9 +4,9 @@ class WhileLoopSpinsOnField
 {
     private int quantity_;
 
-    public static void main(final String[] args)
+    public static void main( String[] args)
     {
-        final WhileLoopSpinsOnField wlsof = new WhileLoopSpinsOnField();
+        WhileLoopSpinsOnField wlsof = new WhileLoopSpinsOnField();
         wlsof.countdown();
     }
 

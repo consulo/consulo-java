@@ -32,8 +32,8 @@ import consulo.util.lang.StringUtil;
 
 
 public class RefactoringListeners {
-  public static RefactoringElementListener getListener(final PsiJavaPackage psiPackage, final Accessor<PsiJavaPackage> accessor) {
-    final StringBuilder path = new StringBuilder();
+  public static RefactoringElementListener getListener( PsiJavaPackage psiPackage, Accessor<PsiJavaPackage> accessor) {
+    StringBuilder path = new StringBuilder();
     for (PsiJavaPackage parent = accessor.getPsiElement(); parent != null; parent = parent.getParentPackage()) {
       if (parent.equals(psiPackage)) {
         return new RefactorPackage(accessor, path.toString());
@@ -46,12 +46,12 @@ public class RefactoringListeners {
     return null;
   }
 
-  public static RefactoringElementListener getListeners(final PsiClass psiClass, final Accessor<PsiClass> accessor) {
-    final PsiClass aClass = accessor.getPsiElement();
+  public static RefactoringElementListener getListeners( PsiClass psiClass, Accessor<PsiClass> accessor) {
+    PsiClass aClass = accessor.getPsiElement();
     if (aClass == null) {
       return null;
     }
-    final StringBuilder path = new StringBuilder();
+    StringBuilder path = new StringBuilder();
     for (PsiClass parent = aClass; parent != null; parent = PsiTreeUtil.getParentOfType(parent, PsiClass.class, true)) {
       if (parent.equals(psiClass)) {
         return new RefactorClass(accessor, path.toString());
@@ -64,12 +64,12 @@ public class RefactoringListeners {
     return null;
   }
 
-  public static RefactoringElementListener getClassOrPackageListener(final PsiElement element, final Accessor<PsiClass> accessor) {
+  public static RefactoringElementListener getClassOrPackageListener( PsiElement element, Accessor<PsiClass> accessor) {
     if (element instanceof PsiClass) {
       return getListeners((PsiClass) element, accessor);
     }
     if (element instanceof PsiJavaPackage) {
-      final PsiClass aClass = accessor.getPsiElement();
+      PsiClass aClass = accessor.getPsiElement();
       if (aClass == null) {
         return null;
       }
@@ -90,7 +90,7 @@ public class RefactoringListeners {
   public static class SingleClassConfigurationAccessor implements Accessor<PsiClass> {
     private final SingleClassConfiguration myConfiguration;
 
-    public SingleClassConfigurationAccessor(final SingleClassConfiguration configuration) {
+    public SingleClassConfigurationAccessor( SingleClassConfiguration configuration) {
       myConfiguration = configuration;
     }
 
@@ -98,11 +98,11 @@ public class RefactoringListeners {
       return myConfiguration.getMainClass();
     }
 
-    public void setPsiElement(final PsiClass psiClass) {
+    public void setPsiElement( PsiClass psiClass) {
       myConfiguration.setMainClass(psiClass);
     }
 
-    public void setName(final String qualifiedName) {
+    public void setName( String qualifiedName) {
       myConfiguration.setMainClassName(qualifiedName);
     }
   }
@@ -111,12 +111,12 @@ public class RefactoringListeners {
     private final Accessor<T> myAccessor;
     private final String myPath;
 
-    public RenameElement(final Accessor<T> accessor, final String path) {
+    public RenameElement( Accessor<T> accessor, String path) {
       myAccessor = accessor;
       myPath = path;
     }
 
-    public void elementRenamedOrMoved(final PsiElement newElement) {
+    public void elementRenamedOrMoved( PsiElement newElement) {
       T newElement1 = (T) newElement;
       String qualifiedName = getQualifiedName(newElement1);
       if (myPath.length() > 0) {
@@ -141,29 +141,29 @@ public class RefactoringListeners {
   }
 
   private static class RefactorPackage extends RenameElement<PsiJavaPackage> {
-    public RefactorPackage(final Accessor<PsiJavaPackage> accessor, final String path) {
+    public RefactorPackage( Accessor<PsiJavaPackage> accessor, String path) {
       super(accessor, path);
     }
 
-    public PsiJavaPackage findNewElement(final PsiJavaPackage psiPackage, final String qualifiedName) {
+    public PsiJavaPackage findNewElement( PsiJavaPackage psiPackage, String qualifiedName) {
       return JavaPsiFacade.getInstance(psiPackage.getProject()).findPackage(qualifiedName);
     }
 
-    public String getQualifiedName(final PsiJavaPackage psiPackage) {
+    public String getQualifiedName( PsiJavaPackage psiPackage) {
       return psiPackage.getQualifiedName();
     }
   }
 
   private static class RefactorClass extends RenameElement<PsiClass> {
-    public RefactorClass(final Accessor<PsiClass> accessor, final String path) {
+    public RefactorClass( Accessor<PsiClass> accessor, String path) {
       super(accessor, path);
     }
 
-    public PsiClass findNewElement(final PsiClass psiClass, final String qualifiedName) {
+    public PsiClass findNewElement( PsiClass psiClass, String qualifiedName) {
       return JavaPsiFacade.getInstance(psiClass.getProject()).findClass(qualifiedName.replace('$', '.'), GlobalSearchScope.moduleScope(JavaExecutionUtil.findModule(psiClass)));
     }
 
-    public String getQualifiedName(final PsiClass psiClass) {
+    public String getQualifiedName( PsiClass psiClass) {
       return psiClass.getQualifiedName();
     }
   }
@@ -174,16 +174,16 @@ public class RefactoringListeners {
     private final RefactoringListeners.Accessor<PsiClass> myAccessor;
     private final String myInpackageName;
 
-    public ClassPackageAccessor(final RefactoringListeners.Accessor<PsiClass> accessor) {
+    public ClassPackageAccessor( RefactoringListeners.Accessor<PsiClass> accessor) {
       myAccessor = accessor;
       PsiClass aClass = myAccessor.getPsiElement();
       aClass = (PsiClass) aClass.getOriginalElement();
       myContainingPackage = JavaDirectoryService.getInstance().getPackage(aClass.getContainingFile().getContainingDirectory());
       myModule = JavaExecutionUtil.findModule(aClass);
-      final String classQName = aClass.getQualifiedName();
-      final String classPackageQName = myContainingPackage.getQualifiedName();
+      String classQName = aClass.getQualifiedName();
+      String classPackageQName = myContainingPackage.getQualifiedName();
       if (classQName.startsWith(classPackageQName)) {
-        final String inpackageName = classQName.substring(classPackageQName.length());
+        String inpackageName = classQName.substring(classPackageQName.length());
         if (StringUtil.startsWithChar(inpackageName, '.')) {
           myInpackageName = inpackageName.substring(1);
         } else {
@@ -198,12 +198,12 @@ public class RefactoringListeners {
       return myContainingPackage;
     }
 
-    public void setPsiElement(final PsiJavaPackage psiPackage) {
+    public void setPsiElement( PsiJavaPackage psiPackage) {
       if (myInpackageName == null) {
         return; //we can do nothing
       }
-      final String classQName = getClassQName(psiPackage.getQualifiedName());
-      final PsiClass newClass = JUnitUtil.findPsiClass(classQName, myModule, psiPackage.getProject());
+      String classQName = getClassQName(psiPackage.getQualifiedName());
+      PsiClass newClass = JUnitUtil.findPsiClass(classQName, myModule, psiPackage.getProject());
       if (newClass != null) {
         myAccessor.setPsiElement(newClass);
       } else {
@@ -211,11 +211,11 @@ public class RefactoringListeners {
       }
     }
 
-    public void setName(final String qualifiedName) {
+    public void setName( String qualifiedName) {
       myAccessor.setName(getClassQName(qualifiedName));
     }
 
-    private String getClassQName(final String packageQName) {
+    private String getClassQName( String packageQName) {
       if (packageQName.length() > 0) {
         return packageQName + '.' + myInpackageName;
       } else {

@@ -53,7 +53,7 @@ public class InputVariables {
   private Set<PsiField> myUsedInstanceFields = null;
   private boolean myPassFields = false;
 
-  public InputVariables(final List<? extends PsiVariable> inputVariables, Project project, LocalSearchScope scope, boolean foldingAvailable) {
+  public InputVariables( List<? extends PsiVariable> inputVariables, Project project, LocalSearchScope scope, boolean foldingAvailable) {
     myInitialParameters = inputVariables;
     myProject = project;
     myScope = scope;
@@ -89,23 +89,23 @@ public class InputVariables {
     myInputVariables.addAll(wrapInputVariables(myInitialParameters));
   }
 
-  public ArrayList<VariableData> wrapInputVariables(final List<? extends PsiVariable> inputVariables) {
+  public ArrayList<VariableData> wrapInputVariables( List<? extends PsiVariable> inputVariables) {
     UniqueNameGenerator nameGenerator = new UniqueNameGenerator();
-    final ArrayList<VariableData> inputData = new ArrayList<VariableData>(inputVariables.size());
+    ArrayList<VariableData> inputData = new ArrayList<VariableData>(inputVariables.size());
     for (PsiVariable var : inputVariables) {
       String name = nameGenerator.generateUniqueName(getParameterName(var));
       PsiType type = var.getType();
       if (type instanceof PsiEllipsisType) {
         type = ((PsiEllipsisType) type).toArrayType();
       }
-      final Map<PsiCodeBlock, PsiType> casts = new HashMap<PsiCodeBlock, PsiType>();
+      Map<PsiCodeBlock, PsiType> casts = new HashMap<PsiCodeBlock, PsiType>();
       for (PsiReference reference : ReferencesSearch.search(var, myScope)) {
-        final PsiElement element = reference.getElement();
-        final PsiElement parent = element.getParent();
-        final PsiCodeBlock block = PsiTreeUtil.getParentOfType(parent, PsiCodeBlock.class);
+        PsiElement element = reference.getElement();
+        PsiElement parent = element.getParent();
+        PsiCodeBlock block = PsiTreeUtil.getParentOfType(parent, PsiCodeBlock.class);
         if (parent instanceof PsiTypeCastExpression) {
-          final PsiType currentType = casts.get(block);
-          final PsiType castType = ((PsiTypeCastExpression) parent).getType();
+          PsiType currentType = casts.get(block);
+          PsiType castType = ((PsiTypeCastExpression) parent).getType();
           casts.put(block, casts.containsKey(block) && currentType == null ? null : getBroaderType(currentType, castType));
         } else {
           casts.put(block, null);
@@ -139,9 +139,9 @@ public class InputVariables {
 
 
     if (myFoldingAvailable) {
-      final Set<VariableData> toDelete = new HashSet<VariableData>();
+      Set<VariableData> toDelete = new HashSet<VariableData>();
       for (int i = inputData.size() - 1; i >= 0; i--) {
-        final VariableData data = inputData.get(i);
+        VariableData data = inputData.get(i);
         if (myFolding.isParameterSafeToDelete(data, myScope)) {
           toDelete.add(data);
         }
@@ -152,7 +152,7 @@ public class InputVariables {
 
     if (myPassFields && myUsedInstanceFields != null) {
       for (PsiField var : myUsedInstanceFields) {
-        final VariableData data = new VariableData(var, var.getType());
+        VariableData data = new VariableData(var, var.getType());
         data.name = nameGenerator.generateUniqueName(getParameterName(var));
         data.passAsParameter = true;
         inputData.add(data);
@@ -174,18 +174,18 @@ public class InputVariables {
 
   @Nullable
   private PsiType checkTopLevelInstanceOf(final PsiType currentType) {
-    final PsiElement[] scope = myScope.getScope();
+    PsiElement[] scope = myScope.getScope();
     if (scope.length == 1 && scope[0] instanceof PsiIfStatement) {
-      final PsiExpression condition = ((PsiIfStatement) scope[0]).getCondition();
+      PsiExpression condition = ((PsiIfStatement) scope[0]).getCondition();
       if (condition != null) {
         class CheckInstanceOf {
           boolean check(PsiInstanceOfExpression expr) {
-            final PsiTypeElement checkType = expr.getCheckType();
+            PsiTypeElement checkType = expr.getCheckType();
             return checkType == null || !checkType.getType().equals(currentType);
           }
         }
         CheckInstanceOf checker = new CheckInstanceOf();
-        final PsiInstanceOfExpression[] expressions = PsiTreeUtil.getChildrenOfType(condition, PsiInstanceOfExpression.class);
+        PsiInstanceOfExpression[] expressions = PsiTreeUtil.getChildrenOfType(condition, PsiInstanceOfExpression.class);
         if (expressions != null) {
           for (PsiInstanceOfExpression instanceOfExpression : expressions) {
             if (!checker.check(instanceOfExpression)) {
@@ -240,7 +240,7 @@ public class InputVariables {
   }
 
   public boolean toDeclareInsideBody(PsiVariable variable) {
-    final ArrayList<VariableData> knownVars = new ArrayList<VariableData>(myInputVariables);
+    ArrayList<VariableData> knownVars = new ArrayList<VariableData>(myInputVariables);
     for (VariableData data : knownVars) {
       if (data.variable.equals(variable)) {
         return false;
@@ -259,10 +259,10 @@ public class InputVariables {
   }
 
   public void removeParametersUsedInExitsOnly(PsiElement codeFragment, Collection<PsiStatement> exitStatements, ControlFlow controlFlow, int startOffset, int endOffset) {
-    final LocalSearchScope scope = new LocalSearchScope(codeFragment);
+    LocalSearchScope scope = new LocalSearchScope(codeFragment);
     Variables:
     for (Iterator<VariableData> iterator = myInputVariables.iterator(); iterator.hasNext(); ) {
-      final VariableData data = iterator.next();
+      VariableData data = iterator.next();
       for (PsiReference ref : ReferencesSearch.search(data.variable, scope)) {
         PsiElement element = ref.getElement();
         int elementOffset = controlFlow.getStartOffset(element);
@@ -287,7 +287,7 @@ public class InputVariables {
 
 
   public InputVariables copy() {
-    final InputVariables inputVariables = new InputVariables(myInputVariables, myProject, myScope);
+    InputVariables inputVariables = new InputVariables(myInputVariables, myProject, myScope);
     inputVariables.myFoldingAvailable = myFoldingAvailable;
     inputVariables.myFolding = myFolding;
     inputVariables.myInitialParameters = myInitialParameters;
@@ -320,16 +320,16 @@ public class InputVariables {
 
   public void annotateWithParameter(PsiJavaCodeReferenceElement reference) {
     for (VariableData data : myInputVariables) {
-      final PsiElement element = reference.resolve();
+      PsiElement element = reference.resolve();
       if (data.variable.equals(element)) {
         PsiType type = data.variable.getType();
-        final PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(reference, PsiMethodCallExpression.class);
+        PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(reference, PsiMethodCallExpression.class);
         if (methodCallExpression != null) {
           int idx = ArrayUtil.find(methodCallExpression.getArgumentList().getExpressions(), reference);
           if (idx > -1) {
-            final PsiMethod psiMethod = methodCallExpression.resolveMethod();
+            PsiMethod psiMethod = methodCallExpression.resolveMethod();
             if (psiMethod != null) {
-              final PsiParameter[] parameters = psiMethod.getParameterList().getParameters();
+              PsiParameter[] parameters = psiMethod.getParameterList().getParameters();
               if (idx >= parameters.length) { //vararg parameter
                 idx = parameters.length - 1;
                 if (idx >= 0) { //incomplete code

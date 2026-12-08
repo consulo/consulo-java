@@ -89,7 +89,7 @@ public abstract class PsiTestCase extends ModuleTestCase
 		return createFile(module, vDir, fileName, text);
 	}
 
-	protected PsiFile createFile(final Module module, final VirtualFile vDir, final String fileName, final String text) throws IOException
+	protected PsiFile createFile( Module module, VirtualFile vDir, String fileName, String text) throws IOException
 	{
 		return WriteAction.compute(() -> {
 			if(!ModuleRootManager.getInstance(module).getFileIndex().isInSourceContent(vDir))
@@ -97,23 +97,26 @@ public abstract class PsiTestCase extends ModuleTestCase
 				addSourceContentToRoots(module, vDir);
 			}
 
-			final VirtualFile vFile = vDir.createChildData(vDir, fileName);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile vFile = vDir.createChildData(vDir, fileName);
 			VirtualFileUtil.saveText(vFile, text);
 			Assert.assertNotNull(vFile);
-			final PsiFile file = myPsiManager.findFile(vFile);
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiFile file = myPsiManager.findFile(vFile);
 			Assert.assertNotNull(file);
 			return file;
 		});
 	}
 
-	protected void addSourceContentToRoots(final Module module, final VirtualFile vDir)
+	protected void addSourceContentToRoots( Module module, VirtualFile vDir)
 	{
 		PsiTestUtil.addSourceContentToRoots(module, vDir);
 	}
 
 	protected PsiElement configureByFileWithMarker(String filePath, String marker) throws Exception
 	{
-		final VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(filePath.replace(File.separatorChar, '/'));
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile vFile = LocalFileSystem.getInstance().findFileByPath(filePath.replace(File.separatorChar, '/'));
 		Assert.assertNotNull("file " + filePath + " not found", vFile);
 
 		String fileText = VirtualFileUtil.loadText(vFile);
@@ -137,7 +140,8 @@ public abstract class PsiTestCase extends ModuleTestCase
 		PsiTestUtil.removeAllRoots(myModule, IdeaTestUtil.getMockJdk17());
 		VirtualFile vDir = PsiTestUtil.createTestProjectStructure(myProject, myModule, myDataRoot, myFilesToDelete);
 
-		final VirtualFile vFile = vDir.findChild(myTestDataBefore.getTextFile());
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+VirtualFile vFile = vDir.findChild(myTestDataBefore.getTextFile());
 		myFile = myPsiManager.findFile(vFile);
 	}
 
@@ -159,7 +163,8 @@ public abstract class PsiTestCase extends ModuleTestCase
 		PsiTestData data = createData();
 		Element documentElement = document.getRootElement();
 
-		final List nodes = documentElement.getChildren("data");
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+List nodes = documentElement.getChildren("data");
 
 		for(Object node1 : nodes)
 		{
@@ -187,8 +192,10 @@ public abstract class PsiTestCase extends ModuleTestCase
 	{
 		myTestDataAfter = loadData(dataName);
 
-		final String textExpected = myTestDataAfter.getText();
-		final String actualText = myFile.getText();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String textExpected = myTestDataAfter.getText();
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String actualText = myFile.getText();
 
 		if(!textExpected.equals(actualText))
 		{
@@ -206,7 +213,8 @@ public abstract class PsiTestCase extends ModuleTestCase
 
 	protected static void printText(String text)
 	{
-		final String q = "\"";
+		//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String q = "\"";
 		System.out.print(q);
 
 		text = StringUtil.convertLineSeparators(text);
@@ -214,7 +222,8 @@ public abstract class PsiTestCase extends ModuleTestCase
 		StringTokenizer tokenizer = new StringTokenizer(text, "\n", true);
 		while(tokenizer.hasMoreTokens())
 		{
-			final String token = tokenizer.nextToken();
+			//noinspection UnnecessaryFinalOnLocalVariableOrParameter
+String token = tokenizer.nextToken();
 
 			if(token.equals("\n"))
 			{
@@ -231,12 +240,12 @@ public abstract class PsiTestCase extends ModuleTestCase
 		System.out.println();
 	}
 
-	protected void addLibraryToRoots(final VirtualFile jarFile, OrderRootType rootType)
+	protected void addLibraryToRoots( VirtualFile jarFile, OrderRootType rootType)
 	{
 		addLibraryToRoots(myModule, jarFile, rootType);
 	}
 
-	protected static void addLibraryToRoots(final Module module, final VirtualFile root, final OrderRootType rootType)
+	protected static void addLibraryToRoots( Module module, VirtualFile root, OrderRootType rootType)
 	{
 		Assert.assertEquals(OrderRootType.CLASSES, rootType);
 		ModuleRootModificationUtil.addModuleLibrary(module, root.getUrl());

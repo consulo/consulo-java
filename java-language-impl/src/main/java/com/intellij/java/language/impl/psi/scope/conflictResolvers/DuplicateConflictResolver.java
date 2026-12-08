@@ -48,10 +48,10 @@ public class DuplicateConflictResolver implements PsiConflictResolver
 		{
 			return conflicts.get(0);
 		}
-		final Map<Object, CandidateInfo> uniqueItems = new HashMap<Object, CandidateInfo>();
+		Map<Object, CandidateInfo> uniqueItems = new HashMap<Object, CandidateInfo>();
 		for(CandidateInfo info : conflicts)
 		{
-			final PsiElement element = info.getElement();
+			PsiElement element = info.getElement();
 			Object key;
 			if(info instanceof MethodCandidateInfo)
 			{

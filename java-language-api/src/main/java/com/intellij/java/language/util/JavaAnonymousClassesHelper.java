@@ -36,7 +36,7 @@ public class JavaAnonymousClassesHelper {
 
   @Nullable
   public static String getName(PsiAnonymousClass cls) {
-    final PsiClass upper = PsiTreeUtil.getParentOfType(cls, PsiClass.class);
+    PsiClass upper = PsiTreeUtil.getParentOfType(cls, PsiClass.class);
     if (upper == null) {
       return null;
     }
@@ -61,7 +61,7 @@ public class JavaAnonymousClassesHelper {
             super.visitAnonymousClass(aClass);
             return;
           }
-          final PsiExpressionList arguments = aClass.getArgumentList();
+          PsiExpressionList arguments = aClass.getArgumentList();
           if (arguments != null) {
             for (PsiExpression expression : arguments.getExpressions()) {
               expression.acceptChildren(new JavaRecursiveElementVisitor() {

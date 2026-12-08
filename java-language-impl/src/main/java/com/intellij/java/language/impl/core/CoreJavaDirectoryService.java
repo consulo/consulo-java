@@ -94,7 +94,7 @@ public class CoreJavaDirectoryService extends JavaDirectoryService {
   public PsiClass createClass(PsiDirectory dir,
                               String name,
                               String templateName,
-                              boolean askForUndefinedVariables, final Map<String, String> additionalProperties) throws IncorrectOperationException {
+                              boolean askForUndefinedVariables, Map<String, String> additionalProperties) throws IncorrectOperationException {
     throw new UnsupportedOperationException();
   }
 

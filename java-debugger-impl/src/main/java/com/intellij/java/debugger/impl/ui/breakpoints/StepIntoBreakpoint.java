@@ -62,14 +62,14 @@ public class StepIntoBreakpoint extends RunToCursorBreakpoint
 	{
 		try
 		{
-			final CompoundPositionManager positionManager = debugProcess.getPositionManager();
+			CompoundPositionManager positionManager = debugProcess.getPositionManager();
 			List<Location> locations = positionManager.locationsOfLine(classType, myCustomPosition);
 
 			if(locations.isEmpty())
 			{
 				// sometimes first statements are mapped to some weird line number, or there are no executable instructions at first statement's line
 				// so if lambda or method body spans for more than one lines, try get some locations from these lines
-				final int lastLine = myFilter.getLastStatementLine();
+				int lastLine = myFilter.getLastStatementLine();
 				if(lastLine >= 0)
 				{
 					int nextLine = myCustomPosition.getLine() + 1;
@@ -91,7 +91,7 @@ public class StepIntoBreakpoint extends RunToCursorBreakpoint
 					}
 				}
 				Location location = null;
-				final int methodsFound = methods.size();
+				int methodsFound = methods.size();
 				if(methodsFound == 1)
 				{
 					location = methods.values().iterator().next();
@@ -100,7 +100,7 @@ public class StepIntoBreakpoint extends RunToCursorBreakpoint
 				{
 					if(myFilter instanceof LambdaMethodFilter)
 					{
-						final LambdaMethodFilter lambdaFilter = (LambdaMethodFilter) myFilter;
+						LambdaMethodFilter lambdaFilter = (LambdaMethodFilter) myFilter;
 						if(lambdaFilter.getLambdaOrdinal() < methodsFound)
 						{
 							Method[] candidates = methods.keySet().toArray(new Method[methodsFound]);
@@ -155,10 +155,10 @@ public class StepIntoBreakpoint extends RunToCursorBreakpoint
 	@Nullable
 	protected static StepIntoBreakpoint create(Project project, BreakpointStepMethodFilter filter)
 	{
-		final SourcePosition pos = filter.getBreakpointPosition();
+		SourcePosition pos = filter.getBreakpointPosition();
 		if(pos != null)
 		{
-			final StepIntoBreakpoint breakpoint = new StepIntoBreakpoint(project, pos, filter);
+			StepIntoBreakpoint breakpoint = new StepIntoBreakpoint(project, pos, filter);
 			breakpoint.init();
 			return breakpoint;
 		}

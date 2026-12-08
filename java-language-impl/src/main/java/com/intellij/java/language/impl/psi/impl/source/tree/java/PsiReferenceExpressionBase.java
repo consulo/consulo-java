@@ -30,13 +30,13 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class PsiReferenceExpressionBase extends ExpressionPsiElement implements PsiReferenceExpression
 {
-	public PsiReferenceExpressionBase(final IElementType type)
+	public PsiReferenceExpressionBase( IElementType type)
 	{
 		super(type);
 	}
 
 	@Override
-	public PsiElement bindToElementViaStaticImport(final PsiClass qualifierClass) throws
+	public PsiElement bindToElementViaStaticImport( PsiClass qualifierClass) throws
 			IncorrectOperationException
 	{
 		throw new IncorrectOperationException();
@@ -73,7 +73,7 @@ public abstract class PsiReferenceExpressionBase extends ExpressionPsiElement im
 	}
 
 	@Override
-	public boolean isReferenceTo(final PsiElement element)
+	public boolean isReferenceTo( PsiElement element)
 	{
 		return element.getManager().areElementsEquivalent(element, resolve());
 	}
@@ -93,14 +93,14 @@ public abstract class PsiReferenceExpressionBase extends ExpressionPsiElement im
 	@Override
 	public JavaResolveResult advancedResolve(boolean incompleteCode)
 	{
-		final JavaResolveResult[] results = multiResolve(incompleteCode);
+		JavaResolveResult[] results = multiResolve(incompleteCode);
 		return results.length == 1 ? results[0] : JavaResolveResult.EMPTY;
 	}
 
 	@Override
 	public String getReferenceName()
 	{
-		final PsiElement element = getReferenceNameElement();
+		PsiElement element = getReferenceNameElement();
 		return element != null ? element.getText() : null;
 	}
 
@@ -113,7 +113,7 @@ public abstract class PsiReferenceExpressionBase extends ExpressionPsiElement im
 	@Override
 	public PsiType[] getTypeParameters()
 	{
-		final PsiReferenceParameterList parameterList = getParameterList();
+		PsiReferenceParameterList parameterList = getParameterList();
 		return parameterList != null ? parameterList.getTypeArguments() : PsiType.EMPTY_ARRAY;
 	}
 

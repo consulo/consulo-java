@@ -34,15 +34,15 @@ import javax.swing.tree.DefaultTreeModel;
  */
 public class JamAbstractTreeBuilder extends AbstractTreeBuilder {
 
-  public JamAbstractTreeBuilder(final Project project, final JTree tree, DefaultTreeModel treeModel, SimpleNode rootDescriptor) {
+  public JamAbstractTreeBuilder( Project project, JTree tree, DefaultTreeModel treeModel, SimpleNode rootDescriptor) {
     this(tree, treeModel, new JamTreeStructure(rootDescriptor, project));
   }
 
-  public JamAbstractTreeBuilder(final JTree tree, SimpleTreeStructure structure) {
+  public JamAbstractTreeBuilder( JTree tree, SimpleTreeStructure structure) {
     this(tree, new DefaultTreeModel(new DefaultMutableTreeNode()), structure);
   }
   
-  public JamAbstractTreeBuilder(final JTree tree, DefaultTreeModel treeModel, SimpleTreeStructure structure) {
+  public JamAbstractTreeBuilder( JTree tree, DefaultTreeModel treeModel, SimpleTreeStructure structure) {
     super(tree, treeModel, structure, null);
     setNodeDescriptorComparator(AlphaComparator.INSTANCE);
   }
@@ -55,7 +55,7 @@ public class JamAbstractTreeBuilder extends AbstractTreeBuilder {
     return super.isAutoExpandNode(nodeDescriptor) || ((SimpleNode)nodeDescriptor).isAutoExpandNode();
   }
 
-  protected final void expandNodeChildren(final DefaultMutableTreeNode node) {
+  protected final void expandNodeChildren( DefaultMutableTreeNode node) {
     Object element = ((NodeDescriptor)node.getUserObject()).getElement();
     VirtualFile virtualFile = null;
     if (element instanceof PsiDirectory){

@@ -76,7 +76,7 @@ public class TypeCastInstruction extends ExpressionPushingInstruction {
 
   @Override
   public DfaInstructionState[] accept(DataFlowInterpreter interpreter, DfaMemoryState stateBefore) {
-    final DfaValueFactory factory = interpreter.getFactory();
+    DfaValueFactory factory = interpreter.getFactory();
     PsiType fromType = getCasted().getType();
     TypeConstraint constraint = TypeConstraints.instanceOf(myCastTo);
     boolean castPossible = true;

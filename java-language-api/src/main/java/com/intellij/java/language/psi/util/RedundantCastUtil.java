@@ -74,7 +74,7 @@ public class RedundantCastUtil {
     if (castExpression == null) return;
     PsiExpression operand = castExpression.getOperand();
     if (operand instanceof PsiParenthesizedExpression) {
-      final PsiParenthesizedExpression parExpr = (PsiParenthesizedExpression) operand;
+      PsiParenthesizedExpression parExpr = (PsiParenthesizedExpression) operand;
       operand = parExpr.getExpression();
     }
     if (operand == null) return;
@@ -133,12 +133,12 @@ public class RedundantCastUtil {
     private boolean isRedundant = false;
     private final boolean myRecursive;
 
-    private MyIsRedundantVisitor(final boolean recursive) {
+    private MyIsRedundantVisitor( boolean recursive) {
       myRecursive = recursive;
     }
 
     @Override
-    public void visitElement(final PsiElement element) {
+    public void visitElement( PsiElement element) {
       if (myRecursive) {
         super.visitElement(element);
       }
@@ -164,10 +164,10 @@ public class RedundantCastUtil {
 
     @Override
     public void visitReturnStatement(PsiReturnStatement statement) {
-      final PsiMethod method = PsiTreeUtil.getParentOfType(statement, PsiMethod.class);
+      PsiMethod method = PsiTreeUtil.getParentOfType(statement, PsiMethod.class);
       if (method != null) {
-        final PsiType returnType = method.getReturnType();
-        final PsiExpression returnValue = statement.getReturnValue();
+        PsiType returnType = method.getReturnType();
+        PsiExpression returnValue = statement.getReturnValue();
         if (returnValue != null) {
           processPossibleTypeCast(returnValue, returnType);
         }
@@ -192,9 +192,9 @@ public class RedundantCastUtil {
       super.visitPolyadicExpression(expression);
     }
 
-    private void processBinaryExpressionOperand(final PsiExpression operand,
-                                                final PsiType otherType,
-                                                final IElementType binaryToken) {
+    private void processBinaryExpressionOperand( PsiExpression operand,
+                                                PsiType otherType,
+                                                IElementType binaryToken) {
       if (operand instanceof PsiTypeCastExpression) {
         PsiTypeCastExpression typeCast = (PsiTypeCastExpression) operand;
         PsiExpression toCast = typeCast.getOperand();
@@ -241,7 +241,7 @@ public class RedundantCastUtil {
       if (type == null) return;
       if (type instanceof PsiPrimitiveType) return;
 
-      final JavaResolveResult resolveResult = methodExpr.advancedResolve(false);
+      JavaResolveResult resolveResult = methodExpr.advancedResolve(false);
       PsiMethod targetMethod = (PsiMethod) resolveResult.getElement();
       if (targetMethod == null) return;
       if (targetMethod.hasModifierProperty(PsiModifier.STATIC)) return;
@@ -250,18 +250,18 @@ public class RedundantCastUtil {
         PsiManager manager = methodExpr.getManager();
         PsiElementFactory factory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();
 
-        final PsiExpression expressionFromText = factory.createExpressionFromText(methodCall.getText(), methodCall);
+        PsiExpression expressionFromText = factory.createExpressionFromText(methodCall.getText(), methodCall);
         if (!(expressionFromText instanceof PsiMethodCallExpression)) return;
         PsiMethodCallExpression newCall = (PsiMethodCallExpression) expressionFromText;
         PsiExpression newQualifier = newCall.getMethodExpression().getQualifierExpression();
         PsiExpression newOperand = ((PsiTypeCastExpression) ((PsiParenthesizedExpression) newQualifier).getExpression()).getOperand();
         newQualifier.replace(newOperand);
 
-        final JavaResolveResult newResult = newCall.getMethodExpression().advancedResolve(false);
+        JavaResolveResult newResult = newCall.getMethodExpression().advancedResolve(false);
         if (!newResult.isValidResult()) return;
-        final PsiMethod newTargetMethod = (PsiMethod) newResult.getElement();
-        final PsiType newReturnType = newResult.getSubstitutor().substitute(newTargetMethod.getReturnType());
-        final PsiType oldReturnType = resolveResult.getSubstitutor().substitute(targetMethod.getReturnType());
+        PsiMethod newTargetMethod = (PsiMethod) newResult.getElement();
+        PsiType newReturnType = newResult.getSubstitutor().substitute(newTargetMethod.getReturnType());
+        PsiType oldReturnType = resolveResult.getSubstitutor().substitute(targetMethod.getReturnType());
         if (Comparing.equal(newReturnType, oldReturnType)) {
           if (newTargetMethod.equals(targetMethod) ||
               (newTargetMethod.getSignature(newResult.getSubstitutor()).equals(targetMethod.getSignature(resolveResult.getSubstitutor())) &&
@@ -274,17 +274,17 @@ public class RedundantCastUtil {
       }
     }
 
-    private static boolean areThrownExceptionsCompatible(final PsiMethod targetMethod, final PsiMethod newTargetMethod) {
-      final PsiClassType[] oldThrowsTypes = targetMethod.getThrowsList().getReferencedTypes();
-      final PsiClassType[] newThrowsTypes = newTargetMethod.getThrowsList().getReferencedTypes();
-      for (final PsiClassType throwsType : newThrowsTypes) {
+    private static boolean areThrownExceptionsCompatible( PsiMethod targetMethod, PsiMethod newTargetMethod) {
+      PsiClassType[] oldThrowsTypes = targetMethod.getThrowsList().getReferencedTypes();
+      PsiClassType[] newThrowsTypes = newTargetMethod.getThrowsList().getReferencedTypes();
+      for ( PsiClassType throwsType : newThrowsTypes) {
         if (!isExceptionThrown(throwsType, oldThrowsTypes)) return false;
       }
       return true;
     }
 
     private static boolean isExceptionThrown(PsiClassType exceptionType, PsiClassType[] thrownTypes) {
-      for (final PsiClassType type : thrownTypes) {
+      for ( PsiClassType type : thrownTypes) {
         if (type.equals(exceptionType)) return true;
       }
       return false;
@@ -317,7 +317,7 @@ public class RedundantCastUtil {
 
       try {
         for (int i = 0; i < args.length; i++) {
-          final PsiExpression arg = deparenthesizeExpression(args[i]);
+          PsiExpression arg = deparenthesizeExpression(args[i]);
           if (arg instanceof PsiTypeCastExpression) {
             PsiTypeCastExpression cast = (PsiTypeCastExpression) arg;
             if (i == args.length - 1 && args.length == parameters.length && parameters[i].isVarArgs()) {
@@ -325,7 +325,7 @@ public class RedundantCastUtil {
               continue;
             }
             PsiCall newCall = (PsiCall) expression.copy();
-            final PsiExpressionList argList = newCall.getArgumentList();
+            PsiExpressionList argList = newCall.getArgumentList();
             LOG.assertTrue(argList != null);
             PsiExpression[] newArgs = argList.getExpressions();
             PsiTypeCastExpression castExpression = (PsiTypeCastExpression) deparenthesizeExpression(newArgs[i]);
@@ -334,16 +334,16 @@ public class RedundantCastUtil {
             castExpression.replace(castOperand);
             if (newCall instanceof PsiEnumConstant) {
               // do this manually, because PsiEnumConstantImpl.resolveMethodGenerics() will assert (no containing class for the copy)
-              final PsiEnumConstant enumConstant = (PsiEnumConstant) expression;
+              PsiEnumConstant enumConstant = (PsiEnumConstant) expression;
               PsiClass containingClass = enumConstant.getContainingClass();
-              final JavaPsiFacade facade = JavaPsiFacade.getInstance(enumConstant.getProject());
-              final PsiClassType type = facade.getElementFactory().createType(containingClass);
-              final JavaResolveResult newResult = facade.getResolveHelper().resolveConstructor(type, newCall.getArgumentList(), enumConstant);
+              JavaPsiFacade facade = JavaPsiFacade.getInstance(enumConstant.getProject());
+              PsiClassType type = facade.getElementFactory().createType(containingClass);
+              JavaResolveResult newResult = facade.getResolveHelper().resolveConstructor(type, newCall.getArgumentList(), enumConstant);
               if (oldMethod.equals(newResult.getElement()) && newResult.isValidResult()) {
                 addToResults(cast);
               }
             } else {
-              final JavaResolveResult newResult = newCall.resolveMethodGenerics();
+              JavaResolveResult newResult = newCall.resolveMethodGenerics();
               if (oldMethod.equals(newResult.getElement()) && newResult.isValidResult() &&
                   Comparing.equal(((PsiCallExpression) newCall).getType(), ((PsiCallExpression) expression).getType())) {
                 addToResults(cast);
@@ -374,13 +374,13 @@ public class RedundantCastUtil {
 
       PsiElement expr = deparenthesizeExpression(operand);
 
-      final PsiType topCastType = typeCast.getType();
+      PsiType topCastType = typeCast.getType();
       if (expr instanceof PsiTypeCastExpression) {
         PsiTypeElement typeElement = ((PsiTypeCastExpression) expr).getCastType();
         if (typeElement == null) return;
         PsiType castType = typeElement.getType();
-        final PsiExpression innerOperand = ((PsiTypeCastExpression) expr).getOperand();
-        final PsiType operandType = innerOperand != null ? innerOperand.getType() : null;
+        PsiExpression innerOperand = ((PsiTypeCastExpression) expr).getOperand();
+        PsiType operandType = innerOperand != null ? innerOperand.getType() : null;
         if (!(castType instanceof PsiPrimitiveType)) {
           if (operandType != null && topCastType != null && TypeConversionUtil.areTypesConvertible(operandType, topCastType)) {
             addToResults((PsiTypeCastExpression) expr);
@@ -392,8 +392,8 @@ public class RedundantCastUtil {
         PsiElement parent = typeCast.getParent();
         if (parent instanceof PsiConditionalExpression) {
           //branches need to be of the same type
-          final PsiType operandType = operand.getType();
-          final PsiType conditionalType = ((PsiConditionalExpression) parent).getType();
+          PsiType operandType = operand.getType();
+          PsiType conditionalType = ((PsiConditionalExpression) parent).getType();
           if (!Comparing.equal(operandType, conditionalType)) {
             if (!PsiUtil.isLanguageLevel5OrHigher(typeCast)) {
               return;
@@ -407,7 +407,7 @@ public class RedundantCastUtil {
             return;
           }
 
-          final PsiType functionalInterfaceType = LambdaUtil.getFunctionalInterfaceType(typeCast, true);
+          PsiType functionalInterfaceType = LambdaUtil.getFunctionalInterfaceType(typeCast, true);
           if (topCastType != null && functionalInterfaceType != null && !TypeConversionUtil.isAssignable(topCastType, functionalInterfaceType, false))
             return;
         }
@@ -433,12 +433,12 @@ public class RedundantCastUtil {
               PsiExpression thenExpression = ((PsiConditionalExpression) toReplace).getThenExpression();
               PsiExpression elseExpression = ((PsiConditionalExpression) toReplace).getElseExpression();
               if (thenExpression instanceof PsiTypeCastExpression) {
-                final PsiExpression thenOperand = ((PsiTypeCastExpression) thenExpression).getOperand();
+                PsiExpression thenOperand = ((PsiTypeCastExpression) thenExpression).getOperand();
                 if (thenOperand != null) {
                   thenExpression.replace(thenOperand);
                 }
               } else if (elseExpression instanceof PsiTypeCastExpression) {
-                final PsiExpression elseOperand = ((PsiTypeCastExpression) elseExpression).getOperand();
+                PsiExpression elseOperand = ((PsiTypeCastExpression) elseExpression).getOperand();
                 if (elseOperand != null) {
                   elseExpression.replace(elseOperand);
                 }
@@ -464,14 +464,14 @@ public class RedundantCastUtil {
 
       PsiTypeElement typeElement = typeCast.getCastType();
       if (typeElement == null) return;
-      final PsiType castTo = typeElement.getType();
-      final PsiType opType = typeCast.getOperand().getType();
+      PsiType castTo = typeElement.getType();
+      PsiType opType = typeCast.getOperand().getType();
       if (opType == null) return;
       if (parent instanceof PsiReferenceExpression) {
         if (castTo instanceof PsiClassType && opType instanceof PsiPrimitiveType) return; //explicit boxing
         //Check accessibility
         if (opType instanceof PsiClassType) {
-          final PsiReferenceExpression refExpression = (PsiReferenceExpression) parent;
+          PsiReferenceExpression refExpression = (PsiReferenceExpression) parent;
           PsiElement element = refExpression.resolve();
           if (!(element instanceof PsiMember)) return;
           PsiClass accessClass = ((PsiClassType) opType).resolve();
@@ -508,11 +508,11 @@ public class RedundantCastUtil {
       @Override
       public void run() {
         try {
-          final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(refExpression.getProject()).getElementFactory();
-          final PsiExpression copyExpression = elementFactory.createExpressionFromText(refExpression.getText(), refExpression);
+          PsiElementFactory elementFactory = JavaPsiFacade.getInstance(refExpression.getProject()).getElementFactory();
+          PsiExpression copyExpression = elementFactory.createExpressionFromText(refExpression.getText(), refExpression);
           if (copyExpression instanceof PsiReferenceExpression) {
-            final PsiReferenceExpression copy = (PsiReferenceExpression) copyExpression;
-            final PsiExpression qualifier = copy.getQualifierExpression();
+            PsiReferenceExpression copy = (PsiReferenceExpression) copyExpression;
+            PsiExpression qualifier = copy.getQualifierExpression();
             if (qualifier != null) {
               qualifier.replace(castOperand);
               result.set(Boolean.valueOf(copy.resolve() == resolved));
@@ -540,7 +540,7 @@ public class RedundantCastUtil {
       if (opType instanceof PsiPrimitiveType) {
         return !opType.equals(castType); // let's suppose all not equal primitive casts are necessary
       }
-      final PsiPrimitiveType unboxedOpType = PsiPrimitiveType.getUnboxedType(opType);
+      PsiPrimitiveType unboxedOpType = PsiPrimitiveType.getUnboxedType(opType);
       if (unboxedOpType != null && !unboxedOpType.equals(castType)) {
         return true;
       }
@@ -555,7 +555,7 @@ public class RedundantCastUtil {
         return true;
       if (castType instanceof PsiIntersectionType) {
         boolean redundant = false;
-        final PsiType[] conjuncts = ((PsiIntersectionType) castType).getConjuncts();
+        PsiType[] conjuncts = ((PsiIntersectionType) castType).getConjuncts();
         for (int i = 1; i < conjuncts.length; i++) {
           PsiType conjunct = conjuncts[i];
           if (TypeConversionUtil.isAssignable(conjuncts[0], conjunct)) {
@@ -604,19 +604,19 @@ public class RedundantCastUtil {
   }
 
   // see http://download.java.net/jdk7/docs/api/java/lang/invoke/MethodHandle.html#sigpoly
-  public static boolean isInPolymorphicCall(final PsiTypeCastExpression typeCast) {
+  public static boolean isInPolymorphicCall( PsiTypeCastExpression typeCast) {
     if (!PsiUtil.isLanguageLevel7OrHigher(typeCast)) return false;
 
     // return type
-    final PsiExpression operand = typeCast.getOperand();
+    PsiExpression operand = typeCast.getOperand();
     if (operand instanceof PsiMethodCallExpression) {
       if (isPolymorphicMethod((PsiMethodCallExpression) operand)) return true;
     }
 
     // argument type
-    final PsiElement exprList = typeCast.getParent();
+    PsiElement exprList = typeCast.getParent();
     if (exprList instanceof PsiExpressionList) {
-      final PsiElement methodCall = exprList.getParent();
+      PsiElement methodCall = exprList.getParent();
       if (methodCall instanceof PsiMethodCallExpression) {
         if (isPolymorphicMethod((PsiMethodCallExpression) methodCall)) return true;
       }
@@ -626,7 +626,7 @@ public class RedundantCastUtil {
   }
 
   private static boolean isPolymorphicMethod(PsiMethodCallExpression expression) {
-    final PsiElement method = expression.getMethodExpression().resolve();
+    PsiElement method = expression.getMethodExpression().resolve();
     return method instanceof PsiMethod &&
         AnnotationUtil.isAnnotated((PsiMethod) method, CommonClassNames.JAVA_LANG_INVOKE_MH_POLYMORPHIC, false, true);
   }

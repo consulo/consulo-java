@@ -31,7 +31,7 @@ public class JamDeleteProvider implements DeleteProvider {
   private final Collection<CommonModelElement> myElements;
   private final JamUserResponse myResponse;
 
-  public JamDeleteProvider(final Collection<JamDeleteProvider> providers) {
+  public JamDeleteProvider( Collection<JamDeleteProvider> providers) {
     myElements = new HashSet<CommonModelElement>();
     JamUserResponse response = JamUserResponse.QUIET;
     for (JamDeleteProvider provider : providers) {
@@ -41,12 +41,12 @@ public class JamDeleteProvider implements DeleteProvider {
     myResponse = response;
   }
 
-  public JamDeleteProvider(final JamUserResponse response, final Collection<CommonModelElement> elements) {
+  public JamDeleteProvider( JamUserResponse response, Collection<CommonModelElement> elements) {
     myElements = elements;
     myResponse = response;
   }
 
-  public JamDeleteProvider(final CommonModelElement element, final JamUserResponse response) {
+  public JamDeleteProvider( CommonModelElement element, JamUserResponse response) {
     this(response, Collections.singletonList(element));
   }
 

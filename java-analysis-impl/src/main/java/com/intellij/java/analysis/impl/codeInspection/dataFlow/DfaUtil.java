@@ -75,7 +75,7 @@ public final class DfaUtil {
   public static Collection<PsiExpression> getVariableValues(@Nullable PsiVariable variable, @Nullable PsiElement context) {
     if (variable == null || context == null) return Collections.emptyList();
 
-    final PsiCodeBlock codeBlock = tryCast(getEnclosingCodeBlock(variable, context), PsiCodeBlock.class);
+    PsiCodeBlock codeBlock = tryCast(getEnclosingCodeBlock(variable, context), PsiCodeBlock.class);
     if (codeBlock == null) return Collections.emptyList();
     PsiElement[] defs = DefUseUtil.getDefs(codeBlock, variable, context);
 
@@ -97,7 +97,7 @@ public final class DfaUtil {
     return results;
   }
 
-  private static PsiElement getEnclosingCodeBlock(final PsiVariable variable, final PsiElement context) {
+  private static PsiElement getEnclosingCodeBlock( PsiVariable variable, PsiElement context) {
     PsiElement codeBlock;
     if (variable instanceof PsiParameter parameter) {
       codeBlock = parameter.getDeclarationScope();
@@ -219,7 +219,7 @@ public final class DfaUtil {
     PsiElement body = owner.getBody();
     if (body == null) return Nullability.UNKNOWN;
 
-    final var dfaRunner = new StandardDataFlowRunner(owner.getProject());
+    var dfaRunner = new StandardDataFlowRunner(owner.getProject());
 
     final class BlockNullabilityListener implements JavaDfaListener {
       boolean hasNulls = false;
@@ -250,7 +250,7 @@ public final class DfaUtil {
       }
     }
     var interceptor = new BlockNullabilityListener();
-    final RunnerResult rc = dfaRunner.analyzeMethod(body, interceptor);
+    RunnerResult rc = dfaRunner.analyzeMethod(body, interceptor);
 
     if (rc == RunnerResult.OK) {
       if (interceptor.hasNulls) {
@@ -390,7 +390,7 @@ public final class DfaUtil {
   }
 
   public static DfaMemoryState createStateWithEnabledAssertions(DfaValueFactory factory) {
-    final DfaMemoryState initialState = new JvmDfaMemoryStateImpl(factory);
+    DfaMemoryState initialState = new JvmDfaMemoryStateImpl(factory);
     DfaVariableValue assertionStatus = AssertionDisabledDescriptor.getAssertionsDisabledVar(factory);
     if (assertionStatus != null) {
       initialState.applyCondition(assertionStatus.eq(DfTypes.FALSE));

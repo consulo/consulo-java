@@ -31,7 +31,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 
 public class CastMethodArgumentFix extends MethodArgumentFix {
-  private CastMethodArgumentFix(PsiExpressionList list, int i, PsiType toType, final ArgumentFixerActionFactory factory) {
+  private CastMethodArgumentFix(PsiExpressionList list, int i, PsiType toType, ArgumentFixerActionFactory factory) {
     super(list, i, toType, factory);
   }
 
@@ -46,13 +46,13 @@ public class CastMethodArgumentFix extends MethodArgumentFix {
 
   private static class MyFixerActionFactory extends ArgumentFixerActionFactory {
     @Override
-    public CastMethodArgumentFix createFix(final PsiExpressionList list, final int i, final PsiType toType) {
+    public CastMethodArgumentFix createFix( PsiExpressionList list, int i, PsiType toType) {
       return new CastMethodArgumentFix(list, i, toType, this);
     }
 
     @Override
-    protected PsiExpression getModifiedArgument(final PsiExpression expression, PsiType toType) throws IncorrectOperationException {
-      final PsiType exprType = expression.getType();
+    protected PsiExpression getModifiedArgument( PsiExpression expression, PsiType toType) throws IncorrectOperationException {
+      PsiType exprType = expression.getType();
       if (exprType instanceof PsiClassType && toType instanceof PsiPrimitiveType) {
         toType = ((PsiPrimitiveType)toType).getBoxedType(expression);
         assert toType != null;
@@ -61,7 +61,7 @@ public class CastMethodArgumentFix extends MethodArgumentFix {
     }
 
     @Override
-    public boolean areTypesConvertible(PsiType exprType, PsiType parameterType, final PsiElement context) {
+    public boolean areTypesConvertible(PsiType exprType, PsiType parameterType, PsiElement context) {
       if (exprType instanceof PsiClassType && parameterType instanceof PsiPrimitiveType) {
         parameterType = ((PsiPrimitiveType)parameterType).getBoxedType(context); //unboxing from type of cast expression will take place at runtime
         if (parameterType == null) return false;

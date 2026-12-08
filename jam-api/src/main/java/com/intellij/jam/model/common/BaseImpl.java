@@ -37,7 +37,8 @@ public abstract class BaseImpl implements CommonDomModelElement {
   }
 
   public PsiElement getIdentifyingPsiElement() {
-    final DomTarget target = DomService.getInstance().getTarget(this);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+DomTarget target = DomService.getInstance().getTarget(this);
     return target == null? getXmlElement() : PomService.convertToPsi(target);
   }
 
@@ -49,7 +50,8 @@ public abstract class BaseImpl implements CommonDomModelElement {
   @Nullable
   protected final PsiClass findPsiClass(String className) {
     if (className == null) return null;
-    final Module module = getModule();
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Module module = getModule();
     GlobalSearchScope scope = module != null?
                                      GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module):
                                      GlobalSearchScope.projectScope(getManager().getProject());
@@ -64,9 +66,11 @@ public abstract class BaseImpl implements CommonDomModelElement {
     if (getManager().isMockElement(this)) {
       return DomUtil.getFile(this).getUserData(DomManager.MOCK_ELEMENT_MODULE);
     }
-    final DomElement root = DomUtil.getRoot(this);
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+DomElement root = DomUtil.getRoot(this);
     if (equals(root)) {
-      final PsiElement element = getIdentifyingPsiElement();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiElement element = getIdentifyingPsiElement();
       return element == null ? null : ModuleUtilCore.findModuleForPsiElement(element);
     }
     else {

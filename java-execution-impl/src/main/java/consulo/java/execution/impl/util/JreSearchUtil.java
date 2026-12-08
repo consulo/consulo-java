@@ -26,11 +26,11 @@ public class JreSearchUtil {
                            @Nullable String jreHome,
                            LanguageLevel languageLevel) throws ExecutionException {
     if (USE_JAVA_HOME.equals(jreHome)) {
-      final String javaHome = Platform.current().os().getEnvironmentVariable("JAVA_HOME");
+      String javaHome = Platform.current().os().getEnvironmentVariable("JAVA_HOME");
       if (StringUtil.isEmptyOrSpaces(javaHome)) {
         throw new ExecutionException("JAVA_HOME is not defined");
       }
-      final Sdk jdk = JavaSdkType.getDefaultJavaSdkType().createJdk("", javaHome);
+      Sdk jdk = JavaSdkType.getDefaultJavaSdkType().createJdk("", javaHome);
       if (jdk == null) {
         throw new ExecutionException(javaHome + " is wrong JRE home");
       }

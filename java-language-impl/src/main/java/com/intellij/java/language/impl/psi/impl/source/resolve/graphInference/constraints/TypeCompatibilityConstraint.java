@@ -47,7 +47,7 @@ public class TypeCompatibilityConstraint implements ConstraintFormula
 	{
 		if(session.isProperType(myT) && session.isProperType(myS))
 		{
-			final boolean assignable = TypeConversionUtil.isAssignable(myT, myS);
+			boolean assignable = TypeConversionUtil.isAssignable(myT, myS);
 			if(!assignable)
 			{
 				session.registerIncompatibleErrorMessage("Incompatible types: " + session.getPresentableText(myS) + " is not convertible to " + session.getPresentableText(myT));
@@ -56,7 +56,7 @@ public class TypeCompatibilityConstraint implements ConstraintFormula
 		}
 		if(myS instanceof PsiPrimitiveType && !PsiType.VOID.equals(myS))
 		{
-			final PsiClassType boxedType = ((PsiPrimitiveType) myS).getBoxedType(session.getManager(), session.getScope());
+			PsiClassType boxedType = ((PsiPrimitiveType) myS).getBoxedType(session.getManager(), session.getScope());
 			if(boxedType != null)
 			{
 				constraints.add(new TypeCompatibilityConstraint(myT, boxedType));
@@ -65,7 +65,7 @@ public class TypeCompatibilityConstraint implements ConstraintFormula
 		}
 		if(myT instanceof PsiPrimitiveType && !PsiType.VOID.equals(myT))
 		{
-			final PsiClassType boxedType = ((PsiPrimitiveType) myT).getBoxedType(session.getManager(), session.getScope());
+			PsiClassType boxedType = ((PsiPrimitiveType) myT).getBoxedType(session.getManager(), session.getScope());
 			if(boxedType != null)
 			{
 				constraints.add(new TypeEqualityConstraint(boxedType, myS));
@@ -83,17 +83,17 @@ public class TypeCompatibilityConstraint implements ConstraintFormula
 		return true;
 	}
 
-	public static boolean isUncheckedConversion(final PsiType t, final PsiType s)
+	public static boolean isUncheckedConversion( PsiType t, PsiType s)
 	{
 		if(t instanceof PsiClassType && !((PsiClassType) t).isRaw() && s instanceof PsiClassType)
 		{
-			final PsiClassType.ClassResolveResult tResult = ((PsiClassType) t).resolveGenerics();
-			final PsiClassType.ClassResolveResult sResult = ((PsiClassType) s).resolveGenerics();
-			final PsiClass tClass = tResult.getElement();
-			final PsiClass sClass = sResult.getElement();
+			PsiClassType.ClassResolveResult tResult = ((PsiClassType) t).resolveGenerics();
+			PsiClassType.ClassResolveResult sResult = ((PsiClassType) s).resolveGenerics();
+			PsiClass tClass = tResult.getElement();
+			PsiClass sClass = sResult.getElement();
 			if(tClass != null && sClass != null && !(sClass instanceof InferenceVariable))
 			{
-				final PsiSubstitutor sSubstitutor = TypeConversionUtil.getClassSubstitutor(tClass, sClass, sResult.getSubstitutor());
+				PsiSubstitutor sSubstitutor = TypeConversionUtil.getClassSubstitutor(tClass, sClass, sResult.getSubstitutor());
 				if(sSubstitutor != null)
 				{
 					if(PsiUtil.isRawSubstitutor(tClass, sSubstitutor))

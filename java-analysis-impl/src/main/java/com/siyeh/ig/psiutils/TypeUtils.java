@@ -51,9 +51,9 @@ public class TypeUtils {
   }
 
   public static PsiClassType getType(String fqName, PsiElement context) {
-    final Project project = context.getProject();
-    final PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
-    final GlobalSearchScope scope = context.getResolveScope();
+    Project project = context.getProject();
+    PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
+    GlobalSearchScope scope = context.getResolveScope();
     return factory.createTypeByFQClassName(fqName, scope);
   }
 
@@ -73,8 +73,8 @@ public class TypeUtils {
    * JLS 5.1.3. Narrowing Primitive Conversion
    */
   public static boolean isNarrowingConversion(@Nullable PsiType sourceType, @Nullable PsiType targetType) {
-    final Integer sourcePrecision = typePrecisions.get(sourceType);
-    final Integer targetPrecision = typePrecisions.get(targetType);
+    Integer sourcePrecision = typePrecisions.get(sourceType);
+    Integer targetPrecision = typePrecisions.get(targetType);
     return sourcePrecision != null && targetPrecision != null && targetPrecision.intValue() < sourcePrecision.intValue();
   }
 
@@ -97,19 +97,19 @@ public class TypeUtils {
     if (aClass == null) {
       return false;
     }
-    final String qualifiedName = aClass.getQualifiedName();
+    String qualifiedName = aClass.getQualifiedName();
     return CommonClassNames.JAVA_UTIL_OPTIONAL.equals(qualifiedName) || "java.util.OptionalDouble".equals(qualifiedName) || "java.util.OptionalInt".equals(qualifiedName) || ("java.util" +
         ".OptionalLong").equals(qualifiedName) || "com.google.common.base.Optional".equals(qualifiedName);
   }
 
   public static boolean isExpressionTypeAssignableWith(PsiExpression expression, Iterable<String> rhsTypeTexts) {
-    final PsiType type = expression.getType();
+    PsiType type = expression.getType();
     if (type == null) {
       return false;
     }
-    final PsiElementFactory factory = JavaPsiFacade.getInstance(expression.getProject()).getElementFactory();
+    PsiElementFactory factory = JavaPsiFacade.getInstance(expression.getProject()).getElementFactory();
     for (String rhsTypeText : rhsTypeTexts) {
-      final PsiClassType rhsType = factory.createTypeByFQClassName(rhsTypeText, expression.getResolveScope());
+      PsiClassType rhsType = factory.createTypeByFQClassName(rhsTypeText, expression.getResolveScope());
       if (type.isAssignableFrom(rhsType)) {
         return true;
       }
@@ -133,8 +133,8 @@ public class TypeUtils {
     if (!(type instanceof PsiClassType)) {
       return null;
     }
-    final PsiClassType classType = (PsiClassType) type;
-    final PsiClass aClass = classType.resolve();
+    PsiClassType classType = (PsiClassType) type;
+    PsiClass aClass = classType.resolve();
     if (aClass == null) {
       return null;
     }
@@ -150,15 +150,15 @@ public class TypeUtils {
     if (expression == null) {
       return false;
     }
-    final PsiType type = expression.getType();
+    PsiType type = expression.getType();
     if (type == null) {
       return false;
     }
     if (!(type instanceof PsiClassType)) {
       return false;
     }
-    final PsiClassType classType = (PsiClassType) type;
-    final PsiClass aClass = classType.resolve();
+    PsiClassType classType = (PsiClassType) type;
+    PsiClass aClass = classType.resolve();
     if (aClass == null) {
       return false;
     }
@@ -174,12 +174,12 @@ public class TypeUtils {
     if (variable == null) {
       return false;
     }
-    final PsiType type = variable.getType();
+    PsiType type = variable.getType();
     if (!(type instanceof PsiClassType)) {
       return false;
     }
-    final PsiClassType classType = (PsiClassType) type;
-    final PsiClass aClass = classType.resolve();
+    PsiClassType classType = (PsiClassType) type;
+    PsiClass aClass = classType.resolve();
     if (aClass == null) {
       return false;
     }
@@ -195,7 +195,7 @@ public class TypeUtils {
     if (expression == null) {
       return false;
     }
-    final PsiType type = expression.getType();
+    PsiType type = expression.getType();
     return type != null && (PsiType.FLOAT.equals(type) || PsiType.DOUBLE.equals(type));
   }
 
@@ -203,15 +203,15 @@ public class TypeUtils {
     if (TypeConversionUtil.areTypesConvertible(type1, type2)) {
       return true;
     }
-    final PsiType comparedTypeErasure = TypeConversionUtil.erasure(type1);
-    final PsiType comparisonTypeErasure = TypeConversionUtil.erasure(type2);
+    PsiType comparedTypeErasure = TypeConversionUtil.erasure(type1);
+    PsiType comparisonTypeErasure = TypeConversionUtil.erasure(type2);
     if (comparedTypeErasure == null || comparisonTypeErasure == null ||
         TypeConversionUtil.areTypesConvertible(comparedTypeErasure, comparisonTypeErasure)) {
       if (type1 instanceof PsiClassType && type2 instanceof PsiClassType) {
-        final PsiClassType classType1 = (PsiClassType) type1;
-        final PsiClassType classType2 = (PsiClassType) type2;
-        final PsiType[] parameters1 = classType1.getParameters();
-        final PsiType[] parameters2 = classType2.getParameters();
+        PsiClassType classType1 = (PsiClassType) type1;
+        PsiClassType classType2 = (PsiClassType) type2;
+        PsiType[] parameters1 = classType1.getParameters();
+        PsiType[] parameters2 = classType2.getParameters();
         if (parameters1.length != parameters2.length) {
           return ((PsiClassType) type1).isRaw() || ((PsiClassType) type2).isRaw();
         }
@@ -230,8 +230,8 @@ public class TypeUtils {
     if (!(type instanceof PsiClassType)) {
       return false;
     }
-    final PsiClassType classType = (PsiClassType) type;
-    final PsiClass aClass = classType.resolve();
+    PsiClassType classType = (PsiClassType) type;
+    PsiClass aClass = classType.resolve();
     return aClass != null && aClass instanceof PsiTypeParameter;
   }
 

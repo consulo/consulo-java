@@ -274,7 +274,7 @@ public class DataFlowInspection extends DataFlowInspectionBase {
                                                                  boolean alwaysNull) {
     qualifier = PsiUtil.deparenthesizeExpression(qualifier);
 
-    final List<LocalQuickFix> fixes = new SmartList<>();
+    List<LocalQuickFix> fixes = new SmartList<>();
     if (qualifier == null || expression == null) return Collections.emptyList();
 
     try {

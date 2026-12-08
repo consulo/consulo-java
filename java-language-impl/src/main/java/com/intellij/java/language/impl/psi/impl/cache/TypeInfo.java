@@ -475,7 +475,7 @@ public /*sealed*/ abstract class TypeInfo {
         if (element.getTokenType() == JavaElementType.ENUM_CONSTANT) {
             return ((PsiClassStubImpl<?>) parentStub).getQualifiedNameTypeInfo();
         }
-        for (final LighterASTNode child : tree.getChildren(element)) {
+        for ( LighterASTNode child : tree.getChildren(element)) {
             IElementType type = child.getTokenType();
             if (type == JavaElementType.TYPE) {
                 typeElement = child;

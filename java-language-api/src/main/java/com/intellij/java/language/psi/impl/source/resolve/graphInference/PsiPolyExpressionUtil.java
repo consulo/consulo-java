@@ -40,7 +40,7 @@ public class PsiPolyExpressionUtil {
     return true;
   }
 
-  public static boolean isPolyExpression(final PsiExpression expression) {
+  public static boolean isPolyExpression( PsiExpression expression) {
     if (expression instanceof PsiFunctionalExpression) {
       return true;
     } else if (expression instanceof PsiParenthesizedExpression) {
@@ -48,10 +48,12 @@ public class PsiPolyExpressionUtil {
     } else if (expression instanceof PsiNewExpression && PsiDiamondType.hasDiamond((PsiNewExpression) expression)) {
       return isInAssignmentOrInvocationContext(expression);
     } else if (expression instanceof PsiMethodCallExpression) {
-      final MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(((PsiMethodCallExpression) expression).getArgumentList());
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(((PsiMethodCallExpression) expression).getArgumentList());
       return isMethodCallPolyExpression(expression, candidateProperties != null ? candidateProperties.getMethod() : ((PsiMethodCallExpression) expression).resolveMethod());
     } else if (expression instanceof PsiConditionalExpression) {
-      final ConditionalKind conditionalKind = isBooleanOrNumeric(expression);
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+ConditionalKind conditionalKind = isBooleanOrNumeric(expression);
       if (conditionalKind == null) {
         return isInAssignmentOrInvocationContext(expression);
       }
@@ -59,7 +61,7 @@ public class PsiPolyExpressionUtil {
     return false;
   }
 
-  public static boolean isMethodCallPolyExpression(PsiExpression expression, final PsiMethod method) {
+  public static boolean isMethodCallPolyExpression(PsiExpression expression, PsiMethod method) {
     if (isInAssignmentOrInvocationContext(expression) && ((PsiCallExpression) expression).getTypeArguments().length == 0) {
       if (method != null) {
         return isMethodCallTypeDependsOnInference(expression, method);
@@ -71,9 +73,11 @@ public class PsiPolyExpressionUtil {
   }
 
   public static boolean isMethodCallTypeDependsOnInference(PsiExpression expression, PsiMethod method) {
-    final Set<PsiTypeParameter> typeParameters = new HashSet<PsiTypeParameter>(Arrays.asList(method.getTypeParameters()));
+    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+Set<PsiTypeParameter> typeParameters = new HashSet<PsiTypeParameter>(Arrays.asList(method.getTypeParameters()));
     if (!typeParameters.isEmpty()) {
-      final PsiType returnType = method.getReturnType();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType returnType = method.getReturnType();
       if (returnType != null) {
         return mentionsTypeParameters(returnType, typeParameters);
       }
@@ -97,7 +101,7 @@ public class PsiPolyExpressionUtil {
       @Nullable
       @Override
       public Boolean visitWildcardType(PsiWildcardType wildcardType) {
-        final PsiType bound = wildcardType.getBound();
+        PsiType bound = wildcardType.getBound();
         if (bound != null) {
           return bound.accept(this);
         }
@@ -112,7 +116,7 @@ public class PsiPolyExpressionUtil {
             return true;
           }
         }
-        final PsiClass psiClass = classType.resolve();
+        PsiClass psiClass = classType.resolve();
         return psiClass instanceof PsiTypeParameter && typeParameters.contains(psiClass);
       }
 
@@ -125,7 +129,7 @@ public class PsiPolyExpressionUtil {
   }
 
   private static boolean isInAssignmentOrInvocationContext(PsiExpression expr) {
-    final PsiElement context = PsiUtil.skipParenthesizedExprUp(expr.getParent());
+    PsiElement context = PsiUtil.skipParenthesizedExprUp(expr.getParent());
     return context instanceof PsiExpressionList ||
         context instanceof PsiArrayInitializerExpression ||
         context instanceof PsiConditionalExpression && (expr instanceof PsiCallExpression || isPolyExpression((PsiExpression) context)) ||
@@ -152,7 +156,7 @@ public class PsiPolyExpressionUtil {
 
   public static boolean isExpressionOfPrimitiveType(@Nullable PsiExpression arg) {
     if (arg != null && !isPolyExpression(arg)) {
-      final PsiType type = arg.getType();
+      PsiType type = arg.getType();
       return type instanceof PsiPrimitiveType && type != PsiType.NULL;
     } else if (arg instanceof PsiNewExpression || arg instanceof PsiFunctionalExpression) {
       return false;
@@ -161,7 +165,7 @@ public class PsiPolyExpressionUtil {
     } else if (arg instanceof PsiConditionalExpression) {
       return isBooleanOrNumeric(arg) != null;
     } else if (arg instanceof PsiMethodCallExpression) {
-      final PsiMethod method = ((PsiMethodCallExpression) arg).resolveMethod();
+      PsiMethod method = ((PsiMethodCallExpression) arg).resolveMethod();
       return method != null && method.getReturnType() instanceof PsiPrimitiveType;
     } else {
       assert false : arg;
@@ -186,22 +190,22 @@ public class PsiPolyExpressionUtil {
     if (expr instanceof PsiNewExpression && !PsiDiamondType.hasDiamond((PsiNewExpression) expr) || hasStandaloneForm(expr)) {
       type = expr.getType();
     } else if (expr instanceof PsiMethodCallExpression) {
-      final PsiMethod method = ((PsiMethodCallExpression) expr).resolveMethod();
+      PsiMethod method = ((PsiMethodCallExpression) expr).resolveMethod();
       if (method != null) {
         type = method.getReturnType();
       }
     }
 
-    final ConditionalKind kind = isBooleanOrNumericType(type);
+    ConditionalKind kind = isBooleanOrNumericType(type);
     if (kind != null) {
       return kind;
     }
 
     if (expr instanceof PsiConditionalExpression) {
-      final PsiExpression thenExpression = ((PsiConditionalExpression) expr).getThenExpression();
-      final PsiExpression elseExpression = ((PsiConditionalExpression) expr).getElseExpression();
-      final ConditionalKind thenKind = isBooleanOrNumeric(thenExpression);
-      final ConditionalKind elseKind = isBooleanOrNumeric(elseExpression);
+      PsiExpression thenExpression = ((PsiConditionalExpression) expr).getThenExpression();
+      PsiExpression elseExpression = ((PsiConditionalExpression) expr).getElseExpression();
+      ConditionalKind thenKind = isBooleanOrNumeric(thenExpression);
+      ConditionalKind elseKind = isBooleanOrNumeric(elseExpression);
       if (thenKind == elseKind || elseKind == ConditionalKind.NULL) {
         return thenKind;
       }
@@ -218,7 +222,7 @@ public class PsiPolyExpressionUtil {
       return ConditionalKind.NULL;
     }
 
-    final PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
+    PsiClass psiClass = PsiUtil.resolveClassInClassTypeOnly(type);
     if (TypeConversionUtil.isNumericType(type)) {
       return ConditionalKind.NUMERIC;
     }
@@ -228,7 +232,7 @@ public class PsiPolyExpressionUtil {
 
     if (psiClass instanceof PsiTypeParameter) {
       for (PsiClassType classType : psiClass.getExtendsListTypes()) {
-        final ConditionalKind kind = isBooleanOrNumericType(classType);
+        ConditionalKind kind = isBooleanOrNumericType(classType);
         if (kind != null) {
           return kind;
         }

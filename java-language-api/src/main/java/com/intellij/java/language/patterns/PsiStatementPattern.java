@@ -28,13 +28,13 @@ import consulo.language.util.ProcessingContext;
  * @author nik
  */
 public class PsiStatementPattern<T extends PsiStatement, Self extends PsiStatementPattern<T, Self>> extends PsiJavaElementPattern<T, Self>{
-  public PsiStatementPattern(final Class<T> aClass) {
+  public PsiStatementPattern( Class<T> aClass) {
     super(aClass);
   }
 
   public Self insideMethod(final PsiMethodPattern pattern) {
     return with(new PatternCondition<T>("insideMethod") {
-      public boolean accepts(final T t, final ProcessingContext context) {
+      public boolean accepts( T t, ProcessingContext context) {
         PsiMethod method = PsiTreeUtil.getParentOfType(t, PsiMethod.class, false, PsiMember.class);
         return method != null && pattern.accepts(method, context);
       }
@@ -50,7 +50,7 @@ public class PsiStatementPattern<T extends PsiStatement, Self extends PsiStateme
   }
 
   public static class Capture<T extends PsiStatement> extends PsiStatementPattern<T, Capture<T>> {
-    public Capture(final Class<T> aClass) {
+    public Capture( Class<T> aClass) {
       super(aClass);
     }
 

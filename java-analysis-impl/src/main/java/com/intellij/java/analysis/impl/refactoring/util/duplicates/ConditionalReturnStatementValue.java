@@ -26,7 +26,7 @@ import consulo.language.util.IncorrectOperationException;
 public class ConditionalReturnStatementValue implements ReturnValue {
   PsiExpression myReturnValue;
 
-  public ConditionalReturnStatementValue(final PsiExpression returnValue) {
+  public ConditionalReturnStatementValue( PsiExpression returnValue) {
     myReturnValue = returnValue;
   }
 
@@ -37,22 +37,22 @@ public class ConditionalReturnStatementValue implements ReturnValue {
     return PsiEquivalenceUtil.areElementsEquivalent(myReturnValue, otherReturnValue);
   }
 
-  public PsiStatement createReplacement(final PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
-    final PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
+  public PsiStatement createReplacement( PsiMethod extractedMethod, PsiMethodCallExpression methodCallExpression) throws IncorrectOperationException {
+    PsiElementFactory elementFactory = JavaPsiFacade.getInstance(methodCallExpression.getProject()).getElementFactory();
     PsiIfStatement statement;
     if (myReturnValue == null) {
       statement = (PsiIfStatement)elementFactory.createStatementFromText("if(a) return;", null);
     }
     else {
       statement = (PsiIfStatement)elementFactory.createStatementFromText("if(a) return b;", null);
-      final PsiReturnStatement thenBranch = (PsiReturnStatement)statement.getThenBranch();
+      PsiReturnStatement thenBranch = (PsiReturnStatement)statement.getThenBranch();
       assert thenBranch != null;
-      final PsiExpression returnValue = thenBranch.getReturnValue();
+      PsiExpression returnValue = thenBranch.getReturnValue();
       assert returnValue != null;
       returnValue.replace(myReturnValue);
     }
 
-    final PsiExpression condition = statement.getCondition();
+    PsiExpression condition = statement.getCondition();
     assert condition != null;
     condition.replace(methodCallExpression);
     return (PsiStatement)CodeStyleManager.getInstance(statement.getManager().getProject()).reformat(statement);

@@ -31,24 +31,24 @@ import org.jspecify.annotations.Nullable;
  * Date: May 13, 2005
  */
 public class SuppressForClassFix extends SuppressFix {
-  public SuppressForClassFix(final HighlightDisplayKey key) {
+  public SuppressForClassFix( HighlightDisplayKey key) {
     super(key);
   }
 
-  public SuppressForClassFix(final String id) {
+  public SuppressForClassFix( String id) {
     super(id);
   }
 
   @RequiredReadAction
   @Override
   @Nullable
-  public PsiDocCommentOwner getContainer(final PsiElement element) {
+  public PsiDocCommentOwner getContainer( PsiElement element) {
     PsiDocCommentOwner container = super.getContainer(element);
     if (container == null || container instanceof PsiClass) {
       return null;
     }
     while (container != null) {
-      final PsiClass parentClass = PsiTreeUtil.getParentOfType(container, PsiClass.class);
+      PsiClass parentClass = PsiTreeUtil.getParentOfType(container, PsiClass.class);
       if ((parentClass == null || container.getParent() instanceof PsiDeclarationStatement || container.getParent() instanceof PsiClass)
         && container instanceof PsiClass) {
         return container;

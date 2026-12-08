@@ -101,7 +101,7 @@ public class JVMNameUtil
 		{
 			return;
 		}
-		final PsiType psiType = TypeConversionUtil.erasure(type);
+		PsiType psiType = TypeConversionUtil.erasure(type);
 		if(psiType instanceof PsiArrayType)
 		{
 			buffer.append(new JVMRawText("["));
@@ -109,7 +109,7 @@ public class JVMNameUtil
 		}
 		else if(psiType instanceof PsiClassType)
 		{
-			final JVMName jvmName = getJVMQualifiedName(psiType);
+			JVMName jvmName = getJVMQualifiedName(psiType);
 			appendJvmClassQualifiedName(buffer, jvmName);
 		}
 		else if(psiType instanceof PsiPrimitiveType)
@@ -315,7 +315,7 @@ public class JVMNameUtil
 	{
 		if(psiType instanceof PsiArrayType)
 		{
-			final PsiArrayType arrayType = (PsiArrayType) psiType;
+			PsiArrayType arrayType = (PsiArrayType) psiType;
 			JVMName jvmName = getJVMQualifiedName(arrayType.getComponentType());
 			JVMNameBuffer buffer = new JVMNameBuffer();
 			buffer.append(jvmName);
@@ -336,7 +336,7 @@ public class JVMNameUtil
 
 	public static JVMName getJVMQualifiedName(PsiClass psiClass)
 	{
-		final String name = getNonAnonymousClassName(psiClass);
+		String name = getNonAnonymousClassName(psiClass);
 		if(name != null)
 		{
 			return getJVMRawText(name);
@@ -350,12 +350,12 @@ public class JVMNameUtil
 	@Nullable
 	public static JVMName getContextClassJVMQualifiedName(@Nullable SourcePosition pos)
 	{
-		final PsiClass psiClass = getClassAt(pos);
+		PsiClass psiClass = getClassAt(pos);
 		if(psiClass == null)
 		{
 			return null;
 		}
-		final String name = getNonAnonymousClassName(psiClass);
+		String name = getNonAnonymousClassName(psiClass);
 		if(name != null)
 		{
 			return getJVMRawText(name);
@@ -378,7 +378,7 @@ public class JVMNameUtil
 		PsiClass parentClass = PsiTreeUtil.getParentOfType(aClass, PsiClass.class, true);
 		if(parentClass != null)
 		{
-			final String parentName = getNonAnonymousClassName(parentClass);
+			String parentName = getNonAnonymousClassName(parentClass);
 			if(parentName == null)
 			{
 				return null;
@@ -413,7 +413,7 @@ public class JVMNameUtil
 		{
 			if(declaringClass != null)
 			{
-				final PsiClass outerClass = declaringClass.getContainingClass();
+				PsiClass outerClass = declaringClass.getContainingClass();
 				if(outerClass != null)
 				{
 					// declaring class is an inner class
@@ -450,7 +450,7 @@ public class JVMNameUtil
 		{
 			return null;
 		}
-		final PsiElement element = position.getElementAt();
+		PsiElement element = position.getElementAt();
 		return (element != null) ? PsiTreeUtil.getParentOfType(element, PsiClass.class, false) : null;
 	}
 
@@ -461,17 +461,17 @@ public class JVMNameUtil
 		{
 			return null;
 		}
-		final PsiFile positionFile = position.getFile();
+		PsiFile positionFile = position.getFile();
 		/*if(positionFile instanceof JspFile)
 		{
 			return positionFile.getName();
 		}      */
 
-		final PsiClass psiClass = getClassAt(position);
+		PsiClass psiClass = getClassAt(position);
 
 		if(psiClass != null)
 		{
-			final String qName = psiClass.getQualifiedName();
+			String qName = psiClass.getQualifiedName();
 			if(qName != null)
 			{
 				return qName;
@@ -500,18 +500,18 @@ public class JVMNameUtil
 
 	static String calcClassDisplayName(final PsiClass aClass)
 	{
-		final String qName = aClass.getQualifiedName();
+		String qName = aClass.getQualifiedName();
 		if(qName != null)
 		{
 			return qName;
 		}
-		final PsiClass parent = PsiTreeUtil.getParentOfType(aClass, PsiClass.class, true);
+		PsiClass parent = PsiTreeUtil.getParentOfType(aClass, PsiClass.class, true);
 		if(parent == null)
 		{
 			return null;
 		}
 
-		final String name = aClass.getName();
+		String name = aClass.getName();
 		if(name != null)
 		{
 			return calcClassDisplayName(parent) + "$" + name;
@@ -545,14 +545,14 @@ public class JVMNameUtil
 		{
 			return null;
 		}
-		final PsiFile positionFile = position.getFile();
+		PsiFile positionFile = position.getFile();
 		/*if(positionFile instanceof JspFile)
 		{
 			final PsiDirectory dir = positionFile.getContainingDirectory();
 			return dir != null ? dir.getVirtualFile().getPresentableUrl() : null;
 		}  */
 
-		final PsiClass psiClass = getClassAt(position);
+		PsiClass psiClass = getClassAt(position);
 
 		if(psiClass != null)
 		{
@@ -582,7 +582,7 @@ public class JVMNameUtil
 			List<ReferenceType> allClasses = debugProcess.getPositionManager().getAllClasses(position);
 			if(!allClasses.isEmpty())
 			{
-				final String className = allClasses.get(0).name();
+				String className = allClasses.get(0).name();
 				int dotIndex = className.lastIndexOf('.');
 				if(dotIndex >= 0)
 				{

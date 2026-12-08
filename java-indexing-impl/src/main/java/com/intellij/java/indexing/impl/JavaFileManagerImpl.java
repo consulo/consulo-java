@@ -83,7 +83,7 @@ public class JavaFileManagerImpl implements JavaFileManager, Disposable {
     myPackageManager = packageManager;
     project.getMessageBus().connect().subscribe(ModuleRootListener.class, new ModuleRootListener() {
       @Override
-      public void rootsChanged(final ModuleRootEvent event) {
+      public void rootsChanged( ModuleRootEvent event) {
         myNontrivialPackagePrefixes = null;
       }
     });
@@ -101,7 +101,7 @@ public class JavaFileManagerImpl implements JavaFileManager, Disposable {
   }
 
   @Override
-  public PsiClass[] findClasses(String qName, final GlobalSearchScope scope) {
+  public PsiClass[] findClasses(String qName, GlobalSearchScope scope) {
     List<Pair<PsiClass, VirtualFile>> result = doFindClasses(qName, scope);
 
     int count = result.size();
@@ -117,14 +117,14 @@ public class JavaFileManagerImpl implements JavaFileManager, Disposable {
     return result.stream().map(p -> p.getFirst()).toArray(PsiClass[]::new);
   }
 
-  private List<Pair<PsiClass, VirtualFile>> doFindClasses(String qName, final GlobalSearchScope scope) {
-    final Collection<PsiClass> classes = JavaFullClassNameIndex.getInstance().get(qName.hashCode(), myProject, scope);
+  private List<Pair<PsiClass, VirtualFile>> doFindClasses(String qName, GlobalSearchScope scope) {
+    Collection<PsiClass> classes = JavaFullClassNameIndex.getInstance().get(qName.hashCode(), myProject, scope);
     if (classes.isEmpty()) {
       return Collections.emptyList();
     }
     List<Pair<PsiClass, VirtualFile>> result = new ArrayList<>(classes.size());
     for (PsiClass aClass : classes) {
-      final String qualifiedName = aClass.getQualifiedName();
+      String qualifiedName = aClass.getQualifiedName();
       if (qualifiedName == null || !qualifiedName.equals(qName)) {
         continue;
       }
@@ -133,7 +133,7 @@ public class JavaFileManagerImpl implements JavaFileManager, Disposable {
       if (file == null) {
         throw new AssertionError("No file for class: " + aClass + " of " + aClass.getClass());
       }
-      final boolean valid = file.isValid();
+      boolean valid = file.isValid();
       VirtualFile vFile = file.getVirtualFile();
       if (!valid) {
         LOG.error("Invalid file " +
@@ -176,9 +176,9 @@ public class JavaFileManagerImpl implements JavaFileManager, Disposable {
   private boolean hasAcceptablePackage(VirtualFile vFile) {
     if (vFile.getFileType() == JavaClassFileType.INSTANCE) {
       // See IDEADEV-5626
-      final VirtualFile root = ProjectRootManager.getInstance(myProject).getFileIndex().getClassRootForFile(vFile);
+      VirtualFile root = ProjectRootManager.getInstance(myProject).getFileIndex().getClassRootForFile(vFile);
       VirtualFile parent = vFile.getParent();
-      final PsiNameHelper nameHelper = PsiNameHelper.getInstance(myProject);
+      PsiNameHelper nameHelper = PsiNameHelper.getInstance(myProject);
       while (parent != null && !Comparing.equal(parent, root)) {
         if (!nameHelper.isIdentifier(parent.getName())) {
           return false;
@@ -195,12 +195,12 @@ public class JavaFileManagerImpl implements JavaFileManager, Disposable {
     Set<String> names = myNontrivialPackagePrefixes;
     if (names == null) {
       names = new HashSet<>();
-      final ProjectRootManager rootManager = ProjectRootManager.getInstance(myProject);
-      final VirtualFile[] sourceRoots = rootManager.getContentSourceRoots();
-      final ProjectFileIndex fileIndex = rootManager.getFileIndex();
-      for (final VirtualFile sourceRoot : sourceRoots) {
+      ProjectRootManager rootManager = ProjectRootManager.getInstance(myProject);
+      VirtualFile[] sourceRoots = rootManager.getContentSourceRoots();
+      ProjectFileIndex fileIndex = rootManager.getFileIndex();
+      for ( VirtualFile sourceRoot : sourceRoots) {
         if (sourceRoot.isDirectory()) {
-          final String packageName = fileIndex.getPackageNameByDirectory(sourceRoot);
+          String packageName = fileIndex.getPackageNameByDirectory(sourceRoot);
           if (packageName != null && !packageName.isEmpty()) {
             names.add(packageName);
           }

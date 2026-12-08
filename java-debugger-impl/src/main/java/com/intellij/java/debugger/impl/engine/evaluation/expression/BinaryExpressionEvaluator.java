@@ -56,11 +56,11 @@ class BinaryExpressionEvaluator implements Evaluator
 
 	}
 
-	static Object evaluateOperation(final Value leftResult,
-			final IElementType opType,
-			final Evaluator rightOperand,
-			final String expectedType,
-			final EvaluationContextImpl context) throws EvaluateException
+	static Object evaluateOperation( Value leftResult,
+			IElementType opType,
+			Evaluator rightOperand,
+			String expectedType,
+			EvaluationContextImpl context) throws EvaluateException
 	{
 		VirtualMachineProxyImpl vm = context.getDebugProcess().getVirtualMachineProxy();
 		if(leftResult instanceof BooleanValue)
@@ -80,14 +80,14 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 + v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
 			{
-				final double v1 = ((PrimitiveValue) leftResult).doubleValue();
-				final double v2 = ((PrimitiveValue) rightResult).doubleValue();
+				double v1 = ((PrimitiveValue) leftResult).doubleValue();
+				double v2 = ((PrimitiveValue) rightResult).doubleValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 + v2);
 			}
 			if(leftResult instanceof CharValue && rightResult instanceof CharValue)
@@ -108,8 +108,8 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 - v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -130,8 +130,8 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 * v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -196,7 +196,7 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				if(leftResult instanceof ByteValue)
 				{
 					return DebuggerUtilsEx.createValue(vm, expectedType, ((ByteValue) leftResult).byteValue() << v2);
@@ -221,7 +221,7 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				if(leftResult instanceof ByteValue)
 				{
 					return DebuggerUtilsEx.createValue(vm, expectedType, ((ByteValue) leftResult).byteValue() >> v2);
@@ -246,7 +246,7 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				if(leftResult instanceof ByteValue)
 				{
 					return DebuggerUtilsEx.createValue(vm, expectedType, ((ByteValue) leftResult).byteValue() >>> v2);
@@ -349,8 +349,8 @@ class BinaryExpressionEvaluator implements Evaluator
 			}
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 == v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -415,8 +415,8 @@ class BinaryExpressionEvaluator implements Evaluator
 			}
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 != v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -449,8 +449,8 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 < v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -471,8 +471,8 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 > v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -493,8 +493,8 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 <= v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))
@@ -515,8 +515,8 @@ class BinaryExpressionEvaluator implements Evaluator
 		{
 			if(DebuggerUtils.isInteger(leftResult) && DebuggerUtils.isInteger(rightResult))
 			{
-				final long v1 = ((PrimitiveValue) leftResult).longValue();
-				final long v2 = ((PrimitiveValue) rightResult).longValue();
+				long v1 = ((PrimitiveValue) leftResult).longValue();
+				long v2 = ((PrimitiveValue) rightResult).longValue();
 				return DebuggerUtilsEx.createValue(vm, expectedType, v1 >= v2);
 			}
 			if(DebuggerUtils.isNumeric(leftResult) && DebuggerUtils.isNumeric(rightResult))

@@ -29,7 +29,7 @@ public class MethodNameTokenizerJava extends NamedElementTokenizer<PsiMethod> {
 
   @Override
   public void tokenize(PsiMethod element, TokenConsumer consumer) {
-    final PsiMethod[] methods = (element).findDeepestSuperMethods();
+    PsiMethod[] methods = (element).findDeepestSuperMethods();
     boolean isInSource = true;
     for (PsiMethod psiMethod : methods) {
       isInSource &= isMethodDeclarationInSource(psiMethod);
@@ -41,7 +41,7 @@ public class MethodNameTokenizerJava extends NamedElementTokenizer<PsiMethod> {
 
   private static boolean isMethodDeclarationInSource(PsiMethod psiMethod) {
     if (psiMethod.getContainingFile() == null) return false;
-    final VirtualFile virtualFile = psiMethod.getContainingFile().getVirtualFile();
+    VirtualFile virtualFile = psiMethod.getContainingFile().getVirtualFile();
     if (virtualFile == null) return false;
     return ProjectRootManager.getInstance(psiMethod.getProject()).getFileIndex().isInSource(virtualFile);
   }

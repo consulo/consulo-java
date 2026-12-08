@@ -34,15 +34,15 @@ public class NamedElementTokenizer<T extends PsiNamedElement> extends Tokenizer<
 
   @Override
    public void tokenize(T element, TokenConsumer consumer) {
-    final PsiIdentifier psiIdentifier = PsiTreeUtil.getChildOfType(element, PsiIdentifier.class);
-    final PsiTypeElement psiType = PsiTreeUtil.getChildOfType(element, PsiTypeElement.class);
+    PsiIdentifier psiIdentifier = PsiTreeUtil.getChildOfType(element, PsiIdentifier.class);
+    PsiTypeElement psiType = PsiTreeUtil.getChildOfType(element, PsiTypeElement.class);
 
     if (psiIdentifier == null) {
       return;
     }
 
-    final String identifier = psiIdentifier.getText();
-    final String type = psiType==null?null:psiType.getText();
+    String identifier = psiIdentifier.getText();
+    String type = psiType==null?null:psiType.getText();
 
     if (identifier == null) {
       return;

@@ -39,17 +39,17 @@ public class PsiClassWriter extends ClassWriter
 {
   private final Project myProject;
 
-  public PsiClassWriter(final Project project, boolean isJava6) {
+  public PsiClassWriter( Project project, boolean isJava6) {
     super(isJava6 ? ClassWriter.COMPUTE_FRAMES : ClassWriter.COMPUTE_MAXS);
     myProject = project;
   }
 
-  public PsiClassWriter(final Module module) {
+  public PsiClassWriter( Module module) {
     this(module.getProject(), isJdk6(module));
   }
 
-  private static boolean isJdk6(final Module module) {
-    final Sdk projectJdk = ModuleUtilCore.getSdk(module, JavaModuleExtension.class);
+  private static boolean isJdk6( Module module) {
+    Sdk projectJdk = ModuleUtilCore.getSdk(module, JavaModuleExtension.class);
     if (projectJdk == null) return false;
     return JavaSdkTypeUtil.isOfVersionOrHigher(projectJdk, JavaSdkVersion.JDK_1_6);
   }
@@ -58,7 +58,7 @@ public class PsiClassWriter extends ClassWriter
     //PsiManager.getInstance(myProject).findClass(type1.replace('/', '.').replace('$', '.'), myProject.getAllScope());
     return ApplicationManager.getApplication().runReadAction(new Computable<String>() {
       public String compute() {
-        final PsiManager manager = PsiManager.getInstance(myProject);
+        PsiManager manager = PsiManager.getInstance(myProject);
         PsiClass c = ClassUtil.findPsiClassByJVMName(manager, type1);
         if (c == null) {
           return "java/lang/Object";

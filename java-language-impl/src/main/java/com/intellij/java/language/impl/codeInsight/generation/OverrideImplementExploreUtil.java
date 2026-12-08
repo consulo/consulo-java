@@ -77,7 +77,7 @@ public class OverrideImplementExploreUtil {
       }
     }
 
-    final Map<MethodSignature, CandidateInfo> result = new TreeMap<MethodSignature, CandidateInfo>(new MethodSignatureComparator());
+    Map<MethodSignature, CandidateInfo> result = new TreeMap<MethodSignature, CandidateInfo>(new MethodSignatureComparator());
     if (toImplement || aClass.isInterface()) {
       collectMethodsToImplement(aClass, abstracts, finals, concretes, result);
     } else {
@@ -115,7 +115,7 @@ public class OverrideImplementExploreUtil {
   }
 
   private static void fillMap(HierarchicalMethodSignature signature, PsiMethod method, Map<MethodSignature, PsiMethod> map) {
-    final PsiMethod other = map.get(signature);
+    PsiMethod other = map.get(signature);
     if (other == null || preferLeftForImplement(method, other)) {
       map.put(signature, method);
     }
@@ -140,8 +140,8 @@ public class OverrideImplementExploreUtil {
       }
     }
 
-    for (final MemberImplementorExplorer implementor : Application.get().getExtensionList(MemberImplementorExplorer.class)) {
-      for (final PsiMethod method : implementor.getMethodsToImplement(aClass)) {
+    for ( MemberImplementorExplorer implementor : Application.get().getExtensionList(MemberImplementorExplorer.class)) {
+      for ( PsiMethod method : implementor.getMethodsToImplement(aClass)) {
         MethodSignature signature = MethodSignatureUtil.createMethodSignature(method.getName(),
                                                                               method.getParameterList(),
                                                                               method.getTypeParameterList(),
@@ -180,7 +180,7 @@ public class OverrideImplementExploreUtil {
         PsiClass c2 = m2.getContainingClass();
         if (c1 != null && c2 != null) {
           if (c1 == c2) {
-            final List<PsiMethod> methods = Arrays.asList(c1.getMethods());
+            List<PsiMethod> methods = Arrays.asList(c1.getMethods());
             return methods.indexOf(m1) - methods.indexOf(m2);
           }
 

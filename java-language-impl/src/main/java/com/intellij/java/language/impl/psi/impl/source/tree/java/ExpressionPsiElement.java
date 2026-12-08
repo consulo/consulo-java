@@ -30,7 +30,7 @@ public class ExpressionPsiElement extends CompositePsiElement
 	@SuppressWarnings("AssignmentToStaticFieldFromInstanceMethod")
 	private final int myHC = CompositePsiElement.ourHC++;
 
-	public ExpressionPsiElement(final IElementType type)
+	public ExpressionPsiElement( IElementType type)
 	{
 		super(type);
 	}

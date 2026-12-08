@@ -73,7 +73,7 @@ public class BooleanBinaryInstruction extends ExpressionPushingInstruction {
         pushResult(interpreter, stateBefore, booleanValue(result));
         return nextStates(interpreter, stateBefore);
       }
-      final DfaMemoryState copy = i == relations.length - 1 && !states.isEmpty() ? stateBefore : stateBefore.createCopy();
+      DfaMemoryState copy = i == relations.length - 1 && !states.isEmpty() ? stateBefore : stateBefore.createCopy();
       if (copy.applyCondition(condition) &&
           copy.meetDfType(dfaLeft, copy.getDfType(dfaLeft).correctForRelationResult(myRelation, result)) &&
           copy.meetDfType(dfaRight, copy.getDfType(dfaRight).correctForRelationResult(myRelation, result))) {

@@ -28,7 +28,7 @@ import consulo.java.language.impl.psi.CoreJavaASTCompositeFactory;
 @ExtensionImpl
 public class JavaASTCompositeFactory extends CoreJavaASTCompositeFactory {
   @Override
-  public CompositeElement createComposite(final IElementType type) {
+  public CompositeElement createComposite( IElementType type) {
     if (type == DOC_TAG_VALUE_ELEMENT) {
       return new PsiDocTagValueImpl();
     }

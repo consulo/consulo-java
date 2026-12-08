@@ -73,11 +73,11 @@ public class FindSuperElementsHelper {
    * @return (super method, sub class) or null if can't find any siblings
    */
   @Nullable
-  public static SiblingInfo getSiblingInfoInheritedViaSubClass(final PsiMethod method) {
+  public static SiblingInfo getSiblingInfoInheritedViaSubClass( PsiMethod method) {
     return getSiblingInheritanceInfos(Collections.singletonList(method)).get(method);
   }
 
-  public static Map<PsiMethod, SiblingInfo> getSiblingInheritanceInfos(final Collection<? extends PsiMethod> methods) {
+  public static Map<PsiMethod, SiblingInfo> getSiblingInheritanceInfos( Collection<? extends PsiMethod> methods) {
     MultiMap<PsiClass, PsiMethod> byClass = MultiMap.create();
     for (PsiMethod method : methods) {
       PsiClass containingClass = method.getContainingClass();

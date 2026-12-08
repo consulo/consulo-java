@@ -79,10 +79,10 @@ public class MethodReturnValueWatcher
 				enableEntryWatching(true);
 				createExitRequest().enable();
 			}
-			final Method method = event.method();
+			Method method = event.method();
 			//myLastMethodReturnValue = event.returnValue();
 
-			final Value retVal = (Value) event.returnValue();
+			Value retVal = (Value) event.returnValue();
 
 			if(method == null || !"void".equals(method.returnTypeName()))
 			{
@@ -160,7 +160,7 @@ public class MethodReturnValueWatcher
 		return myEnabled;
 	}
 
-	public void setFeatureEnabled(final boolean featureEnabled)
+	public void setFeatureEnabled( boolean featureEnabled)
 	{
 		myFeatureEnabled = featureEnabled;
 		clear();
@@ -176,7 +176,7 @@ public class MethodReturnValueWatcher
 		setTrackingEnabled(false, null);
 	}
 
-	private void setTrackingEnabled(boolean trackingEnabled, final ThreadReference thread)
+	private void setTrackingEnabled(boolean trackingEnabled, ThreadReference thread)
 	{
 		myEnabled = trackingEnabled;
 		updateRequestState(trackingEnabled && myFeatureEnabled, thread);
@@ -189,7 +189,7 @@ public class MethodReturnValueWatcher
 		myThread = null;
 	}
 
-	private void updateRequestState(final boolean enabled, @Nullable final ThreadReference thread)
+	private void updateRequestState( boolean enabled, @Nullable ThreadReference thread)
 	{
 		DebuggerManagerThreadImpl.assertIsManagerThread();
 		try

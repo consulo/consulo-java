@@ -85,7 +85,7 @@ public class ThreadBlockedMonitor {
         }
     }
 
-    private static void onThreadBlocked(final ThreadReference blockedThread, final ThreadReference blockingThread, final DebugProcessImpl process) {
+    private static void onThreadBlocked( ThreadReference blockedThread, final ThreadReference blockingThread, final DebugProcessImpl process) {
         XDebuggerUIConstants.NOTIFICATION_GROUP.createNotification(DebuggerBundle.message("status.thread.blocked.by", blockedThread.name(), blockingThread.name()), DebuggerBundle.message("status" + ""
             + ".thread" + ".blocked.by.resume", blockingThread.name()), NotificationType.INFORMATION, new NotificationListener() {
             @Override

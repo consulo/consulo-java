@@ -22,7 +22,7 @@ public class PrimitiveArrayArgumentToVariableArgMethod
     }
 
     void foo(byte[] bs) {
-        final X<byte[]> x = new X<byte[]>();
+        X<byte[]> x = new X<byte[]>();
         x.method(bs);
     }
 }

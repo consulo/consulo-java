@@ -8,7 +8,7 @@ import java.security.ProtectionDomain;
 
 class StateFlowTransformer implements ClassFileTransformer {
     @Override
-    public byte[] transform(final ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+    public byte[] transform( ClassLoader loader, String className, Class<?> classBeingRedefined, ProtectionDomain protectionDomain, byte[] classfileBuffer) {
         if (!"kotlinx/coroutines/flow/StateFlowImpl".equals(className)) {
             return classfileBuffer;
         }

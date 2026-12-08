@@ -34,7 +34,7 @@ public class UnnecessarilyQualifiedStaticUsageInspection {
         // can be removed
         UnnecessarilyQualifiedStaticUsageInspection.q = new Object();
 
-        final UnnecessarilyQualifiedStaticUsageInspection.M m;
+        UnnecessarilyQualifiedStaticUsageInspection.M m;
 
         // can be removed
         UnnecessarilyQualifiedStaticUsageInspection.r();

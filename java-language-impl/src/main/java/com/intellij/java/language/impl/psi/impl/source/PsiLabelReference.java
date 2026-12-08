@@ -51,18 +51,18 @@ public class PsiLabelReference implements PsiReference {
 
   @Override
   public TextRange getRangeInElement(){
-    final int parent = myIdentifier.getStartOffsetInParent();
+    int parent = myIdentifier.getStartOffsetInParent();
     return new TextRange(parent, myIdentifier.getTextLength() + parent);
   }
 
     @Override
     public PsiElement resolve(){
-      final String label = myIdentifier.getText();
+      String label = myIdentifier.getText();
       if(label == null) return null;
       PsiElement context = myStatement;
       while(context != null){
         if(context instanceof PsiLabeledStatement){
-          final PsiLabeledStatement statement = (PsiLabeledStatement) context;
+          PsiLabeledStatement statement = (PsiLabeledStatement) context;
           if(label.equals(statement.getName()))
             return statement;
         }
@@ -98,7 +98,7 @@ public class PsiLabelReference implements PsiReference {
 
   @Override
   public String[] getVariants() {
-    final List<String> result = new ArrayList<String>();
+    List<String> result = new ArrayList<String>();
     PsiElement context = myStatement;
     while(context != null){
       if(context instanceof PsiLabeledStatement){

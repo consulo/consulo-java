@@ -36,9 +36,9 @@ public class AssignmentEvaluator implements Evaluator{
 
   public Object evaluate(EvaluationContextImpl context) throws EvaluateException {
     myLeftEvaluator.evaluate(context);
-    final Modifier modifier = myLeftEvaluator.getModifier();
+    Modifier modifier = myLeftEvaluator.getModifier();
 
-    final Object right = myRightEvaluator.evaluate(context);
+    Object right = myRightEvaluator.evaluate(context);
     if(right != null && !(right instanceof Value)) {
       throw EvaluateExceptionUtil.createEvaluateException(DebuggerBundle.message("evaluation.error.not.rvalue"));
     }

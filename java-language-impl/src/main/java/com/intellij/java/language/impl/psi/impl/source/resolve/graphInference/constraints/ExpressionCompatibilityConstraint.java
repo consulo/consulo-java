@@ -47,10 +47,10 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 		{
 			if(session.isProperType(myT))
 			{
-				final boolean assignmentCompatible = TypeConversionUtil.areTypesAssignmentCompatible(myT, myExpression);
+				boolean assignmentCompatible = TypeConversionUtil.areTypesAssignmentCompatible(myT, myExpression);
 				if(!assignmentCompatible)
 				{
-					final PsiType type = myExpression.getType();
+					PsiType type = myExpression.getType();
 					session.registerIncompatibleErrorMessage((type != null ? type.getPresentableText() : myExpression.getText()) + " is not compatible with " + session.getPresentableText(myT));
 				}
 				return assignmentCompatible;
@@ -84,7 +84,7 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 		}
 		if(myExpression instanceof PsiParenthesizedExpression)
 		{
-			final PsiExpression expression = ((PsiParenthesizedExpression) myExpression).getExpression();
+			PsiExpression expression = ((PsiParenthesizedExpression) myExpression).getExpression();
 			if(expression != null)
 			{
 				constraints.add(new ExpressionCompatibilityConstraint(expression, myT));
@@ -94,13 +94,13 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 
 		if(myExpression instanceof PsiConditionalExpression)
 		{
-			final PsiExpression thenExpression = ((PsiConditionalExpression) myExpression).getThenExpression();
+			PsiExpression thenExpression = ((PsiConditionalExpression) myExpression).getThenExpression();
 			if(thenExpression != null)
 			{
 				constraints.add(new ExpressionCompatibilityConstraint(thenExpression, myT));
 			}
 
-			final PsiExpression elseExpression = ((PsiConditionalExpression) myExpression).getElseExpression();
+			PsiExpression elseExpression = ((PsiConditionalExpression) myExpression).getElseExpression();
 			if(elseExpression != null)
 			{
 				constraints.add(new ExpressionCompatibilityConstraint(elseExpression, myT));
@@ -110,7 +110,7 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 
 		if(myExpression instanceof PsiCall)
 		{
-			final InferenceSession callSession = reduceExpressionCompatibilityConstraint(session, myExpression, myT);
+			InferenceSession callSession = reduceExpressionCompatibilityConstraint(session, myExpression, myT);
 			if(callSession == null)
 			{
 				return false;
@@ -145,14 +145,14 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 
 	public static InferenceSession reduceExpressionCompatibilityConstraint(InferenceSession session, PsiExpression expression, PsiType targetType)
 	{
-		final PsiExpressionList argumentList = ((PsiCall) expression).getArgumentList();
+		PsiExpressionList argumentList = ((PsiCall) expression).getArgumentList();
 		if(argumentList != null)
 		{
-			final MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(argumentList);
+			MethodCandidateInfo.CurrentCandidateProperties candidateProperties = MethodCandidateInfo.getCurrentMethod(argumentList);
 			PsiType returnType = null;
 			PsiTypeParameter[] typeParams = null;
-			final JavaResolveResult resolveResult = candidateProperties != null ? null : InferenceSession.getResolveResult((PsiCall) expression);
-			final PsiMethod method = InferenceSession.getCalledMethod((PsiCall) expression);
+			JavaResolveResult resolveResult = candidateProperties != null ? null : InferenceSession.getResolveResult((PsiCall) expression);
+			PsiMethod method = InferenceSession.getCalledMethod((PsiCall) expression);
 
 			if(method != null && !method.isConstructor())
 			{
@@ -164,7 +164,7 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 			}
 			else if(resolveResult != null)
 			{
-				final PsiClass psiClass = method != null ? method.getContainingClass() : (PsiClass) resolveResult.getElement();
+				PsiClass psiClass = method != null ? method.getContainingClass() : (PsiClass) resolveResult.getElement();
 				if(psiClass != null)
 				{
 					returnType = JavaPsiFacade.getElementFactory(argumentList.getProject()).createType(psiClass, PsiSubstitutor.EMPTY);
@@ -175,12 +175,12 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 			if(typeParams != null)
 			{
 				PsiSubstitutor siteSubstitutor = InferenceSession.chooseSiteSubstitutor(candidateProperties, resolveResult, method);
-				final InferenceSession callSession = new InferenceSession(typeParams, siteSubstitutor, expression.getManager(), expression);
+				InferenceSession callSession = new InferenceSession(typeParams, siteSubstitutor, expression.getManager(), expression);
 				callSession.propagateVariables(session.getInferenceVariables(), session.getRestoreNameSubstitution());
 				if(method != null)
 				{
-					final PsiExpression[] args = argumentList.getExpressions();
-					final PsiParameter[] parameters = method.getParameterList().getParameters();
+					PsiExpression[] args = argumentList.getExpressions();
+					PsiParameter[] parameters = method.getParameterList().getParameters();
 					callSession.initExpressionConstraints(parameters, args, expression, method, InferenceSession.chooseVarargsMode(candidateProperties, resolveResult));
 				}
 				if(callSession.repeatInferencePhases())
@@ -199,7 +199,7 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 				}
 
 				//copy incompatible message if any
-				final List<String> messages = callSession.getIncompatibleErrorMessages();
+				List<String> messages = callSession.getIncompatibleErrorMessages();
 				if(messages != null)
 				{
 					for(String message : messages)
@@ -272,10 +272,10 @@ public class ExpressionCompatibilityConstraint extends InputOutputConstraintForm
 		{
 			if(!PsiType.VOID.equals(returnType))
 			{
-				final List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions((PsiLambdaExpression) psiExpression);
+				List<PsiExpression> returnExpressions = LambdaUtil.getReturnExpressions((PsiLambdaExpression) psiExpression);
 				for(PsiExpression expression : returnExpressions)
 				{
-					final Set<InferenceVariable> resultInputVars = createSelfConstraint(returnType, expression).getInputVariables(session);
+					Set<InferenceVariable> resultInputVars = createSelfConstraint(returnType, expression).getInputVariables(session);
 					if(resultInputVars != null)
 					{
 						result.addAll(resultInputVars);

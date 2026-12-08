@@ -26,12 +26,13 @@ public final class StringLiteralManipulator extends AbstractElementManipulator<P
         }
 
         String newText = oldText.substring(0, range.getStartOffset()) + newContent + oldText.substring(range.getEndOffset());
-        final PsiExpression newExpr = JavaPsiFacade.getElementFactory(expr.getProject()).createExpressionFromText(newText, null);
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiExpression newExpr = JavaPsiFacade.getElementFactory(expr.getProject()).createExpressionFromText(newText, null);
         return (PsiLiteralExpression) expr.replace(newExpr);
     }
 
     @Override
-    public @NonNull TextRange getRangeInElement(final @NonNull PsiLiteralExpression element) {
+    public @NonNull TextRange getRangeInElement( @NonNull PsiLiteralExpression element) {
         return getValueRange(element);
     }
 
@@ -50,7 +51,8 @@ public final class StringLiteralManipulator extends AbstractElementManipulator<P
         }
         // avoid calling PsiLiteralExpression.getValue(): it allocates new string, it returns null for invalid escapes
         int length = expression.getTextLength();
-        final PsiType type = expression.getType();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = expression.getType();
         boolean isQuoted = PsiTypes.charType().equals(type) || type != null && type.equalsToText(CommonClassNames.JAVA_LANG_STRING);
         return isQuoted ? new TextRange(1, Math.max(1, length - 1)) : TextRange.from(0, length);
     }

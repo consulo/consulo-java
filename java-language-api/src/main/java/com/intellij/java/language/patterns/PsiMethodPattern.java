@@ -42,7 +42,7 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
   public PsiMethodPattern withParameterCount(final int paramCount) {
     return with(new PatternCondition<PsiMethod>("withParameterCount") {
       @Override
-      public boolean accepts(final PsiMethod method, final ProcessingContext context) {
+      public boolean accepts( PsiMethod method, ProcessingContext context) {
         return method.getParameterList().getParametersCount() == paramCount;
       }
     });
@@ -54,12 +54,12 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
    * The special values are:<bl><li>"?" - means any type</li><li>".." - instructs pattern to accept the rest of the arguments</li></bl>
    * @return
    */
-  public PsiMethodPattern withParameters(final String... inputTypes) {
+  public PsiMethodPattern withParameters( String... inputTypes) {
     final String[] types = inputTypes.length == 0 ? ArrayUtil.EMPTY_STRING_ARRAY : inputTypes;
     return with(new PatternCondition<PsiMethod>("withParameters") {
       @Override
-      public boolean accepts(final PsiMethod psiMethod, final ProcessingContext context) {
-        final PsiParameterList parameterList = psiMethod.getParameterList();
+      public boolean accepts( PsiMethod psiMethod, ProcessingContext context) {
+        PsiParameterList parameterList = psiMethod.getParameterList();
         int dotsIndex = -1;
         while (++dotsIndex <types.length) {
           if (Comparing.equal("..", types[dotsIndex])) break;
@@ -70,7 +70,7 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
           return false;
         }
         if (dotsIndex > 0) {
-          final PsiParameter[] psiParameters = parameterList.getParameters();
+          PsiParameter[] psiParameters = parameterList.getParameters();
           for (int i = 0; i < dotsIndex; i++) {
             if (!Comparing.equal("?", types[i]) && !typeEquivalent(psiParameters[i].getType(), types[i])) {
               return false;
@@ -81,8 +81,8 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
       }
 
       private boolean typeEquivalent(PsiType type, String expectedText) {
-        final PsiType erasure = TypeConversionUtil.erasure(type);
-        final String text;
+        PsiType erasure = TypeConversionUtil.erasure(type);
+        String text;
         if (erasure instanceof PsiEllipsisType && expectedText.endsWith("[]")) {
           text = ((PsiEllipsisType)erasure).getComponentType().getCanonicalText() + "[]";
         }
@@ -97,7 +97,7 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
     });
   }
 
-  public PsiMethodPattern definedInClass(final String qname) {
+  public PsiMethodPattern definedInClass( String qname) {
     return definedInClass(PsiJavaPatterns.psiClass().withQualifiedName(qname));
   }
 
@@ -110,7 +110,7 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
         final Ref<Boolean> result = Ref.create(Boolean.TRUE);
         SuperMethodsSearch.search(t, null, true, false).forEach(new Processor<MethodSignatureBackedByPsiMethod>() {
           @Override
-          public boolean process(final MethodSignatureBackedByPsiMethod signature) {
+          public boolean process( MethodSignatureBackedByPsiMethod signature) {
             if (!processor.test(signature.getMethod().getContainingClass(), context)) {
               result.set(Boolean.FALSE);
               return false;
@@ -126,7 +126,7 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
   public PsiMethodPattern constructor(final boolean isConstructor) {
     return with(new PatternCondition<PsiMethod>("constructor") {
       @Override
-      public boolean accepts(final PsiMethod method, final ProcessingContext context) {
+      public boolean accepts( PsiMethod method, ProcessingContext context) {
         return method.isConstructor() == isConstructor;
       }
     });
@@ -136,7 +136,7 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
   public PsiMethodPattern withThrowsList(final ElementPattern<?> pattern) {
     return with(new PatternCondition<PsiMethod>("withThrowsList") {
       @Override
-      public boolean accepts(final PsiMethod method, final ProcessingContext context) {
+      public boolean accepts( PsiMethod method, ProcessingContext context) {
         return pattern.accepts(method.getThrowsList());
       }
     });

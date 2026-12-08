@@ -28,14 +28,14 @@ public class ImportStaticStatementElement extends ImportStatementBaseElement {
 
   @Override
   public ASTNode findChildByRole(int role) {
-    final ASTNode result = super.findChildByRole(role);
+    ASTNode result = super.findChildByRole(role);
     if (result != null) return result;
     switch (role) {
       default:
         return null;
 
       case ChildRole.IMPORT_REFERENCE:
-        final ASTNode importStaticReference = findChildByType(JavaElementType.IMPORT_STATIC_REFERENCE);
+        ASTNode importStaticReference = findChildByType(JavaElementType.IMPORT_STATIC_REFERENCE);
         if (importStaticReference != null) {
           return importStaticReference;
         }
@@ -47,7 +47,7 @@ public class ImportStaticStatementElement extends ImportStatementBaseElement {
 
   @Override
   public int getChildRole(ASTNode child) {
-    final int role = super.getChildRole(child);
+    int role = super.getChildRole(child);
     if (role != ChildRoleBase.NONE) return role;
     if (child.getElementType() == JavaElementType.IMPORT_STATIC_REFERENCE) {
       return ChildRole.IMPORT_REFERENCE;

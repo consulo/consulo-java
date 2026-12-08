@@ -51,7 +51,7 @@ public class JavaShortClassNameIndex extends StringStubIndexExtension<PsiClass> 
   }
 
   @Override
-  public Collection<PsiClass> get(final String s, final Project project, final ProjectAwareSearchScope scope) {
+  public Collection<PsiClass> get( String s, Project project, ProjectAwareSearchScope scope) {
     return StubIndex.getElements(getKey(), s, project, new JavaSourceFilterScope(scope), PsiClass.class);
   }
 

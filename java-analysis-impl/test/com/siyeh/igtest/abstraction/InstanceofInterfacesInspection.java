@@ -8,7 +8,7 @@ public class InstanceofInterfacesInspection
 {
     public static void main(String[] args)
     {
-        final Object foo = barangus();
+        Object foo = barangus();
         if(foo instanceof AbstractClass)
         {
             return;

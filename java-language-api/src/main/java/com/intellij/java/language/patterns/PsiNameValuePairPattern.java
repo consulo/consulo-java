@@ -32,7 +32,7 @@ public class PsiNameValuePairPattern extends PsiElementPattern<PsiNameValuePair,
 
   public PsiNameValuePairPattern withName(final String requiredName) {
     return with(new PatternCondition<PsiNameValuePair>("withName") {
-      public boolean accepts(final PsiNameValuePair psiNameValuePair, final ProcessingContext context) {
+      public boolean accepts( PsiNameValuePair psiNameValuePair, ProcessingContext context) {
         String actualName = psiNameValuePair.getName();
         return requiredName.equals(actualName) || actualName == null && "value".equals(requiredName);
       }

@@ -107,7 +107,7 @@ public class JavaExceptionBreakpointType extends JavaBreakpointTypeBase<JavaExce
     @Nullable
     @Override
     public XBreakpoint<JavaExceptionBreakpointProperties> addBreakpoint(final Project project, JComponent parentComponent) {
-        final PsiClass throwableClass =
+        PsiClass throwableClass =
             JavaPsiFacade.getInstance(project).findClass(CommonClassNames.JAVA_LANG_THROWABLE, GlobalSearchScope.allScope(project));
         TreeClassChooser chooser =
             TreeClassChooserFactory.getInstance(project).createInheritanceClassChooser(

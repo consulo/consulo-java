@@ -171,13 +171,17 @@ public abstract class PsiDiamondType extends PsiType {
 
   public static PsiDiamondType getDiamondType(PsiNewExpression expression) {
     if (PsiUtil.isLanguageLevel7OrHigher(expression)) {
-      final PsiJavaCodeReferenceElement classReference = expression.getClassOrAnonymousClassReference();
+      //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiJavaCodeReferenceElement classReference = expression.getClassOrAnonymousClassReference();
       if (classReference != null) {
-        final PsiReferenceParameterList parameterList = classReference.getParameterList();
+        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiReferenceParameterList parameterList = classReference.getParameterList();
         if (parameterList != null) {
-          final PsiTypeElement[] parameterElements = parameterList.getTypeParameterElements();
+          //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiTypeElement[] parameterElements = parameterList.getTypeParameterElements();
           if (parameterElements.length == 1) {
-            final PsiType type = parameterElements[0].getType();
+            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
+PsiType type = parameterElements[0].getType();
             return type instanceof PsiDiamondType ? (PsiDiamondType) type : null;
           }
         }

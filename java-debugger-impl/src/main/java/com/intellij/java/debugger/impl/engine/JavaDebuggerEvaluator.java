@@ -54,7 +54,7 @@ public class JavaDebuggerEvaluator extends XDebuggerEvaluator {
   }
 
   @Override
-  public void evaluate(final String expression, final XEvaluationCallback callback, @Nullable XSourcePosition expressionPosition) {
+  public void evaluate( String expression, XEvaluationCallback callback, @Nullable XSourcePosition expressionPosition) {
     evaluate(XExpression.fromText(expression), callback, expressionPosition);
   }
 
@@ -121,7 +121,7 @@ public class JavaDebuggerEvaluator extends XDebuggerEvaluator {
 
   @Nullable
   private static Pair<PsiElement, TextRange> findExpression(PsiElement element, boolean allowMethodCalls) {
-    final EditorTextProvider textProvider = EditorTextProvider.forLanguage(element.getLanguage());
+    EditorTextProvider textProvider = EditorTextProvider.forLanguage(element.getLanguage());
     if (textProvider != null) {
       return textProvider.findExpression(element, allowMethodCalls);
     }

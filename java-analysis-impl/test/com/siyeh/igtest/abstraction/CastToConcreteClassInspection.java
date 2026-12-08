@@ -9,7 +9,7 @@ public class CastToConcreteClassInspection
     public static void main(String[] args)
     {
         Object foo = null;
-        final AbstractClass abstractFoo = (AbstractClass)foo;
-        final ConstantInterface interfaceFoo = (ConstantInterface)foo;
+        AbstractClass abstractFoo = (AbstractClass)foo;
+        ConstantInterface interfaceFoo = (ConstantInterface)foo;
     }
 }

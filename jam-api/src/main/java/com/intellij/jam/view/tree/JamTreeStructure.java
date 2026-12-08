@@ -68,7 +68,7 @@ public class JamTreeStructure extends SimpleTreeStructure {
     return new JamTreeStructure(rootDescriptor, project) {
 
       @Override
-      public boolean isToBuildChildrenInBackground(final Object element) {
+      public boolean isToBuildChildrenInBackground( Object element) {
         return true;
       }
     };

@@ -93,8 +93,8 @@ public class ConditionalModel {
   static @Nullable PsiType getType(PsiExpression condition,
                                    PsiExpression thenExpression,
                                    PsiExpression elseExpression) {
-    final PsiType thenType = thenExpression.getType();
-    final PsiType elseType = elseExpression.getType();
+    PsiType thenType = thenExpression.getType();
+    PsiType elseType = elseExpression.getType();
     if (thenType == null || elseType == null) return null;
     // when one branch is a primitive type and the other the boxed variant of that type the return type is the primitive (jls 15.25)
     if (elseType instanceof PsiPrimitiveType && elseType.equals(PsiPrimitiveType.getUnboxedType(thenType))) return elseType;

@@ -84,7 +84,7 @@ public class LocalVariableDescriptorImpl extends ValueDescriptorImpl implements 
 		boolean isVisible = myFrameProxy.isLocalVariableVisible(getLocalVariable());
 		if(isVisible)
 		{
-			final String typeName = getLocalVariable().typeName();
+			String typeName = getLocalVariable().typeName();
 			myTypeName = typeName;
 			myIsPrimitive = DebuggerUtils.isPrimitiveType(typeName);
 			return myFrameProxy.getValue(getLocalVariable());

@@ -44,7 +44,7 @@ public class PsiClassReferenceListStubImpl extends StubBase<PsiReferenceList> im
   }
 
   private boolean shouldSkipSoleObject() {
-      final boolean compiled = JavaStubElementType.isCompiled(this);
+      boolean compiled = JavaStubElementType.isCompiled(this);
       return compiled && myInfos.length == 1 && myInfos[0].getKind() == TypeInfo.TypeKind.JAVA_LANG_OBJECT &&
           myInfos[0].getTypeAnnotations() == TypeAnnotationContainer.EMPTY;
   }
@@ -52,7 +52,7 @@ public class PsiClassReferenceListStubImpl extends StubBase<PsiReferenceList> im
   private PsiClassType[] createTypes() {
     PsiClassType[] types = myInfos.length == 0 ? PsiClassType.EMPTY_ARRAY : new PsiClassType[myInfos.length];
 
-    final boolean compiled = JavaClassReferenceListElementType.isCompiled(this);
+    boolean compiled = JavaClassReferenceListElementType.isCompiled(this);
     if (compiled) {
       if (shouldSkipSoleObject()) return PsiClassType.EMPTY_ARRAY;
       for (int i = 0; i < types.length; i++) {
@@ -63,13 +63,13 @@ public class PsiClassReferenceListStubImpl extends StubBase<PsiReferenceList> im
       }
     }
     else {
-      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(getProject());
+      PsiElementFactory factory = JavaPsiFacade.getElementFactory(getProject());
 
       int nullCount = 0;
-      final PsiReferenceList psi = getPsi();
+      PsiReferenceList psi = getPsi();
       for (int i = 0; i < types.length; i++) {
         try {
-          final PsiJavaCodeReferenceElement ref = factory.createReferenceFromText(myInfos[i].text(), psi);
+          PsiJavaCodeReferenceElement ref = factory.createReferenceFromText(myInfos[i].text(), psi);
           ((PsiJavaCodeReferenceElementImpl)ref).setKindWhenDummy(PsiJavaCodeReferenceElementImpl.Kind.CLASS_NAME_KIND);
           types[i] = factory.createType(ref);
         }

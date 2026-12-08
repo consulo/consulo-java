@@ -48,7 +48,7 @@ public class LightMemberReference extends LightElement implements PsiJavaCodeRef
 
   @Override
   public JavaResolveResult advancedResolve(boolean incompleteCode) {
-    final PsiElement resolved = resolve();
+    PsiElement resolved = resolve();
     PsiSubstitutor substitutor = mySubstitutor;
     if (substitutor == null) {
       substitutor = PsiSubstitutor.EMPTY;
@@ -58,7 +58,7 @@ public class LightMemberReference extends LightElement implements PsiJavaCodeRef
 
   @Override
   public JavaResolveResult[] multiResolve(boolean incompleteCode) {
-    final JavaResolveResult result = advancedResolve(incompleteCode);
+    JavaResolveResult result = advancedResolve(incompleteCode);
     if (result != JavaResolveResult.EMPTY) return new JavaResolveResult[]{result};
     return JavaResolveResult.EMPTY_ARRAY;
   }
@@ -83,9 +83,9 @@ public class LightMemberReference extends LightElement implements PsiJavaCodeRef
 
   @Override
   public String getQualifiedName() {
-    final PsiClass containingClass = myRefMember.getContainingClass();
+    PsiClass containingClass = myRefMember.getContainingClass();
     if (containingClass != null) {
-      final String qualifiedName = containingClass.getQualifiedName();
+      String qualifiedName = containingClass.getQualifiedName();
       if (qualifiedName != null) {
         return qualifiedName + '.' + myRefMember.getName();
       }

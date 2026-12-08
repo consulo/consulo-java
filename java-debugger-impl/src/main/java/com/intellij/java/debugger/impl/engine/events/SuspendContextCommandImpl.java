@@ -54,7 +54,7 @@ public abstract class SuspendContextCommandImpl extends DebuggerCommandImpl {
       LOG.debug("trying " + this);
     }
 
-    final SuspendContextImpl suspendContext = getSuspendContext();
+    SuspendContextImpl suspendContext = getSuspendContext();
     if (suspendContext == null) {
       if (LOG.isDebugEnabled()) {
         LOG.debug("skip processing - context is null " + this);
@@ -87,12 +87,12 @@ public abstract class SuspendContextCommandImpl extends DebuggerCommandImpl {
         else {
           SuspendContextCommandImpl postponed = suspendContext.pollPostponedCommand();
           if (postponed != null) {
-            final Stack<SuspendContextCommandImpl> stack = new Stack<>();
+            Stack<SuspendContextCommandImpl> stack = new Stack<>();
             while (postponed != null) {
               stack.push(postponed);
               postponed = suspendContext.pollPostponedCommand();
             }
-            final DebuggerManagerThreadImpl managerThread = suspendContext.getDebugProcess().getManagerThread();
+            DebuggerManagerThreadImpl managerThread = suspendContext.getDebugProcess().getManagerThread();
             while (!stack.isEmpty()) {
               managerThread.pushBack(stack.pop());
             }

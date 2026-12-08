@@ -54,14 +54,14 @@ public class MethodCallUtils {
 
     @Nullable
     public static String getMethodName(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression method = expression.getMethodExpression();
+        PsiReferenceExpression method = expression.getMethodExpression();
         return method.getReferenceName();
     }
 
     @Nullable
     public static PsiType getTargetType(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final PsiExpression qualifierExpression = methodExpression.getQualifierExpression();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiExpression qualifierExpression = methodExpression.getQualifierExpression();
         if (qualifierExpression == null) {
             return null;
         }
@@ -69,40 +69,40 @@ public class MethodCallUtils {
     }
 
     public static boolean isCompareToCall(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
         if (!HardcodedMethodConstants.COMPARE_TO.equals(methodExpression.getReferenceName())) {
             return false;
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         return MethodUtils.isCompareTo(method);
     }
 
     public static boolean isCompareToIgnoreCaseCall(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
         if (!"compareToIgnoreCase".equals(methodExpression.getReferenceName())) {
             return false;
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         return MethodUtils.isCompareToIgnoreCase(method);
     }
 
     public static boolean isEqualsCall(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final String name = methodExpression.getReferenceName();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        String name = methodExpression.getReferenceName();
         if (!HardcodedMethodConstants.EQUALS.equals(name)) {
             return false;
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         return MethodUtils.isEquals(method);
     }
 
     public static boolean isEqualsIgnoreCaseCall(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final String name = methodExpression.getReferenceName();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        String name = methodExpression.getReferenceName();
         if (!HardcodedMethodConstants.EQUALS_IGNORE_CASE.equals(name)) {
             return false;
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         return MethodUtils.isEqualsIgnoreCase(method);
     }
 
@@ -116,12 +116,12 @@ public class MethodCallUtils {
         if (parameterTypeStrings == null) {
             return isCallToMethod(expression, calledOnClassName, returnType, methodName, (PsiType[]) null);
         }
-        final JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(expression.getProject());
-        final PsiElementFactory factory = psiFacade.getElementFactory();
-        final PsiType[] parameterTypes = PsiType.createArray(parameterTypeStrings.length);
-        final GlobalSearchScope scope = expression.getResolveScope();
+        JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(expression.getProject());
+        PsiElementFactory factory = psiFacade.getElementFactory();
+        PsiType[] parameterTypes = PsiType.createArray(parameterTypeStrings.length);
+        GlobalSearchScope scope = expression.getResolveScope();
         for (int i = 0; i < parameterTypeStrings.length; i++) {
-            final String parameterTypeString = parameterTypeStrings[i];
+            String parameterTypeString = parameterTypeStrings[i];
             parameterTypes[i] = factory.createTypeByFQClassName(parameterTypeString, scope);
         }
         return isCallToMethod(expression, calledOnClassName, returnType, methodName, parameterTypes);
@@ -154,23 +154,23 @@ public class MethodCallUtils {
         @Nullable Pattern methodNamePattern,
         @Nullable PsiType... parameterTypes
     ) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
         if (methodNamePattern != null) {
-            final String referenceName = methodExpression.getReferenceName();
+            String referenceName = methodExpression.getReferenceName();
             if (referenceName == null) {
                 return false;
             }
-            final Matcher matcher = methodNamePattern.matcher(referenceName);
+            Matcher matcher = methodNamePattern.matcher(referenceName);
             if (!matcher.matches()) {
                 return false;
             }
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         if (method == null) {
             return false;
         }
         if (calledOnClassName != null) {
-            final PsiExpression qualifier = methodExpression.getQualifierExpression();
+            PsiExpression qualifier = methodExpression.getQualifierExpression();
             if (qualifier != null) {
                 if (!TypeUtils.expressionHasTypeOrSubtype(qualifier, calledOnClassName)) {
                     return false;
@@ -188,14 +188,14 @@ public class MethodCallUtils {
         @Nullable String methodName,
         @Nullable PsiType... parameterTypes
     ) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
         if (methodName != null) {
-            final String referenceName = methodExpression.getReferenceName();
+            String referenceName = methodExpression.getReferenceName();
             if (!methodName.equals(referenceName)) {
                 return false;
             }
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         if (method == null) {
             return false;
         }
@@ -203,47 +203,47 @@ public class MethodCallUtils {
     }
 
     public static boolean isCallToRegexMethod(PsiMethodCallExpression expression) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final String name = methodExpression.getReferenceName();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        String name = methodExpression.getReferenceName();
         if (!regexMethodNames.contains(name)) {
             return false;
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         if (method == null) {
             return false;
         }
-        final PsiClass containingClass = method.getContainingClass();
+        PsiClass containingClass = method.getContainingClass();
         if (containingClass == null) {
             return false;
         }
-        final String className = containingClass.getQualifiedName();
+        String className = containingClass.getQualifiedName();
         return CommonClassNames.JAVA_LANG_STRING.equals(className) || "java.util.regex.Pattern".equals(className);
     }
 
     public static boolean isCallDuringObjectConstruction(PsiMethodCallExpression expression) {
-        final PsiMember member = PsiTreeUtil.getParentOfType(expression, PsiMember.class, true, PsiClass.class, PsiLambdaExpression.class);
+        PsiMember member = PsiTreeUtil.getParentOfType(expression, PsiMember.class, true, PsiClass.class, PsiLambdaExpression.class);
         if (member == null) {
             return false;
         }
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final PsiExpression qualifier = methodExpression.getQualifierExpression();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiExpression qualifier = methodExpression.getQualifierExpression();
         if (qualifier != null) {
             if (!(qualifier instanceof PsiThisExpression || qualifier instanceof PsiSuperExpression)) {
                 return false;
             }
         }
-        final PsiClass containingClass = member.getContainingClass();
+        PsiClass containingClass = member.getContainingClass();
         if (containingClass == null || containingClass.hasModifierProperty(PsiModifier.FINAL)) {
             return false;
         }
         if (member instanceof PsiClassInitializer) {
-            final PsiClassInitializer classInitializer = (PsiClassInitializer) member;
+            PsiClassInitializer classInitializer = (PsiClassInitializer) member;
             if (!classInitializer.hasModifierProperty(PsiModifier.STATIC)) {
                 return true;
             }
         }
         else if (member instanceof PsiMethod) {
-            final PsiMethod method = (PsiMethod) member;
+            PsiMethod method = (PsiMethod) member;
             if (method.isConstructor()) {
                 return true;
             }
@@ -256,7 +256,7 @@ public class MethodCallUtils {
             return MethodUtils.simpleMethodMatches(method, null, "void", "readObjectNoData");
         }
         else if (member instanceof PsiField) {
-            final PsiField field = (PsiField) member;
+            PsiField field = (PsiField) member;
             if (!field.hasModifierProperty(PsiModifier.STATIC)) {
                 return true;
             }
@@ -269,17 +269,17 @@ public class MethodCallUtils {
         PsiVariable variable,
         String methodName
     ) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final String name = methodExpression.getReferenceName();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        String name = methodExpression.getReferenceName();
         if (!methodName.equals(name)) {
             return false;
         }
-        final PsiExpression qualifier = ParenthesesUtils.stripParentheses(methodExpression.getQualifierExpression());
+        PsiExpression qualifier = ParenthesesUtils.stripParentheses(methodExpression.getQualifierExpression());
         if (!(qualifier instanceof PsiReferenceExpression)) {
             return false;
         }
-        final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) qualifier;
-        final PsiElement element = referenceExpression.resolve();
+        PsiReferenceExpression referenceExpression = (PsiReferenceExpression) qualifier;
+        PsiElement element = referenceExpression.resolve();
         return variable.equals(element);
     }
 
@@ -289,14 +289,14 @@ public class MethodCallUtils {
         PsiExpression target,
         PsiExpression replacement
     ) {
-        final PsiExpressionList argumentList = call.getArgumentList();
+        PsiExpressionList argumentList = call.getArgumentList();
         if (argumentList == null) {
             return null;
         }
-        final PsiExpression[] expressions = argumentList.getExpressions();
+        PsiExpression[] expressions = argumentList.getExpressions();
         int index = -1;
         for (int i = 0; i < expressions.length; i++) {
-            final PsiExpression expression = expressions[i];
+            PsiExpression expression = expressions[i];
             if (expression == target) {
                 index = i;
             }
@@ -304,17 +304,17 @@ public class MethodCallUtils {
         if (index < 0) {
             return null;
         }
-        final PsiCall copy = (PsiCall) call.copy();
-        final PsiExpressionList copyArgumentList = copy.getArgumentList();
+        PsiCall copy = (PsiCall) call.copy();
+        PsiExpressionList copyArgumentList = copy.getArgumentList();
         assert copyArgumentList != null;
-        final PsiExpression[] arguments = copyArgumentList.getExpressions();
+        PsiExpression[] arguments = copyArgumentList.getExpressions();
         arguments[index].replace(replacement);
         if (call instanceof PsiEnumConstant) {
-            final PsiClass containingClass = ((PsiEnumConstant) call).getContainingClass();
+            PsiClass containingClass = ((PsiEnumConstant) call).getContainingClass();
             assert containingClass != null;
-            final JavaPsiFacade facade = JavaPsiFacade.getInstance(call.getProject());
-            final PsiClassType type = facade.getElementFactory().createType(containingClass);
-            final JavaResolveResult resolveResult = facade.getResolveHelper().resolveConstructor(type, copy.getArgumentList(), call);
+            JavaPsiFacade facade = JavaPsiFacade.getInstance(call.getProject());
+            PsiClassType type = facade.getElementFactory().createType(containingClass);
+            JavaResolveResult resolveResult = facade.getResolveHelper().resolveConstructor(type, copy.getArgumentList(), call);
             return (PsiMethod) resolveResult.getElement();
         }
         return copy.resolveMethod();
@@ -337,21 +337,21 @@ public class MethodCallUtils {
         if (!(parent instanceof PsiExpressionList)) {
             return false;
         }
-        final PsiElement grandParent = parent.getParent();
+        PsiElement grandParent = parent.getParent();
         if (!(grandParent instanceof PsiCall)) {
             return false;
         }
-        final PsiCall call = (PsiCall) grandParent;
+        PsiCall call = (PsiCall) grandParent;
         return call.resolveMethod() != findMethodWithReplacedArgument(call, expression, replacement);
     }
 
     public static boolean isSuperMethodCall(PsiMethodCallExpression expression, PsiMethod method) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final PsiExpression target = ParenthesesUtils.stripParentheses(methodExpression.getQualifierExpression());
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        PsiExpression target = ParenthesesUtils.stripParentheses(methodExpression.getQualifierExpression());
         if (!(target instanceof PsiSuperExpression)) {
             return false;
         }
-        final PsiMethod targetMethod = expression.resolveMethod();
+        PsiMethod targetMethod = expression.resolveMethod();
         return targetMethod != null && MethodSignatureUtil.isSuperMethod(targetMethod, method);
     }
 
@@ -377,7 +377,7 @@ public class MethodCallUtils {
     }
 
     public static boolean containsSuperMethodCall(PsiMethod method) {
-        final SuperCallVisitor visitor = new SuperCallVisitor(method);
+        SuperCallVisitor visitor = new SuperCallVisitor(method);
         method.accept(visitor);
         return visitor.isSuperCallFound();
     }
@@ -388,8 +388,8 @@ public class MethodCallUtils {
         String className,
         String... methodNames
     ) {
-        final PsiReferenceExpression methodExpression = expression.getMethodExpression();
-        final String methodName = methodExpression.getReferenceName();
+        PsiReferenceExpression methodExpression = expression.getMethodExpression();
+        String methodName = methodExpression.getReferenceName();
         boolean found = false;
         for (String name : methodNames) {
             if (name.equals(methodName)) {
@@ -400,31 +400,31 @@ public class MethodCallUtils {
         if (!found) {
             return false;
         }
-        final PsiMethod method = expression.resolveMethod();
+        PsiMethod method = expression.resolveMethod();
         if (method == null) {
             return false;
         }
-        final PsiClass aClass = method.getContainingClass();
+        PsiClass aClass = method.getContainingClass();
         if (aClass == null) {
             return false;
         }
         if (!InheritanceUtil.isInheritor(aClass, className)) {
             return false;
         }
-        final PsiExpressionList argumentList = expression.getArgumentList();
-        final PsiExpression argument = ParenthesesUtils.stripParentheses(ExpressionUtils.getFirstExpressionInList(argumentList));
+        PsiExpressionList argumentList = expression.getArgumentList();
+        PsiExpression argument = ParenthesesUtils.stripParentheses(ExpressionUtils.getFirstExpressionInList(argumentList));
         if (argument == null) {
             return false;
         }
-        final PsiType type = argument.getType();
+        PsiType type = argument.getType();
         if (type == null || !type.equalsToText(CommonClassNames.JAVA_LANG_STRING)) {
             return false;
         }
         if (considerStaticFinalConstant && argument instanceof PsiReferenceExpression) {
-            final PsiReferenceExpression referenceExpression = (PsiReferenceExpression) argument;
-            final PsiElement target = referenceExpression.resolve();
+            PsiReferenceExpression referenceExpression = (PsiReferenceExpression) argument;
+            PsiElement target = referenceExpression.resolve();
             if (target instanceof PsiField) {
-                final PsiField field = (PsiField) target;
+                PsiField field = (PsiField) target;
                 if (field.hasModifierProperty(PsiModifier.STATIC) && field.hasModifierProperty(PsiModifier.FINAL)) {
                     return false;
                 }
@@ -517,8 +517,8 @@ public class MethodCallUtils {
 
         @Override
         public void visitIfStatement(PsiIfStatement statement) {
-            final PsiExpression condition = statement.getCondition();
-            final Object result = ExpressionUtils.computeConstantExpression(condition);
+            PsiExpression condition = statement.getCondition();
+            Object result = ExpressionUtils.computeConstantExpression(condition);
             if (result != null && result.equals(Boolean.FALSE)) {
                 return;
             }
@@ -541,9 +541,9 @@ public class MethodCallUtils {
             if (mySuperCallFound) {
                 return;
             }
-            final PsiExpression qualifier = expression.getQualifierExpression();
+            PsiExpression qualifier = expression.getQualifierExpression();
             if (qualifier instanceof PsiSuperExpression) {
-                final PsiElement target = expression.resolve();
+                PsiElement target = expression.resolve();
                 if (target instanceof PsiMethod) {
                     if (MethodSignatureUtil.isSuperMethod((PsiMethod) target, myMethod)) {
                         mySuperCallFound = true;

@@ -58,11 +58,11 @@ public class SuppressFix extends AbstractBatchSuppressByNoInspectionCommentFix {
   @Override
   @Nullable
   @RequiredReadAction
-  public PsiDocCommentOwner getContainer(final PsiElement context) {
+  public PsiDocCommentOwner getContainer( PsiElement context) {
     if (context == null || !context.getManager().isInProject(context)) {
       return null;
     }
-    final PsiFile containingFile = context.getContainingFile();
+    PsiFile containingFile = context.getContainingFile();
     if (containingFile == null) {
       // for PsiDirectory
       return null;
@@ -82,7 +82,7 @@ public class SuppressFix extends AbstractBatchSuppressByNoInspectionCommentFix {
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(final Project project, final PsiElement context) {
+  public boolean isAvailable( Project project, PsiElement context) {
     PsiDocCommentOwner container = getContainer(context);
     boolean isValid = container != null && !(container instanceof PsiMethod && container instanceof SyntheticElement);
     if (!isValid) {
@@ -100,7 +100,7 @@ public class SuppressFix extends AbstractBatchSuppressByNoInspectionCommentFix {
 
   @Override
   @RequiredReadAction
-  public void invoke(final Project project, final PsiElement element) throws IncorrectOperationException {
+  public void invoke( Project project, PsiElement element) throws IncorrectOperationException {
     if (doSuppress(project, getContainer(element))) {
       return;
     }
@@ -116,7 +116,7 @@ public class SuppressFix extends AbstractBatchSuppressByNoInspectionCommentFix {
       return true;
     }
     if (use15Suppressions(container)) {
-      final PsiModifierList modifierList = container.getModifierList();
+      PsiModifierList modifierList = container.getModifierList();
       if (modifierList != null) {
         JavaSuppressionUtil.addSuppressAnnotation(project, container, container, myID);
       }

@@ -55,7 +55,7 @@ public class PsiMethodStubImpl extends StubBase<PsiMethod> implements PsiMethodS
 		return isAnnotationMethod(myFlags);
 	}
 
-	public static boolean isAnnotationMethod(final byte flags)
+	public static boolean isAnnotationMethod( byte flags)
 	{
 		return BitUtil.isSet(flags, ANNOTATION);
 	}
@@ -91,7 +91,7 @@ public class PsiMethodStubImpl extends StubBase<PsiMethod> implements PsiMethodS
 	}
 
 	@Override
-	public PsiParameterStub findParameter(final int idx)
+	public PsiParameterStub findParameter( int idx)
 	{
 		PsiParameterListStub list = null;
 		for(StubElement child : getChildrenStubs())
@@ -105,7 +105,7 @@ public class PsiMethodStubImpl extends StubBase<PsiMethod> implements PsiMethodS
 
 		if(list != null)
 		{
-			final List<StubElement> params = list.getChildrenStubs();
+			List<StubElement> params = list.getChildrenStubs();
 			return (PsiParameterStub) params.get(idx);
 		}
 
@@ -123,7 +123,7 @@ public class PsiMethodStubImpl extends StubBase<PsiMethod> implements PsiMethodS
 		return myFlags;
 	}
 
-	public void setDefaultValueText(final String defaultValueText)
+	public void setDefaultValueText( String defaultValueText)
 	{
 		myDefaultValueText = defaultValueText;
 	}
