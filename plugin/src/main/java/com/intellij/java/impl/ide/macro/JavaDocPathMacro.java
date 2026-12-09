@@ -49,6 +49,6 @@ public final class JavaDocPathMacro extends Macro {
             return null;
         }
         JavadocConfiguration configuration = manager.getConfiguration();
-        return configuration.OUTPUT_DIRECTORY == null ? null : configuration.OUTPUT_DIRECTORY.replace('/', File.separatorChar);
+        return configuration.getOutputDirectory() == null ? null : configuration.getOutputDirectory().replace('/', File.separatorChar);
     }
 }

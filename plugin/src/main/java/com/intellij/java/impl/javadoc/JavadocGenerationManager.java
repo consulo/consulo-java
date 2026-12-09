@@ -29,17 +29,15 @@ import consulo.language.editor.scope.AnalysisScope;
 import consulo.platform.base.localize.CommonLocalize;
 import consulo.process.ExecutionException;
 import consulo.project.Project;
-import consulo.util.xml.serializer.XmlSerializer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.jdom.Element;
 
 @ServiceAPI(ComponentScope.PROJECT)
 @ServiceImpl
 @Singleton
-@State(name = "JavadocGenerationManager", storages = @Storage(file = StoragePathMacros.PROJECT_CONFIG_DIR + "/misc.xml"))
-public final class JavadocGenerationManager implements PersistentStateComponent<Element> {
-  private final JavadocConfiguration myConfiguration = new JavadocConfiguration();
+@State(name = "JavadocGenerationManager", storages = @Storage(StoragePathMacros.DEFAULT_FILE))
+public final class JavadocGenerationManager implements PersistentStateComponent<JavadocConfiguration> {
+  private JavadocConfiguration myConfiguration = new JavadocConfiguration();
   private final Project myProject;
 
   public static JavadocGenerationManager getInstance(Project project) {
@@ -52,13 +50,13 @@ public final class JavadocGenerationManager implements PersistentStateComponent<
   }
 
   @Override
-  public Element getState() {
-    return XmlSerializer.serialize(myConfiguration, JavadocConfiguration.FILTER);
+  public JavadocConfiguration getState() {
+    return myConfiguration;
   }
 
   @Override
-  public void loadState(Element state) {
-    XmlSerializer.deserializeInto(myConfiguration, state);
+  public void loadState(JavadocConfiguration state) {
+    myConfiguration = state;
   }
 
   public JavadocConfiguration getConfiguration() {

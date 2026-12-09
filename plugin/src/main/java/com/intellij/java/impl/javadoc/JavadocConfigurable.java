@@ -39,66 +39,66 @@ public final class JavadocConfigurable implements Configurable {
     }
 
     public void applyTo(JavadocConfiguration configuration) {
-        configuration.OUTPUT_DIRECTORY = toSystemIndependentFormat(myPanel.myTfOutputDir.getText());
-        configuration.OTHER_OPTIONS = convertString(myPanel.myOtherOptionsField.getText());
-        configuration.HEAP_SIZE = convertString(myPanel.myHeapSizeField.getText());
-        configuration.LOCALE = convertString(myPanel.myLocaleTextField.getText());
-        configuration.OPEN_IN_BROWSER = myPanel.myOpenInBrowserCheckBox.isSelected();
-        configuration.OPTION_SCOPE = convertString(myPanel.getScope());
-        configuration.OPTION_HIERARCHY = myPanel.myHierarchy.isSelected();
-        configuration.OPTION_NAVIGATOR = myPanel.myNavigator.isSelected();
-        configuration.OPTION_INDEX = myPanel.myIndex.isSelected();
-        configuration.OPTION_SEPARATE_INDEX = myPanel.mySeparateIndex.isSelected();
-        configuration.OPTION_DOCUMENT_TAG_USE = myPanel.myTagUse.isSelected();
-        configuration.OPTION_DOCUMENT_TAG_AUTHOR = myPanel.myTagAuthor.isSelected();
-        configuration.OPTION_DOCUMENT_TAG_VERSION = myPanel.myTagVersion.isSelected();
-        configuration.OPTION_DOCUMENT_TAG_DEPRECATED = myPanel.myTagDeprecated.isSelected();
-        configuration.OPTION_DEPRECATED_LIST = myPanel.myDeprecatedList.isSelected();
-        configuration.OPTION_INCLUDE_LIBS = myPanel.myIncludeLibraryCb.isSelected();
+        configuration.setOutputDirectory(toSystemIndependentFormat(myPanel.myTfOutputDir.getText()));
+        configuration.setOtherOptions(convertString(myPanel.myOtherOptionsField.getText()));
+        configuration.setHeapSize(convertString(myPanel.myHeapSizeField.getText()));
+        configuration.setLocale(convertString(myPanel.myLocaleTextField.getText()));
+        configuration.setOpenInBrowser(myPanel.myOpenInBrowserCheckBox.isSelected());
+        configuration.setScope(convertString(myPanel.getScope()));
+        configuration.setHierarchy(myPanel.myHierarchy.isSelected());
+        configuration.setNavigator(myPanel.myNavigator.isSelected());
+        configuration.setIndex(myPanel.myIndex.isSelected());
+        configuration.setSeparateIndex(myPanel.mySeparateIndex.isSelected());
+        configuration.setDocumentTagUse(myPanel.myTagUse.isSelected());
+        configuration.setDocumentTagAuthor(myPanel.myTagAuthor.isSelected());
+        configuration.setDocumentTagVersion(myPanel.myTagVersion.isSelected());
+        configuration.setDocumentTagDeprecated(myPanel.myTagDeprecated.isSelected());
+        configuration.setDeprecatedList(myPanel.myDeprecatedList.isSelected());
+        configuration.setIncludeLibs(myPanel.myIncludeLibraryCb.isSelected());
     }
 
     public void loadFrom(JavadocConfiguration configuration) {
-        myPanel.myTfOutputDir.setText(toUserSystemFormat(configuration.OUTPUT_DIRECTORY));
-        myPanel.myOtherOptionsField.setText(configuration.OTHER_OPTIONS);
-        myPanel.myHeapSizeField.setText(configuration.HEAP_SIZE);
-        myPanel.myLocaleTextField.setText(configuration.LOCALE);
-        myPanel.myOpenInBrowserCheckBox.setSelected(configuration.OPEN_IN_BROWSER);
-        myPanel.setScope(configuration.OPTION_SCOPE);
-        myPanel.myHierarchy.setSelected(configuration.OPTION_HIERARCHY);
-        myPanel.myNavigator.setSelected(configuration.OPTION_NAVIGATOR);
-        myPanel.myIndex.setSelected(configuration.OPTION_INDEX);
-        myPanel.mySeparateIndex.setSelected(configuration.OPTION_SEPARATE_INDEX);
-        myPanel.myTagUse.setSelected(configuration.OPTION_DOCUMENT_TAG_USE);
-        myPanel.myTagAuthor.setSelected(configuration.OPTION_DOCUMENT_TAG_AUTHOR);
-        myPanel.myTagVersion.setSelected(configuration.OPTION_DOCUMENT_TAG_VERSION);
-        myPanel.myTagDeprecated.setSelected(configuration.OPTION_DOCUMENT_TAG_DEPRECATED);
-        myPanel.myDeprecatedList.setSelected(configuration.OPTION_DEPRECATED_LIST);
+        myPanel.myTfOutputDir.setText(toUserSystemFormat(configuration.getOutputDirectory()));
+        myPanel.myOtherOptionsField.setText(configuration.getOtherOptions());
+        myPanel.myHeapSizeField.setText(configuration.getHeapSize());
+        myPanel.myLocaleTextField.setText(configuration.getLocale());
+        myPanel.myOpenInBrowserCheckBox.setSelected(configuration.isOpenInBrowser());
+        myPanel.setScope(configuration.getScope());
+        myPanel.myHierarchy.setSelected(configuration.isHierarchy());
+        myPanel.myNavigator.setSelected(configuration.isNavigator());
+        myPanel.myIndex.setSelected(configuration.isIndex());
+        myPanel.mySeparateIndex.setSelected(configuration.isSeparateIndex());
+        myPanel.myTagUse.setSelected(configuration.isDocumentTagUse());
+        myPanel.myTagAuthor.setSelected(configuration.isDocumentTagAuthor());
+        myPanel.myTagVersion.setSelected(configuration.isDocumentTagVersion());
+        myPanel.myTagDeprecated.setSelected(configuration.isDocumentTagDeprecated());
+        myPanel.myDeprecatedList.setSelected(configuration.isDeprecatedList());
 
         myPanel.mySeparateIndex.setEnabled(myPanel.myIndex.isSelected());
         myPanel.myDeprecatedList.setEnabled(myPanel.myTagDeprecated.isSelected());
 
-        myPanel.myIncludeLibraryCb.setSelected(configuration.OPTION_INCLUDE_LIBS);
+        myPanel.myIncludeLibraryCb.setSelected(configuration.isIncludeLibs());
     }
 
     public boolean isModified() {
         boolean isModified;
 
         JavadocConfiguration configuration = myConfiguration;
-        isModified = !compareStrings(myPanel.myTfOutputDir.getText(), toUserSystemFormat(configuration.OUTPUT_DIRECTORY));
-        isModified |= !compareStrings(myPanel.myOtherOptionsField.getText(), configuration.OTHER_OPTIONS);
-        isModified |= !compareStrings(myPanel.myHeapSizeField.getText(), configuration.HEAP_SIZE);
-        isModified |= myPanel.myOpenInBrowserCheckBox.isSelected() != configuration.OPEN_IN_BROWSER;
-        isModified |= !compareStrings(myPanel.getScope(), (configuration.OPTION_SCOPE == null ? PsiKeyword.PROTECTED : configuration.OPTION_SCOPE));
-        isModified |= myPanel.myHierarchy.isSelected() != configuration.OPTION_HIERARCHY;
-        isModified |= myPanel.myNavigator.isSelected() != configuration.OPTION_NAVIGATOR;
-        isModified |= myPanel.myIndex.isSelected() != configuration.OPTION_INDEX;
-        isModified |= myPanel.mySeparateIndex.isSelected() != configuration.OPTION_SEPARATE_INDEX;
-        isModified |= myPanel.myTagUse.isSelected() != configuration.OPTION_DOCUMENT_TAG_USE;
-        isModified |= myPanel.myTagAuthor.isSelected() != configuration.OPTION_DOCUMENT_TAG_AUTHOR;
-        isModified |= myPanel.myTagVersion.isSelected() != configuration.OPTION_DOCUMENT_TAG_VERSION;
-        isModified |= myPanel.myTagDeprecated.isSelected() != configuration.OPTION_DOCUMENT_TAG_DEPRECATED;
-        isModified |= myPanel.myDeprecatedList.isSelected() != configuration.OPTION_DEPRECATED_LIST;
-        isModified |= myPanel.myIncludeLibraryCb.isSelected() != configuration.OPTION_INCLUDE_LIBS;
+        isModified = !compareStrings(myPanel.myTfOutputDir.getText(), toUserSystemFormat(configuration.getOutputDirectory()));
+        isModified |= !compareStrings(myPanel.myOtherOptionsField.getText(), configuration.getOtherOptions());
+        isModified |= !compareStrings(myPanel.myHeapSizeField.getText(), configuration.getHeapSize());
+        isModified |= myPanel.myOpenInBrowserCheckBox.isSelected() != configuration.isOpenInBrowser();
+        isModified |= !compareStrings(myPanel.getScope(), (configuration.getScope() == null ? PsiKeyword.PROTECTED : configuration.getScope()));
+        isModified |= myPanel.myHierarchy.isSelected() != configuration.isHierarchy();
+        isModified |= myPanel.myNavigator.isSelected() != configuration.isNavigator();
+        isModified |= myPanel.myIndex.isSelected() != configuration.isIndex();
+        isModified |= myPanel.mySeparateIndex.isSelected() != configuration.isSeparateIndex();
+        isModified |= myPanel.myTagUse.isSelected() != configuration.isDocumentTagUse();
+        isModified |= myPanel.myTagAuthor.isSelected() != configuration.isDocumentTagAuthor();
+        isModified |= myPanel.myTagVersion.isSelected() != configuration.isDocumentTagVersion();
+        isModified |= myPanel.myTagDeprecated.isSelected() != configuration.isDocumentTagDeprecated();
+        isModified |= myPanel.myDeprecatedList.isSelected() != configuration.isDeprecatedList();
+        isModified |= myPanel.myIncludeLibraryCb.isSelected() != configuration.isIncludeLibs();
 
         return isModified;
     }

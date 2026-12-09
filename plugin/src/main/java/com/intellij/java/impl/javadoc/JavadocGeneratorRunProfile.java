@@ -133,11 +133,11 @@ public class JavadocGeneratorRunProfile implements ModuleRunProfile {
         throw new CantRunException(JavadocLocalize.javadocGenerateNoJdkPath());
       }
       JavaSdkVersion version = JavaSdkTypeUtil.getVersion(jdk);
-      if (myConfiguration.HEAP_SIZE != null && myConfiguration.HEAP_SIZE.trim().length() != 0) {
+      if (myConfiguration.getHeapSize() != null && myConfiguration.getHeapSize().trim().length() != 0) {
         if (version == null || version.isAtLeast(JavaSdkVersion.JDK_1_2)) {
-          cmdLine.getParametersList().prepend("-J-Xmx" + myConfiguration.HEAP_SIZE + "m");
+          cmdLine.getParametersList().prepend("-J-Xmx" + myConfiguration.getHeapSize() + "m");
         } else {
-          cmdLine.getParametersList().prepend("-J-mx" + myConfiguration.HEAP_SIZE + "m");
+          cmdLine.getParametersList().prepend("-J-mx" + myConfiguration.getHeapSize() + "m");
         }
       }
       cmdLine.setWorkDirectory((File) null);
@@ -161,48 +161,48 @@ public class JavadocGeneratorRunProfile implements ModuleRunProfile {
     private void setupProgramParameters(Sdk jdk, GeneralCommandLine cmdLine) throws CantRunException {
       ParametersList parameters = cmdLine.getParametersList();
 
-      if (myConfiguration.LOCALE != null && myConfiguration.LOCALE.length() > 0) {
+      if (myConfiguration.getLocale() != null && myConfiguration.getLocale().length() > 0) {
         parameters.add("-locale");
-        parameters.add(myConfiguration.LOCALE);
+        parameters.add(myConfiguration.getLocale());
       }
 
-      if (myConfiguration.OPTION_SCOPE != null) {
-        parameters.add("-" + myConfiguration.OPTION_SCOPE);
+      if (myConfiguration.getScope() != null) {
+        parameters.add("-" + myConfiguration.getScope());
       }
 
-      if (!myConfiguration.OPTION_HIERARCHY) {
+      if (!myConfiguration.isHierarchy()) {
         parameters.add("-notree");
       }
 
-      if (!myConfiguration.OPTION_NAVIGATOR) {
+      if (!myConfiguration.isNavigator()) {
         parameters.add("-nonavbar");
       }
 
-      if (!myConfiguration.OPTION_INDEX) {
+      if (!myConfiguration.isIndex()) {
         parameters.add("-noindex");
-      } else if (myConfiguration.OPTION_SEPARATE_INDEX) {
+      } else if (myConfiguration.isSeparateIndex()) {
         parameters.add("-splitindex");
       }
 
-      if (myConfiguration.OPTION_DOCUMENT_TAG_USE) {
+      if (myConfiguration.isDocumentTagUse()) {
         parameters.add("-use");
       }
 
-      if (myConfiguration.OPTION_DOCUMENT_TAG_AUTHOR) {
+      if (myConfiguration.isDocumentTagAuthor()) {
         parameters.add("-author");
       }
 
-      if (myConfiguration.OPTION_DOCUMENT_TAG_VERSION) {
+      if (myConfiguration.isDocumentTagVersion()) {
         parameters.add("-version");
       }
 
-      if (!myConfiguration.OPTION_DOCUMENT_TAG_DEPRECATED) {
+      if (!myConfiguration.isDocumentTagDeprecated()) {
         parameters.add("-nodeprecated");
-      } else if (!myConfiguration.OPTION_DEPRECATED_LIST) {
+      } else if (!myConfiguration.isDeprecatedList()) {
         parameters.add("-nodeprecatedlist");
       }
 
-      parameters.addParametersString(myConfiguration.OTHER_OPTIONS);
+      parameters.addParametersString(myConfiguration.getOtherOptions());
 
       Set<Module> modules = new LinkedHashSet<>();
       try {
@@ -234,7 +234,7 @@ public class JavadocGeneratorRunProfile implements ModuleRunProfile {
           }
           writer.println("-sourcepath");
           OrderEnumerator enumerator = OrderEnumerator.orderEntries(myProject);
-          if (!myConfiguration.OPTION_INCLUDE_LIBS) {
+          if (!myConfiguration.isIncludeLibs()) {
             enumerator = enumerator.withoutSdk().withoutLibraries();
           }
           PathsList pathsList = enumerator.getSourcePathsList();
@@ -260,7 +260,7 @@ public class JavadocGeneratorRunProfile implements ModuleRunProfile {
         LOGGER.error(e);
       }
 
-      if (myConfiguration.OPTION_LINK_TO_JDK_DOCS) {
+      if (myConfiguration.isLinkToJdkDocs()) {
         VirtualFile[] docUrls = jdk.getRootProvider().getFiles(SourcesOrderRootType.ID);
         for (VirtualFile docUrl : docUrls) {
           parameters.add("-link");
@@ -282,9 +282,9 @@ public class JavadocGeneratorRunProfile implements ModuleRunProfile {
         parameters.add(classPathString);
       }
 
-      if (myConfiguration.OUTPUT_DIRECTORY != null) {
+      if (myConfiguration.getOutputDirectory() != null) {
         parameters.add("-d");
-        parameters.add(myConfiguration.OUTPUT_DIRECTORY.replace('/', File.separatorChar));
+        parameters.add(myConfiguration.getOutputDirectory().replace('/', File.separatorChar));
       }
     }
 
@@ -295,8 +295,8 @@ public class JavadocGeneratorRunProfile implements ModuleRunProfile {
       handler.addProcessListener(new ProcessAdapter() {
         @Override
         public void processTerminated(ProcessEvent event) {
-          if (myConfiguration.OPEN_IN_BROWSER) {
-            File url = new File(myConfiguration.OUTPUT_DIRECTORY, INDEX_HTML);
+          if (myConfiguration.isOpenInBrowser()) {
+            File url = new File(myConfiguration.getOutputDirectory(), INDEX_HTML);
             if (url.exists() && event.getExitCode() == 0) {
               BrowserUtil.browse(url);
             }
