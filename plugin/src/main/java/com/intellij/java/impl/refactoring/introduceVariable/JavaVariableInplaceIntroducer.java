@@ -16,6 +16,7 @@
 package com.intellij.java.impl.refactoring.introduceVariable;
 
 import com.intellij.java.impl.codeInsight.intention.impl.TypeExpression;
+import com.intellij.java.impl.refactoring.IntroduceVariableUtil;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.introduceParameter.AbstractJavaInplaceIntroducer;
 import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
@@ -23,35 +24,39 @@ import com.intellij.java.language.impl.psi.scope.processor.VariablesProcessor;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
+import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
-import consulo.application.ui.NonFocusableSetting;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.document.Document;
 import consulo.document.RangeMarker;
+import consulo.document.util.TextRange;
+import consulo.java.localize.JavaRefactoringLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.refactoring.ResolveSnapshotProvider;
 import consulo.language.editor.refactoring.introduce.inplace.InplaceVariableIntroducer;
+import consulo.language.editor.refactoring.rename.inplace.TemplateSettingsInlay;
 import consulo.language.editor.template.TemplateBuilder;
+import consulo.language.editor.template.TemplateManager;
+import consulo.language.editor.template.TemplateState;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.Project;
 import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.Shortcut;
-import consulo.ui.ex.awt.JBUI;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.ui.ex.keymap.Keymap;
 import consulo.ui.ex.keymap.KeymapManager;
 import consulo.ui.ex.keymap.util.KeymapUtil;
+import consulo.ui.layout.VerticalLayout;
 import consulo.util.lang.Comparing;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -64,6 +69,7 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
   private final SmartPsiElementPointer<PsiDeclarationStatement> myPointer;
 
   private CheckBox myCanBeFinalCb;
+  private CheckBox myCanBeVarTypeCb;
 
   private final boolean myCantChangeFinalModifier;
   private final String myTitle;
@@ -101,10 +107,19 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
     PsiType defaultType = elementToRename.getType();
     myDefaultType = SmartTypePointerManager.getInstance(project).createSmartTypePointer(defaultType);
     setAdvertisementText(getAdvertisementText(declarationStatement, defaultType, hasTypeSuggestion));
+    // the lookup of the name tells how to reach the options behind the gear
+    if (!cantChangeFinalModifier || canBeVarType(elementToRename)) {
+      initPopupOptionsAdvertisement();
+    }
   }
 
   public void initInitialText(String text) {
     myExpressionText = text;
+  }
+
+  @Override
+  protected void showDialogAdvertisement(String actionId) {
+    initPopupOptionsAdvertisement();
   }
 
   @Override
@@ -138,6 +153,10 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
         TypeSelectorManagerImpl.typeSelected(psiVariable.getType(), myDefaultType.getType());
         if (myCanBeFinalCb != null) {
           JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS = psiVariable.hasModifierProperty(PsiModifier.FINAL);
+        }
+        PsiTypeElement typeElement = psiVariable.getTypeElement();
+        if (myCanBeVarTypeCb != null && typeElement != null) {
+          JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_VAR_TYPE = typeElement.isInferredType();
         }
         adjustLine(psiVariable, document);
 
@@ -217,37 +236,88 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
   }
 
 
+  /**
+   * The options are behind a gear after the name rather than in a balloon: whether the variable is final, and whether
+   * its type is {@code var}.
+   */
   @Override
-  @Nullable
-  protected JComponent getComponent() {
+  @RequiredUIAccess
+  protected void afterTemplateStart() {
+    super.afterTemplateStart();
+    PsiVariable variable = getVariable();
+    boolean canBeVarType = canBeVarType(variable);
+    if (myCantChangeFinalModifier && !canBeVarType) {
+      return;
+    }
+    TemplateState templateState = TemplateManager.getInstance(myProject).getTemplateState(myEditor);
+    TextRange range = templateState == null ? null : templateState.getCurrentVariableRange();
+    if (range != null) {
+      TemplateSettingsInlay.create(templateState, range.getEndOffset(), () -> createOptions(canBeVarType));
+    }
+  }
+
+  @RequiredReadAction
+  private static boolean canBeVarType(@Nullable PsiVariable variable) {
+    PsiExpression initializer = variable instanceof PsiLocalVariable ? variable.getInitializer() : null;
+    return initializer != null && IntroduceVariableBase.canBeExtractedWithoutExplicitType(initializer);
+  }
+
+  @RequiredUIAccess
+  private Component createOptions(boolean canBeVarType) {
+    VerticalLayout options = VerticalLayout.create();
+    PsiVariable variable = getVariable();
     if (!myCantChangeFinalModifier) {
-      myCanBeFinalCb = CheckBox.create(CodeInsightLocalize.dialogCreateFieldFromParameterDeclareFinalCheckbox());
-      NonFocusableSetting.initFocusability(myCanBeFinalCb);
-      myCanBeFinalCb.setValue(createFinals());
-      final FinalListener finalListener = new FinalListener(myEditor);
-      myCanBeFinalCb.addValueListener(e -> new WriteCommandAction(myProject, getCommandName(), getCommandName()) {
+      CheckBox canBeFinal = CheckBox.create(JavaRefactoringLocalize.declareFinal());
+      canBeFinal.setValue(variable != null ? variable.hasModifierProperty(PsiModifier.FINAL) : createFinals());
+      FinalListener finalListener = new FinalListener(myEditor);
+      canBeFinal.addValueListener(e -> new WriteCommandAction(myProject, getCommandName(), getCommandName()) {
         @Override
         protected void run(Result result) throws Throwable {
           PsiDocumentManager.getInstance(myProject).commitDocument(myEditor.getDocument());
-          PsiVariable variable = getVariable();
-          if (variable != null) {
-            finalListener.perform(myCanBeFinalCb.getValueOrError(), variable);
+          PsiVariable current = getVariable();
+          if (current != null) {
+            finalListener.perform(canBeFinal.getValueOrError(), current);
           }
         }
       }.execute());
-    } else {
-      return null;
+      myCanBeFinalCb = canBeFinal;
+      options.add(canBeFinal);
     }
-    JPanel panel = new JPanel(new GridBagLayout());
-    panel.setBorder(null);
-
-    if (myCanBeFinalCb != null) {
-      panel.add(TargetAWT.to(myCanBeFinalCb), new GridBagConstraints(0, 1, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI.insets(5), 0, 0));
+    if (canBeVarType) {
+      PsiTypeElement typeElement = variable == null ? null : variable.getTypeElement();
+      CheckBox canBeVar = CheckBox.create(JavaRefactoringLocalize.declareVarType());
+      canBeVar.setValue(typeElement != null && typeElement.isInferredType());
+      canBeVar.addValueListener(e -> setVarType(canBeVar.getValueOrError()));
+      myCanBeVarTypeCb = canBeVar;
+      options.add(canBeVar);
     }
+    return options;
+  }
 
-    panel.add(Box.createVerticalBox(), new GridBagConstraints(0, 2, 1, 1, 1, 1, GridBagConstraints.NORTHWEST, GridBagConstraints.BOTH, JBUI.emptyInsets(), 0, 0));
-
-    return panel;
+  /**
+   * The type of the variable is {@code var}, or the type it stands for.
+   */
+  private void setVarType(boolean varType) {
+    new WriteCommandAction(myProject, getCommandName(), getCommandName()) {
+      @Override
+      protected void run(Result result) throws Throwable {
+        PsiDocumentManager.getInstance(myProject).commitDocument(myEditor.getDocument());
+        PsiVariable variable = getVariable();
+        PsiTypeElement typeElement = variable == null ? null : variable.getTypeElement();
+        if (typeElement == null || typeElement.isInferredType() == varType) {
+          return;
+        }
+        if (varType) {
+          IntroduceVariableUtil.expandDiamondsAndReplaceExplicitTypeWithVar(typeElement, variable);
+        }
+        else {
+          PsiTypeElement explicitType = PsiTypesUtil.replaceWithExplicitType(typeElement);
+          if (explicitType != null) {
+            IntroduceVariableBase.simplifyVariableInitializer(variable.getInitializer(), explicitType.getType());
+          }
+        }
+      }
+    }.execute();
   }
 
   @Override

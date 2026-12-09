@@ -32,6 +32,10 @@ public interface IntroduceVariableSettings {
 
   boolean isDeclareFinal();
 
+  default boolean isDeclareVarType() {
+    return false;
+  }
+
   boolean isReplaceLValues();
 
   PsiType getSelectedType();

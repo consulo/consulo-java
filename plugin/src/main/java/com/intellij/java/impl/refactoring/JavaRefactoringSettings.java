@@ -101,6 +101,7 @@ public class JavaRefactoringSettings implements PersistentStateComponent<JavaRef
   public boolean CONVERT_TO_INSTANCE_METHOD_PREVIEW_USAGES = true;
 
   public Boolean INTRODUCE_LOCAL_CREATE_FINALS = null;
+  public Boolean INTRODUCE_LOCAL_CREATE_VAR_TYPE = false;
   public Boolean INTRODUCE_PARAMETER_CREATE_FINALS = null;
 
   public boolean INLINE_CLASS_SEARCH_IN_COMMENTS = true;

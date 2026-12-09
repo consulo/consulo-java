@@ -117,10 +117,14 @@ create.property.getter.checkbox:
     text: Create property getter
 create.property.setter.checkbox:
     text: Create property setter
+declare.final:
+    text: Declare &final
 declare.generated.annotations:
     text: '&Generate annotations'
 declare.static.pass.fields.checkbox:
     text: Declare &static (pass fields as params)
+declare.var.type:
+    text: Declare &var type
 delete.all.delegating.methods.radio.button:
     text: Delete all delegating methods
 delete.delegating.methods.border:

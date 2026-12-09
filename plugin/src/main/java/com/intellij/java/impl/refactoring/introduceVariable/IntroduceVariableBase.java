@@ -20,6 +20,7 @@ import com.intellij.java.impl.codeInsight.completion.JavaCompletionUtil;
 import com.intellij.java.impl.codeInsight.intention.impl.TypeExpression;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.IntroduceHandlerBase;
+import com.intellij.java.impl.refactoring.IntroduceVariableUtil;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.introduceField.ElementToWorkOn;
 import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
@@ -31,11 +32,13 @@ import com.intellij.java.language.impl.psi.impl.PsiDiamondTypeUtil;
 import com.intellij.java.language.impl.psi.impl.source.tree.java.ReplaceExpressionUtil;
 import com.intellij.java.language.impl.psi.scope.processor.VariablesProcessor;
 import com.intellij.java.language.impl.psi.scope.util.PsiScopesUtil;
+import com.intellij.java.language.JavaFeature;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiExpressionTrimRenderer;
+import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
@@ -1016,6 +1019,11 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
                     declaration = (PsiDeclarationStatement) JavaCodeStyleManager.getInstance(project).shortenClassReferences(declaration);
                     PsiVariable var = (PsiVariable) declaration.getDeclaredElements()[0];
                     PsiUtil.setModifierProperty(var, PsiModifier.FINAL, settings.isDeclareFinal());
+                    if (settings.isDeclareVarType() && !(var instanceof PsiPatternVariable)) {
+                        PsiTypeElement typeElement = var.getTypeElement();
+                        LOG.assertTrue(typeElement != null);
+                        IntroduceVariableUtil.expandDiamondsAndReplaceExplicitTypeWithVar(typeElement, var);
+                    }
                     variable.set(SmartPointerManager.getInstance(project).createSmartPsiElementPointer(var));
                     fieldConflictsResolver.fix();
                 }
@@ -1062,6 +1070,55 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
             && RefactoringUtil.isAssignmentLHS(expr)
             && refExpr.resolve() instanceof PsiVariable variable
             && variable.hasModifierProperty(PsiModifier.FINAL);
+    }
+
+    @RequiredReadAction
+    public static boolean canBeExtractedWithoutExplicitType(PsiExpression expr) {
+        if (PsiUtil.isAvailable(JavaFeature.LVTI, expr)) {
+            PsiType type = GenericsUtil.getVariableTypeByExpressionType(expr.getType());
+            if (type != null && !PsiTypes.nullType().equals(type) && PsiTypesUtil.isDenotableType(type, expr)) {
+                PsiExpression copy =
+                    (PsiExpression) (type instanceof PsiDisjunctionType ? expr.copy() : LambdaUtil.copyWithExpectedType(expr, type));
+                if (type.equals(GenericsUtil.getVariableTypeByExpressionType(copy.getType()))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean createVarType() {
+        Boolean createVarType = JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_VAR_TYPE;
+        return createVarType != null && createVarType;
+    }
+
+    @RequiredWriteAction
+    public static PsiExpression simplifyVariableInitializer(PsiExpression initializer, PsiType expectedType) {
+        return simplifyVariableInitializer(initializer, expectedType, true);
+    }
+
+    @RequiredWriteAction
+    public static PsiExpression simplifyVariableInitializer(PsiExpression initializer, PsiType expectedType, boolean inDeclaration) {
+        if (initializer instanceof PsiTypeCastExpression cast) {
+            PsiExpression operand = cast.getOperand();
+            if (operand != null) {
+                PsiType operandType = operand.getType();
+                if (operandType != null && TypeConversionUtil.isAssignable(expectedType, operandType)) {
+                    return operand;
+                }
+            }
+        }
+        else if (initializer instanceof PsiNewExpression newExpression) {
+            if (newExpression.getArrayInitializer() != null) {
+                if (inDeclaration) {
+                    return newExpression.getArrayInitializer();
+                }
+            }
+            else {
+                return replaceExplicitWithDiamondWhenApplicable(initializer, expectedType);
+            }
+        }
+        return initializer;
     }
 
     public static PsiExpression replaceExplicitWithDiamondWhenApplicable(PsiExpression initializer, PsiType expectedType) {
@@ -1208,6 +1265,7 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
         final String variableName = suggestedName.names.length > 0 ? suggestedName.names[0] : "";
         final boolean declareFinal = replaceAll && declareFinalIfAll || !anyAssignmentLHS && createFinals(project);
         final boolean replaceWrite = anyAssignmentLHS && replaceChoice == OccurrencesChooser.ReplaceChoice.ALL;
+        final boolean declareVarType = canBeExtractedWithoutExplicitType(expr) && createVarType();
         return new IntroduceVariableSettings() {
             @Override
             public String getEnteredName() {
@@ -1222,6 +1280,11 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
             @Override
             public boolean isDeclareFinal() {
                 return declareFinal;
+            }
+
+            @Override
+            public boolean isDeclareVarType() {
+                return declareVarType;
             }
 
             @Override
