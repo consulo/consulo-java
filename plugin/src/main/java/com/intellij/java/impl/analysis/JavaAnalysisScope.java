@@ -22,7 +22,6 @@ package com.intellij.java.impl.analysis;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.PackageScope;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.language.editor.scope.AnalysisScope;
 import consulo.language.editor.scope.localize.AnalysisScopeLocalize;
@@ -38,6 +37,7 @@ import consulo.virtualFileSystem.VirtualFile;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class JavaAnalysisScope extends AnalysisScope {
     public static final int PACKAGE = 5;
@@ -110,7 +110,7 @@ public class JavaAnalysisScope extends AnalysisScope {
     }
 
     @Override
-    public boolean accept(Processor<VirtualFile> processor) {
+    public boolean accept(Predicate<VirtualFile> processor) {
         if (myElement instanceof PsiJavaPackage pack) {
             Set<PsiDirectory> dirs = new HashSet<>();
             pack.getApplication().runReadAction(() -> {

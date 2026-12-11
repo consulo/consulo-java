@@ -20,7 +20,6 @@ import javax.annotation.Nonnull;
 import org.junit.Assert;
 import com.intellij.java.language.impl.JavaFileType;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.virtualFileSystem.VirtualFile;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.language.psi.PsiFile;
@@ -33,6 +32,8 @@ import com.intellij.psi.search.ProjectScope;
 import com.intellij.testFramework.fixtures.IdeaProjectTestFixture;
 import com.intellij.testFramework.fixtures.JavaCodeInsightTestFixture;
 import com.intellij.testFramework.fixtures.TempDirTestFixture;
+
+import java.util.function.Supplier;
 
 /**
  * @author yole
@@ -62,8 +63,8 @@ VirtualFile file = psiClass.getContainingFile().getVirtualFile();
   private PsiClass addClass( String rootPath, @Nonnull final String classText) {
     //noinspection UnnecessaryFinalOnLocalVariableOrParameter
 String qName =
-      ApplicationManager.getApplication().runReadAction(new Computable<String>() {
-        public String compute() {
+      ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
+        public String get() {
           //noinspection UnnecessaryFinalOnLocalVariableOrParameter
 PsiFileFactory factory = PsiFileFactory.getInstance(getProject());
           //noinspection UnnecessaryFinalOnLocalVariableOrParameter
@@ -73,8 +74,8 @@ PsiJavaFile javaFile = (PsiJavaFile)factory.createFileFromText("a.java", JavaFil
       });
     assert qName != null;
     final PsiFile psiFile = addFileToProject(rootPath, qName.replace('.', '/') + ".java", classText);
-    return ApplicationManager.getApplication().runReadAction(new Computable<PsiClass>() {
-            public PsiClass compute() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<PsiClass>() {
+            public PsiClass get() {
               return ((PsiJavaFile)psiFile).getClasses()[0];
             }
           });

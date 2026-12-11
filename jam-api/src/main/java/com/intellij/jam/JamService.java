@@ -21,7 +21,6 @@ import com.intellij.java.language.psi.*;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
 import consulo.annotation.component.ServiceImpl;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiInvalidElementAccessException;
 import consulo.language.psi.PsiManager;
@@ -37,6 +36,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static com.intellij.jam.model.util.JamCommonUtil.findAnnotatedElements;
 import static com.intellij.jam.model.util.JamCommonUtil.getSuperClassList;
@@ -70,15 +70,15 @@ public class JamService {
                                     boolean checkMethods,
                                     boolean checkFields,
                                     boolean checkDeep,
-                                    Processor<PsiMember> processor) {
+                                    Predicate<PsiMember> processor) {
     if (checkClass) {
       if (checkDeep) {
         for ( PsiClass curClass : getSuperClassList(psiClass)) {
-          processor.process(curClass);
+          processor.test(curClass);
         }
       }
       else {
-        processor.process(psiClass);
+        processor.test(psiClass);
       }
     }
     if (checkMethods) {
@@ -163,8 +163,8 @@ public class JamService {
                                                                 boolean checkDeep,
                                                                 final JamMemberMeta<? extends PsiMember, ? extends T>... metas) {
     final List<T> result = new ArrayList<>();
-    processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Processor<PsiMember>() {
-      public boolean process(PsiMember member) {
+    processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Predicate<PsiMember>() {
+      public boolean test(PsiMember member) {
         for (JamMemberMeta<? extends PsiMember, ? extends T> meta : metas) {
           ContainerUtil.addIfNotNull(result, mySemService.getSemElement(meta.getJamKey(), member));
         }
@@ -176,8 +176,8 @@ public class JamService {
 
   public <T extends JamElement> List<T> getJamClassElements(final SemKey<T> c, String anno, GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
-    findAnnotatedElements(PsiClass.class, anno, myPsiManager, scope, new Processor<PsiClass>() {
-      public boolean process( PsiClass psiMember) {
+    findAnnotatedElements(PsiClass.class, anno, myPsiManager, scope, new Predicate<PsiClass>() {
+      public boolean test( PsiClass psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
         return true;
       }
@@ -187,8 +187,8 @@ public class JamService {
 
   public <T extends JamElement> List<T> getJamMethodElements(final SemKey<T> c, String anno, GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
-    findAnnotatedElements(PsiMethod.class, anno, myPsiManager, scope, new Processor<PsiMethod>() {
-      public boolean process( PsiMethod psiMember) {
+    findAnnotatedElements(PsiMethod.class, anno, myPsiManager, scope, new Predicate<PsiMethod>() {
+      public boolean test( PsiMethod psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
         return true;
       }
@@ -198,8 +198,8 @@ public class JamService {
 
   public <T extends JamElement> List<T> getJamFieldElements(final SemKey<T> c, String anno, GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
-    findAnnotatedElements(PsiField.class, anno, myPsiManager, scope, new Processor<PsiField>() {
-      public boolean process( PsiField psiMember) {
+    findAnnotatedElements(PsiField.class, anno, myPsiManager, scope, new Predicate<PsiField>() {
+      public boolean test( PsiField psiMember) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiMember));
         return true;
       }
@@ -211,8 +211,8 @@ public class JamService {
                                                                 String anno,
                                                                 GlobalSearchScope scope) {
     final List<T> result = new ArrayList<>();
-    findAnnotatedElements(PsiParameter.class, anno, myPsiManager, scope, new Processor<PsiParameter>() {
-      public boolean process( PsiParameter psiParameter) {
+    findAnnotatedElements(PsiParameter.class, anno, myPsiManager, scope, new Predicate<PsiParameter>() {
+      public boolean test( PsiParameter psiParameter) {
         ContainerUtil.addIfNotNull(result, getJamElement(c, psiParameter));
         return true;
       }
@@ -227,8 +227,8 @@ public class JamService {
                                                                 boolean checkFields,
                                                                 boolean checkDeep) {
     final List<T> result = new ArrayList<>();
-    processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Processor<PsiMember>() {
-      public boolean process(PsiMember member) {
+    processMembers(psiClass, checkClass, checkMethods, checkFields, checkDeep, new Predicate<PsiMember>() {
+      public boolean test(PsiMember member) {
         ContainerUtil.addIfNotNull(result, getJamElement(clazz, member));
         return true;
       }

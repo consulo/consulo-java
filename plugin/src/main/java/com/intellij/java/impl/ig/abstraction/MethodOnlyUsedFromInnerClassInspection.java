@@ -23,7 +23,6 @@ import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.application.util.query.Query;
 import consulo.deadCodeNotWorking.impl.MultipleCheckboxOptionsPanel;
 import consulo.language.psi.PsiElement;
@@ -36,6 +35,8 @@ import consulo.localize.LocalizeValue;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
+
+import java.util.function.Predicate;
 
 @ExtensionImpl
 public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
@@ -132,7 +133,7 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
         }
     }
 
-    private class MethodReferenceFinder implements Processor<PsiReference> {
+    private class MethodReferenceFinder implements Predicate<PsiReference> {
 
         private final PsiClass methodClass;
         private final PsiMethod method;
@@ -146,7 +147,7 @@ public class MethodOnlyUsedFromInnerClassInspection extends BaseInspection {
         }
 
         @Override
-        public boolean process(PsiReference reference) {
+        public boolean test(PsiReference reference) {
             PsiElement element = reference.getElement();
             PsiMethod containingMethod = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
             if (method.equals(containingMethod)) {

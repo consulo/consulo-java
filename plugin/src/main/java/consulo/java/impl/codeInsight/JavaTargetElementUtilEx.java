@@ -9,8 +9,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
-import consulo.application.util.function.Processor;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.editor.TargetElementUtilExtender;
@@ -24,6 +22,8 @@ import consulo.xml.language.psi.XmlText;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * @author VISTALL
@@ -31,7 +31,7 @@ import java.util.*;
  */
 @ExtensionImpl
 public class JavaTargetElementUtilEx implements TargetElementUtilExtender {
-  private static class PsiElementFindProcessor<T extends PsiElement> implements Processor<T> {
+  private static class PsiElementFindProcessor<T extends PsiElement> implements Predicate<T> {
     private final T myElement;
 
     public PsiElementFindProcessor(T t) {
@@ -39,7 +39,7 @@ public class JavaTargetElementUtilEx implements TargetElementUtilExtender {
     }
 
     @Override
-    public boolean process(T t) {
+    public boolean test(T t) {
       return !myElement.getManager().areElementsEquivalent(myElement, t);
     }
   }
@@ -81,9 +81,9 @@ public class JavaTargetElementUtilEx implements TargetElementUtilExtender {
   @Override
   public boolean acceptImplementationForReference(final PsiReference reference, final PsiElement element) {
     if (reference instanceof PsiReferenceExpression && element instanceof PsiMember) {
-      return ApplicationManager.getApplication().runReadAction(new Computable<Boolean>() {
+      return ApplicationManager.getApplication().runReadAction(new Supplier<Boolean>() {
         @Override
-        public Boolean compute() {
+        public Boolean get() {
           PsiClass containingClass = ((PsiMember) element).getContainingClass();
           PsiExpression expression = ((PsiReferenceExpression) reference).getQualifierExpression();
           PsiClass psiClass;
@@ -107,7 +107,7 @@ public class JavaTargetElementUtilEx implements TargetElementUtilExtender {
           if (containingClass != null) {
             PsiElementFindProcessor<PsiClass> processor1 = new PsiElementFindProcessor<PsiClass>(containingClass);
             while (psiClass != null) {
-              if (!processor1.process(psiClass) ||
+              if (!processor1.test(psiClass) ||
                   !ClassInheritorsSearch.search(containingClass).forEach(new PsiElementFindProcessor<PsiClass>(psiClass)) ||
                   !ClassInheritorsSearch.search(psiClass).forEach(processor1)) {
                 return true;

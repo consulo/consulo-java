@@ -20,7 +20,6 @@ import com.intellij.java.debugger.impl.HelpID;
 import com.intellij.java.debugger.impl.breakpoints.properties.JavaMethodBreakpointProperties;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.execution.debug.XDebuggerManager;
 import consulo.execution.debug.breakpoint.XBreakpoint;
 import consulo.execution.debug.breakpoint.ui.XBreakpointCustomPropertiesPanel;
@@ -30,6 +29,8 @@ import consulo.ui.image.Image;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
+
+import java.util.function.Supplier;
 
 /**
  * @author Egor
@@ -90,9 +91,9 @@ public class JavaWildcardMethodBreakpointType extends JavaBreakpointTypeBase<Jav
         if (!dialog.isOK()) {
             return null;
         }
-        return ApplicationManager.getApplication().runWriteAction(new Computable<XBreakpoint<JavaMethodBreakpointProperties>>() {
+        return ApplicationManager.getApplication().runWriteAction(new Supplier<XBreakpoint<JavaMethodBreakpointProperties>>() {
             @Override
-            public XBreakpoint<JavaMethodBreakpointProperties> compute() {
+            public XBreakpoint<JavaMethodBreakpointProperties> get() {
                 return XDebuggerManager.getInstance(project).getBreakpointManager().addBreakpoint(JavaWildcardMethodBreakpointType.this,
                     new JavaMethodBreakpointProperties(dialog.getClassPattern(),
                         dialog.getMethodName()));

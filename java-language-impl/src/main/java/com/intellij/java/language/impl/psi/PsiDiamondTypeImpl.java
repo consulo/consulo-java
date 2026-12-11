@@ -30,7 +30,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.intellij.java.language.util.VisibilityUtil;
 import consulo.application.util.CachedValueProvider;
-import consulo.application.util.function.Computable;
 import consulo.component.util.text.UniqueNameGenerator;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -47,6 +46,7 @@ import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * @author anna
@@ -171,9 +171,9 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
     if (staticFactoryCandidateInfo == null) {
       return DiamondInferenceResult.NULL_RESULT;
     }
-    PsiSubstitutor inferredSubstitutor = ourDiamondGuard.doPreventingRecursion(context, false, new Computable<PsiSubstitutor>() {
+    PsiSubstitutor inferredSubstitutor = ourDiamondGuard.doPreventingRecursion(context, false, new Supplier<PsiSubstitutor>() {
       @Override
-      public PsiSubstitutor compute() {
+      public PsiSubstitutor get() {
         PsiSubstitutor substitutor = staticFactoryCandidateInfo.getSubstitutor();
         return staticFactoryCandidateInfo instanceof MethodCandidateInfo && ((MethodCandidateInfo) staticFactoryCandidateInfo).getInferenceErrorMessage() != null ? null : substitutor;
       }
@@ -226,9 +226,9 @@ public class PsiDiamondTypeImpl extends PsiDiamondType {
   }
 
   private static JavaResolveResult getStaticFactoryCandidateInfo(final PsiNewExpression newExpression, final PsiElement context) {
-    return ourDiamondGuard.doPreventingRecursion(context, false, new Computable<JavaResolveResult>() {
+    return ourDiamondGuard.doPreventingRecursion(context, false, new Supplier<JavaResolveResult>() {
       @Override
-      public JavaResolveResult compute() {
+      public JavaResolveResult get() {
 
         PsiExpressionList argumentList = newExpression.getArgumentList();
         if (argumentList == null) {

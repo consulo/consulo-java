@@ -10,7 +10,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.DeprecationInfo;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.ConcurrentFactoryMap;
-import consulo.application.util.function.Processor;
 import consulo.application.util.function.Processors;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiModificationTracker;
@@ -33,6 +32,7 @@ import java.lang.annotation.Target;
 import java.lang.reflect.Proxy;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import static consulo.util.lang.BitUtil.isSet;
 
@@ -227,7 +227,7 @@ public class AnnotationUtil {
             }
             else if (element instanceof PsiClass) {
                 //noinspection unchecked
-                InheritanceUtil.processSupers((PsiClass) element, false, (Processor) Processors.cancelableCollectProcessor(result));
+                InheritanceUtil.processSupers((PsiClass) element, false, (Predicate) Processors.cancelableCollectProcessor(result));
             }
             else if (element instanceof PsiParameter) {
                 collectSuperParameters(result, (PsiParameter) element);

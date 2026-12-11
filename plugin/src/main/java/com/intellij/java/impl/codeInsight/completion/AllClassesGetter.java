@@ -4,7 +4,6 @@ package com.intellij.java.impl.codeInsight.completion;
 import com.intellij.java.indexing.impl.search.AllClassesSearchExecutor;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.codeEditor.Editor;
 import consulo.document.Document;
@@ -25,6 +24,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class AllClassesGetter {
   private static final Logger LOG = Logger.getInstance(AllClassesGetter.class);
@@ -138,7 +138,7 @@ public class AllClassesGetter {
   public static void processJavaClasses(PrefixMatcher prefixMatcher,
                                         Project project,
                                         GlobalSearchScope scope,
-                                        Processor<? super PsiClass> processor) {
+                                        Predicate<? super PsiClass> processor) {
     Set<String> names = new HashSet<>(10000);
     AllClassesSearchExecutor.processClassNames(project, scope, s -> {
       if (prefixMatcher.prefixMatches(s)) {

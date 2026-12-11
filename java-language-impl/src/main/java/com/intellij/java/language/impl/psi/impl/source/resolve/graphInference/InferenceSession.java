@@ -23,7 +23,6 @@ import com.intellij.java.language.psi.impl.source.resolve.graphInference.PsiPoly
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.*;
 import consulo.application.util.CachedValueProvider;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiModificationTracker;
@@ -45,6 +44,7 @@ import one.util.streamex.StreamEx;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -954,9 +954,9 @@ public class InferenceSession {
   private static boolean hasWildcardParameterization(InferenceVariable inferenceVariable, PsiClassType targetType) {
     if (!FunctionalInterfaceParameterizationUtil.isWildcardParameterized(targetType)) {
       List<PsiType> bounds = inferenceVariable.getBounds(InferenceBound.LOWER);
-      Processor<Pair<PsiType, PsiType>> differentParameterizationProcessor = new Processor<Pair<PsiType, PsiType>>() {
+      Predicate<Pair<PsiType, PsiType>> differentParameterizationProcessor = new Predicate<Pair<PsiType, PsiType>>() {
         @Override
-        public boolean process(Pair<PsiType, PsiType> pair) {
+        public boolean test(Pair<PsiType, PsiType> pair) {
           return pair.first == null || pair.second == null || !TypesDistinctProver.provablyDistinct(pair.first, pair.second);
         }
       };
@@ -2188,7 +2188,7 @@ public class InferenceSession {
     return s.substitute(type);
   }
 
-  public static PsiClass findParameterizationOfTheSameGenericClass(List<PsiType> upperBounds, Processor<Pair<PsiType, PsiType>> processor) {
+  public static PsiClass findParameterizationOfTheSameGenericClass(List<PsiType> upperBounds, Predicate<Pair<PsiType, PsiType>> processor) {
     for (int i = 0; i < upperBounds.size(); i++) {
       PsiType sBound = upperBounds.get(i);
       PsiClass sClass = PsiUtil.resolveClassInClassTypeOnly(sBound);
@@ -2213,7 +2213,7 @@ public class InferenceSession {
               PsiType sType = sSubstitutor.substitute(typeParameter);
               PsiType tType = tSubstitutor.substitute(typeParameter);
               Pair<PsiType, PsiType> typePair = Pair.create(sType, tType);
-              if (!processor.process(typePair)) {
+              if (!processor.test(typePair)) {
                 return gClass;
               }
             }

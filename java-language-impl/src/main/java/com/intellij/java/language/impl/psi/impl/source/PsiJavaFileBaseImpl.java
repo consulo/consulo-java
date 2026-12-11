@@ -37,7 +37,6 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.CachedValue;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.CachedValuesManager;
-import consulo.application.util.function.Processor;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
@@ -66,6 +65,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJavaFile {
     private static final Logger LOG = Logger.getInstance(PsiJavaFileBaseImpl.class);
@@ -590,7 +590,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         }
     }
 
-    private static class MyResolveCacheProcessor implements Processor<SymbolCollectingProcessor.ResultWithContext> {
+    private static class MyResolveCacheProcessor implements Predicate<SymbolCollectingProcessor.ResultWithContext> {
         private final PsiScopeProcessor myProcessor;
         private final ResolveState myState;
 
@@ -600,7 +600,7 @@ public abstract class PsiJavaFileBaseImpl extends PsiFileImpl implements PsiJava
         }
 
         @Override
-        public boolean process(SymbolCollectingProcessor.ResultWithContext result) {
+        public boolean test(SymbolCollectingProcessor.ResultWithContext result) {
             PsiElement context = result.getFileContext();
             myProcessor.handleEvent(JavaScopeProcessorEvent.SET_CURRENT_FILE_CONTEXT, context);
             PsiNamedElement element = result.getElement();

@@ -26,13 +26,13 @@ import consulo.usage.PsiElementUsageTarget;
 import consulo.usage.UsageTarget;
 import consulo.usage.UsageType;
 import consulo.usage.UsageTypeProviderEx;
-import consulo.application.util.function.Processor;
 
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Queue;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @author yole
@@ -122,9 +122,9 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
       if ((me1 = supers1Q.poll()) != null) {
         if (supers2.contains(me1)) return true;
         supers1.add(me1);
-        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me1, new Processor<PsiMethod>() {
+        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me1, new Predicate<PsiMethod>() {
           @Override
-          public boolean process(PsiMethod psiMethod) {
+          public boolean test(PsiMethod psiMethod) {
             supers1Q.add(psiMethod);
             return true;
           }
@@ -135,9 +135,9 @@ public class JavaUsageTypeProvider implements UsageTypeProviderEx {
       if ((me2 = supers2Q.poll()) != null) {
         if (supers1.contains(me2)) return true;
         supers2.add(me2);
-        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me2, new Processor<PsiMethod>() {
+        PsiSuperMethodImplUtil.processDirectSuperMethodsSmart(me2, new Predicate<PsiMethod>() {
           @Override
-          public boolean process(PsiMethod psiMethod) {
+          public boolean test(PsiMethod psiMethod) {
             supers2Q.add(psiMethod);
             return true;
           }

@@ -9,7 +9,6 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Application;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.document.RangeMarker;
 import consulo.language.editor.completion.lookup.LookupElement;
@@ -28,6 +27,8 @@ import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.Comparing;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * User: anna
@@ -92,7 +93,7 @@ int idx = ArrayUtil.find(names, paramName);
 PsiElement parent = getExpr().getParent();
     if (parent instanceof PsiExpressionStatement && parent.getLastChild() instanceof PsiErrorElement) {
       myExpr = ((PsiExpressionStatement)Application.get().runWriteAction(
-        (Computable<PsiElement>)() ->
+        (Supplier<PsiElement>)() ->
           parent.replace(JavaPsiFacade.getElementFactory(myProject).createStatementFromText(parent.getText() + ";", parent))
       )).getExpression();
       myEditor.getCaretModel().moveToOffset(myExpr.getTextRange().getStartOffset());

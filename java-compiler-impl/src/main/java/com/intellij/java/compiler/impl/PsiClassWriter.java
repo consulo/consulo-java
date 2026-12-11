@@ -20,7 +20,6 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.util.ClassUtil;
 import consulo.annotation.DeprecationInfo;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.content.bundle.Sdk;
 import consulo.internal.org.objectweb.asm.ClassWriter;
 import consulo.java.language.bundle.JavaSdkTypeUtil;
@@ -29,6 +28,8 @@ import consulo.language.psi.PsiManager;
 import consulo.language.util.ModuleUtilCore;
 import consulo.module.Module;
 import consulo.project.Project;
+
+import java.util.function.Supplier;
 
 /**
  * @author yole
@@ -56,8 +57,8 @@ public class PsiClassWriter extends ClassWriter
 
   protected String getCommonSuperClass(final String type1, final String type2) {
     //PsiManager.getInstance(myProject).findClass(type1.replace('/', '.').replace('$', '.'), myProject.getAllScope());
-    return ApplicationManager.getApplication().runReadAction(new Computable<String>() {
-      public String compute() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
+      public String get() {
         PsiManager manager = PsiManager.getInstance(myProject);
         PsiClass c = ClassUtil.findPsiClassByJVMName(manager, type1);
         if (c == null) {

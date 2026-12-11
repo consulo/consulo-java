@@ -20,7 +20,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.searches.SuperMethodsSearch;
 import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
-import consulo.application.util.function.Processor;
 import consulo.language.pattern.ElementPattern;
 import consulo.language.pattern.PatternCondition;
 import consulo.language.pattern.PatternConditionPlus;
@@ -30,6 +29,7 @@ import consulo.util.lang.Comparing;
 import consulo.util.lang.ref.Ref;
 
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * @author peter
@@ -108,9 +108,9 @@ public class PsiMethodPattern extends PsiMemberPattern<PsiMethod,PsiMethodPatter
       public boolean processValues(PsiMethod t, final ProcessingContext context, final BiPredicate<PsiClass, ProcessingContext> processor) {
         if (!processor.test(t.getContainingClass(), context)) return false;
         final Ref<Boolean> result = Ref.create(Boolean.TRUE);
-        SuperMethodsSearch.search(t, null, true, false).forEach(new Processor<MethodSignatureBackedByPsiMethod>() {
+        SuperMethodsSearch.search(t, null, true, false).forEach(new Predicate<MethodSignatureBackedByPsiMethod>() {
           @Override
-          public boolean process( MethodSignatureBackedByPsiMethod signature) {
+          public boolean test( MethodSignatureBackedByPsiMethod signature) {
             if (!processor.test(signature.getMethod().getContainingClass(), context)) {
               result.set(Boolean.FALSE);
               return false;

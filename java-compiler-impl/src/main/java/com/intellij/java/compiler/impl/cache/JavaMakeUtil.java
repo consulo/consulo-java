@@ -24,7 +24,6 @@ package com.intellij.java.compiler.impl.cache;
 import com.intellij.java.compiler.impl.classParsing.*;
 import com.intellij.java.compiler.impl.util.cls.ClsUtil;
 import com.intellij.java.language.psi.CommonClassNames;
-import consulo.application.util.function.Computable;
 import consulo.compiler.CacheCorruptedException;
 import consulo.compiler.ModuleCompilerPathsManager;
 import consulo.compiler.util.MakeUtil;
@@ -36,6 +35,8 @@ import consulo.platform.Platform;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 public class JavaMakeUtil extends MakeUtil {
   private static final Logger LOGGER = Logger.getInstance(JavaMakeUtil.class);
@@ -256,7 +257,7 @@ public class JavaMakeUtil extends MakeUtil {
   }
 
   public static String getModuleOutputDirPath( Module module) {
-    return module.getApplication().runReadAction((Computable<String>)() -> {
+    return module.getApplication().runReadAction((Supplier<String>)() -> {
       String url =
         ModuleCompilerPathsManager.getInstance(module).getCompilerOutputUrl(ProductionContentFolderTypeProvider.getInstance());
       if (url == null) {

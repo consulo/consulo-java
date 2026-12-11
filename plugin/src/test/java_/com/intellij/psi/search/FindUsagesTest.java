@@ -34,7 +34,6 @@ import com.intellij.testFramework.PsiTestUtil;
 import com.intellij.testFramework.fixtures.IdeaTestFixtureFactory;
 import com.intellij.testFramework.fixtures.TempDirTestFixture;
 import consulo.usage.UsageInfo;
-import consulo.application.util.function.Processor;
 import consulo.util.collection.primitive.ints.IntList;
 import consulo.util.collection.primitive.ints.IntLists;
 
@@ -42,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -159,9 +159,9 @@ public abstract class FindUsagesTest extends PsiTestCase{
       PsiClass bar = myJavaFacade.findClass("com.Foo.Bar", scope);
 
       final int[] count = {0};
-      Processor<UsageInfo> processor = new Processor<UsageInfo>() {
+      Predicate<UsageInfo> processor = new Predicate<UsageInfo>() {
         @Override
-        public boolean process(UsageInfo usageInfo) {
+        public boolean test(UsageInfo usageInfo) {
           int navigationOffset = usageInfo.getNavigationOffset();
           assertTrue(navigationOffset > 0);
           String textAfter = usageInfo.getFile().getText().substring(navigationOffset);

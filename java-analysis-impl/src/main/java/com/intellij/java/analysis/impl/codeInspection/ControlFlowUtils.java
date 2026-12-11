@@ -41,7 +41,8 @@ import com.intellij.java.language.psi.PsiAnonymousClass;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiExpressionList;
 import com.intellij.java.language.psi.PsiLambdaExpression;
-import consulo.application.util.function.Processor;
+
+import java.util.function.Predicate;
 
 public class ControlFlowUtils {
 
@@ -1174,7 +1175,7 @@ public class ControlFlowUtils {
    * @param processor the processor to be used for element processing
    */
   public static void processElementsInCurrentScope(PsiElement context,
-                                                   Processor<? super PsiElement> processor) {
+                                                   Predicate<? super PsiElement> processor) {
     class Visitor extends JavaRecursiveElementWalkingVisitor {
       boolean stop = false;
 
@@ -1188,7 +1189,7 @@ public class ControlFlowUtils {
             return;
           }
         }
-        stop = !processor.process(psiElement);
+        stop = !processor.test(psiElement);
         if (stop) {
           return;
         }

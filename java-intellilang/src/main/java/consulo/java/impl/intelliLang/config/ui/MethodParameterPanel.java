@@ -21,7 +21,6 @@ import com.intellij.java.language.util.TreeClassChooser;
 import com.intellij.java.language.util.TreeClassChooserFactory;
 import consulo.application.AllIcons;
 import consulo.application.Application;
-import consulo.application.util.function.Computable;
 import consulo.dataContext.DataSink;
 import consulo.dataContext.UiDataProvider;
 import consulo.document.Document;
@@ -66,6 +65,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.*;
+import java.util.function.Supplier;
 
 public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameterInjection> {
 
@@ -271,7 +271,7 @@ public class MethodParameterPanel extends AbstractInjectionPanel<MethodParameter
 
 
     protected void apply( MethodParameterInjection other) {
-        boolean applyMethods = Application.get().runReadAction((Computable<Boolean>) () -> {
+        boolean applyMethods = Application.get().runReadAction((Supplier<Boolean>) () -> {
             other.setClassName(getClassName());
             return getClassType() != null;
         });

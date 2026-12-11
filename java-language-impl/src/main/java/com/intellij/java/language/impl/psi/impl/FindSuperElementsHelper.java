@@ -22,13 +22,13 @@ import com.intellij.java.language.psi.util.PsiSuperMethodUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiAnchor;
 import consulo.language.psi.PsiElement;
 import consulo.util.collection.MultiMap;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public class FindSuperElementsHelper {
   public static PsiElement[] findSuperElements(PsiElement element) {
@@ -115,7 +115,7 @@ public class FindSuperElementsHelper {
     }
   }
 
-  private static class SiblingInheritorSearcher implements Processor<PsiClass> {
+  private static class SiblingInheritorSearcher implements Predicate<PsiClass> {
     private final PsiClass myContainingClass;
     private final Set<PsiMethod> myRemainingMethods;
     private final Map<PsiMethod, SiblingInfo> myResult = new HashMap<>();
@@ -128,7 +128,7 @@ public class FindSuperElementsHelper {
     }
 
     @Override
-    public boolean process(PsiClass inheritor) {
+    public boolean test(PsiClass inheritor) {
       ProgressManager.checkCanceled();
       for (PsiClassType interfaceType : inheritor.getImplementsListTypes()) {
         ProgressManager.checkCanceled();

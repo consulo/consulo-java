@@ -17,6 +17,7 @@ package com.intellij.java.impl.spi.psi;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
 import consulo.language.ast.ASTNode;
@@ -25,7 +26,6 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.util.ClassUtil;
 import consulo.util.collection.ArrayUtil;
-import consulo.application.util.function.Processor;
 
 /**
  * User: anna
@@ -41,9 +41,9 @@ public class SPIClassProviderReferenceElement extends SPIPackageOrClassReference
     PsiClass superProvider = JavaPsiFacade.getInstance(getProject()).findClass(name, getResolveScope());
     if (superProvider != null) {
       final List<Object> result = new ArrayList<Object>();
-      ClassInheritorsSearch.search(superProvider).forEach(new Processor<PsiClass>() {
+      ClassInheritorsSearch.search(superProvider).forEach(new Predicate<PsiClass>() {
         @Override
-        public boolean process(PsiClass psiClass) {
+        public boolean test(PsiClass psiClass) {
           String jvmClassName = ClassUtil.getJVMClassName(psiClass);
           if (jvmClassName != null) {
             result.add(LookupElementBuilder.create(psiClass, jvmClassName));

@@ -22,7 +22,6 @@ import com.intellij.java.language.psi.JavaDirectoryService;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaPackage;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.fileChooser.FileChooserDescriptor;
 import consulo.fileChooser.FileChooserDescriptorFactory;
 import consulo.fileChooser.FileChooserFactory;
@@ -55,6 +54,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * @author ven
@@ -169,8 +169,8 @@ public class MoveClassesOrPackagesToNewDirectoryDialog extends DialogWrapper {
   protected void doOKAction() {
     final String path = FileUtil.toSystemIndependentName(myDestDirectoryField.getText());
     final Project project = myDirectory.getProject();
-    PsiDirectory directory = ApplicationManager.getApplication().runWriteAction(new Computable<PsiDirectory>() {
-      public PsiDirectory compute() {
+    PsiDirectory directory = ApplicationManager.getApplication().runWriteAction(new Supplier<PsiDirectory>() {
+      public PsiDirectory get() {
         try {
           return DirectoryUtil.mkdirs(PsiManager.getInstance(project), path);
         }

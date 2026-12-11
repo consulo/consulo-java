@@ -24,13 +24,14 @@ import com.intellij.java.debugger.impl.engine.evaluation.EvaluationContextImpl;
 import com.intellij.java.debugger.impl.engine.events.DebuggerContextCommandImpl;
 import consulo.application.ApplicationManager;
 import consulo.application.progress.ProgressIndicator;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.component.ProcessCanceledException;
 import consulo.language.editor.hint.HintManager;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * @author lex
@@ -59,8 +60,8 @@ public abstract class EditorEvaluationCommand<T> extends DebuggerContextCommandI
     protected abstract T evaluate(EvaluationContextImpl evaluationContext) throws EvaluateException;
 
     public T evaluate() throws EvaluateException {
-        myProgressIndicator.setText(DebuggerBundle.message("progress.evaluating", ApplicationManager.getApplication().runReadAction(new Computable<String>() {
-            public String compute() {
+        myProgressIndicator.setText(DebuggerBundle.message("progress.evaluating", ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
+            public String get() {
                 return myElement.getText();
             }
         })));

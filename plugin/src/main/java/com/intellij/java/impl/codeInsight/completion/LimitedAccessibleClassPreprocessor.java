@@ -20,28 +20,28 @@ import com.intellij.java.language.impl.psi.impl.source.tree.java.PsiReferenceExp
 import com.intellij.java.language.psi.PsiClass;
 import consulo.application.util.registry.Registry;
 import consulo.language.psi.PsiElement;
-import consulo.application.util.function.Processor;
 import consulo.logging.Logger;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * @author peter
  */
-class LimitedAccessibleClassPreprocessor implements Processor<PsiClass> {
+class LimitedAccessibleClassPreprocessor implements Predicate<PsiClass> {
   private static final Logger LOG = Logger.getInstance(LimitedAccessibleClassPreprocessor.class);
   private final PsiElement myContext;
   private final CompletionParameters myParameters;
   private final boolean myFilterByScope;
-  private final Processor<? super PsiClass> myProcessor;
+  private final Predicate<? super PsiClass> myProcessor;
   private final int myLimit = Registry.intValue("ide.completion.variant.limit");
   private int myCount;
   private final Set<String> myQNames = new HashSet<>();
   private final boolean myPkgContext;
   private final String myPackagePrefix;
 
-  LimitedAccessibleClassPreprocessor(CompletionParameters parameters, boolean filterByScope, Processor<? super PsiClass> processor) {
+  LimitedAccessibleClassPreprocessor(CompletionParameters parameters, boolean filterByScope, Predicate<? super PsiClass> processor) {
     myContext = parameters.getPosition();
     myParameters = parameters;
     myFilterByScope = filterByScope;
@@ -66,7 +66,7 @@ class LimitedAccessibleClassPreprocessor implements Processor<PsiClass> {
   }
 
   @Override
-  public boolean process(PsiClass psiClass) {
+  public boolean test(PsiClass psiClass) {
     if (myParameters.getInvocationCount() < 2) {
       if (PsiReferenceExpressionImpl.seemsScrambled(psiClass)) {
         return true;
@@ -84,7 +84,7 @@ class LimitedAccessibleClassPreprocessor implements Processor<PsiClass> {
         LOG.debug("Processing class " + qName);
       }
       if (qName != null && qName.startsWith(myPackagePrefix) && myQNames.add(qName)) {
-        if (!myProcessor.process(psiClass)) {
+        if (!myProcessor.test(psiClass)) {
           return false;
         }
         if (++myCount > myLimit) {

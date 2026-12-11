@@ -19,7 +19,6 @@ import com.intellij.java.impl.ig.BaseGlobalInspection;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.application.Application;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.content.ContentIterator;
 import consulo.content.scope.SearchScope;
 import consulo.deadCodeNotWorking.impl.SingleCheckboxOptionsPanel;
@@ -95,9 +94,9 @@ public abstract class EmptyDirectoryInspection extends BaseGlobalInspection {
         }
         Application application = ApplicationManager.getApplication();
         PsiDirectory directory = application.runReadAction(
-          new Computable<PsiDirectory>() {
+          new Supplier<PsiDirectory>() {
             @Override
-            public PsiDirectory compute() {
+            public PsiDirectory get() {
               return psiManager.findDirectory(fileOrDir);
             }
           });

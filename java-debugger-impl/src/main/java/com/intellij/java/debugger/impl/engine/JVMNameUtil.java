@@ -26,7 +26,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.intellij.java.language.util.JavaAnonymousClassesHelper;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.component.ProcessCanceledException;
 import consulo.internal.com.sun.jdi.ReferenceType;
 import consulo.language.psi.PsiElement;
@@ -40,6 +39,7 @@ import consulo.util.lang.ref.Ref;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * User: lex
@@ -271,9 +271,9 @@ public class JVMNameUtil
 			// If there are more than one available, try to match by name
 			if(allClasses.size() > 1)
 			{
-				String name = ApplicationManager.getApplication().runReadAction(new Computable<String>()
+				String name = ApplicationManager.getApplication().runReadAction(new Supplier<String>()
 				{
-					public String compute()
+					public String get()
 					{
 						return getClassVMName(getClassAt(mySourcePosition));
 					}
@@ -296,9 +296,9 @@ public class JVMNameUtil
 
 		public String getDisplayName(final DebugProcessImpl debugProcess)
 		{
-			return ApplicationManager.getApplication().runReadAction(new Computable<String>()
+			return ApplicationManager.getApplication().runReadAction(new Supplier<String>()
 			{
-				public String compute()
+				public String get()
 				{
 					return getSourcePositionClassDisplayName(debugProcess, mySourcePosition);
 				}

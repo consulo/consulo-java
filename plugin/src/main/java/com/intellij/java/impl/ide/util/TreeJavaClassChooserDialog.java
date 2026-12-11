@@ -23,7 +23,6 @@ import com.intellij.java.language.psi.search.PsiShortNamesCache;
 import com.intellij.java.language.util.ClassFilter;
 import com.intellij.java.language.util.TreeClassChooser;
 import consulo.application.Application;
-import consulo.application.util.function.Computable;
 import consulo.application.util.query.Query;
 import consulo.ide.impl.idea.ide.util.AbstractTreeClassChooserDialog;
 import consulo.language.editor.ui.TreeClassInheritorsProvider;
@@ -39,6 +38,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * @author traff
@@ -98,7 +98,7 @@ public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<P
     if (classFilter == null) {
       return null;
     } else {
-      return element -> Application.get().runReadAction((Computable<Boolean>)() -> classFilter.isAccepted(element));
+      return element -> Application.get().runReadAction((Supplier<Boolean>)() -> classFilter.isAccepted(element));
     }
   }
 

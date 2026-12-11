@@ -21,7 +21,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.DocumentMarkupModel;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.markup.HighlighterTargetArea;
@@ -47,6 +46,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * User: anna
@@ -114,9 +114,9 @@ public class InplaceIntroduceParameterPopup extends AbstractJavaInplaceIntroduce
   @Override
   protected PsiVariable createFieldToStartTemplateOn(final String[] names, final PsiType defaultType) {
     final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myMethod.getProject());
-    return ApplicationManager.getApplication().runWriteAction(new Computable<PsiParameter>() {
+    return ApplicationManager.getApplication().runWriteAction(new Supplier<PsiParameter>() {
       @Override
-      public PsiParameter compute() {
+      public PsiParameter get() {
         //noinspection UnnecessaryFinalOnLocalVariableOrParameter
 String name = getInputName() != null ? getInputName() : names[0];
         //noinspection UnnecessaryFinalOnLocalVariableOrParameter

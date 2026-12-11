@@ -162,8 +162,8 @@ public class PsiShortNamesCacheImpl implements PsiShortNameProvider {
             PsiMethod.class,
             new CommonProcessors.CollectProcessor<>(methods) {
                 @Override
-                public boolean process(PsiMethod method) {
-                    return methods.size() != maxCount && super.process(method);
+                public boolean test(PsiMethod method) {
+                    return methods.size() != maxCount && super.test(method);
                 }
             }
         );
@@ -205,8 +205,8 @@ public class PsiShortNamesCacheImpl implements PsiShortNameProvider {
             PsiField.class,
             new CommonProcessors.CollectProcessor<>(methods) {
                 @Override
-                public boolean process(PsiField method) {
-                    return methods.size() != maxCount && super.process(method);
+                public boolean test(PsiField method) {
+                    return methods.size() != maxCount && super.test(method);
                 }
             }
         );

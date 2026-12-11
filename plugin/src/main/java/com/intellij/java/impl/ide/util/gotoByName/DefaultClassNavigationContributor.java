@@ -19,7 +19,6 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.search.PsiShortNamesCache;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.function.CommonProcessors;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.ide.navigation.GotoClassOrTypeContributor;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -34,6 +33,7 @@ import consulo.util.collection.ArrayUtil;
 
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
+import java.util.function.Predicate;
 
 @ExtensionImpl
 public class DefaultClassNavigationContributor implements GotoClassOrTypeContributor {
@@ -89,13 +89,13 @@ public class DefaultClassNavigationContributor implements GotoClassOrTypeContrib
   }
 
   @Override
-  public void processNames(Processor<String> processor, SearchScope scope, @Nullable IdFilter filter) {
+  public void processNames(Predicate<String> processor, SearchScope scope, @Nullable IdFilter filter) {
     PsiShortNamesCache.getInstance(((ProjectAwareSearchScope) scope).getProject()).processAllClassNames(processor, (GlobalSearchScope) scope, filter);
   }
 
   @Override
   public void processElementsWithName(String name,
-                                      Processor<NavigationItem> processor,
+                                      Predicate<NavigationItem> processor,
                                       FindSymbolParameters parameters) {
     PsiShortNamesCache.getInstance(parameters.getProject()).processClassesWithName(name, processor, (GlobalSearchScope) parameters.getSearchScope(), parameters.getIdFilter());
   }

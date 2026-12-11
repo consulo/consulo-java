@@ -23,7 +23,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeInferencePolicy;
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.util.collection.ArrayUtil;
@@ -31,6 +30,7 @@ import consulo.util.lang.Pair;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * User: anna
@@ -132,10 +132,10 @@ public class ProcessCandidateParameterTypeInferencePolicy extends DefaultParamet
 			if(parameter != null)
 			{
 				final PsiParameter finalParameter = parameter;
-				PsiType type = PsiResolveHelper.ourGuard.doPreventingRecursion(innerMethodCall, true, new Computable<PsiType>()
+				PsiType type = PsiResolveHelper.ourGuard.doPreventingRecursion(innerMethodCall, true, new Supplier<PsiType>()
 				{
 					@Override
-					public PsiType compute()
+					public PsiType get()
 					{
 						return substitutor.substitute(finalParameter.getType());
 					}

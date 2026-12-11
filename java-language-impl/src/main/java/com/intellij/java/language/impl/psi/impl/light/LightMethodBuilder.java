@@ -23,7 +23,7 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.MethodSignature;
 import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
-import consulo.application.util.function.Computable;
+import consulo.application.util.NotNullLazyValue;
 import consulo.content.scope.SearchScope;
 import consulo.language.Language;
 import consulo.language.impl.psi.LightElement;
@@ -38,13 +38,14 @@ import consulo.navigation.ItemPresentationProvider;
 import org.jspecify.annotations.Nullable;
 import javax.swing.*;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * @author peter
  */
 public class LightMethodBuilder extends LightElement implements PsiMethod, OriginInfoAwareElement {
   private final String myName;
-  private Computable<PsiType> myReturnType;
+  private Supplier<PsiType> myReturnType;
   private final PsiModifierList myModifierList;
   private PsiParameterList myParameterList;
   private PsiTypeParameterList myTypeParameterList;
@@ -173,25 +174,22 @@ public class LightMethodBuilder extends LightElement implements PsiMethod, Origi
 
   @Override
   public PsiType getReturnType() {
-    return myReturnType == null ? null : myReturnType.compute();
+    return myReturnType == null ? null : myReturnType.get();
   }
 
-  public LightMethodBuilder setMethodReturnType(Computable<PsiType> returnType) {
+  public LightMethodBuilder setMethodReturnType(Supplier<PsiType> returnType) {
     myReturnType = returnType;
     return this;
   }
 
   public LightMethodBuilder setMethodReturnType(PsiType returnType) {
-    return setMethodReturnType(new Computable.PredefinedValueComputable<PsiType>(returnType));
+    return setMethodReturnType(() -> returnType);
   }
 
   public LightMethodBuilder setMethodReturnType(final String returnType) {
-    return setMethodReturnType(new Computable.NotNullCachedComputable<PsiType>() {
-      @Override
-      protected PsiType internalCompute() {
-        return JavaPsiFacade.getInstance(getManager().getProject()).getElementFactory().createTypeByFQClassName(returnType, getResolveScope());
-      }
-    });
+    return setMethodReturnType(NotNullLazyValue.createValue(
+      () -> JavaPsiFacade.getInstance(getManager().getProject()).getElementFactory().createTypeByFQClassName(returnType, getResolveScope())
+    ));
   }
 
   @Override

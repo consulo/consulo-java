@@ -26,7 +26,6 @@ import com.intellij.java.language.psi.util.ClassUtil;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.language.editor.impl.inspection.reference.RefElementImpl;
 import consulo.language.editor.inspection.reference.RefManager;
 import consulo.language.editor.inspection.reference.RefVisitor;
@@ -35,6 +34,8 @@ import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
 
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * @author max
@@ -169,9 +170,9 @@ public class RefFieldImpl extends RefJavaElementImpl implements RefField {
 
   @Override
   public String getExternalName() {
-    return ApplicationManager.getApplication().runReadAction(new Computable<String>() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
       @Override
-      public String compute() {
+      public String get() {
         PsiField psiField = getElement();
         return psiField != null ? PsiFormatUtil.getExternalName(psiField) : null;
       }

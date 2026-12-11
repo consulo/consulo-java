@@ -17,7 +17,6 @@ package com.intellij.java.impl.util.xml.converters;
 
 import com.intellij.java.language.psi.*;
 import consulo.application.util.function.CommonProcessors;
-import consulo.application.util.function.Processor;
 import consulo.ide.localize.IdeLocalize;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
@@ -32,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * @author peter
@@ -94,11 +94,11 @@ public abstract class AbstractMethodResolveConverter<ParentType extends DomEleme
   }
 
   @SuppressWarnings({"WeakerAccess"})
-  protected void processMethods(ConvertContext context, Processor<PsiMethod> processor, Function<PsiClass, PsiMethod[]> methodGetter) {
+  protected void processMethods(ConvertContext context, Predicate<PsiMethod> processor, Function<PsiClass, PsiMethod[]> methodGetter) {
     for (PsiClass psiClass : getPsiClasses(getParent(context), context)) {
       if (psiClass != null) {
         for (PsiMethod psiMethod : methodGetter.apply(psiClass)) {
-          if (!processor.process(psiMethod)) {
+          if (!processor.test(psiMethod)) {
             return;
           }
         }
@@ -108,7 +108,7 @@ public abstract class AbstractMethodResolveConverter<ParentType extends DomEleme
 
   public Collection<? extends PsiMethod> getVariants(ConvertContext context) {
     LinkedHashSet<PsiMethod> methodList = new LinkedHashSet<>();
-    Processor<PsiMethod> processor = CommonProcessors.notNullProcessor(new CommonProcessors.CollectProcessor<>(methodList));
+    Predicate<PsiMethod> processor = CommonProcessors.notNullProcessor(new CommonProcessors.CollectProcessor<>(methodList));
     processMethods(context, processor, s -> {
       List<PsiMethod> list = ContainerUtil.findAll(getVariants(s), object -> acceptMethod(object, context));
       return list.toArray(new PsiMethod[list.size()]);

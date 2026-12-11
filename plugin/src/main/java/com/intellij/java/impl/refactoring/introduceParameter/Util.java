@@ -34,7 +34,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.impl.refactoring.introduceField.ElementToWorkOn;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.ArrayUtil;
-import consulo.application.util.function.Processor;
 import consulo.util.collection.primitive.ints.IntList;
 import consulo.util.collection.primitive.ints.IntLists;
 import consulo.util.collection.primitive.ints.IntSet;
@@ -43,6 +42,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.PrimitiveIterator;
+import java.util.function.Predicate;
 
 public class Util {
 
@@ -144,8 +144,8 @@ public class Util {
         PsiParameter[] psiParameters = psiMethod.getParameterList().getParameters();
         if (paramNum >= psiParameters.length) continue;
         PsiParameter parameter = psiParameters[paramNum];
-        if (!ReferencesSearch.search(parameter, parameter.getResolveScope(), false).forEach(new Processor<PsiReference>() {
-          public boolean process(PsiReference reference) {
+        if (!ReferencesSearch.search(parameter, parameter.getResolveScope(), false).forEach(new Predicate<PsiReference>() {
+          public boolean test(PsiReference reference) {
             PsiElement element = reference.getElement();
             boolean stillCanBeRemoved = false;
             if (element != null) {

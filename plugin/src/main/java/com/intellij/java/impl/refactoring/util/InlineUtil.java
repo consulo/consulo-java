@@ -23,7 +23,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.RedundantCastUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -37,6 +36,7 @@ import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author ven
@@ -281,15 +281,13 @@ public class InlineUtil {
     final List<PsiReference> nonTailCallUsages = Collections.synchronizedList(new ArrayList<PsiReference>());
     boolean result = ProgressManager.getInstance().runProcessWithProgressSynchronously(new Runnable() {
       public void run() {
-        ReferencesSearch.search(method).forEach(new Processor<PsiReference>() {
-          public boolean process(PsiReference psiReference) {
-            ProgressManager.checkCanceled();
-            if (getTailCallType(psiReference) == TailCallType.None) {
-              nonTailCallUsages.add(psiReference);
-              return false;
-            }
-            return true;
+        ReferencesSearch.search(method).forEach(psiReference -> {
+          ProgressManager.checkCanceled();
+          if (getTailCallType(psiReference) == TailCallType.None) {
+            nonTailCallUsages.add(psiReference);
+            return false;
           }
+          return true;
         });
       }
     }, RefactoringLocalize.inlineMethodCheckingTailCallsProgress().get(), true, method.getProject());

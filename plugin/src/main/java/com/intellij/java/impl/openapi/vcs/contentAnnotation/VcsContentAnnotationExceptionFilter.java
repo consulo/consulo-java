@@ -22,7 +22,6 @@ import com.intellij.java.language.psi.PsiCallExpression;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
 import consulo.application.Application;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.DefaultLanguageHighlighterColors;
 import consulo.colorScheme.EditorColorsManager;
 import consulo.colorScheme.EditorColorsScheme;
@@ -198,7 +197,7 @@ public class VcsContentAnnotationExceptionFilter implements Filter, FilterMixin 
     public boolean isRangeChangedLocally(VirtualFile vf, Document document, TextRange range) {
       UpToDateLineNumberProvider provider = getProvider(vf, document);
       return myProject.getApplication()
-        .runReadAction((Computable<Boolean>)() -> provider.isRangeChanged(range.getStartOffset(), range.getEndOffset()));
+        .runReadAction((Supplier<Boolean>)() -> provider.isRangeChanged(range.getStartOffset(), range.getEndOffset()));
     }
 
     public TextRange getCorrectedRange(VirtualFile vf, Document document, TextRange range) {
@@ -206,7 +205,7 @@ public class VcsContentAnnotationExceptionFilter implements Filter, FilterMixin 
       if (provider == null) {
         return range;
       }
-      return myProject.getApplication().runReadAction((Computable<TextRange>)()-> new TextRange(
+      return myProject.getApplication().runReadAction((Supplier<TextRange>)()-> new TextRange(
         provider.getLineNumber(range.getStartOffset()),
         provider.getLineNumber(range.getEndOffset()))
       );

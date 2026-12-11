@@ -26,7 +26,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.language.ast.ASTNode;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiElementVisitor;
 import consulo.language.psi.resolve.ResolveState;
@@ -35,6 +34,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 
 import org.jspecify.annotations.Nullable;
 import java.util.Map;
+import java.util.function.Supplier;
 
 public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpressionStub<PsiLambdaExpression>> implements PsiLambdaExpression {
   private static final ControlFlowPolicy ourPolicy = new ControlFlowPolicy() {
@@ -98,9 +98,9 @@ public class PsiLambdaExpressionImpl extends JavaStubPsiElement<FunctionalExpres
   public boolean isValueCompatible() {
     //it could be called when functional type of lambda expression is not yet defined (during lambda expression compatibility constraint reduction)
     //thus inferred results for calls inside could be wrong and should not be cached
-    Boolean result = MethodCandidateInfo.ourOverloadGuard.doPreventingRecursion(this, false, new Computable<Boolean>() {
+    Boolean result = MethodCandidateInfo.ourOverloadGuard.doPreventingRecursion(this, false, new Supplier<Boolean>() {
       @Override
-      public Boolean compute() {
+      public Boolean get() {
         return isValueCompatibleNoCache();
       }
     });

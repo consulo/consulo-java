@@ -20,7 +20,6 @@ import com.intellij.java.language.codeInsight.TestFrameworks;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationPropertiesComponent;
-import consulo.application.util.function.Processor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
@@ -36,6 +35,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.util.function.Predicate;
 
 /**
  * User: anna
@@ -114,15 +114,12 @@ public abstract class IntroduceFieldCentralPanel {
     if (refElement instanceof PsiField && hasSetUpChoice()) {
       PsiMethod setUpMethod = TestFrameworks.getInstance().findSetUpMethod(((PsiField)refElement).getContainingClass());
       if (setUpMethod != null) {
-        Processor<PsiReference> initializerSearcher = new Processor<PsiReference>() {
-          @Override
-          public boolean process(PsiReference reference) {
-            PsiElement referenceElement = reference.getElement();
-            if (referenceElement instanceof PsiExpression) {
-              return !PsiUtil.isAccessedForWriting((PsiExpression)referenceElement);
-            }
-            return true;
+        Predicate<PsiReference> initializerSearcher = reference -> {
+          PsiElement referenceElement = reference.getElement();
+          if (referenceElement instanceof PsiExpression) {
+            return !PsiUtil.isAccessedForWriting((PsiExpression)referenceElement);
           }
+          return true;
         };
         if (!ReferencesSearch.search(refElement, new LocalSearchScope(setUpMethod)).forEach(initializerSearcher)) {
           return true;

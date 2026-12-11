@@ -20,7 +20,6 @@ import com.intellij.java.indexing.search.searches.OverridingMethodsSearch;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.MethodSignatureUtil;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
@@ -31,13 +30,14 @@ import consulo.util.lang.Pair;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author cdr
  */
 public class SliceForwardUtil {
   public static boolean processUsagesFlownFromThe(PsiElement element,
-                                                  final Processor<SliceUsage> processor,
+                                                  final Predicate<SliceUsage> processor,
                                                   final SliceUsage parent) {
     Pair<PsiElement, PsiSubstitutor> pair = getAssignmentTarget(element, parent);
     if (pair != null) {
@@ -50,26 +50,23 @@ public class SliceForwardUtil {
           final PsiMethod method = (PsiMethod) declarationScope;
           final int parameterIndex = method.getParameterList().getParameterIndex(parameter);
 
-          Processor<PsiMethod> myProcessor = new Processor<PsiMethod>() {
-            @Override
-            public boolean process(PsiMethod override) {
-              if (!parent.getScope().contains(override)) {
-                return true;
-              }
-              PsiSubstitutor superSubstitutor = method == override ? substitutor : MethodSignatureUtil
-                  .getSuperMethodSignatureSubstitutor(method.getSignature(substitutor), override.getSignature(substitutor));
-
-              PsiParameter[] parameters = override.getParameterList().getParameters();
-              if (parameters.length <= parameterIndex) {
-                return true;
-              }
-              PsiParameter actualParam = parameters[parameterIndex];
-
-              SliceUsage usage = SliceUtil.createSliceUsage(actualParam, parent, superSubstitutor, parent.indexNesting, "");
-              return processor.process(usage);
+          Predicate<PsiMethod> myProcessor = override -> {
+            if (!parent.getScope().contains(override)) {
+              return true;
             }
+            PsiSubstitutor superSubstitutor = method == override ? substitutor : MethodSignatureUtil
+                .getSuperMethodSignatureSubstitutor(method.getSignature(substitutor), override.getSignature(substitutor));
+
+            PsiParameter[] parameters = override.getParameterList().getParameters();
+            if (parameters.length <= parameterIndex) {
+              return true;
+            }
+            PsiParameter actualParam = parameters[parameterIndex];
+
+            SliceUsage usage = SliceUtil.createSliceUsage(actualParam, parent, superSubstitutor, parent.indexNesting, "");
+            return processor.test(usage);
           };
-          if (!myProcessor.process(method)) {
+          if (!myProcessor.test(method)) {
             return false;
           }
           return OverridingMethodsSearch.search(method, parent.getScope().toSearchScope(), true).forEach(myProcessor);
@@ -77,7 +74,7 @@ public class SliceForwardUtil {
       }
 
       SliceUsage usage = SliceUtil.createSliceUsage(target, parent, parent.getSubstitutor(), parent.indexNesting, "");
-      return processor.process(usage);
+      return processor.test(usage);
     }
 
     if (element instanceof PsiReferenceExpression) {
@@ -101,7 +98,7 @@ public class SliceForwardUtil {
   private static boolean processAssignedFrom(PsiElement from,
                                              PsiElement context,
                                              final SliceUsage parent,
-                                             final Processor<SliceUsage> processor) {
+                                             final Predicate<SliceUsage> processor) {
     if (from instanceof PsiLocalVariable) {
       return searchReferencesAndProcessAssignmentTarget(from, context, parent, processor);
     }
@@ -126,13 +123,10 @@ public class SliceForwardUtil {
         final Set<PsiMethod> implementors = new HashSet<PsiMethod>(superMethods);
         for (PsiMethod superMethod : superMethods) {
           ProgressManager.checkCanceled();
-          if (!OverridingMethodsSearch.search(superMethod, parent.getScope().toSearchScope(), true).forEach(new Processor<PsiMethod>() {
-            @Override
-            public boolean process(PsiMethod sub) {
-              ProgressManager.checkCanceled();
-              implementors.add(sub);
-              return true;
-            }
+          if (!OverridingMethodsSearch.search(superMethod, parent.getScope().toSearchScope(), true).forEach(sub -> {
+            ProgressManager.checkCanceled();
+            implementors.add(sub);
+            return true;
           })) {
             return false;
           }
@@ -174,19 +168,16 @@ public class SliceForwardUtil {
       superMethods.add(method);
       final Set<PsiReference> processed = new HashSet<PsiReference>(); //usages of super method and overridden method can overlap
       for (PsiMethod containingMethod : superMethods) {
-        if (!MethodReferencesSearch.search(containingMethod, parent.getScope().toSearchScope(), true).forEach(new Processor<PsiReference>() {
-          @Override
-          public boolean process(PsiReference reference) {
-            ProgressManager.checkCanceled();
-            synchronized (processed) {
-              if (!processed.add(reference)) {
-                return true;
-              }
+        if (!MethodReferencesSearch.search(containingMethod, parent.getScope().toSearchScope(), true).forEach(reference -> {
+          ProgressManager.checkCanceled();
+          synchronized (processed) {
+            if (!processed.add(reference)) {
+              return true;
             }
-            PsiElement element = reference.getElement().getParent();
-
-            return processAssignmentTarget(element, parent, processor);
           }
+          PsiElement element = reference.getElement().getParent();
+
+          return processAssignmentTarget(element, parent, processor);
         })) {
           return false;
         }
@@ -198,20 +189,17 @@ public class SliceForwardUtil {
   private static boolean searchReferencesAndProcessAssignmentTarget(PsiElement element,
                                                                     @Nullable final PsiElement context,
                                                                     final SliceUsage parent,
-                                                                    final Processor<SliceUsage> processor) {
-    return ReferencesSearch.search(element).forEach(new Processor<PsiReference>() {
-      @Override
-      public boolean process(PsiReference reference) {
-        PsiElement element = reference.getElement();
-        if (context != null && element.getTextOffset() < context.getTextOffset()) {
-          return true;
-        }
-        return processAssignmentTarget(element, parent, processor);
+                                                                    final Predicate<SliceUsage> processor) {
+    return ReferencesSearch.search(element).forEach(reference -> {
+      PsiElement element1 = reference.getElement();
+      if (context != null && element1.getTextOffset() < context.getTextOffset()) {
+        return true;
       }
+      return processAssignmentTarget(element1, parent, processor);
     });
   }
 
-  private static boolean processAssignmentTarget(PsiElement element, SliceUsage parent, Processor<SliceUsage> processor) {
+  private static boolean processAssignmentTarget(PsiElement element, SliceUsage parent, Predicate<SliceUsage> processor) {
     if (!parent.params.scope.contains(element)) {
       return true;
     }
@@ -221,11 +209,11 @@ public class SliceForwardUtil {
     Pair<PsiElement, PsiSubstitutor> pair = getAssignmentTarget(element, parent);
     if (pair != null) {
       SliceUsage usage = SliceUtil.createSliceUsage(element, parent, pair.getSecond(), parent.indexNesting, "");
-      return processor.process(usage);
+      return processor.test(usage);
     }
     if (parent.params.showInstanceDereferences && isDereferenced(element)) {
       SliceUsage usage = new SliceDereferenceUsage(element.getParent(), parent, parent.getSubstitutor());
-      return processor.process(usage);
+      return processor.test(usage);
     }
     return true;
   }

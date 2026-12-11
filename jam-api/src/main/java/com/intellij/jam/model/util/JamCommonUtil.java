@@ -35,7 +35,6 @@ import consulo.application.progress.ProgressManager;
 import consulo.application.util.CachedValue;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.CachedValuesManager;
-import consulo.application.util.function.Processor;
 import consulo.dataContext.DataContext;
 import consulo.java.jam.util.JamCommonService;
 import consulo.language.editor.util.PsiUtilBase;
@@ -73,6 +72,7 @@ import org.jspecify.annotations.Nullable;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Target;
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -129,11 +129,11 @@ public class JamCommonUtil {
   public static boolean processSuperClassList(
     @Nullable PsiClass firstClass,
     Collection<PsiClass> supers,
-    Processor<PsiClass> processor
+    Predicate<PsiClass> processor
   ) {
     for (PsiClass curClass = firstClass; curClass != null && !CommonClassNames.JAVA_LANG_OBJECT.equals(curClass.getQualifiedName()) && !supers.contains(curClass); curClass = curClass.getSuperClass()) {
       ProgressManager.checkCanceled();
-      if (!processor.process(curClass)) {
+      if (!processor.test(curClass)) {
         return false;
       }
       supers.add(curClass);
@@ -563,7 +563,7 @@ public class JamCommonUtil {
     String annotationClass,
     PsiManager psiManager,
     GlobalSearchScope scope,
-    Processor<T> processor
+    Predicate<T> processor
   ) {
     PsiClass aClass = JavaPsiFacade.getInstance(psiManager.getProject())
       .findClass(annotationClass, GlobalSearchScope.allScope(psiManager.getProject()));
@@ -575,18 +575,18 @@ public class JamCommonUtil {
   public static boolean processObjectArrayValue(
     PsiAnnotation annotation,
     String attributeName,
-    Processor<PsiAnnotationMemberValue> processor
+    Predicate<PsiAnnotationMemberValue> processor
   ) {
     if (annotation != null) {
       PsiAnnotationMemberValue memberValue = annotation.findAttributeValue(attributeName);
       if (memberValue instanceof PsiArrayInitializerMemberValue arrayValue) {
         for (PsiAnnotationMemberValue value : arrayValue.getInitializers()) {
-          if (!processor.process(value)) {
+          if (!processor.test(value)) {
             return false;
           }
         }
       } else if (memberValue != null) {
-        if (!processor.process(memberValue)) {
+        if (!processor.test(memberValue)) {
           return false;
         }
       }

@@ -24,7 +24,6 @@ import com.intellij.java.language.psi.util.PsiExpressionTrimRenderer;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
@@ -38,6 +37,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.util.function.Supplier;
 
 /**
  * @author anna
@@ -110,9 +110,9 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
         final PsiType defaultType
     ) {
         final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
-        return ApplicationManager.getApplication().runWriteAction(new Computable<PsiField>() {
+        return ApplicationManager.getApplication().runWriteAction(new Supplier<PsiField>() {
             @Override
-            public PsiField compute() {
+            public PsiField get() {
                 PsiField field = elementFactory.createField(getInputName() != null ? getInputName() : names[0], defaultType);
                 field = (PsiField) myParentClass.add(field);
                 if (myExprText != null) {

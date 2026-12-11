@@ -19,7 +19,6 @@ import com.intellij.java.indexing.search.searches.MethodReferencesSearch;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.util.function.CommonProcessors;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -33,6 +32,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.function.Predicate;
 
 public class JavaNullMethodArgumentUtil {
   private static final Logger LOG = Logger.getInstance(JavaNullMethodArgumentUtil.class);
@@ -47,7 +47,7 @@ public class JavaNullMethodArgumentUtil {
     return result[0];
   }
 
-  public static void searchNullArgument(PsiMethod method, int argumentIdx, Processor<PsiExpression> nullArgumentProcessor) {
+  public static void searchNullArgument(PsiMethod method, int argumentIdx, Predicate<PsiExpression> nullArgumentProcessor) {
     PsiParameter parameter = method.getParameterList().getParameters()[argumentIdx];
     if (parameter.getType() instanceof PsiEllipsisType) {
       return;
@@ -64,7 +64,7 @@ public class JavaNullMethodArgumentUtil {
     }
   }
 
-  private static void processCallsWithNullArguments(PsiMethod method, int argumentIdx, Processor<PsiExpression> nullArgumentProcessor, Collection<VirtualFile> candidateFiles) {
+  private static void processCallsWithNullArguments(PsiMethod method, int argumentIdx, Predicate<PsiExpression> nullArgumentProcessor, Collection<VirtualFile> candidateFiles) {
     if (candidateFiles.isEmpty()) {
       return;
     }
@@ -74,7 +74,7 @@ public class JavaNullMethodArgumentUtil {
     {
       PsiExpression argument = getCallArgument(ref, argumentIdx);
       if (argument instanceof PsiLiteralExpression && argument.textMatches(PsiKeyword.NULL)) {
-        return nullArgumentProcessor.process(argument);
+        return nullArgumentProcessor.test(argument);
       }
       return true;
     });

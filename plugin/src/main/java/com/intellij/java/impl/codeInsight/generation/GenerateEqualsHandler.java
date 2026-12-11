@@ -19,7 +19,6 @@ import com.intellij.java.impl.codeInsight.generation.ui.GenerateEqualsWizard;
 import com.intellij.java.language.impl.codeInsight.generation.GenerationInfo;
 import com.intellij.java.language.impl.codeInsight.generation.PsiElementClassMember;
 import com.intellij.java.language.psi.*;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.java.impl.codeInsight.JavaCodeInsightSettings;
 import consulo.language.editor.generation.ClassMember;
@@ -35,6 +34,7 @@ import consulo.ui.ex.awt.Messages;
 import consulo.ui.ex.awt.UIUtil;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * @author dsl
@@ -75,7 +75,7 @@ public class GenerateEqualsHandler extends GenerateMembersHandlerBase {
                 CodeInsightLocalize.generateEqualsAndHashcodeAlreadyDefinedTitle().get(),
                 UIUtil.getQuestionIcon()
             ) == Messages.YES) {
-                if (!project.getApplication().runWriteAction((Computable<Boolean>) () -> {
+                if (!project.getApplication().runWriteAction((Supplier<Boolean>) () -> {
                     try {
                         equalsMethod.delete();
                         hashCodeMethod.delete();

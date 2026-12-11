@@ -26,6 +26,7 @@ import static org.junit.Assert.fail;
 import java.io.File;
 import java.lang.ref.Reference;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 import com.intellij.ide.impl.ProjectUtil;
 import com.intellij.mock.MockDocument;
@@ -45,7 +46,6 @@ import consulo.language.impl.psi.PsiFileImpl;
 import com.intellij.testFramework.LeakHunter;
 import consulo.language.file.light.LightVirtualFile;
 import com.intellij.testFramework.PlatformTestCase;
-import consulo.application.util.function.Processor;
 import consulo.application.util.Semaphore;
 import consulo.ui.ex.awt.UIUtil;
 
@@ -101,10 +101,10 @@ public abstract class PsiDocumentManagerImplTest extends PlatformTestCase
 		assertEmpty(documentManager.getUncommittedDocuments());
 
 		LeakHunter.checkLeak(documentManager, DocumentImpl.class);
-		LeakHunter.checkLeak(documentManager, PsiFileImpl.class, new Processor<PsiFileImpl>()
+		LeakHunter.checkLeak(documentManager, PsiFileImpl.class, new Predicate<PsiFileImpl>()
 		{
 			@Override
-			public boolean process(PsiFileImpl psiFile)
+			public boolean test(PsiFileImpl psiFile)
 			{
 				return psiFile.getViewProvider().getVirtualFile().getFileSystem() instanceof LocalFileSystem;
 			}

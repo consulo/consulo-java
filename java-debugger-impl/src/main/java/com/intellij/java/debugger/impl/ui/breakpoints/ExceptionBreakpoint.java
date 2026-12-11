@@ -34,7 +34,6 @@ import com.intellij.java.language.psi.CommonClassNames;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.execution.debug.breakpoint.XBreakpoint;
 import consulo.execution.debug.icon.ExecutionDebugIconGroup;
 import consulo.internal.com.sun.jdi.AbsentInformationException;
@@ -54,6 +53,8 @@ import consulo.util.dataholder.Key;
 import consulo.util.xml.serializer.InvalidDataException;
 import consulo.util.xml.serializer.JDOMExternalizerUtil;
 import org.jdom.Element;
+
+import java.util.function.Supplier;
 
 public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointProperties> {
     private static final Logger LOG = Logger.getInstance(ExceptionBreakpoint.class);
@@ -103,9 +104,9 @@ public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointPrope
 
     @Override
     public PsiClass getPsiClass() {
-        return PsiDocumentManager.getInstance(myProject).commitAndRunReadAction(new Computable<PsiClass>() {
+        return PsiDocumentManager.getInstance(myProject).commitAndRunReadAction(new Supplier<PsiClass>() {
             @Override
-            public PsiClass compute() {
+            public PsiClass get() {
                 return getQualifiedName() != null ? DebuggerUtils.findClass(getQualifiedName(), myProject, GlobalSearchScope.allScope(myProject)) :
                     null;
             }
@@ -137,9 +138,9 @@ public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointPrope
             return;
         }
 
-        SourcePosition classPosition = ApplicationManager.getApplication().runReadAction(new Computable<SourcePosition>() {
+        SourcePosition classPosition = ApplicationManager.getApplication().runReadAction(new Supplier<SourcePosition>() {
             @Override
-            public SourcePosition compute() {
+            public SourcePosition get() {
                 PsiClass psiClass = DebuggerUtils.findClass(getQualifiedName(), myProject, debugProcess.getSearchScope());
 
                 return psiClass != null ? SourcePosition.createFromElement(psiClass) : null;

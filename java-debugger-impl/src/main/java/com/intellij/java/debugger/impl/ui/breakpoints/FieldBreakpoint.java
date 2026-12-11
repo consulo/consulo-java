@@ -30,7 +30,6 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiField;
 import com.intellij.java.language.psi.PsiModifier;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Processor;
 import consulo.document.Document;
 import consulo.execution.debug.XDebuggerUtil;
 import consulo.execution.debug.breakpoint.XBreakpoint;
@@ -54,6 +53,7 @@ import consulo.util.xml.serializer.InvalidDataException;
 import consulo.util.xml.serializer.JDOMExternalizerUtil;
 import org.jdom.Element;
 
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 
@@ -326,9 +326,9 @@ public class FieldBreakpoint extends BreakpointWithHighlighter<JavaFieldBreakpoi
         int line = document.getLineNumber(offset);
         if (field == null) {
             final PsiField[] fld = {null};
-            XDebuggerUtil.getInstance().iterateLine(project, document, line, new Processor<PsiElement>() {
+            XDebuggerUtil.getInstance().iterateLine(project, document, line, new Predicate<PsiElement>() {
                 @Override
-                public boolean process(PsiElement element) {
+                public boolean test(PsiElement element) {
                     PsiField field = PsiTreeUtil.getParentOfType(element, PsiField.class, false);
                     if (field != null) {
                         fld[0] = field;

@@ -26,7 +26,8 @@ import consulo.util.dataholder.Key;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
 import consulo.language.psi.PsiReference;
-import consulo.application.util.function.Processor;
+
+import java.util.function.Predicate;
 
 /**
  * @author anna
@@ -35,13 +36,13 @@ import consulo.application.util.function.Processor;
 public abstract class GlobalJavaInspectionContext implements GlobalInspectionContextExtension<GlobalJavaInspectionContext> {
     public static final Key<GlobalJavaInspectionContext> CONTEXT = Key.create("GlobalJavaInspectionContext");
 
-    public interface DerivedClassesProcessor extends Processor<PsiClass> {
+    public interface DerivedClassesProcessor extends Predicate<PsiClass> {
     }
 
-    public interface DerivedMethodsProcessor extends Processor<PsiMethod> {
+    public interface DerivedMethodsProcessor extends Predicate<PsiMethod> {
     }
 
-    public interface UsagesProcessor extends Processor<PsiReference> {
+    public interface UsagesProcessor extends Predicate<PsiReference> {
     }
 
     /**

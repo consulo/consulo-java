@@ -29,7 +29,6 @@ import com.intellij.java.language.psi.infos.CandidateInfo;
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.*;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -42,6 +41,7 @@ import consulo.util.lang.ThreeState;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 /**
  * Created by IntelliJ IDEA.
@@ -76,9 +76,9 @@ public class JavaMethodsConflictResolver implements PsiConflictResolver {
           myArgumentsList.getText() + "; " +
           "file=" + (method == null ? "<unknown>" : method.getContainingFile()));
     }
-    return MethodCandidateInfo.ourOverloadGuard.doPreventingRecursion(myArgumentsList, false, new Computable<CandidateInfo>() {
+    return MethodCandidateInfo.ourOverloadGuard.doPreventingRecursion(myArgumentsList, false, new Supplier<CandidateInfo>() {
       @Override
-      public CandidateInfo compute() {
+      public CandidateInfo get() {
         return guardedOverloadResolution(conflicts);
       }
     });

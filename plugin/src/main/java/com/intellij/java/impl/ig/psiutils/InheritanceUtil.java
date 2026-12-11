@@ -21,12 +21,12 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiModifier;
 import com.intellij.java.language.psi.PsiTypeParameter;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.application.util.query.Query;
 import consulo.content.scope.SearchScope;
 import consulo.language.psi.scope.GlobalSearchScope;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 public class InheritanceUtil {
 
@@ -60,22 +60,13 @@ public class InheritanceUtil {
     }
     SearchScope scope = GlobalSearchScope.allScope(class1.getProject());
     Query<PsiClass> search = ClassInheritorsSearch.search(class1, scope, true, true);
-    return !search.forEach(new Processor<PsiClass>() {
-      public boolean process(PsiClass inheritor) {
-        return !inheritor.equals(class2) && !inheritor.isInheritor(class2, true);
-      }
-    });
+    return !search.forEach(inheritor -> !inheritor.equals(class2) && !inheritor.isInheritor(class2, true));
   }
 
   public static boolean hasImplementation(PsiClass aClass) {
     SearchScope scope = GlobalSearchScope.projectScope(aClass.getProject());
     Query<PsiClass> search = ClassInheritorsSearch.search(aClass, scope, true, true);
-    return !search.forEach(new Processor<PsiClass>() {
-      @Override
-      public boolean process(PsiClass inheritor) {
-        return inheritor.isInterface() || inheritor.isAnnotationType() || inheritor.hasModifierProperty(PsiModifier.ABSTRACT);
-      }
-    });
+    return !search.forEach(inheritor -> inheritor.isInterface() || inheritor.isAnnotationType() || inheritor.hasModifierProperty(PsiModifier.ABSTRACT));
   }
 
   public static boolean hasOneInheritor(final PsiClass aClass) {
@@ -88,7 +79,7 @@ public class InheritanceUtil {
     return processor.getCount() == 1;
   }
 
-  public static class CountingProcessor implements Processor<PsiClass> {
+  public static class CountingProcessor implements Predicate<PsiClass> {
 
     private final AtomicInteger myCount = new AtomicInteger(0);
     private final int myLimit;
@@ -102,7 +93,7 @@ public class InheritanceUtil {
     }
 
     @Override
-    public boolean process(PsiClass aClass) {
+    public boolean test(PsiClass aClass) {
       if (myCount.get() == myLimit){
         return false;
       }

@@ -1,7 +1,6 @@
 package consulo.java.manifest.editor;
 
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.document.Document;
 import consulo.document.FileDocumentManager;
 import consulo.document.event.DocumentAdapter;
@@ -42,6 +41,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import java.awt.*;
 import java.util.EventObject;
+import java.util.function.Supplier;
 
 /**
  * @author VISTALL
@@ -60,9 +60,9 @@ public class ManifestEditor extends UserDataHolderBase implements FileEditor {
         myVirtualFile = file;
         myRoot = new JPanel(new BorderLayout());
         myRoot.setBorder(IdeBorderFactory.createEmptyBorder(0, 5, 0, 0));
-        myIsReadonlyFile = ApplicationManager.getApplication().runReadAction(new Computable<Boolean>() {
+        myIsReadonlyFile = ApplicationManager.getApplication().runReadAction(new Supplier<Boolean>() {
             @Override
-            public Boolean compute() {
+            public Boolean get() {
                 return !ReadonlyStatusHandler.ensureFilesWritable(myProject, myVirtualFile);
             }
         });

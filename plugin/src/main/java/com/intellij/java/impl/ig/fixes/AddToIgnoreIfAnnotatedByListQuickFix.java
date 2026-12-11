@@ -20,7 +20,6 @@ import com.intellij.java.impl.ig.DelegatingFix;
 import com.intellij.java.language.psi.PsiModifierListOwner;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
-import consulo.application.util.function.Processor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 
 import java.util.ArrayList;
@@ -29,36 +28,27 @@ import java.util.List;
 /**
  * @author Bas Leijdekkers
  */
-public class AddToIgnoreIfAnnotatedByListQuickFix
-{
+public class AddToIgnoreIfAnnotatedByListQuickFix {
 
-	private AddToIgnoreIfAnnotatedByListQuickFix()
-	{
-	}
+    private AddToIgnoreIfAnnotatedByListQuickFix() {
+    }
 
-	public static InspectionGadgetsFix[] build(PsiModifierListOwner modifierListOwner, List<String> configurationList)
-	{
-		List<InspectionGadgetsFix> fixes = build(modifierListOwner, configurationList, new ArrayList());
-		return fixes.isEmpty() ? InspectionGadgetsFix.EMPTY_ARRAY : fixes.toArray(new InspectionGadgetsFix[fixes.size()]);
-	}
+    public static InspectionGadgetsFix[] build(PsiModifierListOwner modifierListOwner, List<String> configurationList) {
+        List<InspectionGadgetsFix> fixes = build(modifierListOwner, configurationList, new ArrayList());
+        return fixes.isEmpty() ? InspectionGadgetsFix.EMPTY_ARRAY : fixes.toArray(new InspectionGadgetsFix[fixes.size()]);
+    }
 
-	public static List<InspectionGadgetsFix> build(final PsiModifierListOwner modifierListOwner, final List<String> configurationList, final List<InspectionGadgetsFix> fixes)
-	{
-		SpecialAnnotationsUtilBase.createAddToSpecialAnnotationFixes(modifierListOwner, new Processor<String>()
-		{
-			@Override
-			public boolean process(String qualifiedName)
-			{
-				fixes.add(new DelegatingFix(SpecialAnnotationsUtilBase.createAddToSpecialAnnotationsListQuickFix(
-					InspectionGadgetsLocalize.add0ToIgnoreIfAnnotatedByListQuickfix(qualifiedName),
-                    JavaQuickFixLocalize.fixAddSpecialAnnotationFamily(),
-					configurationList,
-					qualifiedName,
-					modifierListOwner
-				)));
-				return true;
-			}
-		});
-		return fixes;
-	}
+    public static List<InspectionGadgetsFix> build(final PsiModifierListOwner modifierListOwner, final List<String> configurationList, final List<InspectionGadgetsFix> fixes) {
+        SpecialAnnotationsUtilBase.createAddToSpecialAnnotationFixes(modifierListOwner, qualifiedName -> {
+            fixes.add(new DelegatingFix(SpecialAnnotationsUtilBase.createAddToSpecialAnnotationsListQuickFix(
+                InspectionGadgetsLocalize.add0ToIgnoreIfAnnotatedByListQuickfix(qualifiedName),
+                JavaQuickFixLocalize.fixAddSpecialAnnotationFamily(),
+                configurationList,
+                qualifiedName,
+                modifierListOwner
+            )));
+            return true;
+        });
+        return fixes;
+    }
 }

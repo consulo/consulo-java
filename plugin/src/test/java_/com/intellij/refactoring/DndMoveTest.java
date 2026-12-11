@@ -16,11 +16,12 @@
 package com.intellij.refactoring;
 
 import com.intellij.codeInsight.CodeInsightTestCase;
-import consulo.application.util.function.Computable;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.language.editor.refactoring.move.MoveHandler;
 import com.intellij.testFramework.PsiTestUtil;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * @author anna
@@ -33,26 +34,26 @@ public abstract class DndMoveTest extends CodeInsightTestCase {
   }
 
   public void testPublicJavaClass() throws Exception {
-    doTest("d", new Computable<PsiElement>() {
+    doTest("d", new Supplier<PsiElement>() {
       @Nullable
       @Override
-      public PsiElement compute() {
+      public PsiElement get() {
         return getJavaFacade().findClass("d.MyClass");
       }
     }, true);
   }
 
   public void testSecondJavaClass() throws Exception {
-    doTest("d", new Computable<PsiElement>() {
+    doTest("d", new Supplier<PsiElement>() {
       @Nullable
       @Override
-      public PsiElement compute() {
+      public PsiElement get() {
         return getJavaFacade().findClass("d.Second");
       }
     }, false);
   }
 
-  private void doTest(String targetDirName, Computable<PsiElement> source, boolean expected) throws Exception {
+  private void doTest(String targetDirName, Supplier<PsiElement> source, boolean expected) throws Exception {
     String testName = getTestName(true);
     String root = getTestDataPath() + getTestRoot() + testName;
     VirtualFile rootDir = PsiTestUtil.createTestProjectStructure(myProject, myModule, root, myFilesToDelete, false);
@@ -61,6 +62,6 @@ public abstract class DndMoveTest extends CodeInsightTestCase {
     VirtualFile child1 = rootDir.findChild(targetDirName);
     assertNotNull("File " + targetDirName + " not found", child1);
     PsiDirectory targetDirectory = myPsiManager.findDirectory(child1);
-    assertEquals(expected, MoveHandler.isMoveRedundant(source.compute(), targetDirectory));
+    assertEquals(expected, MoveHandler.isMoveRedundant(source.get(), targetDirectory));
   }
 }

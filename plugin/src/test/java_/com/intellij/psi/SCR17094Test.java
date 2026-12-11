@@ -3,12 +3,12 @@ package com.intellij.psi;
 import static org.junit.Assert.assertNotNull;
 
 import java.io.File;
+import java.util.function.Supplier;
 
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.application.ApplicationManager;
 import consulo.ide.impl.idea.openapi.roots.ModuleRootModificationUtil;
-import consulo.application.util.function.Computable;
 import consulo.virtualFileSystem.LocalFileSystem;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -20,9 +20,9 @@ import com.intellij.testFramework.PsiTestCase;
 public abstract class SCR17094Test extends PsiTestCase {
   protected void setUpClasses(final String s) throws Exception {
     final String testRoot = "/psi/repositoryUse/scr17094";
-    VirtualFile classesRoot  = ApplicationManager.getApplication().runWriteAction(new Computable<VirtualFile>() {
+    VirtualFile classesRoot  = ApplicationManager.getApplication().runWriteAction(new Supplier<VirtualFile>() {
       @Override
-      public VirtualFile compute() {
+      public VirtualFile get() {
         String path = testRoot + "/" + s;
         path = path.replace(File.separatorChar, '/');
         return LocalFileSystem.getInstance().refreshAndFindFileByPath(path);

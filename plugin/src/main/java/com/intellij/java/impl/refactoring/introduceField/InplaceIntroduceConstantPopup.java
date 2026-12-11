@@ -24,7 +24,6 @@ import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Result;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
@@ -36,6 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.function.Supplier;
 
 /**
  * @author anna
@@ -156,7 +156,7 @@ JPanel left = new JPanel(new GridBagLayout());
     protected PsiVariable createFieldToStartTemplateOn( String[] names, PsiType psiType) {
         //noinspection UnnecessaryFinalOnLocalVariableOrParameter
 PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
-        return myProject.getApplication().runWriteAction((Computable<PsiField>) () -> {
+        return myProject.getApplication().runWriteAction((Supplier<PsiField>) () -> {
 
             PsiField field = elementFactory.createFieldFromText(
                 psiType.getCanonicalText() + " " + (getInputName() != null ? getInputName() : names[0]) + " = " + myInitializerText + ";",

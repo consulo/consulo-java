@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -35,7 +36,6 @@ import consulo.application.ApplicationManager;
 import consulo.logging.Logger;
 import consulo.virtualFileSystem.fileType.FileType;
 import consulo.language.file.LanguageFileType;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiFile;
 import consulo.internal.com.sun.jdi.AbsentInformationException;
 import consulo.internal.com.sun.jdi.ClassNotPreparedException;
@@ -182,10 +182,10 @@ public abstract class JSR45PositionManager<Scope> implements PositionManager
 	{
 		checkSourcePositionFileType(position);
 
-		return ApplicationManager.getApplication().runReadAction(new Computable<List<Location>>()
+		return ApplicationManager.getApplication().runReadAction(new Supplier<List<Location>>()
 		{
 			@Override
-			public List<Location> compute()
+			public List<Location> get()
 			{
 				try
 				{

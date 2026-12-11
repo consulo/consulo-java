@@ -16,7 +16,6 @@
 package com.intellij.java.indexing.search.searches;
 
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import com.intellij.java.language.psi.PsiAnonymousClass;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
@@ -63,7 +62,7 @@ public class OverridingMethodsSearch extends ExtensibleQueryFactory<PsiMethod, O
   }
 
   public static Query<PsiMethod> search( PsiMethod method, SearchScope scope, boolean checkDeep) {
-    if (ApplicationManager.getApplication().runReadAction((Computable<Boolean>) () -> cannotBeOverriden(method))) return EmptyQuery.getEmptyQuery(); // Optimization
+    if (ApplicationManager.getApplication().runReadAction((Supplier<Boolean>) () -> cannotBeOverriden(method))) return EmptyQuery.getEmptyQuery(); // Optimization
     return INSTANCE.createUniqueResultsQuery(new SearchParameters(method, scope, checkDeep));
   }
 

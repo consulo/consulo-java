@@ -21,7 +21,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.searches.SuperMethodsSearch;
 import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ContainerUtil;
@@ -31,6 +30,7 @@ import org.jspecify.annotations.Nullable;
 import java.lang.String;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Contains some extended utility functions for dealing with annotations.
@@ -292,8 +292,8 @@ public class AnnotationUtilEx {
     };
     if (listOwner instanceof PsiMethod) {
       ContainerUtil.addAll(all, modifierList.getAnnotations());
-      SuperMethodsSearch.search((PsiMethod)listOwner, null, true, true).forEach(new Processor<MethodSignatureBackedByPsiMethod>() {
-        public boolean process( MethodSignatureBackedByPsiMethod superMethod) {
+      SuperMethodsSearch.search((PsiMethod)listOwner, null, true, true).forEach(new Predicate<MethodSignatureBackedByPsiMethod>() {
+        public boolean test( MethodSignatureBackedByPsiMethod superMethod) {
           ContainerUtil.addAll(all, superMethod.getMethod().getModifierList().getAnnotations());
           return true;
         }
@@ -308,8 +308,8 @@ public class AnnotationUtilEx {
         PsiMethod method = (PsiMethod)declarationScope;
         final int parameterIndex = parameterList.getParameterIndex(parameter);
         ContainerUtil.addAll(all, modifierList.getAnnotations());
-        SuperMethodsSearch.search(method, null, true, true).forEach(new Processor<MethodSignatureBackedByPsiMethod>() {
-          public boolean process( MethodSignatureBackedByPsiMethod superMethod) {
+        SuperMethodsSearch.search(method, null, true, true).forEach(new Predicate<MethodSignatureBackedByPsiMethod>() {
+          public boolean test( MethodSignatureBackedByPsiMethod superMethod) {
             PsiParameter superParameter = superMethod.getMethod().getParameterList().getParameters()[parameterIndex];
             PsiModifierList modifierList = superParameter.getModifierList();
             if (modifierList != null) {

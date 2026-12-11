@@ -24,8 +24,6 @@ import com.intellij.java.language.psi.util.*;
 import consulo.application.util.CachedValueProvider;
 import consulo.application.util.RecursionGuard;
 import consulo.application.util.RecursionManager;
-import consulo.application.util.function.Computable;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiModificationTracker;
 import consulo.language.psi.util.LanguageCachedValueUtil;
@@ -39,6 +37,7 @@ import org.jetbrains.annotations.Contract;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -233,9 +232,9 @@ public class LambdaUtil {
   private static boolean hasManyInheritedAbstractMethods(PsiClass psiClass) {
     final Set<String> abstractNames = new HashSet<>();
     final Set<String> defaultNames = new HashSet<>();
-    InheritanceUtil.processSupers(psiClass, true, new Processor<PsiClass>() {
+    InheritanceUtil.processSupers(psiClass, true, new Predicate<PsiClass>() {
       @Override
-      public boolean process(PsiClass psiClass) {
+      public boolean test(PsiClass psiClass) {
         for (PsiMethod method : psiClass.getMethods()) {
           if (isDefinitelyAbstractInterfaceMethod(method)) {
             abstractNames.add(method.getName());
@@ -487,9 +486,9 @@ public class LambdaUtil {
         if (!tryToSubstitute) {
           return getNormalizedType(parameters[finalLambdaIdx]);
         }
-        return PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, !MethodCandidateInfo.isOverloadCheck(), new Computable<PsiType>() {
+        return PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, !MethodCandidateInfo.isOverloadCheck(), new Supplier<PsiType>() {
           @Override
-          public PsiType compute() {
+          public PsiType get() {
             PsiType normalizedType = getNormalizedType(parameters[finalLambdaIdx]);
             if (resolveResult instanceof MethodCandidateInfo && ((MethodCandidateInfo) resolveResult).isRawSubstitution()) {
               return TypeConversionUtil.erasure(normalizedType);
@@ -745,9 +744,9 @@ public class LambdaUtil {
     } else if (functionalInterfaceReturnType != null) {
       List<PsiExpression> returnExpressions = getReturnExpressions(lambdaExpression);
       for (final PsiExpression expression : returnExpressions) {
-        PsiType expressionType = PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, true, new Computable<PsiType>() {
+        PsiType expressionType = PsiResolveHelper.ourGraphGuard.doPreventingRecursion(expression, true, new Supplier<PsiType>() {
           @Override
-          public PsiType compute() {
+          public PsiType get() {
             return expression.getType();
           }
         });

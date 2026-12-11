@@ -21,13 +21,14 @@ import com.intellij.java.debugger.engine.StackFrameContext;
 import consulo.application.ApplicationManager;
 import consulo.document.Document;
 import consulo.project.Project;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.lang.CharArrayUtil;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * User: lex
@@ -49,8 +50,8 @@ public class PositionUtil extends ContextUtil {
 
   @Nullable
   public static <T extends PsiElement> T getPsiElementAt(final Project project, final Class<T> expectedPsiElementClass, final SourcePosition sourcePosition) {
-    return ApplicationManager.getApplication().runReadAction(new Computable<T>() {
-      public T compute() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<T>() {
+      public T get() {
         PsiFile psiFile = sourcePosition.getFile();
         Document document = PsiDocumentManager.getInstance(project).getDocument(psiFile);
         if(document == null) {

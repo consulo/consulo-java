@@ -23,7 +23,6 @@ import com.intellij.java.impl.refactoring.util.RefactoringMessageUtil;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
 import com.intellij.java.language.psi.*;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.language.editor.refactoring.extractSuperclass.ExtractSuperBaseDialog;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.ui.awt.EditorComboBox;
@@ -44,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * @author dsl
@@ -154,9 +154,9 @@ public abstract class JavaExtractSuperBaseDialog extends ExtractSuperBaseDialog<
         myDestinationFolderComboBox.selectDirectory(new PackageWrapper(PsiManager.getInstance(myProject), targetPackageName), false);
     if (moveDestination == null) return;
 
-    myTargetDirectory = myTargetDirectory != null ? ApplicationManager.getApplication().runWriteAction(new Computable<PsiDirectory>() {
+    myTargetDirectory = myTargetDirectory != null ? ApplicationManager.getApplication().runWriteAction(new Supplier<PsiDirectory>() {
       @Override
-      public PsiDirectory compute() {
+      public PsiDirectory get() {
         return moveDestination.getTargetDirectory(getTargetDirectory());
       }
     }) : null;

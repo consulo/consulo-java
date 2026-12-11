@@ -7,9 +7,9 @@ import consulo.codeEditor.SelectionModel;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.language.psi.PsiModificationTracker;
 import com.intellij.testFramework.fixtures.LightPlatformCodeInsightFixtureTestCase;
-import consulo.application.util.function.Processor;
 
 import java.io.IOException;
+import java.util.function.Predicate;
 
 /**
  * @author Dmitry Avdeev
@@ -80,9 +80,9 @@ public abstract class PsiModificationTrackerTest extends LightPlatformCodeInsigh
   public void testRemoveFile() throws Exception {
     doTest("<selection>@SuppressWarnings(\"zz\")\n" +
            "public  class Foo { }</selection>",
-           new Processor<PsiFile>() {
+           new Predicate<PsiFile>() {
              @Override
-             public boolean process(PsiFile psiFile) {
+             public boolean test(PsiFile psiFile) {
                try {
                  VirtualFile vFile = psiFile.getVirtualFile();
                  assert vFile != null : psiFile;
@@ -98,20 +98,20 @@ public abstract class PsiModificationTrackerTest extends LightPlatformCodeInsigh
   }
 
   private void doReplaceTest(String text, final String with) {
-    doTest(text, new Processor<PsiFile>() {
+    doTest(text, new Predicate<PsiFile>() {
       @Override
-      public boolean process(PsiFile psiFile) {
+      public boolean test(PsiFile psiFile) {
         replaceSelection(with);
         return false;
       }
     });
   }
 
-  private void doTest(String text, Processor<PsiFile> run) {
+  private void doTest(String text, Predicate<PsiFile> run) {
     PsiFile file = myFixture.configureByText(JavaFileType.INSTANCE, text);
     PsiModificationTracker modificationTracker = PsiManager.getInstance(getProject()).getModificationTracker();
     long count = modificationTracker.getModificationCount();
-    run.process(file);
+    run.test(file);
     assertFalse(modificationTracker.getModificationCount() == count);
   }
 

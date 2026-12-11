@@ -26,7 +26,6 @@ import com.intellij.java.compiler.impl.util.cls.ClsUtil;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.psi.*;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.compiler.CacheCorruptedException;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -39,6 +38,7 @@ import consulo.util.collection.primitive.ints.IntSet;
 import consulo.util.collection.primitive.ints.IntSets;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 class JavaDependencyProcessor {
   private static final Logger LOG = Logger.getInstance("#com.intellij.compiler.make.JavaDependencyProcessor");
@@ -1019,8 +1019,8 @@ class JavaDependencyProcessor {
   // search using PSI
   private boolean hasBaseAbstractMethods2(final String qName, final Set methodsToCheck) throws CacheCorruptedException {
     final boolean[] found = {false};
-    CacheCorruptedException ex = ApplicationManager.getApplication().runReadAction(new Computable<CacheCorruptedException>() {
-      public CacheCorruptedException compute() {
+    CacheCorruptedException ex = ApplicationManager.getApplication().runReadAction(new Supplier<CacheCorruptedException>() {
+      public CacheCorruptedException get() {
         try {
           PsiManager psiManager = PsiManager.getInstance(myProject);
           PsiClass aClass = JavaPsiFacade.getInstance(psiManager.getProject()).findClass(qName, GlobalSearchScope.allScope(myProject));

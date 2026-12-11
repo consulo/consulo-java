@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 import java.util.Arrays;
+import java.util.function.Supplier;
 
 import consulo.application.ApplicationManager;
 import consulo.module.content.layer.ModifiableRootModel;
@@ -15,7 +16,6 @@ import consulo.content.OrderRootType;
 import consulo.ide.impl.idea.openapi.roots.impl.libraries.ProjectLibraryTable;
 import consulo.content.library.Library;
 import consulo.content.library.LibraryTable;
-import consulo.application.util.function.Computable;
 import consulo.virtualFileSystem.LocalFileSystem;
 import consulo.virtualFileSystem.VirtualFile;
 import com.intellij.java.language.psi.JavaPsiFacade;
@@ -29,9 +29,9 @@ import com.intellij.testFramework.IdeaTestCase;
 public abstract class ProjectLibrariesTest extends IdeaTestCase {
   public void test() {
     final LibraryTable libraryTable = ProjectLibraryTable.getInstance(myProject);
-    Library lib = ApplicationManager.getApplication().runWriteAction(new Computable<Library>() {
+    Library lib = ApplicationManager.getApplication().runWriteAction(new Supplier<Library>() {
       @Override
-      public Library compute() {
+      public Library get() {
         return libraryTable.createLibrary("LIB");
       }
     });
@@ -39,9 +39,9 @@ public abstract class ProjectLibrariesTest extends IdeaTestCase {
     JavaPsiFacade manager = getJavaFacade();
     assertNull(manager.findClass("pack.MyClass", GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(myModule)));
     final File file = new File("/psi/repositoryUse/cls");
-    final VirtualFile root = ApplicationManager.getApplication().runWriteAction(new Computable<VirtualFile>() {
+    final VirtualFile root = ApplicationManager.getApplication().runWriteAction(new Supplier<VirtualFile>() {
       @Override
-      public VirtualFile compute() {
+      public VirtualFile get() {
         return LocalFileSystem.getInstance().refreshAndFindFileByIoFile(file);
       }
     });
@@ -60,9 +60,9 @@ public abstract class ProjectLibrariesTest extends IdeaTestCase {
 
   public void test1() {
     final LibraryTable libraryTable = ProjectLibraryTable.getInstance(myProject);
-    Library lib = ApplicationManager.getApplication().runWriteAction(new Computable<Library>() {
+    Library lib = ApplicationManager.getApplication().runWriteAction(new Supplier<Library>() {
       @Override
-      public Library compute() {
+      public Library get() {
         return libraryTable.createLibrary("LIB");
       }
     });
@@ -73,9 +73,9 @@ public abstract class ProjectLibrariesTest extends IdeaTestCase {
     final ModifiableRootModel rootModel2 = ModuleRootManager.getInstance(myModule).getModifiableModel();
     assertNotNull(rootModel2.findLibraryOrderEntry(lib));
     final File file = new File("/psi/repositoryUse/cls");
-    final VirtualFile root = ApplicationManager.getApplication().runWriteAction(new Computable<VirtualFile>() {
+    final VirtualFile root = ApplicationManager.getApplication().runWriteAction(new Supplier<VirtualFile>() {
       @Override
-      public VirtualFile compute() {
+      public VirtualFile get() {
         return LocalFileSystem.getInstance().refreshAndFindFileByIoFile(file);
       }
     });

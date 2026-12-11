@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.jdom.Document;
 import org.jdom.Element;
@@ -17,7 +18,6 @@ import org.jspecify.annotations.Nullable;
 import com.intellij.codeInsight.CodeInsightTestCase;
 import consulo.language.editor.hierarchy.HierarchyNodeDescriptor;
 import consulo.language.editor.hierarchy.HierarchyTreeStructure;
-import consulo.application.util.function.Computable;
 import consulo.util.jdom.JDOMUtil;
 
 /**
@@ -32,7 +32,7 @@ public abstract class HierarchyViewTestBase extends CodeInsightTestCase {
 
   protected abstract String getBasePath();
 
-  protected void doHierarchyTest(Computable<HierarchyTreeStructure> treeStructureComputable, String... fileNames)
+  protected void doHierarchyTest(Supplier<HierarchyTreeStructure> treeStructureComputable, String... fileNames)
     throws Exception {
     String[] relFilePaths = new String[fileNames.length];
     for (int i = 0; i < fileNames.length; i++) {
@@ -41,7 +41,7 @@ public abstract class HierarchyViewTestBase extends CodeInsightTestCase {
     configureByFiles(null, relFilePaths);
 
     String verificationFilePath = getTestDataPath() + "/" + getBasePath() + "/" + getTestName(false) + "_verification.xml";
-    HierarchyTreeStructure structure = treeStructureComputable.compute();
+    HierarchyTreeStructure structure = treeStructureComputable.get();
     try {
       checkHierarchyTreeStructure(structure, JDOMUtil.loadDocument(new File(verificationFilePath)));
     } catch (Throwable e)  {

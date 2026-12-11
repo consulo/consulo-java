@@ -19,8 +19,6 @@ import consulo.application.ApplicationManager;
 import consulo.application.progress.EmptyProgressIndicator;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Computable;
-import consulo.application.util.function.Processor;
 import consulo.ide.impl.idea.ui.DuplicateNodeRenderer;
 import consulo.project.Project;
 import consulo.project.ui.view.tree.AbstractTreeNode;
@@ -33,6 +31,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * @author cdr
@@ -109,9 +109,9 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
                              }, new Runnable() {
                                @Override
                                public void run() {
-                                 Processor<SliceUsage> processor = new Processor<SliceUsage>() {
+                                 Predicate<SliceUsage> processor = new Predicate<SliceUsage>() {
                                    @Override
-                                   public boolean process(SliceUsage sliceUsage) {
+                                   public boolean test(SliceUsage sliceUsage) {
                                      progress.checkCanceled();
                                      SliceNode node = new SliceNode(myProject, sliceUsage, targetEqualUsages);
                                      synchronized (children) {
@@ -189,9 +189,9 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
   }
 
   public boolean isValid() {
-    return ApplicationManager.getApplication().runReadAction(new Computable<Boolean>() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<Boolean>() {
       @Override
-      public Boolean compute() {
+      public Boolean get() {
         return getValue().isValid();
       }
     });
@@ -228,9 +228,9 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
 
   @Override
   public String toString() {
-    return ApplicationManager.getApplication().runReadAction(new Computable<String>() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
       @Override
-      public String compute() {
+      public String get() {
         return getValue() == null ? "<null>" : getValue().toString();
       }
     });

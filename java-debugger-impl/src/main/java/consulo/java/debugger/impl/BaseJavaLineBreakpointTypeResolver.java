@@ -6,7 +6,6 @@ import com.intellij.java.debugger.impl.ui.breakpoints.JavaLineBreakpointTypeBase
 import com.intellij.java.debugger.impl.ui.breakpoints.JavaMethodBreakpointType;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.util.function.Processor;
 import consulo.document.Document;
 import consulo.document.FileDocumentManager;
 import consulo.execution.debug.XDebuggerUtil;
@@ -19,6 +18,8 @@ import consulo.util.lang.ref.Ref;
 import consulo.virtualFileSystem.VirtualFile;
 
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * @author VISTALL
@@ -36,10 +37,10 @@ public abstract class BaseJavaLineBreakpointTypeResolver implements XLineBreakpo
     final Document document = FileDocumentManager.getInstance().getDocument(virtualFile);
     assert document != null;
     final Ref<JavaLineBreakpointTypeBase> result = Ref.create();
-    XDebuggerUtil.getInstance().iterateLine(project, document, line, new Processor<PsiElement>() {
+    XDebuggerUtil.getInstance().iterateLine(project, document, line, new Predicate<PsiElement>() {
       @Override
       @RequiredReadAction
-      public boolean process(PsiElement element) {
+      public boolean test(PsiElement element) {
         // avoid comments
         if ((element instanceof PsiWhiteSpace) || (PsiTreeUtil.getParentOfType(element,
                                                                                PsiComment.class,

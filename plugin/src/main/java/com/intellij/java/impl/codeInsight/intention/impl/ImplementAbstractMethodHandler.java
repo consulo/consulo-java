@@ -29,7 +29,6 @@ import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.impl.codeInsight.PsiClassListCellRenderer;
 import com.intellij.java.language.psi.*;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Computable;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
 import consulo.ide.impl.ui.impl.PopupChooserBuilder;
@@ -51,6 +50,7 @@ import consulo.undoRedo.CommandProcessor;
 
 import javax.swing.*;
 import java.util.*;
+import java.util.function.Supplier;
 
 public class ImplementAbstractMethodHandler {
   private static final Logger LOG = Logger.getInstance(ImplementAbstractMethodHandler.class);
@@ -144,9 +144,9 @@ public class ImplementAbstractMethodHandler {
         LinkedHashSet<PsiClass> classes = new LinkedHashSet<>();
         for (Object o : selection) {
           if (o instanceof PsiEnumConstant enumConstant) {
-            classes.add(myProject.getApplication().runWriteAction(new Computable<>(){
+            classes.add(myProject.getApplication().runWriteAction(new Supplier<>(){
               @Override
-              public PsiClass compute() {
+              public PsiClass get() {
                 return enumConstant.getOrCreateInitializingClass();
               }
             }));

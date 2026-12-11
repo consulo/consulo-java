@@ -3,10 +3,10 @@ package com.intellij.psi.impl.source.tree.java;
 import static org.junit.Assert.assertNotNull;
 
 import java.io.File;
+import java.util.function.Supplier;
 
 import com.intellij.codeInsight.CodeInsightTestCase;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.virtualFileSystem.LocalFileSystem;
 import consulo.virtualFileSystem.VirtualFile;
 import com.intellij.java.language.psi.JavaPsiFacade;
@@ -35,10 +35,10 @@ public abstract class BindToElementTest extends CodeInsightTestCase
 	protected void setUp() throws Exception
 	{
 		super.setUp();
-		VirtualFile root = ApplicationManager.getApplication().runWriteAction(new Computable<VirtualFile>()
+		VirtualFile root = ApplicationManager.getApplication().runWriteAction(new Supplier<VirtualFile>()
 		{
 			@Override
-			public VirtualFile compute()
+			public VirtualFile get()
 			{
 				return LocalFileSystem.getInstance().refreshAndFindFileByIoFile(new File(new File(TEST_ROOT), "prj"));
 			}

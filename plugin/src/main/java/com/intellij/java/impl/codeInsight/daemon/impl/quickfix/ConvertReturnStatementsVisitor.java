@@ -19,12 +19,12 @@ import com.intellij.java.language.impl.psi.controlFlow.ReturnStatementsVisitor;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiTypesUtil;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 
 import org.jspecify.annotations.Nullable;
 import java.util.List;
+import java.util.function.Supplier;
 
 class ConvertReturnStatementsVisitor implements ReturnStatementsVisitor {
   private final PsiElementFactory myFactory;
@@ -42,9 +42,9 @@ class ConvertReturnStatementsVisitor implements ReturnStatementsVisitor {
 
   @Override
   public void visit(final List<PsiReturnStatement> returnStatements) throws IncorrectOperationException {
-    PsiReturnStatement statement = ApplicationManager.getApplication().runWriteAction(new Computable<PsiReturnStatement>() {
+    PsiReturnStatement statement = ApplicationManager.getApplication().runWriteAction(new Supplier<PsiReturnStatement>() {
       @Override
-      public PsiReturnStatement compute() {
+      public PsiReturnStatement get() {
         return replaceReturnStatements(returnStatements);
       }
     });
@@ -63,9 +63,9 @@ class ConvertReturnStatementsVisitor implements ReturnStatementsVisitor {
   }
 
   public PsiReturnStatement createReturnInLastStatement() throws IncorrectOperationException {
-    return ApplicationManager.getApplication().runWriteAction(new Computable<PsiReturnStatement>() {
+    return ApplicationManager.getApplication().runWriteAction(new Supplier<PsiReturnStatement>() {
       @Override
-      public PsiReturnStatement compute() {
+      public PsiReturnStatement get() {
         PsiCodeBlock body = myMethod.getBody();
         PsiJavaToken rBrace = body.getRBrace();
         if (rBrace == null) return null;

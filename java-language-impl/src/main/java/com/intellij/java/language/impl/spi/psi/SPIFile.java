@@ -22,7 +22,6 @@ import com.intellij.java.language.psi.PsiJavaPackage;
 import com.intellij.java.language.psi.util.ClassUtil;
 import com.intellij.java.language.spi.SPILanguage;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.document.util.TextRange;
 import consulo.language.file.FileViewProvider;
 import consulo.language.impl.psi.PsiFileBase;
@@ -33,6 +32,7 @@ import consulo.virtualFileSystem.fileType.FileType;
 import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * User: anna
@@ -44,9 +44,9 @@ public class SPIFile extends PsiFileBase {
 
   @Override
   public PsiReference getReference() {
-    return new SPIFileName2ClassReference(this, ApplicationManager.getApplication().runReadAction(new Computable<PsiClass>() {
+    return new SPIFileName2ClassReference(this, ApplicationManager.getApplication().runReadAction(new Supplier<PsiClass>() {
       @Override
-      public PsiClass compute() {
+      public PsiClass get() {
         return ClassUtil.findPsiClass(getManager(), getName(), null, true, getResolveScope());
       }
     }));

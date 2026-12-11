@@ -18,7 +18,6 @@ package com.intellij.java.analysis.impl.refactoring.extractMethod;
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.RedundantCastUtil;
-import consulo.application.util.function.Processor;
 import consulo.content.scope.SearchScope;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -31,6 +30,7 @@ import consulo.util.dataholder.Key;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.PsiExpression;
@@ -60,8 +60,8 @@ public class ExtractMethodUtil {
     final Map<PsiMethodCallExpression, PsiMethod> ret = new HashMap<PsiMethodCallExpression, PsiMethod>();
     encodeInClass(targetClass, overloadName, extractedFragment, ret);
 
-    ClassInheritorsSearch.search(targetClass, processConflictsScope, true).forEach(new Processor<PsiClass>() {
-      public boolean process(PsiClass inheritor) {
+    ClassInheritorsSearch.search(targetClass, processConflictsScope, true).forEach(new Predicate<PsiClass>() {
+      public boolean test(PsiClass inheritor) {
         encodeInClass(inheritor, overloadName, extractedFragment, ret);
         return true;
       }

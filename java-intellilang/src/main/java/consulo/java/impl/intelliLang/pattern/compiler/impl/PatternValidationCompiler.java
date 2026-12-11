@@ -21,7 +21,6 @@ import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiAnnotation;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMember;
-import consulo.application.util.function.Processor;
 import consulo.application.util.query.Query;
 import consulo.internal.org.objectweb.asm.ClassWriter;
 import consulo.java.impl.intelliLang.pattern.compiler.AnnotationBasedInstrumentingCompiler;
@@ -36,6 +35,7 @@ import consulo.util.lang.Pair;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompiler {
 
@@ -57,8 +57,8 @@ public class PatternValidationCompiler extends AnnotationBasedInstrumentingCompi
 
       Query<PsiMember> query = AnnotatedMembersSearch.search(psiClass, GlobalSearchScope.allScope(project));
 
-      query.forEach(new Processor<PsiMember>() {
-        public boolean process(PsiMember psiMember) {
+      query.forEach(new Predicate<PsiMember>() {
+        public boolean test(PsiMember psiMember) {
           if (psiMember instanceof PsiClass) {
             PsiClass clazz = (PsiClass)psiMember;
             if (clazz.isAnnotationType()) {

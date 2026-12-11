@@ -27,7 +27,6 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.util.VisibilityUtil;
 import consulo.application.AllIcons;
-import consulo.application.util.function.Computable;
 import consulo.colorScheme.EditorColorsManager;
 import consulo.colorScheme.EditorFontType;
 import consulo.document.Document;
@@ -83,6 +82,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static consulo.language.editor.refactoring.changeSignature.ChangeSignatureHandler.REFACTORING_NAME;
 
@@ -595,7 +595,7 @@ public class JavaChangeSignatureDialog extends ChangeSignatureDialogBase<Paramet
 
       if (item.parameter.oldParameterIndex < 0) {
         item.parameter.defaultValue = WriteCommandAction.runWriteCommandAction(myProject,
-          (Computable<String>)() -> JavaCodeStyleManager.getInstance(myProject)
+          (Supplier<String>)() -> JavaCodeStyleManager.getInstance(myProject)
             .qualifyClassReferences(item.defaultValueCodeFragment).getText()
         );
         String def = item.parameter.defaultValue;

@@ -24,7 +24,6 @@ import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.javadoc.PsiDocTag;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.content.bundle.Sdk;
 import consulo.java.language.module.extension.JavaModuleExtension;
 import consulo.language.editor.DaemonCodeAnalyzerSettings;
@@ -45,6 +44,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 
 public class JavaSuppressionUtil {
@@ -196,10 +196,10 @@ public class JavaSuppressionUtil {
 
   public static PsiElement getElementToolSuppressedIn(final PsiElement place, final String toolId) {
     if (place instanceof PsiFile) return null;
-    return ApplicationManager.getApplication().runReadAction(new Computable<PsiElement>() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<PsiElement>() {
       @Override
       @Nullable
-      public PsiElement compute() {
+      public PsiElement get() {
         PsiElement statement = SuppressionUtil.getStatementToolSuppressedIn(place, toolId, PsiStatement.class);
         if (statement != null) {
           return statement;

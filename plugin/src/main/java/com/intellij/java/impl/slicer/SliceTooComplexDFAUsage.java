@@ -16,7 +16,6 @@
 package com.intellij.java.impl.slicer;
 
 import com.intellij.java.language.psi.PsiSubstitutor;
-import consulo.application.util.function.Processor;
 import consulo.colorScheme.EffectType;
 import consulo.colorScheme.TextAttributes;
 import consulo.language.psi.PsiElement;
@@ -26,6 +25,7 @@ import consulo.usage.TextChunk;
 import consulo.usage.UsagePresentation;
 
 import java.awt.*;
+import java.util.function.Predicate;
 
 /**
  * User: cdr
@@ -36,7 +36,7 @@ public class SliceTooComplexDFAUsage extends SliceUsage {
   }
 
   @Override
-  public void processChildren(Processor<SliceUsage> processor) {
+  public void processChildren(Predicate<SliceUsage> processor) {
     // no children
   }
 

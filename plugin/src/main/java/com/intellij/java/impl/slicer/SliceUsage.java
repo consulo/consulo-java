@@ -15,126 +15,109 @@
  */
 package com.intellij.java.impl.slicer;
 
-import consulo.language.editor.scope.AnalysisScope;
+import com.intellij.java.language.psi.PsiSubstitutor;
 import consulo.application.ApplicationManager;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Computable;
+import consulo.application.util.function.CommonProcessors;
+import consulo.language.editor.scope.AnalysisScope;
 import consulo.language.psi.PsiElement;
-import com.intellij.java.language.psi.PsiSubstitutor;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageInfo2UsageAdapter;
-import consulo.application.util.function.CommonProcessors;
-import consulo.application.util.function.Processor;
 import consulo.util.collection.HashingStrategy;
+
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 
 /**
  * @author cdr
  */
-public class SliceUsage extends UsageInfo2UsageAdapter
-{
-	private final SliceUsage myParent;
-	public final SliceAnalysisParams params;
-	private final PsiSubstitutor mySubstitutor;
-	protected final int indexNesting; // 0 means bare expression 'x', 1 means x[?], 2 means x[?][?] etc
-	protected final String syntheticField; // "" means no field, otherwise it's a name of fake field of container, e.g. "keys" for Map
+public class SliceUsage extends UsageInfo2UsageAdapter {
+    private final SliceUsage myParent;
+    public final SliceAnalysisParams params;
+    private final PsiSubstitutor mySubstitutor;
+    protected final int indexNesting; // 0 means bare expression 'x', 1 means x[?], 2 means x[?][?] etc
+    protected final String syntheticField; // "" means no field, otherwise it's a name of fake field of container, e.g. "keys" for Map
 
-	public SliceUsage(PsiElement element,
-			SliceUsage parent,
-			PsiSubstitutor substitutor,
-			int indexNesting,
-			String syntheticField)
-	{
-		super(new UsageInfo(element));
-		myParent = parent;
-		mySubstitutor = substitutor;
-		this.syntheticField = syntheticField;
-		params = parent.params;
-		assert params != null;
-		this.indexNesting = indexNesting;
-	}
+    public SliceUsage(PsiElement element,
+                      SliceUsage parent,
+                      PsiSubstitutor substitutor,
+                      int indexNesting,
+                      String syntheticField) {
+        super(new UsageInfo(element));
+        myParent = parent;
+        mySubstitutor = substitutor;
+        this.syntheticField = syntheticField;
+        params = parent.params;
+        assert params != null;
+        this.indexNesting = indexNesting;
+    }
 
-	// root usage
-	private SliceUsage(PsiElement element, SliceAnalysisParams params)
-	{
-		super(new UsageInfo(element));
-		myParent = null;
-		this.params = params;
-		mySubstitutor = PsiSubstitutor.EMPTY;
-		indexNesting = 0;
-		syntheticField = "";
-	}
+    // root usage
+    private SliceUsage(PsiElement element, SliceAnalysisParams params) {
+        super(new UsageInfo(element));
+        myParent = null;
+        this.params = params;
+        mySubstitutor = PsiSubstitutor.EMPTY;
+        indexNesting = 0;
+        syntheticField = "";
+    }
 
-	public static SliceUsage createRootUsage(PsiElement element, SliceAnalysisParams params)
-	{
-		return new SliceUsage(element, params);
-	}
+    public static SliceUsage createRootUsage(PsiElement element, SliceAnalysisParams params) {
+        return new SliceUsage(element, params);
+    }
 
-	public void processChildren(Processor<SliceUsage> processor)
-	{
-		final PsiElement element = ApplicationManager.getApplication().runReadAction(new Computable<PsiElement>()
-		{
-			@Override
-			public PsiElement compute()
-			{
-				return getElement();
-			}
-		});
-		ProgressIndicator indicator = ProgressManager.getInstance().getProgressIndicator();
-		indicator.checkCanceled();
+    public void processChildren(Predicate<SliceUsage> processor) {
+        final PsiElement element = ApplicationManager.getApplication().runReadAction(new Supplier<PsiElement>() {
+            @Override
+            public PsiElement get() {
+                return getElement();
+            }
+        });
+        ProgressIndicator indicator = ProgressManager.getInstance().getProgressIndicator();
+        indicator.checkCanceled();
 
-		final Processor<SliceUsage> uniqueProcessor = new CommonProcessors.UniqueProcessor<SliceUsage>(processor, new HashingStrategy<SliceUsage>()
-		{
-			@Override
-			public int hashCode(SliceUsage object)
-			{
-				return object.getUsageInfo().hashCode();
-			}
+        final Predicate<SliceUsage> uniqueProcessor = new CommonProcessors.UniqueProcessor<>(processor, new HashingStrategy<>() {
+            @Override
+            public int hashCode(SliceUsage object) {
+                return object.getUsageInfo().hashCode();
+            }
 
-			@Override
-			public boolean equals(SliceUsage o1, SliceUsage o2)
-			{
-				return o1.getUsageInfo().equals(o2.getUsageInfo());
-			}
-		});
+            @Override
+            public boolean equals(SliceUsage o1, SliceUsage o2) {
+                return o1.getUsageInfo().equals(o2.getUsageInfo());
+            }
+        });
 
-		ApplicationManager.getApplication().runReadAction(new Runnable()
-		{
-			@Override
-			public void run()
-			{
-				if(params.dataFlowToThis)
-				{
-					SliceUtil.processUsagesFlownDownTo(element, uniqueProcessor, SliceUsage.this, mySubstitutor, indexNesting, syntheticField);
-				}
-				else
-				{
-					SliceForwardUtil.processUsagesFlownFromThe(element, uniqueProcessor, SliceUsage.this);
-				}
-			}
-		});
-	}
+        ApplicationManager.getApplication().runReadAction(new Runnable() {
+            @Override
+            public void run() {
+                if (params.dataFlowToThis) {
+                    SliceUtil.processUsagesFlownDownTo(element, uniqueProcessor, SliceUsage.this, mySubstitutor, indexNesting, syntheticField);
+                }
+                else {
+                    SliceForwardUtil.processUsagesFlownFromThe(element, uniqueProcessor, SliceUsage.this);
+                }
+            }
+        });
+    }
 
-	public SliceUsage getParent()
-	{
-		return myParent;
-	}
+    public SliceUsage getParent() {
+        return myParent;
+    }
 
-	public AnalysisScope getScope()
-	{
-		return params.scope;
-	}
+    public AnalysisScope getScope() {
+        return params.scope;
+    }
 
-	SliceUsage copy()
-	{
-		PsiElement element = getUsageInfo().getElement();
-		return getParent() == null ? createRootUsage(element, params) : new SliceUsage(element, getParent(), mySubstitutor, indexNesting,
-				syntheticField);
-	}
+    SliceUsage copy() {
+        PsiElement element = getUsageInfo().getElement();
+        return getParent() == null ? createRootUsage(element, params) : new SliceUsage(element, getParent(), mySubstitutor, indexNesting,
+            syntheticField);
+    }
 
-	public PsiSubstitutor getSubstitutor()
-	{
-		return mySubstitutor;
-	}
+    public PsiSubstitutor getSubstitutor() {
+        return mySubstitutor;
+    }
 }

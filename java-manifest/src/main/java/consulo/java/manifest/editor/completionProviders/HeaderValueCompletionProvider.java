@@ -2,7 +2,6 @@ package consulo.java.manifest.editor.completionProviders;
 
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Application;
-import consulo.application.util.function.Computable;
 import consulo.component.extension.ExtensionPoint;
 import consulo.language.editor.QualifiedNameProvider;
 import consulo.language.editor.completion.CompletionParameters;
@@ -23,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * @author VISTALL
@@ -42,7 +42,7 @@ public class HeaderValueCompletionProvider extends TextFieldWithAutoCompletionLi
     @Override
     @RequiredReadAction
     public Collection<Object> getItems(String prefix, boolean cached, CompletionParameters parameters) {
-        return Application.get().runReadAction((Computable<Collection<Object>>) () -> {
+        return Application.get().runReadAction((Supplier<Collection<Object>>) () -> {
             Clause[] clauses = myHeaderByName.getClauses();
             if (clauses.length == 0) {
                 return Collections.emptyList();

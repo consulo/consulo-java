@@ -5,9 +5,9 @@ import consulo.virtualFileSystem.VirtualFile;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.language.psi.scope.GlobalSearchScope;
 import com.intellij.java.indexing.search.searches.DirectClassInheritorsSearch;
-import consulo.application.util.function.Processor;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author Dmitry Batkovich <dmitry.batkovich@jetbrains.com>
@@ -89,7 +89,7 @@ public class InheritorsStatisticalDataSearch {
     return Pair.create(allNotAnonymousInheritors.size(), processor.getAnonymousInheritorsCount());
   }
 
-  private static class MyInheritorsInfoProcessor implements Processor<PsiClass> {
+  private static class MyInheritorsInfoProcessor implements Predicate<PsiClass> {
     private final Set<InheritorsCountData> myCollector;
     private final Set<String> myDisabledNames;
     private final Set<String> myProcessedElements;
@@ -113,7 +113,7 @@ public class InheritorsStatisticalDataSearch {
     }
 
     @Override
-    public boolean process(PsiClass psiClass) {
+    public boolean test(PsiClass psiClass) {
       String inheritorName = psiClass.getName();
       if (inheritorName == null) {
         myAnonymousInheritorsCount++;

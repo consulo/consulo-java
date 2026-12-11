@@ -25,8 +25,6 @@ import consulo.application.Application;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.progress.Task;
-import consulo.application.util.function.Computable;
-import consulo.application.util.function.Processor;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorKeys;
 import consulo.compiler.TranslatingCompilerFilesMonitor;
@@ -52,6 +50,9 @@ import consulo.ui.image.Image;
 import consulo.util.concurrent.coroutine.Coroutine;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
+
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * @author anna
@@ -127,7 +128,7 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                     myErrorTitle = "Class File Out-Of-Date";
                 }
                 else {
-                    myByteCode = Application.get().runReadAction((Computable<String>) () -> ByteCodeViewerManager.getByteCode(psiElement));
+                    myByteCode = Application.get().runReadAction((Supplier<String>) () -> ByteCodeViewerManager.getByteCode(psiElement));
                 }
             }
 
@@ -157,9 +158,9 @@ public class ShowByteCodeAction extends AnAction implements AnActionWithAsyncUpd
                     }
                     ByteCodeViewerComponent component = new ByteCodeViewerComponent(project, null);
                     component.setText(myByteCode, targetElement);
-                    Processor<JBPopup> pinCallback = new Processor<JBPopup>() {
+                    Predicate<JBPopup> pinCallback = new Predicate<JBPopup>() {
                         @Override
-                        public boolean process(JBPopup popup) {
+                        public boolean test(JBPopup popup) {
                             codeViewerManager.recreateToolWindow(targetElement, targetElement);
                             popup.cancel();
                             return false;

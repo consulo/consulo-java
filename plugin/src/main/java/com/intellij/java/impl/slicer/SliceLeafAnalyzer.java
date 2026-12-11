@@ -20,7 +20,6 @@ import consulo.application.ApplicationManager;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.progress.Task;
-import consulo.application.util.function.Computable;
 import consulo.ide.impl.idea.concurrency.ConcurrentCollectionFactory;
 import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.impl.ast.AstBufferUtil;
@@ -40,6 +39,7 @@ import consulo.util.lang.ref.Ref;
 import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * @author cdr
@@ -51,9 +51,9 @@ public class SliceLeafAnalyzer {
             if (element == null) {
                 return 0;
             }
-            String text = ApplicationManager.getApplication().runReadAction(new Computable<String>() {
+            String text = ApplicationManager.getApplication().runReadAction(new Supplier<String>() {
                 @Override
-                public String compute() {
+                public String get() {
                     PsiElement elementToCompare = element;
                     if (element instanceof PsiJavaReference) {
                         PsiElement resolved = ((PsiJavaReference) element).resolve();
@@ -70,9 +70,9 @@ public class SliceLeafAnalyzer {
 
         @Override
         public boolean equals(final PsiElement o1, final PsiElement o2) {
-            return ApplicationManager.getApplication().runReadAction(new Computable<Boolean>() {
+            return ApplicationManager.getApplication().runReadAction(new Supplier<Boolean>() {
                 @Override
-                public Boolean compute() {
+                public Boolean get() {
                     return o1 != null && o2 != null && PsiEquivalenceUtil.areElementsEquivalent(o1, o2);
                 }
             });
@@ -255,7 +255,7 @@ public class SliceLeafAnalyzer {
 
                     Collection<? extends AbstractTreeNode> children = element.getChildren();
                     if (children.isEmpty()) {
-                        PsiElement value = ApplicationManager.getApplication().runReadAction((Computable<PsiElement>) sliceUsage::getElement);
+                        PsiElement value = ApplicationManager.getApplication().runReadAction((Supplier<PsiElement>) sliceUsage::getElement);
                         node(element, map).addAll(Sets.newHashSet(Set.of(value), LEAF_ELEMENT_EQUALITY));
                     }
                     super.visit(element);

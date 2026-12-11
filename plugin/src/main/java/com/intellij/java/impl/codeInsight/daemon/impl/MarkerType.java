@@ -440,23 +440,23 @@ public class MarkerType {
             ClassInheritorsSearch.search(myClass, ReadAction.compute(myClass::getUseScope), true)
                 .forEach(new CommonProcessors.CollectProcessor<>() {
                     @Override
-                    public boolean process(PsiClass o) {
+                    public boolean test(PsiClass o) {
                         if (!updateElement(o)) {
                             indicator.cancel();
                         }
                         ProgressManager.checkCanceled();
-                        return super.process(o);
+                        return super.test(o);
                     }
                 });
 
             FunctionalExpressionSearch.search(myClass).forEach(new CommonProcessors.CollectProcessor<>() {
                 @Override
-                public boolean process(PsiFunctionalExpression expr) {
+                public boolean test(PsiFunctionalExpression expr) {
                     if (!updateElement(expr)) {
                         indicator.cancel();
                     }
                     ProgressManager.checkCanceled();
-                    return super.process(expr);
+                    return super.test(expr);
                 }
             });
         }
@@ -485,24 +485,24 @@ public class MarkerType {
             OverridingMethodsSearch.search(myMethod, scope, true).forEach(
                 new CommonProcessors.CollectProcessor<>() {
                     @Override
-                    public boolean process(PsiMethod psiMethod) {
+                    public boolean test(PsiMethod psiMethod) {
                         if (!updateElement(psiMethod)) {
                             indicator.cancel();
                         }
                         ProgressManager.checkCanceled();
-                        return super.process(psiMethod);
+                        return super.test(psiMethod);
                     }
                 });
             if (ReadAction.compute(myMethod::isAbstract)) {
                 PsiClass psiClass = ReadAction.compute(myMethod::getContainingClass);
                 FunctionalExpressionSearch.search(psiClass).forEach(new CommonProcessors.CollectProcessor<>() {
                     @Override
-                    public boolean process(PsiFunctionalExpression expr) {
+                    public boolean test(PsiFunctionalExpression expr) {
                         if (!updateElement(expr)) {
                             indicator.cancel();
                         }
                         ProgressManager.checkCanceled();
-                        return super.process(expr);
+                        return super.test(expr);
                     }
                 });
             }

@@ -22,13 +22,13 @@ import com.intellij.java.language.impl.psi.impl.source.resolve.graphInference.co
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
-import consulo.application.util.function.Processor;
 import consulo.logging.Logger;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.Pair;
 import consulo.util.lang.SystemProperties;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * User: anna
@@ -416,10 +416,10 @@ public class InferenceIncorporationPhase
 	 */
 	private boolean upUp(List<PsiType> upperBounds)
 	{
-		return InferenceSession.findParameterizationOfTheSameGenericClass(upperBounds, new Processor<Pair<PsiType, PsiType>>()
+		return InferenceSession.findParameterizationOfTheSameGenericClass(upperBounds, new Predicate<Pair<PsiType, PsiType>>()
 		{
 			@Override
-			public boolean process(Pair<PsiType, PsiType> pair)
+			public boolean test(Pair<PsiType, PsiType> pair)
 			{
 				PsiType sType = pair.first;
 				PsiType tType = pair.second;

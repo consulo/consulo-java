@@ -16,13 +16,13 @@
 package com.intellij.java.impl.slicer;
 
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.document.util.TextRange;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.HashingStrategy;
 import consulo.util.collection.Maps;
 
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
 * @author cdr
@@ -44,9 +44,9 @@ public class DuplicateMap {
   private final Map<SliceUsage, SliceNode> myDuplicates = Maps.newHashMap(USAGE_INFO_EQUALITY);
 
   public SliceNode putNodeCheckDupe(final SliceNode node) {
-    return ApplicationManager.getApplication().runReadAction(new Computable<SliceNode>() {
+    return ApplicationManager.getApplication().runReadAction(new Supplier<SliceNode>() {
       @Override
-      public SliceNode compute() {
+      public SliceNode get() {
         SliceUsage usage = node.getValue();
         SliceNode eq = myDuplicates.get(usage);
         if (eq == null) {

@@ -24,7 +24,6 @@ import com.intellij.java.impl.refactoring.ui.PackageNameReferenceEditorCombo;
 import com.intellij.java.impl.refactoring.util.RefactoringMessageUtil;
 import com.intellij.java.impl.ui.ReferenceEditorComboWithBrowseButton;
 import com.intellij.java.language.psi.PsiNameHelper;
-import consulo.application.util.function.Computable;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.psi.PsiDirectory;
@@ -51,6 +50,7 @@ import org.jspecify.annotations.Nullable;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import java.awt.*;
+import java.util.function.Supplier;
 
 public class CreateClassDialog extends DialogWrapper {
   private final JLabel myInformationLabel = new JLabel("#");
@@ -244,7 +244,7 @@ public class CreateClassDialog extends DialogWrapper {
           MoveDestination destination = myDestinationCB.selectDirectory(targetPackage, false);
           if (destination == null) return;
           myTargetDirectory = myProject.getApplication()
-            .runWriteAction((Computable<PsiDirectory>)() -> destination.getTargetDirectory(getBaseDir(packageName)));
+            .runWriteAction((Supplier<PsiDirectory>)() -> destination.getTargetDirectory(getBaseDir(packageName)));
           if (myTargetDirectory == null) {
             errorString[0] = ""; // message already reported by PackageUtil
             return;

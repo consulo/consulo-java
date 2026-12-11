@@ -23,15 +23,15 @@ import com.intellij.java.language.codeInsight.ImportFilter;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.progress.ProgressManager;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.util.collection.LinkedMultiMap;
 import consulo.util.collection.MultiMap;
 
 import java.util.*;
+import java.util.function.Predicate;
 
-abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> implements Processor<T> {
+abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> implements Predicate<T> {
     private final MultiMap<PsiClass, T> mySuggestions = new LinkedMultiMap<>();
 
     private final Map<PsiClass, Boolean> myPossibleClasses = new HashMap<>();
@@ -74,7 +74,7 @@ abstract class StaticMembersProcessor<T extends PsiMember & PsiDocCommentOwner> 
     }
 
     @Override
-    public boolean process(T member) {
+    public boolean test(T member) {
         ProgressManager.checkCanceled();
         if (StaticImportMemberFix.isExcluded(member)) {
             return true;

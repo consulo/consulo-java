@@ -20,7 +20,6 @@ import com.intellij.java.language.psi.PsiFunctionalExpression;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiModifier;
 import consulo.application.ApplicationManager;
-import consulo.application.util.function.Computable;
 import consulo.application.util.query.EmptyQuery;
 import consulo.application.util.query.ExtensibleQueryFactory;
 import consulo.application.util.query.Query;
@@ -28,6 +27,8 @@ import consulo.content.scope.SearchScope;
 import consulo.language.psi.PsiUtilCore;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.search.PsiSearchHelper;
+
+import java.util.function.Supplier;
 
 
 public class FunctionalExpressionSearch extends ExtensibleQueryFactory<PsiFunctionalExpression, FunctionalExpressionSearch.SearchParameters> {
@@ -65,7 +66,7 @@ public class FunctionalExpressionSearch extends ExtensibleQueryFactory<PsiFuncti
   }
 
   public static Query<PsiFunctionalExpression> search( PsiMethod psiMethod, SearchScope scope) {
-    return ApplicationManager.getApplication().runReadAction((Computable<Query<PsiFunctionalExpression>>) () -> {
+    return ApplicationManager.getApplication().runReadAction((Supplier<Query<PsiFunctionalExpression>>) () -> {
       if (!psiMethod.hasModifierProperty(PsiModifier.STATIC) && !psiMethod.hasModifierProperty(PsiModifier.DEFAULT)) {
         PsiClass containingClass = psiMethod.getContainingClass();
         if (containingClass != null) {

@@ -22,7 +22,6 @@ import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
@@ -34,6 +33,7 @@ import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 import java.util.Collection;
+import java.util.function.Predicate;
 
 @ExtensionImpl
 public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
@@ -87,8 +87,8 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
 
         private static boolean isAssignedOnce(PsiElement referent) {
             final int[] writeCount = new int[1];
-            return ReferencesSearch.search(referent).forEach(new Processor<PsiReference>() {
-                public boolean process(PsiReference reference) {
+            return ReferencesSearch.search(referent).forEach(new Predicate<PsiReference>() {
+                public boolean test(PsiReference reference) {
                     PsiElement element = reference.getElement();
                     if (!(element instanceof PsiExpression)) {
                         return true;

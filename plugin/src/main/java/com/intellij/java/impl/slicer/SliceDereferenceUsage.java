@@ -16,11 +16,12 @@
 package com.intellij.java.impl.slicer;
 
 import com.intellij.java.language.psi.PsiSubstitutor;
-import consulo.application.util.function.Processor;
 import consulo.language.psi.PsiElement;
 import consulo.ui.image.Image;
 import consulo.usage.TextChunk;
 import consulo.usage.UsagePresentation;
+
+import java.util.function.Predicate;
 
 
 /**
@@ -32,7 +33,7 @@ public class SliceDereferenceUsage extends SliceUsage {
   }
 
   @Override
-  public void processChildren(Processor<SliceUsage> processor) {
+  public void processChildren(Predicate<SliceUsage> processor) {
     // no children
   }
 

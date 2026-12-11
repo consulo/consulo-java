@@ -23,7 +23,6 @@ import com.siyeh.ig.InspectionGadgetsFix;
 import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.util.function.Processor;
 import consulo.application.util.query.Query;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
@@ -38,6 +37,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Predicate;
 
 @ExtensionImpl
 public class CaughtExceptionImmediatelyRethrownInspection extends BaseInspection {
@@ -216,17 +216,14 @@ public class CaughtExceptionImmediatelyRethrownInspection extends BaseInspection
                     continue;
                 }
                 PsiType nextType = nextParameter.getType();
-                processExceptionClasses(nextType, new Processor<PsiClass>() {
-                    @Override
-                    public boolean process(PsiClass aClass) {
-                        for (PsiClass parameterClass : parameterClasses) {
-                            if (parameterClass.isInheritor(aClass, true)) {
-                                superClassExceptionType.set(Boolean.TRUE);
-                                return false;
-                            }
+                processExceptionClasses(nextType, aClass -> {
+                    for (PsiClass parameterClass : parameterClasses) {
+                        if (parameterClass.isInheritor(aClass, true)) {
+                            superClassExceptionType.set(Boolean.TRUE);
+                            return false;
                         }
-                        return true;
                     }
+                    return true;
                 });
                 if (superClassExceptionType.get().booleanValue()) {
                     return true;
@@ -235,12 +232,12 @@ public class CaughtExceptionImmediatelyRethrownInspection extends BaseInspection
             return false;
         }
 
-        private static void processExceptionClasses(PsiType type, Processor<PsiClass> processor) {
+        private static void processExceptionClasses(PsiType type, Predicate<PsiClass> processor) {
             if (type instanceof PsiClassType) {
                 PsiClassType classType = (PsiClassType) type;
                 PsiClass aClass = classType.resolve();
                 if (aClass != null) {
-                    processor.process(aClass);
+                    processor.test(aClass);
                 }
             }
             else if (type instanceof PsiDisjunctionType) {
@@ -252,7 +249,7 @@ public class CaughtExceptionImmediatelyRethrownInspection extends BaseInspection
                     PsiClassType classType = (PsiClassType) disjunction;
                     PsiClass aClass = classType.resolve();
                     if (aClass != null) {
-                        processor.process(aClass);
+                        processor.test(aClass);
                     }
                 }
             }

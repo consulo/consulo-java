@@ -18,8 +18,9 @@ package com.intellij.java.impl.ig.psiutils;
 import com.intellij.java.language.psi.*;
 import consulo.language.psi.*;
 import com.intellij.java.indexing.search.searches.MethodReferencesSearch;
-import consulo.application.util.function.Processor;
 import consulo.application.util.query.Query;
+
+import java.util.function.Predicate;
 
 public class SingletonUtil {
 
@@ -96,7 +97,7 @@ public class SingletonUtil {
   }
 
   private static class NewOnlyAssignedToFieldProcessor
-    implements Processor<PsiReference> {
+    implements Predicate<PsiReference> {
 
     private boolean newOnlyAssignedToField = true;
     private final PsiField field;
@@ -105,7 +106,7 @@ public class SingletonUtil {
       this.field = field;
     }
 
-    public boolean process(PsiReference reference) {
+    public boolean test(PsiReference reference) {
       PsiElement element = reference.getElement();
       PsiElement parent = element.getParent();
       if (!(parent instanceof PsiNewExpression)) {

@@ -18,7 +18,6 @@ package com.intellij.java.language.psi.util;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.psi.*;
 import consulo.application.util.*;
-import consulo.application.util.function.Processor;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -38,6 +37,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class TypeConversionUtil {
@@ -1082,9 +1082,9 @@ public class TypeConversionUtil {
           final Set<String> set = new HashSet<String>();
           for ( String qname : PsiPrimitiveType.getAllBoxedTypeNames()) {
             PsiClass boxedClass = facade.findClass(qname, GlobalSearchScope.allScope(project));
-            InheritanceUtil.processSupers(boxedClass, true, new Processor<PsiClass>() {
+            InheritanceUtil.processSupers(boxedClass, true, new Predicate<PsiClass>() {
               @Override
-              public boolean process(PsiClass psiClass) {
+              public boolean test(PsiClass psiClass) {
                 ContainerUtil.addIfNotNull(set, psiClass.getQualifiedName());
                 return true;
               }
@@ -1271,9 +1271,9 @@ public class TypeConversionUtil {
     }
     msg.append("isInheritor: " + InheritanceUtil.isInheritorOrSelf(derivedClass, superClass, true) + " " + derivedClass.isInheritor(superClass, true));
     msg.append("\nhierarchy:\n");
-    InheritanceUtil.processSupers(derivedClass, true, new Processor<PsiClass>() {
+    InheritanceUtil.processSupers(derivedClass, true, new Predicate<PsiClass>() {
       @Override
-      public boolean process(PsiClass psiClass) {
+      public boolean test(PsiClass psiClass) {
         msg.append("each: " + classInfo(psiClass));
         return true;
       }

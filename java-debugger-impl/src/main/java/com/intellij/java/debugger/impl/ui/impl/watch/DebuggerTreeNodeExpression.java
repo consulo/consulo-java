@@ -25,7 +25,6 @@ import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.impl.codeInsight.ChangeContextUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.application.util.function.Computable;
 import consulo.internal.com.sun.jdi.ObjectReference;
 import consulo.internal.com.sun.jdi.ReferenceType;
 import consulo.internal.com.sun.jdi.Value;
@@ -41,6 +40,7 @@ import consulo.util.dataholder.Key;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * User: lex
@@ -319,9 +319,9 @@ public class DebuggerTreeNodeExpression
 	public static TextWithImports createEvaluationText(final DebuggerTreeNodeImpl node, final DebuggerContextImpl context) throws EvaluateException
 	{
 		final EvaluateException[] ex = new EvaluateException[]{null};
-		TextWithImports textWithImports = PsiDocumentManager.getInstance(context.getProject()).commitAndRunReadAction(new Computable<TextWithImports>()
+		TextWithImports textWithImports = PsiDocumentManager.getInstance(context.getProject()).commitAndRunReadAction(new Supplier<TextWithImports>()
 		{
-			public TextWithImports compute()
+			public TextWithImports get()
 			{
 				try
 				{

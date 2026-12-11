@@ -28,10 +28,10 @@ import com.intellij.java.language.psi.PsiAnnotation;
 import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiModifierList;
 import com.intellij.java.language.psi.PsiModifierListOwner;
-import consulo.application.util.function.Processor;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class SpecialAnnotationsUtilBase {
   public static LocalQuickFix createAddToSpecialAnnotationsListQuickFix(final LocalizeValue text,
@@ -71,7 +71,7 @@ public class SpecialAnnotationsUtilBase {
     */
   }
 
-  public static void createAddToSpecialAnnotationFixes(PsiModifierListOwner owner, Processor<String> processor) {
+  public static void createAddToSpecialAnnotationFixes(PsiModifierListOwner owner, Predicate<String> processor) {
     PsiModifierList modifierList = owner.getModifierList();
     if (modifierList != null) {
       PsiAnnotation[] psiAnnotations = modifierList.getAnnotations();
@@ -81,7 +81,7 @@ public class SpecialAnnotationsUtilBase {
         if (name.startsWith("java.") || name.startsWith("javax.") ||
             name.startsWith("org.jetbrains.") && AnnotationUtil.isJetbrainsAnnotation(StringUtil.getShortName(name)))
           continue;
-        if (!processor.process(name)) break;
+        if (!processor.test(name)) break;
       }
     }
   }
