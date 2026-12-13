@@ -24,7 +24,6 @@ import consulo.content.scope.SearchScope;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.util.collection.HashingStrategy;
-import consulo.util.lang.function.Conditions;
 
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -50,7 +49,7 @@ public class ClassInheritorsSearch extends ExtensibleQueryFactory<PsiClass, Clas
             boolean checkInheritance,
             boolean includeAnonymous
         ) {
-            this(aClass, scope, checkDeep, checkInheritance, includeAnonymous, Conditions.<String>alwaysTrue());
+            this(aClass, scope, checkDeep, checkInheritance, includeAnonymous, s -> true);
         }
 
         public SearchParameters(

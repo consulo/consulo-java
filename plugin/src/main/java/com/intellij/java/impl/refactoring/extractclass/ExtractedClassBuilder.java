@@ -21,32 +21,32 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PropertyUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 
 class ExtractedClassBuilder {
   private static final Logger LOGGER = Logger.getInstance("com.siyeh.rpp.extractclass.ExtractedClassBuilder");
 
   private String className = null;
   private String packageName = null;
-  private final List<PsiField> fields = new ArrayList<PsiField>(5);
-  private final List<PsiMethod> methods = new ArrayList<PsiMethod>(5);
-  private final List<PsiClassInitializer> initializers = new ArrayList<PsiClassInitializer>(5);
-  private final List<PsiClass> innerClasses = new ArrayList<PsiClass>(5);
-  private final List<PsiClass> innerClassesToMakePublic = new ArrayList<PsiClass>(5);
-  private final List<PsiTypeParameter> typeParams = new ArrayList<PsiTypeParameter>();
-  private final List<PsiClass> interfaces = new ArrayList<PsiClass>();
+  private final List<PsiField> fields = new ArrayList<>(5);
+  private final List<PsiMethod> methods = new ArrayList<>(5);
+  private final List<PsiClassInitializer> initializers = new ArrayList<>(5);
+  private final List<PsiClass> innerClasses = new ArrayList<>(5);
+  private final List<PsiClass> innerClassesToMakePublic = new ArrayList<>(5);
+  private final List<PsiTypeParameter> typeParams = new ArrayList<>();
+  private final List<PsiClass> interfaces = new ArrayList<>();
 
   private boolean requiresBackPointer = false;
   private String originalClassName = null;
@@ -99,7 +99,7 @@ class ExtractedClassBuilder {
     this.interfaces.addAll(interfaces);
   }
 
-
+  @RequiredWriteAction
   public String buildBeanClass() {
     if (requiresBackPointer) {
       calculateBackpointerName();
@@ -217,13 +217,13 @@ class ExtractedClassBuilder {
   }
 
   private boolean needConstructor() {
-    for ( PsiField field : fields) {
-      if (!field.hasModifierProperty(PsiModifier.STATIC)) {
+    for (PsiField field : fields) {
+      if (!field.isStatic()) {
         return true;
       }
     }
     for (PsiMethod method : methods) {
-      if (!method.hasModifierProperty(PsiModifier.STATIC)) {
+      if (!method.isStatic()) {
         return true;
       }
     }
@@ -236,12 +236,14 @@ class ExtractedClassBuilder {
     }
   }
 
+  @RequiredWriteAction
   private void outputInnerClasses(StringBuffer out) {
     for (PsiClass innerClass : innerClasses) {
       outputMutatedInnerClass(out, innerClass, innerClassesToMakePublic.contains(innerClass));
     }
   }
 
+  @RequiredWriteAction
   private void outputMutatedInnerClass(StringBuffer out, PsiClass innerClass, boolean makePublic) {
     if (makePublic) {
       try {
@@ -254,24 +256,22 @@ class ExtractedClassBuilder {
     innerClass.accept(new Mutator(out));
   }
 
-
+  @RequiredReadAction
   private void outputFieldsAndInitializers(StringBuffer out) {
     if (hasEnumConstants()) {
-      out.append(StringUtil.join(enumConstantFields, new Function<PsiField, String>() {
-        public String apply(PsiField field) {
-          StringBuffer fieldStr = new StringBuffer(field.getName() + "(");
-          PsiExpression initializer = field.getInitializer();
-          if (initializer != null) {
-            initializer.accept(new Mutator(fieldStr));
-          }
-          fieldStr.append(")");
-          return fieldStr.toString();
+      out.append(StringUtil.join(enumConstantFields, field -> {
+        StringBuffer fieldStr = new StringBuffer(field.getName() + "(");
+        PsiExpression initializer = field.getInitializer();
+        if (initializer != null) {
+          initializer.accept(new Mutator(fieldStr));
         }
+        fieldStr.append(")");
+        return fieldStr.toString();
       }, ", "));
       out.append(";");
     }
 
-    List<PsiClassInitializer> remainingInitializers = new ArrayList<PsiClassInitializer>(initializers);
+    List<PsiClassInitializer> remainingInitializers = new ArrayList<>(initializers);
     for (PsiField field : fields) {
       Iterator<PsiClassInitializer> initializersIterator = remainingInitializers.iterator();
       int fieldOffset = field.getTextRange().getStartOffset();
@@ -300,7 +300,7 @@ class ExtractedClassBuilder {
     }
   }
 
-
+  @RequiredReadAction
   private void outputConstructor(StringBuffer out) {
     out.append("\t").append(hasEnumConstants() ? "" : "public ").append(className).append('(');
     if (requiresBackPointer) {
@@ -360,7 +360,7 @@ class ExtractedClassBuilder {
   }
 
   private boolean fieldIsExtracted(PsiField field) {
-    ArrayList<PsiField> extractedFields = new ArrayList<PsiField>(fields);
+    List<PsiField> extractedFields = new ArrayList<>(fields);
     extractedFields.addAll(enumConstantFields);
     if (extractedFields.contains(field)) return true;
 
@@ -383,8 +383,9 @@ class ExtractedClassBuilder {
       this.out = out;
     }
 
+    @Override
+    @RequiredReadAction
     public void visitElement(PsiElement element) {
-
       super.visitElement(element);
       PsiElement[] children = element.getChildren();
       if (children.length == 0) {
@@ -398,17 +399,15 @@ class ExtractedClassBuilder {
       }
     }
 
+    @Override
+    @RequiredReadAction
     public void visitReferenceExpression(PsiReferenceExpression expression) {
       JavaResolveResult resolveResult = expression.advancedResolve(true);
       boolean staticImported = resolveResult.getCurrentFileResolveScope() instanceof PsiImportStaticStatement;
       PsiElement qualifier = expression.getQualifier();
       if (qualifier == null || qualifier instanceof PsiThisExpression) {
-        PsiElement referent = resolveResult.getElement();
-        if (referent instanceof PsiField) {
-          PsiField field = (PsiField)referent;
-
+        if (resolveResult.getElement() instanceof PsiField field) {
           if (fieldIsExtracted(field)) {
-
             String name = field.getName();
             if (enumConstantFields.contains(field)) {
               out.append(name).append(".").append(getterName()).append("()");
@@ -419,21 +418,21 @@ class ExtractedClassBuilder {
               out.append(name);
             }
           }
-          else {
-            if (field.hasModifierProperty(PsiModifier.STATIC)) {
-              if (field instanceof PsiEnumConstant) {
-                out.append(field.getName());
-              } else if (staticImported) {
-                PsiImportStaticStatement importStaticStatement = (PsiImportStaticStatement)resolveResult.getCurrentFileResolveScope();
-                PsiClass targetClass = importStaticStatement.resolveTargetClass();
-                out.append(targetClass != null ? targetClass.getQualifiedName() : "").append(".").append(field.getName());
-              } else {
-                out.append(originalClassName + '.' + field.getName());
-              }
+          else if (field.isStatic()) {
+            if (field instanceof PsiEnumConstant) {
+              out.append(field.getName());
+            }
+            else if (staticImported) {
+              PsiImportStaticStatement importStaticStatement = (PsiImportStaticStatement) resolveResult.getCurrentFileResolveScope();
+              PsiClass targetClass = importStaticStatement.resolveTargetClass();
+              out.append(targetClass != null ? targetClass.getQualifiedName() : "").append(".").append(field.getName());
             }
             else {
-              out.append(backPointerName + '.' + PropertyUtil.suggestGetterName(field) + "()");
+              out.append(originalClassName + '.' + field.getName());
             }
+          }
+          else {
+            out.append(backPointerName + '.' + PropertyUtil.suggestGetterName(field) + "()");
           }
         }
         else {
@@ -445,6 +444,8 @@ class ExtractedClassBuilder {
       }
     }
 
+    @Override
+    @RequiredReadAction
     public void visitAssignmentExpression(PsiAssignmentExpression expression) {
       PsiExpression lhs = expression.getLExpression();
       PsiExpression rhs = expression.getRExpression();
@@ -460,7 +461,7 @@ class ExtractedClassBuilder {
         PsiJavaToken sign = expression.getOperationSign();
         IElementType tokenType = sign.getTokenType();
         assert field != null;
-        if (!field.hasModifierProperty(PsiModifier.STATIC)) {
+        if (!field.isStatic()) {
           delegate(rhs, field, sign, tokenType, backPointerName);
         }
         else {
@@ -472,8 +473,8 @@ class ExtractedClassBuilder {
       }
     }
 
-    private void delegate(PsiExpression rhs, PsiField field, PsiJavaToken sign, IElementType tokenType,
-                          String fieldName) {
+    @RequiredReadAction
+    private void delegate(PsiExpression rhs, PsiField field, PsiJavaToken sign, IElementType tokenType, String fieldName) {
       if (tokenType.equals(JavaTokenType.EQ)) {
         String setterName = PropertyUtil.suggestSetterName(field);
         out.append(fieldName + '.' + setterName + '(');
@@ -492,15 +493,19 @@ class ExtractedClassBuilder {
       }
     }
 
-
+    @Override
+    @RequiredReadAction
     public void visitPostfixExpression(PsiPostfixExpression expression) {
       outputUnaryExpression(expression, expression.getOperand(), expression.getOperationSign());
     }
 
+    @Override
+    @RequiredReadAction
     public void visitPrefixExpression(PsiPrefixExpression expression) {
       outputUnaryExpression(expression, expression.getOperand(), expression.getOperationSign());
     }
 
+    @RequiredReadAction
     private void outputUnaryExpression(PsiExpression expression, PsiExpression operand, PsiJavaToken sign) {
       IElementType tokenType = sign.getTokenType();
       if (isBackpointerReference(operand) && (tokenType.equals(JavaTokenType.PLUSPLUS) || tokenType.equals(JavaTokenType.MINUSMINUS))) {
@@ -518,7 +523,7 @@ class ExtractedClassBuilder {
         }
         PsiField field = (PsiField)reference.resolve();
         assert field != null;
-        if (!field.hasModifierProperty(PsiModifier.STATIC)) {
+        if (!field.isStatic()) {
           out.append(backPointerName +
                      '.' + PropertyUtil.suggestSetterName(field) +
                      '(' +
@@ -538,20 +543,16 @@ class ExtractedClassBuilder {
     }
 
     private boolean isBackpointerReference(PsiExpression expression) {
-      return BackpointerUtil.isBackpointerReference(expression, new Condition<PsiField>() {
-        public boolean value(PsiField psiField) {
-          return !fieldIsExtracted(psiField);
-        }
-      });
+      return BackpointerUtil.isBackpointerReference(expression, psiField -> !fieldIsExtracted(psiField));
     }
 
-
+    @Override
     public void visitThisExpression(PsiThisExpression expression) {
       out.append(backPointerName);
     }
 
-
-
+    @Override
+    @RequiredReadAction
     public void visitMethodCallExpression(PsiMethodCallExpression call) {
       PsiReferenceExpression expression = call.getMethodExpression();
       JavaResolveResult resolveResult = expression.advancedResolve(false);
@@ -560,7 +561,7 @@ class ExtractedClassBuilder {
         PsiMethod method = call.resolveMethod();
         if (method != null && !isCompletelyMoved(method)) {
           String methodName = method.getName();
-          if (method.hasModifierProperty(PsiModifier.STATIC)) {
+          if (method.isStatic()) {
             PsiElement resolveScope = resolveResult.getCurrentFileResolveScope();
             if (resolveScope instanceof PsiImportStaticStatement) {
               PsiClass targetClass = ((PsiImportStaticStatement)resolveScope).resolveTargetClass();
@@ -584,6 +585,8 @@ class ExtractedClassBuilder {
       }
     }
 
+    @Override
+    @RequiredReadAction
     public void visitReferenceElement(PsiJavaCodeReferenceElement reference) {
       String referenceText = reference.getCanonicalText();
       out.append(referenceText);

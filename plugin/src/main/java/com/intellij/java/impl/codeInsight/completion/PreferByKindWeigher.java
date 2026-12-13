@@ -25,6 +25,7 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PropertyUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.completion.CompletionType;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementWeigher;
@@ -34,13 +35,12 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.ThreeState;
-import consulo.util.lang.function.Condition;
-import consulo.util.lang.function.Conditions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import static com.intellij.java.language.patterns.PsiJavaPatterns.elementType;
 import static com.intellij.java.language.patterns.PsiJavaPatterns.psiElement;
@@ -66,7 +66,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
   private final CompletionType myCompletionType;
   private final PsiElement myPosition;
   private final Set<PsiField> myNonInitializedFields;
-  private final Condition<PsiClass> myRequiredSuper;
+  private final Predicate<PsiClass> myRequiredSuper;
   private final ExpectedTypeInfo[] myExpectedTypes;
 
   public PreferByKindWeigher(CompletionType completionType, PsiElement position, ExpectedTypeInfo[] expectedTypes) {
@@ -78,7 +78,8 @@ public class PreferByKindWeigher extends LookupElementWeigher {
     myExpectedTypes = expectedTypes;
   }
 
-  private static Condition<PsiClass> createSuitabilityCondition(PsiElement position) {
+  @RequiredReadAction
+  private static Predicate<PsiClass> createSuitabilityCondition(PsiElement position) {
     if (IN_CATCH_TYPE.accepts(position) || IN_MULTI_CATCH_TYPE.accepts(position)) {
       PsiTryStatement tryStatement = PsiTreeUtil.getParentOfType(position, PsiTryStatement.class);
       List<PsiClass> thrownExceptions = new ArrayList<>();
@@ -114,7 +115,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
       return psiClass -> psiClass.isAnnotationType() && AnnotationTargetUtil.findAnnotationTarget(psiClass, targets) != null;
     }
 
-    return Conditions.alwaysFalse();
+    return c -> false;
   }
 
   enum MyResult {
@@ -140,6 +141,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
   }
 
   @Override
+  @RequiredReadAction
   public MyResult weigh(LookupElement item) {
     Object object = item.getObject();
 
@@ -217,8 +219,8 @@ public class PreferByKindWeigher extends LookupElementWeigher {
         return MyResult.annoMethod;
       }
 
-      if (object instanceof PsiClass) {
-        if (myRequiredSuper.value((PsiClass) object)) {
+      if (object instanceof PsiClass psiClass) {
+        if (myRequiredSuper.test(psiClass)) {
           return MyResult.suitableClass;
         }
         return MyResult.classNameOrGlobalStatic;
@@ -232,6 +234,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
     return MyResult.normal;
   }
 
+  @RequiredReadAction
   private ThreeState isProbableKeyword(String keyword) {
     if (PsiKeyword.RETURN.equals(keyword)) {
       PsiStatement parentStatement = PsiTreeUtil.getParentOfType(myPosition, PsiStatement.class);
@@ -268,6 +271,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
     return ThreeState.UNSURE;
   }
 
+  @RequiredReadAction
   static boolean isInMethodTypeArg(PsiElement position) {
     return psiElement().inside(PsiReferenceParameterList.class).accepts(position);
   }
@@ -301,6 +305,7 @@ public class PreferByKindWeigher extends LookupElementWeigher {
     return !KnownElementWeigher.isGetClass(method);
   }
 
+  @RequiredReadAction
   private static boolean isLastStatement(PsiStatement statement) {
     if (statement == null || !(statement.getParent() instanceof PsiCodeBlock)) {
       return true;

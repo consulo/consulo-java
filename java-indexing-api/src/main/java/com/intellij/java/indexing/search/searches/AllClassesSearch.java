@@ -24,7 +24,6 @@ import consulo.application.util.query.ExtensibleQueryFactory;
 import consulo.application.util.query.Query;
 import consulo.content.scope.SearchScope;
 import consulo.project.Project;
-import consulo.util.lang.function.Condition;
 
 import java.util.function.Predicate;
 
@@ -37,7 +36,7 @@ public class AllClassesSearch extends ExtensibleQueryFactory<PsiClass, AllClasse
         private final Predicate<String> myShortNameCondition;
 
         public SearchParameters(SearchScope scope, Project project) {
-            this(scope, project, Condition.TRUE);
+            this(scope, project, s -> true);
         }
 
         public SearchParameters(SearchScope scope, Project project, Predicate<String> shortNameCondition) {

@@ -13,35 +13,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-/*
- * User: anna
- * Date: 25-Aug-2008
- */
 package com.intellij.java.impl.refactoring.extractclass;
 
 import com.intellij.java.language.psi.*;
-import consulo.util.lang.function.Condition;
-import consulo.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.psi.PsiElement;
 
+import java.util.function.Predicate;
+
+/**
+ * @author anna
+ * @since 2008-08-25
+ */
 public class BackpointerUtil {
-  private BackpointerUtil() {
-  }
+    private BackpointerUtil() {
+    }
 
-  public static boolean isBackpointerReference(PsiExpression expression, Condition<PsiField> value) {
-    if (expression instanceof PsiParenthesizedExpression) {
-      PsiExpression contents = ((PsiParenthesizedExpression)expression).getExpression();
-      return isBackpointerReference(contents, value);
+    @RequiredReadAction
+    public static boolean isBackpointerReference(PsiExpression expression, Predicate<PsiField> value) {
+        if (expression instanceof PsiParenthesizedExpression parenthesized) {
+            return isBackpointerReference(parenthesized.getExpression(), value);
+        }
+        if (!(expression instanceof PsiReferenceExpression reference)) {
+            return false;
+        }
+        PsiElement qualifier = reference.getQualifier();
+        if (qualifier != null && !(qualifier instanceof PsiThisExpression)) {
+            return false;
+        }
+        return reference.resolve() instanceof PsiField field && value.test(field);
     }
-    if (!(expression instanceof PsiReferenceExpression)) {
-      return false;
-    }
-    PsiReferenceExpression reference = (PsiReferenceExpression)expression;
-    PsiElement qualifier = reference.getQualifier();
-    if (qualifier != null && !(qualifier instanceof PsiThisExpression)) {
-      return false;
-    }
-    PsiElement referent = reference.resolve();
-    return referent instanceof PsiField && value.value((PsiField)referent);
-  }
 }

@@ -384,7 +384,7 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
                         PsiType type = qualifierExpression.getType();
                         if (type != null) {
                             PsiClass resolvedTypeClass = PsiUtil.resolveClassInType(type);
-                            if (isDescendantOf.value(resolvedTypeClass)) {
+                            if (isDescendantOf.test(resolvedTypeClass)) {
                                 instanceReferenceVisitor.visitMemberReference(memberWrapper.getMember(), expression, isDescendantOf);
                             }
                         }
@@ -601,7 +601,7 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
         private boolean isInInheritor(PsiReferenceExpression qualified, RefactoringUtil.IsDescendantOf descendantOf) {
             PsiClass aClass = PsiTreeUtil.getParentOfType(qualified, PsiClass.class);
             while (aClass != null) {
-                if (descendantOf.value(aClass)) {
+                if (descendantOf.test(aClass)) {
                     return true;
                 }
                 aClass = PsiTreeUtil.getParentOfType(aClass, PsiClass.class);

@@ -32,9 +32,8 @@ import consulo.language.impl.DebugUtil;
 import consulo.language.psi.PsiElementVisitor;
 import consulo.logging.Logger;
 import consulo.util.lang.Comparing;
-import consulo.util.lang.function.Condition;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.function.Function;
 
 public class PsiMethodCallExpressionImpl extends ExpressionPsiElement implements PsiMethodCallExpression {
@@ -171,13 +170,13 @@ public class PsiMethodCallExpressionImpl extends ExpressionPsiElement implements
       if (method == null) return null;
 
       boolean is15OrHigher = languageLevel.compareTo(LanguageLevel.JDK_1_5) >= 0;
-      PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(call, methodExpression, method,
-          new Condition<IElementType>() {
-            @Override
-            public boolean value(IElementType type) {
-              return type != JavaElementType.CLASS;
-            }
-          }, languageLevel);
+      PsiType getClassReturnType = PsiTypesUtil.patchMethodGetClassReturnType(
+        call,
+        methodExpression,
+        method,
+        type -> type != JavaElementType.CLASS,
+        languageLevel
+      );
 
       if (getClassReturnType != null) {
         return getClassReturnType;

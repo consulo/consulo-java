@@ -27,29 +27,32 @@ import consulo.ui.ex.SimpleTextAttributes;
 import consulo.ui.ex.awt.*;
 import consulo.ui.ex.awt.event.DoubleClickListener;
 import consulo.ui.ex.awt.tree.TreeUIHelper;
-import consulo.util.lang.function.Condition;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.util.Comparator;
+import java.util.function.Predicate;
 
-// Author: dyoma
-
+/**
+ * @author dyoma
+ */
 public class MethodListDlg extends DialogWrapper {
   private final PsiClass myClass;
-  private static final Comparator<PsiMethod> METHOD_NAME_COMPARATOR = (psiMethod, psiMethod1) -> psiMethod.getName().compareToIgnoreCase(psiMethod1.getName());
+  private static final Comparator<PsiMethod> METHOD_NAME_COMPARATOR =
+    (method1, method2) -> method1.getName().compareToIgnoreCase(method2.getName());
   private final SortedListModel<PsiMethod> myListModel = new SortedListModel<>(METHOD_NAME_COMPARATOR);
   private final JList<PsiMethod> myList = new JBList<>(myListModel);
   private final JPanel myWholePanel = new JPanel(new BorderLayout());
 
-  public MethodListDlg( PsiClass psiClass, Condition<PsiMethod> filter, JComponent parent) {
+  public MethodListDlg(PsiClass psiClass, Predicate<PsiMethod> filter, JComponent parent) {
     super(parent, false);
     myClass = psiClass;
     createList(psiClass.getAllMethods(), filter);
     myWholePanel.add(ScrollPaneFactory.createScrollPane(myList));
     myList.setCellRenderer(new ColoredListCellRenderer<>() {
+      @Override
       protected void customizeCellRenderer(
         JList<? extends PsiMethod> list,
         PsiMethod psiMethod,
@@ -85,9 +88,9 @@ public class MethodListDlg extends DialogWrapper {
     init();
   }
 
-  private void createList( PsiMethod[] allMethods, Condition<PsiMethod> filter) {
-    for ( PsiMethod method : allMethods) {
-      if (filter.value(method)) {
+  private void createList(PsiMethod[] allMethods, Predicate<PsiMethod> filter) {
+    for (PsiMethod method : allMethods) {
+      if (filter.test(method)) {
         myListModel.add(method);
       }
     }

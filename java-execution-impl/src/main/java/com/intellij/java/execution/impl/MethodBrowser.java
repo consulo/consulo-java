@@ -25,9 +25,11 @@ import consulo.language.editor.completion.lookup.LookupElementBuilder;
 import consulo.language.editor.ui.awt.EditorTextField;
 import consulo.language.editor.ui.awt.TextFieldCompletionProvider;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.awt.Messages;
 import consulo.ui.ex.awt.UIUtil;
-import consulo.util.lang.function.Condition;
+
+import java.util.function.Predicate;
 
 
 public abstract class MethodBrowser extends BrowseModuleValueActionListener {
@@ -39,8 +41,10 @@ public abstract class MethodBrowser extends BrowseModuleValueActionListener {
 
   protected abstract ConfigurationModuleSelector getModuleSelector();
 
-  protected abstract Condition<PsiMethod> getFilter(PsiClass testClass);
+  protected abstract Predicate<PsiMethod> getFilter(PsiClass testClass);
 
+  @Override
+  @RequiredUIAccess
   protected String showDialog() {
     String className = getClassName();
     if (className.trim().length() == 0) {
@@ -84,9 +88,9 @@ public abstract class MethodBrowser extends BrowseModuleValueActionListener {
         if (testClass == null) {
           return;
         }
-        Condition<PsiMethod> filter = getFilter(testClass);
+        Predicate<PsiMethod> filter = getFilter(testClass);
         for (PsiMethod psiMethod : testClass.getAllMethods()) {
-          if (filter.value(psiMethod)) {
+          if (filter.test(psiMethod)) {
             result.addElement(LookupElementBuilder.create(psiMethod.getName()));
           }
         }

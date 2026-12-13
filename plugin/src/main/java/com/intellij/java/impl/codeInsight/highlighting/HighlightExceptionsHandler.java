@@ -26,17 +26,17 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.project.Project;
-import consulo.util.lang.function.Condition;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class HighlightExceptionsHandler extends HighlightUsagesHandlerBase<PsiClass> {
   private final PsiElement myTarget;
   private final PsiClassType[] myClassTypes;
   private final PsiElement myPlace;
-  private final Condition<PsiType> myTypeFilter;
+  private final Predicate<PsiType> myTypeFilter;
 
   public HighlightExceptionsHandler(
     Editor editor,
@@ -44,7 +44,7 @@ public class HighlightExceptionsHandler extends HighlightUsagesHandlerBase<PsiCl
     PsiElement target,
     PsiClassType[] classTypes,
     PsiElement place,
-    Condition<PsiType> typeFilter
+    Predicate<PsiType> typeFilter
   ) {
     super(editor, file);
     myTarget = target;
@@ -95,7 +95,7 @@ public class HighlightExceptionsHandler extends HighlightUsagesHandlerBase<PsiCl
           super.visitThrowStatement(statement);
           List<PsiClassType> actualTypes = ExceptionUtil.getUnhandledExceptions(statement, myPlace);
           for (PsiClassType actualType : actualTypes) {
-            if (actualType != null && type.isAssignableFrom(actualType) && myTypeFilter.value(actualType)) {
+            if (actualType != null && type.isAssignableFrom(actualType) && myTypeFilter.test(actualType)) {
               PsiExpression psiExpression = statement.getException();
               if (psiExpression instanceof PsiReferenceExpression) {
                 addOccurrence(psiExpression);
@@ -117,7 +117,7 @@ public class HighlightExceptionsHandler extends HighlightUsagesHandlerBase<PsiCl
           if (reference == null) return;
           List<PsiClassType> exceptionTypes = ExceptionUtil.getUnhandledExceptions(expression, myPlace);
           for (PsiClassType actualType : exceptionTypes) {
-            if (type.isAssignableFrom(actualType) && myTypeFilter.value(actualType)) {
+            if (type.isAssignableFrom(actualType) && myTypeFilter.test(actualType)) {
               addOccurrence(expression.getMethodExpression());
               break;
             }
@@ -132,7 +132,7 @@ public class HighlightExceptionsHandler extends HighlightUsagesHandlerBase<PsiCl
           if (classReference == null) return;
           List<PsiClassType> exceptionTypes = ExceptionUtil.getUnhandledExceptions(expression, myPlace);
           for (PsiClassType actualType : exceptionTypes) {
-            if (type.isAssignableFrom(actualType) && myTypeFilter.value(actualType)) {
+            if (type.isAssignableFrom(actualType) && myTypeFilter.test(actualType)) {
               addOccurrence(classReference);
               break;
             }

@@ -18,12 +18,12 @@ package com.intellij.java.impl.psi.formatter.java;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.*;
-import consulo.util.lang.function.Condition;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public class ChildrenBlocksBuilder {
   private final Config myConfig;
@@ -60,7 +60,7 @@ public class ChildrenBlocksBuilder {
     private final Map<IElementType, Indent> myIndents = new HashMap<>();
     private final Map<IElementType, Wrap> myWraps = new HashMap<>();
 
-    private final Map<IElementType, Condition<ASTNode>> myNoneAlignmentCondition = new HashMap<>();
+    private final Map<IElementType, Predicate<ASTNode>> myNoneAlignmentCondition = new HashMap<>();
 
     private Alignment myDefaultAlignment;
     private Indent myDefaultIndent;
@@ -96,7 +96,7 @@ public class ChildrenBlocksBuilder {
       return this;
     }
 
-    public Config setNoAlignmentIf(IElementType elementType, Condition<ASTNode> applyAlignCondition) {
+    public Config setNoAlignmentIf(IElementType elementType, Predicate<ASTNode> applyAlignCondition) {
       myNoneAlignmentCondition.put(elementType, applyAlignCondition);
       return this;
     }
@@ -114,8 +114,8 @@ public class ChildrenBlocksBuilder {
     private Alignment getAlignment(ASTNode node) {
       IElementType elementType = node.getElementType();
 
-      Condition<ASTNode> noneAlignmentCondition = myNoneAlignmentCondition.get(elementType);
-      if (noneAlignmentCondition != null && noneAlignmentCondition.value(node)) {
+      Predicate<ASTNode> noneAlignmentCondition = myNoneAlignmentCondition.get(elementType);
+      if (noneAlignmentCondition != null && noneAlignmentCondition.test(node)) {
         return null;
       }
 

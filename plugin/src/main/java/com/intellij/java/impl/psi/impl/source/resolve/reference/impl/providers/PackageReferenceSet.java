@@ -23,12 +23,11 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.ReferenceSetBase;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.Comparing;
-import consulo.util.lang.function.Condition;
 
 import org.jspecify.annotations.Nullable;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -51,14 +50,9 @@ public class PackageReferenceSet extends ReferenceSetBase<PsiPackageReference> {
     return new PsiPackageReference(this, range, index);
   }
 
-  public Collection<PsiJavaPackage> resolvePackageName(@Nullable PsiJavaPackage context, final String packageName) {
+  public Collection<PsiJavaPackage> resolvePackageName(@Nullable PsiJavaPackage context, String packageName) {
     if (context != null) {
-      return ContainerUtil.filter(context.getSubPackages(getResolveScope()), new Condition<PsiJavaPackage>() {
-        @Override
-        public boolean value(PsiJavaPackage aPackage) {
-          return Comparing.equal(aPackage.getName(), packageName);
-        }
-      });
+      return ContainerUtil.filter(context.getSubPackages(getResolveScope()), aPackage -> Objects.equals(aPackage.getName(), packageName));
     }
     return Collections.emptyList();
   }

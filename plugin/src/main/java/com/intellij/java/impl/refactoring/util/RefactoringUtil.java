@@ -23,8 +23,8 @@ import com.intellij.java.impl.refactoring.PackageWrapper;
 import com.intellij.java.impl.refactoring.introduceField.ElementToWorkOn;
 import com.intellij.java.impl.refactoring.introduceVariable.IntroduceVariableBase;
 import com.intellij.java.language.JavaLanguage;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
@@ -33,6 +33,8 @@ import com.intellij.java.language.psi.javadoc.PsiDocTagValue;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorColors;
 import consulo.codeEditor.markup.RangeHighlighter;
@@ -53,12 +55,12 @@ import consulo.project.Project;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 public class RefactoringUtil {
     private static final Logger LOG = Logger.getInstance(RefactoringUtil.class);
@@ -85,21 +87,24 @@ public class RefactoringUtil {
 
     public static boolean isResolvableType(PsiType type) {
         return type.accept(new PsiTypeVisitor<Boolean>() {
+            @Override
             public Boolean visitPrimitiveType(PsiPrimitiveType primitiveType) {
                 return Boolean.TRUE;
             }
 
+            @Override
             public Boolean visitArrayType(PsiArrayType arrayType) {
                 return arrayType.getComponentType().accept(this);
             }
 
+            @Override
             public Boolean visitClassType(PsiClassType classType) {
                 if (classType.resolve() == null) {
                     return Boolean.FALSE;
                 }
                 PsiType[] parameters = classType.getParameters();
                 for (PsiType parameter : parameters) {
-                    if (parameter != null && !parameter.accept(this).booleanValue()) {
+                    if (parameter != null && !parameter.accept(this)) {
                         return Boolean.FALSE;
                     }
                 }
@@ -107,15 +112,17 @@ public class RefactoringUtil {
                 return Boolean.TRUE;
             }
 
+            @Override
             public Boolean visitWildcardType(PsiWildcardType wildcardType) {
                 if (wildcardType.getBound() != null) {
                     return wildcardType.getBound().accept(this);
                 }
                 return Boolean.TRUE;
             }
-        }).booleanValue();
+        });
     }
 
+    @RequiredWriteAction
     public static PsiElement replaceOccurenceWithFieldRef(PsiExpression occurrence, PsiField newField, PsiClass destinationClass)
         throws IncorrectOperationException {
         PsiManager manager = destinationClass.getManager();
@@ -132,7 +139,7 @@ public class RefactoringUtil {
             if (!occurrence.isValid()) {
                 return null;
             }
-            if (newField.hasModifierProperty(PsiModifier.STATIC)) {
+            if (newField.isStatic()) {
                 ref.setQualifierExpression(factory.createReferenceExpression(destinationClass));
             }
             return IntroduceVariableBase.replace(occurrence, ref, manager.getProject());
@@ -165,6 +172,7 @@ public class RefactoringUtil {
                     }
 
                     @Override
+                    @RequiredReadAction
                     public void visitVariable(PsiVariable variable) {
                         if (name.equals(variable.getName())) {
                             throw new CancelException();
@@ -210,6 +218,7 @@ public class RefactoringUtil {
         return null;
     }
 
+    @RequiredReadAction
     public static boolean hasOnDemandStaticImport(PsiElement element, PsiClass aClass) {
         if (element.getContainingFile() instanceof PsiJavaFile) {
             PsiImportList importList = ((PsiJavaFile) element.getContainingFile()).getImportList();
@@ -225,6 +234,7 @@ public class RefactoringUtil {
         return false;
     }
 
+    @RequiredReadAction
     public static boolean hasStaticImportOn(PsiElement expr, PsiMember member) {
         if (expr.getContainingFile() instanceof PsiJavaFile) {
             PsiImportList importList = ((PsiJavaFile) expr.getContainingFile()).getImportList();
@@ -245,6 +255,7 @@ public class RefactoringUtil {
         return false;
     }
 
+    @RequiredWriteAction
     public static PsiElement replaceElementsWithMap(PsiElement replaceIn, Map<PsiElement, PsiElement> elementsToReplace) throws IncorrectOperationException {
         for (Map.Entry<PsiElement, PsiElement> e : elementsToReplace.entrySet()) {
             if (e.getKey() == replaceIn) {
@@ -264,6 +275,7 @@ public class RefactoringUtil {
         }
     }
 
+    @RequiredReadAction
     public static PsiReturnStatement[] findReturnStatements(PsiMethod method) {
         ArrayList<PsiReturnStatement> vector = new ArrayList<>();
         PsiCodeBlock body = method.getBody();
@@ -273,6 +285,7 @@ public class RefactoringUtil {
         return vector.toArray(new PsiReturnStatement[vector.size()]);
     }
 
+    @RequiredReadAction
     private static void addReturnStatements(ArrayList<PsiReturnStatement> vector, PsiElement element) {
         if (element instanceof PsiReturnStatement) {
             vector.add((PsiReturnStatement) element);
@@ -285,13 +298,9 @@ public class RefactoringUtil {
         }
     }
 
-
     public static PsiElement getParentStatement(PsiElement place, boolean skipScopingStatements) {
         PsiElement parent = place;
-        while (true) {
-            if (parent instanceof PsiStatement) {
-                break;
-            }
+        while (!(parent instanceof PsiStatement)) {
             if (parent instanceof PsiExpression && parent.getParent() instanceof PsiLambdaExpression) {
                 return parent;
             }
@@ -316,7 +325,6 @@ public class RefactoringUtil {
         return parentStatement;
     }
 
-
     public static PsiElement getParentExpressionAnchorElement(PsiElement place) {
         PsiElement parent = place.getUserData(ElementToWorkOn.PARENT);
         if (place.getUserData(ElementToWorkOn.OUT_OF_CODE_BLOCK) != null) {
@@ -335,7 +343,6 @@ public class RefactoringUtil {
             }
         }
     }
-
 
     public static boolean isExpressionAnchorElement(PsiElement element) {
         if (element instanceof PsiDeclarationStatement && element.getParent() instanceof PsiForStatement) {
@@ -409,10 +416,12 @@ public class RefactoringUtil {
         return container instanceof PsiMethod ? (PsiMethod) container : null;
     }
 
+    @RequiredWriteAction
     public static void renameVariableReferences(PsiVariable variable, String newName, SearchScope scope) throws IncorrectOperationException {
         renameVariableReferences(variable, newName, scope, false);
     }
 
+    @RequiredWriteAction
     public static void renameVariableReferences(PsiVariable variable,
                                                 String newName,
                                                 SearchScope scope,
@@ -434,6 +443,7 @@ public class RefactoringUtil {
      *
      * @return if removed  - a reference to the class or null if there were no references to this class in the reference list
      */
+    @RequiredWriteAction
     public static PsiJavaCodeReferenceElement removeFromReferenceList(PsiReferenceList refList, PsiClass aClass)
         throws IncorrectOperationException {
         PsiJavaCodeReferenceElement[] refs = refList.getReferenceElements();
@@ -447,6 +457,7 @@ public class RefactoringUtil {
         return null;
     }
 
+    @RequiredReadAction
     public static PsiJavaCodeReferenceElement findReferenceToClass(PsiReferenceList refList, PsiClass aClass) {
         PsiJavaCodeReferenceElement[] refs = refList.getReferenceElements();
         for (PsiJavaCodeReferenceElement ref : refs) {
@@ -534,6 +545,7 @@ public class RefactoringUtil {
         }
     }
 
+    @RequiredWriteAction
     private static void removeFinalParameters(PsiMethod method) throws IncorrectOperationException {
         PsiParameterList paramList = method.getParameterList();
         PsiParameter[] params = paramList.getParameters();
@@ -545,6 +557,7 @@ public class RefactoringUtil {
         }
     }
 
+    @RequiredReadAction
     public static PsiElement getAnchorElementForMultipleExpressions(PsiExpression[] occurrences, PsiElement scope) {
         PsiElement anchor = null;
         for (PsiExpression occurrence : occurrences) {
@@ -614,6 +627,7 @@ public class RefactoringUtil {
         return anchor;
     }
 
+    @RequiredReadAction
     public static boolean isMethodUsage(PsiElement element) {
         if (element instanceof PsiEnumConstant) {
             return JavaLanguage.INSTANCE.equals(element.getLanguage());
@@ -670,6 +684,7 @@ public class RefactoringUtil {
     /**
      * @return List of highlighters
      */
+    @RequiredReadAction
     public static List<RangeHighlighter> highlightAllOccurrences(Project project, PsiElement[] occurrences, Editor editor) {
         ArrayList<RangeHighlighter> highlighters = new ArrayList<>();
         HighlightManager highlightManager = HighlightManager.getInstance(project);
@@ -689,6 +704,7 @@ public class RefactoringUtil {
         return highlighters;
     }
 
+    @RequiredWriteAction
     public static String createTempVar(PsiExpression expr, PsiElement context, boolean declareFinal) throws IncorrectOperationException {
         PsiElement anchorStatement = getParentStatement(context, true);
         LOG.assertTrue(anchorStatement != null && anchorStatement.getParent() != null);
@@ -716,11 +732,12 @@ public class RefactoringUtil {
         return id;
     }
 
+    @RequiredReadAction
     public static int verifySafeCopyExpression(PsiElement expr) {
         return verifySafeCopyExpressionSubElement(expr);
-
     }
 
+    @RequiredReadAction
     private static int verifySafeCopyExpressionSubElement(PsiElement element) {
         int result = EXPR_COPY_SAFE;
         if (element == null) {
@@ -756,6 +773,7 @@ public class RefactoringUtil {
         return result;
     }
 
+    @RequiredWriteAction
     public static PsiExpression convertInitializerToNormalExpression(PsiExpression expression, PsiType forcedReturnType)
         throws IncorrectOperationException {
         if (expression instanceof PsiArrayInitializerExpression) {
@@ -764,6 +782,7 @@ public class RefactoringUtil {
         return expression;
     }
 
+    @RequiredWriteAction
     public static PsiExpression createNewExpressionFromArrayInitializer(PsiArrayInitializerExpression initializer, PsiType forcedType)
         throws IncorrectOperationException {
         PsiType initializerType = null;
@@ -789,6 +808,7 @@ public class RefactoringUtil {
         return result;
     }
 
+    @RequiredWriteAction
     public static void makeMethodAbstract(PsiClass targetClass, PsiMethod method) throws IncorrectOperationException {
         if (!method.hasModifierProperty(PsiModifier.DEFAULT)) {
             PsiCodeBlock body = method.getBody();
@@ -807,6 +827,7 @@ public class RefactoringUtil {
 
     }
 
+    @RequiredWriteAction
     public static void makeMethodDefault(PsiMethod method) throws IncorrectOperationException {
         PsiUtil.setModifierProperty(method, PsiModifier.DEFAULT, true);
         PsiUtil.setModifierProperty(method, PsiModifier.ABSTRACT, false);
@@ -814,6 +835,7 @@ public class RefactoringUtil {
         prepareForInterface(method);
     }
 
+    @RequiredWriteAction
     private static void prepareForInterface(PsiMethod method) {
         PsiUtil.setModifierProperty(method, PsiModifier.FINAL, false);
         PsiUtil.setModifierProperty(method, PsiModifier.SYNCHRONIZED, false);
@@ -851,6 +873,7 @@ public class RefactoringUtil {
         return expression;
     }
 
+    @RequiredReadAction
     public static String getNewInnerClassName(PsiClass aClass, String oldInnerClassName, String newName) {
         if (!oldInnerClassName.endsWith(aClass.getName())) {
             return newName;
@@ -889,6 +912,7 @@ public class RefactoringUtil {
         return null;
     }
 
+    @RequiredWriteAction
     public static void replaceMovedMemberTypeParameters(PsiElement member,
                                                         Iterable<PsiTypeParameter> parametersIterable,
                                                         PsiSubstitutor substitutor,
@@ -918,6 +942,7 @@ public class RefactoringUtil {
     }
 
     @Nullable
+    @RequiredReadAction
     public static PsiMethod getChainedConstructor(PsiMethod constructor) {
         PsiCodeBlock constructorBody = constructor.getBody();
         if (constructorBody == null) {
@@ -946,6 +971,7 @@ public class RefactoringUtil {
         return false;
     }
 
+    @RequiredReadAction
     public static boolean inImportStatement(PsiReference ref, PsiElement element) {
         if (PsiTreeUtil.getParentOfType(element, PsiImportStatement.class) != null) {
             return true;
@@ -966,6 +992,7 @@ public class RefactoringUtil {
         return false;
     }
 
+    @RequiredWriteAction
     public static PsiStatement putStatementInLoopBody(PsiStatement declaration, PsiElement container, PsiElement finalAnchorStatement)
         throws IncorrectOperationException {
         PsiElementFactory elementFactory = JavaPsiFacade.getInstance(container.getProject()).getElementFactory();
@@ -1060,16 +1087,16 @@ public class RefactoringUtil {
     }
 
     /**
-     * Returns subset of <code>graph.getVertices()</code> that is a tranistive closure (by <code>graph.getTargets()<code>)
-     * of the following property: initialRelation.value() of vertex or <code>graph.getTargets(vertex)</code> is true.
+     * Returns subset of <code>graph.getVertices()</code> that is a transitive closure (by <code>graph.getTargets()</code>)
+     * of the following property: initialRelation.test() of vertex or <code>graph.getTargets(vertex)</code> is true.
      * <p/>
-     * Note that <code>graph.getTargets()</code> is not neccesrily a subset of <code>graph.getVertex()</code>
+     * Note that <code>graph.getTargets()</code> is not necessarily a subset of <code>graph.getVertex()</code>
      *
      * @param graph
      * @param initialRelation
      * @return subset of graph.getVertices()
      */
-    public static <T> Set<T> transitiveClosure(Graph<T> graph, Condition<T> initialRelation) {
+    public static <T> Set<T> transitiveClosure(Graph<T> graph, Predicate<T> initialRelation) {
         Set<T> result = new HashSet<>();
 
         Set<T> vertices = graph.getVertices();
@@ -1078,10 +1105,10 @@ public class RefactoringUtil {
             anyChanged = false;
             for (T currentVertex : vertices) {
                 if (!result.contains(currentVertex)) {
-                    if (!initialRelation.value(currentVertex)) {
+                    if (!initialRelation.test(currentVertex)) {
                         Set<T> targets = graph.getTargets(currentVertex);
                         for (T currentTarget : targets) {
-                            if (result.contains(currentTarget) || initialRelation.value(currentTarget)) {
+                            if (result.contains(currentTarget) || initialRelation.test(currentTarget)) {
                                 result.add(currentVertex);
                                 anyChanged = true;
                                 break;
@@ -1118,10 +1145,11 @@ public class RefactoringUtil {
         final List<PsiVariable> result = new ArrayList<>();
         scope.accept(new JavaRecursiveElementWalkingVisitor() {
             @Override
+            @RequiredReadAction
             public void visitReferenceExpression(PsiReferenceExpression expression) {
                 PsiElement element = expression.resolve();
-                if (element instanceof PsiVariable) {
-                    result.add((PsiVariable) element);
+                if (element instanceof PsiVariable variable) {
+                    result.add(variable);
                 }
                 PsiExpression qualifier = expression.getQualifierExpression();
                 if (qualifier != null) {
@@ -1132,6 +1160,7 @@ public class RefactoringUtil {
         return result;
     }
 
+    @RequiredReadAction
     public static boolean isModifiedInScope(PsiVariable variable, PsiElement scope) {
         for (PsiReference reference : ReferencesSearch.search(variable, new LocalSearchScope(scope), false)) {
             if (isAssignmentLHS(reference.getElement())) {
@@ -1141,6 +1170,7 @@ public class RefactoringUtil {
         return false;
     }
 
+    @RequiredReadAction
     private static String getNameOfReferencedParameter(PsiDocTag tag) {
         LOG.assertTrue("param".equals(tag.getName()));
         PsiElement[] dataElements = tag.getDataElements();
@@ -1150,13 +1180,15 @@ public class RefactoringUtil {
         return dataElements[0].getText();
     }
 
+    @RequiredWriteAction
     public static void fixJavadocsForParams(PsiMethod method, Set<PsiParameter> newParameters) throws IncorrectOperationException {
-        fixJavadocsForParams(method, newParameters, Condition.FALSE);
+        fixJavadocsForParams(method, newParameters, params -> false);
     }
 
+    @RequiredWriteAction
     public static void fixJavadocsForParams(PsiMethod method,
                                             Set<PsiParameter> newParameters,
-                                            Condition<Pair<PsiParameter, String>> eqCondition) throws IncorrectOperationException {
+                                            Predicate<Pair<PsiParameter, String>> eqCondition) throws IncorrectOperationException {
         PsiDocComment docComment = method.getDocComment();
         if (docComment == null) {
             return;
@@ -1179,7 +1211,7 @@ public class RefactoringUtil {
             if (!found) {
                 for (PsiDocTag paramTag : paramTags) {
                     String paramName = getNameOfReferencedParameter(paramTag);
-                    if (eqCondition.value(new Pair<>(parameter, paramName))) {
+                    if (eqCondition.test(Pair.create(parameter, paramName))) {
                         tagForParam.put(parameter, paramTag);
                         found = true;
                         break;
@@ -1221,6 +1253,7 @@ public class RefactoringUtil {
         return JavaPsiFacade.getInstance(parameter.getProject()).getElementFactory().createParamTag(parameter.getName(), "");
     }
 
+    @RequiredWriteAction
     public static PsiDirectory createPackageDirectoryInSourceRoot(PackageWrapper aPackage, VirtualFile sourceRoot)
         throws IncorrectOperationException {
         PsiDirectory[] directories = aPackage.getDirectories();
@@ -1262,14 +1295,14 @@ public class RefactoringUtil {
         if (sourceRootPackage == null || !targetQName.startsWith(sourceRootPackage)) {
             return false;
         }
-        if (sourceRootPackage.length() == 0 || targetQName.length() == sourceRootPackage.length()) {
-            return true;
-        }
-        return targetQName.charAt(sourceRootPackage.length()) == '.';
+        return sourceRootPackage.length() == 0
+            || targetQName.length() == sourceRootPackage.length()
+            || targetQName.charAt(sourceRootPackage.length()) == '.';
     }
 
 
     @Nullable
+    @RequiredReadAction
     public static PsiDirectory findPackageDirectoryInSourceRoot(PackageWrapper aPackage, VirtualFile sourceRoot) {
         PsiDirectory[] directories = aPackage.getDirectories();
         for (PsiDirectory directory : directories) {
@@ -1297,19 +1330,20 @@ public class RefactoringUtil {
         return current;
     }
 
-    public static class ConditionCache<T> implements Condition<T> {
-        private final Condition<T> myCondition;
+    public static class ConditionCache<T> implements Predicate<T> {
+        private final Predicate<T> myCondition;
         private final HashSet<T> myProcessedSet = new HashSet<>();
         private final HashSet<T> myTrueSet = new HashSet<>();
 
-        public ConditionCache(Condition<T> condition) {
+        public ConditionCache(Predicate<T> condition) {
             myCondition = condition;
         }
 
-        public boolean value(T object) {
+        @Override
+        public boolean test(T object) {
             if (!myProcessedSet.contains(object)) {
                 myProcessedSet.add(object);
-                boolean value = myCondition.value(object);
+                boolean value = myCondition.test(object);
                 if (value) {
                     myTrueSet.add(object);
                     return true;
@@ -1320,38 +1354,38 @@ public class RefactoringUtil {
         }
     }
 
-    public static class IsDescendantOf implements Condition<PsiClass> {
+    public static class IsDescendantOf implements Predicate<PsiClass> {
         private final PsiClass myClass;
         private final ConditionCache<PsiClass> myConditionCache;
 
         public IsDescendantOf(PsiClass aClass) {
             myClass = aClass;
-            myConditionCache = new ConditionCache<>(new Condition<>() {
-                public boolean value(PsiClass aClass) {
-                    return InheritanceUtil.isInheritorOrSelf(aClass, myClass, true);
-                }
-            });
+            myConditionCache = new ConditionCache<>(thisClass -> InheritanceUtil.isInheritorOrSelf(thisClass, myClass, true));
         }
 
-        public boolean value(PsiClass aClass) {
-            return myConditionCache.value(aClass);
+        @Override
+        public boolean test(PsiClass aClass) {
+            return myConditionCache.test(aClass);
         }
     }
 
     @Nullable
+    @RequiredWriteAction
     public static PsiTypeParameterList createTypeParameterListWithUsedTypeParameters(PsiElement... elements) {
         return createTypeParameterListWithUsedTypeParameters(null, elements);
     }
 
     @Nullable
+    @RequiredWriteAction
     public static PsiTypeParameterList createTypeParameterListWithUsedTypeParameters(@Nullable PsiTypeParameterList fromList,
                                                                                      PsiElement... elements) {
-        return createTypeParameterListWithUsedTypeParameters(fromList, Condition.TRUE, elements);
+        return createTypeParameterListWithUsedTypeParameters(fromList, typeParam -> true, elements);
     }
 
     @Nullable
+    @RequiredWriteAction
     public static PsiTypeParameterList createTypeParameterListWithUsedTypeParameters(@Nullable PsiTypeParameterList fromList,
-                                                                                     Condition<PsiTypeParameter> filter,
+                                                                                     Predicate<PsiTypeParameter> filter,
                                                                                      PsiElement... elements) {
         if (elements.length == 0) {
             return null;
@@ -1371,11 +1405,7 @@ public class RefactoringUtil {
 
         PsiTypeParameter[] typeParameters = used.toArray(new PsiTypeParameter[used.size()]);
 
-        Arrays.sort(typeParameters, new Comparator<>() {
-            public int compare(PsiTypeParameter tp1, PsiTypeParameter tp2) {
-                return tp1.getTextRange().getStartOffset() - tp2.getTextRange().getStartOffset();
-            }
-        });
+        Arrays.sort(typeParameters, Comparator.comparingInt(tp -> tp.getTextRange().getStartOffset()));
 
         PsiElementFactory elementFactory = JavaPsiFacade.getInstance(elements[0].getProject()).getElementFactory();
         try {
@@ -1395,23 +1425,21 @@ public class RefactoringUtil {
     }
 
     public static void collectTypeParameters(Set<PsiTypeParameter> used, PsiElement element) {
-        collectTypeParameters(used, element, Condition.TRUE);
+        collectTypeParameters(used, element, typeParam -> true);
     }
 
     public static void collectTypeParameters(final Set<PsiTypeParameter> used, final PsiElement element,
-                                             final Condition<PsiTypeParameter> filter) {
+                                             final Predicate<PsiTypeParameter> filter) {
         element.accept(new JavaRecursiveElementVisitor() {
             @Override
+            @RequiredReadAction
             public void visitReferenceElement(PsiJavaCodeReferenceElement reference) {
                 super.visitReferenceElement(reference);
-                if (!reference.isQualified()) {
-                    PsiElement resolved = reference.resolve();
-                    if (resolved instanceof PsiTypeParameter) {
-                        PsiTypeParameter typeParameter = (PsiTypeParameter) resolved;
-                        if (PsiTreeUtil.isAncestor(typeParameter.getOwner(), element, false) && filter.value(typeParameter)) {
-                            used.add(typeParameter);
-                        }
-                    }
+                if (!reference.isQualified()
+                    && reference.resolve() instanceof PsiTypeParameter typeParameter
+                    && PsiTreeUtil.isAncestor(typeParameter.getOwner(), element, false)
+                    && filter.test(typeParameter)) {
+                    used.add(typeParameter);
                 }
             }
 
@@ -1423,7 +1451,7 @@ public class RefactoringUtil {
                     TypeParameterSearcher searcher = new TypeParameterSearcher();
                     type.accept(searcher);
                     for (PsiTypeParameter typeParam : searcher.myTypeParams) {
-                        if (PsiTreeUtil.isAncestor(typeParam.getOwner(), element, false) && filter.value(typeParam)) {
+                        if (PsiTreeUtil.isAncestor(typeParam.getOwner(), element, false) && filter.test(typeParam)) {
                             used.add(typeParam);
                         }
                     }
@@ -1433,14 +1461,17 @@ public class RefactoringUtil {
             class TypeParameterSearcher extends PsiTypeVisitor<Boolean> {
                 private final Set<PsiTypeParameter> myTypeParams = new HashSet<>();
 
+                @Override
                 public Boolean visitType(PsiType type) {
                     return false;
                 }
 
+                @Override
                 public Boolean visitArrayType(PsiArrayType arrayType) {
                     return arrayType.getComponentType().accept(this);
                 }
 
+                @Override
                 public Boolean visitClassType(PsiClassType classType) {
                     PsiClass aClass = classType.resolve();
                     if (aClass instanceof PsiTypeParameter) {
@@ -1454,6 +1485,7 @@ public class RefactoringUtil {
                     return false;
                 }
 
+                @Override
                 public Boolean visitWildcardType(PsiWildcardType wildcardType) {
                     PsiType bound = wildcardType.getBound();
                     if (bound != null) {
@@ -1465,6 +1497,7 @@ public class RefactoringUtil {
         });
     }
 
+    @RequiredWriteAction
     public static PsiCodeBlock expandExpressionLambdaToCodeBlock(PsiLambdaExpression lambdaExpression) {
         PsiElement body = lambdaExpression.getBody();
         if (!(body instanceof PsiExpression)) {

@@ -39,13 +39,13 @@ import consulo.ui.ex.awt.JBList;
 import consulo.ui.ex.awt.popup.AWTPopupFactory;
 import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.lang.function.Condition;
 
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class InheritorChooser {
 
@@ -73,13 +73,13 @@ public class InheritorChooser {
     Runnable performRunnable,
     PsiMethod psiMethod,
     PsiClass containingClass,
-    Condition<PsiClass> acceptAbstractCondition
+    Predicate<PsiClass> acceptAbstractCondition
   ) {
-    if (containingClass != null && acceptAbstractCondition.value(containingClass)) {
+    if (containingClass != null && acceptAbstractCondition.test(containingClass)) {
       Location location = context.getLocation();
       if (location instanceof MethodLocation methodLocation) {
         PsiClass aClass = methodLocation.getContainingClass();
-        if (aClass != null && !aClass.hasModifierProperty(PsiModifier.ABSTRACT)) {
+        if (aClass != null && !aClass.isAbstract()) {
           return false;
         }
       } else if (location instanceof PsiMemberParameterizedLocation) {
