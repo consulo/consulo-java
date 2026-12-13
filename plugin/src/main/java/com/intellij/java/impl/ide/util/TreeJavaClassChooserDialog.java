@@ -31,7 +31,6 @@ import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.project.Project;
 import consulo.project.content.scope.ProjectAwareSearchScope;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.util.lang.function.Conditions;
 import org.jspecify.annotations.Nullable;
 
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -44,14 +43,17 @@ import java.util.function.Supplier;
  * @author traff
  */
 public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<PsiClass> implements TreeClassChooser {
+  @RequiredUIAccess
   public TreeJavaClassChooserDialog(String title, Project project) {
     super(title, project, PsiClass.class);
   }
 
+  @RequiredUIAccess
   public TreeJavaClassChooserDialog(String title, Project project, @Nullable PsiClass initialClass) {
     super(title, project, PsiClass.class, initialClass);
   }
 
+  @RequiredUIAccess
   public TreeJavaClassChooserDialog(
     String title,
     Project project,
@@ -62,6 +64,7 @@ public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<P
     super(title, project, scope, PsiClass.class, createFilter(classFilter), initialClass);
   }
 
+  @RequiredUIAccess
   public TreeJavaClassChooserDialog(
     String title,
     Project project,
@@ -83,6 +86,7 @@ public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<P
     return descriptor.getPsiClass();
   }
 
+  @RequiredUIAccess
   public static TreeJavaClassChooserDialog withInnerClasses(
     String title,
     Project project,
@@ -102,6 +106,7 @@ public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<P
     }
   }
 
+  @Override
   protected List<PsiClass> getClassesByName(
     String name,
     boolean checkBoxState,
@@ -168,12 +173,13 @@ public class TreeJavaClassChooserDialog extends AbstractTreeClassChooserDialog<P
       myAcceptsSelf = acceptsSelf;
       myAcceptsInner = acceptInner;
       if (additionalCondition == null) {
-        additionalCondition = Conditions.alwaysTrue();
+        additionalCondition = c -> true;
       }
       myAdditionalCondition = additionalCondition;
       myBase = base;
     }
 
+    @Override
     public boolean isAccepted(PsiClass aClass) {
       if (!myAcceptsInner && !(aClass.getParent() instanceof PsiJavaFile)) return false;
       if (!myAdditionalCondition.test(aClass)) return false;

@@ -26,14 +26,13 @@ import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.language.psi.PsiElement;
 import consulo.logging.Logger;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /**
- * User: anna
+ * @author anna
  */
 public class CheckedExceptionCompatibilityConstraint extends InputOutputConstraintFormula {
   private static final Logger LOG = Logger.getInstance(CheckedExceptionCompatibilityConstraint.class);
@@ -113,12 +112,7 @@ public class CheckedExceptionCompatibilityConstraint extends InputOutputConstrai
       if (body != null) {
         List<PsiClassType> exceptions = ExceptionUtil.getUnhandledExceptions(new PsiElement[]{body});
         if (exceptions != null) {
-          thrownTypes.addAll(ContainerUtil.filter(exceptions, new Condition<PsiClassType>() {
-            @Override
-            public boolean value(PsiClassType type) {
-              return !ExceptionUtil.isUncheckedException(type);
-            }
-          }));
+          thrownTypes.addAll(ContainerUtil.filter(exceptions, type -> !ExceptionUtil.isUncheckedException(type)));
         }
       }
 

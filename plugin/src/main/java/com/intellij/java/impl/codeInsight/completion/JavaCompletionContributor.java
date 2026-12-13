@@ -36,6 +36,7 @@ import com.intellij.java.language.patterns.PsiNameValuePairPattern;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.codeEditor.Editor;
@@ -62,11 +63,11 @@ import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.MultiMap;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import static com.intellij.java.language.patterns.PsiJavaPatterns.*;
 import static consulo.util.lang.ObjectUtil.assertNotNull;
@@ -382,6 +383,7 @@ public class JavaCompletionContributor extends CompletionContributor {
     }
   }
 
+  @RequiredReadAction
   private static MultiMap<CompletionResultSet, LookupElement> addReferenceVariants(CompletionParameters parameters, CompletionResultSet result, JavaCompletionSession session) {
     MultiMap<CompletionResultSet, LookupElement> items = MultiMap.create();
     PsiElement position = parameters.getPosition();
@@ -448,10 +450,18 @@ public class JavaCompletionContributor extends CompletionContributor {
         }
         if (completion instanceof LookupElement && !session.alreadyProcessed((LookupElement) completion)) {
           items.putValue(result1, (LookupElement) completion);
-        } else if (completion instanceof PsiClass) {
-          Condition<PsiClass> condition = psiClass -> !session.alreadyProcessed(psiClass) && JavaCompletionUtil.isSourceLevelAccessible(position, psiClass, pkgContext);
-          items.putValues(result1, JavaClassNameCompletionContributor.createClassLookupItems((PsiClass) completion, isAfterNew, JavaClassNameInsertHandler.JAVA_CLASS_INSERT_HANDLER,
-              condition));
+        } else if (completion instanceof PsiClass psiClass) {
+          Predicate<PsiClass> condition = thisClass -> !session.alreadyProcessed(thisClass)
+              && JavaCompletionUtil.isSourceLevelAccessible(position, thisClass, pkgContext);
+          items.putValues(
+            result1,
+            JavaClassNameCompletionContributor.createClassLookupItems(
+              psiClass,
+              isAfterNew,
+              JavaClassNameInsertHandler.JAVA_CLASS_INSERT_HANDLER,
+              condition
+            )
+          );
 
         } else {
           //noinspection deprecation

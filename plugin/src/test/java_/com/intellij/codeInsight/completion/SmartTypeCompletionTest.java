@@ -1,23 +1,21 @@
 package com.intellij.codeInsight.completion;
 
 import com.intellij.JavaTestUtil;
-import consulo.language.editor.CodeInsightSettings;
-import consulo.language.editor.completion.lookup.Lookup;
-import consulo.language.editor.completion.lookup.LookupElement;
-import consulo.language.editor.completion.lookup.LookupElementPresentation;
 import com.intellij.java.impl.codeInsight.completion.StaticallyImportable;
 import com.intellij.java.impl.codeInsight.template.SmartCompletionContextType;
-import consulo.language.editor.template.Template;
-import consulo.language.editor.template.context.TemplateContextType;
-import consulo.language.editor.template.TemplateManager;
-import consulo.language.editor.impl.internal.template.TemplateImpl;
-import consulo.language.editor.template.TemplateSettings;
 import com.intellij.java.language.JavaLanguage;
 import consulo.document.FileDocumentManager;
-import consulo.util.lang.function.Condition;
 import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
+import consulo.language.editor.CodeInsightSettings;
+import consulo.language.editor.completion.lookup.Lookup;
+import consulo.language.editor.completion.lookup.LookupElementPresentation;
+import consulo.language.editor.impl.internal.template.TemplateImpl;
+import consulo.language.editor.template.Template;
+import consulo.language.editor.template.TemplateManager;
+import consulo.language.editor.template.TemplateSettings;
+import consulo.language.editor.template.context.TemplateContextType;
 import consulo.util.collection.ContainerUtil;
 
 public abstract class SmartTypeCompletionTest extends LightFixtureCompletionTestCase {
@@ -1109,12 +1107,10 @@ public abstract class SmartTypeCompletionTest extends LightFixtureCompletionTest
   public void testInnerEnum() throws Exception {
     configureByTestName();
 
-    getLookup().setCurrentItem(ContainerUtil.find(myItems, new Condition<LookupElement>() {
-      @Override
-      public boolean value(LookupElement lookupItem) {
-        return "Bar.Fubar.Bar".equals(lookupItem.getLookupString());
-      }
-    }));
+    getLookup().setCurrentItem(ContainerUtil.find(
+      myItems,
+      lookupItem -> "Bar.Fubar.Bar".equals(lookupItem.getLookupString())
+    ));
     select('\n');
     checkResultByTestName();
   }

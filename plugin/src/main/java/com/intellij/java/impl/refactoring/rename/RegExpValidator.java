@@ -13,23 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.intellij.java.impl.refactoring.rename;
 
-import consulo.util.lang.function.Condition;
+import java.util.function.Predicate;
 
 /**
  * @author Dmitry Avdeev
  */
-public class RegExpValidator implements Condition<String> {
+public class RegExpValidator implements Predicate<String> {
+    private final String myPattern;
 
-  private final String myPattern;
+    public RegExpValidator(String pattern) {
+        myPattern = pattern;
+    }
 
-  public RegExpValidator(String pattern) {
-    myPattern = pattern;
-  }
-
-  public boolean value(String object) {
-    return object.matches(myPattern);
-  }
+    @Override
+    public boolean test(String object) {
+        return object.matches(myPattern);
+    }
 }

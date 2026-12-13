@@ -26,23 +26,11 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
-import consulo.util.lang.function.Condition;
-import org.jspecify.annotations.Nullable;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Predicate;
-import com.intellij.java.language.psi.PsiClass;
-import com.intellij.java.language.psi.PsiClassType;
-import com.intellij.java.language.psi.PsiType;
-import com.intellij.java.language.psi.PsiCapturedWildcardType;
-import com.intellij.java.language.psi.PsiIntersectionType;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class PsiTypesUtil {
   private static final Map<String, String> ourUnboxedTypes = new HashMap<>();
@@ -208,7 +196,7 @@ public class PsiTypesUtil {
   public static PsiType patchMethodGetClassReturnType(PsiExpression call,
                                                       PsiReferenceExpression methodExpression,
                                                       PsiMethod method,
-                                                      @Nullable Condition<IElementType> condition,
+                                                      @Nullable Predicate<IElementType> condition,
                                                       LanguageLevel languageLevel) {
     //JLS3 15.8.2
     if (languageLevel.isAtLeast(LanguageLevel.JDK_1_5) && isGetClass(method)) {
@@ -219,7 +207,7 @@ public class PsiTypesUtil {
         qualifierType = TypeConversionUtil.erasure(qualifier.getType());
       } else if (condition != null) {
         ASTNode parent = call.getNode().getTreeParent();
-        while (parent != null && condition.value(parent.getElementType())) {
+        while (parent != null && condition.test(parent.getElementType())) {
           parent = parent.getTreeParent();
         }
         if (parent != null) {

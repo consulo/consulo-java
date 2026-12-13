@@ -6,11 +6,9 @@ import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.impl.codeInsight.daemon.JavaErrorBundle;
 import com.intellij.java.language.impl.lexer.JavaLexer;
 import com.intellij.java.language.impl.psi.impl.source.WhiteSpaceAndCommentSetHolder;
-import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
-import com.intellij.java.language.impl.psi.impl.source.tree.JavaDocElementType;
-import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
 import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.Language;
 import consulo.language.ast.*;
 import consulo.language.impl.ast.TreeUtil;
@@ -21,14 +19,11 @@ import consulo.language.psi.stub.IndexingDataKeys;
 import consulo.project.Project;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.Pair;
-import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.Condition;
 import org.jetbrains.annotations.PropertyKey;
-
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class JavaParserUtil {
   private static final Key<LanguageLevel> LANG_LEVEL_KEY = Key.create("JavaParserUtil.LanguageLevel");
@@ -59,7 +54,8 @@ public class JavaParserUtil {
     return Boolean.TRUE.equals(builder.getUserData(DEEP_PARSE_BLOCKS_IN_STATEMENTS));
   }
 
-  public static PsiBuilder createBuilder( ASTNode chameleon) {
+  @RequiredReadAction
+  public static PsiBuilder createBuilder(ASTNode chameleon) {
     PsiElement psi = chameleon.getPsi();
     assert psi != null : chameleon;
     Project project = psi.getProject();
@@ -87,6 +83,7 @@ public class JavaParserUtil {
     return builder;
   }
 
+  @RequiredReadAction
   public static PsiBuilder createBuilder( LighterLazyParseableNode chameleon) {
     PsiElement psi = chameleon.getContainingFile();
     assert psi != null : chameleon;
@@ -242,18 +239,18 @@ public class JavaParserUtil {
     };
   }
 
-  public static PsiBuilder stoppingBuilder(final PsiBuilder builder, final Condition<Pair<IElementType, String>> condition) {
+  public static PsiBuilder stoppingBuilder(final PsiBuilder builder, final Predicate<Pair<IElementType, String>> condition) {
     return new PsiBuilderAdapter(builder) {
       @Override
       public IElementType getTokenType() {
         Pair<IElementType, String> input = Pair.create(builder.getTokenType(), builder.getTokenText());
-        return condition.value(input) ? null : super.getTokenType();
+        return condition.test(input) ? null : super.getTokenType();
       }
 
       @Override
       public boolean eof() {
         Pair<IElementType, String> input = Pair.create(builder.getTokenType(), builder.getTokenText());
-        return condition.value(input) || super.eof();
+        return condition.test(input) || super.eof();
       }
     };
   }

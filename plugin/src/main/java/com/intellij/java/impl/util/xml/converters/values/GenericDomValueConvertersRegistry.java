@@ -19,14 +19,13 @@ import com.intellij.java.language.psi.PsiType;
 import consulo.component.extension.ExtensionPoint;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.Pair;
-import consulo.util.lang.function.Condition;
 import consulo.xml.dom.Converter;
 import consulo.xml.dom.GenericDomValue;
 import consulo.xml.dom.convert.BooleanValueConverter;
 import consulo.xml.dom.convert.CharacterValueConverter;
 import consulo.xml.dom.convert.NumberValueConverter;
-
 import org.jspecify.annotations.Nullable;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.LinkedHashMap;
@@ -34,7 +33,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 
 /**
- * User: Sergey.Vasiliev
+ * @author Sergey.Vasiliev
  */
 public class GenericDomValueConvertersRegistry {
 

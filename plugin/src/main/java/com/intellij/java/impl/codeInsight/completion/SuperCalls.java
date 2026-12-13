@@ -25,8 +25,6 @@ import consulo.language.psi.filter.ElementFilter;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.ObjectUtil;
-import consulo.util.lang.function.Condition;
-
 
 import java.util.LinkedHashSet;
 import java.util.Set;

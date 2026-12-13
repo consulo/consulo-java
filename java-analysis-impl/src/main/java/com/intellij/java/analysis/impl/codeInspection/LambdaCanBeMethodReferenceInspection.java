@@ -24,6 +24,7 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.*;
 import com.siyeh.ig.psiutils.ExpressionUtils;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
@@ -42,16 +43,15 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.function.Condition;
-import consulo.util.lang.function.Conditions;
 import org.jetbrains.annotations.Contract;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.Collection;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
- * User: anna
+ * @author anna
  */
 @ExtensionImpl
 public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInspectionTool {
@@ -307,17 +307,16 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
     if (qualifier == null) {
       return true;
     }
-    Condition<PsiElement> callExpressionCondition = Conditions.instanceOf(PsiCallExpression.class);
-    Condition<PsiElement> nonFinalFieldRefCondition = expression -> {
-      if (expression instanceof PsiReferenceExpression) {
-        PsiElement element = ((PsiReferenceExpression) expression).resolve();
-        if (element instanceof PsiField && !((PsiField) element).hasModifierProperty(PsiModifier.FINAL)) {
-          return true;
-        }
-      }
-      return false;
-    };
-    return SyntaxTraverser.psiTraverser().withRoot(qualifier).filter(Conditions.or(callExpressionCondition, nonFinalFieldRefCondition)).toList().isEmpty();
+    Predicate<PsiElement> callExpressionCondition = e -> e instanceof PsiCallExpression;
+    @RequiredReadAction
+    Predicate<PsiElement> nonFinalFieldRefCondition =
+      expression -> expression instanceof PsiReferenceExpression ref
+          && ref.resolve() instanceof PsiField field && !field.isFinal();
+    return SyntaxTraverser.psiTraverser()
+      .withRoot(qualifier)
+      .filter(callExpressionCondition.or(nonFinalFieldRefCondition))
+      .toList()
+      .isEmpty();
   }
 
   @Nullable

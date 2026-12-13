@@ -15,19 +15,21 @@
  */
 package com.intellij.java.impl.psi.impl.source.resolve.reference.impl;
 
+import com.intellij.java.impl.codeInsight.completion.JavaLookupElementBuilder;
+import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.completion.lookup.InsertHandler;
 import consulo.language.editor.completion.lookup.InsertionContext;
-import com.intellij.java.impl.codeInsight.completion.JavaLookupElementBuilder;
 import consulo.language.editor.completion.lookup.LookupElement;
-import com.intellij.java.language.psi.*;
-import consulo.util.lang.function.Condition;
-import consulo.language.psi.*;
-import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
-import consulo.util.collection.ArrayUtil;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiReference;
+import consulo.language.psi.PsiReferenceBase;
+import consulo.language.psi.PsiReferenceProvider;
 import consulo.language.util.IncorrectOperationException;
 import consulo.language.util.ProcessingContext;
+import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -92,17 +94,18 @@ public class JavaLangInvokeHandleReference extends PsiReferenceBase<PsiLiteralEx
     return null;
   }
 
-  private static PsiElement resolveField(String name, PsiClass psiClass, Condition<? super PsiField> filter) {
+  private static PsiElement resolveField(String name, PsiClass psiClass, Predicate<? super PsiField> filter) {
     PsiField field = psiClass.findFieldByName(name, true);
-    return field != null && filter.value(field) ? field : null;
+    return field != null && filter.test(field) ? field : null;
   }
 
-  private static PsiElement resolveMethod(String name, PsiClass psiClass, Condition<? super PsiMethod> filter) {
+  private static PsiElement resolveMethod(String name, PsiClass psiClass, Predicate<? super PsiMethod> filter) {
     PsiMethod[] methods = psiClass.findMethodsByName(name, true);
     return ContainerUtil.find(methods, filter);
   }
 
   @Override
+  @RequiredReadAction
   public Object[] getVariants() {
     Object value = myElement.getValue();
     if (value instanceof String) {
@@ -143,28 +146,29 @@ public class JavaLangInvokeHandleReference extends PsiReferenceBase<PsiLiteralEx
 
   private Object[] lookupFields(PsiClass psiClass, Predicate<? super PsiField> filter) {
     Set<String> uniqueNames = new HashSet<>();
-    return Arrays.stream(psiClass.getAllFields()).filter(field -> field != null && (field.getContainingClass() == psiClass || !field.hasModifierProperty(PsiModifier.PRIVATE)) && field.getName()
+    return Arrays.stream(psiClass.getAllFields()).filter(field -> field != null && (field.getContainingClass() == psiClass || !field.isPrivate()) && field.getName()
         != null && uniqueNames.add(field.getName())).filter(filter).sorted(Comparator.comparing((PsiField field) -> isPublic(field) ? 0 : 1).thenComparing(PsiField::getName)).map(field ->
         withPriority(JavaLookupElementBuilder.forField(field).withInsertHandler(this), isPublic(field))).toArray();
   }
 
   private static boolean isNonStaticField(PsiField field) {
-    return field != null && !field.hasModifierProperty(PsiModifier.STATIC);
+    return field != null && !field.isStatic();
   }
 
   private static boolean isStaticField(PsiField field) {
-    return field != null && field.hasModifierProperty(PsiModifier.STATIC);
+    return field != null && field.isStatic();
   }
 
   private static boolean isNonStaticMethod(@Nullable PsiMethod method) {
-    return isRegularMethod(method) && !method.hasModifierProperty(PsiModifier.STATIC);
+    return isRegularMethod(method) && !method.isStatic();
   }
 
   private static boolean isStaticMethod(@Nullable PsiMethod method) {
-    return isRegularMethod(method) && method.hasModifierProperty(PsiModifier.STATIC);
+    return isRegularMethod(method) && method.isStatic();
   }
 
   @Override
+  @RequiredReadAction
   public void handleInsert(InsertionContext context, LookupElement item) {
     Object object = item.getObject();
 

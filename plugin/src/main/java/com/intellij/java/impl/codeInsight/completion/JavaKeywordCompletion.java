@@ -24,8 +24,8 @@ import com.intellij.java.impl.psi.filters.position.StartElementFilter;
 import com.intellij.java.language.JavaFeature;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.impl.JavaFileType;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -60,7 +60,6 @@ import java.util.function.Consumer;
 import static com.intellij.java.language.patterns.PsiJavaPatterns.*;
 import static consulo.language.pattern.StandardPatterns.not;
 import static consulo.language.psi.SyntaxTraverser.psiApi;
-import static consulo.util.lang.function.Conditions.notInstanceOf;
 
 public class JavaKeywordCompletion {
     public static final ElementPattern<PsiElement> AFTER_DOT = psiElement().afterLeaf(".");
@@ -1065,7 +1064,7 @@ public class JavaKeywordCompletion {
         }
 
         for (PsiLabeledStatement labeled : psiApi().parents(myPosition)
-            .takeWhile(notInstanceOf(PsiMember.class))
+            .takeWhile(elem -> !(elem instanceof PsiMember))
             .filter(PsiLabeledStatement.class)) {
             addKeyword(TailTypeDecorator.withTail(LookupElementBuilder.create("break " + labeled.getName()).bold(), TailType.SEMICOLON));
         }

@@ -15,15 +15,16 @@
  */
 package com.intellij.java.language.impl.codeInsight.completion.scope;
 
-import consulo.util.lang.function.Condition;
 import consulo.util.dataholder.Key;
+
+import java.util.function.Predicate;
 
 /**
  * @author yole
  */
 public class JavaCompletionHints {
-  public static final Key<Condition<String>> NAME_FILTER = Key.create("NAME_FILTER");
+    public static final Key<Predicate<String>> NAME_FILTER = Key.create("NAME_FILTER");
 
-  private JavaCompletionHints() {
-  }
+    private JavaCompletionHints() {
+    }
 }

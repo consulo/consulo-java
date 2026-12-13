@@ -19,6 +19,7 @@ import com.intellij.java.language.psi.JavaDirectoryService;
 import com.intellij.java.language.psi.PsiJavaFile;
 import com.intellij.java.language.psi.PsiJavaPackage;
 import com.intellij.java.language.psi.PsiLiteralExpression;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.document.util.TextRange;
 import consulo.language.psi.*;
 import consulo.language.psi.path.FileReference;
@@ -26,10 +27,10 @@ import consulo.language.psi.path.FileReferenceSet;
 import consulo.language.util.ProcessingContext;
 import consulo.module.Module;
 import consulo.module.content.ModuleRootManager;
-import consulo.util.lang.function.Condition;
 import consulo.virtualFileSystem.VirtualFile;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author cdr
@@ -74,8 +75,9 @@ public class FilePathReferenceProvider extends PsiReferenceProvider {
       }
 
       @Override
+      @RequiredReadAction
       public Collection<PsiFileSystemItem> computeDefaultContexts() {
-        Set<PsiFileSystemItem> systemItems = new HashSet<PsiFileSystemItem>();
+        Set<PsiFileSystemItem> systemItems = new HashSet<>();
         if (forModules.length > 0) {
           for (Module forModule : forModules) {
             systemItems.addAll(getRoots(forModule, true));
@@ -92,13 +94,8 @@ public class FilePathReferenceProvider extends PsiReferenceProvider {
       }
 
       @Override
-      public Condition<PsiFileSystemItem> getReferenceCompletionFilter() {
-        return new Condition<PsiFileSystemItem>() {
-          @Override
-          public boolean value(PsiFileSystemItem element) {
-            return isPsiElementAccepted(element);
-          }
-        };
+      public Predicate<PsiFileSystemItem> getReferenceCompletionFilter() {
+        return elem -> isPsiElementAccepted(elem);
       }
     }.getAllReferences();
   }
@@ -134,12 +131,13 @@ public class FilePathReferenceProvider extends PsiReferenceProvider {
     return getReferencesByElement(element, text, 1, true);
   }
 
+  @RequiredReadAction
   public static Collection<PsiFileSystemItem> getRoots(Module thisModule, boolean includingClasses) {
     if (thisModule == null) {
       return Collections.emptyList();
     }
     ModuleRootManager moduleRootManager = ModuleRootManager.getInstance(thisModule);
-    List<PsiFileSystemItem> result = new ArrayList<PsiFileSystemItem>();
+    List<PsiFileSystemItem> result = new ArrayList<>();
     PsiManager psiManager = PsiManager.getInstance(thisModule.getProject());
     if (includingClasses) {
       VirtualFile[] libraryUrls = moduleRootManager.orderEntries().getAllLibrariesAndSdkClassesRoots();

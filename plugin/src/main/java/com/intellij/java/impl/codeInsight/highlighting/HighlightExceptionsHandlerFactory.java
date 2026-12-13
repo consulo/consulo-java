@@ -15,21 +15,23 @@
  */
 package com.intellij.java.impl.codeInsight.highlighting;
 
-import consulo.annotation.component.ExtensionImpl;
-import consulo.externalService.statistic.FeatureUsageTracker;
-import consulo.language.editor.highlight.usage.HighlightUsagesHandlerBase;
-import consulo.language.editor.highlight.usage.HighlightUsagesHandlerFactory;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.util.lang.function.Condition;
+import consulo.externalService.statistic.FeatureUsageTracker;
+import consulo.language.editor.TargetElementUtil;
+import consulo.language.editor.highlight.usage.HighlightUsagesHandlerBase;
+import consulo.language.editor.highlight.usage.HighlightUsagesHandlerFactory;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.editor.TargetElementUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * @author yole
@@ -37,6 +39,7 @@ import java.util.Collection;
 @ExtensionImpl
 public class HighlightExceptionsHandlerFactory implements HighlightUsagesHandlerFactory {
   @Override
+  @RequiredReadAction
   public HighlightUsagesHandlerBase createHighlightUsagesHandler(Editor editor, PsiFile file) {
     int offset = TargetElementUtil.adjustOffset(file, editor.getDocument(), editor.getCaretModel().getOffset());
     PsiElement target = file.findElementAt(offset);
@@ -56,53 +59,46 @@ public class HighlightExceptionsHandlerFactory implements HighlightUsagesHandler
   }
 
   @Nullable
-  private static HighlightUsagesHandlerBase createHighlightTryHandler(Editor editor,
-                                                                      PsiFile file,
-                                                                      PsiElement target,
-                                                                      PsiElement parent) {
+  @RequiredReadAction
+  private static HighlightUsagesHandlerBase createHighlightTryHandler(Editor editor, PsiFile file, PsiElement target, PsiElement parent) {
     PsiTryStatement tryStatement = (PsiTryStatement) parent;
     FeatureUsageTracker.getInstance().triggerFeatureUsed("codeassists.highlight.throws");
     PsiCodeBlock tryBlock = tryStatement.getTryBlock();
     if (tryBlock == null) return null;
     Collection<PsiClassType> psiClassTypes = ExceptionUtil.collectUnhandledExceptions(tryBlock, tryBlock);
-    return new HighlightExceptionsHandler(editor, file, target, psiClassTypes.toArray(new PsiClassType[psiClassTypes.size()]), tryBlock, Condition.TRUE);
+    return new HighlightExceptionsHandler(editor, file, target, psiClassTypes.toArray(new PsiClassType[psiClassTypes.size()]), tryBlock, type -> true);
   }
 
   @Nullable
-  private static HighlightUsagesHandlerBase createHighlightCatchHandler(Editor editor,
-                                                                        PsiFile file,
-                                                                        PsiElement target,
-                                                                        PsiElement parent) {
+  @RequiredReadAction
+  private static HighlightUsagesHandlerBase createHighlightCatchHandler(Editor editor, PsiFile file, PsiElement target, PsiElement parent) {
     PsiCatchSection catchSection = (PsiCatchSection) parent;
     FeatureUsageTracker.getInstance().triggerFeatureUsed("codeassists.highlight.throws");
 
     PsiTryStatement tryStatement = catchSection.getTryStatement();
 
-    final PsiParameter param = catchSection.getParameter();
+    PsiParameter param = catchSection.getParameter();
     if (param == null) return null;
 
-    final PsiParameter[] catchBlockParameters = tryStatement.getCatchBlockParameters();
+    PsiParameter[] catchBlockParameters = tryStatement.getCatchBlockParameters();
 
-    Collection<PsiClassType> allThrownExceptions = ExceptionUtil.collectUnhandledExceptions(tryStatement.getTryBlock(),
-        tryStatement.getTryBlock());
-    Condition<PsiType> filter = new Condition<PsiType>() {
-      @Override
-      public boolean value(PsiType type) {
-        for (PsiParameter parameter : catchBlockParameters) {
-          boolean isAssignable = parameter.getType().isAssignableFrom(type);
-          if (parameter != param) {
-            if (isAssignable) return false;
-          } else {
-            return isAssignable;
-          }
+    Collection<PsiClassType> allThrownExceptions =
+        ExceptionUtil.collectUnhandledExceptions(tryStatement.getTryBlock(), tryStatement.getTryBlock());
+    Predicate<PsiType> filter = type -> {
+      for (PsiParameter parameter : catchBlockParameters) {
+        boolean isAssignable = parameter.getType().isAssignableFrom(type);
+        if (parameter != param) {
+          if (isAssignable) return false;
+        } else {
+          return isAssignable;
         }
-        return false;
       }
+      return false;
     };
 
-    ArrayList<PsiClassType> filtered = new ArrayList<PsiClassType>();
+    List<PsiClassType> filtered = new ArrayList<>();
     for (PsiClassType type : allThrownExceptions) {
-      if (filter.value(type)) filtered.add(type);
+      if (filter.test(type)) filtered.add(type);
     }
 
     return new HighlightExceptionsHandler(editor, file, target, filtered.toArray(new PsiClassType[filtered.size()]),
@@ -110,6 +106,7 @@ public class HighlightExceptionsHandlerFactory implements HighlightUsagesHandler
   }
 
   @Nullable
+  @RequiredReadAction
   private static HighlightUsagesHandlerBase createThrowsHandler(Editor editor, PsiFile file, PsiElement target) {
     FeatureUsageTracker.getInstance().triggerFeatureUsed("codeassists.highlight.throws");
     PsiElement grand = target.getParent().getParent();
@@ -119,6 +116,6 @@ public class HighlightExceptionsHandlerFactory implements HighlightUsagesHandler
 
     Collection<PsiClassType> psiClassTypes = ExceptionUtil.collectUnhandledExceptions(method.getBody(), method.getBody());
 
-    return new HighlightExceptionsHandler(editor, file, target, psiClassTypes.toArray(new PsiClassType[psiClassTypes.size()]), method.getBody(), Condition.TRUE);
+    return new HighlightExceptionsHandler(editor, file, target, psiClassTypes.toArray(new PsiClassType[psiClassTypes.size()]), method.getBody(), type -> true);
   }
 }

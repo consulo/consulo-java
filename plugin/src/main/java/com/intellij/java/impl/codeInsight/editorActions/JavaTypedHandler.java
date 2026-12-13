@@ -15,37 +15,37 @@
  */
 package com.intellij.java.impl.codeInsight.editorActions;
 
-import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.AutoPopupController;
-import consulo.language.editor.CodeInsightSettings;
-import consulo.ide.impl.idea.codeInsight.editorActions.TypedHandler;
-import consulo.language.editor.action.TypedHandlerDelegate;
 import com.intellij.java.impl.codeInsight.completion.JavaClassReferenceCompletionContributor;
 import com.intellij.java.impl.codeInsight.editorActions.smartEnter.JavaSmartEnterProcessor;
 import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.undoRedo.CommandProcessor;
-import consulo.document.Document;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
+import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.codeEditor.util.EditorModificationUtil;
-import consulo.codeEditor.EditorEx;
 import consulo.codeEditor.HighlighterIterator;
-import consulo.virtualFileSystem.fileType.FileType;
-import consulo.project.Project;
-import consulo.util.lang.function.Condition;
-import consulo.util.lang.StringUtil;
-import consulo.virtualFileSystem.VirtualFile;
+import consulo.codeEditor.util.EditorModificationUtil;
+import consulo.document.Document;
+import consulo.ide.impl.idea.codeInsight.editorActions.TypedHandler;
+import consulo.language.ast.IElementType;
+import consulo.language.ast.StandardTokenTypes;
+import consulo.language.ast.TokenSet;
+import consulo.language.codeStyle.CodeStyleManager;
+import consulo.language.editor.AutoPopupController;
+import consulo.language.editor.CodeInsightSettings;
+import consulo.language.editor.action.TypedHandlerDelegate;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.ast.TokenType;
-import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.ast.IElementType;
-import consulo.language.ast.TokenSet;
 import consulo.language.psi.util.PsiTreeUtil;
-
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.undoRedo.CommandProcessor;
+import consulo.util.lang.StringUtil;
+import consulo.virtualFileSystem.VirtualFile;
+import consulo.virtualFileSystem.fileType.FileType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -57,55 +57,48 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
       JavaTokenType.RBRACE);
   private boolean myJavaLTTyped;
 
-  private static void autoPopupMemberLookup(Project project, final Editor editor) {
-    AutoPopupController.getInstance(project).autoPopupMemberLookup(editor, new Condition<PsiFile>() {
-      @Override
-      public boolean value(PsiFile file) {
-        int offset = editor.getCaretModel().getOffset();
+  private static void autoPopupMemberLookup(Project project, Editor editor) {
+    AutoPopupController.getInstance(project).autoPopupMemberLookup(editor, file -> {
+      int offset = editor.getCaretModel().getOffset();
 
-        PsiElement lastElement = file.findElementAt(offset - 1);
-        if (lastElement == null) {
-          return false;
-        }
+      PsiElement lastElement = file.findElementAt(offset - 1);
+      if (lastElement == null) {
+        return false;
+      }
 
-        //do not show lookup when typing varargs ellipsis
-        PsiElement prevSibling = PsiTreeUtil.prevVisibleLeaf(lastElement);
-        if (prevSibling == null || ".".equals(prevSibling.getText())) {
-          return false;
-        }
-        PsiElement parent = prevSibling;
-        do {
-          parent = parent.getParent();
-        }
-        while (parent instanceof PsiJavaCodeReferenceElement || parent instanceof PsiTypeElement);
-        if (parent instanceof PsiParameterList || parent instanceof PsiParameter) {
-          return false;
-        }
+      //do not show lookup when typing varargs ellipsis
+      PsiElement prevSibling = PsiTreeUtil.prevVisibleLeaf(lastElement);
+      if (prevSibling == null || ".".equals(prevSibling.getText())) {
+        return false;
+      }
+      PsiElement parent = prevSibling;
+      do {
+        parent = parent.getParent();
+      }
+      while (parent instanceof PsiJavaCodeReferenceElement || parent instanceof PsiTypeElement);
+      if (parent instanceof PsiParameterList || parent instanceof PsiParameter) {
+        return false;
+      }
 
-        if (!".".equals(lastElement.getText()) && !"#".equals(lastElement.getText())) {
-          return JavaClassReferenceCompletionContributor.findJavaClassReference(file, offset - 1) != null;
-        } else {
-          PsiElement element = file.findElementAt(offset);
-          return element == null ||
-              !"#".equals(lastElement.getText()) ||
-              PsiTreeUtil.getParentOfType(element, PsiDocComment.class) != null;
-        }
+      if (!".".equals(lastElement.getText()) && !"#".equals(lastElement.getText())) {
+        return JavaClassReferenceCompletionContributor.findJavaClassReference(file, offset - 1) != null;
+      } else {
+        PsiElement element = file.findElementAt(offset);
+        return element == null ||
+            !"#".equals(lastElement.getText()) ||
+            PsiTreeUtil.getParentOfType(element, PsiDocComment.class) != null;
       }
     });
   }
 
   @Override
-  public Result beforeCharTyped(char c,
-                                final Project project,
-                                final Editor editor,
-                                final PsiFile file,
-                                FileType fileType) {
+  @RequiredWriteAction
+  public Result beforeCharTyped(char c, Project project, Editor editor, PsiFile file, FileType fileType) {
     if (c == '@' && file instanceof PsiJavaFile) {
       autoPopupJavadocLookup(project, editor);
     } else if (c == '#' || c == '.') {
       autoPopupMemberLookup(project, editor);
     }
-
 
     FileType originalFileType = getOriginalFileType(file);
 
@@ -140,8 +133,8 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
         return Result.CONTINUE;
       }
 
-      HighlighterIterator iterator = ((EditorEx) editor).getHighlighter().createIterator(offset - 1);
-      while (!iterator.atEnd() && iterator.getTokenType() == TokenType.WHITE_SPACE) {
+      HighlighterIterator iterator = editor.getHighlighter().createIterator(offset - 1);
+      while (!iterator.atEnd() && iterator.getTokenType() == StandardTokenTypes.WHITE_SPACE) {
         iterator.retreat();
       }
       if (iterator.atEnd() || iterator.getTokenType() == JavaTokenType.RBRACKET || iterator.getTokenType() ==
@@ -160,12 +153,10 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
       if (CodeInsightSettings.getInstance().AUTOINSERT_PAIR_BRACKET && isRparenth(leaf) &&
           (st instanceof PsiWhileStatement || st instanceof PsiIfStatement) && shouldInsertStatementBody(st,
           doc, prev)) {
-        CommandProcessor.getInstance().executeCommand(project, new Runnable() {
-          @Override
-          public void run() {
-            new JavaSmartEnterProcessor().process(project, editor, file);
-          }
-        }, "Insert block statement", null);
+        CommandProcessor.getInstance().newCommand()
+          .project(project)
+          .name(LocalizeValue.localizeTODO("Insert block statement"))
+          .run(() -> new JavaSmartEnterProcessor().process(project, editor, file));
         return Result.STOP;
       }
       if (PsiTreeUtil.getParentOfType(leaf, PsiCodeBlock.class, false, PsiMember.class) != null) {
@@ -178,6 +169,7 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
     return Result.CONTINUE;
   }
 
+  @RequiredReadAction
   private static boolean shouldInsertStatementBody(PsiElement statement,
                                                    Document doc,
                                                    @Nullable PsiElement prev) {
@@ -192,6 +184,7 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
         statement) || condition == null);
   }
 
+  @RequiredReadAction
   private static boolean isRparenth(@Nullable PsiElement leaf) {
     if (leaf == null) {
       return false;
@@ -206,15 +199,14 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
     return next.getNode().getElementType() == JavaTokenType.RPARENTH;
   }
 
+  @RequiredReadAction
   private static int startLine(Document doc, PsiElement psiElement) {
     return doc.getLineNumber(psiElement.getTextRange().getStartOffset());
   }
 
   @Override
-  public Result charTyped(char c,
-                          Project project,
-                          Editor editor,
-                          PsiFile file) {
+  @RequiredWriteAction
+  public Result charTyped(char c, Project project, Editor editor, PsiFile file) {
     if (myJavaLTTyped) {
       myJavaLTTyped = false;
       handleAfterJavaLT(editor, JavaTokenType.LT, JavaTokenType.GT, INVALID_INSIDE_REFERENCE);
@@ -266,7 +258,7 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
       return false;
     }
 
-    HighlighterIterator iterator = ((EditorEx) editor).getHighlighter().createIterator(offset);
+    HighlighterIterator iterator = editor.getHighlighter().createIterator(offset);
     if (iterator.getTokenType() != gt) {
       return false;
     }
@@ -310,7 +302,7 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
     }
 
     int offset = editor.getCaretModel().getOffset();
-    HighlighterIterator iterator = ((EditorEx) editor).getHighlighter().createIterator(offset);
+    HighlighterIterator iterator = editor.getHighlighter().createIterator(offset);
     while (iterator.getStart() > 0 && !invalidInsideReference.contains((IElementType) iterator.getTokenType())) {
       iterator.retreat();
     }
@@ -338,20 +330,18 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
     }
   }
 
-  private static void autoPopupJavadocLookup(Project project, final Editor editor) {
-    AutoPopupController.getInstance(project).autoPopupMemberLookup(editor, new Condition<PsiFile>() {
-      @Override
-      public boolean value(PsiFile file) {
-        int offset = editor.getCaretModel().getOffset();
+  @RequiredReadAction
+  private static void autoPopupJavadocLookup(Project project, Editor editor) {
+    AutoPopupController.getInstance(project).autoPopupMemberLookup(editor, file -> {
+      int offset = editor.getCaretModel().getOffset();
 
-        PsiElement lastElement = file.findElementAt(offset - 1);
-        return lastElement != null && StringUtil.endsWithChar(lastElement.getText(), '@');
-      }
+      PsiElement lastElement = file.findElementAt(offset - 1);
+      return lastElement != null && StringUtil.endsWithChar(lastElement.getText(), '@');
     });
   }
 
   public static boolean isAfterClassLikeIdentifierOrDot(int offset, Editor editor) {
-    HighlighterIterator iterator = ((EditorEx) editor).getHighlighter().createIterator(offset);
+    HighlighterIterator iterator = editor.getHighlighter().createIterator(offset);
     if (iterator.atEnd()) {
       return false;
     }
@@ -389,6 +379,7 @@ public class JavaTypedHandler extends TypedHandlerDelegate {
     return false;
   }
 
+  @RequiredWriteAction
   private static boolean autoIndentCase(Editor editor, Project project, PsiFile file) {
     int offset = editor.getCaretModel().getOffset();
     PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());

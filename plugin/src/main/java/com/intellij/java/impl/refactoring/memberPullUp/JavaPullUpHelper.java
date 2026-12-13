@@ -47,10 +47,10 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.dataholder.Key;
-import consulo.util.lang.function.Condition;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * @author Max Medvedev
@@ -450,7 +450,7 @@ public class JavaPullUpHelper implements PullUpHelper<MemberInfo> {
                         return fieldsToInitializers.get(source).movedFieldsUsed;
                     }
                 },
-                (Condition<PsiField>) object -> !initializedFields.contains(object)
+                (Predicate<PsiField>) object -> !initializedFields.contains(object)
             );
 
             for (PsiField psiField : unmovable) {
