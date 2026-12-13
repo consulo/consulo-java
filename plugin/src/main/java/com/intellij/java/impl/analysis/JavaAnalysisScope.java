@@ -13,11 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-/*
- * User: anna
- * Date: 14-Jan-2008
- */
 package com.intellij.java.impl.analysis;
 
 import com.intellij.java.language.psi.*;
@@ -39,6 +34,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Predicate;
 
+/**
+ * @author anna
+ * @since 2008-01-14
+ */
 public class JavaAnalysisScope extends AnalysisScope {
     public static final int PACKAGE = 5;
 

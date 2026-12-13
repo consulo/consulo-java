@@ -28,10 +28,9 @@ import consulo.util.lang.Pair;
 import consulo.util.lang.SystemProperties;
 
 import java.util.*;
-import java.util.function.Predicate;
 
 /**
- * User: anna
+ * @author anna
  */
 public class InferenceIncorporationPhase
 {
@@ -217,7 +216,6 @@ public class InferenceIncorporationPhase
 					}
 					else if(((PsiWildcardType) aType).isExtends())
 					{
-
 						PsiType extendsBound = ((PsiWildcardType) aType).getExtendsBound();
 
 						for(PsiType upperBound : upperBounds)
@@ -330,7 +328,6 @@ public class InferenceIncorporationPhase
 	 */
 	private boolean crossVariables(InferenceVariable inferenceVariable, Collection<PsiType> upperBounds, Collection<PsiType> lowerBounds, InferenceBound inferenceBound)
 	{
-
 		InferenceBound oppositeBound = inferenceBound == InferenceBound.LOWER ? InferenceBound.UPPER : InferenceBound.LOWER;
 		boolean result = false;
 		for(PsiType upperBound : upperBounds)
@@ -416,19 +413,14 @@ public class InferenceIncorporationPhase
 	 */
 	private boolean upUp(List<PsiType> upperBounds)
 	{
-		return InferenceSession.findParameterizationOfTheSameGenericClass(upperBounds, new Predicate<Pair<PsiType, PsiType>>()
-		{
-			@Override
-			public boolean test(Pair<PsiType, PsiType> pair)
+		return InferenceSession.findParameterizationOfTheSameGenericClass(upperBounds, pair -> {
+			PsiType sType = pair.first;
+			PsiType tType = pair.second;
+			if(!(sType instanceof PsiWildcardType) && !(tType instanceof PsiWildcardType) && sType != null && tType != null)
 			{
-				PsiType sType = pair.first;
-				PsiType tType = pair.second;
-				if(!(sType instanceof PsiWildcardType) && !(tType instanceof PsiWildcardType) && sType != null && tType != null)
-				{
-					addConstraint(new TypeEqualityConstraint(sType, tType));
-				}
-				return false;
+				addConstraint(new TypeEqualityConstraint(sType, tType));
 			}
+			return false;
 		}) != null;
 	}
 

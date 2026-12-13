@@ -24,9 +24,9 @@ import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeIn
 import com.intellij.java.language.psi.util.MethodSignatureUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.progress.ProgressManager;
 import consulo.content.scope.SearchScope;
-import consulo.language.ast.IElementType;
 import consulo.language.impl.psi.DummyHolder;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
@@ -46,12 +46,14 @@ import java.util.function.Predicate;
  * @author cdr
  */
 public class SliceUtil {
-    public static boolean processUsagesFlownDownTo(PsiElement expression,
-                                                   Predicate<SliceUsage> processor,
-                                                   SliceUsage parent,
-                                                   PsiSubstitutor parentSubstitutor,
-                                                   int indexNesting,
-                                                   String syntheticField) {
+    public static boolean processUsagesFlownDownTo(
+        PsiElement expression,
+        Predicate<SliceUsage> processor,
+        SliceUsage parent,
+        PsiSubstitutor parentSubstitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         assert indexNesting >= 0 : indexNesting;
         expression = simplify(expression);
         PsiElement original = expression;
@@ -84,39 +86,36 @@ public class SliceUtil {
         }
 
         boolean needToReportDeclaration = false;
-        if (expression instanceof PsiReferenceExpression) {
-            PsiElement element = SliceForwardUtil.complexify(expression);
-            if (element instanceof PsiExpression && PsiUtil.isOnAssignmentLeftHand((PsiExpression) element)) {
-                PsiExpression rightSide = ((PsiAssignmentExpression) element.getParent()).getRExpression();
+        if (expression instanceof PsiReferenceExpression ref) {
+            if (SliceForwardUtil.complexify(expression) instanceof PsiExpression expr && PsiUtil.isOnAssignmentLeftHand(expr)) {
+                PsiExpression rightSide = ((PsiAssignmentExpression) expr.getParent()).getRExpression();
                 return rightSide == null || handToProcessor(rightSide, processor, parent, parentSubstitutor, indexNesting, syntheticField);
             }
-            PsiReferenceExpression ref = (PsiReferenceExpression) expression;
             JavaResolveResult result = ref.advancedResolve(false);
             parentSubstitutor = result.getSubstitutor().putAll(parentSubstitutor);
             PsiElement resolved = result.getElement();
             if (resolved instanceof PsiCompiledElement) {
                 resolved = resolved.getNavigationElement();
             }
-            if (resolved instanceof PsiMethod && expression.getParent() instanceof PsiMethodCallExpression) {
-                return processUsagesFlownDownTo(expression.getParent(), processor, parent, parentSubstitutor, indexNesting, syntheticField);
+            if (resolved instanceof PsiMethod && ref.getParent() instanceof PsiMethodCallExpression methodCall) {
+                return processUsagesFlownDownTo(methodCall, processor, parent, parentSubstitutor, indexNesting, syntheticField);
             }
-            if (!(resolved instanceof PsiVariable)) {
+            if (!(resolved instanceof PsiVariable variable)) {
                 return true;
             }
             // check for container item modifications, like "array[i] = expression;"
-            addContainerReferences((PsiVariable) resolved, processor, parent, parentSubstitutor, indexNesting, syntheticField);
+            addContainerReferences(variable, processor, parent, parentSubstitutor, indexNesting, syntheticField);
 
             needToReportDeclaration = true;
             expression = resolved;
         }
-        if (expression instanceof PsiVariable) {
-            PsiVariable variable = (PsiVariable) expression;
+        if (expression instanceof PsiVariable variable) {
             Collection<PsiExpression> values = DfaUtil.getVariableValues(variable, original);
             PsiExpression initializer = variable.getInitializer();
             if (values.isEmpty() && initializer != null) {
                 values = Collections.singletonList(initializer);
             }
-            Set<PsiExpression> expressions = new HashSet<PsiExpression>(values);
+            Set<PsiExpression> expressions = new HashSet<>(values);
             if (initializer != null && expressions.isEmpty()) {
                 expressions.add(initializer);
             }
@@ -135,15 +134,15 @@ public class SliceUtil {
                 return handToProcessor(variable, processor, parent, parentSubstitutor, indexNesting, syntheticField);
             }
 
-            if (variable instanceof PsiField) {
-                return processFieldUsages((PsiField) variable, parent, parentSubstitutor, processor);
+            if (variable instanceof PsiField field) {
+                return processFieldUsages(field, parent, parentSubstitutor, processor);
             }
-            else if (variable instanceof PsiParameter) {
-                return processParameterUsages((PsiParameter) variable, parent, parentSubstitutor, indexNesting, syntheticField, processor);
+            else if (variable instanceof PsiParameter parameter) {
+                return processParameterUsages(parameter, parent, parentSubstitutor, indexNesting, syntheticField, processor);
             }
         }
-        if (expression instanceof PsiMethodCallExpression) { // ctr call can't return value or be container get, so don't use PsiCall here
-            PsiMethod method = ((PsiMethodCallExpression) expression).resolveMethod();
+        if (expression instanceof PsiMethodCallExpression methodCall) { // ctr call can't return value or be container get, so don't use PsiCall here
+            PsiMethod method = methodCall.resolveMethod();
             Flow anno = isMethodFlowAnnotated(method);
             if (anno != null) {
                 String target = anno.target();
@@ -151,7 +150,7 @@ public class SliceUtil {
                     target = Flow.RETURN_METHOD_TARGET;
                 }
                 if (target.equals(Flow.RETURN_METHOD_TARGET)) {
-                    PsiExpression qualifier = ((PsiMethodCallExpression) expression).getMethodExpression().getQualifierExpression();
+                    PsiExpression qualifier = methodCall.getMethodExpression().getQualifierExpression();
                     if (qualifier != null) {
                         int nesting = calcNewIndexNesting(indexNesting, anno);
                         String source = anno.source();
@@ -163,10 +162,9 @@ public class SliceUtil {
                     }
                 }
             }
-            return processMethodReturnValue((PsiMethodCallExpression) expression, processor, parent, parentSubstitutor);
+            return processMethodReturnValue(methodCall, processor, parent, parentSubstitutor);
         }
-        if (expression instanceof PsiConditionalExpression) {
-            PsiConditionalExpression conditional = (PsiConditionalExpression) expression;
+        if (expression instanceof PsiConditionalExpression conditional) {
             PsiExpression thenE = conditional.getThenExpression();
             PsiExpression elseE = conditional.getElseExpression();
             if (thenE != null && !handToProcessor(thenE, processor, parent, parentSubstitutor, indexNesting, syntheticField)) {
@@ -176,20 +174,17 @@ public class SliceUtil {
                 return false;
             }
         }
-        if (expression instanceof PsiAssignmentExpression) {
-            PsiAssignmentExpression assignment = (PsiAssignmentExpression) expression;
-            IElementType tokenType = assignment.getOperationTokenType();
+        if (expression instanceof PsiAssignmentExpression assignment) {
             PsiExpression rExpression = assignment.getRExpression();
-
-            if (tokenType == JavaTokenType.EQ && rExpression != null) {
+            if (assignment.getOperationTokenType() == JavaTokenType.EQ && rExpression != null) {
                 return processUsagesFlownDownTo(rExpression, processor, parent, parentSubstitutor, indexNesting, syntheticField);
             }
         }
         if (indexNesting != 0) {
             // consider container creation
-            PsiElement initializer = expression instanceof PsiNewExpression ? ((PsiNewExpression) expression).getArrayInitializer() : expression;
-            if (initializer instanceof PsiArrayInitializerExpression) {
-                for (PsiExpression init : ((PsiArrayInitializerExpression) initializer).getInitializers()) {
+            PsiElement initializer = expression instanceof PsiNewExpression newExpr ? newExpr.getArrayInitializer() : expression;
+            if (initializer instanceof PsiArrayInitializerExpression arrayInitializer) {
+                for (PsiExpression init : arrayInitializer.getInitializers()) {
                     if (!handToProcessor(init, processor, parent, parentSubstitutor, indexNesting - 1, syntheticField)) {
                         return false;
                     }
@@ -197,8 +192,8 @@ public class SliceUtil {
             }
 
             // check for constructor put arguments
-            if (expression instanceof PsiNewExpression && !processContainerPutArguments((PsiNewExpression) expression, processor, parent,
-                parentSubstitutor, indexNesting, syntheticField)) {
+            if (expression instanceof PsiNewExpression newExpr
+                && !processContainerPutArguments(newExpr, processor, parent, parentSubstitutor, indexNesting, syntheticField)) {
                 return false;
             }
         }
@@ -235,12 +230,14 @@ public class SliceUtil {
         return expression;
     }
 
-    private static boolean handToProcessor(PsiElement expression,
-                                           Predicate<SliceUsage> processor,
-                                           SliceUsage parent,
-                                           PsiSubstitutor substitutor,
-                                           int indexNesting,
-                                           String syntheticField) {
+    private static boolean handToProcessor(
+        PsiElement expression,
+        Predicate<SliceUsage> processor,
+        SliceUsage parent,
+        PsiSubstitutor substitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         PsiElement realExpression = expression.getParent() instanceof DummyHolder ? expression.getParent().getContext() : expression;
         assert realExpression != null;
         if (!(realExpression instanceof PsiCompiledElement)) {
@@ -252,10 +249,13 @@ public class SliceUtil {
         return true;
     }
 
-    private static boolean processMethodReturnValue(PsiMethodCallExpression methodCallExpr,
-                                                    final Predicate<SliceUsage> processor,
-                                                    final SliceUsage parent,
-                                                    PsiSubstitutor parentSubstitutor) {
+    @RequiredReadAction
+    private static boolean processMethodReturnValue(
+        PsiMethodCallExpression methodCallExpr,
+        final Predicate<SliceUsage> processor,
+        final SliceUsage parent,
+        PsiSubstitutor parentSubstitutor
+    ) {
         JavaResolveResult resolved = methodCallExpr.resolveMethodGenerics();
         PsiElement r = resolved.getElement();
         if (r instanceof PsiCompiledElement) {
@@ -273,8 +273,9 @@ public class SliceUtil {
 
         final PsiType parentType = parentSubstitutor.substitute(methodCallExpr.getType());
         final PsiSubstitutor substitutor = resolved.getSubstitutor().putAll(parentSubstitutor);
-        Collection<PsiMethod> overrides = new HashSet<PsiMethod>(OverridingMethodsSearch.search(methodCalled, parent.getScope().toSearchScope(),
-            true).findAll());
+        Collection<PsiMethod> overrides = new HashSet<>(
+            OverridingMethodsSearch.search(methodCalled, parent.getScope().toSearchScope(), true).findAll()
+        );
         overrides.add(methodCalled);
 
         final boolean[] result = {true};
@@ -328,10 +329,12 @@ public class SliceUtil {
         return result[0];
     }
 
-    private static boolean processFieldUsages(final PsiField field,
-                                              final SliceUsage parent,
-                                              final PsiSubstitutor parentSubstitutor,
-                                              final Predicate<SliceUsage> processor) {
+    private static boolean processFieldUsages(
+        PsiField field,
+        SliceUsage parent,
+        PsiSubstitutor parentSubstitutor,
+        Predicate<SliceUsage> processor
+    ) {
         if (field.hasInitializer()) {
             PsiExpression initializer = field.getInitializer();
             if (initializer != null && !(field instanceof PsiCompiledElement)) {
@@ -357,49 +360,54 @@ public class SliceUtil {
             PsiElement parentExpr = referenceExpression.getParent();
             if (PsiUtil.isOnAssignmentLeftHand(referenceExpression)) {
                 PsiExpression rExpression = ((PsiAssignmentExpression) parentExpr).getRExpression();
-                PsiType rtype = rExpression.getType();
-                PsiType ftype = field.getType();
-                if (TypeConversionUtil.isAssignable(parentSubstitutor.substitute(ftype), parentSubstitutor.substitute(rtype))) {
+                PsiType rType = rExpression.getType();
+                PsiType fType = field.getType();
+                if (TypeConversionUtil.isAssignable(parentSubstitutor.substitute(fType), parentSubstitutor.substitute(rType))) {
                     return handToProcessor(rExpression, processor, parent, parentSubstitutor, parent.indexNesting, "");
                 }
             }
-            if (parentExpr instanceof PsiPrefixExpression && ((PsiPrefixExpression) parentExpr).getOperand() == referenceExpression && ((
-                (PsiPrefixExpression) parentExpr).getOperationTokenType() == JavaTokenType.PLUSPLUS || ((PsiPrefixExpression) parentExpr)
-                .getOperationTokenType() == JavaTokenType.MINUSMINUS)) {
-                PsiPrefixExpression prefixExpression = (PsiPrefixExpression) parentExpr;
-                return handToProcessor(prefixExpression, processor, parent, parentSubstitutor, parent.indexNesting, "");
+            if (parentExpr instanceof PsiPrefixExpression prefixExpr
+                && prefixExpr.getOperand() == referenceExpression
+                && (prefixExpr.getOperationTokenType() == JavaTokenType.PLUSPLUS ||
+                prefixExpr.getOperationTokenType() == JavaTokenType.MINUSMINUS)) {
+                return handToProcessor(prefixExpr, processor, parent, parentSubstitutor, parent.indexNesting, "");
             }
-            if (parentExpr instanceof PsiPostfixExpression && ((PsiPostfixExpression) parentExpr).getOperand() == referenceExpression && ((
-                (PsiPostfixExpression) parentExpr).getOperationTokenType() == JavaTokenType.PLUSPLUS || ((PsiPostfixExpression) parentExpr)
-                .getOperationTokenType() == JavaTokenType.MINUSMINUS)) {
-                PsiPostfixExpression postfixExpression = (PsiPostfixExpression) parentExpr;
-                return handToProcessor(postfixExpression, processor, parent, parentSubstitutor, parent.indexNesting, "");
+            if (parentExpr instanceof PsiPostfixExpression postfixExpr
+                && postfixExpr.getOperand() == referenceExpression
+                && (postfixExpr.getOperationTokenType() == JavaTokenType.PLUSPLUS ||
+                postfixExpr.getOperationTokenType() == JavaTokenType.MINUSMINUS)) {
+                return handToProcessor(postfixExpr, processor, parent, parentSubstitutor, parent.indexNesting, "");
             }
             return true;
         });
     }
 
-    public static SliceUsage createSliceUsage(PsiElement element,
-                                              SliceUsage parent,
-                                              PsiSubstitutor substitutor,
-                                              int indexNesting,
-                                              String syntheticField) {
+    @RequiredReadAction
+    public static SliceUsage createSliceUsage(
+        PsiElement element,
+        SliceUsage parent,
+        PsiSubstitutor substitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         return new SliceUsage(simplify(element), parent, substitutor, indexNesting, syntheticField);
     }
 
+    @RequiredReadAction
     public static SliceUsage createTooComplexDFAUsage(PsiElement element, SliceUsage parent, PsiSubstitutor substitutor) {
         return new SliceTooComplexDFAUsage(simplify(element), parent, substitutor);
     }
 
-    private static boolean processParameterUsages(PsiParameter parameter,
-                                                  final SliceUsage parent,
-                                                  final PsiSubstitutor parentSubstitutor,
-                                                  final int indexNesting,
-                                                  final String syntheticField,
-                                                  final Predicate<SliceUsage> processor) {
+    private static boolean processParameterUsages(
+        PsiParameter parameter,
+        SliceUsage parent,
+        PsiSubstitutor parentSubstitutor,
+        int indexNesting,
+        String syntheticField,
+        Predicate<SliceUsage> processor
+    ) {
         PsiElement declarationScope = parameter.getDeclarationScope();
-        if (declarationScope instanceof PsiForeachStatement) {
-            PsiForeachStatement statement = (PsiForeachStatement) declarationScope;
+        if (declarationScope instanceof PsiForeachStatement statement) {
             PsiExpression iterated = statement.getIteratedValue();
             if (statement.getIterationParameter() == parameter && iterated != null) {
                 if (!handToProcessor(iterated, processor, parent, parentSubstitutor, indexNesting + 1, syntheticField)) {
@@ -408,21 +416,20 @@ public class SliceUtil {
             }
             return true;
         }
-        if (!(declarationScope instanceof PsiMethod)) {
+        if (!(declarationScope instanceof PsiMethod method)) {
             return true;
         }
 
-        PsiMethod method = (PsiMethod) declarationScope;
-        final PsiType actualParameterType = parameter.getType();
+        PsiType actualParameterType = parameter.getType();
 
-        final PsiParameter[] actualParameters = method.getParameterList().getParameters();
-        final int paramSeqNo = ArrayUtil.find(actualParameters, parameter);
+        PsiParameter[] actualParameters = method.getParameterList().getParameters();
+        int paramSeqNo = ArrayUtil.find(actualParameters, parameter);
         assert paramSeqNo != -1;
 
-        Collection<PsiMethod> superMethods = new HashSet<PsiMethod>(Arrays.asList(method.findDeepestSuperMethods()));
+        Collection<PsiMethod> superMethods = new HashSet<>(Arrays.asList(method.findDeepestSuperMethods()));
         superMethods.add(method);
 
-        final Set<PsiReference> processed = new HashSet<PsiReference>(); //usages of super method and overridden method can overlap
+        Set<PsiReference> processed = new HashSet<>(); //usages of super method and overridden method can overlap
         for (PsiMethod superMethod : superMethods) {
             if (!MethodReferencesSearch.search(superMethod, parent.getScope().toSearchScope(), true).forEach(reference -> {
                 ProgressManager.checkCanceled();
@@ -448,17 +455,15 @@ public class SliceUtil {
                     if (element instanceof PsiAnonymousClass) {
                         PsiAnonymousClass anon = (PsiAnonymousClass) element;
                         argumentList = anon.getArgumentList();
-                        PsiElement callExp = element.getParent();
-                        if (!(callExp instanceof PsiCallExpression)) {
+                        if (!(element.getParent() instanceof PsiCallExpression callExpr)) {
                             return true;
                         }
-                        result = ((PsiCall) callExp).resolveMethodGenerics();
+                        result = callExpr.resolveMethodGenerics();
                     }
                     else {
-                        if (!(element instanceof PsiCall)) {
+                        if (!(element instanceof PsiCall call)) {
                             return true;
                         }
-                        PsiCall call = (PsiCall) element;
                         argumentList = call.getArgumentList();
                         result = call.resolveMethodGenerics();
                     }
@@ -488,12 +493,18 @@ public class SliceUtil {
 
                 // for erased method calls for which we cannot determine target substitutor,
                 // rely on call argument types. I.e. new Pair(1,2) -> Pair<Integer, Integer>
-                if (element instanceof PsiTypeParameterListOwner && PsiUtil.isRawSubstitutor((PsiTypeParameterListOwner) element, substitutor)) {
+                if (element instanceof PsiTypeParameterListOwner owner && PsiUtil.isRawSubstitutor(owner, substitutor)) {
                     PsiTypeParameter[] typeParameters = substitutor.getSubstitutionMap().keySet().toArray(new PsiTypeParameter[0]);
 
                     PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(project).getResolveHelper();
-                    substitutor = resolveHelper.inferTypeArguments(typeParameters, actualParameters, expressions, parentSubstitutor,
-                        argumentList, DefaultParameterTypeInferencePolicy.INSTANCE);
+                    substitutor = resolveHelper.inferTypeArguments(
+                        typeParameters,
+                        actualParameters,
+                        expressions,
+                        parentSubstitutor,
+                        argumentList,
+                        DefaultParameterTypeInferencePolicy.INSTANCE
+                    );
                 }
 
                 substitutor = removeRawMappingsLeftFromResolve(substitutor);
@@ -536,18 +547,20 @@ public class SliceUtil {
         return true;
     }
 
-    private static void addContainerReferences(PsiVariable variable,
-                                               final Predicate<SliceUsage> processor,
-                                               final SliceUsage parent,
-                                               final PsiSubstitutor parentSubstitutor,
-                                               final int indexNesting,
-                                               final String syntheticField) {
+    @RequiredReadAction
+    private static void addContainerReferences(
+        PsiVariable variable,
+        Predicate<SliceUsage> processor,
+        SliceUsage parent,
+        PsiSubstitutor parentSubstitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         if (indexNesting != 0) {
             ReferencesSearch.search(variable).forEach(reference -> {
                 PsiElement element = reference.getElement();
-                if (element instanceof PsiExpression && !element.getManager().areElementsEquivalent(element, parent.getElement())) {
-                    PsiExpression expression = (PsiExpression) element;
-                    if (!addContainerItemModification(expression, processor, parent, parentSubstitutor, indexNesting, syntheticField)) {
+                if (element instanceof PsiExpression expr && !element.getManager().areElementsEquivalent(element, parent.getElement())) {
+                    if (!addContainerItemModification(expr, processor, parent, parentSubstitutor, indexNesting, syntheticField)) {
                         return false;
                     }
                 }
@@ -556,37 +569,42 @@ public class SliceUtil {
         }
     }
 
-    private static boolean addContainerItemModification(PsiExpression expression,
-                                                        Predicate<SliceUsage> processor,
-                                                        SliceUsage parent,
-                                                        PsiSubstitutor parentSubstitutor,
-                                                        int indexNesting,
-                                                        String syntheticField) {
+    private static boolean addContainerItemModification(
+        PsiExpression expression,
+        Predicate<SliceUsage> processor,
+        SliceUsage parent,
+        PsiSubstitutor parentSubstitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         PsiElement parentElement = expression.getParent();
-        if (parentElement instanceof PsiArrayAccessExpression &&
-            ((PsiArrayAccessExpression) parentElement).getArrayExpression() == expression &&
-            PsiUtil.isAccessedForWriting((PsiExpression) parentElement)) {
-
-            if (PsiUtil.isOnAssignmentLeftHand((PsiExpression) parentElement)) {
-                PsiExpression rightSide = ((PsiAssignmentExpression) parentElement.getParent()).getRExpression();
-                return rightSide == null || handToProcessor(rightSide, processor, parent, parentSubstitutor, indexNesting - 1, syntheticField);
-            }
+        if (parentElement instanceof PsiArrayAccessExpression arrayAccess
+            && arrayAccess.getArrayExpression() == expression
+            && PsiUtil.isAccessedForWriting(arrayAccess)
+            && PsiUtil.isOnAssignmentLeftHand(arrayAccess)) {
+            PsiExpression rightSide = ((PsiAssignmentExpression) arrayAccess.getParent()).getRExpression();
+            return rightSide == null || handToProcessor(
+                rightSide,
+                processor,
+                parent,
+                parentSubstitutor,
+                indexNesting - 1,
+                syntheticField
+            );
         }
         PsiElement grand = parentElement == null ? null : parentElement.getParent();
-        if (grand instanceof PsiCallExpression) {
-            if (!processContainerPutArguments((PsiCallExpression) grand, processor, parent, parentSubstitutor, indexNesting, syntheticField)) {
-                return false;
-            }
-        }
-        return true;
+        return !(grand instanceof PsiCallExpression call)
+            || processContainerPutArguments(call, processor, parent, parentSubstitutor, indexNesting, syntheticField);
     }
 
-    private static boolean processContainerPutArguments(PsiCallExpression call,
-                                                        Predicate<SliceUsage> processor,
-                                                        SliceUsage parent,
-                                                        PsiSubstitutor parentSubstitutor,
-                                                        int indexNesting,
-                                                        String syntheticField) {
+    private static boolean processContainerPutArguments(
+        PsiCallExpression call,
+        Predicate<SliceUsage> processor,
+        SliceUsage parent,
+        PsiSubstitutor parentSubstitutor,
+        int indexNesting,
+        String syntheticField
+    ) {
         assert indexNesting != 0;
         JavaResolveResult result = call.resolveMethodGenerics();
         PsiMethod method = (PsiMethod) result.getElement();
@@ -665,7 +683,7 @@ public class SliceUtil {
         for (Map.Entry<PsiTypeParameter, PsiType> entry : substitutor.getSubstitutionMap().entrySet()) {
             if (entry.getValue() == null) {
                 if (map == null) {
-                    map = new HashMap<PsiTypeParameter, PsiType>();
+                    map = new HashMap<>();
                 }
                 map.put(entry.getKey(), entry.getValue());
             }
@@ -673,14 +691,14 @@ public class SliceUtil {
         if (map == null) {
             return substitutor;
         }
-        Map<PsiTypeParameter, PsiType> newMap = new HashMap<PsiTypeParameter, PsiType>(substitutor.getSubstitutionMap());
+        Map<PsiTypeParameter, PsiType> newMap = new HashMap<>(substitutor.getSubstitutionMap());
         newMap.keySet().removeAll(map.keySet());
         return PsiSubstitutor.createSubstitutor(newMap);
     }
 
     @Nullable
     private static PsiSubstitutor unify(PsiSubstitutor substitutor, PsiSubstitutor parentSubstitutor, Project project) {
-        Map<PsiTypeParameter, PsiType> newMap = new HashMap<PsiTypeParameter, PsiType>(substitutor.getSubstitutionMap());
+        Map<PsiTypeParameter, PsiType> newMap = new HashMap<>(substitutor.getSubstitutionMap());
 
         for (Map.Entry<PsiTypeParameter, PsiType> entry : substitutor.getSubstitutionMap().entrySet()) {
             PsiTypeParameter typeParameter = entry.getKey();

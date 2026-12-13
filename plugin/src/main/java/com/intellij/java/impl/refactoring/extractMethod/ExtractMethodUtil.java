@@ -18,6 +18,7 @@ package com.intellij.java.impl.refactoring.extractMethod;
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.RedundantCastUtil;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.content.scope.SearchScope;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -41,11 +42,13 @@ public class ExtractMethodUtil {
     private ExtractMethodUtil() {
     }
 
-    static Map<PsiMethodCallExpression, PsiMethod> encodeOverloadTargets(PsiClass targetClass,
-                                                                         SearchScope processConflictsScope,
-                                                                         final String overloadName,
-                                                                         final PsiElement extractedFragment) {
-        final Map<PsiMethodCallExpression, PsiMethod> ret = new HashMap<PsiMethodCallExpression, PsiMethod>();
+    static Map<PsiMethodCallExpression, PsiMethod> encodeOverloadTargets(
+        PsiClass targetClass,
+        SearchScope processConflictsScope,
+        String overloadName,
+        PsiElement extractedFragment
+    ) {
+        Map<PsiMethodCallExpression, PsiMethod> ret = new HashMap<>();
         encodeInClass(targetClass, overloadName, extractedFragment, ret);
 
         ClassInheritorsSearch.search(targetClass, processConflictsScope, true).forEach(inheritor -> {
@@ -56,10 +59,12 @@ public class ExtractMethodUtil {
         return ret;
     }
 
-    private static void encodeInClass(PsiClass aClass,
-                                      String overloadName,
-                                      PsiElement extractedFragment,
-                                      Map<PsiMethodCallExpression, PsiMethod> ret) {
+    private static void encodeInClass(
+        PsiClass aClass,
+        String overloadName,
+        PsiElement extractedFragment,
+        Map<PsiMethodCallExpression, PsiMethod> ret
+    ) {
         PsiMethod[] overloads = aClass.findMethodsByName(overloadName, false);
         for (PsiMethod overload : overloads) {
             for (PsiReference ref : ReferencesSearch.search(overload)) {
@@ -79,8 +84,11 @@ public class ExtractMethodUtil {
         }
     }
 
-    public static void decodeOverloadTargets(Map<PsiMethodCallExpression, PsiMethod> oldResolves, final PsiMethod extracted,
-                                             PsiElement oldFragment) {
+    public static void decodeOverloadTargets(
+        Map<PsiMethodCallExpression, PsiMethod> oldResolves,
+        final PsiMethod extracted,
+        PsiElement oldFragment
+    ) {
         PsiCodeBlock body = extracted.getBody();
         assert body != null;
         JavaRecursiveElementVisitor visitor = new JavaRecursiveElementVisitor() {
@@ -113,6 +121,7 @@ public class ExtractMethodUtil {
         }
     }
 
+    @RequiredWriteAction
     private static void assertSameResolveTarget(PsiMethod oldTarget, PsiMethodCallExpression call, PsiMethod extracted)
         throws IncorrectOperationException {
         PsiMethod newTarget = call.resolveMethod();
@@ -137,10 +146,10 @@ public class ExtractMethodUtil {
                 }
 
                 for (int i = 0; i < copy.getArgumentList().getExpressions().length; i++) {
-                    PsiExpression oldarg = call.getArgumentList().getExpressions()[i];
+                    PsiExpression oldArg = call.getArgumentList().getExpressions()[i];
                     PsiTypeCastExpression cast = (PsiTypeCastExpression) copy.getArgumentList().getExpressions()[i];
                     if (!RedundantCastUtil.isCastRedundant(cast)) {
-                        oldarg.replace(cast);
+                        oldArg.replace(cast);
                     }
                 }
             }

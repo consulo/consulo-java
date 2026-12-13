@@ -34,7 +34,10 @@ import consulo.application.util.CachedValueProvider;
 import consulo.content.bundle.Sdk;
 import consulo.content.bundle.SdkModificator;
 import consulo.language.ast.IElementType;
-import consulo.language.editor.inspection.*;
+import consulo.language.editor.inspection.LocalInspectionToolSession;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.scope.AnalysisScope;
 import consulo.language.psi.*;
@@ -102,15 +105,12 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
         if (r == null) {
           return;
         }
-        PsiExpression l = expression.getLExpression();
-        if (!(l instanceof PsiReferenceExpression)) {
+        if (!(expression.getLExpression() instanceof PsiReferenceExpression lRef)) {
           return;
         }
-        PsiElement resolved = ((PsiReferenceExpression) l).resolve();
-        if (!(resolved instanceof PsiModifierListOwner)) {
+        if (!(lRef.resolve() instanceof PsiModifierListOwner owner)) {
           return;
         }
-        PsiModifierListOwner owner = (PsiModifierListOwner) resolved;
         PsiType type = expression.getType();
         checkExpression(r, owner, type, holder);
       }
@@ -123,7 +123,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
           return;
         }
         PsiElement element = PsiTreeUtil.getParentOfType(statement, PsiMethod.class, PsiLambdaExpression.class);
-        PsiMethod method = element instanceof PsiMethod ? (PsiMethod) element : LambdaUtil.getFunctionalInterfaceMethod(element);
+        PsiMethod method = element instanceof PsiMethod m ? m : LambdaUtil.getFunctionalInterfaceMethod(element);
         if (method == null) {
           return;
         }
@@ -217,8 +217,8 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     List<OrderEntry> entries = ProjectRootManager.getInstance(project).getFileIndex().getOrderEntriesForFile(virtualFile);
     Sdk jdk = null;
     for (OrderEntry orderEntry : entries) {
-      if (orderEntry instanceof ModuleExtensionWithSdkOrderEntry) {
-        Sdk temp = ((ModuleExtensionWithSdkOrderEntry) orderEntry).getSdk();
+      if (orderEntry instanceof ModuleExtensionWithSdkOrderEntry extOrderEntry) {
+        Sdk temp = extOrderEntry.getSdk();
         if (temp != null && temp.getSdkType() instanceof JavaSdkType) {
           jdk = temp;
           break;
@@ -485,9 +485,8 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
 
   private static PsiAnnotation[] getAllAnnotations(final PsiModifierListOwner element) {
     return LanguageCachedValueUtil.getCachedValue(element, new CachedValueProvider<PsiAnnotation[]>() {
-      @Nullable
       @Override
-      public Result<PsiAnnotation[]> compute() {
+      public @Nullable Result<PsiAnnotation[]> compute() {
         return Result.create(
           AnnotationUtil.getAllAnnotations(element, true, null),
           PsiModificationTracker.MODIFICATION_COUNT
@@ -499,61 +498,47 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
   @RequiredReadAction
   private static AllowedValues parseBeanInfo(PsiModifierListOwner owner, PsiManager manager) {
     PsiMethod method = null;
-    if (owner instanceof PsiParameter) {
-      PsiParameter parameter = (PsiParameter) owner;
-      PsiElement scope = parameter.getDeclarationScope();
-      if (!(scope instanceof PsiMethod)) {
+    if (owner instanceof PsiParameter parameter) {
+      if (!(parameter.getDeclarationScope() instanceof PsiMethod scopeMethod)) {
         return null;
       }
-      PsiElement nav = scope.getNavigationElement();
-      if (!(nav instanceof PsiMethod)) {
+      if (!(scopeMethod.getNavigationElement() instanceof PsiMethod navMethod)) {
         return null;
       }
-      method = (PsiMethod) nav;
+      method = navMethod;
       if (method.isConstructor()) {
         // not a property, try the @ConstructorProperties({"prop"})
         PsiAnnotation annotation = AnnotationUtil.findAnnotation(method, "java.beans.ConstructorProperties");
         if (annotation == null) {
           return null;
         }
-        PsiAnnotationMemberValue value = annotation.findAttributeValue("value");
-        if (!(value instanceof PsiArrayInitializerMemberValue)) {
+        if (!(annotation.findAttributeValue("value") instanceof PsiArrayInitializerMemberValue arrayInitializerMemberValue)) {
           return null;
         }
-        PsiAnnotationMemberValue[] initializers = ((PsiArrayInitializerMemberValue) value).getInitializers();
-        PsiElement parent = parameter.getParent();
-        if (!(parent instanceof PsiParameterList)) {
+        PsiAnnotationMemberValue[] initializers = arrayInitializerMemberValue.getInitializers();
+        if (!(parameter.getParent() instanceof PsiParameterList paramList)) {
           return null;
         }
-        int index = ((PsiParameterList) parent).getParameterIndex(parameter);
-        if (index >= initializers.length) {
+        int index = paramList.getParameterIndex(parameter);
+        if (!(index < initializers.length && initializers[index] instanceof PsiLiteralExpression literal
+          && literal.getValue() instanceof String val)) {
           return null;
         }
-        PsiAnnotationMemberValue initializer = initializers[index];
-        if (!(initializer instanceof PsiLiteralExpression)) {
-          return null;
-        }
-        Object val = ((PsiLiteralExpression) initializer).getValue();
-        if (!(val instanceof String)) {
-          return null;
-        }
-        PsiMethod setter = PropertyUtil.findPropertySetter(method.getContainingClass(), (String) val, false, false);
+        PsiMethod setter = PropertyUtil.findPropertySetter(method.getContainingClass(), val, false, false);
         if (setter == null) {
           return null;
         }
         // try the @beaninfo of the corresponding setter
-        PsiElement navigationElement = setter.getNavigationElement();
-        if (!(navigationElement instanceof PsiMethod)) {
+        if (!(setter.getNavigationElement() instanceof PsiMethod navigationMethod)) {
           return null;
         }
-        method = (PsiMethod) navigationElement;
+        method = navigationMethod;
       }
     } else if (owner instanceof PsiMethod) {
-      PsiElement nav = owner.getNavigationElement();
-      if (!(nav instanceof PsiMethod)) {
+      if (!(owner.getNavigationElement() instanceof PsiMethod navMethod)) {
         return null;
       }
-      method = (PsiMethod) nav;
+      method = navMethod;
     }
     if (method == null) {
       return null;
@@ -577,11 +562,11 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     if (doc == null) {
       return null;
     }
-    PsiDocTag beaninfo = doc.findTagByName("beaninfo");
-    if (beaninfo == null) {
+    PsiDocTag beanInfo = doc.findTagByName("beaninfo");
+    if (beanInfo == null) {
       return null;
     }
-    String data = StringUtil.join(beaninfo.getDataElements(), PsiElement::getText, "\n");
+    String data = StringUtil.join(beanInfo.getDataElements(), PsiElement::getText, "\n");
     int enumIndex = StringUtil.indexOfSubstringEnd(data, "enum:");
     if (enumIndex == -1) {
       return null;
@@ -599,11 +584,9 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
       }
       String ref = words.get(1);
       PsiExpression constRef = JavaPsiFacade.getElementFactory(manager.getProject()).createExpressionFromText(ref, aClass);
-      if (!(constRef instanceof PsiReferenceExpression)) {
-        continue;
+      if (constRef instanceof PsiReferenceExpression expr) {
+        values.add(expr);
       }
-      PsiReferenceExpression expr = (PsiReferenceExpression) constRef;
-      values.add(expr);
     }
     if (values.isEmpty()) {
       return null;
@@ -612,8 +595,12 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     return new AllowedValues(array, false);
   }
 
-  private static PsiType getType(PsiModifierListOwner element) {
-    return element instanceof PsiVariable ? ((PsiVariable) element).getType() : element instanceof PsiMethod ? ((PsiMethod) element).getReturnType() : null;
+  private static @Nullable PsiType getType(PsiModifierListOwner element) {
+    return switch(element) {
+      case PsiVariable variable -> variable.getType();
+      case PsiMethod method -> method.getReturnType();
+      default -> null;
+    };
   }
 
   @RequiredReadAction
@@ -635,23 +622,20 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     String values = StringUtil.join(
       allowedValues.values,
       value -> {
-        if (value instanceof PsiReferenceExpression referenceExpression) {
-          PsiElement resolved = referenceExpression.resolve();
-          if (resolved instanceof PsiVariable variable) {
-            return PsiFormatUtil.formatVariable(
-              variable,
-              PsiFormatUtilBase.SHOW_NAME | PsiFormatUtilBase.SHOW_CONTAINING_CLASS,
-              PsiSubstitutor.EMPTY
-            );
-          }
+        if (value instanceof PsiReferenceExpression refExp && refExp.resolve() instanceof PsiVariable variable) {
+          return PsiFormatUtil.formatVariable(
+            variable,
+            PsiFormatUtilBase.SHOW_NAME | PsiFormatUtilBase.SHOW_CONTAINING_CLASS,
+            PsiSubstitutor.EMPTY
+          );
         }
         return value.getText();
       },
       ", "
     );
     holder.newProblem(LocalizeValue.localizeTODO("Must be one of: " + values))
-        .range(argument)
-        .create();
+      .range(argument)
+      .create();
   }
 
   @RequiredReadAction
@@ -796,7 +780,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     PsiExpression argument,
     PsiElement scope,
     PsiManager manager,
-    Predicate<PsiExpression> processor
+    @RequiredReadAction Predicate<PsiExpression> processor
   ) {
     SliceAnalysisParams params = new SliceAnalysisParams();
     params.dataFlowToThis = true;
@@ -807,8 +791,7 @@ public class MagicConstantInspection extends BaseJavaLocalInspectionTool {
     Collection<? extends AbstractTreeNode> children = rootNode.getChildren().iterator().next().getChildren();
     for (AbstractTreeNode child : children) {
       SliceUsage usage = (SliceUsage) child.getValue();
-      PsiElement element = usage.getElement();
-      if (element instanceof PsiExpression && !processor.test((PsiExpression) element)) {
+      if (usage.getElement() instanceof PsiExpression expression && !processor.test(expression)) {
         return false;
       }
     }

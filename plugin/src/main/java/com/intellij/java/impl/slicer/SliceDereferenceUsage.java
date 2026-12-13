@@ -16,6 +16,7 @@
 package com.intellij.java.impl.slicer;
 
 import com.intellij.java.language.psi.PsiSubstitutor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.ui.image.Image;
 import consulo.usage.TextChunk;
@@ -23,44 +24,44 @@ import consulo.usage.UsagePresentation;
 
 import java.util.function.Predicate;
 
-
 /**
- * User: cdr
+ * @author cdr
  */
 public class SliceDereferenceUsage extends SliceUsage {
-  public SliceDereferenceUsage(PsiElement element, SliceUsage parent, PsiSubstitutor substitutor) {
-    super(element, parent, substitutor, 0, "");
-  }
+    @RequiredReadAction
+    public SliceDereferenceUsage(PsiElement element, SliceUsage parent, PsiSubstitutor substitutor) {
+        super(element, parent, substitutor, 0, "");
+    }
 
-  @Override
-  public void processChildren(Predicate<SliceUsage> processor) {
-    // no children
-  }
+    @Override
+    public void processChildren(Predicate<SliceUsage> processor) {
+        // no children
+    }
 
-  @Override
-  public UsagePresentation getPresentation() {
-    final UsagePresentation presentation = super.getPresentation();
+    @Override
+    public UsagePresentation getPresentation() {
+        final UsagePresentation presentation = super.getPresentation();
 
-    return new UsagePresentation() {
-      @Override
-      public TextChunk[] getText() {
-        return presentation.getText();
-      }
+        return new UsagePresentation() {
+            @Override
+            public TextChunk[] getText() {
+                return presentation.getText();
+            }
 
-      @Override
-      public String getPlainText() {
-        return presentation.getPlainText();
-      }
+            @Override
+            public String getPlainText() {
+                return presentation.getPlainText();
+            }
 
-      @Override
-      public Image getIcon() {
-        return presentation.getIcon();
-      }
+            @Override
+            public Image getIcon() {
+                return presentation.getIcon();
+            }
 
-      @Override
-      public String getTooltipText() {
-        return "Variable dereferenced";
-      }
-    };
-  }
+            @Override
+            public String getTooltipText() {
+                return "Variable dereferenced";
+            }
+        };
+    }
 }

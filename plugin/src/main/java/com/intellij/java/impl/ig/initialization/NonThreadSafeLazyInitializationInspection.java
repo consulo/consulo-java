@@ -21,6 +21,8 @@ import com.siyeh.ig.BaseInspection;
 import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.inspection.ProblemDescriptor;
@@ -33,7 +35,6 @@ import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 import java.util.Collection;
-import java.util.function.Predicate;
 
 @ExtensionImpl
 public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
@@ -50,54 +51,30 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
         return new UnsafeSafeLazyInitializationVisitor();
     }
 
-    private static class UnsafeSafeLazyInitializationVisitor
-        extends BaseInspectionVisitor {
-
+    private static class UnsafeSafeLazyInitializationVisitor extends BaseInspectionVisitor {
         @Override
-        public void visitAssignmentExpression(
-            PsiAssignmentExpression expression
-        ) {
+        @RequiredReadAction
+        public void visitAssignmentExpression(PsiAssignmentExpression expression) {
             super.visitAssignmentExpression(expression);
-            PsiExpression lhs = expression.getLExpression();
-            if (!(lhs instanceof PsiReferenceExpression)) {
-                return;
+            if (expression.getLExpression() instanceof PsiReferenceExpression reference
+                && reference.resolve() instanceof PsiField field
+                && field.isStatic()
+                && !isInStaticInitializer(expression)
+                && !isInSynchronizedContext(expression)
+                && isLazy(expression, reference)) {
+                boolean assignedOnce = isAssignedOnce(field);
+                boolean safeToDelete = isSafeToDeleteIfStatement(expression);
+                registerError(reference, assignedOnce && safeToDelete);
             }
-            PsiReference reference = (PsiReference) lhs;
-            PsiElement referent = reference.resolve();
-            if (!(referent instanceof PsiField)) {
-                return;
-            }
-            PsiField field = (PsiField) referent;
-            if (!field.hasModifierProperty(PsiModifier.STATIC)) {
-                return;
-            }
-            if (isInStaticInitializer(expression)) {
-                return;
-            }
-            if (isInSynchronizedContext(expression)) {
-                return;
-            }
-            if (!isLazy(expression, (PsiReferenceExpression) lhs)) {
-                return;
-            }
-            boolean assignedOnce = isAssignedOnce(referent);
-            boolean safeToDelete = isSafeToDeleteIfStatement(expression);
-            registerError(lhs, assignedOnce && safeToDelete);
         }
 
         private static boolean isAssignedOnce(PsiElement referent) {
-            final int[] writeCount = new int[1];
-            return ReferencesSearch.search(referent).forEach(new Predicate<PsiReference>() {
-                public boolean test(PsiReference reference) {
-                    PsiElement element = reference.getElement();
-                    if (!(element instanceof PsiExpression)) {
-                        return true;
-                    }
-                    if (!PsiUtil.isAccessedForWriting((PsiExpression) element)) {
-                        return true;
-                    }
-                    return ++writeCount[0] != 2;
+            int[] writeCount = new int[1];
+            return ReferencesSearch.search(referent).forEach(reference -> {
+                if (!(reference.getElement() instanceof PsiExpression expression) || !PsiUtil.isAccessedForWriting(expression)) {
+                    return true;
                 }
+                return ++writeCount[0] != 2;
             });
         }
 
@@ -110,39 +87,28 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
             if (thenBranch == null) {
                 return false;
             }
-            if (!(thenBranch instanceof PsiBlockStatement)) {
+            if (!(thenBranch instanceof PsiBlockStatement thenBlock)) {
                 return true;
             }
-            return ((PsiBlockStatement) thenBranch).getCodeBlock().getStatements().length == 1;
+            return thenBlock.getCodeBlock().getStatements().length == 1;
         }
 
-        private static boolean isLazy(
-            PsiAssignmentExpression expression,
-            PsiReferenceExpression lhs
-        ) {
-            PsiIfStatement ifStatement =
-                PsiTreeUtil.getParentOfType(
-                    expression,
-                    PsiIfStatement.class
-                );
+        @RequiredReadAction
+        private static boolean isLazy(PsiAssignmentExpression expression, PsiReferenceExpression lhs) {
+            PsiIfStatement ifStatement = PsiTreeUtil.getParentOfType(expression, PsiIfStatement.class);
             if (ifStatement == null) {
                 return false;
             }
             PsiExpression condition = ifStatement.getCondition();
-            if (condition == null) {
-                return false;
-            }
-            return isNullComparison(condition, lhs);
+            return condition != null && isNullComparison(condition, lhs);
         }
 
-        private static boolean isNullComparison(
-            PsiExpression condition, PsiReferenceExpression reference
-        ) {
+        @RequiredReadAction
+        private static boolean isNullComparison(PsiExpression condition, PsiReferenceExpression reference) {
             if (!(condition instanceof PsiBinaryExpression)) {
                 return false;
             }
-            PsiBinaryExpression comparison =
-                (PsiBinaryExpression) condition;
+            PsiBinaryExpression comparison = (PsiBinaryExpression) condition;
             IElementType tokenType = comparison.getOperationTokenType();
             if (!tokenType.equals(JavaTokenType.EQEQ)) {
                 return false;
@@ -159,8 +125,7 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
                 return false;
             }
             String referenceText = reference.getText();
-            return referenceText.equals(lhsText) ||
-                referenceText.equals(rhsText);
+            return referenceText.equals(lhsText) || referenceText.equals(rhsText);
         }
 
         private static boolean isInSynchronizedContext(PsiElement element) {
@@ -177,25 +142,18 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
                     element,
                     PsiMethod.class
                 );
-            return method != null &&
-                method.hasModifierProperty(PsiModifier.SYNCHRONIZED)
-                && method.hasModifierProperty(PsiModifier.STATIC);
+            return method != null && method.hasModifierProperty(PsiModifier.SYNCHRONIZED) && method.isStatic();
         }
 
         private static boolean isInStaticInitializer(PsiElement element) {
-            PsiClassInitializer initializer =
-                PsiTreeUtil.getParentOfType(
-                    element,
-                    PsiClassInitializer.class
-                );
-            return initializer != null &&
-                initializer.hasModifierProperty(PsiModifier.STATIC);
+            PsiClassInitializer initializer = PsiTreeUtil.getParentOfType(element, PsiClassInitializer.class);
+            return initializer != null && initializer.isStatic();
         }
     }
 
     @Override
     protected InspectionGadgetsFix buildFix(Object... infos) {
-        boolean isApplicable = ((Boolean) infos[0]).booleanValue();
+        boolean isApplicable = (Boolean) infos[0];
         return isApplicable ? new IntroduceHolderFix() : null;
     }
 
@@ -205,13 +163,13 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
         return LocalizeValue.localizeTODO("Introduce holder class");
       }
 
+        @Override
+        @RequiredWriteAction
         protected void doFix(Project project, ProblemDescriptor descriptor) throws IncorrectOperationException {
             PsiReferenceExpression expression = (PsiReferenceExpression) descriptor.getPsiElement();
-            PsiElement resolved = expression.resolve();
-            if (!(resolved instanceof PsiField)) {
+            if (!(expression.resolve() instanceof PsiField field)) {
                 return;
             }
-            PsiField field = (PsiField) resolved;
             String holderName = suggestHolderName(field);
             String text = "private static class " + holderName
                 + " {" +

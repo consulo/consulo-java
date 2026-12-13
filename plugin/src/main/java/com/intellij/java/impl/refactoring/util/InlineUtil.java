@@ -22,6 +22,8 @@ import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.RedundantCastUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.progress.ProgressManager;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.psi.PsiElement;
@@ -36,7 +38,6 @@ import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
 
 import java.util.*;
-import java.util.function.Predicate;
 
 /**
  * @author ven
@@ -47,6 +48,7 @@ public class InlineUtil {
   private InlineUtil() {
   }
 
+  @RequiredWriteAction
   public static PsiExpression inlineVariable(PsiVariable variable, PsiExpression initializer, PsiJavaCodeReferenceElement ref)
       throws IncorrectOperationException {
     PsiManager manager = initializer.getManager();
@@ -87,7 +89,7 @@ public class InlineUtil {
                   PsiMethod method = (PsiMethod) resolved;
                   PsiClass containingClass = method.getContainingClass();
                   LOG.assertTrue(containingClass != null);
-                  if (method.getModifierList().hasModifierProperty(PsiModifier.STATIC)) {
+                  if (method.isStatic()) {
                     methodExpression.setQualifierExpression(elementFactory.createReferenceExpression(containingClass));
                   } else {
                     methodExpression.setQualifierExpression(createThisExpression(manager, thisClass, refParent));
@@ -101,8 +103,7 @@ public class InlineUtil {
       }
 
       if (!matchedTypes) {
-        if (varType instanceof PsiEllipsisType && ((PsiEllipsisType) varType).getComponentType().equals(exprType)) { //convert vararg to array
-
+        if (varType instanceof PsiEllipsisType ellipsisType && ellipsisType.getComponentType().equals(exprType)) { //convert vararg to array
           PsiExpressionList argumentList = PsiTreeUtil.getParentOfType(expr, PsiExpressionList.class);
           LOG.assertTrue(argumentList != null);
           PsiExpression[] arguments = argumentList.getExpressions();
@@ -110,11 +111,10 @@ public class InlineUtil {
           StringBuilder builder = new StringBuilder("new ");
           builder.append(exprType.getCanonicalText());
           builder.append("[]{");
-          builder.append(StringUtil.join(Arrays.asList(arguments), expr1 -> expr1.getText(), ","));
+          builder.append(StringUtil.join(Arrays.asList(arguments), PsiElement::getText, ","));
           builder.append('}');
 
           expr.replace(JavaPsiFacade.getInstance(manager.getProject()).getElementFactory().createExpressionFromText(builder.toString(), argumentList));
-
         } else {
           //try cast
           PsiTypeCastExpression cast = (PsiTypeCastExpression) elementFactory.createExpressionFromText("(t)a", null);
@@ -137,10 +137,10 @@ public class InlineUtil {
           }
         }
       }
-    } else if (exprType instanceof PsiLambdaExpressionType) {
-      expr = surroundWithCast(variable, expr, ((PsiLambdaExpressionType) exprType).getExpression());
-    } else if (exprType instanceof PsiMethodReferenceType) {
-      expr = surroundWithCast(variable, expr, ((PsiMethodReferenceType) exprType).getExpression());
+    } else if (exprType instanceof PsiLambdaExpressionType lambda) {
+      expr = surroundWithCast(variable, expr, lambda.getExpression());
+    } else if (exprType instanceof PsiMethodReferenceType methodRef) {
+      expr = surroundWithCast(variable, expr, methodRef.getExpression());
     }
 
     ChangeContextUtil.clearContextInfo(initializer);
@@ -150,49 +150,49 @@ public class InlineUtil {
     return (PsiExpression) ChangeContextUtil.decodeContextInfo(expr, thisClass, thisAccessExpr);
   }
 
+  @RequiredWriteAction
   private static PsiExpression surroundWithCast(PsiVariable variable, PsiExpression expr, PsiExpression expression) {
     PsiElement parent = expression.getParent();
     if (parent instanceof PsiReferenceExpression || parent instanceof PsiExpressionList) {
       PsiTypeCastExpression cast = (PsiTypeCastExpression) JavaPsiFacade.getElementFactory(expr.getProject()).createExpressionFromText("(t)a", null);
       PsiTypeElement castTypeElement = cast.getCastType();
       assert castTypeElement != null;
-      castTypeElement.replace(variable.getTypeElement());
+      castTypeElement.replace(Objects.requireNonNull(variable.getTypeElement()));
       PsiExpression operand = cast.getOperand();
       assert operand != null;
       operand.replace(expr);
-      expr = (PsiTypeCastExpression) expr.replace(cast);
-      if (RedundantCastUtil.isCastRedundant((PsiTypeCastExpression) expr)) {
-        expr = (PsiExpression) expr.replace(((PsiTypeCastExpression) expr).getOperand());
+      PsiTypeCastExpression typeCastReplacement = (PsiTypeCastExpression) expr.replace(cast);
+      expr = typeCastReplacement;
+      if (RedundantCastUtil.isCastRedundant(typeCastReplacement)) {
+        expr = (PsiExpression) typeCastReplacement.replace(Objects.requireNonNull(typeCastReplacement.getOperand()));
       }
     }
     return expr;
   }
 
+  @RequiredWriteAction
   private static PsiThisExpression createThisExpression(PsiManager manager, PsiClass thisClass, PsiClass refParent) {
     PsiThisExpression thisAccessExpr = null;
-    if (Comparing.equal(thisClass, refParent)) {
+    if (Objects.equals(thisClass, refParent)) {
       thisAccessExpr = RefactoringChangeUtil.createThisExpression(manager, null);
-    } else {
-      if (!(thisClass instanceof PsiAnonymousClass)) {
-        thisAccessExpr = RefactoringChangeUtil.createThisExpression(manager, thisClass);
-      }
+    } else if (!(thisClass instanceof PsiAnonymousClass)) {
+      thisAccessExpr = RefactoringChangeUtil.createThisExpression(manager, thisClass);
     }
     return thisAccessExpr;
   }
 
+  @RequiredWriteAction
   public static void tryToInlineArrayCreationForVarargs(PsiExpression expr) {
-    if (expr instanceof PsiNewExpression && ((PsiNewExpression) expr).getArrayInitializer() != null) {
-      if (expr.getParent() instanceof PsiExpressionList) {
-        PsiExpressionList exprList = (PsiExpressionList) expr.getParent();
-        if (exprList.getParent() instanceof PsiCall) {
-          if (isSafeToInlineVarargsArgument((PsiCall) exprList.getParent())) {
-            inlineArrayCreationForVarargs(((PsiNewExpression) expr));
-          }
-        }
-      }
+    if (expr instanceof PsiNewExpression newExpr
+      && newExpr.getArrayInitializer() != null
+      && expr.getParent() instanceof PsiExpressionList exprList
+      && exprList.getParent() instanceof PsiCall call
+      && isSafeToInlineVarargsArgument(call)) {
+      inlineArrayCreationForVarargs(newExpr);
     }
   }
 
+  @RequiredWriteAction
   public static void inlineArrayCreationForVarargs(PsiNewExpression arrayCreation) {
     PsiExpressionList argumentList = (PsiExpressionList) arrayCreation.getParent();
     if (argumentList == null) return;
@@ -229,12 +229,11 @@ public class InlineUtil {
     }
   }
 
+  @RequiredWriteAction
   private static boolean isSafeToInlineVarargsArgument(PsiCall expression) {
     JavaResolveResult resolveResult = expression.resolveMethodGenerics();
-    PsiElement element = resolveResult.getElement();
     PsiSubstitutor substitutor = resolveResult.getSubstitutor();
-    if (element instanceof PsiMethod && ((PsiMethod) element).isVarArgs()) {
-      PsiMethod method = (PsiMethod) element;
+    if (resolveResult.getElement() instanceof PsiMethod method && method.isVarArgs()) {
       PsiParameter[] parameters = method.getParameterList().getParameters();
       PsiExpressionList argumentList = expression.getArgumentList();
       if (argumentList != null) {
@@ -242,12 +241,10 @@ public class InlineUtil {
         if (parameters.length == args.length) {
           PsiExpression lastArg = args[args.length - 1];
           PsiParameter lastParameter = parameters[args.length - 1];
-          PsiType lastParamType = lastParameter.getType();
-          LOG.assertTrue(lastParamType instanceof PsiEllipsisType);
-          if (lastArg instanceof PsiNewExpression) {
-            PsiType lastArgType = lastArg.getType();
-            if (lastArgType != null && substitutor.substitute(((PsiEllipsisType) lastParamType).toArrayType()).isAssignableFrom(lastArgType)) {
-              PsiArrayInitializerExpression arrayInitializer = ((PsiNewExpression) lastArg).getArrayInitializer();
+          if (lastArg instanceof PsiNewExpression newExpr && lastParameter.getType() instanceof PsiEllipsisType ellipsisType) {
+            PsiType lastArgType = newExpr.getType();
+            if (lastArgType != null && substitutor.substitute(ellipsisType.toArrayType()).isAssignableFrom(lastArgType)) {
+              PsiArrayInitializerExpression arrayInitializer = newExpr.getArrayInitializer();
               PsiExpression[] initializers = arrayInitializer != null ? arrayInitializer.getInitializers() : PsiExpression.EMPTY_ARRAY;
               if (isSafeToFlatten(expression, method, initializers)) {
                 return true;
@@ -261,6 +258,7 @@ public class InlineUtil {
     return false;
   }
 
+  @RequiredWriteAction
   private static boolean isSafeToFlatten(PsiCall callExpression, PsiMethod oldRefMethod, PsiExpression[] arrayElements) {
     PsiCall copy = (PsiCall) callExpression.copy();
     PsiExpressionList copyArgumentList = copy.getArgumentList();
@@ -277,23 +275,25 @@ public class InlineUtil {
     }
   }
 
-  public static boolean allUsagesAreTailCalls(final PsiMethod method) {
-    final List<PsiReference> nonTailCallUsages = Collections.synchronizedList(new ArrayList<PsiReference>());
-    boolean result = ProgressManager.getInstance().runProcessWithProgressSynchronously(new Runnable() {
-      public void run() {
-        ReferencesSearch.search(method).forEach(psiReference -> {
-          ProgressManager.checkCanceled();
-          if (getTailCallType(psiReference) == TailCallType.None) {
-            nonTailCallUsages.add(psiReference);
-            return false;
-          }
-          return true;
-        });
-      }
-    }, RefactoringLocalize.inlineMethodCheckingTailCallsProgress().get(), true, method.getProject());
+  public static boolean allUsagesAreTailCalls(PsiMethod method) {
+    List<PsiReference> nonTailCallUsages = Collections.synchronizedList(new ArrayList<PsiReference>());
+    boolean result = ProgressManager.getInstance().runProcessWithProgressSynchronously(
+      (Runnable) () -> ReferencesSearch.search(method).forEach(psiReference -> {
+        ProgressManager.checkCanceled();
+        if (getTailCallType(psiReference) == TailCallType.None) {
+          nonTailCallUsages.add(psiReference);
+          return false;
+        }
+        return true;
+      }),
+      RefactoringLocalize.inlineMethodCheckingTailCallsProgress().get(),
+      true,
+      method.getProject()
+    );
     return result && nonTailCallUsages.isEmpty();
   }
 
+  @RequiredReadAction
   public static TailCallType getTailCallType(PsiReference psiReference) {
     PsiElement element = psiReference.getElement();
     PsiExpression methodCall = PsiTreeUtil.getParentOfType(element, PsiMethodCallExpression.class);
@@ -310,8 +310,9 @@ public class InlineUtil {
     return TailCallType.None;
   }
 
+  @RequiredWriteAction
   public static void substituteTypeParams(PsiElement scope, final PsiSubstitutor substitutor, final PsiElementFactory factory) {
-    final Map<PsiElement, PsiElement> replacement = new HashMap<PsiElement, PsiElement>();
+    final Map<PsiElement, PsiElement> replacement = new HashMap<>();
     scope.accept(new JavaRecursiveElementVisitor() {
       @Override
       public void visitTypeElement(PsiTypeElement typeElement) {
@@ -341,9 +342,10 @@ public class InlineUtil {
     }
   }
 
+  @RequiredWriteAction
   private static PsiElement replaceDiamondWithInferredTypesIfNeeded(PsiExpression initializer, PsiElement ref) {
-    if (initializer instanceof PsiNewExpression) {
-      PsiJavaCodeReferenceElement classReference = ((PsiNewExpression) initializer).getClassOrAnonymousClassReference();
+    if (initializer instanceof PsiNewExpression newExpr) {
+      PsiJavaCodeReferenceElement classReference = newExpr.getClassOrAnonymousClassReference();
       if (classReference != null) {
         PsiReferenceParameterList parameterList = classReference.getParameterList();
         if (parameterList != null) {
@@ -354,16 +356,15 @@ public class InlineUtil {
               PsiDiamondType.DiamondInferenceResult inferenceResult = ((PsiDiamondType) type).resolveInferredTypes();
               if (inferenceResult.getErrorMessage() == null) {
                 PsiElement copy = ref.copy();
-                PsiElement parent = ref.replace(initializer);
-                PsiDiamondType.DiamondInferenceResult result = PsiDiamondTypeImpl.resolveInferredTypes((PsiNewExpression) initializer, parent);
+                PsiElement parent = ref.replace(newExpr);
+                PsiDiamondType.DiamondInferenceResult result = PsiDiamondTypeImpl.resolveInferredTypes(newExpr, parent);
                 ref = parent.replace(copy);
                 if (!result.equals(inferenceResult)) {
-                  String inferredTypeText = StringUtil.join(inferenceResult.getTypes(),
-                      psiType -> psiType.getCanonicalText(), ", ");
-                  PsiExpressionList argumentList = ((PsiNewExpression) initializer).getArgumentList();
+                  String inferredTypeText = StringUtil.join(inferenceResult.getTypes(), PsiType::getCanonicalText, ", ");
+                  PsiExpressionList argumentList = newExpr.getArgumentList();
                   if (argumentList != null) {
-                    PsiExpression expression = JavaPsiFacade.getElementFactory(initializer.getProject())
-                        .createExpressionFromText("new " + classReference.getReferenceName() + "<" + inferredTypeText + ">" + argumentList.getText(), initializer);
+                    PsiExpression expression = JavaPsiFacade.getElementFactory(newExpr.getProject())
+                        .createExpressionFromText("new " + classReference.getReferenceName() + "<" + inferredTypeText + ">" + argumentList.getText(), newExpr);
                     return ref.replace(expression);
                   }
                 }

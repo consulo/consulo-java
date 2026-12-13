@@ -15,44 +15,42 @@
  */
 package com.intellij.java.impl.spi.psi;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
-
-import consulo.language.editor.completion.lookup.LookupElementBuilder;
-import consulo.language.ast.ASTNode;
+import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
-import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.util.ClassUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.ast.ASTNode;
+import consulo.language.editor.completion.lookup.LookupElementBuilder;
 import consulo.util.collection.ArrayUtil;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * User: anna
+ * @author anna
  */
 public class SPIClassProviderReferenceElement extends SPIPackageOrClassReferenceElement {
-  public SPIClassProviderReferenceElement(ASTNode node) {
-    super(node);
-  }
-
-  @Override
-  public Object[] getVariants() {
-    String name = getContainingFile().getName();
-    PsiClass superProvider = JavaPsiFacade.getInstance(getProject()).findClass(name, getResolveScope());
-    if (superProvider != null) {
-      final List<Object> result = new ArrayList<Object>();
-      ClassInheritorsSearch.search(superProvider).forEach(new Predicate<PsiClass>() {
-        @Override
-        public boolean test(PsiClass psiClass) {
-          String jvmClassName = ClassUtil.getJVMClassName(psiClass);
-          if (jvmClassName != null) {
-            result.add(LookupElementBuilder.create(psiClass, jvmClassName));
-          }
-          return false;
-        }
-      });
-      return ArrayUtil.toObjectArray(result);
+    public SPIClassProviderReferenceElement(ASTNode node) {
+        super(node);
     }
-    return ArrayUtil.EMPTY_OBJECT_ARRAY;
-  }
+
+    @Override
+    @RequiredReadAction
+    public Object[] getVariants() {
+        String name = getContainingFile().getName();
+        PsiClass superProvider = JavaPsiFacade.getInstance(getProject()).findClass(name, getResolveScope());
+        if (superProvider != null) {
+            List<Object> result = new ArrayList<>();
+            ClassInheritorsSearch.search(superProvider).forEach(psiClass -> {
+                String jvmClassName = ClassUtil.getJVMClassName(psiClass);
+                if (jvmClassName != null) {
+                    result.add(LookupElementBuilder.create(psiClass, jvmClassName));
+                }
+                return false;
+            });
+            return ArrayUtil.toObjectArray(result);
+        }
+        return ArrayUtil.EMPTY_OBJECT_ARRAY;
+    }
 }

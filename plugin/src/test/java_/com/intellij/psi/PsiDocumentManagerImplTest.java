@@ -15,39 +15,32 @@
  */
 package com.intellij.psi;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
+import com.intellij.ide.impl.ProjectUtil;
+import com.intellij.mock.MockDocument;
+import com.intellij.mock.MockPsiFile;
+import com.intellij.testFramework.LeakHunter;
+import com.intellij.testFramework.PlatformTestCase;
+import consulo.application.ApplicationManager;
+import consulo.application.util.Semaphore;
+import consulo.document.Document;
+import consulo.document.FileDocumentManager;
+import consulo.document.impl.DocumentImpl;
+import consulo.document.impl.event.DocumentEventImpl;
+import consulo.ide.impl.psi.impl.PsiDocumentManagerImpl;
+import consulo.language.file.light.LightVirtualFile;
+import consulo.language.impl.DebugUtil;
+import consulo.language.impl.psi.PsiFileImpl;
+import consulo.project.Project;
+import consulo.project.internal.ProjectManagerEx;
+import consulo.ui.ex.awt.UIUtil;
+import consulo.virtualFileSystem.LocalFileSystem;
+import consulo.virtualFileSystem.VirtualFile;
 
 import java.io.File;
 import java.lang.ref.Reference;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Predicate;
 
-import com.intellij.ide.impl.ProjectUtil;
-import com.intellij.mock.MockDocument;
-import com.intellij.mock.MockPsiFile;
-import consulo.application.ApplicationManager;
-import consulo.document.Document;
-import consulo.document.impl.DocumentImpl;
-import consulo.document.impl.event.DocumentEventImpl;
-import consulo.document.FileDocumentManager;
-import consulo.project.Project;
-import consulo.project.internal.ProjectManagerEx;
-import consulo.virtualFileSystem.LocalFileSystem;
-import consulo.virtualFileSystem.VirtualFile;
-import consulo.language.impl.DebugUtil;
-import consulo.ide.impl.psi.impl.PsiDocumentManagerImpl;
-import consulo.language.impl.psi.PsiFileImpl;
-import com.intellij.testFramework.LeakHunter;
-import consulo.language.file.light.LightVirtualFile;
-import com.intellij.testFramework.PlatformTestCase;
-import consulo.application.util.Semaphore;
-import consulo.ui.ex.awt.UIUtil;
+import static org.junit.Assert.*;
 
 public abstract class PsiDocumentManagerImplTest extends PlatformTestCase
 {
@@ -101,14 +94,11 @@ public abstract class PsiDocumentManagerImplTest extends PlatformTestCase
 		assertEmpty(documentManager.getUncommittedDocuments());
 
 		LeakHunter.checkLeak(documentManager, DocumentImpl.class);
-		LeakHunter.checkLeak(documentManager, PsiFileImpl.class, new Predicate<PsiFileImpl>()
-		{
-			@Override
-			public boolean test(PsiFileImpl psiFile)
-			{
-				return psiFile.getViewProvider().getVirtualFile().getFileSystem() instanceof LocalFileSystem;
-			}
-		});
+		LeakHunter.checkLeak(
+			documentManager,
+			PsiFileImpl.class,
+			psiFile -> psiFile.getViewProvider().getVirtualFile().getFileSystem() instanceof LocalFileSystem
+		);
 		//Class.forName("com.intellij.util.ProfilingUtil").getDeclaredMethod("forceCaptureMemorySnapshot").invoke(null);
 
 		Reference<Document> reference =null; //TODO [VISTLAL] vFile.getUserData(FileDocumentManagerImpl.DOCUMENT_KEY);

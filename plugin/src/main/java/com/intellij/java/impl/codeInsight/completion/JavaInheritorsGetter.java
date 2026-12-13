@@ -30,6 +30,7 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.language.editor.completion.AutoCompletionPolicy;
 import consulo.language.editor.completion.CompletionParameters;
@@ -50,12 +51,12 @@ import consulo.logging.Logger;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.SmartList;
-import consulo.util.lang.ObjectUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -82,6 +83,7 @@ public class JavaInheritorsGetter implements CompletionProvider {
   }
 
   @Override
+  @RequiredReadAction
   public void addCompletions(CompletionParameters parameters, ProcessingContext matchingContext, CompletionResultSet result) {
     ExpectedTypeInfo[] infos = JavaSmartCompletionContributor.getExpectedTypes(parameters);
 
@@ -89,21 +91,21 @@ public class JavaInheritorsGetter implements CompletionProvider {
     generateVariants(parameters, result.getPrefixMatcher(), infos, lookupElement -> result.addElement(JavaSmartCompletionContributor.decorate(lookupElement, infoCollection)));
   }
 
+  @RequiredReadAction
   public void generateVariants(CompletionParameters parameters, PrefixMatcher prefixMatcher, Consumer<LookupElement> consumer) {
     generateVariants(parameters, prefixMatcher, JavaSmartCompletionContributor.getExpectedTypes(parameters), consumer);
   }
 
+  @RequiredReadAction
   private void generateVariants(CompletionParameters parameters, PrefixMatcher prefixMatcher, ExpectedTypeInfo[] infos, Consumer<LookupElement> consumer) {
-
     addArrayTypes(parameters.getPosition(), infos, consumer);
 
     List<PsiClassType> classTypes = extractClassTypes(infos);
     boolean arraysWelcome = ContainerUtil.exists(ExpectedTypesGetter.extractTypes(infos, true), t -> t.getDeepComponentType().equalsToText(CommonClassNames.JAVA_LANG_OBJECT));
-    processInheritors(parameters, classTypes, prefixMatcher, type ->
-    {
+    processInheritors(parameters, classTypes, prefixMatcher, type -> {
       LookupElement element = addExpectedType(type, parameters);
       if (element != null) {
-        Supplier<PsiClassType> itemType = () -> (PsiClassType) ObjectUtil.assertNotNull(element.as(TypedLookupItem.CLASS_CONDITION_KEY)).getType();
+        Supplier<PsiClassType> itemType = () -> (PsiClassType) Objects.requireNonNull(element.as(TypedLookupItem.CLASS_CONDITION_KEY)).getType();
         JavaConstructorCallElement.wrap(element, (PsiClass) element.getObject(), parameters.getPosition(), itemType).forEach(consumer::accept);
       }
       if (arraysWelcome) {
@@ -143,8 +145,8 @@ public class JavaInheritorsGetter implements CompletionProvider {
     return expectedClassTypes;
   }
 
-  @Nullable
-  private LookupElement addExpectedType(PsiType type, CompletionParameters parameters) {
+  @RequiredReadAction
+  private @Nullable LookupElement addExpectedType(PsiType type, CompletionParameters parameters) {
     if (!JavaCompletionUtil.hasAccessibleConstructor(type, parameters.getPosition())) {
       return null;
     }
@@ -178,8 +180,9 @@ public class JavaInheritorsGetter implements CompletionProvider {
           boolean hasDefaultConstructorOrNoGenericsOne = PsiDiamondTypeImpl.hasDefaultConstructor(psiClass) || !PsiDiamondTypeImpl.haveConstructorsGenericsParameters(psiClass);
           if (hasDefaultConstructorOrNoGenericsOne) {
             PsiDiamondTypeImpl.DiamondInferenceResult inferenceResult = PsiDiamondTypeImpl.resolveInferredTypes(initializer);
-            if (inferenceResult.getErrorMessage() == null && !psiClass.hasModifierProperty(PsiModifier.ABSTRACT) && areInferredTypesApplicable(inferenceResult.getTypes(), parameters
-                .getPosition())) {
+            if (inferenceResult.getErrorMessage() == null
+              && !psiClass.isAbstract()
+              && areInferredTypesApplicable(inferenceResult.getTypes(), parameters.getPosition())) {
               psiType = initializer.getType();
             }
           }
@@ -189,7 +192,7 @@ public class JavaInheritorsGetter implements CompletionProvider {
     }
     PsiTypeLookupItem item = PsiTypeLookupItem.createLookupItem(psiType, position).setShowPackage();
 
-    if (psiClass.isInterface() || psiClass.hasModifierProperty(PsiModifier.ABSTRACT)) {
+    if (psiClass.isInterface() || psiClass.isAbstract()) {
       item.setAutoCompletionPolicy(AutoCompletionPolicy.NEVER_AUTOCOMPLETE);
       item.setIndicateAnonymous(true);
     }
@@ -197,6 +200,7 @@ public class JavaInheritorsGetter implements CompletionProvider {
     return LookupElementDecorator.withInsertHandler(item, myConstructorInsertHandler);
   }
 
+  @RequiredReadAction
   private static boolean areInferredTypesApplicable(PsiType[] types, PsiElement position) {
     PsiNewExpression newExpression = PsiTreeUtil.getParentOfType(position, PsiNewExpression.class, false);
     if (!PsiUtil.isLanguageLevel8OrHigher(position)) {
@@ -226,6 +230,7 @@ public class JavaInheritorsGetter implements CompletionProvider {
     return true;
   }
 
+  @RequiredReadAction
   public static void processInheritors(CompletionParameters parameters, Collection<PsiClassType> expectedClassTypes, PrefixMatcher matcher, Consumer<PsiType> consumer) {
     PsiElement context = parameters.getPosition();
     GlobalSearchScope scope = context.getResolveScope();
@@ -242,6 +247,7 @@ public class JavaInheritorsGetter implements CompletionProvider {
     }
   }
 
+  @RequiredReadAction
   private static boolean processMostProbableInheritors(PsiFile contextFile, PsiElement context, Collection<PsiClassType> expectedClassTypes, Consumer<PsiType> consumer) {
     for (PsiClassType type : expectedClassTypes) {
       consumer.accept(type);
@@ -254,13 +260,14 @@ public class JavaInheritorsGetter implements CompletionProvider {
 
       PsiSubstitutor baseSubstitutor = baseResult.getSubstitutor();
 
-      Predicate<PsiClass> processor = CodeInsightUtil.createInheritorsProcessor(context, type, 0, false, consumer, baseClass, baseSubstitutor);
+      Predicate<PsiClass> processor =
+        CodeInsightUtil.createInheritorsProcessor(context, type, 0, false, consumer, baseClass, baseSubstitutor);
       StatisticsInfo[] stats = StatisticsManager.getInstance().getAllValues(JavaStatisticsManager.getAfterNewKey(type));
       for (StatisticsInfo statisticsInfo : stats) {
         String value = statisticsInfo.getValue();
         if (value.startsWith(JavaStatisticsManager.CLASS_PREFIX)) {
-          String qname = value.substring(JavaStatisticsManager.CLASS_PREFIX.length());
-          PsiClass psiClass = JavaPsiFacade.getInstance(contextFile.getProject()).findClass(qname, contextFile.getResolveScope());
+          String qName = value.substring(JavaStatisticsManager.CLASS_PREFIX.length());
+          PsiClass psiClass = JavaPsiFacade.getInstance(contextFile.getProject()).findClass(qName, contextFile.getResolveScope());
           if (psiClass != null && !PsiTreeUtil.isAncestor(contextFile, psiClass, true) && !processor.test(psiClass)) {
             break;
           }

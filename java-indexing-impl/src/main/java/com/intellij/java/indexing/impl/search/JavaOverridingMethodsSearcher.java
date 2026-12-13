@@ -9,9 +9,7 @@ import com.intellij.java.language.psi.util.MethodSignatureUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Application;
-import consulo.application.ApplicationManager;
 import consulo.content.scope.SearchScope;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.Predicate;

@@ -18,7 +18,6 @@ package com.intellij.java.impl.ig.psiutils;
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
 import com.intellij.java.language.psi.CommonClassNames;
 import com.intellij.java.language.psi.PsiClass;
-import com.intellij.java.language.psi.PsiModifier;
 import com.intellij.java.language.psi.PsiTypeParameter;
 import consulo.application.progress.ProgressManager;
 import consulo.application.util.query.Query;
@@ -29,76 +28,72 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
 public class InheritanceUtil {
+    private InheritanceUtil() {
+    }
 
-  private InheritanceUtil() {}
-
-  public static boolean existsMutualSubclass(PsiClass class1, final PsiClass class2) {
-    if (class1 instanceof PsiTypeParameter) {
-      PsiClass[] superClasses = class1.getSupers();
-      for (PsiClass superClass : superClasses) {
-        if (!existsMutualSubclass(superClass, class2)) {
-          return false;
+    public static boolean existsMutualSubclass(PsiClass class1, PsiClass class2) {
+        if (class1 instanceof PsiTypeParameter) {
+            PsiClass[] superClasses = class1.getSupers();
+            for (PsiClass superClass : superClasses) {
+                if (!existsMutualSubclass(superClass, class2)) {
+                    return false;
+                }
+            }
+            return true;
         }
-      }
-      return true;
-    }
-    else if (class2 instanceof PsiTypeParameter) {
-      return existsMutualSubclass(class2, class1);
-    }
+        else if (class2 instanceof PsiTypeParameter) {
+            return existsMutualSubclass(class2, class1);
+        }
 
-    String className = class1.getQualifiedName();
-    if (CommonClassNames.JAVA_LANG_OBJECT.equals(className)) {
-      return true;
-    }
-    String class2Name = class2.getQualifiedName();
-    if (CommonClassNames.JAVA_LANG_OBJECT.equals(class2Name)) {
-      return true;
-    }
-    if (class1.isInheritor(class2, true) ||
-        class2.isInheritor(class1, true)) {
-      return true;
-    }
-    SearchScope scope = GlobalSearchScope.allScope(class1.getProject());
-    Query<PsiClass> search = ClassInheritorsSearch.search(class1, scope, true, true);
-    return !search.forEach(inheritor -> !inheritor.equals(class2) && !inheritor.isInheritor(class2, true));
-  }
-
-  public static boolean hasImplementation(PsiClass aClass) {
-    SearchScope scope = GlobalSearchScope.projectScope(aClass.getProject());
-    Query<PsiClass> search = ClassInheritorsSearch.search(aClass, scope, true, true);
-    return !search.forEach(inheritor -> inheritor.isInterface() || inheritor.isAnnotationType() || inheritor.hasModifierProperty(PsiModifier.ABSTRACT));
-  }
-
-  public static boolean hasOneInheritor(final PsiClass aClass) {
-    final CountingProcessor processor = new CountingProcessor(2);
-    ProgressManager.getInstance().runProcess(new Runnable() {
-      public void run() {
-        ClassInheritorsSearch.search(aClass, aClass.getUseScope(), false).forEach(processor);
-      }
-    }, null);
-    return processor.getCount() == 1;
-  }
-
-  public static class CountingProcessor implements Predicate<PsiClass> {
-
-    private final AtomicInteger myCount = new AtomicInteger(0);
-    private final int myLimit;
-
-    public CountingProcessor(int limit) {
-      myLimit = limit;
+        String className = class1.getQualifiedName();
+        if (CommonClassNames.JAVA_LANG_OBJECT.equals(className)) {
+            return true;
+        }
+        String class2Name = class2.getQualifiedName();
+        if (CommonClassNames.JAVA_LANG_OBJECT.equals(class2Name)) {
+            return true;
+        }
+        if (class1.isInheritor(class2, true) ||
+            class2.isInheritor(class1, true)) {
+            return true;
+        }
+        SearchScope scope = GlobalSearchScope.allScope(class1.getProject());
+        Query<PsiClass> search = ClassInheritorsSearch.search(class1, scope, true, true);
+        return !search.forEach(inheritor -> !inheritor.equals(class2) && !inheritor.isInheritor(class2, true));
     }
 
-    public int getCount() {
-      return myCount.get();
+    public static boolean hasImplementation(PsiClass aClass) {
+        SearchScope scope = GlobalSearchScope.projectScope(aClass.getProject());
+        Query<PsiClass> search = ClassInheritorsSearch.search(aClass, scope, true, true);
+        return !search.forEach(inheritor -> inheritor.isInterface() || inheritor.isAnnotationType() || inheritor.isAbstract());
     }
 
-    @Override
-    public boolean test(PsiClass aClass) {
-      if (myCount.get() == myLimit){
-        return false;
-      }
-      myCount.incrementAndGet();
-      return true;
+    public static boolean hasOneInheritor(PsiClass aClass) {
+        CountingProcessor processor = new CountingProcessor(2);
+        ProgressManager.getInstance()
+            .runProcess((Runnable) () -> ClassInheritorsSearch.search(aClass, aClass.getUseScope(), false).forEach(processor), null);
+        return processor.getCount() == 1;
     }
-  }
+
+    public static class CountingProcessor implements Predicate<PsiClass> {
+        private final AtomicInteger myCount = new AtomicInteger(0);
+        private final int myLimit;
+
+        public CountingProcessor(int limit) {
+            myLimit = limit;
+        }
+
+        public int getCount() {
+            return myCount.get();
+        }
+
+        @Override
+        public boolean test(PsiClass aClass) {
+            if (myCount.get() == myLimit) {
+                return false;
+            }
+            myCount.incrementAndGet();
+            return true;
+        }
+    }
 }

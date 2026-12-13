@@ -16,6 +16,7 @@
 package com.intellij.java.impl.slicer;
 
 import com.intellij.java.language.psi.PsiSubstitutor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.colorScheme.EffectType;
 import consulo.colorScheme.TextAttributes;
 import consulo.language.psi.PsiElement;
@@ -28,43 +29,47 @@ import java.awt.*;
 import java.util.function.Predicate;
 
 /**
- * User: cdr
+ * @author cdr
  */
 public class SliceTooComplexDFAUsage extends SliceUsage {
-  public SliceTooComplexDFAUsage(PsiElement element, SliceUsage parent, PsiSubstitutor substitutor) {
-    super(element, parent, substitutor, 0, "");
-  }
+    @RequiredReadAction
+    public SliceTooComplexDFAUsage(PsiElement element, SliceUsage parent, PsiSubstitutor substitutor) {
+        super(element, parent, substitutor, 0, "");
+    }
 
-  @Override
-  public void processChildren(Predicate<SliceUsage> processor) {
-    // no children
-  }
+    @Override
+    public void processChildren(Predicate<SliceUsage> processor) {
+        // no children
+    }
 
-  @Override
-  public UsagePresentation getPresentation() {
-    final UsagePresentation presentation = super.getPresentation();
-    return new UsagePresentation() {
-      @Override
-      public TextChunk[] getText() {
-        return new TextChunk[]{
-            new TextChunk(new TextAttributes(StandardColors.RED, null, null, EffectType.WAVE_UNDERSCORE, Font.PLAIN), getTooltipText())
+    @Override
+    public UsagePresentation getPresentation() {
+        final UsagePresentation presentation = super.getPresentation();
+        return new UsagePresentation() {
+            @Override
+            public TextChunk[] getText() {
+                return new TextChunk[]{
+                    new TextChunk(
+                        new TextAttributes(StandardColors.RED, null, null, EffectType.WAVE_UNDERSCORE, Font.PLAIN),
+                        getTooltipText()
+                    )
+                };
+            }
+
+            @Override
+            public String getPlainText() {
+                return presentation.getPlainText();
+            }
+
+            @Override
+            public Image getIcon() {
+                return presentation.getIcon();
+            }
+
+            @Override
+            public String getTooltipText() {
+                return "Too complex to analyze, analysis stopped here";
+            }
         };
-      }
-
-      @Override
-      public String getPlainText() {
-        return presentation.getPlainText();
-      }
-
-      @Override
-      public Image getIcon() {
-        return presentation.getIcon();
-      }
-
-      @Override
-      public String getTooltipText() {
-        return "Too complex to analyze, analysis stopped here";
-      }
-    };
-  }
+    }
 }

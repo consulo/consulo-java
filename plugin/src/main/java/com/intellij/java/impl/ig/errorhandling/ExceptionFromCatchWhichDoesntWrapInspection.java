@@ -20,6 +20,7 @@ import com.siyeh.ig.BaseInspection;
 import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.psiutils.TypeUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.query.Query;
 import consulo.deadCodeNotWorking.impl.MultipleCheckboxOptionsPanel;
@@ -74,8 +75,8 @@ public class ExceptionFromCatchWhichDoesntWrapInspection extends BaseInspection 
     }
 
     private class ExceptionFromCatchWhichDoesntWrapVisitor extends BaseInspectionVisitor {
-
         @Override
+        @RequiredReadAction
         public void visitThrowStatement(PsiThrowStatement statement) {
             super.visitThrowStatement(statement);
             PsiCatchSection catchSection = PsiTreeUtil.getParentOfType(statement, PsiCatchSection.class, true, PsiClass.class);
@@ -131,8 +132,7 @@ public class ExceptionFromCatchWhichDoesntWrapInspection extends BaseInspection 
     }
 
     private class ReferenceFinder extends JavaRecursiveElementVisitor {
-
-        private final Set<PsiReferenceExpression> visited = new HashSet();
+        private final Set<PsiReferenceExpression> visited = new HashSet<>();
         private boolean argumentsContainCatchParameter = false;
         private final PsiParameter parameter;
 
@@ -141,6 +141,7 @@ public class ExceptionFromCatchWhichDoesntWrapInspection extends BaseInspection 
         }
 
         @Override
+        @RequiredReadAction
         public void visitReferenceExpression(PsiReferenceExpression expression) {
             if (argumentsContainCatchParameter || !visited.add(expression)) {
                 return;
@@ -148,8 +149,7 @@ public class ExceptionFromCatchWhichDoesntWrapInspection extends BaseInspection 
             super.visitReferenceExpression(expression);
             PsiElement target = expression.resolve();
             if (!parameter.equals(target)) {
-                if (target instanceof PsiLocalVariable) {
-                    PsiLocalVariable variable = (PsiLocalVariable) target;
+                if (target instanceof PsiLocalVariable variable) {
                     Query<PsiReference> query = ReferencesSearch.search(variable, variable.getUseScope(), false);
                     query.forEach(reference -> {
                         PsiElement element = reference.getElement();
@@ -180,12 +180,9 @@ public class ExceptionFromCatchWhichDoesntWrapInspection extends BaseInspection 
                 argumentsContainCatchParameter = true;
             }
             else {
-                PsiElement parent = expression.getParent();
-                if (parent instanceof PsiReferenceExpression) {
-                    PsiElement grandParent = parent.getParent();
-                    if (grandParent instanceof PsiMethodCallExpression) {
-                        return;
-                    }
+                if (expression.getParent() instanceof PsiReferenceExpression refExpr
+                    && refExpr.getParent() instanceof PsiMethodCallExpression) {
+                    return;
                 }
                 argumentsContainCatchParameter = true;
             }

@@ -16,23 +16,23 @@
 package com.intellij.psi.search;
 
 import com.intellij.JavaTestUtil;
+import com.intellij.ide.highlighter.XmlFileType;
 import com.intellij.java.impl.find.findUsages.JavaFindUsagesHandler;
 import com.intellij.java.impl.find.findUsages.JavaFindUsagesHandlerFactory;
-import com.intellij.ide.highlighter.XmlFileType;
-import com.intellij.java.language.psi.*;
-import consulo.application.Result;
-import consulo.language.editor.WriteCommandAction;
-import consulo.module.ModifiableModuleModel;
-import consulo.module.ModuleManager;
-import consulo.document.util.TextRange;
 import com.intellij.java.indexing.search.searches.MethodReferencesSearch;
 import com.intellij.java.indexing.search.searches.OverridingMethodsSearch;
-import consulo.language.psi.search.ReferencesSearch;
+import com.intellij.java.language.psi.*;
 import com.intellij.testFramework.IdeaTestUtil;
 import com.intellij.testFramework.PsiTestCase;
 import com.intellij.testFramework.PsiTestUtil;
 import com.intellij.testFramework.fixtures.IdeaTestFixtureFactory;
 import com.intellij.testFramework.fixtures.TempDirTestFixture;
+import consulo.application.Result;
+import consulo.document.util.TextRange;
+import consulo.language.editor.WriteCommandAction;
+import consulo.language.psi.search.ReferencesSearch;
+import consulo.module.ModifiableModuleModel;
+import consulo.module.ModuleManager;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.primitive.ints.IntList;
 import consulo.util.collection.primitive.ints.IntLists;
@@ -158,19 +158,15 @@ public abstract class FindUsagesTest extends PsiTestCase{
       PsiClass foo = myJavaFacade.findClass("com.Foo", scope);
       PsiClass bar = myJavaFacade.findClass("com.Foo.Bar", scope);
 
-      final int[] count = {0};
-      Predicate<UsageInfo> processor = new Predicate<UsageInfo>() {
-        @Override
-        public boolean test(UsageInfo usageInfo) {
-          int navigationOffset = usageInfo.getNavigationOffset();
-          assertTrue(navigationOffset > 0);
-          String textAfter = usageInfo.getFile().getText().substring(navigationOffset);
-          assertTrue(textAfter, textAfter.startsWith("Foo") || textAfter.startsWith("Bar") ||
-                                textAfter.startsWith("com.Foo.Bar") // sorry, can't get references with dollar-dot mismatch to work now
-          );
-          count[0]++;
-          return true;
-        }
+      int[] count = {0};
+      Predicate<UsageInfo> processor = usageInfo -> {
+        int navigationOffset = usageInfo.getNavigationOffset();
+        assertTrue(navigationOffset > 0);
+        String textAfter = usageInfo.getFile().getText().substring(navigationOffset);
+        // sorry, can't get references with dollar-dot mismatch to work now
+        assertTrue(textAfter, textAfter.startsWith("Foo") || textAfter.startsWith("Bar") || textAfter.startsWith("com.Foo.Bar"));
+        count[0]++;
+        return true;
       };
       JavaFindUsagesHandler handler = new JavaFindUsagesHandler(bar, JavaFindUsagesHandlerFactory.getInstance(getProject()));
 

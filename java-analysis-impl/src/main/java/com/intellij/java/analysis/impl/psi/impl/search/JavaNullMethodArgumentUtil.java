@@ -18,6 +18,7 @@ package com.intellij.java.analysis.impl.psi.impl.search;
 import com.intellij.java.indexing.search.searches.MethodReferencesSearch;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.util.function.CommonProcessors;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
@@ -27,84 +28,94 @@ import consulo.language.psi.scope.GlobalSearchScopesCore;
 import consulo.language.psi.stub.FileBasedIndex;
 import consulo.logging.Logger;
 import consulo.virtualFileSystem.VirtualFile;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.function.Predicate;
 
 public class JavaNullMethodArgumentUtil {
-  private static final Logger LOG = Logger.getInstance(JavaNullMethodArgumentUtil.class);
+    private static final Logger LOG = Logger.getInstance(JavaNullMethodArgumentUtil.class);
 
-  public static boolean hasNullArgument(PsiMethod method, int argumentIdx) {
-    boolean[] result = {false};
-    searchNullArgument(method, argumentIdx, expression ->
-    {
-      result[0] = true;
-      return false;
-    });
-    return result[0];
-  }
-
-  public static void searchNullArgument(PsiMethod method, int argumentIdx, Predicate<PsiExpression> nullArgumentProcessor) {
-    PsiParameter parameter = method.getParameterList().getParameters()[argumentIdx];
-    if (parameter.getType() instanceof PsiEllipsisType) {
-      return;
-    }
-    Collection<VirtualFile> candidateFiles = getFilesWithPotentialNullPassingCalls(method, argumentIdx);
-
-    long start = System.currentTimeMillis();
-
-    processCallsWithNullArguments(method, argumentIdx, nullArgumentProcessor, candidateFiles);
-
-    long duration = System.currentTimeMillis() - start;
-    if (duration > 200) {
-      LOG.trace("Long nullable argument search for " + method.getName() + "(" + PsiUtil.getMemberQualifiedName(method) + "): " + duration + "ms, " + candidateFiles.size() + " files");
-    }
-  }
-
-  private static void processCallsWithNullArguments(PsiMethod method, int argumentIdx, Predicate<PsiExpression> nullArgumentProcessor, Collection<VirtualFile> candidateFiles) {
-    if (candidateFiles.isEmpty()) {
-      return;
+    public static boolean hasNullArgument(PsiMethod method, int argumentIdx) {
+        boolean[] result = {false};
+        searchNullArgument(method, argumentIdx, expression -> {
+            result[0] = true;
+            return false;
+        });
+        return result[0];
     }
 
-    GlobalSearchScope scope = GlobalSearchScope.filesScope(method.getProject(), candidateFiles);
-    MethodReferencesSearch.search(method, scope, true).forEach(ref ->
-    {
-      PsiExpression argument = getCallArgument(ref, argumentIdx);
-      if (argument instanceof PsiLiteralExpression && argument.textMatches(PsiKeyword.NULL)) {
-        return nullArgumentProcessor.test(argument);
-      }
-      return true;
-    });
-  }
+    @RequiredReadAction
+    public static void searchNullArgument(PsiMethod method, int argumentIdx, Predicate<PsiExpression> nullArgumentProcessor) {
+        PsiParameter parameter = method.getParameterList().getParameters()[argumentIdx];
+        if (parameter.getType() instanceof PsiEllipsisType) {
+            return;
+        }
+        Collection<VirtualFile> candidateFiles = getFilesWithPotentialNullPassingCalls(method, argumentIdx);
 
-  @Nullable
-  private static PsiExpression getCallArgument(PsiReference ref, int argumentIdx) {
-    PsiExpressionList argumentList = getCallArgumentList(ref.getElement());
-    PsiExpression[] arguments = argumentList == null ? PsiExpression.EMPTY_ARRAY : argumentList.getExpressions();
-    return argumentIdx < arguments.length ? arguments[argumentIdx] : null;
-  }
+        long start = System.currentTimeMillis();
 
-  @Nullable
-  private static PsiExpressionList getCallArgumentList(@Nullable PsiElement psi) {
-    PsiElement parent = psi == null ? null : psi.getParent();
-    if (parent instanceof PsiCallExpression) {
-      return ((PsiCallExpression) parent).getArgumentList();
-    } else if (parent instanceof PsiAnonymousClass) {
-      return ((PsiAnonymousClass) parent).getArgumentList();
+        processCallsWithNullArguments(method, argumentIdx, nullArgumentProcessor, candidateFiles);
+
+        long duration = System.currentTimeMillis() - start;
+        if (duration > 200) {
+            LOG.trace("Long nullable argument search for " + method.getName() + "(" + PsiUtil.getMemberQualifiedName(method) + "): " + duration + "ms, " + candidateFiles.size() + " files");
+        }
     }
-    return null;
-  }
 
-  private static Collection<VirtualFile> getFilesWithPotentialNullPassingCalls(PsiMethod method, int parameterIndex) {
-    FileBasedIndex fileBasedIndex = FileBasedIndex.getInstance();
-    CommonProcessors.CollectProcessor<VirtualFile> collector = new CommonProcessors.CollectProcessor<>(new ArrayList<>());
-    GlobalSearchScope searchScope = GlobalSearchScopeUtil.toGlobalSearchScope(method.getUseScope(), method.getProject());
-    searchScope = searchScope.intersectWith(GlobalSearchScopesCore.projectProductionScope(method.getProject()));
-    fileBasedIndex.getFilesWithKey(JavaNullMethodArgumentIndex.INDEX_ID, Collections.singleton(new JavaNullMethodArgumentIndex.MethodCallData(method.getName(), parameterIndex)), collector,
-        searchScope);
-    return collector.getResults();
-  }
+    @RequiredReadAction
+    private static void processCallsWithNullArguments(
+        PsiMethod method,
+        int argumentIdx,
+        Predicate<PsiExpression> nullArgumentProcessor,
+        Collection<VirtualFile> candidateFiles
+    ) {
+        if (candidateFiles.isEmpty()) {
+            return;
+        }
+
+        GlobalSearchScope scope = GlobalSearchScope.filesScope(method.getProject(), candidateFiles);
+        MethodReferencesSearch.search(method, scope, true).forEach(ref -> {
+            PsiExpression argument = getCallArgument(ref, argumentIdx);
+            if (argument instanceof PsiLiteralExpression && argument.textMatches(PsiKeyword.NULL)) {
+                return nullArgumentProcessor.test(argument);
+            }
+            return true;
+        });
+    }
+
+    @RequiredReadAction
+    private static @Nullable PsiExpression getCallArgument(PsiReference ref, int argumentIdx) {
+        PsiExpressionList argumentList = getCallArgumentList(ref.getElement());
+        PsiExpression[] arguments = argumentList == null ? PsiExpression.EMPTY_ARRAY : argumentList.getExpressions();
+        return argumentIdx < arguments.length ? arguments[argumentIdx] : null;
+    }
+
+    @Nullable
+    private static PsiExpressionList getCallArgumentList(@Nullable PsiElement psi) {
+        PsiElement parent = psi == null ? null : psi.getParent();
+        if (parent instanceof PsiCallExpression call) {
+            return call.getArgumentList();
+        }
+        else if (parent instanceof PsiAnonymousClass anonymousClass) {
+            return anonymousClass.getArgumentList();
+        }
+        return null;
+    }
+
+    private static Collection<VirtualFile> getFilesWithPotentialNullPassingCalls(PsiMethod method, int parameterIndex) {
+        FileBasedIndex fileBasedIndex = FileBasedIndex.getInstance();
+        CommonProcessors.CollectProcessor<VirtualFile> collector = new CommonProcessors.CollectProcessor<>(new ArrayList<>());
+        GlobalSearchScope searchScope = GlobalSearchScopeUtil.toGlobalSearchScope(method.getUseScope(), method.getProject());
+        searchScope = searchScope.intersectWith(GlobalSearchScopesCore.projectProductionScope(method.getProject()));
+        fileBasedIndex.getFilesWithKey(
+            JavaNullMethodArgumentIndex.INDEX_ID,
+            Collections.singleton(new JavaNullMethodArgumentIndex.MethodCallData(method.getName(), parameterIndex)),
+            collector,
+            searchScope
+        );
+        return collector.getResults();
+    }
 }

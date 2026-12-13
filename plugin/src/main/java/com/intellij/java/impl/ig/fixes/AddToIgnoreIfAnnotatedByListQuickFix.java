@@ -29,26 +29,32 @@ import java.util.List;
  * @author Bas Leijdekkers
  */
 public class AddToIgnoreIfAnnotatedByListQuickFix {
-
     private AddToIgnoreIfAnnotatedByListQuickFix() {
     }
 
     public static InspectionGadgetsFix[] build(PsiModifierListOwner modifierListOwner, List<String> configurationList) {
-        List<InspectionGadgetsFix> fixes = build(modifierListOwner, configurationList, new ArrayList());
+        List<InspectionGadgetsFix> fixes = build(modifierListOwner, configurationList, new ArrayList<>());
         return fixes.isEmpty() ? InspectionGadgetsFix.EMPTY_ARRAY : fixes.toArray(new InspectionGadgetsFix[fixes.size()]);
     }
 
-    public static List<InspectionGadgetsFix> build(final PsiModifierListOwner modifierListOwner, final List<String> configurationList, final List<InspectionGadgetsFix> fixes) {
-        SpecialAnnotationsUtilBase.createAddToSpecialAnnotationFixes(modifierListOwner, qualifiedName -> {
-            fixes.add(new DelegatingFix(SpecialAnnotationsUtilBase.createAddToSpecialAnnotationsListQuickFix(
-                InspectionGadgetsLocalize.add0ToIgnoreIfAnnotatedByListQuickfix(qualifiedName),
-                JavaQuickFixLocalize.fixAddSpecialAnnotationFamily(),
-                configurationList,
-                qualifiedName,
-                modifierListOwner
-            )));
-            return true;
-        });
+    public static List<InspectionGadgetsFix> build(
+        PsiModifierListOwner modifierListOwner,
+        List<String> configurationList,
+        List<InspectionGadgetsFix> fixes
+    ) {
+        SpecialAnnotationsUtilBase.createAddToSpecialAnnotationFixes(
+            modifierListOwner,
+            qualifiedName -> {
+                fixes.add(new DelegatingFix(SpecialAnnotationsUtilBase.createAddToSpecialAnnotationsListQuickFix(
+                    InspectionGadgetsLocalize.add0ToIgnoreIfAnnotatedByListQuickfix(qualifiedName),
+                    JavaQuickFixLocalize.fixAddSpecialAnnotationFamily(),
+                    configurationList,
+                    qualifiedName,
+                    modifierListOwner
+                )));
+                return true;
+            }
+        );
         return fixes;
     }
 }
