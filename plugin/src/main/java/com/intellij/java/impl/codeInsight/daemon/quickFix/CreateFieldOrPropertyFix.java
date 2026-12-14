@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.quickFix;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.generation.GenerateFieldOrPropertyHandler;
 import com.intellij.java.impl.codeInsight.generation.GenerateMembersUtil;
@@ -99,8 +100,12 @@ public class CreateFieldOrPropertyFix implements IntentionAction, LocalQuickFix 
 
     private void applyFixInner(final Project project) {
         final PsiFile file = myClass.getContainingFile();
-        final Editor editor = CodeInsightUtil.positionCursor(project, myClass.getContainingFile(), myClass.getLBrace());
-        if (editor != null) {
+        UIAccess uiAccess = UIAccess.current();
+        // the editor is not available at once, the members are generated in own command when the file is opened
+        CodeInsightUtil.positionCursorAsync(project, myClass.getContainingFile(), myClass.getLBrace()).whenCompleteAsync((editor, error) -> {
+            if (error != null || editor == null || editor.isDisposed() || project.isDisposed() || !myClass.isValid()) {
+                return;
+            }
             new WriteCommandAction(project, file) {
                 @Override
                 protected void run(Result result) throws Throwable {
@@ -112,7 +117,7 @@ public class CreateFieldOrPropertyFix implements IntentionAction, LocalQuickFix 
                     return true; // todo check
                 }
             }.execute();
-        }
+        }, uiAccess);
     }
 
     private void generateMembers(Project project, Editor editor, PsiFile file) {

@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.codeEditor.ScrollType;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
@@ -253,11 +254,11 @@ public class CreateLocalVarFromInstanceofAction extends BaseIntentionAction {
 
             Template template = generateTemplate(project, localVariable.getInitializer(), localVariable.getType());
 
-            Editor newEditor = CreateFromUsageBaseFix.positionCursor(project, file, localVariable.getNameIdentifier());
-            if (newEditor == null) {
-                return;
-            }
+            // the variable is declared in the file of this editor
+            Editor newEditor = editor;
             TextRange range = localVariable.getNameIdentifier().getTextRange();
+            newEditor.getCaretModel().moveToOffset(range.getStartOffset());
+            newEditor.getScrollingModel().scrollToCaret(ScrollType.MAKE_VISIBLE);
             newEditor.getDocument().deleteString(range.getStartOffset(), range.getEndOffset());
 
             CreateFromUsageBaseFix.startTemplate(newEditor, template, project, new TemplateEditingAdapter() {

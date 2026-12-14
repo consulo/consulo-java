@@ -15,6 +15,9 @@
  */
 package com.intellij.java.impl.refactoring.extractMethod;
 
+import consulo.document.FileDocumentManager;
+import java.util.concurrent.CompletableFuture;
+import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaHighlightUtil;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.refactoring.HelpID;
@@ -248,19 +251,45 @@ public class ExtractMethodHandler implements RefactoringActionHandler {
     @Nullable
     @RequiredUIAccess
     public static ExtractMethodProcessor getProcessor(Project project, PsiElement[] elements, PsiFile file, boolean openEditor) {
-        return getProcessor(elements, project, file, openEditor ? openEditor(project, file) : null, false, null);
+        return getProcessor(elements, project, file, openEditor ? findEditor(project, file) : null, false, null);
     }
 
+    /**
+     * Opens the editor of the file, then extracts the method there.
+     *
+     * @return a future of whether the method was extracted
+     */
     @RequiredUIAccess
-    public static boolean invokeOnElements(Project project, ExtractMethodProcessor processor, PsiFile file, boolean directTypes) {
-        return invokeOnElements(project, openEditor(project, file), processor, directTypes);
-    }
-
-    @Nullable
-    private static Editor openEditor(Project project, PsiFile file) {
+    public static CompletableFuture<Boolean> invokeOnElementsAsync(
+        Project project,
+        ExtractMethodProcessor processor,
+        PsiFile file,
+        boolean directTypes
+    ) {
         VirtualFile virtualFile = file.getVirtualFile();
         LOG.assertTrue(virtualFile != null);
         OpenFileDescriptor fileDescriptor = OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).build();
-        return FileEditorManager.getInstance(project).openTextEditor(fileDescriptor, false);
+        UIAccess uiAccess = UIAccess.current();
+        return FileEditorManager.getInstance(project).openTextEditorAsync(fileDescriptor, false).thenApplyAsync(editor -> {
+            if (editor == null || editor.isDisposed() || project.isDisposed()) {
+                return false;
+            }
+            return invokeOnElements(project, editor, processor, directTypes);
+        }, uiAccess);
+    }
+
+    /**
+     * The editor of the file when it is the one shown now; the file is opened too, but that is not waited for.
+     */
+    @Nullable
+    @RequiredUIAccess
+    private static Editor findEditor(Project project, PsiFile file) {
+        VirtualFile virtualFile = file.getVirtualFile();
+        LOG.assertTrue(virtualFile != null);
+        OpenFileDescriptor fileDescriptor = OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).build();
+        FileEditorManager fileEditorManager = FileEditorManager.getInstance(project);
+        fileEditorManager.openTextEditorAsync(fileDescriptor, false);
+        Editor selected = fileEditorManager.getSelectedTextEditor();
+        return selected != null && virtualFile.equals(FileDocumentManager.getInstance().getFile(selected.getDocument())) ? selected : null;
     }
 }

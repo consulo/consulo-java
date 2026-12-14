@@ -15,6 +15,11 @@
  */
 package com.intellij.java.impl.codeInsight;
 
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.undoRedo.CommandProcessor;
+import consulo.ui.UIAccess;
+import org.jspecify.annotations.Nullable;
+import java.util.concurrent.CompletableFuture;
 import com.intellij.java.analysis.impl.codeInsight.JavaPsiEquivalenceUtil;
 import com.intellij.java.impl.codeInsight.completion.AllClassesGetter;
 import com.intellij.java.impl.codeInsight.completion.JavaCompletionUtil;
@@ -150,20 +155,47 @@ public class CodeInsightUtil extends JavaCodeInsightUtilCore {
     }
 
     @RequiredReadAction
-    public static Editor positionCursorAtLBrace(Project project, PsiFile targetFile, PsiClass psiClass) {
+    public static CompletableFuture<@Nullable Editor> positionCursorAtLBraceAsync(Project project, PsiFile targetFile, PsiClass psiClass) {
         PsiElement lBrace = psiClass.getLBrace();
-        return positionCursor(project, targetFile, lBrace != null ? lBrace : psiClass);
+        return positionCursorAsync(project, targetFile, lBrace != null ? lBrace : psiClass);
     }
 
     @RequiredReadAction
-    public static Editor positionCursor(Project project, PsiFile targetFile, PsiElement element) {
+    public static CompletableFuture<@Nullable Editor> positionCursorAsync(Project project, PsiFile targetFile, PsiElement element) {
         TextRange range = element.getTextRange();
         LOG.assertTrue(range != null, "element: " + element + "; valid: " + element.isValid());
         int textOffset = range.getStartOffset();
 
         OpenFileDescriptor descriptor =
             OpenFileDescriptorFactory.getInstance(project).builder(targetFile.getVirtualFile()).offset(textOffset).build();
-        return FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
+        return FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true);
+    }
+
+    /**
+     * Opens the editor at the element; when it is opened, runs the action with it in a command of its own, under write
+     * action. The action is not run when the editor cannot be opened, or the element did not live till then.
+     */
+    @RequiredUIAccess
+    public static void positionCursor(Project project, PsiFile targetFile, PsiElement element, Consumer<Editor> action) {
+        runInEditor(project, element, positionCursorAsync(project, targetFile, element), action);
+    }
+
+    @RequiredUIAccess
+    public static void runInEditor(Project project, PsiElement element, CompletableFuture<@Nullable Editor> opened, Consumer<Editor> action) {
+        UIAccess uiAccess = UIAccess.current();
+        opened.whenCompleteAsync((editor, error) -> {
+            if (error != null || editor == null || editor.isDisposed() || project.isDisposed()) {
+                return;
+            }
+            CommandProcessor.getInstance().newCommand()
+                .project(project)
+                .inWriteAction()
+                .run(() -> {
+                    if (element.isValid()) {
+                        action.accept(editor);
+                    }
+                });
+        }, uiAccess);
     }
 
     public static boolean preparePsiElementsForWrite(PsiElement... elements) {

@@ -15,6 +15,11 @@
  */
 package com.intellij.java.impl.ide.favoritesTreeView.smartPointerPsiNodes;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import com.intellij.java.language.psi.PsiDocCommentOwner;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.CodeInsightColors;
@@ -127,20 +132,19 @@ public abstract class BaseSmartPointerPsiNode<Type extends SmartPsiElementPointe
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        if (canNavigate()) {
-            ((NavigationItem)getPsiElement()).navigate(requestFocus);
-        }
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return Navigatable.navigationTo(request -> {
+            if (getPsiElement() instanceof NavigationItem navItem && navItem.calcNavigateOptions().canNavigate()) {
+                return navItem;
+            }
+            return null;
+        });
     }
 
     @Override
-    public boolean canNavigate() {
-        return getPsiElement() instanceof NavigationItem navItem && navItem.canNavigate();
-    }
-
-    @Override
-    public boolean canNavigateToSource() {
-        return getPsiElement() instanceof NavigationItem navItem && navItem.canNavigateToSource();
+    @RequiredReadAction
+    public NavigateOptions calcNavigateOptions() {
+        return getPsiElement() instanceof NavigationItem navItem ? navItem.calcNavigateOptions() : NavigateOptions.NONE;
     }
 
     protected PsiElement getPsiElement() {

@@ -278,43 +278,41 @@ public class CreateMethodFromUsageFix extends CreateFromUsageBaseFix {
         }
 
         RangeMarker rangeMarker = document.createRangeMarker(method.getTextRange());
-        final Editor newEditor = positionCursor(project, targetFile, method);
-        if (newEditor == null) {
-            return;
-        }
-        Template template = builder.buildTemplate();
-        newEditor.getCaretModel().moveToOffset(rangeMarker.getStartOffset());
-        newEditor.getDocument().deleteString(rangeMarker.getStartOffset(), rangeMarker.getEndOffset());
-        rangeMarker.dispose();
+        positionCursor(project, targetFile, method, newEditor -> {
+            Template template = builder.buildTemplate();
+            newEditor.getCaretModel().moveToOffset(rangeMarker.getStartOffset());
+            newEditor.getDocument().deleteString(rangeMarker.getStartOffset(), rangeMarker.getEndOffset());
+            rangeMarker.dispose();
 
-        if (!shouldBeAbstract) {
-            startTemplate(newEditor, template, project, new TemplateEditingAdapter() {
-                @Override
-                public void templateFinished(Template template, boolean brokenOff) {
-                    WriteCommandAction.runWriteCommandAction(project, new Runnable() {
-                        @Override
-                        public void run() {
-                            PsiDocumentManager.getInstance(project).commitDocument(newEditor.getDocument());
-                            int offset = newEditor.getCaretModel().getOffset();
-                            PsiMethod method = PsiTreeUtil.findElementOfClassAtOffset(targetFile, offset - 1, PsiMethod.class, false);
-                            if (method != null) {
-                                try {
-                                    CreateFromUsageUtils.setupMethodBody(method);
-                                }
-                                catch (IncorrectOperationException e) {
-                                    LOG.error(e);
-                                }
+            if (!shouldBeAbstract) {
+                startTemplate(newEditor, template, project, new TemplateEditingAdapter() {
+                    @Override
+                    public void templateFinished(Template template, boolean brokenOff) {
+                        WriteCommandAction.runWriteCommandAction(project, new Runnable() {
+                            @Override
+                            public void run() {
+                                PsiDocumentManager.getInstance(project).commitDocument(newEditor.getDocument());
+                                int offset = newEditor.getCaretModel().getOffset();
+                                PsiMethod method = PsiTreeUtil.findElementOfClassAtOffset(targetFile, offset - 1, PsiMethod.class, false);
+                                if (method != null) {
+                                    try {
+                                        CreateFromUsageUtils.setupMethodBody(method);
+                                    }
+                                    catch (IncorrectOperationException e) {
+                                        LOG.error(e);
+                                    }
 
-                                CreateFromUsageUtils.setupEditor(method, newEditor);
+                                    CreateFromUsageUtils.setupEditor(method, newEditor);
+                                }
                             }
-                        }
-                    });
-                }
-            });
-        }
-        else {
-            startTemplate(newEditor, template, project);
-        }
+                        });
+                    }
+                });
+            }
+            else {
+                startTemplate(newEditor, template, project);
+            }
+        });
     }
 
     public static boolean checkTypeParam(final PsiMethod method, PsiTypeParameter typeParameter) {

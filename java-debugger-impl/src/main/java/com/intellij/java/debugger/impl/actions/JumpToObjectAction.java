@@ -15,6 +15,7 @@
  */
 package com.intellij.java.debugger.impl.actions;
 
+import consulo.navigation.NavigationRunner;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -166,7 +167,7 @@ public class JumpToObjectAction extends DebuggerAction implements AnActionWithSy
         @Override
         protected void doAction(SourcePosition sourcePosition) {
             if (sourcePosition != null) {
-                sourcePosition.navigate(true);
+                NavigationRunner.navigate(myDebugProcess.getProject(), sourcePosition, true);
             }
         }
     }

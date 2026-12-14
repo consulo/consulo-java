@@ -15,6 +15,9 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.impl.codeInsight.CodeInsightUtil;
+import java.util.function.Consumer;
+import java.util.concurrent.CompletableFuture;
 import com.intellij.java.language.impl.codeInsight.PsiClassListCellRenderer;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -162,21 +165,28 @@ public abstract class CreateFromUsageBaseFix extends BaseIntentionAction impleme
   }
 
   /**
-   * @return null means unable to open the editor
+   * @return a future of the editor, it gives null when the editor cannot be opened
    */
-  @Nullable
-  protected static Editor positionCursor(Project project, PsiFile targetFile, PsiElement element) {
+  protected static CompletableFuture<@Nullable Editor> positionCursorAsync(Project project, PsiFile targetFile, PsiElement element) {
     TextRange range = element.getTextRange();
     int textOffset = range.getStartOffset();
     VirtualFile file = targetFile.getVirtualFile();
     if (file == null) {
       file = PsiUtilCore.getVirtualFile(element);
       if (file == null) {
-        return null;
+        return CompletableFuture.completedFuture(null);
       }
     }
     OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(project).builder(file).offset(textOffset).build();
-    return FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
+    return FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true);
+  }
+
+  /**
+   * Opens the editor at the element; when it is opened, runs the action with it in a command of its own, under write
+   * action. The action is not run when the editor cannot be opened, or the element did not live till then.
+   */
+  protected static void positionCursor(Project project, PsiFile targetFile, PsiElement element, Consumer<Editor> action) {
+    CodeInsightUtil.runInEditor(project, element, positionCursorAsync(project, targetFile, element), action);
   }
 
   protected void setupVisibility(PsiClass parentClass, PsiClass targetClass, PsiModifierList list) throws IncorrectOperationException {

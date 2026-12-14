@@ -53,15 +53,22 @@ public class JavaTestGenerator implements TestGenerator {
             PsiClass targetClass = JavaDirectoryService.getInstance().createClass(d.getTargetDirectory(), d.getClassName());
             addSuperClass(targetClass, project, d.getSuperClassName());
 
-            Editor editor = CodeInsightUtil.positionCursor(project, targetClass.getContainingFile(), targetClass.getLBrace());
-            addTestMethods(
-              editor,
-              targetClass,
-              d.getSelectedTestFrameworkDescriptor(),
-              d.getSelectedMethods(),
-              d.shouldGeneratedBefore(),
-              d.shouldGeneratedAfter()
-            );
+            // the editor is not available at once, the methods are added in own command when the file is opened
+            CodeInsightUtil.positionCursor(project, targetClass.getContainingFile(), targetClass.getLBrace(), editor -> {
+              try {
+                addTestMethods(
+                  editor,
+                  targetClass,
+                  d.getSelectedTestFrameworkDescriptor(),
+                  d.getSelectedMethods(),
+                  d.shouldGeneratedBefore(),
+                  d.shouldGeneratedAfter()
+                );
+              }
+              catch (IncorrectOperationException e) {
+                showErrorLater(project, d.getClassName());
+              }
+            });
             return targetClass;
           }
           catch (IncorrectOperationException e) {

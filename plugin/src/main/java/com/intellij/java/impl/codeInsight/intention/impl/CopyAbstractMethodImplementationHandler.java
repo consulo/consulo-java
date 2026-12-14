@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.generation.GenerateMembersUtil;
 import com.intellij.java.impl.codeInsight.generation.OverrideImplementUtil;
 import com.intellij.java.impl.ide.util.MethodCellRenderer;
@@ -193,12 +194,17 @@ public class CopyAbstractMethodImplementationHandler {
       PsiMethod target = generatedMethods.get(0);
       PsiFile psiFile = target.getContainingFile();
       FileEditorManager fileEditorManager = FileEditorManager.getInstance(psiFile.getProject());
-      Editor editor = fileEditorManager
-        .openTextEditor(OpenFileDescriptorFactory.getInstance(psiFile.getProject()).builder(psiFile.getVirtualFile()).build(), false);
-      if (editor != null) {
-        GenerateMembersUtil.positionCaret(editor, target, true);
-        editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
-      }
+      UIAccess uiAccess = UIAccess.current();
+      // the editor is not available at once, the caret is placed when the file is opened
+      fileEditorManager
+        .openTextEditorAsync(OpenFileDescriptorFactory.getInstance(psiFile.getProject()).builder(psiFile.getVirtualFile()).build(), false)
+        .whenCompleteAsync((editor, error) -> {
+          if (error != null || editor == null || editor.isDisposed() || !target.isValid()) {
+            return;
+          }
+          GenerateMembersUtil.positionCaret(editor, target, true);
+          editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
+        }, uiAccess);
     }
   }
 

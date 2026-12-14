@@ -5,6 +5,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.impl.ide.util.MethodOrFunctionalExpressionPresentationProvider;
 import com.intellij.java.impl.ide.util.PsiClassOrFunctionalExpressionPresentationProvider;
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
@@ -411,7 +412,7 @@ public class MarkerType {
             ItemWithPresentation<NavigatablePsiElement> only = getTheOnlyOneElement();
             NavigatablePsiElement element = only == null ? null : only.dereference();
             if (element != null) {
-                element.navigate(true);
+                NavigationRunner.navigate(element.getProject(), element, true);
                 myPopup.cancel();
             }
         }

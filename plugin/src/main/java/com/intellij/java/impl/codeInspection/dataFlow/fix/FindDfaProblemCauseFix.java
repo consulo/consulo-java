@@ -1,6 +1,7 @@
 // Copyright 2000-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.codeInspection.dataFlow.fix;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.TrackingRunner;
 import com.intellij.java.language.psi.PsiExpression;
 import consulo.application.ReadAction;
@@ -168,8 +169,11 @@ public class FindDfaProblemCauseFix implements LocalQuickFix, LowPriorityAction 
         }
         PsiFile targetFile = item.getFile();
         assert targetFile == file;
-        PsiNavigationSupport.getInstance().createNavigatable(file.getProject(), targetFile.getVirtualFile(), range.getStartOffset())
-            .navigate(true);
+        NavigationRunner.navigate(
+            file.getProject(),
+            PsiNavigationSupport.getInstance().createNavigatable(file.getProject(), targetFile.getVirtualFile(), range.getStartOffset()),
+            true
+        );
         HintManagerImpl hintManager = (HintManagerImpl) HintManager.getInstance();
         hintManager.showInformationHint(editor, StringUtil.escapeXmlEntities(StringUtil.capitalize(item.toString())));
     }

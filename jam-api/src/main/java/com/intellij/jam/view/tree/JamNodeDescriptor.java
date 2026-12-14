@@ -16,6 +16,7 @@
 
 package com.intellij.jam.view.tree;
 
+import consulo.dataContext.DataContext;
 import com.intellij.jam.JamMessages;
 import consulo.dataContext.DataManager;
 import consulo.dataContext.DataProvider;
@@ -129,7 +130,8 @@ String nodeText = getNewNodeText();
 
   @Override
   public void handleDoubleClickOrEnter( SimpleTree tree, InputEvent inputEvent) {
-    OpenSourceUtil.openSourcesFrom(DataManager.getInstance().getDataContext(tree), false);
+    DataContext dataContext = DataManager.getInstance().getDataContext(tree);
+    OpenSourceUtil.openSourcesFrom(dataContext.getData(Project.KEY), dataContext, false);
   }
 
   public boolean isAlwaysLeaf() {

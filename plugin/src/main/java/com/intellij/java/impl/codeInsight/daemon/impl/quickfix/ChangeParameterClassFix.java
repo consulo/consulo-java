@@ -23,6 +23,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.generation.OverrideImplementUtil;
 import com.intellij.java.impl.codeInsight.generation.PsiMethodMember;
@@ -83,35 +84,38 @@ public class ChangeParameterClassFix extends ExtendsListFix {
                 }
             }
         );
-        final Editor editor1 = CodeInsightUtil.positionCursor(project, myClass.getContainingFile(), myClass);
-        if (editor1 == null) {
-            return;
-        }
-        final Collection<CandidateInfo> toImplement = OverrideImplementExploreUtil.getMethodsToOverrideImplement(myClass, true);
-        if (!toImplement.isEmpty()) {
-            if (ApplicationManager.getApplication().isUnitTestMode()) {
-                ApplicationManager.getApplication().runWriteAction(
-                    new Runnable() {
-                        @Override
-                        public void run() {
-                            Collection<PsiMethodMember> members =
-                                ContainerUtil.map2List(toImplement, new Function<CandidateInfo, PsiMethodMember>() {
-                                    @Override
-                                    public PsiMethodMember apply(CandidateInfo s) {
-                                        return new PsiMethodMember(s);
-                                    }
-                                });
-                            OverrideImplementUtil.overrideOrImplementMethodsInRightPlace(editor1, myClass, members, false);
-                        }
-                    });
+        UIAccess uiAccess = UIAccess.current();
+        // the editor is not available at once, the methods are implemented when the file is opened
+        CodeInsightUtil.positionCursorAsync(project, myClass.getContainingFile(), myClass).whenCompleteAsync((editor1, error) -> {
+            if (error != null || editor1 == null || editor1.isDisposed() || project.isDisposed() || !myClass.isValid()) {
+                return;
             }
-            else {
-                //SCR 12599
-                editor1.getCaretModel().moveToOffset(myClass.getTextRange().getStartOffset());
+            final Collection<CandidateInfo> toImplement = OverrideImplementExploreUtil.getMethodsToOverrideImplement(myClass, true);
+            if (!toImplement.isEmpty()) {
+                if (ApplicationManager.getApplication().isUnitTestMode()) {
+                    ApplicationManager.getApplication().runWriteAction(
+                        new Runnable() {
+                            @Override
+                            public void run() {
+                                Collection<PsiMethodMember> members =
+                                    ContainerUtil.map2List(toImplement, new Function<CandidateInfo, PsiMethodMember>() {
+                                        @Override
+                                        public PsiMethodMember apply(CandidateInfo s) {
+                                            return new PsiMethodMember(s);
+                                        }
+                                    });
+                                OverrideImplementUtil.overrideOrImplementMethodsInRightPlace(editor1, myClass, members, false);
+                            }
+                        });
+                }
+                else {
+                    //SCR 12599
+                    editor1.getCaretModel().moveToOffset(myClass.getTextRange().getStartOffset());
 
-                OverrideImplementUtil.chooseAndImplementMethods(project, editor1, myClass);
+                    OverrideImplementUtil.chooseAndImplementMethods(project, editor1, myClass);
+                }
             }
-        }
+        }, uiAccess);
         LanguageUndoUtil.markPsiFileForUndo(file);
     }
 

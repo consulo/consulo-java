@@ -291,7 +291,7 @@ public class MoveInnerProcessor extends BaseRefactoringProcessor {
                 .builder(targetFile.getVirtualFile())
                 .offset(newClass.getTextOffset())
                 .build();
-            FileEditorManager.getInstance(myProject).openTextEditor(descriptor, true);
+            FileEditorManager.getInstance(myProject).openTextEditorAsync(descriptor, true);
 
             if (myMoveCallback != null) {
                 myMoveCallback.refactoringCompleted();

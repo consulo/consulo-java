@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.slicer;
 
+import consulo.navigation.NavigationRunner;
 import consulo.application.AllIcons;
 import consulo.application.progress.ProgressIndicator;
 import consulo.dataContext.DataSink;
@@ -224,11 +225,14 @@ public abstract class SlicePanel extends JPanel implements UiDataProvider, Dispo
                         if (navigatable instanceof AbstractTreeNode treeNode && treeNode.getValue() instanceof Usage usage) {
                             navigatable = usage;
                         }
-                        if (navigatable.canNavigateToSource()) {
-                            navigatable.navigate(false);
-                            if (navigatable instanceof Usage usage) {
-                                usage.highlightInEditor();
-                            }
+                        if (navigatable.calcNavigateOptions().canNavigateToSource()) {
+                            Navigatable target = navigatable;
+                            UIAccess uiAccess = UIAccess.current();
+                            NavigationRunner.navigate(myProject, target, false).whenCompleteAsync((result, error) -> {
+                                if (error == null && target instanceof Usage usage && usage.isValid()) {
+                                    usage.highlightInEditor();
+                                }
+                            }, uiAccess);
                         }
                     }
                     e.consume();

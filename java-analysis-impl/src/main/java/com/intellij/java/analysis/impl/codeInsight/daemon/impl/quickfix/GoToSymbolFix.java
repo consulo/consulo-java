@@ -15,6 +15,7 @@
  */
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.navigation.NavigationRunner;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.NavigatablePsiElement;
@@ -49,7 +50,7 @@ public class GoToSymbolFix implements SyntheticIntentionAction {
   public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
     NavigatablePsiElement e = myPointer.getElement();
     if (e != null && e.isValid()) {
-      e.navigate(true);
+      NavigationRunner.navigate(project, e, true);
     }
   }
 

@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.psi.impl.source.resolve.reference.impl.providers;
 
+import consulo.navigation.NavigateOptions;
 import com.intellij.java.language.psi.JavaDirectoryService;
 import com.intellij.java.language.psi.PsiJavaPackage;
 import consulo.document.util.TextRange;
@@ -224,8 +225,8 @@ class PackagePrefixFileSystemItem extends PsiElementBase implements PsiFileSyste
   }
 
   @Override
-  public boolean canNavigate() {
-    return getVirtualFile() != null;
+  public NavigateOptions calcNavigateOptions() {
+    return NavigateOptions.of(getVirtualFile() != null);
   }
 
   @Override

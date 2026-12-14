@@ -121,26 +121,26 @@ public class CreateLocalFromUsageFix extends CreateVarFromUsageFix {
     builder.setEndVariableAfter(var.getNameIdentifier());
     Template template = builder.buildTemplate();
 
-    final Editor newEditor = positionCursor(project, targetFile, var);
-    if (newEditor == null) return;
     TextRange range = var.getTextRange();
-    newEditor.getDocument().deleteString(range.getStartOffset(), range.getEndOffset());
+    positionCursor(project, targetFile, var, newEditor -> {
+      newEditor.getDocument().deleteString(range.getStartOffset(), range.getEndOffset());
 
-    startTemplate(newEditor, template, project, new TemplateEditingAdapter() {
-      @Override
-      public void templateFinished(Template template, boolean brokenOff) {
-        PsiDocumentManager.getInstance(project).commitDocument(newEditor.getDocument());
-        int offset = newEditor.getCaretModel().getOffset();
-        final PsiLocalVariable localVariable = PsiTreeUtil.findElementOfClassAtOffset(targetFile, offset, PsiLocalVariable.class, false);
-        if (localVariable != null) {
-          ApplicationManager.getApplication().runWriteAction(new Runnable() {
-            @Override
-            public void run() {
-              CodeStyleManager.getInstance(project).reformat(localVariable);
-            }
-          });
+      startTemplate(newEditor, template, project, new TemplateEditingAdapter() {
+        @Override
+        public void templateFinished(Template template, boolean brokenOff) {
+          PsiDocumentManager.getInstance(project).commitDocument(newEditor.getDocument());
+          int offset = newEditor.getCaretModel().getOffset();
+          final PsiLocalVariable localVariable = PsiTreeUtil.findElementOfClassAtOffset(targetFile, offset, PsiLocalVariable.class, false);
+          if (localVariable != null) {
+            ApplicationManager.getApplication().runWriteAction(new Runnable() {
+              @Override
+              public void run() {
+                CodeStyleManager.getInstance(project).reformat(localVariable);
+              }
+            });
+          }
         }
-      }
+      });
     });
   }
 

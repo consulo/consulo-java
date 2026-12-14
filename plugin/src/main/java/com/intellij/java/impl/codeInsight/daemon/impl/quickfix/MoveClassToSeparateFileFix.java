@@ -75,7 +75,7 @@ public class MoveClassToSeparateFileFix implements SyntheticIntentionAction {
       myClass.delete();
 
       OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(project).builder(newClass.getContainingFile().getVirtualFile()).offset(newClass.getTextOffset()).build();
-      FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
+      FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true);
     }
     catch(IncorrectOperationException e){
       LOG.error(e);

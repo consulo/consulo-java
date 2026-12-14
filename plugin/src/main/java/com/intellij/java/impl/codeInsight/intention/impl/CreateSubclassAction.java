@@ -24,6 +24,7 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightNamesUtil;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClassKind;
@@ -226,10 +227,16 @@ public class CreateSubclassAction implements IntentionAction {
     if (targetClass[0] == null) return null;
     if (!Application.get().isUnitTestMode() && !psiClass.hasTypeParameters()) {
 
-      Editor editor = CodeInsightUtil.positionCursor(project, targetClass[0].getContainingFile(), targetClass[0].getLBrace());
-      if (editor == null) return targetClass[0];
-
-      chooseAndImplement(psiClass, project, targetClass[0], editor);
+      PsiClass createdClass = targetClass[0];
+      UIAccess uiAccess = UIAccess.current();
+      // the editor is not available at once, the methods are chosen when the file is opened
+      CodeInsightUtil.positionCursorAsync(project, createdClass.getContainingFile(), createdClass.getLBrace())
+        .whenCompleteAsync((editor, error) -> {
+          if (error != null || editor == null || editor.isDisposed() || project.isDisposed() || !createdClass.isValid()) {
+            return;
+          }
+          chooseAndImplement(psiClass, project, createdClass, editor);
+        }, uiAccess);
     }
     return targetClass[0];
   }
@@ -251,9 +258,7 @@ public class CreateSubclassAction implements IntentionAction {
         ref = (PsiJavaCodeReferenceElement) targetClass.getExtendsList().add(ref);
       }
       if (psiClass.hasTypeParameters() || includeClassName) {
-        final Editor editor = CodeInsightUtil.positionCursor(project, targetClass.getContainingFile(), targetClass.getLBrace());
-        TemplateBuilder templateBuilder = editor != null
-            ? TemplateBuilderFactory.getInstance().createTemplateBuilder(targetClass) : null;
+        TemplateBuilder templateBuilder = TemplateBuilderFactory.getInstance().createTemplateBuilder(targetClass);
 
         if (includeClassName && templateBuilder != null) {
           templateBuilder.replaceElement(targetClass.getNameIdentifier(), targetClass.getName());
@@ -276,6 +281,8 @@ public class CreateSubclassAction implements IntentionAction {
 
           final PsiFile containingFile = targetClass.getContainingFile();
 
+          // the editor is not available at once, the template is started in own command when the file is opened
+          CodeInsightUtil.positionCursor(project, containingFile, targetClass.getLBrace(), editor -> {
           PsiDocumentManager.getInstance(project).doPostponedOperationsAndUnblockDocument(editor.getDocument());
 
           TextRange textRange = targetClass.getTextRange();
@@ -297,6 +304,7 @@ public class CreateSubclassAction implements IntentionAction {
               }
             }
           }, getTitle(psiClass));
+          });
         }
       }
     } catch (IncorrectOperationException e) {

@@ -15,6 +15,7 @@
  */
 package consulo.java.impl.intelliLang.util;
 
+import consulo.navigation.NavigationRunner;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
@@ -91,7 +92,7 @@ PsiModifierList modifierList = myElement.getModifierList();
         //noinspection UnnecessaryFinalOnLocalVariableOrParameter
 PsiAnnotationParameterList list = annotation.getParameterList();
         if (requirement != InitializerRequirement.NONE_REQUIRED && myArgList == null) {
-          ((NavigationItem)list).navigate(true);
+          NavigationRunner.navigate(project, (NavigationItem)list, true);
         }
       }
     }

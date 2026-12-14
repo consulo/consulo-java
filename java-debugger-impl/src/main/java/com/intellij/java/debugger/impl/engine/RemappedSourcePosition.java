@@ -15,6 +15,13 @@
  */
 package com.intellij.java.debugger.impl.engine;
 
+import org.jspecify.annotations.Nullable;
+import java.util.concurrent.CompletableFuture;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import com.intellij.java.debugger.SourcePosition;
 import consulo.codeEditor.Editor;
 import consulo.language.psi.PsiElement;
@@ -72,9 +79,9 @@ abstract class RemappedSourcePosition extends SourcePosition
 	public abstract SourcePosition mapDelegate(SourcePosition original);
 
 	@Override
-	public Editor openEditor(boolean requestFocus)
+	public CompletableFuture<@Nullable Editor> openEditorAsync(boolean requestFocus)
 	{
-		return myDelegate.openEditor(requestFocus);
+		return myDelegate.openEditorAsync(requestFocus);
 	}
 
 	@Override
@@ -84,20 +91,15 @@ abstract class RemappedSourcePosition extends SourcePosition
 	}
 
 	@Override
-	public void navigate(boolean requestFocus)
+	public Coroutine<NavigationRequest, NavigationResult> navigateAsync()
 	{
-		myDelegate.navigate(requestFocus);
+		return myDelegate.navigateAsync();
 	}
 
 	@Override
-	public boolean canNavigate()
+	@RequiredReadAction
+	public NavigateOptions calcNavigateOptions()
 	{
-		return myDelegate.canNavigate();
-	}
-
-	@Override
-	public boolean canNavigateToSource()
-	{
-		return myDelegate.canNavigateToSource();
+		return myDelegate.calcNavigateOptions();
 	}
 }

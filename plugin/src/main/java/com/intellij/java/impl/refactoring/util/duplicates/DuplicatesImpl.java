@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.util.duplicates;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.refactoring.util.duplicates.Match;
 import consulo.application.Application;
 import consulo.application.Result;
@@ -94,28 +95,57 @@ public class DuplicatesImpl {
     @RequiredUIAccess
     public static void invoke(Project project, MatchProvider provider) {
         List<Match> duplicates = provider.getDuplicates();
-        int idx = 0;
         SimpleReference<Boolean> showAll = SimpleReference.create();
         String confirmDuplicatePrompt = getConfirmationPrompt(provider, duplicates);
-        for (Match match : duplicates) {
-            PsiFile file = match.getFile();
-            VirtualFile virtualFile = file.getVirtualFile();
-            if (virtualFile == null || !virtualFile.isValid()) {
-                return;
-            }
-            if (!CommonRefactoringUtil.checkReadOnlyStatus(project, file)) {
-                return;
-            }
-            Editor editor = FileEditorManager.getInstance(project)
-                .openTextEditor(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).build(), false);
-            LOG.assertTrue(editor != null);
-            if (!match.getMatchStart().isValid() || !match.getMatchEnd().isValid()) {
-                continue;
-            }
-            if (replaceMatch(project, provider, match, editor, ++idx, duplicates.size(), showAll, confirmDuplicatePrompt, false)) {
-                return;
-            }
+        invokeNext(project, provider, duplicates, 0, 0, showAll, confirmDuplicatePrompt);
+    }
+
+    /**
+     * Replaces the duplicates one after another: the editor of each one is not available at once, so the next duplicate is
+     * taken when the editor of the previous one was opened and the duplicate was handled.
+     */
+    @RequiredUIAccess
+    private static void invokeNext(
+        Project project,
+        MatchProvider provider,
+        List<Match> duplicates,
+        int index,
+        int shown,
+        SimpleReference<Boolean> showAll,
+        @Nullable String confirmDuplicatePrompt
+    ) {
+        if (index >= duplicates.size() || project.isDisposed()) {
+            return;
         }
+        Match match = duplicates.get(index);
+        PsiFile file = match.getFile();
+        VirtualFile virtualFile = file.getVirtualFile();
+        if (virtualFile == null || !virtualFile.isValid()) {
+            return;
+        }
+        if (!CommonRefactoringUtil.checkReadOnlyStatus(project, file)) {
+            return;
+        }
+        UIAccess uiAccess = UIAccess.current();
+        FileEditorManager.getInstance(project)
+            .openTextEditorAsync(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).build(), false)
+            .whenCompleteAsync((editor, error) -> {
+                if (error != null || project.isDisposed()) {
+                    return;
+                }
+                if (editor == null || editor.isDisposed()) {
+                    LOG.error("Editor is null");
+                    return;
+                }
+                int idx = shown;
+                if (match.getMatchStart().isValid() && match.getMatchEnd().isValid()) {
+                    idx++;
+                    if (replaceMatch(project, provider, match, editor, idx, duplicates.size(), showAll, confirmDuplicatePrompt, false)) {
+                        return;
+                    }
+                }
+                invokeNext(project, provider, duplicates, index + 1, idx, showAll, confirmDuplicatePrompt);
+            }, uiAccess);
     }
 
     @Nullable

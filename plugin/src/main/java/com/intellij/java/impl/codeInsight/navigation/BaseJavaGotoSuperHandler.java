@@ -59,7 +59,7 @@ public abstract class BaseJavaGotoSuperHandler implements GotoSuperActionHander 
       if (virtualFile == null) return;
       OpenFileDescriptor descriptor =
         OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(superElement.getTextOffset()).build();
-      FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
+      FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true);
     }
     else if (superElements[0] instanceof PsiMethod firstMethod) {
       PsiMethod[] superMethods = (PsiMethod[])superElements;

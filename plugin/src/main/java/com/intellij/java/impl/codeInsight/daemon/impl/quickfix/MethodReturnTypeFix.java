@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightControlFlowUtil;
 import com.intellij.java.impl.refactoring.changeSignature.ChangeSignatureProcessor;
 import com.intellij.java.impl.refactoring.changeSignature.OverriderUsageInfo;
@@ -132,9 +133,24 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
         }
 
         if (statementToSelect != null) {
-            Editor editorForMethod = getEditorForMethod(myMethod, project, editor, file);
-            if (editorForMethod != null) {
-                selectReturnValueInEditor(statementToSelect, editorForMethod);
+            PsiFile containingFile = myMethod.getContainingFile();
+            if (containingFile == file) {
+                if (editor != null) {
+                    selectReturnValueInEditor(statementToSelect, editor);
+                }
+            }
+            else {
+                PsiReturnStatement statement = statementToSelect;
+                OpenFileDescriptor descriptor =
+                    OpenFileDescriptorFactory.getInstance(project).builder(containingFile.getVirtualFile()).build();
+                UIAccess uiAccess = UIAccess.current();
+                // the editor of another file is not available at once, the value is selected when it is opened
+                FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true).whenCompleteAsync((editorForMethod, error) -> {
+                    if (error != null || editorForMethod == null || editorForMethod.isDisposed() || !statement.isValid()) {
+                        return;
+                    }
+                    selectReturnValueInEditor(statement, editorForMethod);
+                }, uiAccess);
             }
         }
     }
@@ -187,15 +203,6 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
         }
     }
 
-    private static Editor getEditorForMethod(PsiMethod myMethod, Project project, Editor editor, PsiFile file) {
-
-        PsiFile containingFile = myMethod.getContainingFile();
-        if (containingFile != file) {
-            OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(project).builder(containingFile.getVirtualFile()).build();
-            return FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
-        }
-        return editor;
-    }
 
     private PsiMethod[] getChangeRoots(PsiMethod method, PsiType returnType) {
         if (!myFixWholeHierarchy) {

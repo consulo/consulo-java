@@ -169,7 +169,7 @@ public class PackageDotHtmlMayBePackageInfoInspection extends BaseInspection {
                         if (virtualFile == null) {
                             return;
                         }
-                        editorManager.openFile(virtualFile, true);
+                        editorManager.openFileAsync(virtualFile, true);
                     });
                 }
 

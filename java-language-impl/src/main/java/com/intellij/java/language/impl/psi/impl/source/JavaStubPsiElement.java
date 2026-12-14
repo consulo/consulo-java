@@ -150,24 +150,6 @@ public abstract class JavaStubPsiElement<T extends StubElement> extends StubBase
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        Navigatable navigatable = PsiNavigationSupport.getInstance().getDescriptor(this);
-        if (navigatable != null) {
-            navigatable.navigate(requestFocus);
-        }
-    }
-
-    @Override
-    public boolean canNavigate() {
-        return PsiNavigationSupport.getInstance().canNavigate(this);
-    }
-
-    @Override
-    public boolean canNavigateToSource() {
-        return canNavigate();
-    }
-
-    @Override
     public void acceptChildren(PsiElementVisitor visitor) {
         SharedImplUtil.acceptChildren(visitor, calcTreeElement());
     }

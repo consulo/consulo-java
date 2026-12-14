@@ -15,6 +15,10 @@
  */
 package com.intellij.java.language.impl.psi.impl.file;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.Navigatable;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.impl.codeInsight.completion.scope.JavaCompletionHints;
 import com.intellij.java.language.impl.core.CoreJavaDirectoryService;
@@ -412,8 +416,8 @@ public class PsiPackageImpl extends PsiPackageBase implements PsiJavaPackage, Qu
     }
 
     @Override
-    public void navigate(boolean requestFocus) {
-        PsiPackageImplementationHelper.getInstance().navigate(this, requestFocus);
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+        return Navigatable.uiNavigation(request -> PsiPackageImplementationHelper.getInstance().navigate(this, request.requestFocus()));
     }
 
     private class PackageAnnotationValueProvider implements CachedValueProvider<PsiModifierList> {

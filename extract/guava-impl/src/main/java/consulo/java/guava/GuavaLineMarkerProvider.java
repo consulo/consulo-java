@@ -16,6 +16,8 @@
 
 package consulo.java.guava;
 
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.indexing.search.searches.AnnotatedMembersSearch;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
@@ -94,7 +96,7 @@ public class GuavaLineMarkerProvider implements LineMarkerProvider {
       if (type instanceof PsiClassType) {
         PsiClass resolvedClas = ((PsiClassType) type).resolve();
         if (resolvedClas != null) {
-          resolvedClas.navigate(true);
+          NavigationRunner.navigate(resolvedClas, NavigationRequest.of(resolvedClas.getProject(), true).withEvent(e));
         }
       }
     }

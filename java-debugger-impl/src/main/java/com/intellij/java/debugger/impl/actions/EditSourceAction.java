@@ -15,6 +15,7 @@
  */
 package com.intellij.java.debugger.impl.actions;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.debugger.SourcePosition;
 import com.intellij.java.debugger.engine.evaluation.expression.Modifier;
 import com.intellij.java.debugger.impl.DebuggerContextImpl;
@@ -58,7 +59,7 @@ public class EditSourceAction extends DebuggerAction implements AnActionWithSync
                     public void threadAction() {
                         SourcePosition sourcePosition = getSourcePosition(selectedNode, debuggerContext);
                         if (sourcePosition != null) {
-                            sourcePosition.navigate(true);
+                            NavigationRunner.navigate(project, sourcePosition, true);
                         }
                     }
                 });

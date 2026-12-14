@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.generation;
 
+import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.impl.codeInsight.MethodImplementor;
@@ -694,14 +695,28 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
         }
         finally {
             PsiFile psiFile = psiClass.getContainingFile();
-            Editor editor = fileEditorManager.openTextEditor(
-                OpenFileDescriptorFactory.getInstance(psiFile.getProject()).builder(psiFile.getVirtualFile()).build(),
+            Project project = psiFile.getProject();
+            PsiGenerationInfo<PsiMethod> first = results.isEmpty() ? null : results.get(0);
+            UIAccess uiAccess = UIAccess.current();
+            // the editor is not available at once, the caret is placed in own command when the file is opened
+            fileEditorManager.openTextEditorAsync(
+                OpenFileDescriptorFactory.getInstance(project).builder(psiFile.getVirtualFile()).build(),
                 true
-            );
-            if (editor != null && !results.isEmpty()) {
-                results.get(0).positionCaret(editor, true);
-                editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
-            }
+            ).whenCompleteAsync((editor, error) -> {
+                if (error != null || editor == null || editor.isDisposed() || project.isDisposed() || first == null) {
+                    return;
+                }
+                CommandProcessor.getInstance().newCommand()
+                    .project(project)
+                    .inWriteAction()
+                    .run(() -> {
+                        PsiMethod member = first.getPsiMember();
+                        if (member != null && member.isValid()) {
+                            first.positionCaret(editor, true);
+                            editor.getScrollingModel().scrollToCaret(ScrollType.CENTER);
+                        }
+                    });
+            }, uiAccess);
         }
     }
 

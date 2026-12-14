@@ -177,7 +177,7 @@ public class AttachSourcesNotificationProvider implements EditorNotificationProv
                 JavaLocalize.classFileOpenSourceAction(),
                 (e) -> {
                     OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(myProject).builder(sourceFile).build();
-                    FileEditorManager.getInstance(myProject).openTextEditor(descriptor, true);
+                    FileEditorManager.getInstance(myProject).openTextEditorAsync(descriptor, true);
                 }
             );
         }

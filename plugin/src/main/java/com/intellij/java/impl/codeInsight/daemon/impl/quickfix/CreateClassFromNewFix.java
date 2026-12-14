@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.document.util.TextRange;
+import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.ExpectedTypeInfo;
 import com.intellij.java.impl.codeInsight.ExpectedTypesProvider;
 import com.intellij.java.language.psi.*;
@@ -111,14 +113,16 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
             final Template template = templateBuilder.buildTemplate();
             template.setToReformat(true);
 
-            final Editor editor = positionCursor(project, aClass.getContainingFile(), aClass);
-            if (editor == null) {
-                return;
-            }
-            final RangeMarker textRange = editor.getDocument().createRangeMarker(aClass.getTextRange());
-            Runnable runnable = new Runnable() {
-                @Override
-                public void run() {
+            TextRange classRange = aClass.getTextRange();
+            UIAccess uiAccess = UIAccess.current();
+            // the editor is not available at once, the template is started when the file is opened
+            positionCursorAsync(project, aClass.getContainingFile(), aClass).whenCompleteAsync((editor, error) -> {
+                if (error != null || editor == null || editor.isDisposed() || project.isDisposed()
+                    || classRange.getEndOffset() > editor.getDocument().getTextLength()) {
+                    return;
+                }
+                final RangeMarker textRange = editor.getDocument().createRangeMarker(classRange);
+                {
                     new WriteCommandAction(project, getText().get(), getText().get()) {
                         @Override
                         protected void run(Result result) throws Throwable {
@@ -132,16 +136,10 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
                     }.execute();
                     startTemplate(editor, template, project, null, getText());
                 }
-            };
-            if (ApplicationManager.getApplication().isUnitTestMode()) {
-                runnable.run();
-            }
-            else {
-                ApplicationManager.getApplication().invokeLater(runnable);
-            }
+            }, uiAccess);
         }
         else {
-            positionCursor(project, aClass.getContainingFile(), aClass);
+            positionCursorAsync(project, aClass.getContainingFile(), aClass);
         }
     }
 

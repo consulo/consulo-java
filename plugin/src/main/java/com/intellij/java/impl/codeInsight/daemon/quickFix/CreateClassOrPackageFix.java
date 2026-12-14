@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.quickFix;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClassKind;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateFromUsageUtils;
 import com.intellij.java.impl.psi.util.CreateClassUtil;
@@ -226,7 +227,7 @@ public class CreateClassOrPackageFix extends LocalQuickFixAndIntentionActionOnPs
                         manager, myContext, null, mySuperClass);
             }
             if (createdClass != null) {
-                createdClass.navigate(true);
+                NavigationRunner.navigate(createdClass.getProject(), createdClass, true);
             }
         }
         else {

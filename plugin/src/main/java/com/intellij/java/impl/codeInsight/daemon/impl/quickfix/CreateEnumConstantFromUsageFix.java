@@ -82,12 +82,11 @@ public class CreateEnumConstantFromUsageFix extends CreateVarFromUsageFix implem
         Template template = builder.buildTemplate();
 
         Project project = targetClass.getProject();
-        Editor newEditor = positionCursor(project, targetClass.getContainingFile(), enumConstant);
-        if (newEditor != null) {
-          TextRange range = enumConstant.getTextRange();
+        TextRange range = enumConstant.getTextRange();
+        positionCursor(project, targetClass.getContainingFile(), enumConstant, newEditor -> {
           newEditor.getDocument().deleteString(range.getStartOffset(), range.getEndOffset());
           startTemplate(newEditor, template, project);
-        }
+        });
       }
     }
   }

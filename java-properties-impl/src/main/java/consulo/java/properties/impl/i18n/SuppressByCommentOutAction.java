@@ -15,6 +15,9 @@
  */
 package consulo.java.properties.impl.i18n;
 
+import consulo.annotation.access.RequiredWriteAction;
+import consulo.undoRedo.CommandProcessor;
+import consulo.ui.UIAccess;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.JavaTokenType;
@@ -48,9 +51,28 @@ class SuppressByCommentOutAction extends SuppressIntentionAction implements Synt
   @Override
   public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
-    element = findJavaCodeUpThere(element);
-    PsiFile file = element.getContainingFile();
-    editor = InjectedEditorManager.getInstance(project).openEditorFor(file);
+    PsiElement javaElement = findJavaCodeUpThere(element);
+    PsiFile file = javaElement.getContainingFile();
+    UIAccess uiAccess = UIAccess.current();
+    // the editor is not available at once, the comment is added in own command when the file is opened
+    InjectedEditorManager.getInstance(project).openEditorForAsync(file).whenCompleteAsync((openedEditor, error) -> {
+      if (error != null || openedEditor == null || openedEditor.isDisposed() || project.isDisposed()) {
+        return;
+      }
+      CommandProcessor.getInstance().newCommand()
+          .project(project)
+          .name(getText())
+          .inWriteAction()
+          .run(() -> {
+            if (javaElement.isValid()) {
+              addComment(project, openedEditor, file, javaElement);
+            }
+          });
+    }, uiAccess);
+  }
+
+  @RequiredWriteAction
+  private void addComment(Project project, Editor editor, PsiFile file, PsiElement element) {
     int endOffset = element.getTextRange().getEndOffset();
     int line = editor.getDocument().getLineNumber(endOffset);
     int lineEndOffset = editor.getDocument().getLineEndOffset(line);

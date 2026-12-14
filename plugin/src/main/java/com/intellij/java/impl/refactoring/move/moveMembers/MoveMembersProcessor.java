@@ -264,7 +264,7 @@ public class MoveMembersProcessor extends BaseRefactoringProcessor {
             if (myOpenInEditor && !movedMembers.isEmpty()) {
                 PsiMember item = ContainerUtil.getFirstItem(movedMembers.values());
                 if (item != null) {
-                    EditorHelper.openInEditor(item);
+                    EditorHelper.openInEditorAsync(item);
                 }
             }
         }

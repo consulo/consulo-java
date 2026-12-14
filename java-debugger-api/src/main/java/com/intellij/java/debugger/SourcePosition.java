@@ -15,10 +15,16 @@
  */
 package com.intellij.java.debugger;
 
+import java.util.concurrent.CompletableFuture;
+import consulo.navigation.OpenFileDescriptor;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiClassOwner;
 import com.intellij.java.language.psi.PsiForStatement;
-import consulo.application.ApplicationManager;
 import consulo.application.ReadAction;
 import consulo.codeEditor.Editor;
 import consulo.document.Document;
@@ -60,7 +66,7 @@ public abstract class SourcePosition implements Navigatable {
 
     public abstract int getOffset();
 
-    public abstract Editor openEditor(boolean requestFocus);
+    public abstract CompletableFuture<@Nullable Editor> openEditorAsync(boolean requestFocus);
 
     private abstract static class SourcePositionCache extends SourcePosition {
         private final PsiFile myFile;
@@ -81,27 +87,26 @@ public abstract class SourcePosition implements Navigatable {
         }
 
         @Override
-        public boolean canNavigate() {
-            return getFile().isValid();
+        @RequiredReadAction
+        public NavigateOptions calcNavigateOptions() {
+            return NavigateOptions.of(getFile().isValid());
         }
 
         @Override
-        public boolean canNavigateToSource() {
-            return canNavigate();
+        public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+            return Navigatable.navigationTo(request -> getFile().isValid() ? createDescriptor() : null);
         }
 
         @Override
-        public void navigate( boolean requestFocus) {
-            ApplicationManager.getApplication().invokeLater(() -> {
-                if (!canNavigate()) {
-                    return;
-                }
-                openEditor(requestFocus);
-            });
+        public CompletableFuture<@Nullable Editor> openEditorAsync(boolean requestFocus) {
+            OpenFileDescriptor descriptor = createDescriptor();
+            if (descriptor == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return FileEditorManager.getInstance(getFile().getProject()).openTextEditorAsync(descriptor, requestFocus);
         }
 
-        @Override
-        public Editor openEditor( boolean requestFocus) {
+        private @Nullable OpenFileDescriptor createDescriptor() {
             PsiFile psiFile = getFile();
             Project project = psiFile.getProject();
             if (project.isDisposed()) {
@@ -115,7 +120,7 @@ public abstract class SourcePosition implements Navigatable {
             if (offset < 0) {
                 return null;
             }
-            return FileEditorManager.getInstance(project).openTextEditor(OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(offset).build(), requestFocus);
+            return OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).offset(offset).build();
         }
 
         private void updateData() {

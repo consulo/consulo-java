@@ -69,7 +69,7 @@ public class CreateClassFromUsageFix extends CreateClassFromUsageBaseFix impleme
           .builder(aClass.getContainingFile().getVirtualFile())
           .offset(aClass.getTextOffset())
           .build();
-      FileEditorManager.getInstance(aClass.getProject()).openTextEditor(descriptor, true);
+      FileEditorManager.getInstance(aClass.getProject()).openTextEditorAsync(descriptor, true);
     });
   }
 

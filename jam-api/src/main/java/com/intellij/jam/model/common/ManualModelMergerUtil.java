@@ -15,6 +15,12 @@
  */
 package com.intellij.jam.model.common;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
+import consulo.annotation.access.RequiredReadAction;
 import com.intellij.jam.JamElement;
 import com.intellij.java.language.psi.PsiMember;
 import consulo.application.progress.ProgressManager;
@@ -340,32 +346,21 @@ PsiElement element = t.getIdentifyingPsiElement();
     }
 
     @Override
-    public void navigate( boolean requestFocus) {
-      //noinspection UnnecessaryFinalOnLocalVariableOrParameter,UnnecessaryFinalOnLocalVariableOrParameter
-PomTarget target = findLast(myTargets, new Function<T, PomTarget>() {
-        public PomTarget apply( PomTarget target) {
-          return target.canNavigate() ? target : null;
-        }
-      }, null);
-      if (target != null) target.navigate(requestFocus);
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+      return Navigatable.navigationTo(request -> findLast(myTargets, (PomTarget target) -> target.calcNavigateOptions().canNavigate() ? target : null, null));
     }
 
     @Override
-    public boolean canNavigate() {
-      return findLast(myTargets, new Function<PomTarget, PomTarget>() {
-        public PomTarget apply( PomTarget target) {
-          return target.canNavigate() ? target : null;
-        }
-      }, null) != null;
-    }
-
-    @Override
-    public boolean canNavigateToSource() {
-      return findLast(myTargets, new Function<PomTarget, PomTarget>() {
-        public PomTarget apply( PomTarget target) {
-          return target.canNavigateToSource() ? target : null;
-        }
-      }, null) != null;
+    @RequiredReadAction
+    public NavigateOptions calcNavigateOptions() {
+      boolean canNavigate = false;
+      boolean canNavigateToSource = false;
+      for (PomTarget target : myTargets) {
+        NavigateOptions options = target.calcNavigateOptions();
+        canNavigate |= options.canNavigate();
+        canNavigateToSource |= options.canNavigateToSource();
+      }
+      return NavigateOptions.of(canNavigate, canNavigateToSource);
     }
 
     @Override

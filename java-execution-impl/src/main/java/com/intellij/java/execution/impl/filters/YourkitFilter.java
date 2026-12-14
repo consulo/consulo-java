@@ -15,6 +15,7 @@
  */
 package com.intellij.java.execution.impl.filters;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.language.psi.JavaDirectoryService;
 import com.intellij.java.language.psi.PsiJavaPackage;
 import com.intellij.java.language.psi.search.PsiShortNamesCache;
@@ -113,8 +114,8 @@ public class YourkitFilter implements Filter {
         Object[] selectedElements = list.getSelectedValues();
         for (Object element : selectedElements) {
           Navigatable descriptor = EditSourceUtil.getDescriptor((PsiElement) element);
-          if (descriptor != null && descriptor.canNavigate()) {
-            descriptor.navigate(true);
+          if (descriptor != null && descriptor.calcNavigateOptions().canNavigate()) {
+            NavigationRunner.navigate(project, descriptor, true);
           }
         }
       };

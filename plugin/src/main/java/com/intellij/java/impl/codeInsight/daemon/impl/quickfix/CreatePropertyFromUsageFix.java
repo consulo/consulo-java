@@ -209,7 +209,7 @@ public class CreatePropertyFromUsageFix extends CreateFromUsageBaseFix implement
       expectedTypes = new PsiType[]{type};
     }
 
-    positionCursor(project, targetClass.getContainingFile(), targetClass);
+    positionCursorAsync(project, targetClass.getContainingFile(), targetClass);
 
     IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
 
@@ -251,69 +251,69 @@ public class CreatePropertyFromUsageFix extends CreateFromUsageBaseFix implement
     Template template = builder.buildTemplate();
     TextRange textRange = accessor.getTextRange();
     final PsiFile file = targetClass.getContainingFile();
-    final Editor editor = positionCursor(project, targetClass.getContainingFile(), accessor);
-    if (editor == null) return;
-    editor.getDocument().deleteString(textRange.getStartOffset(), textRange.getEndOffset());
-    editor.getCaretModel().moveToOffset(textRange.getStartOffset());
-
     final boolean isStatic1 = isStatic;
-    startTemplate(editor, template, project, new TemplateEditingAdapter() {
-      @Override
-      public void beforeTemplateFinished(final TemplateState state, Template template) {
-        ApplicationManager.getApplication().runWriteAction(new Runnable() {
-          @Override
-          public void run() {
-            String fieldName = state.getVariableValue(FIELD_VARIABLE).getText();
-            if (!PsiNameHelper.getInstance(project).isIdentifier(fieldName)) return;
-            String fieldType = state.getVariableValue(TYPE_VARIABLE).getText();
+    positionCursor(project, targetClass.getContainingFile(), accessor, editor -> {
+      editor.getDocument().deleteString(textRange.getStartOffset(), textRange.getEndOffset());
+      editor.getCaretModel().moveToOffset(textRange.getStartOffset());
 
-            PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
-            PsiClass aClass = PsiTreeUtil.getParentOfType(element, PsiClass.class);
-            if (aClass == null) return;
-            PsiField field = aClass.findFieldByName(fieldName, true);
-            if (field != null){
-              CreatePropertyFromUsageFix.this.beforeTemplateFinished(aClass, field);
-              return;
-            }
-            PsiElementFactory factory = JavaPsiFacade.getInstance(aClass.getProject()).getElementFactory();
-            try {
-              PsiType type = factory.createTypeFromText(fieldType, aClass);
-              try {
-                field = factory.createField(fieldName, type);
-                field = (PsiField)aClass.add(field);
-                PsiUtil.setModifierProperty(field, PsiModifier.STATIC, isStatic1);
-                CreatePropertyFromUsageFix.this.beforeTemplateFinished(aClass, field);
-              }
-              catch (IncorrectOperationException e) {
-                LOG.error(e);
-              }
-            }
-            catch (IncorrectOperationException e) {
-            }
-          }
-        });
-      }
-
-      @Override
-      public void templateFinished(Template template, boolean brokenOff) {
-        PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
-        int offset = editor.getCaretModel().getOffset();
-        final PsiMethod generatedMethod = PsiTreeUtil.findElementOfClassAtOffset(file, offset, PsiMethod.class, false);
-        if (generatedMethod != null) {
+      startTemplate(editor, template, project, new TemplateEditingAdapter() {
+        @Override
+        public void beforeTemplateFinished(final TemplateState state, Template template) {
           ApplicationManager.getApplication().runWriteAction(new Runnable() {
             @Override
             public void run() {
-              CodeStyleManager.getInstance(project).reformat(generatedMethod);
+              String fieldName = state.getVariableValue(FIELD_VARIABLE).getText();
+              if (!PsiNameHelper.getInstance(project).isIdentifier(fieldName)) return;
+              String fieldType = state.getVariableValue(TYPE_VARIABLE).getText();
+
+              PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
+              PsiClass aClass = PsiTreeUtil.getParentOfType(element, PsiClass.class);
+              if (aClass == null) return;
+              PsiField field = aClass.findFieldByName(fieldName, true);
+              if (field != null){
+                CreatePropertyFromUsageFix.this.beforeTemplateFinished(aClass, field);
+                return;
+              }
+              PsiElementFactory factory = JavaPsiFacade.getInstance(aClass.getProject()).getElementFactory();
+              try {
+                PsiType type = factory.createTypeFromText(fieldType, aClass);
+                try {
+                  field = factory.createField(fieldName, type);
+                  field = (PsiField)aClass.add(field);
+                  PsiUtil.setModifierProperty(field, PsiModifier.STATIC, isStatic1);
+                  CreatePropertyFromUsageFix.this.beforeTemplateFinished(aClass, field);
+                }
+                catch (IncorrectOperationException e) {
+                  LOG.error(e);
+                }
+              }
+              catch (IncorrectOperationException e) {
+              }
             }
           });
         }
-      }
+
+        @Override
+        public void templateFinished(Template template, boolean brokenOff) {
+          PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
+          int offset = editor.getCaretModel().getOffset();
+          final PsiMethod generatedMethod = PsiTreeUtil.findElementOfClassAtOffset(file, offset, PsiMethod.class, false);
+          if (generatedMethod != null) {
+            ApplicationManager.getApplication().runWriteAction(new Runnable() {
+              @Override
+              public void run() {
+                CodeStyleManager.getInstance(project).reformat(generatedMethod);
+              }
+            });
+          }
+        }
+      });
     });
   }
 
   protected void beforeTemplateFinished(PsiClass aClass, PsiField field) {
     if (myMethodCall.isValid()) {
-      positionCursor(myMethodCall.getProject(), myMethodCall.getContainingFile(), myMethodCall);
+      positionCursorAsync(myMethodCall.getProject(), myMethodCall.getContainingFile(), myMethodCall);
     }
   }
 

@@ -1,5 +1,9 @@
 package consulo.java.manifest.editor;
 
+import org.jspecify.annotations.Nullable;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.fileEditor.FileEditorRequest;
 import consulo.disposer.Disposer;
 import consulo.fileEditor.FileEditor;
 import consulo.fileEditor.FileEditorPolicy;
@@ -15,17 +19,18 @@ import org.osmorc.manifest.lang.ManifestFileType;
  * @since 12:29/03.05.13
  */
 //@ExtensionImpl disabled due editor tabs problem
-public abstract class ManifestEditorProvider implements FileEditorProvider {
+public abstract class ManifestEditorProvider implements FileEditorProvider<FileEditorRequest<VirtualFile>> {
   public static final String EDITOR_ID = ManifestEditorProvider.class.getName();
 
   @Override
-  public boolean accept(Project project, VirtualFile file) {
-    return file.getFileType() instanceof ManifestFileType;
+  public Coroutine<FileEditorRequest<VirtualFile>, @Nullable FileEditorRequest<VirtualFile>> acceptAsync() {
+    return FileEditorProvider.acceptIf(request -> request.file().getFileType() instanceof ManifestFileType ? request : null);
   }
 
   @Override
-  public FileEditor createEditor(Project project, VirtualFile file) {
-    return new ManifestEditor(project, file);
+  @RequiredUIAccess
+  public FileEditor create(FileEditorRequest<VirtualFile> request) {
+    return new ManifestEditor(request.project(), request.file());
   }
 
   @Override

@@ -15,6 +15,10 @@
  */
 package com.intellij.java.impl.slicer;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ReadAction;
 import consulo.application.progress.EmptyProgressIndicator;
@@ -164,22 +168,14 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
   }
 
   @Override
-  @RequiredReadAction
-  public void navigate(boolean requestFocus) {
-    SliceUsage sliceUsage = getValue();
-    sliceUsage.navigate(requestFocus);
+  public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+    return getValue().navigateAsync();
   }
 
   @Override
   @RequiredReadAction
-  public boolean canNavigate() {
-    return getValue().canNavigate();
-  }
-
-  @Override
-  @RequiredReadAction
-  public boolean canNavigateToSource() {
-    return getValue().canNavigateToSource();
+  public NavigateOptions calcNavigateOptions() {
+    return getValue().calcNavigateOptions();
   }
 
   public boolean isValid() {

@@ -1,6 +1,8 @@
 // Copyright 2000-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl;
 
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaModuleGraphUtil;
 import com.intellij.java.analysis.impl.psi.impl.source.resolve.reference.impl.JavaReflectionReferenceUtil;
 import com.intellij.java.language.psi.*;
@@ -143,7 +145,7 @@ public final class JavaServiceUtil {
                 .map(this::findTargetReference)
                 .filter(NavigationItem.class::isInstance)
                 .map(NavigationItem.class::cast)
-                .ifPresent(item -> item.navigate(true));
+                .ifPresent(item -> NavigationRunner.navigate(item, NavigationRequest.of(element.getProject(), true).withEvent(e)));
         }
 
         public abstract PsiJavaCodeReferenceElement findTargetReference(PsiJavaModule module);

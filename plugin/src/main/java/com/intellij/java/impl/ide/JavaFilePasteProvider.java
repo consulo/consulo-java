@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.ide;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
@@ -87,7 +88,7 @@ public class JavaFilePasteProvider implements FilePasteProvider {
         if (file instanceof PsiJavaFile psiJavaFile) {
           updatePackageStatement(psiJavaFile, targetDir);
         }
-        OpenFileDescriptorFactory.getInstance(project).builder(file.getVirtualFile()).build().navigate(true);
+        NavigationRunner.navigate(project, OpenFileDescriptorFactory.getInstance(project).builder(file.getVirtualFile()).build(), true);
       }
     }.execute();
   }

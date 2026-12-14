@@ -15,6 +15,7 @@
  */
 package com.intellij.java.debugger.impl.ui;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.debugger.DebuggerBundle;
 import com.intellij.java.debugger.impl.DebuggerContextImpl;
 import com.intellij.java.debugger.impl.DebuggerManagerEx;
@@ -208,7 +209,7 @@ public class AlternativeSourceNotificationProvider implements EditorNotification
                         }
                         else {
                             FileEditorManager.getInstance(project).closeFile(file);
-                            item.navigate(true);
+                            NavigationRunner.navigate(project, item, true);
                         }
                     }
                     return super.onChosen(item, finalChoice);

@@ -1,6 +1,7 @@
 // Copyright 2000-2022 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.ide.inlay;
 
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.annotation.component.ExtensionImpl;
@@ -34,7 +35,7 @@ public class JavaFqnDeclarativeInlayActionHandler implements InlayActionHandler 
             ApplicationManager.getApplication().runReadAction(() -> {
                 PsiClass aClass = facade.findClass(fqn, GlobalSearchScope.allScope(project));
                 if (aClass != null) {
-                    ApplicationManager.getApplication().invokeLater(() -> aClass.navigate(true));
+                    NavigationRunner.navigate(project, aClass, true);
                 }
             })
         );

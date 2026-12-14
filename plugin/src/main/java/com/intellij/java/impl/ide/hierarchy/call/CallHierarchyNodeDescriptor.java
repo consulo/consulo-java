@@ -15,6 +15,13 @@
  */
 package com.intellij.java.impl.ide.hierarchy.call;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import java.util.concurrent.CompletableFuture;
+import consulo.ui.UIAccess;
+import consulo.navigation.NavigationRunner;
 import com.intellij.java.impl.ide.hierarchy.JavaHierarchyUtil;
 import com.intellij.java.language.impl.psi.presentation.java.ClassPresentationUtil;
 import com.intellij.java.language.psi.PsiClass;
@@ -208,33 +215,54 @@ public final class CallHierarchyNodeDescriptor extends HierarchyNodeDescriptor i
     }
 
     @Override
-    @RequiredReadAction
-    public void navigate(boolean requestFocus) {
+    public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
         if (!myNavigateToReference) {
-            PsiElement element = getPsiElement();
-            if (element instanceof Navigatable navigatable && navigatable.canNavigate()) {
-                navigatable.navigate(requestFocus);
-            }
+            return Navigatable.navigationTo(request -> {
+                PsiElement element = getPsiElement();
+                if (element instanceof Navigatable navigatable && navigatable.calcNavigateOptions().canNavigate()) {
+                    return navigatable;
+                }
+                return null;
+            });
+        }
+        return Navigatable.uiNavigation(this::navigateToReference);
+    }
+
+    @RequiredUIAccess
+    private void navigateToReference(NavigationRequest request) {
+        if (myReferences.isEmpty()) {
             return;
         }
-
         PsiReference firstReference = myReferences.get(0);
         PsiElement element = firstReference.getElement();
         if (element == null) {
             return;
         }
         PsiElement callElement = element.getParent();
-        if (callElement instanceof Navigatable navigatable && navigatable.canNavigate()) {
-            navigatable.navigate(requestFocus);
+        CompletableFuture<?> opened;
+        if (callElement instanceof Navigatable navigatable && navigatable.calcNavigateOptions().canNavigate()) {
+            opened = NavigationRunner.navigate(navigatable, request);
         }
         else {
             PsiFile psiFile = callElement.getContainingFile();
             if (psiFile == null || psiFile.getVirtualFile() == null) {
                 return;
             }
-            FileEditorManager.getInstance(getProject()).openFile(psiFile.getVirtualFile(), requestFocus);
+            opened = FileEditorManager.getInstance(getProject()).openFileAsync(psiFile.getVirtualFile(), request.requestFocus());
         }
 
+        UIAccess uiAccess = UIAccess.current();
+        // the editor is not available at once, the calls are highlighted when it is opened
+        opened.whenCompleteAsync((result, error) -> {
+            if (error != null || getProject().isDisposed() || !callElement.isValid()) {
+                return;
+            }
+            highlightReferences(callElement);
+        }, uiAccess);
+    }
+
+    @RequiredUIAccess
+    private void highlightReferences(PsiElement callElement) {
         Editor editor = PsiUtilBase.findEditor(callElement);
 
         if (editor != null) {
@@ -263,31 +291,25 @@ public final class CallHierarchyNodeDescriptor extends HierarchyNodeDescriptor i
 
     @Override
     @RequiredReadAction
-    public boolean canNavigate() {
+    public NavigateOptions calcNavigateOptions() {
         if (!myNavigateToReference) {
             PsiElement element = getPsiElement();
-            return element instanceof Navigatable navigatable && navigatable.canNavigate();
+            return element instanceof Navigatable navigatable ? NavigateOptions.of(navigatable.calcNavigateOptions().canNavigate()) : NavigateOptions.NONE;
         }
         if (myReferences.isEmpty()) {
-            return false;
+            return NavigateOptions.NONE;
         }
         PsiReference firstReference = myReferences.get(0);
         PsiElement callElement = firstReference.getElement().getParent();
         if (callElement == null || !callElement.isValid()) {
-            return false;
+            return NavigateOptions.NONE;
         }
-        if (!(callElement instanceof Navigatable navigatable && navigatable.canNavigate())) {
+        if (!(callElement instanceof Navigatable navigatable && navigatable.calcNavigateOptions().canNavigate())) {
             PsiFile psiFile = callElement.getContainingFile();
             if (psiFile == null) {
-                return false;
+                return NavigateOptions.NONE;
             }
         }
-        return true;
-    }
-
-    @Override
-    @RequiredReadAction
-    public boolean canNavigateToSource() {
-        return canNavigate();
+        return NavigateOptions.SOURCE;
     }
 }

@@ -15,6 +15,11 @@
  */
 package com.intellij.java.impl.usages.impl.rules;
 
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.navigation.NavigationResult;
+import consulo.navigation.NavigationRequest;
+import consulo.navigation.NavigateOptions;
+import consulo.navigation.Navigatable;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaFile;
 import com.intellij.java.language.psi.PsiMethod;
@@ -156,23 +161,14 @@ public class MethodGroupingRule implements UsageGroupingRule {
         }
 
         @Override
-        @RequiredReadAction
-        public void navigate(boolean focus) throws UnsupportedOperationException {
-            if (canNavigate()) {
-                getMethod().navigate(focus);
-            }
+        public Coroutine<NavigationRequest, NavigationResult> navigateAsync() {
+            return Navigatable.navigationTo(request -> isValid() ? getMethod() : null);
         }
 
         @Override
         @RequiredReadAction
-        public boolean canNavigate() {
-            return isValid();
-        }
-
-        @Override
-        @RequiredReadAction
-        public boolean canNavigateToSource() {
-            return canNavigate();
+        public NavigateOptions calcNavigateOptions() {
+            return NavigateOptions.of(isValid());
         }
 
         @Override

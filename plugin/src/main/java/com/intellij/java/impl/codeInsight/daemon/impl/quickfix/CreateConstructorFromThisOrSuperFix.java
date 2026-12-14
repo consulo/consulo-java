@@ -112,37 +112,35 @@ public abstract class CreateConstructorFromThisOrSuperFix extends CreateFromUsag
             rangeMarker.dispose();
 
             Template template = templateBuilder.buildTemplate();
-            final Editor editor = positionCursor(project, targetClass.getContainingFile(), targetClass);
-            if (editor == null) {
-                return;
-            }
             TextRange textRange = constructor.getTextRange();
             final PsiFile file = targetClass.getContainingFile();
-            editor.getDocument().deleteString(textRange.getStartOffset(), textRange.getEndOffset());
-            editor.getCaretModel().moveToOffset(textRange.getStartOffset());
+            positionCursor(project, targetClass.getContainingFile(), targetClass, editor -> {
+                editor.getDocument().deleteString(textRange.getStartOffset(), textRange.getEndOffset());
+                editor.getCaretModel().moveToOffset(textRange.getStartOffset());
 
 
-            startTemplate(editor, template, project, new TemplateEditingAdapter() {
-                @Override
-                public void templateFinished(Template template, boolean brokenOff) {
-                    ApplicationManager.getApplication().runWriteAction(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
-                                int offset = editor.getCaretModel().getOffset();
-                                PsiMethod constructor = PsiTreeUtil.findElementOfClassAtOffset(file, offset, PsiMethod.class, false);
-                                CreateFromUsageUtils.setupMethodBody(constructor);
-                                CreateFromUsageUtils.setupEditor(constructor, editor);
+                startTemplate(editor, template, project, new TemplateEditingAdapter() {
+                    @Override
+                    public void templateFinished(Template template, boolean brokenOff) {
+                        ApplicationManager.getApplication().runWriteAction(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
+                                    int offset = editor.getCaretModel().getOffset();
+                                    PsiMethod constructor = PsiTreeUtil.findElementOfClassAtOffset(file, offset, PsiMethod.class, false);
+                                    CreateFromUsageUtils.setupMethodBody(constructor);
+                                    CreateFromUsageUtils.setupEditor(constructor, editor);
 
-                                LanguageUndoUtil.markPsiFileForUndo(callSite);
+                                    LanguageUndoUtil.markPsiFileForUndo(callSite);
+                                }
+                                catch (IncorrectOperationException e) {
+                                    LOG.error(e);
+                                }
                             }
-                            catch (IncorrectOperationException e) {
-                                LOG.error(e);
-                            }
-                        }
-                    });
-                }
+                        });
+                    }
+                });
             });
         }
         catch (IncorrectOperationException e) {
