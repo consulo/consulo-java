@@ -1,0 +1,2 @@
+120:128 Condition f1 == f1 is always false
+353:361 Condition f2 == f2 is always false

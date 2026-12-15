@@ -1,2 +1,2 @@
 517:540 Condition identifier.user == null is always true when reached
-733:739 Method invocation equals may produce NullPointerException
+659:692 Condition identifier.requestorClass == null is always true when reached

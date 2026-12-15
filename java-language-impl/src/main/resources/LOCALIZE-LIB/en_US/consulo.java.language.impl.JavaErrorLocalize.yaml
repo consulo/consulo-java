@@ -162,6 +162,8 @@ public.class.should.be.named.after.file:
     text: Class ''{0}'' is public, should be declared in a file named ''{0}.java''
 qualified.enum.constant.in.switch:
     text: An enum switch case label must be the unqualified name of an enumeration constant
+qualified.enum.constant.in.switch.remove.fix:
+    text: Remove qualifier
 resource.variable.must.be.final:
     text: Variable used as a try-with-resources resource should be final or effectively final
 safevararg.annotation.cannot.be.applied.for.record.component:

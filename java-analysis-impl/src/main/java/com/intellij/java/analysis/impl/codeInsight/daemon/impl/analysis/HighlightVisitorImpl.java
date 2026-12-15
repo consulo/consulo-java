@@ -2051,17 +2051,16 @@ public class HighlightVisitorImpl extends JavaElementVisitor implements Highligh
         checkSwitchBlock(statement);
     }
 
+    @Override
+    @RequiredReadAction
+    public void visitSwitchExpression(PsiSwitchExpression expression) {
+        super.visitSwitchExpression(expression);
+        checkSwitchBlock(expression);
+    }
+
     @RequiredReadAction
     private void checkSwitchBlock(PsiSwitchBlock switchBlock) {
-        if (!myHolder.hasErrorResults()) {
-            add(HighlightUtil.checkSwitchBlockStatements(switchBlock, myLanguageLevel, myFile));
-        }
-        if (!myHolder.hasErrorResults()) {
-            myHolder.add(HighlightUtil.checkSwitchSelectorType(switchBlock, myLanguageLevel));
-        }
-        if (!myHolder.hasErrorResults()) {
-            myHolder.addAll(HighlightUtil.checkSwitchLabelValues(switchBlock));
-        }
+        new SwitchChecker(myLanguageLevel, myFile, this::add, myHolder::hasErrorResults).checkSwitchBlock(switchBlock);
     }
 
     @Override

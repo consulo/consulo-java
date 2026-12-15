@@ -1,0 +1,2 @@
+143:149 Casting left to String will produce ClassCastException for any non-null value
+227:233 Casting right to String will produce ClassCastException for any non-null value

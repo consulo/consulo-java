@@ -95,7 +95,7 @@ PsiClass innerMostClass = PsiTreeUtil.getParentOfType(refExpression, PsiClass.cl
      * @return true if this type of switch selector is a type of enhanced switch selector;
      * false if it's a classic (Java 7) switch selector type.
      */
-    private static boolean isEnhancedSelectorType(PsiType type) {
+    public static boolean isEnhancedSelectorType(PsiType type) {
         PsiPrimitiveType unboxedType = PsiPrimitiveType.getOptionallyUnboxedType(type);
         if (unboxedType != null &&
             (unboxedType.equals(PsiTypes.booleanType()) ||

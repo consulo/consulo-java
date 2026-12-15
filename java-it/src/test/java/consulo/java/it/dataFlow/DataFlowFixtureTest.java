@@ -241,6 +241,8 @@ public class DataFlowFixtureTest {
             assertThat(java).as("java extension").isNotNull();
             java.setEnabled(true);
             java.getInheritableSdk().set(null, jdk);
+            // only the module settings UI adds the entry of the extension SDK, without it the JDK is not in the classpath
+            rootModel.addModuleExtensionSdkEntry(java);
             rootModel.commit();
         });
 

@@ -1,0 +1,2 @@
+184:231 Result of other.myRootPath.startsWith(request.myRootPath) is always 'true'
+282:325 Condition request.myRootPath.equals(other.myRootPath) is always true when reached

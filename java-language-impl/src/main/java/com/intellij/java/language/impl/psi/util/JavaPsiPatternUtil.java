@@ -269,6 +269,41 @@ public final class JavaPsiPatternUtil {
         return ObjectUtil.tryCast(element, PsiDeconstructionPattern.class);
     }
 
+    public static @Nullable PsiPrimaryPattern getTypedPattern(@Nullable PsiCaseLabelElement element) {
+        if (element instanceof PsiDeconstructionPattern) {
+            return ((PsiDeconstructionPattern) element);
+        }
+        else if (element instanceof PsiTypeTestPattern) {
+            return ((PsiTypeTestPattern) element);
+        }
+        else {
+            return null;
+        }
+    }
+
+    /**
+     * Checks if the pattern declares one or more pattern variables
+     *
+     * @param pattern pattern to check
+     * @return {@code true} if the pattern declares one or more pattern variables, {@code false} otherwise.
+     */
+    @Contract(value = "null -> false", pure = true)
+    public static boolean containsNamedPatternVariable(@Nullable PsiCaseLabelElement pattern) {
+        if (pattern instanceof PsiTypeTestPattern) {
+            PsiPatternVariable variable = ((PsiTypeTestPattern) pattern).getPatternVariable();
+            return variable != null && !variable.isUnnamed();
+        }
+        else if (pattern instanceof PsiDeconstructionPattern) {
+            PsiDeconstructionPattern deconstructionPattern = (PsiDeconstructionPattern) pattern;
+            return deconstructionPattern.getPatternVariable() != null ||
+                ContainerUtil.exists(
+                    deconstructionPattern.getDeconstructionList().getDeconstructionComponents(),
+                    component -> containsNamedPatternVariable(component)
+                );
+        }
+        return false;
+    }
+
     /**
      * 14.30.3 Pattern Totality and Dominance
      */

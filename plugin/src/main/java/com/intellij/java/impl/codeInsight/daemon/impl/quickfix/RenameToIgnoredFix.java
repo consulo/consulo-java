@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.ide.impl.idea.codeInsight.daemon.impl.quickfix.RenameElementFix;
+import consulo.language.editor.refactoring.rename.RenameElementFix;
 import consulo.language.psi.PsiNamedElement;
 
 

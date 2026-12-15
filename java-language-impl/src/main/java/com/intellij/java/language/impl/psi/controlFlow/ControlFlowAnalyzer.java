@@ -5,6 +5,7 @@ import com.intellij.java.language.JavaPsiBundle;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.impl.psi.util.JavaPsiRecordUtil;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.util.ExpressionUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.progress.ProgressManager;
@@ -995,19 +996,36 @@ class ControlFlowAnalyzer extends JavaElementVisitor {
         PsiCodeBlock body = statement.getBody();
         if (body != null) {
             PsiStatement[] statements = body.getStatements();
-            PsiSwitchLabelStatementBase defaultLabel = null;
+            //16.2.9 (for statements) and 16.1.6 (for expressions)
+            //don't use switch selector to determine it
+            boolean needToCreateDefault = statement instanceof PsiSwitchExpression;
             for (PsiStatement aStatement : statements) {
                 ProgressManager.checkCanceled();
-                if (aStatement instanceof PsiSwitchLabelStatementBase) {
-                    if (((PsiSwitchLabelStatementBase)aStatement).isDefaultCase()) {
-                        defaultLabel = (PsiSwitchLabelStatementBase)aStatement;
-                    }
-                    Instruction instruction = new ConditionalGoToInstruction(0, expr);
-                    myCurrentFlow.addInstruction(instruction);
-                    addElementOffsetLater(aStatement, true);
+                if (!(aStatement instanceof PsiSwitchLabelStatementBase)) {
+                    continue;
                 }
+                PsiSwitchLabelStatementBase labelStatement = (PsiSwitchLabelStatementBase) aStatement;
+                if (labelStatement.isDefaultCase() || labelStatement.getGuardExpression() != null) {
+                    needToCreateDefault = true;
+                }
+                PsiCaseLabelElementList labelElementList = labelStatement.getCaseLabelElementList();
+                if (!needToCreateDefault && labelElementList != null) {
+                    for (PsiCaseLabelElement element : labelElementList.getElements()) {
+                        if (element instanceof PsiDefaultCaseLabelElement ||
+                            element instanceof PsiPattern ||
+                            ExpressionUtil.isNullLiteral(element) ||
+                            element instanceof PsiExpression && isEnhancedCaseType(((PsiExpression) element).getType())) {
+                            needToCreateDefault = true;
+                            break;
+                        }
+                    }
+                }
+
+                Instruction instruction = new ConditionalGoToInstruction(0, expr);
+                myCurrentFlow.addInstruction(instruction);
+                addElementOffsetLater(aStatement, true);
             }
-            if (defaultLabel == null) {
+            if (!needToCreateDefault) {
                 Instruction instruction = new GoToInstruction(0);
                 myCurrentFlow.addInstruction(instruction);
                 addElementOffsetLater(body, false);
@@ -1017,6 +1035,23 @@ class ControlFlowAnalyzer extends JavaElementVisitor {
         }
 
         finishElement(statement);
+    }
+
+    /**
+     * Checks if the given type is suitable for enhanced switch case labels.
+     * This method shouldn't trigger selector type check
+     *
+     * @param type the type to check
+     * @return true if the type is suitable for enhanced switch case labels, false otherwise
+     */
+    private boolean isEnhancedCaseType(@Nullable PsiType type) {
+        if (type == null) {
+            return false;
+        }
+        if (PsiPrimitiveType.getUnboxedType(type) != null) {
+            return true;
+        }
+        return ExpressionUtil.isEnhancedSelectorType(type);
     }
 
     @Override

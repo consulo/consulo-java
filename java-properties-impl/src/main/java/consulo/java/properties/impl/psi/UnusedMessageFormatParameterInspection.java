@@ -22,7 +22,7 @@ import com.intellij.lang.properties.psi.PropertiesFile;
 import com.intellij.lang.properties.psi.Property;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.ide.impl.idea.codeInsight.daemon.impl.quickfix.RenameElementFix;
+import consulo.language.editor.refactoring.rename.RenameElementFix;
 import consulo.language.Language;
 import consulo.language.ast.ASTNode;
 import consulo.language.editor.inspection.LocalQuickFix;
