@@ -37,8 +37,6 @@ import consulo.application.progress.ProgressIndicator;
 import consulo.application.util.ConcurrentFactoryMap;
 import consulo.codeEditor.CodeInsightColors;
 import consulo.component.ProcessCanceledException;
-import consulo.disposer.Disposable;
-import consulo.disposer.Disposer;
 import consulo.document.Document;
 import consulo.java.language.impl.localize.JavaErrorLocalize;
 import consulo.language.Language;
@@ -89,35 +87,6 @@ public class PostHighlightingVisitor {
     private final UnusedDeclarationInspectionState myDeadCodeState;
 
     private final HighlightInfoType myUnusedImportHighlightType;
-
-    private void optimizeImportsOnTheFlyLater(ProgressIndicator progress) {
-        if ((myHasRedundantImports || myHasMissortedImports) && !progress.isCanceled()) {
-            // schedule optimise action at the time of session disposal, which is after all applyInformation() calls
-            Disposable invokeFixLater = () -> {
-                // later because should invoke when highlighting is finished
-                myProject.getUIAccess().give(() -> {
-                    if (!myFile.isValid() || !myFile.isWritable()) {
-                        return;
-                    }
-                    IntentionAction optimizeImportsFix = QuickFixFactory.getInstance().createOptimizeImportsFix(true);
-                    if (optimizeImportsFix.isAvailable(myProject, null, myFile)) {
-                        optimizeImportsFix.invoke(myProject, null, myFile);
-                    }
-                });
-            };
-            try {
-                Disposer.register((Disposable) progress, invokeFixLater);
-            }
-            catch (Exception ignored) {
-                // suppress "parent already has been disposed" exception here
-            }
-            if (progress.isCanceled()) {
-                Disposer.dispose(invokeFixLater);
-                Disposer.dispose((Disposable) progress);
-                progress.checkCanceled();
-            }
-        }
-    }
 
     @RequiredReadAction
     public PostHighlightingVisitor(
@@ -213,7 +182,10 @@ public class PostHighlightingVisitor {
             fileStatusMap.setErrorFoundFlag(myProject, myDocument, true);
         }
 
-        optimizeImportsOnTheFlyLater(progress);
+        if (myHasRedundantImports || myHasMissortedImports) {
+            IntentionAction fix = QuickFixFactory.getInstance().createOptimizeImportsFix(true);
+            OptimizeImportRestarter.getInstance(myProject).scheduleOnDaemonFinish(myFile, fix);
+        }
     }
 
     private boolean isUnusedImportEnabled(HighlightDisplayKey unusedImportKey) {
