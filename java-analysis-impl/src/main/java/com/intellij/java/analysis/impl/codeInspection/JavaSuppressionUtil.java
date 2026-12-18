@@ -78,7 +78,10 @@ public class JavaSuppressionUtil {
     if (modifierList == null) {
       return Collections.emptyList();
     }
-    PsiModifierListOwner owner = (PsiModifierListOwner) modifierList.getParent();
+    // a modifier list of another language can be detached from its owner (e.g. an empty one created in a dummy file)
+    if (!(modifierList.getParent() instanceof PsiModifierListOwner owner)) {
+      return Collections.emptyList();
+    }
     PsiAnnotation annotation = AnnotationUtil.findAnnotation(owner, SUPPRESS_INSPECTIONS_ANNOTATION_NAME);
     if (annotation == null) {
       return Collections.emptyList();
