@@ -234,9 +234,9 @@ public class MoveClassesOrPackagesToNewDirectoryDialog extends DialogWrapper {
                                         ? factory.createSourceFolderPreservingMoveDestination(aPackage.getQualifiedName())
                                         : factory.createSourceRootMoveDestination(aPackage.getQualifiedName(), sourceRoot);
 
-    MoveClassesOrPackagesProcessor processor = new MoveClassesOrPackagesProcessor(myDirectory.getProject(), myElementsToMove, destination,
-                                                                                  searchInComments, searchForTextOccurences,
-                                                                                  myMoveCallback);
+    MoveClassesOrPackagesProcessor processor = createMoveClassesOrPackagesProcessor(myDirectory.getProject(), myElementsToMove, destination,
+                                                                                    searchInComments, searchForTextOccurences,
+                                                                                    myMoveCallback);
     if (processor.verifyValidPackageName()) {
       processor.setPrepareSuccessfulSwingThreadCallback(new Runnable() {
         @Override
@@ -247,7 +247,16 @@ public class MoveClassesOrPackagesToNewDirectoryDialog extends DialogWrapper {
       processor.run();
     }
   }
+
+  //for scala plugin
+  protected MoveClassesOrPackagesProcessor createMoveClassesOrPackagesProcessor(
+    Project project,
+    PsiElement[] elements,
+    MoveDestination moveDestination,
+    boolean searchInComments,
+    boolean searchInNonJavaFiles,
+    MoveCallback moveCallback
+  ) {
+    return new MoveClassesOrPackagesProcessor(project, elements, moveDestination, searchInComments, searchInNonJavaFiles, moveCallback);
+  }
 }
-
-
-
