@@ -94,10 +94,6 @@ public class JavaFindUsagesHandler extends FindUsagesHandler {
         myFactory = factory;
     }
 
-    @Override
-    public boolean supportConsuloUI() {
-        return true;
-    }
 
     @Override
     @RequiredUIAccess
@@ -392,7 +388,7 @@ public class JavaFindUsagesHandler extends FindUsagesHandler {
     }
 
     @Override
-    protected boolean isSearchForTextOccurencesAvailable(PsiElement psiElement, boolean isSingleFile) {
+    protected boolean isSearchForTextOccurrencesAvailable(PsiElement psiElement, boolean isSingleFile) {
         return !isSingleFile && new JavaNonCodeSearchElementDescriptionProvider()
             .getElementDescription(psiElement, NonCodeSearchDescriptionLocation.NON_JAVA) != null;
     }
