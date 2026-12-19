@@ -36,7 +36,7 @@ import consulo.util.dataholder.KeyWithDefaultValue;
 public class ShortenFQNamesProcessor implements TemplateOptionalProcessor {
     private static final Logger LOG = Logger.getInstance(ShortenFQNamesProcessor.class);
 
-    public static final KeyWithDefaultValue<Boolean> KEY = Template.SHORTEN_LONG_NAMES;
+    public static final KeyWithDefaultValue<Boolean> KEY = KeyWithDefaultValue.create("java-shorted-fq-names", true);
 
     @Override
     public KeyWithDefaultValue<Boolean> getKey() {
