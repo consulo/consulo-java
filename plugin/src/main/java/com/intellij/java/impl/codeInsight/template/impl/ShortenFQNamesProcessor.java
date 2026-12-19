@@ -21,6 +21,7 @@ import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.document.RangeMarker;
 import consulo.language.editor.localize.CodeInsightLocalize;
+import consulo.language.editor.refactoring.rename.inplace.InplaceRefactoring;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateOptionalProcessor;
 import consulo.language.editor.util.PsiUtilBase;
@@ -49,6 +50,9 @@ public class ShortenFQNamesProcessor implements TemplateOptionalProcessor {
                             Document document,
                             RangeMarker templateRange,
                             Editor editor) {
+        if (InplaceRefactoring.getActiveInplaceRenamer(editor) != null) {
+            return;
+        }
         try {
             PsiDocumentManager.getInstance(project).commitDocument(document);
             JavaCodeStyleManager javaStyle = JavaCodeStyleManager.getInstance(project);
