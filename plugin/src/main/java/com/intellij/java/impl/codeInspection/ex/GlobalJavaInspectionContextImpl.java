@@ -50,7 +50,11 @@ import consulo.language.editor.inspection.GlobalInspectionContext;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.inspection.reference.RefElement;
 import consulo.language.editor.inspection.reference.RefManager;
-import consulo.language.editor.inspection.scheme.*;
+import consulo.language.editor.inspection.scheme.GlobalInspectionToolWrapper;
+import consulo.language.editor.inspection.scheme.InspectionManager;
+import consulo.language.editor.inspection.scheme.InspectionToolWrapper;
+import consulo.language.editor.inspection.scheme.JobDescriptor;
+import consulo.language.editor.inspection.scheme.Tools;
 import consulo.language.editor.scope.AnalysisScope;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -74,10 +78,14 @@ import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.awt.Messages;
 import consulo.ui.ex.awt.UIUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.virtualFileSystem.VirtualFile;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext {
@@ -378,7 +386,7 @@ public class GlobalJavaInspectionContextImpl extends GlobalJavaInspectionContext
 
     @RequiredReadAction
     private static PsiElement dereferenceInReadAction(SmartPsiElementPointer sortedID) {
-        return ReadAction.compute((ThrowableSupplier<PsiElement, RuntimeException>) sortedID::getElement);
+        return ReadAction.compute((ThrowingSupplier<PsiElement, RuntimeException>) sortedID::getElement);
     }
 
     private static <Member extends PsiMember, P extends Predicate<Member>>

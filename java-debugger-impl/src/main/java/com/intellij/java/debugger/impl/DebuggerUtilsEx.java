@@ -25,10 +25,19 @@ import com.intellij.java.debugger.SourcePosition;
 import com.intellij.java.debugger.engine.DebugProcess;
 import com.intellij.java.debugger.engine.DebuggerUtils;
 import com.intellij.java.debugger.engine.SourcePositionHighlighter;
-import com.intellij.java.debugger.engine.evaluation.*;
+import com.intellij.java.debugger.engine.evaluation.CodeFragmentFactory;
+import com.intellij.java.debugger.engine.evaluation.CodeFragmentKind;
+import com.intellij.java.debugger.engine.evaluation.EvaluateException;
+import com.intellij.java.debugger.engine.evaluation.EvaluateExceptionUtil;
+import com.intellij.java.debugger.engine.evaluation.EvaluationContext;
+import com.intellij.java.debugger.engine.evaluation.TextWithImports;
 import com.intellij.java.debugger.engine.evaluation.expression.EvaluatorBuilder;
 import com.intellij.java.debugger.engine.evaluation.expression.ExpressionEvaluator;
-import com.intellij.java.debugger.impl.engine.*;
+import com.intellij.java.debugger.impl.engine.DebugProcessImpl;
+import com.intellij.java.debugger.impl.engine.DebuggerManagerThreadImpl;
+import com.intellij.java.debugger.impl.engine.JVMNameUtil;
+import com.intellij.java.debugger.impl.engine.JavaDebugProcess;
+import com.intellij.java.debugger.impl.engine.SuspendContextImpl;
 import com.intellij.java.debugger.impl.engine.evaluation.CodeFragmentFactoryContextWrapper;
 import com.intellij.java.debugger.impl.engine.evaluation.DefaultCodeFragmentFactory;
 import com.intellij.java.debugger.impl.engine.evaluation.EvaluationContextImpl;
@@ -57,7 +66,11 @@ import consulo.disposer.Disposer;
 import consulo.document.Document;
 import consulo.document.util.DocumentUtil;
 import consulo.document.util.TextRange;
-import consulo.execution.debug.*;
+import consulo.execution.debug.XDebugSession;
+import consulo.execution.debug.XDebuggerManager;
+import consulo.execution.debug.XSourcePosition;
+import consulo.execution.debug.XSourcePositionFactory;
+import consulo.execution.debug.XSourcePositionWithHighlighter;
 import consulo.execution.debug.frame.XValueNode;
 import consulo.execution.ui.RunContentManager;
 import consulo.execution.ui.console.ConsoleView;
@@ -72,7 +85,12 @@ import consulo.internal.com.sun.jdi.event.Event;
 import consulo.internal.com.sun.jdi.event.EventSet;
 import consulo.internal.com.sun.tools.jdi.LocationImpl;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
-import consulo.language.psi.*;
+import consulo.language.psi.PsiDocumentManager;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiElementVisitor;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiManager;
+import consulo.language.psi.SyntaxTraverser;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -89,7 +107,7 @@ import consulo.util.dataholder.Key;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.util.xml.serializer.DefaultJDOMExternalizer;
 import consulo.util.xml.serializer.InvalidDataException;
 import consulo.util.xml.serializer.JDOMExternalizable;
@@ -817,14 +835,14 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
     }
 
     protected static <R, T> R processCollectibleValue(
-        ThrowableSupplier<? extends T, ? extends EvaluateException> valueSupplier,
+        ThrowingSupplier<? extends T, ? extends EvaluateException> valueSupplier,
         Function<? super T, ? extends R> processor,
         SuspendContextImpl suspendContext
     ) throws EvaluateException {
         int retries = 3;
         while (true) {
             try {
-                T result = valueSupplier.get();
+                T result = valueSupplier.getWithException();
                 return processor.apply(result);
             }
             catch (ObjectCollectedException oce) {
@@ -846,7 +864,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
     }
 
     private static <R, T> R suspendAllAndEvaluate(
-        ThrowableSupplier<? extends T, ? extends EvaluateException> valueSupplier,
+        ThrowingSupplier<? extends T, ? extends EvaluateException> valueSupplier,
         Function<? super T, ? extends R> processor,
         VirtualMachineProxyImpl virtualMachineProxy
     ) throws EvaluateException {
@@ -855,7 +873,7 @@ public abstract class DebuggerUtilsEx extends DebuggerUtils {
         }
         virtualMachineProxy.suspend();
         try {
-            return processor.apply(valueSupplier.get());
+            return processor.apply(valueSupplier.getWithException());
         }
         finally {
             virtualMachineProxy.resume();

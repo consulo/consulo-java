@@ -35,7 +35,11 @@ import com.intellij.java.debugger.impl.ui.tree.DebuggerTreeNode;
 import com.intellij.java.debugger.impl.ui.tree.render.BatchEvaluator;
 import com.intellij.java.debugger.impl.ui.tree.render.NodeRenderer;
 import com.intellij.java.language.impl.psi.impl.PsiJavaParserFacadeImpl;
-import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.JavaPsiFacade;
+import com.intellij.java.language.psi.PsiClass;
+import com.intellij.java.language.psi.PsiExpression;
+import com.intellij.java.language.psi.PsiPrimitiveType;
+import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.util.TreeClassChooser;
 import com.intellij.java.language.util.TreeClassChooserFactory;
 import consulo.annotation.access.RequiredReadAction;
@@ -44,7 +48,14 @@ import consulo.component.ProcessCanceledException;
 import consulo.dataContext.DataContext;
 import consulo.execution.debug.breakpoint.XExpression;
 import consulo.execution.debug.breakpoint.XExpressionState;
-import consulo.internal.com.sun.jdi.*;
+import consulo.internal.com.sun.jdi.ClassType;
+import consulo.internal.com.sun.jdi.InterfaceType;
+import consulo.internal.com.sun.jdi.InternalException;
+import consulo.internal.com.sun.jdi.ObjectCollectedException;
+import consulo.internal.com.sun.jdi.ReferenceType;
+import consulo.internal.com.sun.jdi.Type;
+import consulo.internal.com.sun.jdi.VMDisconnectedException;
+import consulo.internal.com.sun.jdi.Value;
 import consulo.internal.com.sun.jdi.connect.spi.TransportService;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
@@ -57,7 +68,7 @@ import consulo.util.dataholder.Key;
 import consulo.util.io.NetUtil;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.util.xml.serializer.JDOMExternalizerUtil;
 import consulo.util.xml.serializer.SkipDefaultValuesSerializationFilters;
 import consulo.util.xml.serializer.XmlSerializer;
@@ -233,7 +244,7 @@ public class DebuggerUtilsImpl extends DebuggerUtilsEx {
 
     @Override
     public <R, T> R processCollectibleValue(
-        ThrowableSupplier<? extends T, ? extends EvaluateException> valueSupplier,
+        ThrowingSupplier<? extends T, ? extends EvaluateException> valueSupplier,
         Function<? super T, ? extends R> processor,
         EvaluationContext evaluationContext
     ) throws EvaluateException {
@@ -272,14 +283,14 @@ public class DebuggerUtilsImpl extends DebuggerUtilsEx {
         action.accept(wrapIntoThrowable ? new Throwable(e) : e);
     }
 
-    public static <T, E extends Exception> T suppressExceptions(ThrowableSupplier<T, E> supplier, T defaultValue) throws E {
+    public static <T, E extends Exception> T suppressExceptions(ThrowingSupplier<T, E> supplier, T defaultValue) throws E {
         return suppressExceptions(supplier, defaultValue, true, null);
     }
 
     public static <T, E extends Exception>
-    T suppressExceptions(ThrowableSupplier<T, E> supplier, T defaultValue, boolean ignorePCE, Class<E> rethrow) throws E {
+    T suppressExceptions(ThrowingSupplier<T, E> supplier, T defaultValue, boolean ignorePCE, Class<E> rethrow) throws E {
         try {
-            return supplier.get();
+            return supplier.getWithException();
         }
         catch (ProcessCanceledException e) {
             if (!ignorePCE) {

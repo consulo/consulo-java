@@ -4,22 +4,38 @@ package com.intellij.java.debugger.impl.jdi;
 import com.intellij.java.debugger.engine.DebuggerUtils;
 import com.intellij.java.debugger.engine.jdi.VirtualMachineProxy;
 import com.intellij.java.debugger.impl.DebuggerUtilsEx;
-import consulo.util.lang.ref.Ref;
-import consulo.util.io.BufferExposingByteArrayOutputStream;
+import consulo.internal.com.sun.jdi.ClassType;
+import consulo.internal.com.sun.jdi.InterfaceType;
+import consulo.internal.com.sun.jdi.Location;
+import consulo.internal.com.sun.jdi.Method;
+import consulo.internal.com.sun.jdi.ReferenceType;
+import consulo.internal.org.objectweb.asm.Attribute;
+import consulo.internal.org.objectweb.asm.ClassReader;
+import consulo.internal.org.objectweb.asm.ClassVisitor;
+import consulo.internal.org.objectweb.asm.ClassWriter;
+import consulo.internal.org.objectweb.asm.Label;
+import consulo.internal.org.objectweb.asm.MethodVisitor;
+import consulo.internal.org.objectweb.asm.Opcodes;
+import consulo.internal.org.objectweb.asm.Type;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.lang.function.ThrowableConsumer;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.MultiMap;
-import consulo.internal.com.sun.jdi.*;
-import consulo.internal.org.objectweb.asm.Type;
-import consulo.internal.org.objectweb.asm.*;
+import consulo.util.io.BufferExposingByteArrayOutputStream;
+import consulo.util.lang.function.ThrowingConsumer;
+import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * @author egor
@@ -102,7 +118,7 @@ public class MethodBytecodeUtil
 		}, 0);
 	}
 
-	private static Attribute createAttribute(String name, ThrowableConsumer<DataOutputStream, IOException> generator)
+	private static Attribute createAttribute(String name, ThrowingConsumer<DataOutputStream, IOException> generator)
 	{
 		BufferExposingByteArrayOutputStream bytes = new BufferExposingByteArrayOutputStream();
 		int start, end;
@@ -111,7 +127,7 @@ public class MethodBytecodeUtil
 		{
 			writeClassHeader(dos, 0, ArrayUtil.EMPTY_BYTE_ARRAY);
 			start = dos.size();
-			generator.consume(dos);
+			generator.acceptWithException(dos);
 			end = dos.size();
 		}
 		catch(IOException e)
@@ -245,7 +261,7 @@ public class MethodBytecodeUtil
 	@Nullable
 	public static Method getLambdaMethod(ReferenceType clsType, VirtualMachineProxy vm)
 	{
-		Ref<Method> methodRef = Ref.create();
+		SimpleReference<Method> methodRef = SimpleReference.create();
 		if(DebuggerUtilsEx.isLambdaClassName(clsType.name()))
 		{
 			List<Method> applicableMethods = ContainerUtil.filter(clsType.methods(), m -> m.isPublic() && !m.isBridge());
@@ -275,7 +291,7 @@ public class MethodBytecodeUtil
 	@Nullable
 	public static Method getBridgeTargetMethod(Method method, VirtualMachineProxy vm)
 	{
-		Ref<Method> methodRef = Ref.create();
+		SimpleReference<Method> methodRef = SimpleReference.create();
 		if(method.isBridge())
 		{
 			visit(method, new MethodVisitor(Opcodes.API_VERSION)

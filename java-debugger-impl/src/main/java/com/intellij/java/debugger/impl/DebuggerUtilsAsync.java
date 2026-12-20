@@ -15,8 +15,8 @@ import consulo.internal.com.sun.jdi.request.EventRequest;
 import consulo.internal.com.sun.jdi.request.EventRequestManager;
 import consulo.internal.com.sun.tools.jdi.*;
 import consulo.logging.Logger;
-import consulo.util.lang.function.ThrowableRunnable;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingRunnable;
+import consulo.util.lang.function.ThrowingSupplier;
 import one.util.streamex.StreamEx;
 import org.jspecify.annotations.Nullable;
 
@@ -615,18 +615,18 @@ public final class DebuggerUtilsAsync {
         return null;
     }
 
-    public static <T, E extends Exception> CompletableFuture<T> toCompletableFuture(ThrowableSupplier<? extends T, E> provider) {
+    public static <T, E extends Exception> CompletableFuture<T> toCompletableFuture(ThrowingSupplier<? extends T, E> provider) {
         try {
-            return completedFuture(provider.get());
+            return completedFuture(provider.getWithException());
         }
         catch (Exception e) {
             return CompletableFuture.failedFuture(e);
         }
     }
 
-    public static <E extends Exception> CompletableFuture<Void> toCompletableFuture(ThrowableRunnable<E> provider) {
+    public static <E extends Exception> CompletableFuture<Void> toCompletableFuture(ThrowingRunnable<E> provider) {
         try {
-            provider.run();
+            provider.runWithException();
             return completedFuture(null);
         }
         catch (Exception e) {
