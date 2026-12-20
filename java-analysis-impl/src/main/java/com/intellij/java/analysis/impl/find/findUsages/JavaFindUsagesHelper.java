@@ -50,7 +50,7 @@ import consulo.logging.Logger;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.Comparing;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.xml.language.psi.XmlAttributeValue;
 import org.jspecify.annotations.Nullable;
 
@@ -318,17 +318,13 @@ public class JavaFindUsagesHelper {
     }
 
     private static void addClassesInPackage(PsiPackage aPackage, boolean includeSubpackages, List<PsiClass> array) {
-        PsiDirectory[] dirs = AccessRule.read((ThrowableSupplier<PsiDirectory[], RuntimeException>)aPackage::getDirectories);
+        PsiDirectory[] dirs = AccessRule.read((ThrowingSupplier<PsiDirectory[], RuntimeException>) aPackage::getDirectories);
         for (PsiDirectory dir : dirs) {
             addClassesInDirectory(dir, includeSubpackages, array);
         }
     }
 
-    private static void addClassesInDirectory(
-        PsiDirectory dir,
-        boolean includeSubdirs,
-        List<PsiClass> array
-    ) {
+    private static void addClassesInDirectory(PsiDirectory dir, boolean includeSubdirs, List<PsiClass> array) {
         Application.get().runReadAction(() -> {
             PsiClass[] classes = JavaDirectoryService.getInstance().getClasses(dir);
             ContainerUtil.addAll(array, classes);
@@ -407,15 +403,14 @@ public class JavaFindUsagesHelper {
                 PsiField field = fields[i];
                 // filter hidden fields
                 int finalI = i;
-                ThrowableSupplier<PsiClass, RuntimeException> action = () -> {
+                PsiClass fieldClass = AccessRule.read(() -> {
                     for (int j = 0; j < finalI; j++) {
                         if (Comparing.strEqual(field.getName(), fields[j].getName())) {
                             return null;
                         }
                     }
                     return field.getContainingClass();
-                };
-                PsiClass fieldClass = AccessRule.read(action);
+                });
                 if (fieldClass == null) {
                     continue;
                 }

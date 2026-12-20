@@ -9,7 +9,7 @@ import consulo.platform.PlatformSocket;
 import consulo.process.ProcessHandler;
 import consulo.process.ProcessHandlerFeature;
 import consulo.util.dataholder.Key;
-import consulo.util.lang.function.ThrowableRunnable;
+import consulo.util.lang.function.ThrowingRunnable;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -140,9 +140,9 @@ class ProcessProxyImpl implements ProcessProxy {
     execute(myServerSocket::close);
   }
 
-  private static void execute(ThrowableRunnable<Exception> block) {
+  private static void execute(ThrowingRunnable<Exception> block) {
     try {
-      block.run();
+      block.runWithException();
     } catch (Exception e) {
       Logger.getInstance(ProcessProxy.class).warn(e);
     }

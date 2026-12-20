@@ -18,7 +18,7 @@ package com.intellij.java.execution.impl.testDiscovery;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ServiceAPI;
 import consulo.annotation.component.ServiceImpl;
-import consulo.application.ApplicationManager;
+import consulo.application.Application;
 import consulo.disposer.Disposable;
 import consulo.index.io.data.DataInputOutputUtil;
 import consulo.index.io.data.IOUtil;
@@ -30,19 +30,28 @@ import consulo.util.collection.primitive.ints.IntLists;
 import consulo.util.collection.primitive.ints.IntMaps;
 import consulo.util.collection.primitive.ints.IntObjectMap;
 import consulo.util.io.PathKt;
-import consulo.util.lang.function.ThrowableFunction;
-import org.jspecify.annotations.Nullable;
+import consulo.util.lang.function.ThrowingFunction;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import org.jspecify.annotations.Nullable;
 
-
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
- * @author Maxim.Mossienko on 7/9/2015.
+ * @author Maxim.Mossienko
+ * @since 2015-07-09
  */
 @Singleton
 @ServiceAPI(value = ComponentScope.PROJECT, lazy = false)
@@ -68,11 +77,9 @@ public class TestDiscoveryIndex implements Disposable {
     myRemoteTestRunDataController = new TestDataController(null, true);
 
     if (Files.exists(basePath)) {
-      StartupManager.getInstance(project).registerPostStartupActivity(() -> ApplicationManager.getApplication().executeOnPooledThread(() ->
-                                                                                                                                      {
-                                                                                                                                        myLocalTestRunDataController
-                                                                                                                                          .getHolder(); // proactively init with maybe io costly compact
-                                                                                                                                      }));
+      StartupManager.getInstance(project).registerPostStartupActivity(() -> Application.get().executeOnPooledThread(() -> {
+        myLocalTestRunDataController.getHolder(); // proactively init with maybe io costly compact
+      }));
     }
 
     //{
@@ -125,19 +132,21 @@ public class TestDiscoveryIndex implements Disposable {
   }
 
   public Collection<String> getTestsByMethodName(String classFQName, String methodName) throws IOException {
-    return myLocalTestRunDataController.withTestDataHolder(new ThrowableFunction<TestInfoHolder, Collection<String>, IOException>() {
+    return myLocalTestRunDataController.withTestDataHolder(new ThrowingFunction<TestInfoHolder, Collection<String>, IOException>() {
       @Override
-      public Collection<String> apply(TestInfoHolder localHolder) throws IOException {
+      public Collection<String> applyWithException(TestInfoHolder localHolder) throws IOException {
         IntList remoteList =
-          myRemoteTestRunDataController.withTestDataHolder(remoteHolder -> remoteHolder.myMethodQNameToTestNames.get(TestInfoHolder.createKey(
-            remoteHolder
-              .myClassEnumerator.enumerate(classFQName),
-            remoteHolder.myMethodEnumerator.enumerate(methodName))));
+          myRemoteTestRunDataController.withTestDataHolder(
+            remoteHolder -> remoteHolder.myMethodQNameToTestNames.get(TestInfoHolder.createKey(
+              remoteHolder.myClassEnumerator.enumerate(classFQName),
+              remoteHolder.myMethodEnumerator.enumerate(methodName)
+            ))
+          );
 
-        IntList localList =
-          localHolder.myMethodQNameToTestNames.get(TestInfoHolder.createKey(localHolder.myClassEnumerator.enumerate(classFQName),
-                                                                            localHolder.myMethodEnumerator
-                                                                              .enumerate(methodName)));
+        IntList localList = localHolder.myMethodQNameToTestNames.get(TestInfoHolder.createKey(
+          localHolder.myClassEnumerator.enumerate(classFQName),
+          localHolder.myMethodEnumerator.enumerate(methodName)
+        ));
 
         if (remoteList == null) {
           return testIdsToTestNames(localList, localHolder);
@@ -167,7 +176,7 @@ public class TestDiscoveryIndex implements Disposable {
           return Collections.emptyList();
         }
 
-        ArrayList<String> result = new ArrayList<>(localList.size());
+        List<String> result = new ArrayList<>(localList.size());
         for (int testNameId : localList.toArray()) {
           if (testNameId < 0) {
             int a = 1;
@@ -180,13 +189,10 @@ public class TestDiscoveryIndex implements Disposable {
     });
   }
 
-
-  public Collection<String> getTestModulesByMethodName(String classFQName,
-                                                       String methodName,
-                                                       String prefix) throws IOException {
-    return myLocalTestRunDataController.withTestDataHolder(new ThrowableFunction<TestInfoHolder, Collection<String>, IOException>() {
+  public Collection<String> getTestModulesByMethodName(String classFQName, String methodName, String prefix) throws IOException {
+    return myLocalTestRunDataController.withTestDataHolder(new ThrowingFunction<TestInfoHolder, Collection<String>, IOException>() {
       @Override
-      public Collection<String> apply(TestInfoHolder localHolder) throws IOException {
+      public Collection<String> applyWithException(TestInfoHolder localHolder) throws IOException {
         List<String> modules = getTestModules(localHolder);
         List<String> modulesFromRemote = myRemoteTestRunDataController.withTestDataHolder(this::getTestModules);
         Set<String> modulesSet = new HashSet<>(modules);
@@ -198,9 +204,9 @@ public class TestDiscoveryIndex implements Disposable {
 
       private List<String> getTestModules(TestInfoHolder holder) throws IOException {
         // todo merging with remote
-        IntList list = holder.myTestNameToNearestModule.get(TestInfoHolder.createKey(holder.myClassEnumerator.enumerate(classFQName),
-                                                                                           holder.myMethodEnumerator.enumerate
-                                                                                             (methodName)));
+        IntList list = holder.myTestNameToNearestModule.get(
+            TestInfoHolder.createKey(holder.myClassEnumerator.enumerate(classFQName), holder.myMethodEnumerator.enumerate(methodName))
+        );
         if (list == null) {
           return Collections.emptyList();
         }
@@ -274,14 +280,14 @@ public class TestDiscoveryIndex implements Disposable {
       }
     }
 
-    public <R> R withTestDataHolder(ThrowableFunction<TestInfoHolder, R, IOException> action) throws IOException {
+    public <R> R withTestDataHolder(ThrowingFunction<TestInfoHolder, R, IOException> action) throws IOException {
       synchronized (myLock) {
         TestInfoHolder holder = getHolder();
         if (holder == null || holder.isDisposed()) {
           return null;
         }
         try {
-          return action.apply(holder);
+          return action.applyWithException(holder);
         }
         catch (Throwable throwable) {
           if (!myReadOnly) {

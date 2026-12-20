@@ -34,7 +34,7 @@ import consulo.java.compiler.bytecodeProcessing.JavaBytecodeProcessor;
 import consulo.java.language.bundle.JavaSdkTypeUtil;
 import consulo.module.Module;
 import consulo.util.collection.ArrayUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -54,7 +54,7 @@ public class NotNullJavaBytecodeProcessorCompiler implements JavaBytecodeProcess
         Cache newClassesCache,
         int classId,
         File file,
-        ThrowableSupplier<byte[], IOException> bytesSupplier,
+        ThrowingSupplier<byte[], IOException> bytesSupplier,
         InstrumentationClassFinder classFinder
     ) throws IOException, CacheCorruptedException {
         Sdk jdk = JavaCompilerUtil.getSdkForCompilation(affectedModule);
@@ -67,7 +67,7 @@ public class NotNullJavaBytecodeProcessorCompiler implements JavaBytecodeProcess
             return null;
         }
 
-        byte[] bytes = bytesSupplier.get();
+        byte[] bytes = bytesSupplier.getWithException();
         FailSafeClassReader reader = new FailSafeClassReader(bytes, 0, bytes.length);
 
         assert classFinder != null;

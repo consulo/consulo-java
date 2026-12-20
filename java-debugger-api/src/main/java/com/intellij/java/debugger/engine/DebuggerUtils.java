@@ -47,12 +47,18 @@ import consulo.process.ExecutionException;
 import consulo.project.Project;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringEscapeUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import consulo.util.lang.ref.SimpleReference;
 import org.jdom.Element;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 @ServiceAPI(ComponentScope.APPLICATION)
@@ -60,7 +66,7 @@ public abstract class DebuggerUtils {
     private static final Logger LOG = Logger.getInstance(DebuggerUtils.class);
 
     public abstract <R, T> R processCollectibleValue(
-        ThrowableSupplier<? extends T, ? extends EvaluateException> valueSupplier,
+        ThrowingSupplier<? extends T, ? extends EvaluateException> valueSupplier,
         Function<? super T, ? extends R> processor,
         EvaluationContext evaluationContext
     ) throws EvaluateException;

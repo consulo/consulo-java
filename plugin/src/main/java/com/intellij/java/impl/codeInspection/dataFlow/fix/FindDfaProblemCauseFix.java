@@ -1,7 +1,6 @@
 // Copyright 2000-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.codeInspection.dataFlow.fix;
 
-import consulo.navigation.NavigationRunner;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.TrackingRunner;
 import com.intellij.java.language.psi.PsiExpression;
 import consulo.application.ReadAction;
@@ -24,14 +23,16 @@ import consulo.language.psi.PsiNavigationSupport;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.localize.LocalizeValue;
+import consulo.navigation.NavigationRunner;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.ex.popup.event.JBPopupAdapter;
 import consulo.ui.ex.popup.event.LightweightWindowEvent;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.xml.XmlStringUtil;
 import one.util.streamex.StreamEx;
 
 import javax.swing.*;
@@ -62,15 +63,14 @@ public class FindDfaProblemCauseFix implements LocalQuickFix, LowPriorityAction 
 
     @Override
     public void applyFix(Project project, ProblemDescriptor descriptor) {
-        ThrowableSupplier<TrackingRunner.CauseItem, RuntimeException> causeFinder = () -> {
-            PsiExpression element = myAnchor.getElement();
-            if (element == null) {
-                return null;
-            }
-            return TrackingRunner.findProblemCause(myIgnoreAssertStatements, element, myProblemType);
-        };
         TrackingRunner.CauseItem item = ProgressManager.getInstance().runProcessWithProgressSynchronously(
-            () -> ReadAction.compute(causeFinder),
+            () -> ReadAction.compute(() -> {
+                PsiExpression element = myAnchor.getElement();
+                if (element == null) {
+                    return null;
+                }
+                return TrackingRunner.findProblemCause(myIgnoreAssertStatements, element, myProblemType);
+            }),
             "Finding Cause",
             true,
             project
@@ -162,6 +162,7 @@ public class FindDfaProblemCauseFix implements LocalQuickFix, LowPriorityAction 
         EditorPopupHelper.getInstance().showPopupInBestPositionFor(editor, popup);
     }
 
+    @RequiredUIAccess
     private static void navigate(Editor editor, PsiFile file, TrackingRunner.CauseItem item) {
         Segment range = item.getTargetSegment();
         if (range == null) {
@@ -175,6 +176,6 @@ public class FindDfaProblemCauseFix implements LocalQuickFix, LowPriorityAction 
             true
         );
         HintManagerImpl hintManager = (HintManagerImpl) HintManager.getInstance();
-        hintManager.showInformationHint(editor, StringUtil.escapeXmlEntities(StringUtil.capitalize(item.toString())));
+        hintManager.showInformationHint(editor, XmlStringUtil.escapeText(StringUtil.capitalize(item.toString())));
     }
 }

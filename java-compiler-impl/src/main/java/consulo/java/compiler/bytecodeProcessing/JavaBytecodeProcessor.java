@@ -23,7 +23,7 @@ import consulo.annotation.component.ExtensionAPI;
 import consulo.compiler.CacheCorruptedException;
 import consulo.compiler.CompileContext;
 import consulo.module.Module;
-import consulo.util.lang.function.ThrowableSupplier;
+import consulo.util.lang.function.ThrowingSupplier;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -42,7 +42,7 @@ public interface JavaBytecodeProcessor {
         Cache newClassesCache,
         int classId,
         File file,
-        ThrowableSupplier<byte[], IOException> bytesSupplier,
+        ThrowingSupplier<byte[], IOException> bytesSupplier,
         InstrumentationClassFinder classFinder
     ) throws IOException, CacheCorruptedException;
 }
