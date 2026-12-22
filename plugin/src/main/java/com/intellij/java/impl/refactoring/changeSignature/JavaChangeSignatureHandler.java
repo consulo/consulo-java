@@ -34,7 +34,6 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
 import org.jspecify.annotations.Nullable;
 
 public class JavaChangeSignatureHandler implements ChangeSignatureHandler {
@@ -99,8 +98,7 @@ public class JavaChangeSignatureHandler implements ChangeSignatureHandler {
         PsiClass containingClass = method.getContainingClass();
         PsiReferenceExpression refExpr = editor != null ? JavaTargetElementUtilEx.findReferenceExpression(editor) : null;
         boolean allowDelegation = containingClass != null && !containingClass.isInterface();
-        DialogWrapper dialog = new JavaChangeSignatureDialog(project, method, allowDelegation, refExpr);
-        dialog.show();
+        new JavaChangeSignatureDialog(project, method, allowDelegation, refExpr).showAsync();
     }
 
     @RequiredUIAccess

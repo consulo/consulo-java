@@ -257,10 +257,11 @@ public class JavaChangeInfoImpl implements JavaChangeInfo {
   }
 
   protected void setupPropagationEnabled(PsiParameter[] parameters, ParameterInfoImpl[] newParams) {
-    if (parameters.length != newParams.length) {
+    if (parameters.length >= newParams.length) {
       isPropagationEnabled = false;
     }
     else {
+      isPropagationEnabled = !propagateParametersMethods.isEmpty();
       for (int i = 0; i < parameters.length; i++) {
         ParameterInfoImpl newParam = newParams[i];
         if (newParam.oldParameterIndex != i) {

@@ -35,6 +35,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.lang.Comparing;
 
@@ -125,47 +126,56 @@ public class CreateParameterFromUsageFix extends CreateVarFromUsageFix {
                 if (project.isDisposed()) {
                     return;
                 }
-                try {
-                    JavaChangeSignatureDialog dialog = JavaChangeSignatureDialog.createAndPreselectNew(
-                        project,
-                        finalMethod,
-                        parameterInfos,
-                        true,
-                        myReferenceExpression
-                    );
-                    dialog.setParameterInfos(parameterInfos);
-                    dialog.show();
-                    if (dialog.isOK()) {
-                        for (ParameterInfoImpl info : parameterInfos) {
-                            if (info.getOldIndex() == -1) {
-                                String newParamName = info.getName();
-                                if (!Comparing.strEqual(varName, newParamName)) {
-                                    final PsiExpression newExpr =
-                                        JavaPsiFacade.getElementFactory(project).createExpressionFromText(newParamName, finalMethod);
-                                    new WriteCommandAction(project) {
-                                        @Override
-                                        @RequiredWriteAction
-                                        protected void run(Result result) throws Throwable {
-                                            PsiReferenceExpression[] refs = CreateFromUsageUtils.collectExpressions(
-                                                myReferenceExpression,
-                                                PsiMember.class,
-                                                PsiFile.class
-                                            );
-                                            for (PsiReferenceExpression ref : refs) {
-                                                ref.replace(newExpr.copy());
-                                            }
-                                        }
-                                    }.execute();
-                                }
-                                break;
-                            }
-                        }
+                JavaChangeSignatureDialog dialog = JavaChangeSignatureDialog.createAndPreselectNew(
+                    project,
+                    finalMethod,
+                    parameterInfos,
+                    true,
+                    myReferenceExpression
+                );
+                dialog.setParameterInfos(parameterInfos);
+                UIAccess uiAccess = UIAccess.current();
+                dialog.showAsync().whenComplete((value, error) -> {
+                    if (error == null) {
+                        uiAccess.give(() -> replaceWithNewParameter(project, finalMethod, parameterInfos, varName));
                     }
-                }
-                catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
+                });
             });
+        }
+    }
+
+    @RequiredUIAccess
+    private void replaceWithNewParameter(Project project, PsiMethod method, List<ParameterInfoImpl> parameterInfos, String varName) {
+        if (project.isDisposed()) {
+            return;
+        }
+        try {
+            for (ParameterInfoImpl info : parameterInfos) {
+                if (info.getOldIndex() == -1) {
+                    String newParamName = info.getName();
+                    if (!Comparing.strEqual(varName, newParamName)) {
+                        PsiExpression newExpr = JavaPsiFacade.getElementFactory(project).createExpressionFromText(newParamName, method);
+                        new WriteCommandAction(project) {
+                            @Override
+                            @RequiredWriteAction
+                            protected void run(Result result) throws Throwable {
+                                PsiReferenceExpression[] refs = CreateFromUsageUtils.collectExpressions(
+                                    myReferenceExpression,
+                                    PsiMember.class,
+                                    PsiFile.class
+                                );
+                                for (PsiReferenceExpression ref : refs) {
+                                    ref.replace(newExpr.copy());
+                                }
+                            }
+                        }.execute();
+                    }
+                    break;
+                }
+            }
+        }
+        catch (Exception e) {
+            throw new RuntimeException(e);
         }
     }
 

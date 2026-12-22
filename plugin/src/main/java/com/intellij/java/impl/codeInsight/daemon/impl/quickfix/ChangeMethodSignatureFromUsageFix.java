@@ -49,6 +49,7 @@ import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -228,7 +229,7 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
         }
         myNewParametersInfo = getNewParametersInfo(myExpressions, myTargetMethod, mySubstitutor);
 
-        List<ParameterInfoImpl> parameterInfos = performChange(
+        performChange(
             project,
             editor,
             file,
@@ -238,14 +239,15 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
             myChangeAllUsages,
             false,
             null
-        );
-        if (parameterInfos != null) {
-            myNewParametersInfo = parameterInfos.toArray(new ParameterInfoImpl[0]);
-        }
+        ).thenAccept(parameterInfos -> {
+            if (parameterInfos != null) {
+                myNewParametersInfo = parameterInfos.toArray(new ParameterInfoImpl[0]);
+            }
+        });
     }
 
     @RequiredUIAccess
-    static List<ParameterInfoImpl> performChange(
+    static CompletableFuture<@Nullable List<ParameterInfoImpl>> performChange(
         Project project,
         Editor editor,
         PsiFile file,
@@ -257,12 +259,12 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
         @Nullable final Consumer<? super List<ParameterInfoImpl>> callback
     ) {
         if (!FileModificationService.getInstance().prepareFileForWrite(method.getContainingFile())) {
-            return null;
+            return CompletableFuture.completedFuture(null);
         }
         FindUsagesManager findUsagesManager = ((FindManagerImpl) FindManager.getInstance(project)).getFindUsagesManager();
         FindUsagesHandler handler = findUsagesManager.getFindUsagesHandler(method, false);
         if (handler == null) {
-            return null;//on failure or cancel (e.g. cancel of super methods dialog)
+            return CompletableFuture.completedFuture(null);//on failure or cancel (e.g. cancel of super methods dialog)
         }
 
         JavaMethodFindUsagesOptions options = new JavaMethodFindUsagesOptions(project);
@@ -278,7 +280,7 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
         };
         LocalizeValue progressTitle = JavaQuickFixLocalize.searchingForUsagesProgressTitle();
         if (!ProgressManager.getInstance().runProcessWithProgressSynchronously(runnable, progressTitle, true, project)) {
-            return null;
+            return CompletableFuture.completedFuture(null);
         }
 
         Application application = project.getApplication();
@@ -308,7 +310,7 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
             };
             processor.run();
             application.runWriteAction(() -> LanguageUndoUtil.markPsiFileForUndo(file));
-            return Arrays.asList(newParametersInfo);
+            return CompletableFuture.completedFuture(Arrays.asList(newParametersInfo));
         }
         else {
             List<ParameterInfoImpl> parameterInfos = newParametersInfo != null
@@ -318,8 +320,9 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
             JavaChangeSignatureDialog dialog =
                 JavaChangeSignatureDialog.createAndPreselectNew(project, method, parameterInfos, allowDelegation, refExpr, callback);
             dialog.setParameterInfos(parameterInfos);
-            dialog.show();
-            return dialog.isOK() ? dialog.getParameters() : null;
+            CompletableFuture<@Nullable List<ParameterInfoImpl>> result = new CompletableFuture<>();
+            dialog.showAsync().whenComplete((value, error) -> result.complete(error == null ? dialog.getParameters() : null));
+            return result;
         }
     }
 

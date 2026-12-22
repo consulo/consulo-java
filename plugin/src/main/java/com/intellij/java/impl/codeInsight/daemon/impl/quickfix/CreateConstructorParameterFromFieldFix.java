@@ -43,6 +43,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.awt.DialogWrapper;
 import consulo.util.collection.Maps;
@@ -52,6 +53,7 @@ import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class CreateConstructorParameterFromFieldFix implements SyntheticIntentionAction {
     private static final Key<Map<SmartPsiElementPointer<PsiField>, Boolean>> FIELDS = Key.create("CONSTRUCTOR_PARAMS");
@@ -145,11 +147,7 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
                 }
             }
 
-            for (PsiMethodMember member : elements) {
-                if (!addParameterToConstructor(project, file, editor, member.getElement(), new PsiField[]{getField()})) {
-                    break;
-                }
-            }
+            addParameterToConstructors(project, file, editor, elements, 0, getField());
 
         }
         else if (!constrs.isEmpty()) {
@@ -245,8 +243,29 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
         return result;
     }
 
-    @RequiredReadAction
-    private static boolean addParameterToConstructor(
+    @RequiredUIAccess
+    private static void addParameterToConstructors(
+        Project project,
+        PsiFile file,
+        Editor editor,
+        List<PsiMethodMember> members,
+        int index,
+        PsiField field
+    ) {
+        if (index >= members.size()) {
+            return;
+        }
+        UIAccess uiAccess = UIAccess.current();
+        addParameterToConstructor(project, file, editor, members.get(index).getElement(), new PsiField[]{field})
+            .thenAccept(added -> {
+                if (added) {
+                    uiAccess.give(() -> addParameterToConstructors(project, file, editor, members, index + 1, field));
+                }
+            });
+    }
+
+    @RequiredUIAccess
+    private static CompletableFuture<Boolean> addParameterToConstructor(
         Project project,
         PsiFile file,
         Editor editor,
@@ -287,10 +306,10 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
         );
         PsiClass containingClass = constructor.getContainingClass();
         if (containingClass == null) {
-            return false;
+            return CompletableFuture.completedFuture(false);
         }
         int minUsagesNumber = containingClass.findMethodsBySignature(fromText, false).length > 0 ? 0 : 1;
-        List<ParameterInfoImpl> parameterInfos = ChangeMethodSignatureFromUsageFix.performChange(
+        return ChangeMethodSignatureFromUsageFix.performChange(
             project,
             editor,
             file,
@@ -304,9 +323,7 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
 
                 doCreate(project, editor, parameters, constructorPointer, resultParams, usedFields);
             }
-        );
-
-        return parameterInfos != null;
+        ).thenApply(parameterInfos -> parameterInfos != null);
     }
 
     private static String createDummyMethod(PsiMethod constructor, ParameterInfoImpl[] newParamInfos) {

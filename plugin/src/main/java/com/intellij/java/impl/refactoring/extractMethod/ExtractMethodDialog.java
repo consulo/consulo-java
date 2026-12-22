@@ -252,10 +252,9 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         myNameField.addDataChangedListener(this::update);
 
         myVisibilityPanel = createVisibilityPanel();
-        myVisibilityPanel.registerUpDownActionsFor(myNameField);
         DockLayout visibilityAndReturnType = DockLayout.create();
         if (!myTargetClass.isInterface()) {
-            visibilityAndReturnType.left(TargetAWT.wrap(myVisibilityPanel));
+            visibilityAndReturnType.left(myVisibilityPanel.getComponent());
         }
 
         DockLayout returnTypePanel = createReturnTypePanel();
@@ -414,6 +413,7 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         return layout;
     }
 
+    @RequiredUIAccess
     private ComboBoxVisibilityPanel<String> createVisibilityPanel() {
         JavaComboBoxVisibilityPanel panel = new JavaComboBoxVisibilityPanel();
         PsiMethod containingMethod = getContainingMethod();

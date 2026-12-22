@@ -26,10 +26,9 @@ import consulo.language.psi.PsiReference;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.Project;
-import consulo.ui.ex.JBColor;
-import consulo.ui.ex.SimpleTextAttributes;
-import consulo.ui.ex.awt.UIUtil;
-import consulo.ui.ex.awt.tree.ColoredTreeCellRenderer;
+import consulo.ui.TextAttribute;
+import consulo.ui.TextItemPresentation;
+import consulo.ui.style.StandardColors;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -38,21 +37,27 @@ import java.util.List;
 import java.util.Set;
 
 public class JavaMethodNode extends MethodNodeBase<PsiMethod> {
+    private static final TextAttribute PACKAGE_ATTRIBUTES = new TextAttribute(TextAttribute.STYLE_ITALIC, StandardColors.GRAY);
 
-    protected JavaMethodNode(PsiMethod method, Set<PsiMethod> called, Project project, Runnable cancelCallback) {
-        super(method, called, project, cancelCallback);
+    protected JavaMethodNode(@Nullable PsiMethod method, Set<PsiMethod> called, Project project) {
+        super(method, called, project);
     }
 
     @Override
     protected MethodNodeBase<PsiMethod> createNode(PsiMethod caller, HashSet<PsiMethod> called) {
-        return new JavaMethodNode(caller, called, myProject, myCancelCallback);
+        return new JavaMethodNode(caller, called, myProject);
     }
 
     @Override
     @RequiredReadAction
     protected List<PsiMethod> computeCallers() {
+        PsiMethod method = myMethod;
+        if (method == null) {
+            return List.of();
+        }
+
         PsiReference[] refs =
-            MethodReferencesSearch.search(myMethod, GlobalSearchScope.allScope(myProject), true).toArray(PsiReference.EMPTY_ARRAY);
+            MethodReferencesSearch.search(method, GlobalSearchScope.allScope(myProject), true).toArray(PsiReference.EMPTY_ARRAY);
 
         List<PsiMethod> result = new ArrayList<>();
         for (PsiReference ref : refs) {
@@ -61,8 +66,8 @@ public class JavaMethodNode extends MethodNodeBase<PsiMethod> {
                 || !(refExpr.getQualifierExpression() instanceof PsiSuperExpression)) {
                 PsiElement enclosingContext = PsiTreeUtil.getParentOfType(element, PsiMethod.class, PsiClass.class);
                 if (enclosingContext instanceof PsiMethod enclosingMethod
-                    && !myMethod.equals(enclosingMethod)
-                    && !myCalled.contains(myMethod)) { //do not add recursive methods
+                    && !method.equals(enclosingMethod)
+                    && !myCalled.contains(method)) {
                     result.add(enclosingMethod);
                 }
                 else if (element instanceof PsiClass aClass) {
@@ -75,33 +80,34 @@ public class JavaMethodNode extends MethodNodeBase<PsiMethod> {
 
     @Override
     @RequiredReadAction
-    protected void customizeRendererText(ColoredTreeCellRenderer renderer) {
+    protected void customizeRendererText(TextItemPresentation presentation) {
+        PsiMethod method = myMethod;
+        if (method == null) {
+            return;
+        }
+
         StringBuilder buffer = new StringBuilder(128);
-        PsiClass containingClass = myMethod.getContainingClass();
+        PsiClass containingClass = method.getContainingClass();
         if (containingClass != null) {
             buffer.append(ClassPresentationUtil.getNameForClass(containingClass, false).get());
             buffer.append('.');
         }
         String methodText = PsiFormatUtil.formatMethod(
-            myMethod,
-            PsiSubstitutor.EMPTY, PsiFormatUtil.SHOW_NAME | PsiFormatUtil.SHOW_PARAMETERS,
+            method,
+            PsiSubstitutor.EMPTY,
+            PsiFormatUtil.SHOW_NAME | PsiFormatUtil.SHOW_PARAMETERS,
             PsiFormatUtil.SHOW_TYPE
         );
         buffer.append(methodText);
-
-        SimpleTextAttributes attributes = isEnabled()
-            ? new SimpleTextAttributes(SimpleTextAttributes.STYLE_PLAIN, UIUtil.getTreeForeground())
-            : SimpleTextAttributes.EXCLUDED_ATTRIBUTES;
-        renderer.append(buffer.toString(), attributes);
+        presentation.append(buffer.toString());
 
         if (containingClass != null) {
-            String packageName = getPackageName(containingClass);
-            renderer.append("  (" + packageName + ")", new SimpleTextAttributes(SimpleTextAttributes.STYLE_ITALIC, JBColor.GRAY));
+            presentation.append("  (" + getPackageName(containingClass) + ")", PACKAGE_ATTRIBUTES);
         }
     }
 
-    @Nullable
-    private static String getPackageName(PsiClass aClass) {
+    @RequiredReadAction
+    private static @Nullable String getPackageName(PsiClass aClass) {
         if (aClass.getContainingFile() instanceof PsiJavaFile javaFile) {
             return javaFile.getPackageName();
         }

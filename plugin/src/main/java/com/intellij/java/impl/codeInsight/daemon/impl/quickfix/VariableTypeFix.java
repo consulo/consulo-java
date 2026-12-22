@@ -142,7 +142,7 @@ public class VariableTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement
             if (!param.getApplication().isUnitTestMode()) {
                 JavaChangeSignatureDialog dialog = new JavaChangeSignatureDialog(psiMethod.getProject(), psiMethod, false, param);
                 dialog.setParameterInfos(infos);
-                dialog.show();
+                dialog.showAsync();
             }
             else {
                 ChangeSignatureProcessor processor = new ChangeSignatureProcessor(

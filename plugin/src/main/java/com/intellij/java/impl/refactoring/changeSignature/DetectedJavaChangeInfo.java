@@ -32,6 +32,7 @@ import consulo.language.psi.PsiDocumentManager;
 import consulo.language.util.IncorrectOperationException;
 import consulo.project.Project;
 import consulo.undoRedo.CommandProcessor;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.Comparing;
@@ -288,11 +289,13 @@ class DetectedJavaChangeInfo extends JavaChangeInfoImpl {
       }
     };
     JavaChangeSignatureDialog dialog = new JavaChangeSignatureDialog(method.getProject(), descriptor, true, method) {
+      @Override
       protected BaseRefactoringProcessor createRefactoringProcessor() {
         return createChangeSignatureProcessor(method);
       }
 
       @Override
+      @RequiredUIAccess
       protected void invokeRefactoring(BaseRefactoringProcessor processor) {
         CommandProcessor.getInstance().executeCommand(
           myProject,
@@ -314,6 +317,6 @@ class DetectedJavaChangeInfo extends JavaChangeInfoImpl {
         super.invokeRefactoring(processor);
       }
     };
-    dialog.showAndGet();
+    dialog.showAsync();
   }
 }

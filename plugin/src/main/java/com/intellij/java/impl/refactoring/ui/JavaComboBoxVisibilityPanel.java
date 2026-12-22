@@ -17,6 +17,8 @@ package com.intellij.java.impl.refactoring.ui;
 
 import com.intellij.java.language.psi.PsiModifier;
 import consulo.language.editor.refactoring.ui.ComboBoxVisibilityPanel;
+import consulo.localize.LocalizeValue;
+import consulo.ui.annotation.RequiredUIAccess;
 
 import static com.intellij.java.language.util.VisibilityUtil.toPresentableText;
 
@@ -24,16 +26,17 @@ import static com.intellij.java.language.util.VisibilityUtil.toPresentableText;
  * @author Konstantin Bulenkov
  */
 public class JavaComboBoxVisibilityPanel extends ComboBoxVisibilityPanel<String> implements PsiModifier {
-  private static final String[] MODIFIERS = {PRIVATE, PACKAGE_LOCAL, PROTECTED, PUBLIC};
+    private static final String[] MODIFIERS = {PRIVATE, PACKAGE_LOCAL, PROTECTED, PUBLIC};
 
-  private static final String[] PRESENTABLE_NAMES = {
-      toPresentableText(PRIVATE),
-      toPresentableText(PACKAGE_LOCAL),
-      toPresentableText(PROTECTED),
-      toPresentableText(PUBLIC)
-  };
+    private static final LocalizeValue[] PRESENTABLE_NAMES = {
+        LocalizeValue.of(toPresentableText(PRIVATE)),
+        LocalizeValue.of(toPresentableText(PACKAGE_LOCAL)),
+        LocalizeValue.of(toPresentableText(PROTECTED)),
+        LocalizeValue.of(toPresentableText(PUBLIC))
+    };
 
-  public JavaComboBoxVisibilityPanel() {
-    super(MODIFIERS, PRESENTABLE_NAMES);
-  }
+    @RequiredUIAccess
+    public JavaComboBoxVisibilityPanel() {
+        super(MODIFIERS, PRESENTABLE_NAMES);
+    }
 }
