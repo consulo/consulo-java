@@ -45,7 +45,11 @@ public class TypeSelectorManagerImpl implements TypeSelectorManager {
   private final PsiType[] myTypesForMain;
   private final PsiType[] myTypesForAll;
   private final boolean myIsOneSuggestion;
-  private final TypeSelector myTypeSelector;
+  private final Project myProject;
+  private final boolean myPreselectAll;
+  private @Nullable TypeSelector myTypeSelector;
+  private boolean myAllOccurrences;
+  private boolean myTypesChosen;
   private final PsiElementFactory myFactory;
   private final SmartTypePointerManager mySmartTypePointerManager;
   private final ExpectedTypesProvider.ExpectedClassProvider myOccurrenceClassProvider;
@@ -66,12 +70,8 @@ public class TypeSelectorManagerImpl implements TypeSelectorManager {
     myTypesForMain = PsiType.EMPTY_ARRAY;
 
     myIsOneSuggestion = myTypesForAll.length == 1;
-    if (myIsOneSuggestion) {
-      myTypeSelector = new TypeSelector(myTypesForAll[0], project);
-    } else {
-      myTypeSelector = new TypeSelector(project);
-      setTypesAndPreselect(myTypesForAll);
-    }
+    myProject = project;
+    myPreselectAll = true;
   }
 
   public TypeSelectorManagerImpl(Project project, PsiType type, PsiExpression mainOccurrence, PsiExpression[] occurrences) {
@@ -97,11 +97,8 @@ public class TypeSelectorManagerImpl implements TypeSelectorManager {
 
     myIsOneSuggestion = myTypesForMain.length == 1 && myTypesForAll.length == 1 &&
         myTypesForAll[0].equals(myTypesForMain[0]);
-    if (myIsOneSuggestion) {
-      myTypeSelector = new TypeSelector(myTypesForAll[0], project);
-    } else {
-      myTypeSelector = new TypeSelector(project);
-    }
+    myProject = project;
+    myPreselectAll = false;
   }
 
   private PsiType checkIfTypeAccessible(PsiType type, Project project, PsiMethod containingMethod) {
@@ -287,12 +284,41 @@ public class TypeSelectorManagerImpl implements TypeSelectorManager {
     if (myIsOneSuggestion) {
       return;
     }
-    setTypesAndPreselect(allOccurrences ? myTypesForAll : myTypesForMain);
+    myAllOccurrences = allOccurrences;
+    myTypesChosen = true;
+    if (myTypeSelector != null) {
+      setTypesAndPreselect(getCurrentTypes());
+    }
+  }
+
+  /**
+   * @return the types to choose from for the occurrences chosen with {@link #setAllOccurrences(boolean)} - empty until
+   * then when the main occurrence has its own types
+   */
+  public PsiType[] getCurrentTypes() {
+    if (myIsOneSuggestion) {
+      return myTypesForAll;
+    }
+    if (!myTypesChosen && !myPreselectAll) {
+      return PsiType.EMPTY_ARRAY;
+    }
+    return myAllOccurrences || !myTypesChosen ? myTypesForAll : myTypesForMain;
   }
 
   private void setTypesAndPreselect(PsiType[] types) {
-    myTypeSelector.setTypes(types);
+    TypeSelector typeSelector = getTypeSelector();
+    typeSelector.setTypes(types);
 
+    PsiType preferred = getPreferredType(types);
+    if (preferred != null) {
+      typeSelector.selectType(preferred);
+    }
+  }
+
+  /**
+   * @return the type among {@code types} the user chose before, {@code null} when none was
+   */
+  public @Nullable PsiType getPreferredType(PsiType[] types) {
     Map<String, PsiType> map = new HashMap<String, PsiType>();
     for (PsiType type : types) {
       map.put(serialize(type), type);
@@ -301,10 +327,10 @@ public class TypeSelectorManagerImpl implements TypeSelectorManager {
     for (StatisticsInfo info : StatisticsManager.getInstance().getAllValues(getStatsKey())) {
       PsiType candidate = map.get(info.getValue());
       if (candidate != null && StatisticsManager.getInstance().getUseCount(info) > 0) {
-        myTypeSelector.selectType(candidate);
-        return;
+        return candidate;
       }
     }
+    return null;
   }
 
   @Override
@@ -357,7 +383,22 @@ public class TypeSelectorManagerImpl implements TypeSelectorManager {
 
   @Override
   public TypeSelector getTypeSelector() {
-    return myTypeSelector;
+    TypeSelector typeSelector = myTypeSelector;
+    if (typeSelector == null) {
+      if (myIsOneSuggestion) {
+        typeSelector = new TypeSelector(myTypesForAll[0], myProject);
+        myTypeSelector = typeSelector;
+      }
+      else {
+        typeSelector = new TypeSelector(myProject);
+        myTypeSelector = typeSelector;
+        PsiType[] types = getCurrentTypes();
+        if (types.length > 0) {
+          setTypesAndPreselect(types);
+        }
+      }
+    }
+    return typeSelector;
   }
 
 }

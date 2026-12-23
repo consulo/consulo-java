@@ -15,275 +15,254 @@
  */
 package com.intellij.java.impl.refactoring.introduceVariable;
 
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
-
-import javax.swing.Action;
-import javax.swing.JCheckBox;
-import javax.swing.JComponent;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-
-import consulo.application.HelpManager;
-import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.project.Project;
-import consulo.ui.ex.awt.DialogWrapper;
+import com.intellij.java.impl.refactoring.HelpID;
+import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
+import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
+import com.intellij.java.impl.refactoring.ui.UnifiedNameSuggestionsManager;
+import com.intellij.java.impl.refactoring.util.RefactoringMessageUtil;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiNameHelper;
 import com.intellij.java.language.psi.PsiType;
+import consulo.configurable.ConfigurationException;
+import consulo.disposer.Disposable;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
-import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
-import com.intellij.java.impl.refactoring.HelpID;
-import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
-import consulo.language.editor.refactoring.RefactoringBundle;
-import consulo.language.editor.refactoring.ui.NameSuggestionsField;
-import com.intellij.java.impl.refactoring.ui.NameSuggestionsGenerator;
-import com.intellij.java.impl.refactoring.ui.NameSuggestionsManager;
-import com.intellij.java.impl.refactoring.ui.TypeSelector;
-import com.intellij.java.impl.refactoring.ui.TypeSelectorManager;
-import consulo.ui.ex.awt.NonFocusableCheckBox;
-import consulo.ui.ex.awt.StateRestoringCheckBox;
+import consulo.language.editor.refactoring.localize.RefactoringLocalize;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.editor.ui.EditorComboBox;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Space;
+import consulo.ui.UIAccess;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.FormBuilder;
+import org.jspecify.annotations.Nullable;
 
-class IntroduceVariableDialog extends DialogWrapper implements IntroduceVariableSettings {
-  private final Project myProject;
-  private final PsiExpression myExpression;
-  private final int myOccurrencesCount;
-  private final boolean myAnyLValueOccurences;
-  private final boolean myDeclareFinalIfAll;
-  private final TypeSelectorManager myTypeSelectorManager;
-  private final IntroduceVariableHandler.Validator myValidator;
+import java.util.concurrent.CompletableFuture;
 
-  private NameSuggestionsField myNameField;
-  private JCheckBox myCbReplaceAll;
-  private StateRestoringCheckBox myCbReplaceWrite = null;
-  private JCheckBox myCbFinal;
-  private boolean myCbFinalState;
-  private TypeSelector myTypeSelector;
-  private NameSuggestionsManager myNameSuggestionsManager;
-  private static final String REFACTORING_NAME = RefactoringBundle.message("introduce.variable.title");
-  private NameSuggestionsField.DataChanged myNameChangedListener;
-  private ItemListener myReplaceAllListener;
-  private ItemListener myFinalListener;
+class IntroduceVariableDialog extends RefactoringDialogDescriptor implements IntroduceVariableSettings {
+    private final PsiExpression myExpression;
+    private final int myOccurrencesCount;
+    private final boolean myAnyLValueOccurences;
+    private final boolean myDeclareFinalIfAll;
+    private final TypeSelectorManagerImpl myTypeSelectorManager;
+    private final IntroduceVariableBase.Validator myValidator;
 
-  public IntroduceVariableDialog(Project project,
-                                 PsiExpression expression, int occurrencesCount, boolean anyLValueOccurences,
-                                 boolean declareFinalIfAll, TypeSelectorManager typeSelectorManager,
-                                 IntroduceVariableHandler.Validator validator) {
-    super(project, true);
-    myProject = project;
-    myExpression = expression;
-    myOccurrencesCount = occurrencesCount;
-    myAnyLValueOccurences = anyLValueOccurences;
-    myDeclareFinalIfAll = declareFinalIfAll;
-    myTypeSelectorManager = typeSelectorManager;
-    myValidator = validator;
+    private @Nullable UnifiedNameSuggestionsManager myNameSuggestionsManager;
+    private @Nullable CheckBox myCbReplaceAll;
+    private @Nullable CheckBox myCbReplaceWrite;
+    private boolean myCbReplaceWriteState = true;
+    private @Nullable CheckBox myCbFinal;
+    private boolean myCbFinalState;
+    private boolean myOK;
+    private boolean myValidating;
 
-    setTitle(REFACTORING_NAME);
-    init();
-  }
-
-  protected void dispose() {
-    myNameField.removeDataChangedListener(myNameChangedListener);
-    if (myCbReplaceAll != null) {
-      myCbReplaceAll.removeItemListener(myReplaceAllListener);
-    }
-    myCbFinal.removeItemListener(myFinalListener);
-    super.dispose();
-  }
-
-  protected Action[] createActions() {
-    return new Action[]{getOKAction(), getCancelAction(), getHelpAction()};
-  }
-
-  protected void init() {
-    super.init();
-    updateOkStatus();
-  }
-
-  public String getEnteredName() {
-    return myNameField.getEnteredName();
-  }
-
-  public boolean isReplaceAllOccurrences() {
-    if (myOccurrencesCount <= 1) return false;
-    return myCbReplaceAll.isSelected();
-  }
-
-  public boolean isDeclareFinal() {
-    return myCbFinal.isEnabled() && myCbFinalState;
-  }
-
-  public boolean isReplaceLValues() {
-    if (myOccurrencesCount <= 1 || !myAnyLValueOccurences || myCbReplaceWrite == null) {
-      return true;
-    }
-    else {
-      return myCbReplaceWrite.isSelected();
-    }
-  }
-
-  public PsiType getSelectedType() {
-    return myTypeSelector.getSelectedType();
-  }
-
-  protected JComponent createNorthPanel() {
-    myNameField = new NameSuggestionsField(myProject);
-    myNameChangedListener = new NameSuggestionsField.DataChanged() {
-      public void dataChanged() {
-        updateOkStatus();
-      }
-    };
-    myNameField.addDataChangedListener(myNameChangedListener);
-
-    JPanel panel = new JPanel(new GridBagLayout());
-    GridBagConstraints gbConstraints = new GridBagConstraints();
-
-    gbConstraints.insets = new Insets(4, 4, 4, 4);
-    gbConstraints.anchor = GridBagConstraints.WEST;
-    gbConstraints.fill = GridBagConstraints.BOTH;
-
-    gbConstraints.gridwidth = 1;
-    gbConstraints.weightx = 0;
-    gbConstraints.weighty = 0;
-    gbConstraints.gridx = 0;
-    gbConstraints.gridy = 0;
-    JLabel type = new JLabel(RefactoringLocalize.variableOfType().get());
-    panel.add(type, gbConstraints);
-
-    gbConstraints.gridx++;
-    myTypeSelector = myTypeSelectorManager.getTypeSelector();
-    panel.add(myTypeSelector.getComponent(), gbConstraints);
-
-    gbConstraints.gridwidth = 1;
-    gbConstraints.weightx = 0;
-    gbConstraints.weighty = 0;
-    gbConstraints.gridx = 0;
-    gbConstraints.gridy = 1;
-    JLabel namePrompt = new JLabel(RefactoringLocalize.namePrompt().get());
-    namePrompt.setLabelFor(myNameField.getComponent());
-    panel.add(namePrompt, gbConstraints);
-
-    gbConstraints.gridwidth = 1;
-    gbConstraints.weightx = 1;
-    gbConstraints.gridx = 1;
-    gbConstraints.gridy = 1;
-    panel.add(myNameField.getComponent(), gbConstraints);
-
-    myNameSuggestionsManager = new NameSuggestionsManager(myTypeSelector, myNameField,
-            new NameSuggestionsGenerator() {
-              public SuggestedNameInfo getSuggestedNameInfo(PsiType type) {
-                return IntroduceVariableBase.getSuggestedName(type, myExpression);
-              }
-            });
-    myNameSuggestionsManager.setLabelsFor(type, namePrompt);
-
-    return panel;
-  }
-
-  protected JComponent createCenterPanel() {
-    JPanel panel = new JPanel(new GridBagLayout());
-    GridBagConstraints gbConstraints = new GridBagConstraints();
-    gbConstraints.fill = GridBagConstraints.HORIZONTAL;
-    gbConstraints.weightx = 1;
-    gbConstraints.weighty = 0;
-    gbConstraints.gridwidth = 1;
-    gbConstraints.gridx = 0;
-    gbConstraints.gridy = 0;
-    gbConstraints.insets = new Insets(0, 0, 0, 0);
-
-    if (myOccurrencesCount > 1) {
-      myCbReplaceAll = new NonFocusableCheckBox();
-      myCbReplaceAll.setText(RefactoringLocalize.replaceAllOccurences(myOccurrencesCount).get());
-
-      panel.add(myCbReplaceAll, gbConstraints);
-      myReplaceAllListener = e -> updateControls();
-      myCbReplaceAll.addItemListener(myReplaceAllListener);
-
-      if (myAnyLValueOccurences) {
-        myCbReplaceWrite = new StateRestoringCheckBox();
-        myCbReplaceWrite.setText(RefactoringLocalize.replaceWriteAccessOccurrences().get());
-        gbConstraints.insets = new Insets(0, 8, 0, 0);
-        gbConstraints.gridy++;
-        panel.add(myCbReplaceWrite, gbConstraints);
-        myCbReplaceWrite.addItemListener(myReplaceAllListener);
-      }
+    IntroduceVariableDialog(
+        Project project,
+        PsiExpression expression,
+        int occurrencesCount,
+        boolean anyLValueOccurences,
+        boolean declareFinalIfAll,
+        TypeSelectorManagerImpl typeSelectorManager,
+        IntroduceVariableBase.Validator validator
+    ) {
+        super(project, RefactoringLocalize.introduceVariableTitle());
+        myExpression = expression;
+        myOccurrencesCount = occurrencesCount;
+        myAnyLValueOccurences = anyLValueOccurences;
+        myDeclareFinalIfAll = declareFinalIfAll;
+        myTypeSelectorManager = typeSelectorManager;
+        myValidator = validator;
     }
 
-    myCbFinal = new NonFocusableCheckBox();
-    myCbFinal.setText(RefactoringLocalize.declareFinal().get());
-    Boolean createFinals = JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS;
-    myCbFinalState = createFinals == null ?
-                     CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_LOCALS :
-                     createFinals.booleanValue();
+    /**
+     * @return the dialog as the settings once OK was pressed, {@code null} when cancelled
+     */
+    @RequiredUIAccess
+    CompletableFuture<@Nullable IntroduceVariableSettings> showAndGetAsync() {
+        return showAsync().handle((value, error) -> error == null && value != null && myOK ? this : null);
+    }
 
-    gbConstraints.insets = new Insets(0, 0, 0, 0);
-    gbConstraints.gridy++;
-    panel.add(myCbFinal, gbConstraints);
-    myFinalListener = new ItemListener() {
-      public void itemStateChanged(ItemEvent e) {
-        if (myCbFinal.isEnabled()) {
-          myCbFinalState = myCbFinal.isSelected();
+    @Override
+    protected boolean hasPreviewButton() {
+        return false;
+    }
+
+    @Override
+    public String getHelpId() {
+        return HelpID.INTRODUCE_VARIABLE;
+    }
+
+    @Override
+    public @Nullable String getDimensionServiceKey() {
+        return "#com.intellij.refactoring.introduceVariable.IntroduceVariableDialog";
+    }
+
+    @Override
+    @RequiredUIAccess
+    public @Nullable Component getPreferredFocusedComponent() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? null : manager.getNameField();
+    }
+
+    @Override
+    public String getEnteredName() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? "" : manager.getEnteredName();
+    }
+
+    @Override
+    public boolean isReplaceAllOccurrences() {
+        CheckBox replaceAll = myCbReplaceAll;
+        return myOccurrencesCount > 1 && replaceAll != null && replaceAll.getValueOrError();
+    }
+
+    @Override
+    public boolean isDeclareFinal() {
+        CheckBox cbFinal = myCbFinal;
+        return cbFinal != null && cbFinal.isEnabled() && myCbFinalState;
+    }
+
+    @Override
+    public boolean isReplaceLValues() {
+        CheckBox replaceWrite = myCbReplaceWrite;
+        if (myOccurrencesCount <= 1 || !myAnyLValueOccurences || replaceWrite == null) {
+            return true;
         }
-      }
-    };
-    myCbFinal.addItemListener(myFinalListener);
-
-    updateControls();
-
-    return panel;
-  }
-
-  private void updateControls() {
-    if (myCbReplaceWrite != null) {
-      if (myCbReplaceAll.isSelected()) {
-        myCbReplaceWrite.makeSelectable();
-      } else {
-        myCbReplaceWrite.makeUnselectable(true);
-      }
+        return replaceWrite.getValueOrError();
     }
 
-    if (myCbReplaceAll != null) {
-      myTypeSelectorManager.setAllOccurrences(myCbReplaceAll.isSelected());
-    } else {
-      myTypeSelectorManager.setAllOccurrences(false);
+    @Override
+    public PsiType getSelectedType() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        PsiType type = manager == null ? null : manager.getSelectedType();
+        return type == null ? myTypeSelectorManager.getDefaultType() : type;
     }
 
-    if (myDeclareFinalIfAll && myCbReplaceAll != null && myCbReplaceAll.isSelected()) {
-      myCbFinal.setEnabled(false);
-      myCbFinal.setSelected(true);
-    } else if (myCbReplaceWrite != null && myCbReplaceWrite.isEnabled() && myCbReplaceWrite.isSelected()) {
-      myCbFinal.setEnabled(false);
-      myCbFinal.setSelected(false);
+    @Override
+    public boolean isOK() {
+        return myOK;
     }
-    else {
-      myCbFinal.setEnabled(true);
-      myCbFinal.setSelected(myCbFinalState);
+
+    @Override
+    @RequiredUIAccess
+    protected Component createContentComponent(Disposable uiDisposable) {
+        UnifiedNameSuggestionsManager manager =
+            new UnifiedNameSuggestionsManager(myProject, myTypeSelectorManager, type -> IntroduceVariableBase.getSuggestedName(type, myExpression));
+        myNameSuggestionsManager = manager;
+        EditorComboBox nameField = manager.getNameField();
+        nameField.addValueListener(event -> validateButtons());
+
+        VerticalLayout options = VerticalLayout.create();
+        if (myOccurrencesCount > 1) {
+            CheckBox replaceAll = CheckBox.create(RefactoringLocalize.replaceAllOccurences(myOccurrencesCount));
+            myCbReplaceAll = replaceAll;
+            options.add(replaceAll);
+            replaceAll.addValueListener(event -> updateControls());
+
+            if (myAnyLValueOccurences) {
+                CheckBox replaceWrite = CheckBox.create(RefactoringLocalize.replaceWriteAccessOccurrences(), true);
+                replaceWrite.paddingBuilder().leftSet(Space.LARGE).apply();
+                myCbReplaceWrite = replaceWrite;
+                options.add(replaceWrite);
+                replaceWrite.addValueListener(event -> {
+                    if (replaceWrite.isEnabled()) {
+                        myCbReplaceWriteState = replaceWrite.getValueOrError();
+                    }
+                    updateControls();
+                });
+            }
+        }
+
+        Boolean createFinals = JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS;
+        myCbFinalState = createFinals == null ? CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_LOCALS : createFinals;
+        CheckBox cbFinal = CheckBox.create(RefactoringLocalize.declareFinal(), myCbFinalState);
+        myCbFinal = cbFinal;
+        options.add(cbFinal);
+        cbFinal.addValueListener(event -> {
+            if (cbFinal.isEnabled()) {
+                myCbFinalState = cbFinal.getValueOrError();
+            }
+        });
+
+        updateControls();
+
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(FormBuilder.create()
+            .addLabeled(RefactoringLocalize.variableOfType(), manager.getTypeField())
+            .addLabeled(RefactoringLocalize.namePrompt(), nameField)
+            .build());
+        layout.add(options);
+        return layout;
     }
-  }
 
-  protected void doOKAction() {
-    if (!myValidator.isOK(this)) return;
-    myNameSuggestionsManager.nameSelected();
-    myTypeSelectorManager.typeSelected(getSelectedType());
-    if (myCbFinal.isEnabled()) {
-      JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS = myCbFinalState;
+    @RequiredUIAccess
+    private void updateControls() {
+        CheckBox replaceAll = myCbReplaceAll;
+        CheckBox replaceWrite = myCbReplaceWrite;
+        boolean all = replaceAll != null && replaceAll.getValueOrError();
+        if (replaceWrite != null) {
+            replaceWrite.setEnabled(all);
+            replaceWrite.setValue(all && myCbReplaceWriteState, false);
+        }
+
+        myTypeSelectorManager.setAllOccurrences(all);
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        if (manager != null) {
+            manager.updateTypes();
+        }
+
+        CheckBox cbFinal = myCbFinal;
+        if (cbFinal == null) {
+            return;
+        }
+        if (myDeclareFinalIfAll && all) {
+            cbFinal.setEnabled(false);
+            cbFinal.setValue(true, false);
+        }
+        else if (replaceWrite != null && replaceWrite.isEnabled() && replaceWrite.getValueOrError()) {
+            cbFinal.setEnabled(false);
+            cbFinal.setValue(false, false);
+        }
+        else {
+            cbFinal.setEnabled(true);
+            cbFinal.setValue(myCbFinalState, false);
+        }
     }
-    super.doOKAction();
-  }
 
-  private void updateOkStatus() {
-    String text = getEnteredName();
-    setOKActionEnabled(PsiNameHelper.getInstance(myProject).isIdentifier(text));
-  }
+    @Override
+    protected void canRun() throws ConfigurationException {
+        String name = getEnteredName();
+        if (!PsiNameHelper.getInstance(myProject).isIdentifier(name)) {
+            throw new ConfigurationException(LocalizeValue.ofNullable(RefactoringMessageUtil.getIncorrectIdentifierMessage(name)));
+        }
+    }
 
-  public JComponent getPreferredFocusedComponent() {
-    return myNameField.getFocusableComponent();
-  }
-
-  protected void doHelpAction() {
-    HelpManager.getInstance().invokeHelp(HelpID.INTRODUCE_VARIABLE);
-  }
+    @Override
+    @RequiredUIAccess
+    protected void doAction() {
+        if (myValidating) {
+            return;
+        }
+        myValidating = true;
+        UIAccess uiAccess = UIAccess.current();
+        myValidator.isOKAsync(this).whenCompleteAsync((ok, error) -> {
+            myValidating = false;
+            if (error != null || !Boolean.TRUE.equals(ok)) {
+                return;
+            }
+            UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+            if (manager != null) {
+                manager.nameSelected();
+            }
+            CheckBox cbFinal = myCbFinal;
+            if (cbFinal != null && cbFinal.isEnabled()) {
+                JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS = myCbFinalState;
+            }
+            myOK = true;
+            closeOKAction();
+        }, uiAccess);
+    }
 }

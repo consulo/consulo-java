@@ -19,185 +19,205 @@ import com.intellij.java.impl.codeInsight.completion.JavaCompletionUtil;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.introduceParameter.AbstractJavaInplaceIntroducer;
+import com.intellij.java.impl.refactoring.ui.JavaVisibilityPanel;
 import com.intellij.java.impl.refactoring.ui.NameSuggestionsGenerator;
-import com.intellij.java.impl.refactoring.ui.NameSuggestionsManager;
-import com.intellij.java.impl.refactoring.ui.TypeSelector;
-import com.intellij.java.impl.refactoring.ui.TypeSelectorManager;
+import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
+import com.intellij.java.impl.refactoring.ui.UnifiedNameSuggestionsManager;
 import com.intellij.java.impl.refactoring.util.RefactoringMessageUtil;
+import com.intellij.java.language.codeInsight.TestFrameworks;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
+import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.HelpManager;
-import consulo.language.editor.refactoring.RefactoringBundle;
+import consulo.application.ApplicationPropertiesComponent;
+import consulo.configurable.ConfigurationException;
+import consulo.disposer.Disposable;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
-import consulo.language.editor.refactoring.ui.NameSuggestionsField;
-import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.MessageBoxes;
+import consulo.ui.RadioButton;
+import consulo.ui.RadioGroup;
+import consulo.ui.Space;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.JBUI;
-import consulo.ui.ex.awt.Messages;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.layout.HorizontalLayout;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.FormBuilder;
 import consulo.util.collection.ArrayUtil;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
+import java.util.concurrent.CompletableFuture;
 
-class IntroduceFieldDialog extends DialogWrapper {
-
+class IntroduceFieldDialog extends RefactoringDialogDescriptor {
+    private static final String INTRODUCE_FIELD_FINAL_CHECKBOX = "introduce.final.checkbox";
 
     public static BaseExpressionToFieldHandler.InitializationPlace ourLastInitializerPlace;
 
-    private final Project myProject;
     private final PsiClass myParentClass;
-    private final PsiExpression myInitializerExpression;
-    private final String myEnteredName;
-    private final PsiLocalVariable myLocalVariable;
+    private final @Nullable PsiExpression myInitializerExpression;
+    private final @Nullable String myEnteredName;
+    private final @Nullable PsiLocalVariable myLocalVariable;
+    private final boolean myIsCurrentMethodConstructor;
     private final boolean myIsInvokedOnDeclaration;
     private final boolean myWillBeDeclaredStatic;
-    private final TypeSelectorManager myTypeSelectorManager;
+    private final int myOccurrencesCount;
+    private final boolean myHasWriteAccess;
+    private final boolean myAllowInitInMethod;
+    private final boolean myAllowInitInMethodIfAll;
+    private final TypeSelectorManagerImpl myTypeSelectorManager;
+    private boolean myReplaceAllOccurrences;
 
-    private NameSuggestionsField myNameField;
-
-    private final IntroduceFieldCentralPanel myCentralPanel;
-
-    private TypeSelector myTypeSelector;
-    private NameSuggestionsManager myNameSuggestionsManager;
-    private static final String REFACTORING_NAME = RefactoringBundle.message("introduce.field.title");
+    private @Nullable UnifiedNameSuggestionsManager myNameSuggestionsManager;
+    private @Nullable RadioGroup<BaseExpressionToFieldHandler.InitializationPlace> myInitializerPlaceGroup;
+    private @Nullable RadioButton myRbInCurrentMethod;
+    private @Nullable RadioButton myRbInFieldDeclaration;
+    private @Nullable RadioButton myRbInConstructor;
+    private @Nullable RadioButton myRbInSetUp;
+    private @Nullable JavaVisibilityPanel myVisibilityPanel;
+    private @Nullable CheckBox myCbReplaceAll;
+    private @Nullable CheckBox myCbDeleteVariable;
+    private boolean myCbDeleteVariableState;
+    private @Nullable CheckBox myCbFinal;
+    private boolean myCbFinalState;
+    private boolean myOK;
 
     public IntroduceFieldDialog(
         Project project,
         PsiClass parentClass,
-        PsiExpression initializerExpression,
-        PsiLocalVariable localVariable,
-        boolean isCurrentMethodConstructor, boolean isInvokedOnDeclaration, boolean willBeDeclaredStatic,
-        PsiExpression[] occurrences, boolean allowInitInMethod, boolean allowInitInMethodIfAll,
-        TypeSelectorManager typeSelectorManager, String enteredName
+        @Nullable PsiExpression initializerExpression,
+        @Nullable PsiLocalVariable localVariable,
+        boolean isCurrentMethodConstructor,
+        boolean isInvokedOnDeclaration,
+        boolean willBeDeclaredStatic,
+        PsiExpression[] occurrences,
+        boolean allowInitInMethod,
+        boolean allowInitInMethodIfAll,
+        TypeSelectorManagerImpl typeSelectorManager,
+        @Nullable String enteredName
     ) {
-        super(project, true);
-        myProject = project;
+        super(project, RefactoringLocalize.introduceFieldTitle());
         myParentClass = parentClass;
         myInitializerExpression = initializerExpression;
         myEnteredName = enteredName;
-        myCentralPanel =
-            new IntroduceFieldDialogPanel(
-                parentClass,
-                initializerExpression,
-                localVariable,
-                isCurrentMethodConstructor,
-                isInvokedOnDeclaration,
-                willBeDeclaredStatic,
-                occurrences,
-                allowInitInMethod,
-                allowInitInMethodIfAll,
-                typeSelectorManager
-            );
         myLocalVariable = localVariable;
+        myIsCurrentMethodConstructor = isCurrentMethodConstructor;
         myIsInvokedOnDeclaration = isInvokedOnDeclaration;
         myWillBeDeclaredStatic = willBeDeclaredStatic;
-
+        myOccurrencesCount = occurrences.length;
+        boolean hasWriteAccess = false;
+        for (PsiExpression occurrence : occurrences) {
+            if (PsiUtil.isAccessedForWriting(occurrence)) {
+                hasWriteAccess = true;
+                break;
+            }
+        }
+        myHasWriteAccess = hasWriteAccess;
+        myAllowInitInMethod = allowInitInMethod;
+        myAllowInitInMethodIfAll = allowInitInMethodIfAll;
         myTypeSelectorManager = typeSelectorManager;
+    }
 
-        setTitle(REFACTORING_NAME);
-        init();
-
-        myCentralPanel.initializeControls(initializerExpression, ourLastInitializerPlace);
-        updateButtons();
+    /**
+     * @return whether the user pressed OK
+     */
+    @RequiredUIAccess
+    public CompletableFuture<Boolean> showAndGetAsync() {
+        return showAsync().handle((value, error) -> error == null && value != null && myOK);
     }
 
     public void setReplaceAllOccurrences(boolean replaceAll) {
-        myCentralPanel.setReplaceAllOccurrences(replaceAll);
+        myReplaceAllOccurrences = replaceAll;
+        CheckBox replaceAllCb = myCbReplaceAll;
+        if (replaceAllCb != null) {
+            replaceAllCb.setValue(replaceAll);
+        }
+    }
+
+    @Override
+    protected boolean hasPreviewButton() {
+        return false;
+    }
+
+    @Override
+    public String getHelpId() {
+        return HelpID.INTRODUCE_FIELD;
+    }
+
+    @Override
+    public @Nullable String getDimensionServiceKey() {
+        return "#com.intellij.refactoring.introduceField.IntroduceFieldDialog";
+    }
+
+    @Override
+    @RequiredUIAccess
+    public @Nullable Component getPreferredFocusedComponent() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? null : manager.getNameField();
     }
 
     public String getEnteredName() {
-        return myNameField.getEnteredName();
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? "" : manager.getEnteredName();
     }
 
     public BaseExpressionToFieldHandler.InitializationPlace getInitializerPlace() {
-
-        return myCentralPanel.getInitializerPlace();
+        RadioGroup<BaseExpressionToFieldHandler.InitializationPlace> group = myInitializerPlaceGroup;
+        BaseExpressionToFieldHandler.InitializationPlace place = group == null ? null : group.getValue();
+        return place == null ? BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION : place;
     }
 
     @PsiModifier.ModifierConstant
     public String getFieldVisibility() {
-        return myCentralPanel.getFieldVisibility();
+        JavaVisibilityPanel visibilityPanel = myVisibilityPanel;
+        String visibility = visibilityPanel == null ? null : visibilityPanel.getVisibility();
+        return visibility == null ? PsiModifier.PRIVATE : visibility;
     }
 
     public boolean isReplaceAllOccurrences() {
-        return myCentralPanel.isReplaceAllOccurrences();
-
+        if (myIsInvokedOnDeclaration) {
+            return true;
+        }
+        if (myOccurrencesCount <= 1) {
+            return false;
+        }
+        CheckBox replaceAll = myCbReplaceAll;
+        return replaceAll != null && replaceAll.getValueOrError();
     }
 
     public boolean isDeleteVariable() {
-        return myCentralPanel.isDeleteVariable();
-
+        if (myIsInvokedOnDeclaration) {
+            return true;
+        }
+        CheckBox deleteVariable = myCbDeleteVariable;
+        return deleteVariable != null && deleteVariable.getValueOrError();
     }
 
     public boolean isDeclareFinal() {
-        return myCentralPanel.isDeclareFinal();
+        CheckBox cbFinal = myCbFinal;
+        return cbFinal != null && cbFinal.getValueOrError();
     }
 
-    public PsiType getFieldType() {
-        return myTypeSelector.getSelectedType();
+    public @Nullable PsiType getFieldType() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? myTypeSelectorManager.getDefaultType() : manager.getSelectedType();
     }
 
-
-    protected Action[] createActions() {
-        return new Action[]{getOKAction(), getCancelAction(), getHelpAction()};
-    }
-
-
-    protected JComponent createNorthPanel() {
-
-        JPanel panel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbConstraints = new GridBagConstraints();
-
-        gbConstraints.insets = JBUI.insets(4, 4, 4, 0);
-        gbConstraints.anchor = GridBagConstraints.EAST;
-        gbConstraints.fill = GridBagConstraints.BOTH;
-
-        gbConstraints.gridwidth = 1;
-        gbConstraints.weightx = 0;
-        gbConstraints.weighty = 1;
-        gbConstraints.gridx = 0;
-        gbConstraints.gridy = 0;
-
-        JLabel type = new JLabel(getTypeLabel());
-
-        panel.add(type, gbConstraints);
-
-        gbConstraints.gridx++;
-        gbConstraints.insets = JBUI.insets(4, 0, 4, 4);
-        gbConstraints.weightx = 0;
-        myTypeSelector = myTypeSelectorManager.getTypeSelector();
-        panel.add(myTypeSelector.getComponent(), gbConstraints);
-
-        gbConstraints.insets = JBUI.insets(4, 4, 4, 0);
-        gbConstraints.gridwidth = 1;
-        gbConstraints.weightx = 0;
-        gbConstraints.weighty = 1;
-        gbConstraints.gridx = 0;
-        gbConstraints.gridy = 1;
-        JLabel namePrompt = new JLabel(RefactoringLocalize.namePrompt().get());
-        panel.add(namePrompt, gbConstraints);
-
-        gbConstraints.insets = JBUI.insets(4, 0, 4, 4);
-        gbConstraints.gridwidth = 1;
-        gbConstraints.weightx = 1;
-        gbConstraints.gridx = 1;
-        gbConstraints.gridy = 1;
-        myNameField = new NameSuggestionsField(myProject);
-        panel.add(myNameField.getComponent(), gbConstraints);
-        myNameField.addDataChangedListener(this::updateButtons);
-        namePrompt.setLabelFor(myNameField.getFocusableComponent());
-
-        myNameSuggestionsManager = new NameSuggestionsManager(
-            myTypeSelector,
-            myNameField,
+    @Override
+    @RequiredUIAccess
+    @RequiredReadAction
+    protected Component createContentComponent(Disposable uiDisposable) {
+        UnifiedNameSuggestionsManager manager = new UnifiedNameSuggestionsManager(
+            myProject,
+            myTypeSelectorManager,
             createGenerator(
                 myWillBeDeclaredStatic,
                 myLocalVariable,
@@ -208,23 +228,322 @@ class IntroduceFieldDialog extends DialogWrapper {
                 myProject
             )
         );
-        myNameSuggestionsManager.setLabelsFor(type, namePrompt);
+        myNameSuggestionsManager = manager;
+        manager.getNameField().addValueListener(event -> validateButtons());
 
-        return panel;
+        RadioGroup<BaseExpressionToFieldHandler.InitializationPlace> group = RadioGroup.create();
+        myInitializerPlaceGroup = group;
+        RadioButton inCurrentMethod =
+            group.newButton(RefactoringLocalize.currentMethodRadio(), BaseExpressionToFieldHandler.InitializationPlace.IN_CURRENT_METHOD);
+        inCurrentMethod.setEnabled(myAllowInitInMethod);
+        myRbInCurrentMethod = inCurrentMethod;
+        RadioButton inFieldDeclaration = group.newButton(
+            RefactoringLocalize.fieldDeclarationRadio(),
+            BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION
+        );
+        myRbInFieldDeclaration = inFieldDeclaration;
+        RadioButton inConstructor =
+            group.newButton(RefactoringLocalize.classConstructorsRadio(), BaseExpressionToFieldHandler.InitializationPlace.IN_CONSTRUCTOR);
+        myRbInConstructor = inConstructor;
+        VerticalLayout initializationPanel = VerticalLayout.create();
+        initializationPanel.add(inCurrentMethod);
+        initializationPanel.add(inFieldDeclaration);
+        initializationPanel.add(inConstructor);
+        if (TestFrameworks.getInstance().isTestClass(myParentClass)) {
+            RadioButton inSetUp =
+                group.newButton(RefactoringLocalize.setupMethodRadio(), BaseExpressionToFieldHandler.InitializationPlace.IN_SETUP_METHOD);
+            myRbInSetUp = inSetUp;
+            initializationPanel.add(inSetUp);
+        }
+
+        JavaVisibilityPanel visibilityPanel = new JavaVisibilityPanel(false, false);
+        myVisibilityPanel = visibilityPanel;
+
+        HorizontalLayout groupPanel = HorizontalLayout.create(Space.LARGE);
+        groupPanel.add(LabeledLayout.create(RefactoringLocalize.initializeInBorderTitle(), initializationPanel));
+        groupPanel.add(visibilityPanel.getComponent());
+
+        VerticalLayout checkboxes = VerticalLayout.create();
+        CheckBox cbFinal = CheckBox.create(RefactoringLocalize.declareFinal());
+        myCbFinal = cbFinal;
+        checkboxes.add(cbFinal);
+        if (myOccurrencesCount > 1) {
+            CheckBox replaceAll = CheckBox.create(RefactoringLocalize.replaceAllOccurrencesOfExpression0Occurrences(myOccurrencesCount));
+            replaceAll.setValue(myReplaceAllOccurrences);
+            myCbReplaceAll = replaceAll;
+            checkboxes.add(replaceAll);
+            if (myIsInvokedOnDeclaration) {
+                replaceAll.setEnabled(false);
+                replaceAll.setValue(true);
+            }
+        }
+        if (myLocalVariable != null) {
+            CheckBox deleteVariable = CheckBox.create(RefactoringLocalize.deleteVariableDeclaration());
+            if (myCbReplaceAll != null) {
+                deleteVariable.paddingBuilder().leftSet(Space.LARGE).apply();
+            }
+            myCbDeleteVariable = deleteVariable;
+            checkboxes.add(deleteVariable);
+            if (myIsInvokedOnDeclaration) {
+                deleteVariable.setEnabled(false);
+                deleteVariable.setValue(true);
+            }
+            else {
+                deleteVariable.addValueListener(event -> {
+                    if (deleteVariable.isEnabled()) {
+                        myCbDeleteVariableState = deleteVariable.getValueOrError();
+                    }
+                });
+            }
+        }
+
+        initializeInitializerPlace();
+        String lastVisibility = JavaRefactoringSettings.getInstance().INTRODUCE_FIELD_VISIBILITY;
+        visibilityPanel.setVisibility(lastVisibility != null ? lastVisibility : PsiModifier.PRIVATE);
+        myCbFinalState = ApplicationPropertiesComponent.getInstance().getBoolean(INTRODUCE_FIELD_FINAL_CHECKBOX, true);
+
+        cbFinal.addValueListener(event -> {
+            if (cbFinal.isEnabled()) {
+                myCbFinalState = cbFinal.getValueOrError();
+            }
+        });
+        group.addValueListener(event -> {
+            occurrencesChanged();
+            updateCbFinal();
+        });
+        CheckBox replaceAll = myCbReplaceAll;
+        if (replaceAll != null) {
+            replaceAll.addValueListener(event -> {
+                occurrencesChanged();
+                updateCbFinal();
+                updateCbDeleteVariable();
+            });
+        }
+        occurrencesChanged();
+        updateCbDeleteVariable();
+        updateCbFinal();
+
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(FormBuilder.create()
+            .addLabeled(
+                myWillBeDeclaredStatic ? RefactoringLocalize.introduceFieldStaticFieldOfType() : RefactoringLocalize.introduceFieldFieldOfType(),
+                manager.getTypeField()
+            )
+            .addLabeled(RefactoringLocalize.namePrompt(), manager.getNameField())
+            .build());
+        layout.add(groupPanel);
+        layout.add(checkboxes);
+        return layout;
     }
 
-    private void updateButtons() {
-        setOKActionEnabled(PsiNameHelper.getInstance(myProject).isIdentifier(getEnteredName()));
+    @RequiredReadAction
+    private void initializeInitializerPlace() {
+        RadioButton inCurrentMethod = myRbInCurrentMethod;
+        RadioButton inFieldDeclaration = myRbInFieldDeclaration;
+        RadioButton inConstructor = myRbInConstructor;
+        RadioButton inSetUp = myRbInSetUp;
+        if (inCurrentMethod == null || inFieldDeclaration == null || inConstructor == null) {
+            return;
+        }
+        PsiExpression initializerExpression = myInitializerExpression;
+        if (initializerExpression != null) {
+            IntroduceFieldCentralPanel.setEnabledInitializationPlaces(
+                initializerExpression,
+                initializerExpression,
+                inSetUp != null,
+                this::updateInitializationPlaceModel
+            );
+            if (!myAllowInitInMethod) {
+                inCurrentMethod.setEnabled(false);
+            }
+        }
+        else {
+            inConstructor.setEnabled(false);
+            inCurrentMethod.setEnabled(false);
+            inFieldDeclaration.setEnabled(false);
+            if (inSetUp != null) {
+                inSetUp.setEnabled(false);
+            }
+        }
+
+        BaseExpressionToFieldHandler.InitializationPlace lastPlace = ourLastInitializerPlace;
+        PsiMethod setUpMethod = TestFrameworks.getInstance().findSetUpMethod(myParentClass);
+        if (inSetUp != null && inSetUp.isEnabled() && (
+            initializerExpression != null && PsiTreeUtil.isAncestor(setUpMethod, initializerExpression, false)
+                || lastPlace == BaseExpressionToFieldHandler.InitializationPlace.IN_SETUP_METHOD
+                && TestFrameworks.getInstance().isTestClass(myParentClass)
+        )) {
+            select(BaseExpressionToFieldHandler.InitializationPlace.IN_SETUP_METHOD);
+        }
+        else if (lastPlace == BaseExpressionToFieldHandler.InitializationPlace.IN_CONSTRUCTOR && inConstructor.isEnabled()) {
+            select(BaseExpressionToFieldHandler.InitializationPlace.IN_CONSTRUCTOR);
+        }
+        else if (lastPlace == BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION && inFieldDeclaration.isEnabled()) {
+            select(BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION);
+        }
+        else {
+            selectInCurrentMethod();
+        }
     }
 
-    private String getTypeLabel() {
-        return myWillBeDeclaredStatic
-            ? RefactoringLocalize.introduceFieldStaticFieldOfType().get()
-            : RefactoringLocalize.introduceFieldFieldOfType().get();
+    private boolean updateInitializationPlaceModel(boolean initializedInSetup) {
+        RadioButton inFieldDeclaration = myRbInFieldDeclaration;
+        RadioButton inConstructor = myRbInConstructor;
+        if (inFieldDeclaration != null) {
+            inFieldDeclaration.setEnabled(false);
+        }
+        if (inConstructor != null) {
+            inConstructor.setEnabled(false);
+        }
+        CheckBox cbFinal = myCbFinal;
+        if (cbFinal != null) {
+            cbFinal.setEnabled(false);
+        }
+        RadioButton inSetUp = myRbInSetUp;
+        if (inSetUp != null) {
+            if (!initializedInSetup) {
+                inSetUp.setEnabled(false);
+            }
+            else {
+                return true;
+            }
+        }
+        return false;
     }
 
-    protected JComponent createCenterPanel() {
-        return myCentralPanel.createCenterPanel();
+    private void select(BaseExpressionToFieldHandler.InitializationPlace place) {
+        RadioGroup<BaseExpressionToFieldHandler.InitializationPlace> group = myInitializerPlaceGroup;
+        if (group != null) {
+            group.setValue(place);
+        }
+    }
+
+    private void selectInCurrentMethod() {
+        RadioButton inCurrentMethod = myRbInCurrentMethod;
+        RadioButton inFieldDeclaration = myRbInFieldDeclaration;
+        if (inCurrentMethod != null && inCurrentMethod.isEnabled()) {
+            select(BaseExpressionToFieldHandler.InitializationPlace.IN_CURRENT_METHOD);
+        }
+        else if (inFieldDeclaration != null && inFieldDeclaration.isEnabled()) {
+            select(BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION);
+        }
+        else {
+            select(BaseExpressionToFieldHandler.InitializationPlace.IN_CURRENT_METHOD);
+        }
+    }
+
+    @RequiredUIAccess
+    private void occurrencesChanged() {
+        RadioButton inCurrentMethod = myRbInCurrentMethod;
+        if (myCbReplaceAll != null && myAllowInitInMethod && inCurrentMethod != null) {
+            inCurrentMethod.setEnabled(myAllowInitInMethodIfAll || !isReplaceAllOccurrences());
+            if (!inCurrentMethod.isEnabled() && getInitializerPlace() == BaseExpressionToFieldHandler.InitializationPlace.IN_CURRENT_METHOD) {
+                select(BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION);
+            }
+        }
+        myTypeSelectorManager.setAllOccurrences(isReplaceAllOccurrencesChecked());
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        if (manager != null) {
+            manager.updateTypes();
+        }
+    }
+
+    private boolean isReplaceAllOccurrencesChecked() {
+        CheckBox replaceAll = myCbReplaceAll;
+        return replaceAll != null && replaceAll.getValueOrError();
+    }
+
+    @RequiredUIAccess
+    private void updateCbDeleteVariable() {
+        CheckBox deleteVariable = myCbDeleteVariable;
+        if (deleteVariable == null || myIsInvokedOnDeclaration || myCbReplaceAll == null) {
+            return;
+        }
+        if (!isReplaceAllOccurrencesChecked()) {
+            deleteVariable.setEnabled(false);
+            deleteVariable.setValue(false, false);
+        }
+        else {
+            deleteVariable.setEnabled(true);
+            deleteVariable.setValue(myCbDeleteVariableState, false);
+        }
+    }
+
+    @RequiredUIAccess
+    private void updateCbFinal() {
+        CheckBox cbFinal = myCbFinal;
+        if (cbFinal == null) {
+            return;
+        }
+        if (!allowFinal()) {
+            cbFinal.setEnabled(false);
+            cbFinal.setValue(false, false);
+        }
+        else {
+            cbFinal.setEnabled(true);
+            cbFinal.setValue(myCbFinalState, false);
+        }
+    }
+
+    private boolean allowFinal() {
+        BaseExpressionToFieldHandler.InitializationPlace place = getInitializerPlace();
+        boolean allowFinal = place == BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION
+            || place == BaseExpressionToFieldHandler.InitializationPlace.IN_CONSTRUCTOR && !myWillBeDeclaredStatic;
+        if (place == BaseExpressionToFieldHandler.InitializationPlace.IN_CURRENT_METHOD && myIsCurrentMethodConstructor) {
+            allowFinal = myParentClass.getConstructors().length <= 1;
+        }
+        return !(myHasWriteAccess && isReplaceAllOccurrences()) && allowFinal;
+    }
+
+    @Override
+    protected void canRun() throws ConfigurationException {
+        String fieldName = getEnteredName();
+        if ("".equals(fieldName)) {
+            throw new ConfigurationException(RefactoringLocalize.noFieldNameSpecified());
+        }
+        if (!PsiNameHelper.getInstance(myProject).isIdentifier(fieldName)) {
+            throw new ConfigurationException(LocalizeValue.ofNullable(RefactoringMessageUtil.getIncorrectIdentifierMessage(fieldName)));
+        }
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void doAction() {
+        String fieldName = getEnteredName();
+        PsiField oldField = myParentClass.findFieldByName(fieldName, true);
+        if (oldField == null) {
+            finishOK();
+            return;
+        }
+        PsiClass containingClass = oldField.getContainingClass();
+        UIAccess uiAccess = UIAccess.current();
+        MessageBoxes.yesNo()
+            .asWarning()
+            .title(IntroduceFieldHandler.REFACTORING_NAME)
+            .text(RefactoringLocalize.fieldExists(fieldName, containingClass == null ? "" : containingClass.getQualifiedName()))
+            .showAsync(myProject)
+            .whenCompleteAsync((yes, error) -> {
+                if (Boolean.TRUE.equals(yes)) {
+                    finishOK();
+                }
+            }, uiAccess);
+    }
+
+    @RequiredUIAccess
+    private void finishOK() {
+        CheckBox cbFinal = myCbFinal;
+        if (cbFinal != null && cbFinal.isEnabled()) {
+            ApplicationPropertiesComponent.getInstance().setValue(INTRODUCE_FIELD_FINAL_CHECKBOX, String.valueOf(myCbFinalState));
+        }
+        ourLastInitializerPlace = getInitializerPlace();
+        JavaRefactoringSettings.getInstance().INTRODUCE_FIELD_VISIBILITY = getFieldVisibility();
+
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        if (manager != null) {
+            manager.nameSelected();
+        }
+        myOK = true;
+        closeOKAction();
     }
 
     static NameSuggestionsGenerator createGenerator(
@@ -274,55 +593,4 @@ class IntroduceFieldDialog extends DialogWrapper {
     }
 
 
-    @Override
-    @RequiredUIAccess
-    protected void doOKAction() {
-        String fieldName = getEnteredName();
-        LocalizeValue errorString = LocalizeValue.empty();
-        if ("".equals(fieldName)) {
-            errorString = RefactoringLocalize.noFieldNameSpecified();
-        }
-        else if (!PsiNameHelper.getInstance(myProject).isIdentifier(fieldName)) {
-            errorString = LocalizeValue.localizeTODO(RefactoringMessageUtil.getIncorrectIdentifierMessage(fieldName));
-        }
-        if (errorString != null) {
-            CommonRefactoringUtil.showErrorMessage(
-                IntroduceFieldHandler.REFACTORING_NAME,
-                errorString,
-                HelpID.INTRODUCE_FIELD,
-                myProject
-            );
-            return;
-        }
-
-        PsiField oldField = myParentClass.findFieldByName(fieldName, true);
-
-        if (oldField != null) {
-            int answer = Messages.showYesNoDialog(
-                myProject,
-                RefactoringLocalize.fieldExists(fieldName, oldField.getContainingClass().getQualifiedName()).get(),
-                IntroduceFieldHandler.REFACTORING_NAME.get(),
-                UIUtil.getWarningIcon()
-            );
-            if (answer != 0) {
-                return;
-            }
-        }
-
-        myCentralPanel.saveFinalState();
-        ourLastInitializerPlace = myCentralPanel.getInitializerPlace();
-        JavaRefactoringSettings.getInstance().INTRODUCE_FIELD_VISIBILITY = getFieldVisibility();
-
-        myNameSuggestionsManager.nameSelected();
-        myTypeSelectorManager.typeSelected(getFieldType());
-        super.doOKAction();
-    }
-
-    public JComponent getPreferredFocusedComponent() {
-        return myNameField.getFocusableComponent();
-    }
-
-    protected void doHelpAction() {
-        HelpManager.getInstance().invokeHelp(HelpID.INTRODUCE_FIELD);
-    }
 }

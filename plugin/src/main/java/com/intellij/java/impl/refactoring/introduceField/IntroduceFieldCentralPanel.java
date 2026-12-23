@@ -92,6 +92,22 @@ public abstract class IntroduceFieldCentralPanel {
 
   @RequiredReadAction
   protected boolean setEnabledInitializationPlaces(PsiElement initializerPart, PsiElement initializer) {
+    return setEnabledInitializationPlaces(initializerPart, initializer, hasSetUpChoice(), this::updateInitializationPlaceModel);
+  }
+
+  /**
+   * Walks the initializer for locals, parameters and fields without initializer it depends on, which leave only the
+   * current method (or setUp) to initialize the field in.
+   *
+   * @param updateModel told whether such a field is initialized in setUp; returns whether to go on walking
+   */
+  @RequiredReadAction
+  public static boolean setEnabledInitializationPlaces(
+    PsiElement initializerPart,
+    PsiElement initializer,
+    boolean hasSetUpChoice,
+    Predicate<Boolean> updateModel
+  ) {
     if (initializerPart instanceof PsiReferenceExpression refExpr) {
       if (refExpr.getQualifierExpression() == null) {
         PsiElement refElement = refExpr.resolve();
@@ -100,19 +116,19 @@ public abstract class IntroduceFieldCentralPanel {
              refElement instanceof PsiParameter ||
              (refElement instanceof PsiField field && !field.hasInitializer())) &&
             !PsiTreeUtil.isAncestor(initializer, refElement, true)) {
-          return updateInitializationPlaceModel(initializedInSetUp(refElement));
+          return updateModel.test(initializedInSetUp(refElement, hasSetUpChoice));
         }
       }
     }
     PsiElement[] children = initializerPart.getChildren();
     for (PsiElement child : children) {
-      if (!setEnabledInitializationPlaces(child, initializer)) return false;
+      if (!setEnabledInitializationPlaces(child, initializer, hasSetUpChoice, updateModel)) return false;
     }
     return true;
   }
 
-  private boolean initializedInSetUp(PsiElement refElement) {
-    if (refElement instanceof PsiField && hasSetUpChoice()) {
+  private static boolean initializedInSetUp(PsiElement refElement, boolean hasSetUpChoice) {
+    if (refElement instanceof PsiField && hasSetUpChoice) {
       PsiMethod setUpMethod = TestFrameworks.getInstance().findSetUpMethod(((PsiField)refElement).getContainingClass());
       if (setUpMethod != null) {
         @RequiredReadAction

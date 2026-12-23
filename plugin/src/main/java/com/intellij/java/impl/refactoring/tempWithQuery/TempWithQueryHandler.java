@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.refactoring.tempWithQuery;
 
+import consulo.ui.UIAccess;
+
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.extractMethod.ExtractMethodHandler;
 import com.intellij.java.impl.refactoring.extractMethod.ExtractMethodProcessor;
@@ -151,7 +153,11 @@ public class TempWithQueryHandler implements RefactoringActionHandler {
             return;
         }
 
-        if (processor.showDialog()) {
+        UIAccess uiAccess = UIAccess.current();
+        processor.showDialogAsync().whenCompleteAsync((ok, error) -> {
+            if (!Boolean.TRUE.equals(ok) || !local.isValid()) {
+                return;
+            }
             Runnable action = () -> {
                 try {
                     processor.doRefactoring();
@@ -182,7 +188,7 @@ public class TempWithQueryHandler implements RefactoringActionHandler {
                     project.getApplication().runWriteAction(action);
                     DuplicatesImpl.processDuplicates(processor, project, editor);
                 }));
-        }
+        }, uiAccess);
     }
 
     @Override

@@ -18,10 +18,9 @@ package com.intellij.java.impl.refactoring.extractMethod;
 import com.intellij.java.analysis.impl.refactoring.extractMethod.InputVariables;
 import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.impl.refactoring.ui.JavaComboBoxVisibilityPanel;
-import com.intellij.java.impl.refactoring.ui.TypeSelector;
 import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
 import com.intellij.java.impl.refactoring.util.ConflictsUtil;
-import com.intellij.java.impl.refactoring.util.ParameterTablePanel;
+import com.intellij.java.impl.refactoring.util.UnifiedParameterTablePanel;
 import com.intellij.java.language.codeInsight.Nullability;
 import com.intellij.java.language.codeInsight.NullableNotNullManager;
 import com.intellij.java.language.impl.JavaFileType;
@@ -31,14 +30,16 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.intellij.java.language.util.VisibilityUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.ui.NonFocusableSetting;
+import consulo.configurable.ConfigurationException;
+import consulo.disposer.Disposable;
 import consulo.java.localize.JavaRefactoringLocalize;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.ui.ComboBoxVisibilityPanel;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
-import consulo.language.editor.refactoring.ui.MethodSignatureComponent;
-import consulo.language.editor.refactoring.ui.NameSuggestionsField;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
+import consulo.language.editor.refactoring.ui.NameSuggestionsBox;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.editor.ui.EditorBox;
+import consulo.language.editor.ui.EditorBoxBuilderFactory;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -46,59 +47,55 @@ import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.project.ProjectPropertiesComponent;
 import consulo.ui.CheckBox;
+import consulo.ui.ComboBox;
 import consulo.ui.Component;
 import consulo.ui.Label;
+import consulo.ui.Size2D;
+import consulo.ui.UIAccess;
+import consulo.ui.WidthAndHeight;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.*;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.LabeledLayout;
 import consulo.ui.layout.VerticalLayout;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.MultiMap;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
+import java.util.concurrent.CompletableFuture;
 
-
-/**
- * @author Konstantin Bulenkov
- */
-public class ExtractMethodDialog extends DialogWrapper implements AbstractExtractDialog {
+public class ExtractMethodDialog extends RefactoringDialogDescriptor implements AbstractExtractDialog {
     private static final String EXTRACT_METHOD_DEFAULT_VISIBILITY = "extract.method.default.visibility";
     public static final String EXTRACT_METHOD_GENERATE_ANNOTATIONS = "extractMethod.generateAnnotations";
-    private final Project myProject;
     private final PsiType myReturnType;
-    private final PsiTypeParameterList myTypeParameterList;
+    private final @Nullable PsiTypeParameterList myTypeParameterList;
     private final PsiType[] myExceptions;
     private final boolean myStaticFlag;
     private final boolean myCanBeStatic;
-    private final Nullability myNullability;
+    private final boolean myCanBeChainedConstructor;
+    private final @Nullable Nullability myNullability;
     private final PsiElement[] myElementsToExtract;
-    private final String myHelpId;
+    private final @Nullable String myHelpId;
 
-    private final NameSuggestionsField myNameField;
-    private final MethodSignatureComponent mySignature;
-    private final CheckBox myMakeStatic;
-    protected CheckBox myMakeVarargs;
-    protected CheckBox myGenerateAnnotations;
-    private CheckBox myCbChainedConstructor;
+    private @Nullable EditorBox myNameField;
+    private @Nullable EditorBox mySignature;
+    private @Nullable CheckBox myMakeStatic;
+    protected @Nullable CheckBox myMakeVarargs;
+    protected @Nullable CheckBox myGenerateAnnotations;
+    private @Nullable CheckBox myCbChainedConstructor;
+    private @Nullable CheckBox myFoldParameters;
 
     private final InputVariables myVariableData;
     private final PsiClass myTargetClass;
-    private ComboBoxVisibilityPanel<String> myVisibilityPanel;
+    private @Nullable ComboBoxVisibilityPanel<String> myVisibilityPanel;
 
     private boolean myDefaultVisibility = true;
     private boolean myChangingVisibility;
 
-    private final CheckBox myFoldParameters = CheckBox.create(RefactoringLocalize.declareFoldedParameters());
-    public JPanel myCenterPanel;
-    public JPanel myParamTable;
-    private VariableData[] myInputVariables;
-    private TypeSelector mySelector;
+    private @Nullable DockLayout myParametersHolder;
+    private VariableData[] myInputVariables = new VariableData[0];
+    private @Nullable ComboBox<PsiType> myReturnTypeField;
+    private boolean myOK;
 
     @RequiredUIAccess
     public ExtractMethodDialog(
@@ -106,46 +103,34 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         PsiClass targetClass,
         InputVariables inputVariables,
         PsiType returnType,
-        PsiTypeParameterList typeParameterList,
+        @Nullable PsiTypeParameterList typeParameterList,
         PsiType[] exceptions,
         boolean isStatic,
         boolean canBeStatic,
         boolean canBeChainedConstructor,
         String title,
-        String helpId,
-        Nullability nullability,
+        @Nullable String helpId,
+        @Nullable Nullability nullability,
         PsiElement[] elementsToExtract
     ) {
-        super(project, true);
-        myProject = project;
+        super(project, LocalizeValue.of(title));
         myTargetClass = targetClass;
         myReturnType = returnType;
         myTypeParameterList = typeParameterList;
         myExceptions = exceptions;
         myStaticFlag = isStatic;
         myCanBeStatic = canBeStatic;
+        myCanBeChainedConstructor = canBeChainedConstructor;
         myNullability = nullability;
         myElementsToExtract = elementsToExtract;
         myVariableData = inputVariables;
         myHelpId = helpId;
-        mySignature = new MethodSignatureComponent("", project, JavaFileType.INSTANCE);
-        mySignature.setPreferredSize(JBUI.size(500, 100));
-        mySignature.setMinimumSize(JBUI.size(500, 100));
-        setTitle(title);
+    }
 
-        myNameField = new NameSuggestionsField(suggestMethodNames(), myProject);
-
-        NonFocusableSetting.initFocusability(myFoldParameters);
-
-        myMakeStatic = CheckBox.create(RefactoringLocalize.declareStaticCheckbox());
-        NonFocusableSetting.initFocusability(myMakeStatic);
-
-        if (canBeChainedConstructor) {
-            myCbChainedConstructor = CheckBox.create(RefactoringLocalize.extractChainedConstructorCheckbox());
-            NonFocusableSetting.initFocusability(myCbChainedConstructor);
-        }
-
-        init();
+    @Override
+    @RequiredUIAccess
+    public CompletableFuture<Boolean> showAndGetAsync() {
+        return showAsync().handle((value, error) -> error == null && value != null && myOK);
     }
 
     protected String[] suggestMethodNames() {
@@ -157,35 +142,42 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
     }
 
     @Override
+    protected boolean hasPreviewButton() {
+        return false;
+    }
+
+    @Override
+    public @Nullable String getHelpId() {
+        return myHelpId;
+    }
+
+    @Override
+    public @Nullable String getDimensionServiceKey() {
+        return "extract.method.dialog";
+    }
+
+    @Override
+    public @Nullable WidthAndHeight getInitialSize() {
+        return WidthAndHeight.ofPixel(640, 560);
+    }
+
+    @Override
     public boolean isMakeStatic() {
-        return myStaticFlag || myCanBeStatic && myMakeStatic.getValueOrError();
+        CheckBox makeStatic = myMakeStatic;
+        return myStaticFlag || myCanBeStatic && makeStatic != null && makeStatic.getValueOrError();
     }
 
     @Override
     public boolean isChainedConstructor() {
-        return myCbChainedConstructor != null && myCbChainedConstructor.getValueOrError();
-    }
-
-    @Override
-    protected Action[] createActions() {
-        if (myHelpId != null) {
-            return new Action[]{
-                getOKAction(),
-                getCancelAction(),
-                getHelpAction()
-            };
-        }
-        else {
-            return new Action[]{
-                getOKAction(),
-                getCancelAction()
-            };
-        }
+        CheckBox chainedConstructor = myCbChainedConstructor;
+        return chainedConstructor != null && chainedConstructor.getValueOrError();
     }
 
     @Override
     public String getChosenMethodName() {
-        return myNameField.getEnteredName();
+        EditorBox nameField = myNameField;
+        String name = nameField == null ? null : nameField.getValue();
+        return name == null ? "" : name;
     }
 
     @Override
@@ -195,34 +187,50 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
 
     @Override
     @RequiredUIAccess
-    public JComponent getPreferredFocusedComponent() {
+    public @Nullable Component getPreferredFocusedComponent() {
         return myNameField;
     }
 
     @Override
-    protected String getHelpId() {
-        return myHelpId;
+    protected void canRun() throws ConfigurationException {
+        if (isChainedConstructor()) {
+            return;
+        }
+        String name = getChosenMethodName();
+        if (!PsiNameHelper.getInstance(myProject).isIdentifier(name)) {
+            throw new ConfigurationException(JavaRefactoringLocalize.extractMethodErrorInvalidMethodName(name));
+        }
     }
 
     @Override
-    @RequiredWriteAction
-    protected void doOKAction() {
+    @RequiredUIAccess
+    protected void doAction() {
         MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
         checkMethodConflicts(conflicts);
-        if (!conflicts.isEmpty()) {
-            ConflictsDialog conflictsDialog = new ConflictsDialog(myProject, conflicts);
-            if (!conflictsDialog.showAndGet()) {
-                if (conflictsDialog.isShowConflicts()) {
-                    close(CANCEL_EXIT_CODE);
-                }
-                return;
-            }
+        if (conflicts.isEmpty()) {
+            okAfterConflicts();
+            return;
         }
 
-        if (myMakeVarargs != null && myMakeVarargs.getValueOrError()) {
+        ConflictsDialogDescriptor conflictsDialog = new ConflictsDialogDescriptor(myProject, conflicts);
+        UIAccess uiAccess = UIAccess.current();
+        conflictsDialog.showAsync().whenCompleteAsync((ok, error) -> {
+            if (Boolean.TRUE.equals(ok)) {
+                okAfterConflicts();
+            }
+            else if (conflictsDialog.isShowConflicts()) {
+                closeCancelAction();
+            }
+        }, uiAccess);
+    }
+
+    @RequiredUIAccess
+    private void okAfterConflicts() {
+        CheckBox makeVarargs = myMakeVarargs;
+        if (makeVarargs != null && makeVarargs.getValueOrError()) {
             VariableData data = myInputVariables[myInputVariables.length - 1];
-            if (data.type instanceof PsiArrayType) {
-                data.type = new PsiEllipsisType(((PsiArrayType) data.type).getComponentType());
+            if (data.type instanceof PsiArrayType arrayType) {
+                data.type = new PsiEllipsisType(arrayType.getComponentType());
             }
         }
         PsiMethod containingMethod = getContainingMethod();
@@ -230,31 +238,34 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
             ProjectPropertiesComponent.getInstance(myProject).setValue(EXTRACT_METHOD_DEFAULT_VISIBILITY, getVisibility());
         }
 
-        if (myGenerateAnnotations != null && myGenerateAnnotations.isEnabled()) {
+        CheckBox generateAnnotations = myGenerateAnnotations;
+        if (generateAnnotations != null && generateAnnotations.isEnabled()) {
             ProjectPropertiesComponent.getInstance(myProject)
-                .setValue(EXTRACT_METHOD_GENERATE_ANNOTATIONS, myGenerateAnnotations.getValueOrError(), true);
+                .setValue(EXTRACT_METHOD_GENERATE_ANNOTATIONS, generateAnnotations.getValueOrError(), true);
         }
-        super.doOKAction();
+        myOK = true;
+        closeOKAction();
     }
 
     @Override
     @RequiredUIAccess
-    protected JComponent createNorthPanel() {
-        DockLayout main = DockLayout.create();
+    @RequiredReadAction
+    protected Component createContentComponent(Disposable uiDisposable) {
+        EditorBox nameField = NameSuggestionsBox.create(myProject, suggestMethodNames(), JavaFileType.INSTANCE);
+        nameField.addValueListener(event -> update());
+        myNameField = nameField;
+
         DockLayout namePanel = DockLayout.create();
         Label nameLabel = Label.create(RefactoringLocalize.changesignatureNamePrompt());
+        nameLabel.setTarget(nameField);
         namePanel.top(nameLabel);
+        namePanel.bottom(nameField);
 
-        Component nameFieldWrap = TargetAWT.wrap(myNameField);
-        namePanel.bottom(nameFieldWrap);
-        nameLabel.setTarget(nameFieldWrap);
-
-        myNameField.addDataChangedListener(this::update);
-
-        myVisibilityPanel = createVisibilityPanel();
+        ComboBoxVisibilityPanel<String> visibilityPanel = createVisibilityPanel();
+        myVisibilityPanel = visibilityPanel;
         DockLayout visibilityAndReturnType = DockLayout.create();
         if (!myTargetClass.isInterface()) {
-            visibilityAndReturnType.left(myVisibilityPanel.getComponent());
+            visibilityAndReturnType.left(visibilityPanel.getComponent());
         }
 
         DockLayout returnTypePanel = createReturnTypePanel();
@@ -265,25 +276,42 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         DockLayout visibilityAndName = DockLayout.create();
         visibilityAndName.left(visibilityAndReturnType);
         visibilityAndName.center(namePanel);
-        main.center(visibilityAndName);
-        setOKActionEnabled(false);
 
-        setOKActionEnabled(PsiNameHelper.getInstance(myProject).isIdentifier(myNameField.getEnteredName()));
+        Component options = createOptionsPanel();
 
-        DockLayout options = DockLayout.create();
-        options.left(createOptionsPanel());
-        main.bottom(options);
+        DockLayout parametersHolder = DockLayout.create();
+        myParametersHolder = parametersHolder;
+        createParametersPanel();
 
-        return (JComponent) TargetAWT.to(main);
+        EditorBox signature = myProject.getApplication()
+            .getInstance(EditorBoxBuilderFactory.class)
+            .create(myProject)
+            .viewer()
+            .multiline()
+            .fileType(JavaFileType.INSTANCE)
+            .build();
+        signature.setSize(new Size2D(-1, 100));
+        mySignature = signature;
+
+        VerticalLayout north = VerticalLayout.create();
+        north.add(visibilityAndName);
+        north.add(options);
+
+        DockLayout root = DockLayout.create();
+        root.top(north);
+        root.center(LabeledLayout.create(RefactoringLocalize.parametersBorderTitle(), parametersHolder));
+        root.bottom(LabeledLayout.create(RefactoringLocalize.signaturePreviewBorderTitle(), signature));
+
+        update();
+        return root;
     }
 
     protected boolean isVoidReturn() {
         return false;
     }
 
-    @Nullable
     @RequiredUIAccess
-    private DockLayout createReturnTypePanel() {
+    private @Nullable DockLayout createReturnTypePanel() {
         if (TypeConversionUtil.isPrimitiveWrapper(myReturnType) && myNullability == Nullability.NULLABLE) {
             return null;
         }
@@ -294,29 +322,32 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
                 return !isVoidReturn() ? types : ArrayUtil.prepend(PsiType.VOID, types);
             }
         };
-        mySelector = manager.getTypeSelector();
-        if (mySelector.getComponent() instanceof JComboBox comboBox) {
-            if (isVoidReturn()) {
-                mySelector.selectType(PsiType.VOID);
-            }
-            DockLayout returnTypePanel = DockLayout.create();
-            returnTypePanel.top(Label.create(RefactoringLocalize.changesignatureReturnTypePrompt()));
-            returnTypePanel.bottom(TargetAWT.wrap(comboBox));
-
-            comboBox.addActionListener(e -> {
-                if (myGenerateAnnotations != null) {
-                    PsiType selectedType = mySelector.getSelectedType();
-                    boolean enabled = PsiUtil.resolveClassInType(selectedType) != null;
-                    if (!enabled) {
-                        myGenerateAnnotations.setValue(false);
-                    }
-                    myGenerateAnnotations.setEnabled(enabled);
-                }
-                updateSignature();
-            });
-            return returnTypePanel;
+        PsiType[] types = manager.getCurrentTypes();
+        if (types.length <= 1) {
+            return null;
         }
-        return null;
+        ComboBox<PsiType> comboBox = ComboBox.create(types);
+        comboBox.setTextRenderer(type -> type == null ? LocalizeValue.empty() : LocalizeValue.of(type.getPresentableText()));
+        PsiType preferred = manager.getPreferredType(types);
+        comboBox.setValue(isVoidReturn() ? PsiType.VOID : preferred != null ? preferred : types[0]);
+        myReturnTypeField = comboBox;
+
+        DockLayout returnTypePanel = DockLayout.create();
+        returnTypePanel.top(Label.create(RefactoringLocalize.changesignatureReturnTypePrompt()));
+        returnTypePanel.bottom(comboBox);
+
+        comboBox.addValueListener(e -> {
+            CheckBox generateAnnotations = myGenerateAnnotations;
+            if (generateAnnotations != null) {
+                boolean enabled = PsiUtil.resolveClassInType(getReturnType()) != null;
+                if (!enabled) {
+                    generateAnnotations.setValue(false);
+                }
+                generateAnnotations.setEnabled(enabled);
+            }
+            updateSignature();
+        });
+        return returnTypePanel;
     }
 
     protected PsiExpression[] findOccurrences() {
@@ -327,43 +358,44 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
     protected Component createOptionsPanel() {
         VerticalLayout layout = VerticalLayout.create();
 
-        //optionsPanel.add(new JLabel("Options: "));
-
+        CheckBox makeStatic = CheckBox.create(RefactoringLocalize.declareStaticCheckbox());
+        myMakeStatic = makeStatic;
         if (myStaticFlag || myCanBeStatic) {
-            myMakeStatic.setEnabled(!myStaticFlag);
-            myMakeStatic.setValue(myStaticFlag);
+            makeStatic.setEnabled(!myStaticFlag);
+            makeStatic.setValue(myStaticFlag);
             if (myVariableData.hasInstanceFields()) {
-                myMakeStatic.setLabelText(JavaRefactoringLocalize.declareStaticPassFieldsCheckbox());
+                makeStatic.setLabelText(JavaRefactoringLocalize.declareStaticPassFieldsCheckbox());
             }
-            myMakeStatic.addValueListener(e -> {
+            makeStatic.addValueListener(e -> {
                 if (myVariableData.hasInstanceFields()) {
-                    myVariableData.setPassFields(myMakeStatic.getValueOrError());
-                    myInputVariables =
-                        myVariableData.getInputVariables().toArray(new VariableData[myVariableData.getInputVariables().size()]);
+                    myVariableData.setPassFields(makeStatic.getValueOrError());
+                    myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[0]);
                     updateVarargsEnabled();
                     createParametersPanel();
                 }
                 updateSignature();
             });
-            layout.add(myMakeStatic);
+            layout.add(makeStatic);
         }
         else {
-            myMakeStatic.setValue(false);
-            myMakeStatic.setEnabled(false);
+            makeStatic.setValue(false);
+            makeStatic.setEnabled(false);
         }
 
-        myFoldParameters.setValue(myVariableData.isFoldingSelectedByDefault());
-        myFoldParameters.setVisible(myVariableData.isFoldable());
-        myVariableData.setFoldingAvailable(myFoldParameters.getValueOrError());
-        myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[myVariableData.getInputVariables().size()]);
-        myFoldParameters.addValueListener(e -> {
-            myVariableData.setFoldingAvailable(myFoldParameters.getValueOrError());
-            myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[myVariableData.getInputVariables().size()]);
+        CheckBox foldParameters = CheckBox.create(RefactoringLocalize.declareFoldedParameters());
+        myFoldParameters = foldParameters;
+        foldParameters.setValue(myVariableData.isFoldingSelectedByDefault());
+        foldParameters.setVisible(myVariableData.isFoldable());
+        myVariableData.setFoldingAvailable(foldParameters.getValueOrError());
+        myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[0]);
+        foldParameters.addValueListener(e -> {
+            myVariableData.setFoldingAvailable(foldParameters.getValueOrError());
+            myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[0]);
             updateVarargsEnabled();
             createParametersPanel();
             updateSignature();
         });
-        layout.add(myFoldParameters);
+        layout.add(foldParameters);
 
         boolean canBeVarargs = false;
         for (VariableData data : myInputVariables) {
@@ -374,33 +406,37 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         }
 
         if (canBeVarargs) {
-            myMakeVarargs = CheckBox.create(RefactoringLocalize.declareVarargsCheckbox());
-            NonFocusableSetting.initFocusability(myMakeVarargs);
+            CheckBox makeVarargs = CheckBox.create(RefactoringLocalize.declareVarargsCheckbox());
+            myMakeVarargs = makeVarargs;
             updateVarargsEnabled();
-            myMakeVarargs.addValueListener(e -> updateSignature());
-            myMakeVarargs.setValue(false);
-            layout.add(myMakeVarargs);
+            makeVarargs.addValueListener(e -> updateSignature());
+            makeVarargs.setValue(false);
+            layout.add(makeVarargs);
         }
 
         if (myNullability != null && myNullability != Nullability.UNKNOWN) {
             boolean isSelected =
                 ProjectPropertiesComponent.getInstance(myProject).getBoolean(EXTRACT_METHOD_GENERATE_ANNOTATIONS, true);
-            myGenerateAnnotations = CheckBox.create(JavaRefactoringLocalize.declareGeneratedAnnotations(), isSelected);
-            myGenerateAnnotations.addValueListener(e -> updateSignature());
-            layout.add(myGenerateAnnotations);
+            CheckBox generateAnnotations = CheckBox.create(JavaRefactoringLocalize.declareGeneratedAnnotations(), isSelected);
+            myGenerateAnnotations = generateAnnotations;
+            generateAnnotations.addValueListener(e -> updateSignature());
+            layout.add(generateAnnotations);
         }
 
-        if (myCbChainedConstructor != null) {
-            layout.add(myCbChainedConstructor);
-            myCbChainedConstructor.addValueListener(valueEvent -> {
-                if (myDefaultVisibility) {
+        if (myCanBeChainedConstructor) {
+            CheckBox chainedConstructor = CheckBox.create(RefactoringLocalize.extractChainedConstructorCheckbox());
+            myCbChainedConstructor = chainedConstructor;
+            layout.add(chainedConstructor);
+            chainedConstructor.addValueListener(valueEvent -> {
+                ComboBoxVisibilityPanel<String> visibilityPanel = myVisibilityPanel;
+                if (myDefaultVisibility && visibilityPanel != null) {
                     myChangingVisibility = true;
                     try {
                         if (isChainedConstructor()) {
-                            myVisibilityPanel.setVisibility(VisibilityUtil.getVisibilityModifier(myTargetClass.getModifierList()));
+                            visibilityPanel.setVisibility(VisibilityUtil.getVisibilityModifier(myTargetClass.getModifierList()));
                         }
                         else {
-                            myVisibilityPanel.setVisibility(PsiModifier.PRIVATE);
+                            visibilityPanel.setVisibility(PsiModifier.PRIVATE);
                         }
                     }
                     finally {
@@ -431,92 +467,58 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         return panel;
     }
 
-    private PsiMethod getContainingMethod() {
+    private @Nullable PsiMethod getContainingMethod() {
         return PsiTreeUtil.getParentOfType(PsiTreeUtil.findCommonParent(myElementsToExtract), PsiMethod.class);
     }
 
     @RequiredUIAccess
     private void updateVarargsEnabled() {
-        if (myMakeVarargs != null) {
-            myMakeVarargs.setEnabled(myInputVariables[myInputVariables.length - 1].type instanceof PsiArrayType);
+        CheckBox makeVarargs = myMakeVarargs;
+        if (makeVarargs != null && myInputVariables.length > 0) {
+            makeVarargs.setEnabled(myInputVariables[myInputVariables.length - 1].type instanceof PsiArrayType);
         }
     }
 
     @RequiredUIAccess
     private void update() {
-        myNameField.setEnabled(!isChainedConstructor());
-        if (myMakeStatic != null) {
-            myMakeStatic.setEnabled(!myStaticFlag && myCanBeStatic && !isChainedConstructor());
+        EditorBox nameField = myNameField;
+        if (nameField != null) {
+            nameField.setEnabled(!isChainedConstructor());
+        }
+        CheckBox makeStatic = myMakeStatic;
+        if (makeStatic != null) {
+            makeStatic.setEnabled(!myStaticFlag && myCanBeStatic && !isChainedConstructor());
         }
         updateSignature();
-        setOKActionEnabled(PsiNameHelper.getInstance(myProject).isIdentifier(myNameField.getEnteredName()) || isChainedConstructor());
+        validateButtons();
     }
 
     @Override
     public String getVisibility() {
-        return myTargetClass.isInterface() ? PsiModifier.PUBLIC : myVisibilityPanel.getVisibility();
-    }
-
-    @Override
-    protected JComponent createCenterPanel() {
-        myCenterPanel = new JPanel(new BorderLayout());
-        createParametersPanel();
-
-        Splitter splitter = new Splitter(true);
-        splitter.setShowDividerIcon(false);
-        splitter.setFirstComponent(myCenterPanel);
-        splitter.setSecondComponent(createSignaturePanel());
-        return splitter;
+        ComboBoxVisibilityPanel<String> visibilityPanel = myVisibilityPanel;
+        if (myTargetClass.isInterface() || visibilityPanel == null) {
+            return myTargetClass.isInterface() ? PsiModifier.PUBLIC : PsiModifier.PRIVATE;
+        }
+        String visibility = visibilityPanel.getVisibility();
+        return visibility == null ? PsiModifier.PRIVATE : visibility;
     }
 
     protected boolean isOutputVariable(PsiVariable var) {
         return false;
     }
 
+    @RequiredUIAccess
     protected void createParametersPanel() {
-        if (myParamTable != null) {
-            myCenterPanel.remove(myParamTable);
+        DockLayout parametersHolder = myParametersHolder;
+        if (parametersHolder == null) {
+            return;
         }
-
-        myParamTable = createParameterTableComponent();
-        myParamTable.setMinimumSize(JBUI.size(500, 100));
-        myCenterPanel.add(myParamTable, BorderLayout.CENTER);
-        final JTable table = UIUtil.findComponentOfType(myParamTable, JTable.class);
-        myCenterPanel.add(SeparatorFactory.createSeparator("&Parameters", table), BorderLayout.NORTH);
-        if (table != null) {
-            table.addFocusListener(new FocusAdapter() {
-                @Override
-                public void focusGained(FocusEvent e) {
-                    if (table.getRowCount() > 0) {
-                        int col = table.getSelectedColumn();
-                        int row = table.getSelectedRow();
-                        if (col == -1 || row == -1) {
-                            table.getSelectionModel().setSelectionInterval(0, 0);
-                            table.getColumnModel().getSelectionModel().setSelectionInterval(0, 0);
-                        }
-                    }
-                }
-            });
-        }
-    }
-
-    protected ParameterTablePanel createParameterTableComponent() {
-        return new ParameterTablePanel(myProject, myInputVariables, myElementsToExtract) {
+        UnifiedParameterTablePanel panel = new UnifiedParameterTablePanel(myProject, myInputVariables, myElementsToExtract) {
             @Override
             @RequiredUIAccess
             protected void updateSignature() {
                 updateVarargsEnabled();
                 ExtractMethodDialog.this.updateSignature();
-            }
-
-            @Override
-            protected void doEnterAction() {
-                clickDefaultButton();
-            }
-
-            @Override
-            protected void doCancelAction() {
-                ExtractMethodDialog.this.doCancelAction();
             }
 
             @Override
@@ -529,22 +531,14 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
                 return isOutputVariable(variable);
             }
         };
+        parametersHolder.center(panel.createComponent());
     }
 
-    @RequiredReadAction
-    protected JComponent createSignaturePanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.add(SeparatorFactory.createSeparator(RefactoringLocalize.signaturePreviewBorderTitle().get(), null), BorderLayout.NORTH);
-        panel.add(mySignature, BorderLayout.CENTER);
-
-        updateSignature();
-        return panel;
-    }
-
-    @RequiredReadAction
+    @RequiredUIAccess
     protected void updateSignature() {
-        if (mySignature != null) {
-            mySignature.setSignature(getSignature());
+        EditorBox signature = mySignature;
+        if (signature != null) {
+            signature.setValue(getSignature());
         }
     }
 
@@ -582,12 +576,12 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         }
         else {
             buffer.append(PsiFormatUtil.formatType(
-                mySelector != null ? mySelector.getSelectedType() : myReturnType,
+                getReturnType(),
                 0,
                 PsiSubstitutor.EMPTY
             ));
             buffer.append(" ");
-            buffer.append(myNameField.getEnteredName());
+            buffer.append(getChosenMethodName());
         }
         buffer.append("(");
 
@@ -632,17 +626,12 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
         return buffer.toString();
     }
 
-    @Override
-    protected String getDimensionServiceKey() {
-        return "extract.method.dialog";
-    }
-
     @RequiredReadAction
     protected void checkMethodConflicts(MultiMap<PsiElement, LocalizeValue> conflicts) {
         PsiMethod prototype;
         try {
             PsiElementFactory factory = JavaPsiFacade.getInstance(myProject).getElementFactory();
-            prototype = factory.createMethod(myNameField.getEnteredName().trim(), myReturnType);
+            prototype = factory.createMethod(getChosenMethodName().trim(), myReturnType);
             if (myTypeParameterList != null) {
                 //noinspection RequiredXAction
                 prototype.getTypeParameterList().replace(myTypeParameterList);
@@ -664,6 +653,8 @@ public class ExtractMethodDialog extends DialogWrapper implements AbstractExtrac
 
     @Override
     public PsiType getReturnType() {
-        return mySelector != null ? mySelector.getSelectedType() : myReturnType;
+        ComboBox<PsiType> returnTypeField = myReturnTypeField;
+        PsiType type = returnTypeField == null ? null : returnTypeField.getValue();
+        return type != null ? type : myReturnType;
     }
 }

@@ -144,21 +144,24 @@ public class ExtractMethodHandler implements RefactoringActionHandler {
     }
 
     @RequiredUIAccess
-    private static boolean invokeOnElements(
+    private static CompletableFuture<Boolean> invokeOnElements(
         Project project,
         Editor editor,
         ExtractMethodProcessor processor,
         boolean directTypes
     ) {
         if (!CommonRefactoringUtil.checkReadOnlyStatus(project, processor.getTargetClass().getContainingFile())) {
-            return false;
+            return CompletableFuture.completedFuture(false);
         }
-        if (processor.showDialog(directTypes)) {
+        UIAccess uiAccess = UIAccess.current();
+        return processor.showDialogAsync(directTypes).thenApplyAsync(ok -> {
+            if (!ok || editor.isDisposed() || project.isDisposed()) {
+                return false;
+            }
             run(project, editor, processor);
             DuplicatesImpl.processDuplicates(processor, project, editor);
             return true;
-        }
-        return false;
+        }, uiAccess);
     }
 
     public static void run(Project project, Editor editor, ExtractMethodProcessor processor) {
@@ -270,9 +273,9 @@ public class ExtractMethodHandler implements RefactoringActionHandler {
         LOG.assertTrue(virtualFile != null);
         OpenFileDescriptor fileDescriptor = OpenFileDescriptorFactory.getInstance(project).newBuilder(virtualFile).build();
         UIAccess uiAccess = UIAccess.current();
-        return FileEditorManager.getInstance(project).openTextEditorAsync(fileDescriptor, false).thenApplyAsync(editor -> {
+        return FileEditorManager.getInstance(project).openTextEditorAsync(fileDescriptor, false).thenComposeAsync(editor -> {
             if (editor == null || editor.isDisposed() || project.isDisposed()) {
-                return false;
+                return CompletableFuture.completedFuture(false);
             }
             return invokeOnElements(project, editor, processor, directTypes);
         }, uiAccess);

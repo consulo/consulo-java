@@ -26,8 +26,11 @@ import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.MultiMap;
 
+import consulo.ui.annotation.RequiredUIAccess;
+
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 public class InputValidator implements IntroduceVariableBase.Validator {
     private final Project myProject;
@@ -37,7 +40,8 @@ public class InputValidator implements IntroduceVariableBase.Validator {
     private final IntroduceVariableBase myIntroduceVariableBase;
 
     @Override
-    public boolean isOK(IntroduceVariableSettings settings) {
+    @RequiredUIAccess
+    public CompletableFuture<Boolean> isOKAsync(IntroduceVariableSettings settings) {
         String name = settings.getEnteredName();
         PsiElement anchor;
         boolean replaceAllOccurrences = settings.isReplaceAllOccurrences();
@@ -49,7 +53,7 @@ public class InputValidator implements IntroduceVariableBase.Validator {
         }
         PsiElement scope = anchor.getParent();
         if (scope == null) {
-            return true;
+            return CompletableFuture.completedFuture(true);
         }
         MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
         Set<PsiVariable> reportedVariables = new HashSet<>();
@@ -74,7 +78,10 @@ public class InputValidator implements IntroduceVariableBase.Validator {
             IntroduceVariableBase.checkInLoopCondition(myOccurrenceManager.getMainOccurence(), conflicts);
         }
 
-        return conflicts.size() <= 0 || myIntroduceVariableBase.reportConflicts(conflicts, myProject, settings);
+        if (conflicts.isEmpty()) {
+            return CompletableFuture.completedFuture(true);
+        }
+        return myIntroduceVariableBase.reportConflictsAsync(conflicts, myProject, settings);
     }
 
     public InputValidator(

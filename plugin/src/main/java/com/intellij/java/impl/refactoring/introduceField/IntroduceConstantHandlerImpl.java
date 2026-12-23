@@ -44,6 +44,7 @@ import consulo.ui.annotation.RequiredUIAccess;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
 import java.util.List;
 
 public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler implements IntroduceConstantHandler {
@@ -103,13 +104,13 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
         LocalToFieldHandler localToFieldHandler = new LocalToFieldHandler(project, true) {
             @Override
             @RequiredUIAccess
-            protected Settings showRefactoringDialog(
+            protected CompletableFuture<@Nullable Settings> showRefactoringDialogAsync(
                 PsiClass aClass,
                 PsiLocalVariable local,
                 PsiExpression[] occurrences,
                 boolean isStatic
             ) {
-                return IntroduceConstantHandlerImpl.this.showRefactoringDialog(
+                return IntroduceConstantHandlerImpl.this.showRefactoringDialogAsync(
                     project,
                     editor,
                     aClass,
@@ -126,7 +127,7 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
 
     @Override
     @RequiredUIAccess
-    protected Settings showRefactoringDialog(
+    protected CompletableFuture<@Nullable Settings> showRefactoringDialogAsync(
         Project project,
         Editor editor,
         PsiClass parentClass,
@@ -169,7 +170,7 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
                 ));
                 CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, getHelpID());
                 highlightError(project, editor, occurrence);
-                return null;
+                return CompletableFuture.completedFuture(null);
             }
         }
 
@@ -180,7 +181,7 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
                     RefactoringLocalize.cannotPerformRefactoringWithReason(RefactoringLocalize.selectedExpressionCannotBeAConstantInitializer());
                 CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, getHelpID());
                 highlightError(project, editor, errorElement);
-                return null;
+                return CompletableFuture.completedFuture(null);
             }
         }
         else {
@@ -190,7 +191,7 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
                     RefactoringLocalize.variableDoesNotHaveAnInitializer(localVariable.getName())
                 );
                 CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, getHelpID());
-                return null;
+                return CompletableFuture.completedFuture(null);
             }
             PsiElement errorElement = isStaticFinalInitializer(initializer);
             if (errorElement != null) {
@@ -198,7 +199,7 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
                     RefactoringLocalize.initializerForVariableCannotBeAConstantInitializer(localVariable.getName()));
                 CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, getHelpID());
                 highlightError(project, editor, errorElement);
-                return null;
+                return CompletableFuture.completedFuture(null);
             }
         }
 
@@ -218,7 +219,7 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
                 expr != null ? createOccurrenceManager(expr, parentClass) : null
             );
             if (myInplaceIntroduceConstantPopup.startInplaceIntroduceTemplate()) {
-                return null;
+                return CompletableFuture.completedFuture(null);
             }
         }
 
@@ -234,16 +235,20 @@ public class IntroduceConstantHandlerImpl extends BaseExpressionToFieldHandler i
             enteredName
         );
         dialog.setReplaceAllOccurrences(replaceAllOccurrences);
-        dialog.show();
-        if (!dialog.isOK()) {
-            return null;
-        }
-        return new Settings(dialog.getEnteredName(), expr, occurrences, dialog.isReplaceAllOccurrences(), true, true,
-            InitializationPlace.IN_FIELD_DECLARATION, dialog.getFieldVisibility(), localVariable,
-            dialog.getSelectedType(), dialog.isDeleteVariable(), dialog.getDestinationClass(),
-            dialog.isAnnotateAsNonNls(),
-            dialog.introduceEnumConstant()
-        );
+        PsiExpression dialogExpr = expr;
+        PsiExpression[] dialogOccurrences = occurrences;
+        PsiLocalVariable dialogLocalVariable = localVariable;
+        return dialog.showAndGetAsync().thenApply(ok -> {
+            if (!ok) {
+                return null;
+            }
+            return new Settings(dialog.getEnteredName(), dialogExpr, dialogOccurrences, dialog.isReplaceAllOccurrences(), true, true,
+                InitializationPlace.IN_FIELD_DECLARATION, dialog.getFieldVisibility(), dialogLocalVariable,
+                dialog.getSelectedType(), dialog.isDeleteVariable(), dialog.getDestinationClass(),
+                dialog.isAnnotateAsNonNls(),
+                dialog.introduceEnumConstant()
+            );
+        });
     }
 
     @RequiredReadAction

@@ -20,6 +20,8 @@
  */
 package com.intellij.java.impl.refactoring.extractMethodObject;
 
+import consulo.ui.UIAccess;
+
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.extractMethod.ExtractMethodHandler;
 import com.intellij.java.impl.refactoring.extractMethod.PrepareFailedException;
@@ -93,9 +95,16 @@ public class ExtractMethodObjectHandler implements RefactoringActionHandler {
         if (!CommonRefactoringUtil.checkReadOnlyStatus(project, extractProcessor.getTargetClass().getContainingFile())) {
             return;
         }
-        if (extractProcessor.showDialog()) {
-            run(project, editor, processor, extractProcessor);
-        }
+        UIAccess uiAccess = UIAccess.current();
+        extractProcessor.showDialogAsync().whenCompleteAsync((ok, error) -> {
+            if (error != null) {
+                LOG.error(error);
+                return;
+            }
+            if (Boolean.TRUE.equals(ok) && !editor.isDisposed()) {
+                run(project, editor, processor, extractProcessor);
+            }
+        }, uiAccess);
     }
 
     @RequiredUIAccess

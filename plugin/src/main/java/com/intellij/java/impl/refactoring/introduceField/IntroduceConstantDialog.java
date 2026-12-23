@@ -19,103 +19,99 @@ import com.intellij.java.impl.codeInsight.completion.JavaCompletionUtil;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.introduceParameter.AbstractJavaInplaceIntroducer;
-import com.intellij.java.impl.refactoring.ui.*;
+import com.intellij.java.impl.refactoring.ui.JavaVisibilityPanel;
+import com.intellij.java.impl.refactoring.ui.NameSuggestionsGenerator;
+import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
+import com.intellij.java.impl.refactoring.ui.UnifiedNameSuggestionsManager;
+import com.intellij.java.impl.refactoring.ui.UnifiedReferenceEditorCombo;
 import com.intellij.java.impl.refactoring.util.EnumConstantsUtil;
 import com.intellij.java.impl.refactoring.util.RefactoringMessageUtil;
-import com.intellij.java.impl.ui.ReferenceEditorComboWithBrowseButton;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.impl.psi.impl.source.resolve.JavaResolveUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
-import com.intellij.java.language.util.TreeClassChooser;
-import com.intellij.java.language.util.TreeClassChooserFactory;
-import consulo.application.HelpManager;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.component.PropertiesComponent;
-import consulo.document.event.DocumentAdapter;
-import consulo.document.event.DocumentEvent;
+import consulo.configurable.ConfigurationException;
+import consulo.disposer.Disposable;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
-import consulo.language.editor.refactoring.ui.NameSuggestionsField;
-import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
-import consulo.language.psi.PsiManager;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.editor.ui.EditorComboBox;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
-import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
 import consulo.project.ProjectPropertiesComponent;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Label;
+import consulo.ui.MessageBoxes;
+import consulo.ui.Space;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.RecentsManager;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.Messages;
-import consulo.ui.ex.awt.StateRestoringCheckBox;
-import consulo.ui.ex.awt.UIUtil;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.FormBuilder;
 import consulo.usage.UsageViewUtil;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.Comparing;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
-class IntroduceConstantDialog extends DialogWrapper {
+class IntroduceConstantDialog extends RefactoringDialogDescriptor {
     private static final Logger LOG = Logger.getInstance(IntroduceConstantDialog.class);
     private static final String RECENTS_KEY = "IntroduceConstantDialog.RECENTS_KEY";
     protected static final String NONNLS_SELECTED_PROPERTY = "INTRODUCE_CONSTANT_NONNLS";
 
-    private final Project myProject;
     private final PsiClass myParentClass;
-    private final PsiExpression myInitializerExpression;
-    private final PsiLocalVariable myLocalVariable;
+    private final @Nullable PsiExpression myInitializerExpression;
+    private final @Nullable PsiLocalVariable myLocalVariable;
     private final boolean myInvokedOnDeclaration;
     private final PsiExpression[] myOccurrences;
-    private final String myEnteredName;
+    private final @Nullable String myEnteredName;
     private final int myOccurrencesCount;
-    private PsiClass myTargetClass;
-    private final TypeSelectorManager myTypeSelectorManager;
-
-    private NameSuggestionsField myNameField;
-    private JCheckBox myCbReplaceAll;
-
-    private TypeSelector myTypeSelector;
-    private StateRestoringCheckBox myCbDeleteVariable;
+    private @Nullable PsiClass myTargetClass;
+    private final TypeSelectorManagerImpl myTypeSelectorManager;
     private final JavaCodeStyleManager myCodeStyleManager;
-    private ReferenceEditorComboWithBrowseButton myTfTargetClassName;
-    private BaseExpressionToFieldHandler.TargetDestination myDestinationClass;
-    private JPanel myTypePanel;
-    private JPanel myTargetClassNamePanel;
-    private JPanel myPanel;
-    private JLabel myTypeLabel;
-    private JPanel myNameSuggestionPanel;
-    private JLabel myNameSuggestionLabel;
-    private JLabel myTargetClassNameLabel;
-    private JCheckBox myCbNonNls;
-    private JPanel myVisibilityPanel;
-    private final JavaVisibilityPanel myVPanel;
-    private final JCheckBox myIntroduceEnumConstantCb = new JCheckBox(RefactoringLocalize.introduceConstantEnumCb().get(), true);
+    private boolean myReplaceAllOccurrences;
+
+    private @Nullable UnifiedNameSuggestionsManager myNameSuggestionsManager;
+    private @Nullable CheckBox myCbReplaceAll;
+    private @Nullable CheckBox myCbDeleteVariable;
+    private boolean myCbDeleteVariableState;
+    private @Nullable EditorComboBox myTfTargetClassName;
+    private BaseExpressionToFieldHandler.@Nullable TargetDestination myDestinationClass;
+    private @Nullable CheckBox myCbNonNls;
+    private @Nullable JavaVisibilityPanel myVPanel;
+    private @Nullable CheckBox myIntroduceEnumConstantCb;
+    private boolean myOK;
 
     IntroduceConstantDialog(
         Project project,
         PsiClass parentClass,
-        PsiExpression initializerExpression,
-        PsiLocalVariable localVariable,
+        @Nullable PsiExpression initializerExpression,
+        @Nullable PsiLocalVariable localVariable,
         boolean isInvokedOnDeclaration,
         PsiExpression[] occurrences,
-        PsiClass targetClass,
-        TypeSelectorManager typeSelectorManager, String enteredName
+        @Nullable PsiClass targetClass,
+        TypeSelectorManagerImpl typeSelectorManager,
+        @Nullable String enteredName
     ) {
-        super(project, true);
-        myProject = project;
+        super(project, RefactoringLocalize.introduceConstantTitle());
         myParentClass = parentClass;
         myInitializerExpression = initializerExpression;
         myLocalVariable = localVariable;
@@ -125,69 +121,107 @@ class IntroduceConstantDialog extends DialogWrapper {
         myOccurrencesCount = occurrences.length;
         myTargetClass = targetClass;
         myTypeSelectorManager = typeSelectorManager;
-        myDestinationClass = null;
+        myCodeStyleManager = JavaCodeStyleManager.getInstance(project);
+    }
 
-        setTitle(IntroduceConstantHandlerImpl.REFACTORING_NAME);
-        myCodeStyleManager = JavaCodeStyleManager.getInstance(myProject);
-        myVPanel = new JavaVisibilityPanel(false, true);
-        myVisibilityPanel.add(TargetAWT.to(myVPanel.getComponent()), BorderLayout.CENTER);
-        init();
+    /**
+     * @return whether the user pressed OK
+     */
+    @RequiredUIAccess
+    public CompletableFuture<Boolean> showAndGetAsync() {
+        return showAsync().handle((value, error) -> error == null && value != null && myOK);
+    }
 
-        myVPanel.setVisibility(JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_VISIBILITY);
-        myIntroduceEnumConstantCb.setEnabled(isSuitableForEnumConstant());
-        updateVisibilityPanel();
-        updateButtons();
+    @Override
+    protected boolean hasPreviewButton() {
+        return false;
+    }
+
+    @Override
+    public String getHelpId() {
+        return HelpID.INTRODUCE_CONSTANT;
+    }
+
+    @Override
+    public @Nullable String getDimensionServiceKey() {
+        return "#com.intellij.refactoring.introduceField.IntroduceConstantDialog";
+    }
+
+    @Override
+    @RequiredUIAccess
+    public @Nullable Component getPreferredFocusedComponent() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? null : manager.getNameField();
     }
 
     public String getEnteredName() {
-        return myNameField.getEnteredName();
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? "" : manager.getEnteredName();
     }
 
     private String getTargetClassName() {
-        return myTfTargetClassName.getText().trim();
+        EditorComboBox targetClassName = myTfTargetClassName;
+        String text = targetClassName == null ? null : targetClassName.getValue();
+        return text == null ? "" : text.trim();
     }
 
-    public BaseExpressionToFieldHandler.TargetDestination getDestinationClass() {
+    public BaseExpressionToFieldHandler.@Nullable TargetDestination getDestinationClass() {
         return myDestinationClass;
     }
 
     public boolean introduceEnumConstant() {
-        return myIntroduceEnumConstantCb.isEnabled() && myIntroduceEnumConstantCb.isSelected();
+        CheckBox enumConstant = myIntroduceEnumConstantCb;
+        return enumConstant != null && enumConstant.isEnabled() && enumConstant.getValueOrError();
     }
 
     public String getFieldVisibility() {
-        return myVPanel.getVisibility();
+        JavaVisibilityPanel vPanel = myVPanel;
+        String visibility = vPanel == null ? null : vPanel.getVisibility();
+        return visibility == null ? PsiModifier.PUBLIC : visibility;
     }
 
     public boolean isReplaceAllOccurrences() {
-        return myOccurrencesCount > 1 && myCbReplaceAll.isSelected();
+        CheckBox replaceAll = myCbReplaceAll;
+        return myOccurrencesCount > 1 && replaceAll != null && replaceAll.getValueOrError();
     }
 
-    public PsiType getSelectedType() {
-        return myTypeSelector.getSelectedType();
+    public @Nullable PsiType getSelectedType() {
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        return manager == null ? myTypeSelectorManager.getDefaultType() : manager.getSelectedType();
     }
 
-    protected Action[] createActions() {
-        return new Action[]{getOKAction(), getCancelAction(), getHelpAction()};
+    public boolean isDeleteVariable() {
+        CheckBox deleteVariable = myCbDeleteVariable;
+        return myInvokedOnDeclaration || deleteVariable != null && deleteVariable.getValueOrError();
     }
 
-    protected void doHelpAction() {
-        HelpManager.getInstance().invokeHelp(HelpID.INTRODUCE_CONSTANT);
+    public boolean isAnnotateAsNonNls() {
+        CheckBox nonNls = myCbNonNls;
+        return nonNls != null && nonNls.isVisible() && nonNls.getValueOrError();
     }
 
-    protected JComponent createNorthPanel() {
-        myTypeSelector = myTypeSelectorManager.getTypeSelector();
-        myTypePanel.setLayout(new BorderLayout());
-        myTypePanel.add(myTypeSelector.getComponent(), BorderLayout.CENTER);
-        if (myTypeSelector.getFocusableComponent() != null) {
-            myTypeLabel.setLabelFor(myTypeSelector.getFocusableComponent());
+    public void setReplaceAllOccurrences(boolean replaceAllOccurrences) {
+        myReplaceAllOccurrences = replaceAllOccurrences;
+        CheckBox replaceAll = myCbReplaceAll;
+        if (replaceAll != null) {
+            replaceAll.setValue(replaceAllOccurrences);
         }
+    }
 
-        myNameField = new NameSuggestionsField(myProject);
-        myNameSuggestionPanel.setLayout(new BorderLayout());
-        myNameField.addDataChangedListener(this::updateButtons);
-        myNameSuggestionPanel.add(myNameField.getComponent(), BorderLayout.CENTER);
-        myNameSuggestionLabel.setLabelFor(myNameField.getFocusableComponent());
+    @Override
+    @RequiredUIAccess
+    @RequiredReadAction
+    protected Component createContentComponent(Disposable uiDisposable) {
+        String propertyName = myLocalVariable != null
+            ? myCodeStyleManager.variableNameToPropertyName(myLocalVariable.getName(), VariableKind.LOCAL_VARIABLE)
+            : null;
+        UnifiedNameSuggestionsManager manager = new UnifiedNameSuggestionsManager(
+            myProject,
+            myTypeSelectorManager,
+            createNameSuggestionGenerator(propertyName, myInitializerExpression, myCodeStyleManager, myEnteredName, myParentClass)
+        );
+        myNameSuggestionsManager = manager;
+        manager.getNameField().addValueListener(event -> validateButtons());
 
         Set<String> possibleClassNames = new LinkedHashSet<>();
         for (PsiExpression occurrence : myOccurrences) {
@@ -196,94 +230,101 @@ class IntroduceConstantDialog extends DialogWrapper {
                 possibleClassNames.add(parentClass.getQualifiedName());
             }
         }
-        myTfTargetClassName =
-            new ReferenceEditorComboWithBrowseButton(new ChooseClassAction(), "", myProject, true, RECENTS_KEY);
-        myTfTargetClassName.setButtonIcon(PlatformIconGroup.nodesClass());
-        myTargetClassNamePanel.setLayout(new BorderLayout());
-        myTargetClassNamePanel.add(myTfTargetClassName, BorderLayout.CENTER);
-        myTargetClassNameLabel.setLabelFor(myTfTargetClassName);
-        for (String possibleClassName : possibleClassNames) {
-            myTfTargetClassName.prependItem(possibleClassName);
-        }
-        myTfTargetClassName.getChildComponent().addDocumentListener(new DocumentAdapter() {
-            public void documentChanged(DocumentEvent e) {
-                targetClassChanged();
-                enableEnumDependant(introduceEnumConstant());
+        EditorComboBox targetClassName = UnifiedReferenceEditorCombo.create("", myProject, true, RECENTS_KEY);
+        List<String> items = new ArrayList<>(possibleClassNames);
+        Collections.reverse(items);
+        for (String recent : targetClassName.getItems()) {
+            if (!items.contains(recent)) {
+                items.add(recent);
             }
-        });
-        myIntroduceEnumConstantCb.addActionListener(e -> enableEnumDependant(introduceEnumConstant()));
-        JPanel enumPanel = new JPanel(new BorderLayout());
-        enumPanel.add(myIntroduceEnumConstantCb, BorderLayout.EAST);
-        myTargetClassNamePanel.add(enumPanel, BorderLayout.SOUTH);
-
-        String propertyName;
-        if (myLocalVariable != null) {
-            propertyName = myCodeStyleManager.variableNameToPropertyName(myLocalVariable.getName(), VariableKind.LOCAL_VARIABLE);
         }
-        else {
-            propertyName = null;
+        targetClassName.setItems(items);
+        if (!possibleClassNames.isEmpty()) {
+            targetClassName.setValue(items.get(0));
         }
-        NameSuggestionsManager nameSuggestionsManager =
-            new NameSuggestionsManager(myTypeSelector, myNameField, createNameSuggestionGenerator(propertyName, myInitializerExpression,
-                myCodeStyleManager, myEnteredName, myParentClass
-            ));
+        myTfTargetClassName = targetClassName;
 
-        nameSuggestionsManager.setLabelsFor(myTypeLabel, myNameSuggestionLabel);
-        //////////
-        if (myOccurrencesCount > 1) {
-            myCbReplaceAll.addItemListener(e -> {
-                updateTypeSelector();
+        CheckBox enumConstant = CheckBox.create(RefactoringLocalize.introduceConstantEnumCb(), true);
+        myIntroduceEnumConstantCb = enumConstant;
 
-                myNameField.requestFocusInWindow();
-            });
-            myCbReplaceAll.setText(RefactoringLocalize.replaceAllOccurences(myOccurrencesCount).get());
-        }
-        else {
-            myCbReplaceAll.setVisible(false);
-        }
+        CheckBox replaceAll = CheckBox.create(RefactoringLocalize.replaceAllOccurences(myOccurrencesCount), myReplaceAllOccurrences);
+        myCbReplaceAll = replaceAll;
+        replaceAll.setVisible(myOccurrencesCount > 1);
 
+        CheckBox deleteVariable = CheckBox.create(RefactoringLocalize.deleteVariableDeclaration());
+        myCbDeleteVariable = deleteVariable;
         if (myLocalVariable != null) {
             if (myInvokedOnDeclaration) {
-                myCbDeleteVariable.setEnabled(false);
-                myCbDeleteVariable.setSelected(true);
+                deleteVariable.setEnabled(false);
+                deleteVariable.setValue(true);
             }
-            else if (myCbReplaceAll != null) {
+            else {
+                deleteVariable.addValueListener(event -> {
+                    if (deleteVariable.isEnabled()) {
+                        myCbDeleteVariableState = deleteVariable.getValueOrError();
+                    }
+                });
                 updateCbDeleteVariable();
-                myCbReplaceAll.addItemListener(e -> updateCbDeleteVariable());
             }
         }
         else {
-            myCbDeleteVariable.setVisible(false);
+            deleteVariable.setVisible(false);
         }
 
-        PsiManager psiManager = PsiManager.getInstance(myProject);
-        if (
-            (
-                myTypeSelectorManager.isSuggestedType(CommonClassNames.JAVA_LANG_STRING)
-                    || (myLocalVariable != null && AnnotationUtil.isAnnotated(myLocalVariable, AnnotationUtil.NON_NLS, false, false))
-            )
-                && PsiUtil.isLanguageLevel5OrHigher(myParentClass)
-                && JavaPsiFacade.getInstance(psiManager.getProject())
-                .findClass(AnnotationUtil.NON_NLS, myParentClass.getResolveScope()) != null
-        ) {
+        CheckBox nonNls = CheckBox.create(RefactoringLocalize.annotateFieldAsNonnlsCheckbox());
+        myCbNonNls = nonNls;
+        if ((myTypeSelectorManager.isSuggestedType(CommonClassNames.JAVA_LANG_STRING)
+            || myLocalVariable != null && AnnotationUtil.isAnnotated(myLocalVariable, AnnotationUtil.NON_NLS, false, false))
+            && PsiUtil.isLanguageLevel5OrHigher(myParentClass)
+            && JavaPsiFacade.getInstance(myProject).findClass(AnnotationUtil.NON_NLS, myParentClass.getResolveScope()) != null) {
             PropertiesComponent component = ProjectPropertiesComponent.getInstance(myProject);
-            myCbNonNls.setSelected(component.isTrueValue(NONNLS_SELECTED_PROPERTY));
-            myCbNonNls.addItemListener(e -> component.setValue(NONNLS_SELECTED_PROPERTY, Boolean.toString(myCbNonNls.isSelected())));
+            nonNls.setValue(component.isTrueValue(NONNLS_SELECTED_PROPERTY));
+            nonNls.addValueListener(event -> component.setValue(NONNLS_SELECTED_PROPERTY, Boolean.toString(nonNls.getValueOrError())));
         }
         else {
-            myCbNonNls.setVisible(false);
+            nonNls.setVisible(false);
         }
+
+        JavaVisibilityPanel vPanel = new JavaVisibilityPanel(false, true);
+        myVPanel = vPanel;
+        vPanel.setVisibility(JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_VISIBILITY);
+
+        replaceAll.addValueListener(event -> {
+            updateTypeSelector();
+            updateCbDeleteVariable();
+        });
+        targetClassName.addValueListener(event -> {
+            targetClassChanged();
+            enableEnumDependant(introduceEnumConstant());
+        });
+        enumConstant.addValueListener(event -> enableEnumDependant(introduceEnumConstant()));
 
         updateTypeSelector();
-
+        enumConstant.setEnabled(isSuitableForEnumConstant());
+        updateVisibilityPanel();
         enableEnumDependant(introduceEnumConstant());
-        return myPanel;
-    }
 
-    public void setReplaceAllOccurrences(boolean replaceAllOccurrences) {
-        if (myCbReplaceAll != null) {
-            myCbReplaceAll.setSelected(replaceAllOccurrences);
-        }
+        DockLayout enumRow = DockLayout.create();
+        enumRow.right(enumConstant);
+
+        VerticalLayout options = VerticalLayout.create();
+        options.add(replaceAll);
+        options.add(deleteVariable);
+        options.add(nonNls);
+
+        VerticalLayout layout = VerticalLayout.create(Space.SMALL);
+        layout.add(FormBuilder.create()
+            .addLabeled(RefactoringLocalize.introduceConstantFieldOfType(), manager.getTypeField())
+            .addLabeled(RefactoringLocalize.namePrompt(), manager.getNameField())
+            .build());
+        Label targetClassLabel = Label.create(RefactoringLocalize.introduceConstantIntroduceToClass());
+        targetClassLabel.setTarget(targetClassName);
+        layout.add(targetClassLabel);
+        layout.add(targetClassName);
+        layout.add(enumRow);
+        layout.add(options);
+        layout.add(vPanel.getComponent());
+        return layout;
     }
 
     protected static NameSuggestionsGenerator createNameSuggestionGenerator(
@@ -315,203 +356,191 @@ class IntroduceConstantDialog extends DialogWrapper {
         };
     }
 
-    private void updateButtons() {
-        setOKActionEnabled(PsiNameHelper.getInstance(myProject).isIdentifier(getEnteredName()));
-    }
-
+    @RequiredUIAccess
     private void targetClassChanged() {
-        String targetClassName = getTargetClassName();
-        myTargetClass = JavaPsiFacade.getInstance(myProject).findClass(targetClassName, GlobalSearchScope.projectScope(myProject));
+        myTargetClass = JavaPsiFacade.getInstance(myProject).findClass(getTargetClassName(), GlobalSearchScope.projectScope(myProject));
         updateVisibilityPanel();
-        myIntroduceEnumConstantCb.setEnabled(isSuitableForEnumConstant());
+        CheckBox enumConstant = myIntroduceEnumConstantCb;
+        if (enumConstant != null) {
+            enumConstant.setEnabled(isSuitableForEnumConstant());
+        }
     }
 
     private boolean isSuitableForEnumConstant() {
-        return EnumConstantsUtil.isSuitableForEnumConstant(getSelectedType(), myTargetClass) && PsiTreeUtil
-            .getParentOfType(
-                myInitializerExpression,
-                PsiEnumConstant.class
-            ) == null;
+        return EnumConstantsUtil.isSuitableForEnumConstant(getSelectedType(), myTargetClass)
+            && PsiTreeUtil.getParentOfType(myInitializerExpression, PsiEnumConstant.class) == null;
     }
 
+    @RequiredUIAccess
     private void enableEnumDependant(boolean enable) {
-        if (enable) {
-            myVPanel.disableAllButPublic();
-        }
-        else {
-            updateVisibilityPanel();
-        }
-        myCbNonNls.setEnabled(!enable);
-    }
-
-    protected JComponent createCenterPanel() {
-        return new JPanel();
-    }
-
-    public boolean isDeleteVariable() {
-        return myInvokedOnDeclaration || myCbDeleteVariable != null && myCbDeleteVariable.isSelected();
-    }
-
-    public boolean isAnnotateAsNonNls() {
-        return myCbNonNls != null && myCbNonNls.isSelected();
-    }
-
-    private void updateCbDeleteVariable() {
-        if (!myCbReplaceAll.isSelected()) {
-            myCbDeleteVariable.makeUnselectable(false);
-        }
-        else {
-            myCbDeleteVariable.makeSelectable();
-        }
-    }
-
-    private void updateTypeSelector() {
-        if (myCbReplaceAll != null) {
-            myTypeSelectorManager.setAllOccurrences(myCbReplaceAll.isSelected());
-        }
-        else {
-            myTypeSelectorManager.setAllOccurrences(false);
-        }
-    }
-
-    private void updateVisibilityPanel() {
-        if (myTargetClass != null && myTargetClass.isInterface()) {
-            myVPanel.disableAllButPublic();
-        }
-        else {
-            UIUtil.setEnabled(myVisibilityPanel, true, true);
-            // exclude all modifiers not visible from all occurences
-            Set<String> visible = new HashSet<>();
-            visible.add(PsiModifier.PRIVATE);
-            visible.add(PsiModifier.PROTECTED);
-            visible.add(PsiModifier.PACKAGE_LOCAL);
-            visible.add(PsiModifier.PUBLIC);
-            for (PsiExpression occurrence : myOccurrences) {
-                PsiManager psiManager = PsiManager.getInstance(myProject);
-                for (Iterator<String> iterator = visible.iterator(); iterator.hasNext(); ) {
-                    String modifier = iterator.next();
-
-                    try {
-                        String modifierText = PsiModifier.PACKAGE_LOCAL.equals(modifier) ? "" : modifier + " ";
-                        PsiField field = JavaPsiFacade.getInstance(psiManager.getProject())
-                            .getElementFactory()
-                            .createFieldFromText(modifierText + "int xxx;", myTargetClass);
-                        if (!JavaResolveUtil.isAccessible(field, myTargetClass, field.getModifierList(), occurrence, myTargetClass, null)) {
-                            iterator.remove();
-                        }
-                    }
-                    catch (IncorrectOperationException e) {
-                        LOG.error(e);
-                    }
-                }
+        JavaVisibilityPanel vPanel = myVPanel;
+        if (vPanel != null) {
+            if (enable) {
+                vPanel.disableAllButPublic();
             }
-            if (!visible.contains(getFieldVisibility())) {
-                if (visible.contains(PsiModifier.PUBLIC)) {
-                    myVPanel.setVisibility(PsiModifier.PUBLIC);
-                }
-                if (visible.contains(PsiModifier.PACKAGE_LOCAL)) {
-                    myVPanel.setVisibility(PsiModifier.PACKAGE_LOCAL);
-                }
-                if (visible.contains(PsiModifier.PROTECTED)) {
-                    myVPanel.setVisibility(PsiModifier.PROTECTED);
-                }
-                if (visible.contains(PsiModifier.PRIVATE)) {
-                    myVPanel.setVisibility(PsiModifier.PRIVATE);
-                }
+            else {
+                updateVisibilityPanel();
             }
+        }
+        CheckBox nonNls = myCbNonNls;
+        if (nonNls != null) {
+            nonNls.setEnabled(!enable);
         }
     }
 
     @RequiredUIAccess
-    protected void doOKAction() {
-        String targetClassName = getTargetClassName();
-        PsiClass newClass = myParentClass;
+    private void updateCbDeleteVariable() {
+        CheckBox deleteVariable = myCbDeleteVariable;
+        if (deleteVariable == null || myLocalVariable == null || myInvokedOnDeclaration) {
+            return;
+        }
+        if (!isReplaceAllOccurrences()) {
+            deleteVariable.setEnabled(false);
+            deleteVariable.setValue(false, false);
+        }
+        else {
+            deleteVariable.setEnabled(true);
+            deleteVariable.setValue(myCbDeleteVariableState, false);
+        }
+    }
 
-        if (!"".equals(targetClassName) && !Comparing.strEqual(targetClassName, myParentClass.getQualifiedName())) {
-            newClass = JavaPsiFacade.getInstance(myProject).findClass(targetClassName, GlobalSearchScope.projectScope(myProject));
-            if (newClass == null) {
-                if (Messages.showOkCancelDialog(
-                    myProject,
-                    RefactoringLocalize.classDoesNotExistInTheProject().get(),
-                    IntroduceConstantHandlerImpl.REFACTORING_NAME.get(),
-                    UIUtil.getErrorIcon()
-                ) != OK_EXIT_CODE) {
-                    return;
+    @RequiredUIAccess
+    private void updateTypeSelector() {
+        myTypeSelectorManager.setAllOccurrences(isReplaceAllOccurrences());
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        if (manager != null) {
+            manager.updateTypes();
+        }
+    }
+
+    @RequiredUIAccess
+    private void updateVisibilityPanel() {
+        JavaVisibilityPanel vPanel = myVPanel;
+        if (vPanel == null) {
+            return;
+        }
+        PsiClass targetClass = myTargetClass;
+        if (targetClass != null && targetClass.isInterface()) {
+            vPanel.disableAllButPublic();
+            return;
+        }
+        vPanel.enableAll();
+        // exclude all modifiers not visible from all occurences
+        Set<String> visible = new HashSet<>();
+        visible.add(PsiModifier.PRIVATE);
+        visible.add(PsiModifier.PROTECTED);
+        visible.add(PsiModifier.PACKAGE_LOCAL);
+        visible.add(PsiModifier.PUBLIC);
+        for (PsiExpression occurrence : myOccurrences) {
+            for (Iterator<String> iterator = visible.iterator(); iterator.hasNext(); ) {
+                String modifier = iterator.next();
+                try {
+                    String modifierText = PsiModifier.PACKAGE_LOCAL.equals(modifier) ? "" : modifier + " ";
+                    PsiField field = JavaPsiFacade.getInstance(myProject)
+                        .getElementFactory()
+                        .createFieldFromText(modifierText + "int xxx;", targetClass);
+                    if (!JavaResolveUtil.isAccessible(field, targetClass, field.getModifierList(), occurrence, targetClass, null)) {
+                        iterator.remove();
+                    }
                 }
-                myDestinationClass = new BaseExpressionToFieldHandler.TargetDestination(targetClassName, myParentClass);
-            }
-            else {
-                myDestinationClass = new BaseExpressionToFieldHandler.TargetDestination(newClass);
+                catch (IncorrectOperationException e) {
+                    LOG.error(e);
+                }
             }
         }
+        if (!visible.contains(getFieldVisibility())) {
+            if (visible.contains(PsiModifier.PUBLIC)) {
+                vPanel.setVisibility(PsiModifier.PUBLIC);
+            }
+            if (visible.contains(PsiModifier.PACKAGE_LOCAL)) {
+                vPanel.setVisibility(PsiModifier.PACKAGE_LOCAL);
+            }
+            if (visible.contains(PsiModifier.PROTECTED)) {
+                vPanel.setVisibility(PsiModifier.PROTECTED);
+            }
+            if (visible.contains(PsiModifier.PRIVATE)) {
+                vPanel.setVisibility(PsiModifier.PRIVATE);
+            }
+        }
+    }
 
+    @Override
+    protected void canRun() throws ConfigurationException {
         String fieldName = getEnteredName();
-        LocalizeValue errorString = LocalizeValue.empty();
         if ("".equals(fieldName)) {
-            errorString = RefactoringLocalize.noFieldNameSpecified();
+            throw new ConfigurationException(RefactoringLocalize.noFieldNameSpecified());
         }
-        else if (!PsiNameHelper.getInstance(myProject).isIdentifier(fieldName)) {
-            errorString = LocalizeValue.localizeTODO(RefactoringMessageUtil.getIncorrectIdentifierMessage(fieldName));
+        if (!PsiNameHelper.getInstance(myProject).isIdentifier(fieldName)) {
+            throw new ConfigurationException(LocalizeValue.ofNullable(RefactoringMessageUtil.getIncorrectIdentifierMessage(fieldName)));
         }
-        else if (newClass != null && !myParentClass.getLanguage().equals(newClass.getLanguage())) {
-            errorString = RefactoringLocalize.moveToDifferentLanguage(
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void doAction() {
+        String targetClassName = getTargetClassName();
+        UIAccess uiAccess = UIAccess.current();
+        if (!"".equals(targetClassName) && !Comparing.strEqual(targetClassName, myParentClass.getQualifiedName())) {
+            PsiClass newClass = JavaPsiFacade.getInstance(myProject).findClass(targetClassName, GlobalSearchScope.projectScope(myProject));
+            if (newClass == null) {
+                MessageBoxes.okCancel()
+                    .asError()
+                    .title(IntroduceConstantHandlerImpl.REFACTORING_NAME)
+                    .text(RefactoringLocalize.classDoesNotExistInTheProject())
+                    .showAsync(myProject)
+                    .whenCompleteAsync((ok, error) -> {
+                        if (Boolean.TRUE.equals(ok)) {
+                            myDestinationClass = new BaseExpressionToFieldHandler.TargetDestination(targetClassName, myParentClass);
+                            checkFieldAndFinish(null, targetClassName, uiAccess);
+                        }
+                    }, uiAccess);
+                return;
+            }
+            myDestinationClass = new BaseExpressionToFieldHandler.TargetDestination(newClass);
+            checkFieldAndFinish(newClass, targetClassName, uiAccess);
+            return;
+        }
+        checkFieldAndFinish(myParentClass, targetClassName, uiAccess);
+    }
+
+    @RequiredUIAccess
+    private void checkFieldAndFinish(@Nullable PsiClass newClass, String targetClassName, UIAccess uiAccess) {
+        String fieldName = getEnteredName();
+        if (newClass != null && !myParentClass.getLanguage().equals(newClass.getLanguage())) {
+            setErrorText(RefactoringLocalize.moveToDifferentLanguage(
                 UsageViewUtil.getType(myParentClass),
                 myParentClass.getQualifiedName(),
                 newClass.getQualifiedName()
-            );
-        }
-        if (errorString.isNotEmpty()) {
-            CommonRefactoringUtil.showErrorMessage(
-                IntroduceFieldHandler.REFACTORING_NAME,
-                errorString,
-                HelpID.INTRODUCE_FIELD,
-                myProject
-            );
+            ));
             return;
         }
-        if (newClass != null) {
-            PsiField oldField = newClass.findFieldByName(fieldName, true);
-
-            if (oldField != null) {
-                int answer = Messages.showYesNoDialog(
-                    myProject,
-                    RefactoringLocalize.fieldExists(fieldName, oldField.getContainingClass().getQualifiedName()).get(),
-                    IntroduceFieldHandler.REFACTORING_NAME.get(),
-                    UIUtil.getWarningIcon()
-                );
-                if (answer != 0) {
-                    return;
-                }
-            }
+        PsiField oldField = newClass == null ? null : newClass.findFieldByName(fieldName, true);
+        if (oldField == null) {
+            finishOK(targetClassName);
+            return;
         }
-
-        JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_VISIBILITY = getFieldVisibility();
-
-        RecentsManager.getInstance(myProject).registerRecentEntry(RECENTS_KEY, targetClassName);
-        super.doOKAction();
+        PsiClass containingClass = oldField.getContainingClass();
+        MessageBoxes.yesNo()
+            .asWarning()
+            .title(IntroduceFieldHandler.REFACTORING_NAME)
+            .text(RefactoringLocalize.fieldExists(fieldName, containingClass == null ? "" : containingClass.getQualifiedName()))
+            .showAsync(myProject)
+            .whenCompleteAsync((yes, error) -> {
+                if (Boolean.TRUE.equals(yes)) {
+                    finishOK(targetClassName);
+                }
+            }, uiAccess);
     }
 
     @RequiredUIAccess
-    public JComponent getPreferredFocusedComponent() {
-        return myNameField.getFocusableComponent();
-    }
-
-    private class ChooseClassAction implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
-            TreeClassChooser chooser = TreeClassChooserFactory.getInstance(myProject).createWithInnerClassesScopeChooser(
-                RefactoringLocalize.chooseDestinationClass().get(),
-                GlobalSearchScope.projectScope(myProject),
-                aClass -> aClass.getParent() instanceof PsiJavaFile || aClass.hasModifierProperty(PsiModifier.STATIC),
-                null
-            );
-            if (myTargetClass != null) {
-                chooser.selectDirectory(myTargetClass.getContainingFile().getContainingDirectory());
-            }
-            chooser.showDialog();
-            PsiClass aClass = chooser.getSelected();
-            if (aClass != null) {
-                myTfTargetClassName.setText(aClass.getQualifiedName());
-            }
+    private void finishOK(String targetClassName) {
+        JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_VISIBILITY = getFieldVisibility();
+        RecentsManager.getInstance(myProject).registerRecentEntry(RECENTS_KEY, targetClassName);
+        UnifiedNameSuggestionsManager manager = myNameSuggestionsManager;
+        if (manager != null) {
+            manager.nameSelected();
         }
+        myOK = true;
+        closeOKAction();
     }
 }

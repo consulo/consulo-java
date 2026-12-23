@@ -15,6 +15,9 @@
  */
 package com.intellij.java.impl.refactoring.introduceField;
 
+import org.jspecify.annotations.Nullable;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.refactoring.util.EnumConstantsUtil;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
@@ -43,6 +46,7 @@ import consulo.undoRedo.CommandProcessor;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static com.intellij.java.impl.refactoring.introduceField.BaseExpressionToFieldHandler.InitializationPlace.IN_CONSTRUCTOR;
 import static com.intellij.java.impl.refactoring.introduceField.BaseExpressionToFieldHandler.InitializationPlace.IN_FIELD_DECLARATION;
@@ -59,7 +63,16 @@ public abstract class LocalToFieldHandler {
     myIsConstant = isConstant;
   }
 
-  protected abstract BaseExpressionToFieldHandler.Settings showRefactoringDialog(PsiClass aClass, PsiLocalVariable local, PsiExpression[] occurences, boolean isStatic);
+  /**
+   * @return the settings to convert with, {@code null} to cancel
+   */
+  @RequiredUIAccess
+  protected abstract CompletableFuture<BaseExpressionToFieldHandler.@Nullable Settings> showRefactoringDialogAsync(
+    PsiClass aClass,
+    PsiLocalVariable local,
+    PsiExpression[] occurences,
+    boolean isStatic
+  );
 
   public boolean convertLocalToField(final PsiLocalVariable local, final Editor editor) {
     boolean tempIsStatic = myIsConstant;
@@ -105,31 +118,32 @@ public abstract class LocalToFieldHandler {
     return classes.size() - 1;
   }
 
+  @RequiredUIAccess
   private boolean convertLocalToField(PsiLocalVariable local, PsiClass aClass, Editor editor, boolean isStatic) {
     PsiExpression[] occurences = CodeInsightUtil.findReferenceExpressions(RefactoringUtil.getVariableScope(local), local);
     if (editor != null) {
       RefactoringUtil.highlightAllOccurrences(myProject, occurences, editor);
     }
 
-    BaseExpressionToFieldHandler.Settings settings = showRefactoringDialog(aClass, local, occurences, isStatic);
-    if (settings == null) return true;
-    //LocalToFieldDialog dialog = new LocalToFieldDialog(project, aClass, local, isStatic);
-    PsiClass destinationClass = settings.getDestinationClass();
-    boolean rebindNeeded = false;
-    if (destinationClass != null) {
-      aClass = destinationClass;
-      rebindNeeded = true;
-    }
-
-    PsiClass aaClass = aClass;
-    boolean rebindNeeded1 = rebindNeeded;
-    final Runnable runnable =
-        new IntroduceFieldRunnable(rebindNeeded1, local, aaClass, settings, isStatic, occurences);
-    CommandProcessor.getInstance().executeCommand(myProject, new Runnable() {
-      public void run() {
-        ApplicationManager.getApplication().runWriteAction(runnable);
+    UIAccess uiAccess = UIAccess.current();
+    showRefactoringDialogAsync(aClass, local, occurences, isStatic).whenCompleteAsync((settings, error) -> {
+      if (error != null) {
+        LOG.error(error);
+        return;
       }
-    }, REFACTORING_NAME, null);
+      if (settings == null || !local.isValid()) {
+        return;
+      }
+      PsiClass destinationClass = settings.getDestinationClass();
+      PsiClass targetClass = destinationClass != null ? destinationClass : aClass;
+      Runnable runnable = new IntroduceFieldRunnable(destinationClass != null, local, targetClass, settings, isStatic, occurences);
+      CommandProcessor.getInstance().executeCommand(
+        myProject,
+        () -> ApplicationManager.getApplication().runWriteAction(runnable),
+        REFACTORING_NAME,
+        null
+      );
+    }, uiAccess);
     return false;
   }
 

@@ -23,17 +23,19 @@ import consulo.codeEditor.EditorColors;
 import consulo.codeEditor.markup.RangeHighlighter;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.refactoring.introduce.inplace.OccurrencesChooser;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
+import consulo.ui.UIAccess;
 import consulo.util.collection.MultiMap;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class IntroduceVariableHandler extends IntroduceVariableBase implements JavaIntroduceVariableHandlerBase {
     @Override
@@ -44,9 +46,11 @@ public class IntroduceVariableHandler extends IntroduceVariableBase implements J
 
     @Override
     @RequiredUIAccess
-    public IntroduceVariableSettings getSettings(
-        Project project, Editor editor,
-        PsiExpression expr, PsiExpression[] occurrences,
+    public CompletableFuture<@Nullable IntroduceVariableSettings> getSettingsAsync(
+        Project project,
+        Editor editor,
+        PsiExpression expr,
+        PsiExpression[] occurrences,
         TypeSelectorManagerImpl typeSelectorManager,
         boolean declareFinalIfAll,
         boolean anyAssignmentLHS,
@@ -55,7 +59,7 @@ public class IntroduceVariableHandler extends IntroduceVariableBase implements J
         OccurrencesChooser.ReplaceChoice replaceChoice
     ) {
         if (replaceChoice != null) {
-            return super.getSettings(
+            return super.getSettingsAsync(
                 project,
                 editor,
                 expr,
@@ -69,12 +73,9 @@ public class IntroduceVariableHandler extends IntroduceVariableBase implements J
             );
         }
         List<RangeHighlighter> highlighters = new ArrayList<>();
-        HighlightManager highlightManager = null;
-        if (editor != null) {
-            highlightManager = HighlightManager.getInstance(project);
-            if (occurrences.length > 1) {
-                highlightManager.addOccurrenceHighlights(editor, occurrences, EditorColors.SEARCH_RESULT_ATTRIBUTES, true, highlighters);
-            }
+        HighlightManager highlightManager = editor != null ? HighlightManager.getInstance(project) : null;
+        if (highlightManager != null && occurrences.length > 1) {
+            highlightManager.addOccurrenceHighlights(editor, occurrences, EditorColors.SEARCH_RESULT_ATTRIBUTES, true, highlighters);
         }
 
         IntroduceVariableDialog dialog = new IntroduceVariableDialog(
@@ -82,16 +83,13 @@ public class IntroduceVariableHandler extends IntroduceVariableBase implements J
             typeSelectorManager,
             validator
         );
-        dialog.show();
-        if (!dialog.isOK()) {
-        }
-        else if (editor != null) {
-            for (RangeHighlighter highlighter : highlighters) {
-                highlightManager.removeSegmentHighlighter(editor, highlighter);
+        return dialog.showAndGetAsync().whenComplete((settings, error) -> {
+            if (highlightManager != null) {
+                for (RangeHighlighter highlighter : highlighters) {
+                    highlightManager.removeSegmentHighlighter(editor, highlighter);
+                }
             }
-        }
-
-        return dialog;
+        });
     }
 
     @Override
@@ -102,17 +100,18 @@ public class IntroduceVariableHandler extends IntroduceVariableBase implements J
 
     @Override
     @RequiredUIAccess
-    protected boolean reportConflicts(
+    protected CompletableFuture<Boolean> reportConflictsAsync(
         MultiMap<PsiElement, LocalizeValue> conflicts,
         Project project,
-        IntroduceVariableSettings dialog
+        IntroduceVariableSettings settings
     ) {
-        ConflictsDialog conflictsDialog = new ConflictsDialog(project, conflicts);
-        conflictsDialog.show();
-        boolean ok = conflictsDialog.isOK();
-        if (!ok && conflictsDialog.isShowConflicts() && dialog instanceof DialogWrapper dialogWrapper) {
-            dialogWrapper.close(DialogWrapper.CANCEL_EXIT_CODE);
-        }
-        return ok;
+        ConflictsDialogDescriptor conflictsDialog = new ConflictsDialogDescriptor(project, conflicts);
+        UIAccess uiAccess = UIAccess.current();
+        return conflictsDialog.showAsync().thenApplyAsync(ok -> {
+            if (!ok && conflictsDialog.isShowConflicts() && settings instanceof IntroduceVariableDialog dialog) {
+                dialog.closeCancelAction();
+            }
+            return ok;
+        }, uiAccess);
     }
 }

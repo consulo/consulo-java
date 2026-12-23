@@ -73,6 +73,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.undoRedo.CommandProcessor;
 import consulo.util.collection.ArrayUtil;
@@ -83,6 +84,7 @@ import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
@@ -700,13 +702,10 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
         boolean inFinalContext = occurrenceManager.isInFinalContext();
         InputValidator validator = new InputValidator(this, project, anchorStatementIfAll, anchorStatement, occurrenceManager);
         TypeSelectorManagerImpl typeSelectorManager = new TypeSelectorManagerImpl(project, originalType, expr, occurrences);
-        boolean[] wasSucceed = new boolean[]{true};
         @RequiredWriteAction
         Consumer<OccurrencesChooser.ReplaceChoice> callback = choice -> {
             boolean allOccurrences =
                 choice == OccurrencesChooser.ReplaceChoice.ALL || choice == OccurrencesChooser.ReplaceChoice.NO_WRITE;
-            SimpleReference<SmartPsiElementPointer<PsiVariable>> variable = new SimpleReference<>();
-
             Editor topLevelEditor;
             if (!InjectedLanguageManager.getInstance(project).isInjectedFragment(anchorStatement.getContainingFile())) {
                 topLevelEditor = EditorWindow.getTopLevelEditor(editor);
@@ -715,94 +714,53 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
                 topLevelEditor = editor;
             }
 
-            IntroduceVariableSettings settings;
-            PsiElement chosenAnchor;
-            if (choice != null) {
-                chosenAnchor = chooseAnchor(
+            PsiElement anchorOfChoice = choice != null
+                ? chooseAnchor(
                     allOccurrences,
                     choice == OccurrencesChooser.ReplaceChoice.NO_WRITE,
                     nonWrite,
                     anchorStatementIfAll,
                     anchorStatement
-                );
-                settings = getSettings(
-                    project,
-                    topLevelEditor,
-                    expr,
-                    occurrences,
-                    typeSelectorManager,
-                    inFinalContext,
-                    hasWriteAccess,
-                    validator,
-                    chosenAnchor,
-                    choice
-                );
-            }
-            else {
-                settings = getSettings(
-                    project,
-                    topLevelEditor,
-                    expr,
-                    occurrences,
-                    typeSelectorManager,
-                    inFinalContext,
-                    hasWriteAccess,
-                    validator,
-                    anchorStatement,
-                    choice
-                );
-                chosenAnchor =
-                    chooseAnchor(settings.isReplaceAllOccurrences(), hasWriteAccess, nonWrite, anchorStatementIfAll, anchorStatement);
-            }
-            if (!settings.isOK()) {
-                wasSucceed[0] = false;
-                return;
-            }
-            typeSelectorManager.setAllOccurrences(allOccurrences);
-            TypeExpression expression = new TypeExpression(
+                )
+                : anchorStatement;
+            UIAccess uiAccess = UIAccess.current();
+            getSettingsAsync(
                 project,
-                allOccurrences ? typeSelectorManager.getTypesForAll() : typeSelectorManager.getTypesForOne()
-            );
-            RangeMarker exprMarker = topLevelEditor.getDocument().createRangeMarker(expr.getTextRange());
-            SuggestedNameInfo suggestedName = getSuggestedName(settings.getSelectedType(), expr, chosenAnchor);
-            List<RangeMarker> occurrenceMarkers = new ArrayList<>();
-            boolean noWrite = choice == OccurrencesChooser.ReplaceChoice.NO_WRITE;
-            for (PsiExpression occurrence : occurrences) {
-                if (allOccurrences || (noWrite && !PsiUtil.isAccessedForWriting(occurrence))) {
-                    occurrenceMarkers.add(topLevelEditor.getDocument().createRangeMarker(occurrence.getTextRange()));
+                topLevelEditor,
+                expr,
+                occurrences,
+                typeSelectorManager,
+                inFinalContext,
+                hasWriteAccess,
+                validator,
+                anchorOfChoice,
+                choice
+            ).whenCompleteAsync((settings, error) -> {
+                if (error != null) {
+                    LOG.error(error);
+                    return;
                 }
-            }
-            String expressionText = expr.getText();
-            Runnable runnable = introduce(project, expr, topLevelEditor, chosenAnchor, occurrences, settings, variable);
-            CommandProcessor.getInstance().newCommand()
-                .project(project)
-                .name(REFACTORING_NAME)
-                .run(() -> {
-                    project.getApplication().runWriteAction(runnable);
-                    if (isInplaceAvailableOnDataContext) {
-                        PsiVariable elementToRename = variable.get().getElement();
-                        if (elementToRename != null) {
-                            topLevelEditor.getCaretModel().moveToOffset(elementToRename.getTextOffset());
-                            boolean cantChangeFinalModifier = (hasWriteAccess || inFinalContext)
-                                && choice == OccurrencesChooser.ReplaceChoice.ALL;
-                            JavaVariableInplaceIntroducer renamer = new JavaVariableInplaceIntroducer(
-                                project,
-                                expression,
-                                topLevelEditor,
-                                elementToRename,
-                                cantChangeFinalModifier,
-                                typeSelectorManager.getTypesForAll().length > 1,
-                                exprMarker,
-                                occurrenceMarkers,
-                                REFACTORING_NAME.get()
-                            );
-                            renamer.initInitialText(expressionText);
-                            PsiDocumentManager.getInstance(project)
-                                .doPostponedOperationsAndUnblockDocument(topLevelEditor.getDocument());
-                            renamer.performInplaceRefactoring(new LinkedHashSet<>(Arrays.asList(suggestedName.names)));
-                        }
-                    }
-                });
+                if (settings == null || !settings.isOK() || !expr.isValid()) {
+                    return;
+                }
+                PsiElement chosenAnchor = choice != null
+                    ? anchorOfChoice
+                    : chooseAnchor(settings.isReplaceAllOccurrences(), hasWriteAccess, nonWrite, anchorStatementIfAll, anchorStatement);
+                introduceWithSettings(
+                    project,
+                    expr,
+                    choice,
+                    allOccurrences,
+                    topLevelEditor,
+                    settings,
+                    chosenAnchor,
+                    occurrences,
+                    typeSelectorManager,
+                    hasWriteAccess,
+                    inFinalContext,
+                    isInplaceAvailableOnDataContext
+                );
+            }, uiAccess);
         };
 
         if (!isInplaceAvailableOnDataContext) {
@@ -811,7 +769,70 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
         else {
             OccurrencesChooser.<PsiExpression>simpleChooser(editor).showChooser(callback, occurrencesMap);
         }
-        return wasSucceed[0];
+        return true;
+    }
+
+    @RequiredUIAccess
+    private void introduceWithSettings(
+        Project project,
+        PsiExpression expr,
+        OccurrencesChooser.@Nullable ReplaceChoice choice,
+        boolean allOccurrences,
+        Editor topLevelEditor,
+        IntroduceVariableSettings settings,
+        PsiElement chosenAnchor,
+        PsiExpression[] occurrences,
+        TypeSelectorManagerImpl typeSelectorManager,
+        boolean hasWriteAccess,
+        boolean inFinalContext,
+        boolean isInplaceAvailableOnDataContext
+    ) {
+        SimpleReference<SmartPsiElementPointer<PsiVariable>> variable = new SimpleReference<>();
+        typeSelectorManager.setAllOccurrences(allOccurrences);
+        TypeExpression expression = new TypeExpression(
+            project,
+            allOccurrences ? typeSelectorManager.getTypesForAll() : typeSelectorManager.getTypesForOne()
+        );
+        RangeMarker exprMarker = topLevelEditor.getDocument().createRangeMarker(expr.getTextRange());
+        SuggestedNameInfo suggestedName = getSuggestedName(settings.getSelectedType(), expr, chosenAnchor);
+        List<RangeMarker> occurrenceMarkers = new ArrayList<>();
+        boolean noWrite = choice == OccurrencesChooser.ReplaceChoice.NO_WRITE;
+        for (PsiExpression occurrence : occurrences) {
+            if (allOccurrences || (noWrite && !PsiUtil.isAccessedForWriting(occurrence))) {
+                occurrenceMarkers.add(topLevelEditor.getDocument().createRangeMarker(occurrence.getTextRange()));
+            }
+        }
+        String expressionText = expr.getText();
+        Runnable runnable = introduce(project, expr, topLevelEditor, chosenAnchor, occurrences, settings, variable);
+        CommandProcessor.getInstance().newCommand()
+            .project(project)
+            .name(REFACTORING_NAME)
+            .run(() -> {
+                project.getApplication().runWriteAction(runnable);
+                if (isInplaceAvailableOnDataContext) {
+                    PsiVariable elementToRename = variable.get().getElement();
+                    if (elementToRename != null) {
+                        topLevelEditor.getCaretModel().moveToOffset(elementToRename.getTextOffset());
+                        boolean cantChangeFinalModifier = (hasWriteAccess || inFinalContext)
+                            && choice == OccurrencesChooser.ReplaceChoice.ALL;
+                        JavaVariableInplaceIntroducer renamer = new JavaVariableInplaceIntroducer(
+                            project,
+                            expression,
+                            topLevelEditor,
+                            elementToRename,
+                            cantChangeFinalModifier,
+                            typeSelectorManager.getTypesForAll().length > 1,
+                            exprMarker,
+                            occurrenceMarkers,
+                            REFACTORING_NAME.get()
+                        );
+                        renamer.initInitialText(expressionText);
+                        PsiDocumentManager.getInstance(project)
+                            .doPostponedOperationsAndUnblockDocument(topLevelEditor.getDocument());
+                        renamer.performInplaceRefactoring(new LinkedHashSet<>(Arrays.asList(suggestedName.names)));
+                    }
+                }
+            });
     }
 
     protected PsiElement chooseAnchor(
@@ -1243,11 +1264,23 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
     @RequiredUIAccess
     protected abstract void showErrorMessage(Project project, Editor editor, LocalizeValue message);
 
-    protected boolean reportConflicts(MultiMap<PsiElement, LocalizeValue> conflicts, Project project, IntroduceVariableSettings settings) {
-        return false;
+    /**
+     * Asks whether to go on despite the conflicts found for the entered name.
+     */
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> reportConflictsAsync(
+        MultiMap<PsiElement, LocalizeValue> conflicts,
+        Project project,
+        IntroduceVariableSettings settings
+    ) {
+        return CompletableFuture.completedFuture(false);
     }
 
-    public IntroduceVariableSettings getSettings(
+    /**
+     * @return the settings to introduce with, {@code null} or not {@link IntroduceVariableSettings#isOK()} to cancel
+     */
+    @RequiredUIAccess
+    public CompletableFuture<@Nullable IntroduceVariableSettings> getSettingsAsync(
         Project project,
         Editor editor,
         PsiExpression expr,
@@ -1266,7 +1299,7 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
         final boolean declareFinal = replaceAll && declareFinalIfAll || !anyAssignmentLHS && createFinals(project);
         final boolean replaceWrite = anyAssignmentLHS && replaceChoice == OccurrencesChooser.ReplaceChoice.ALL;
         final boolean declareVarType = canBeExtractedWithoutExplicitType(expr) && createVarType();
-        return new IntroduceVariableSettings() {
+        return CompletableFuture.completedFuture(new IntroduceVariableSettings() {
             @Override
             public String getEnteredName() {
                 return variableName;
@@ -1294,15 +1327,19 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
 
             @Override
             public PsiType getSelectedType() {
-                PsiType selectedType = typeSelectorManager.getTypeSelector().getSelectedType();
-                return selectedType != null ? selectedType : typeSelectorManager.getDefaultType();
+                PsiType[] types = typeSelectorManager.getCurrentTypes();
+                if (types.length == 0) {
+                    return typeSelectorManager.getDefaultType();
+                }
+                PsiType preferred = typeSelectorManager.getPreferredType(types);
+                return preferred != null ? preferred : types[0];
             }
 
             @Override
             public boolean isOK() {
                 return true;
             }
-        };
+        });
     }
 
     public static boolean createFinals(Project project) {
@@ -1333,7 +1370,11 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
     }
 
     public interface Validator {
-        boolean isOK(IntroduceVariableSettings dialog);
+        /**
+         * Checks the entered name, asking about the conflicts it makes.
+         */
+        @RequiredUIAccess
+        CompletableFuture<Boolean> isOKAsync(IntroduceVariableSettings settings);
     }
 
     public static void checkInLoopCondition(PsiExpression occurrence, MultiMap<PsiElement, LocalizeValue> conflicts) {

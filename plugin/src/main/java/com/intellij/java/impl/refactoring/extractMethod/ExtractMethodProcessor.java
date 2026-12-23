@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.refactoring.extractMethod;
 
+import java.util.concurrent.CompletableFuture;
+
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaHighlightUtil;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.*;
@@ -67,7 +69,6 @@ import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
-import consulo.language.editor.refactoring.util.RefactoringMessageDialog;
 import consulo.language.editor.ui.PopupNavigationUtil;
 import consulo.language.psi.*;
 import consulo.language.psi.resolve.PsiElementProcessor;
@@ -77,12 +78,14 @@ import consulo.language.psi.scope.LocalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.application.HelpManager;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.project.ProjectPropertiesComponent;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.MessageBoxBuilder;
+import consulo.ui.MessageBoxes;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
@@ -584,15 +587,20 @@ public class ExtractMethodProcessor implements MatchProvider {
         return false;
     }
 
+    /**
+     * Shows the extract dialog and takes its choices.
+     *
+     * @return whether the user confirmed the dialog
+     */
     @RequiredUIAccess
-    public boolean showDialog(boolean direct) {
+    public CompletableFuture<Boolean> showDialogAsync(boolean direct) {
         AbstractExtractDialog dialog = createExtractMethodDialog(direct);
-        dialog.show();
-        if (!dialog.isOK()) {
-            return false;
-        }
-        apply(dialog);
-        return true;
+        return dialog.showAndGetAsync().thenApply(ok -> {
+            if (ok) {
+                apply(dialog);
+            }
+            return ok;
+        });
     }
 
     protected void apply(AbstractExtractDialog dialog) {
@@ -798,8 +806,8 @@ public class ExtractMethodProcessor implements MatchProvider {
     }
 
     @RequiredUIAccess
-    public boolean showDialog() {
-        return showDialog(true);
+    public CompletableFuture<Boolean> showDialogAsync() {
+        return showDialogAsync(true);
     }
 
     @TestOnly
@@ -1882,22 +1890,25 @@ public class ExtractMethodProcessor implements MatchProvider {
             if (myProject.getApplication().isUnitTestMode()) {
                 throw new RuntimeException(message);
             }
-            RefactoringMessageDialog dialog = new RefactoringMessageDialog(
-                myRefactoringName,
-                LocalizeValue.localizeTODO(message),
-                myHelpId,
-                UIUtil.getErrorIcon(),
-                true,
-                myProject
-            );
-            if (dialog.showAndGet()) {
-                new ExtractMethodObjectHandler().invoke(
-                    myProject,
-                    myEditor,
-                    myTargetClass.getContainingFile(),
-                    DataManager.getInstance().getDataContext()
-                );
+            MessageBoxBuilder<Boolean> messageBox = MessageBoxes.okCancel()
+                .asError()
+                .title(myRefactoringName)
+                .text(LocalizeValue.localizeTODO(message));
+            String helpId = myHelpId;
+            if (helpId != null) {
+                messageBox.help(() -> HelpManager.getInstance().invokeHelp(helpId));
             }
+            messageBox.showAsync(myProject)
+                .whenComplete((extract, error) -> {
+                    if (Boolean.TRUE.equals(extract)) {
+                        new ExtractMethodObjectHandler().invoke(
+                            myProject,
+                            myEditor,
+                            myTargetClass.getContainingFile(),
+                            DataManager.getInstance().getDataContext()
+                        );
+                    }
+                });
         }
     }
 

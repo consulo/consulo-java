@@ -121,6 +121,22 @@ public class JavaVisibilityPanel extends VisibilityPanelBase<String> {
         myRbPublic.setValue(true);
     }
 
+    /**
+     * Enables every choice again after {@link #disableAllButPublic()}.
+     */
+    public void enableAll() {
+        myRbPrivate.setEnabled(true);
+        myRbProtected.setEnabled(true);
+        myRbPackageLocal.setEnabled(true);
+        myRbPublic.setEnabled(true);
+        if (myRbEscalate != null) {
+            myRbEscalate.setEnabled(true);
+        }
+        if (myRbAsIs != null) {
+            myRbAsIs.setEnabled(true);
+        }
+    }
+
     @Override
     public Component getComponent() {
         return myLayout;

@@ -170,6 +170,8 @@ extract.delegate.generate.accessors.checkbox:
     text: '&Generate accessors'
 extract.delegate.unable.create.warning.message:
     text: Unable to create class with the given name
+extract.method.error.invalid.method.name:
+    text: '''''{0}'''' is invalid method name'
 extracted.class.command.name:
     text: Extracted Class {0}
 extracted.class.should.have.unique.name:
@@ -244,6 +246,8 @@ inline.super.non.project.class.warning.message:
     text: Cannot inline non-project class
 interfaces.cannot.be.inlined:
     text: Interfaces cannot be inlined
+introduce.parameter.error.invalid.parameter.name:
+    text: '''''{0}'''' is invalid parameter name'
 introduce.parameter.object:
     text: Introduce Parameter Object
 introduce.parameter.object.create.inner.class:

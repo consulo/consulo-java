@@ -57,6 +57,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.util.lang.Comparing;
@@ -66,6 +67,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author dsl
@@ -160,7 +162,7 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
         PsiExpression selectedExpr,
         @Nullable Editor editor,
         PsiFile file,
-        final Project project,
+        Project project,
         PsiType tempType
     ) {
         /*
@@ -205,51 +207,55 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
             return true;
         }
 
-        Settings settings = showRefactoringDialog(
+        List<RangeHighlighter> occurrenceHighlighters = highlighters;
+        PsiClass parentClass = myParentClass;
+        UIAccess uiAccess = UIAccess.current();
+        showRefactoringDialogAsync(
             project,
             editor,
-            myParentClass,
+            parentClass,
             selectedExpr,
             tempType,
             occurrences,
             tempAnchorElement,
             anchorStatementIfAll
-        );
-
-        if (settings == null) {
-            return true;
-        }
-
-        if (settings.getForcedType() != null) {
-            tempType = settings.getForcedType();
-        }
-        PsiType type = tempType;
-
-        if (editor != null) {
-            HighlightManager highlightManager = HighlightManager.getInstance(project);
-            for (RangeHighlighter highlighter : highlighters) {
-                highlightManager.removeSegmentHighlighter(editor, highlighter);
+        ).whenCompleteAsync((settings, error) -> {
+            if (error != null) {
+                LOG.error(error);
+                return;
             }
-        }
-
-        final Runnable runnable = new ConvertToFieldRunnable(
-            settings.getSelectedExpr(),
-            settings,
-            type,
-            settings.getOccurrences(),
-            occurrenceManager,
-            anchorStatementIfAll,
-            tempAnchorElement,
-            editor,
-            myParentClass
-        );
-
-        new WriteCommandAction(project, getRefactoringName().get()) {
-            @Override
-            protected void run(Result result) throws Throwable {
-                runnable.run();
+            if (settings == null) {
+                return;
             }
-        }.execute();
+
+            PsiType type = settings.getForcedType() != null ? settings.getForcedType() : tempType;
+
+            if (editor != null && occurrenceHighlighters != null) {
+                HighlightManager highlightManager = HighlightManager.getInstance(project);
+                for (RangeHighlighter highlighter : occurrenceHighlighters) {
+                    highlightManager.removeSegmentHighlighter(editor, highlighter);
+                }
+            }
+
+            Runnable runnable = new ConvertToFieldRunnable(
+                settings.getSelectedExpr(),
+                settings,
+                type,
+                settings.getOccurrences(),
+                occurrenceManager,
+                anchorStatementIfAll,
+                tempAnchorElement,
+                editor,
+                parentClass
+            );
+
+            new WriteCommandAction(project, getRefactoringName().get()) {
+                @Override
+                protected void run(Result result) throws Throwable {
+                    runnable.run();
+                }
+            }.execute();
+        }, uiAccess);
         return false;
     }
 
@@ -316,7 +322,11 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
 
     protected abstract String getHelpID();
 
-    protected abstract Settings showRefactoringDialog(
+    /**
+     * @return the settings to introduce with, {@code null} to cancel
+     */
+    @RequiredUIAccess
+    protected abstract CompletableFuture<@Nullable Settings> showRefactoringDialogAsync(
         Project project, Editor editor, PsiClass parentClass, PsiExpression expr,
         PsiType type, PsiExpression[] occurrences, PsiElement anchorElement,
         PsiElement anchorElementIfAll

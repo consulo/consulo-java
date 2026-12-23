@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.refactoring.extractMethodObject;
 
+import java.util.concurrent.CompletableFuture;
+
 import com.intellij.java.analysis.impl.refactoring.extractMethod.InputVariables;
 import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
@@ -231,7 +233,8 @@ public class ExtractLightMethodObjectHandler {
 
         ExtractMethodObjectProcessor.MyExtractMethodProcessor extractProcessor = extractMethodObjectProcessor.getExtractProcessor();
         if (extractProcessor.prepare()) {
-            if (extractProcessor.showDialog()) {
+            // the light dialog answers at once
+            if (extractProcessor.showDialogAsync().getNow(false)) {
                 try {
                     extractProcessor.doExtract();
                     UsageInfo[] usages = extractMethodObjectProcessor.findUsages();
@@ -335,12 +338,8 @@ public class ExtractLightMethodObjectHandler {
         }
 
         @Override
-        public void show() {
-        }
-
-        @Override
-        public boolean isOK() {
-            return true;
+        public CompletableFuture<Boolean> showAndGetAsync() {
+            return CompletableFuture.completedFuture(true);
         }
     }
 }

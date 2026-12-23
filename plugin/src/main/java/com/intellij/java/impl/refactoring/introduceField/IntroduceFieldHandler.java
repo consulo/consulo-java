@@ -36,6 +36,7 @@ import consulo.ui.annotation.RequiredUIAccess;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class IntroduceFieldHandler extends BaseExpressionToFieldHandler implements JavaIntroduceFieldHandlerBase {
     public static final LocalizeValue REFACTORING_NAME = RefactoringLocalize.introduceFieldTitle();
@@ -90,7 +91,7 @@ public class IntroduceFieldHandler extends BaseExpressionToFieldHandler implemen
 
     @Override
     @RequiredUIAccess
-    protected Settings showRefactoringDialog(
+    protected CompletableFuture<@Nullable Settings> showRefactoringDialogAsync(
         Project project,
         Editor editor,
         PsiClass parentClass,
@@ -152,7 +153,7 @@ public class IntroduceFieldHandler extends BaseExpressionToFieldHandler implemen
                     expr != null ? createOccurrenceManager(expr, parentClass) : null, project
                 );
             if (myInplaceIntroduceFieldPopup.startInplaceIntroduceTemplate()) {
-                return null;
+                return CompletableFuture.completedFuture(null);
             }
         }
 
@@ -165,23 +166,22 @@ public class IntroduceFieldHandler extends BaseExpressionToFieldHandler implemen
             enteredName
         );
         dialog.setReplaceAllOccurrences(replaceAll);
-        dialog.show();
-
-        if (!dialog.isOK()) {
-            return null;
-        }
-
-        if (!dialog.isDeleteVariable()) {
-            localVariable = null;
-        }
-
-
-        return new Settings(dialog.getEnteredName(), expr, occurrences, dialog.isReplaceAllOccurrences(),
-            declareStatic, dialog.isDeclareFinal(),
-            dialog.getInitializerPlace(), dialog.getFieldVisibility(),
-            localVariable,
-            dialog.getFieldType(), localVariable != null, (TargetDestination) null, false, false
-        );
+        PsiExpression dialogExpr = expr;
+        PsiExpression[] dialogOccurrences = occurrences;
+        PsiLocalVariable dialogLocalVariable = localVariable;
+        boolean dialogDeclareStatic = declareStatic;
+        return dialog.showAndGetAsync().thenApply(ok -> {
+            if (!ok) {
+                return null;
+            }
+            PsiLocalVariable variableToDelete = dialog.isDeleteVariable() ? dialogLocalVariable : null;
+            return new Settings(dialog.getEnteredName(), dialogExpr, dialogOccurrences, dialog.isReplaceAllOccurrences(),
+                dialogDeclareStatic, dialog.isDeclareFinal(),
+                dialog.getInitializerPlace(), dialog.getFieldVisibility(),
+                variableToDelete,
+                dialog.getFieldType(), variableToDelete != null, (TargetDestination) null, false, false
+            );
+        });
     }
 
     @Override
@@ -230,14 +230,15 @@ public class IntroduceFieldHandler extends BaseExpressionToFieldHandler implemen
         }
         LocalToFieldHandler localToFieldHandler = new LocalToFieldHandler(project, false) {
             @Override
-            protected Settings showRefactoringDialog(
+            @RequiredUIAccess
+            protected CompletableFuture<@Nullable Settings> showRefactoringDialogAsync(
                 PsiClass aClass,
                 PsiLocalVariable local,
                 PsiExpression[] occurrences,
                 boolean isStatic
             ) {
                 PsiStatement statement = PsiTreeUtil.getParentOfType(local, PsiStatement.class);
-                return IntroduceFieldHandler.this.showRefactoringDialog(
+                return IntroduceFieldHandler.this.showRefactoringDialogAsync(
                     project,
                     editor,
                     aClass,

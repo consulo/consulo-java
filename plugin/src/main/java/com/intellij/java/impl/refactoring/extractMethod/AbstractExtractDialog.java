@@ -20,6 +20,10 @@
  */
 package com.intellij.java.impl.refactoring.extractMethod;
 
+import consulo.ui.annotation.RequiredUIAccess;
+
+import java.util.concurrent.CompletableFuture;
+
 import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.language.psi.PsiModifier;
 import com.intellij.java.language.psi.PsiType;
@@ -38,7 +42,11 @@ public interface AbstractExtractDialog {
 
   PsiType getReturnType();
 
-  void show();
-
-  boolean isOK();
+  /**
+   * Shows the dialog.
+   *
+   * @return whether the user confirmed it
+   */
+  @RequiredUIAccess
+  CompletableFuture<Boolean> showAndGetAsync();
 }
