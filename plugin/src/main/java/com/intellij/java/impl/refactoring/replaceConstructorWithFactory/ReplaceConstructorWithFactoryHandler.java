@@ -17,14 +17,14 @@ package com.intellij.java.impl.refactoring.replaceConstructorWithFactory;
 
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.localize.LocalizeValue;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.MessageBoxes;
+import consulo.ui.UIAccess;
 
 import com.intellij.java.language.psi.*;
 import consulo.dataContext.DataContext;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.project.Project;
-import consulo.ui.ex.awt.Messages;
 import consulo.language.psi.*;
 import com.intellij.java.impl.refactoring.HelpID;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
@@ -118,15 +118,18 @@ public class ReplaceConstructorWithFactoryHandler
       CommonRefactoringUtil.showErrorHint(myProject, editor, message, REFACTORING_NAME, HelpID.REPLACE_CONSTRUCTOR_WITH_FACTORY);
       return;
     }
-    int answer = Messages.showYesNoDialog(
-      myProject,
-      RefactoringLocalize.wouldYouLikeToReplaceDefaultConstructorOf0WithFactoryMethod(aClass.getQualifiedName()).get(),
-      REFACTORING_NAME,
-      UIUtil.getQuestionIcon()
-    );
-    if (answer != 0) return;
-    if (!CommonRefactoringUtil.checkReadOnlyStatus(myProject, aClass)) return;
-    new ReplaceConstructorWithFactoryDialog(myProject, null, aClass).show();
+    Project project = myProject;
+    UIAccess uiAccess = UIAccess.current();
+    MessageBoxes.yesNo()
+      .asQuestion()
+      .title(RefactoringLocalize.replaceConstructorWithFactoryMethodTitle())
+      .text(RefactoringLocalize.wouldYouLikeToReplaceDefaultConstructorOf0WithFactoryMethod(aClass.getQualifiedName()))
+      .showAsync(project)
+      .whenCompleteAsync((yes, error) -> {
+        if (!Boolean.TRUE.equals(yes) || !aClass.isValid()) return;
+        if (!CommonRefactoringUtil.checkReadOnlyStatus(project, aClass)) return;
+        new ReplaceConstructorWithFactoryDialog(project, null, aClass).showAsync();
+      }, uiAccess);
   }
 
   private void showJspOrLocalClassMessage(Editor editor) {
@@ -162,6 +165,6 @@ public class ReplaceConstructorWithFactoryHandler
     if (!checkAbstractClassOrInterfaceMessage(aClass, editor)) return;
 
     if (!CommonRefactoringUtil.checkReadOnlyStatus(myProject, method)) return;
-    new ReplaceConstructorWithFactoryDialog(myProject, method, method.getContainingClass()).show();
+    new ReplaceConstructorWithFactoryDialog(myProject, method, method.getContainingClass()).showAsync();
   }
 }

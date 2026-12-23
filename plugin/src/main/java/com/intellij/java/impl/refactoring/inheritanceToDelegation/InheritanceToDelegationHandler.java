@@ -118,7 +118,7 @@ public class InheritanceToDelegationHandler implements RefactoringActionHandler 
       basesToMemberInfos.put(base, createBaseClassMemberInfos(base));
     }
 
-    new InheritanceToDelegationDialog(project, aClass, bases, basesToMemberInfos).show();
+    new InheritanceToDelegationDialog(project, aClass, bases, basesToMemberInfos).showAsync();
   }
 
   private static List<MemberInfo> createBaseClassMemberInfos(PsiClass baseClass) {

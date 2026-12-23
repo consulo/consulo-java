@@ -17,213 +17,216 @@ package com.intellij.java.impl.refactoring.anonymousToInner;
 
 import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.impl.refactoring.HelpID;
-import com.intellij.java.impl.refactoring.util.ParameterTablePanel;
 import com.intellij.java.impl.refactoring.util.RefactoringMessageUtil;
-import com.intellij.java.language.psi.*;
+import com.intellij.java.impl.refactoring.util.UnifiedParameterTablePanel;
+import com.intellij.java.language.impl.JavaFileType;
+import com.intellij.java.language.psi.CommonClassNames;
+import com.intellij.java.language.psi.PsiAnonymousClass;
+import com.intellij.java.language.psi.PsiArrayType;
+import com.intellij.java.language.psi.PsiClass;
+import com.intellij.java.language.psi.PsiClassType;
+import com.intellij.java.language.psi.PsiNameHelper;
+import com.intellij.java.language.psi.PsiType;
+import com.intellij.java.language.psi.PsiVariable;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
-import consulo.application.HelpManager;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.configurable.ConfigurationException;
+import consulo.disposer.Disposable;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.NameSuggestionsField;
-import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
+import consulo.language.editor.refactoring.ui.NameSuggestionsBox;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.editor.ui.EditorBox;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiManager;
-import consulo.logging.Logger;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.FormBuilder;
-import consulo.ui.ex.awt.IdeBorderFactory;
-import consulo.ui.ex.awt.NonFocusableCheckBox;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.WidthAndHeight;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.FormBuilder;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.concurrent.CompletableFuture;
 
-class AnonymousToInnerDialog extends DialogWrapper{
-  private static final Logger LOG = Logger.getInstance(AnonymousToInnerDialog.class);
+class AnonymousToInnerDialog extends RefactoringDialogDescriptor {
+    private final PsiAnonymousClass myAnonClass;
+    private final boolean myShowCanBeStatic;
 
-  private final Project myProject;
-  private final PsiAnonymousClass myAnonClass;
-  private final boolean myShowCanBeStatic;
+    private @Nullable EditorBox myNameField;
+    private final VariableData[] myVariableData;
+    private final Map<PsiVariable, VariableInfo> myVariableToInfoMap = new HashMap<>();
+    private @Nullable CheckBox myCbMakeStatic;
 
-  private NameSuggestionsField myNameField;
-  private final VariableData[] myVariableData;
-  private final Map<PsiVariable,VariableInfo> myVariableToInfoMap = new HashMap<PsiVariable, VariableInfo>();
-  private JCheckBox myCbMakeStatic;
+    @RequiredReadAction
+    public AnonymousToInnerDialog(Project project, PsiAnonymousClass anonClass, VariableInfo[] variableInfos, boolean showCanBeStatic) {
+        super(project, RefactoringLocalize.anonymoustoinnerRefactoringName());
+        myAnonClass = anonClass;
+        myShowCanBeStatic = showCanBeStatic;
 
-  public AnonymousToInnerDialog(Project project, PsiAnonymousClass anonClass, VariableInfo[] variableInfos,
-                                boolean showCanBeStatic) {
-    super(project, true);
-    myProject = project;
-    myAnonClass = anonClass;
-    myShowCanBeStatic = showCanBeStatic;
-
-    setTitle(AnonymousToInnerHandler.REFACTORING_NAME);
-
-    for (VariableInfo info : variableInfos) {
-      myVariableToInfoMap.put(info.variable, info);
-    }
-    myVariableData = new VariableData[variableInfos.length];
-
-    JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(myProject);
-    for(int idx = 0; idx < variableInfos.length; idx++){
-      VariableInfo info = variableInfos[idx];
-      String name = info.variable.getName();
-      VariableKind kind = codeStyleManager.getVariableKind(info.variable);
-      name = codeStyleManager.variableNameToPropertyName(name, kind);
-      name = codeStyleManager.propertyNameToVariableName(name, VariableKind.PARAMETER);
-      VariableData data = new VariableData(info.variable);
-      data.name = name;
-      data.passAsParameter = true;
-      myVariableData[idx] = data;
-    }
-
-    init();
-
-    String[] names;
-    String name = myAnonClass.getBaseClassReference().getReferenceName();
-    PsiType[] typeParameters = myAnonClass.getBaseClassReference().getTypeParameters();
-    if (typeParameters.length > 0) {
-      names = new String[]{StringUtil.join(typeParameters, new Function<PsiType, String>() {
-        public String apply(PsiType psiType) {
-          PsiType type = psiType;
-          if (psiType instanceof PsiClassType) {
-            type = TypeConversionUtil.erasure(psiType);
-          }
-          if (type == null || type.equalsToText(CommonClassNames.JAVA_LANG_OBJECT)) return "";
-          if (type instanceof PsiArrayType) {
-            type = type.getDeepComponentType();
-          }
-          return StringUtil.getShortName(type.getPresentableText());
+        for (VariableInfo info : variableInfos) {
+            myVariableToInfoMap.put(info.variable, info);
         }
-      }, "") + name, "My" + name};
-    } else {
-      names = new String[]{"My" + name};
+        myVariableData = new VariableData[variableInfos.length];
+
+        JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(myProject);
+        for (int idx = 0; idx < variableInfos.length; idx++) {
+            VariableInfo info = variableInfos[idx];
+            String name = info.variable.getName();
+            VariableKind kind = codeStyleManager.getVariableKind(info.variable);
+            name = codeStyleManager.variableNameToPropertyName(name, kind);
+            name = codeStyleManager.propertyNameToVariableName(name, VariableKind.PARAMETER);
+            VariableData data = new VariableData(info.variable);
+            data.name = name;
+            data.passAsParameter = true;
+            myVariableData[idx] = data;
+        }
     }
-    myNameField.setSuggestions(names);
-    myNameField.selectNameWithoutExtension();
-  }
 
-  protected Action[] createActions(){
-    return new Action[]{getOKAction(),getCancelAction(),getHelpAction()};
-  }
-
-  public JComponent getPreferredFocusedComponent() {
-    return myNameField.getFocusableComponent();
-  }
-
-  public boolean isMakeStatic() {
-    return myCbMakeStatic.isSelected();
-  }
-
-  public String getClassName() {
-    return myNameField.getEnteredName();
-  }
-
-  public VariableInfo[] getVariableInfos() {
-    JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(myProject);
-    VariableInfo[] infos = new VariableInfo[myVariableData.length];
-    for (int idx = 0; idx < myVariableData.length; idx++) {
-      VariableData data = myVariableData[idx];
-      VariableInfo info = myVariableToInfoMap.get(data.variable);
-
-      info.passAsParameter = data.passAsParameter;
-      info.parameterName = data.name;
-      info.parameterName = data.name;
-      String propertyName = codeStyleManager.variableNameToPropertyName(data.name, VariableKind.PARAMETER);
-      info.fieldName = codeStyleManager.propertyNameToVariableName(propertyName, VariableKind.FIELD);
-
-      infos[idx] = info;
+    /**
+     * @return whether the user pressed OK - read the result with {@link #getClassName()}, {@link #getVariableInfos()} and
+     * {@link #isMakeStatic()}
+     */
+    @RequiredUIAccess
+    public CompletableFuture<Boolean> showAndGetAsync() {
+        return showAsync().handle((value, error) -> error == null && value != null);
     }
-    return infos;
-  }
 
-  protected void doOKAction(){
-    String errorString = null;
-    String innerClassName = getClassName();
-    PsiManager manager = PsiManager.getInstance(myProject);
-    if ("".equals(innerClassName)) {
-      errorString = RefactoringLocalize.anonymoustoinnerNoInnerClassName().get();
+    @Override
+    protected boolean hasPreviewButton() {
+        return false;
     }
-    else {
-      if (!PsiNameHelper.getInstance(manager.getProject()).isIdentifier(innerClassName)) {
-        errorString = RefactoringMessageUtil.getIncorrectIdentifierMessage(innerClassName);
-      }
-      else{
-        PsiElement targetContainer = AnonymousToInnerHandler.findTargetContainer(myAnonClass);
-        if (targetContainer instanceof PsiClass) {
-          PsiClass targetClass = (PsiClass)targetContainer;
-          PsiClass[] innerClasses = targetClass.getInnerClasses();
-          for (PsiClass innerClass : innerClasses) {
-            if (innerClassName.equals(innerClass.getName())) {
-              errorString = RefactoringLocalize.innerClassExists(innerClassName, targetClass.getName()).get();
-              break;
+
+    @Override
+    public String getHelpId() {
+        return HelpID.ANONYMOUS_TO_INNER;
+    }
+
+    @Override
+    public @Nullable String getDimensionServiceKey() {
+        return "#com.intellij.refactoring.anonymousToInner.AnonymousToInnerDialog";
+    }
+
+    @Override
+    public @Nullable WidthAndHeight getInitialSize() {
+        return WidthAndHeight.ofPixel(520, 380);
+    }
+
+    @Override
+    @RequiredUIAccess
+    public @Nullable Component getPreferredFocusedComponent() {
+        return myNameField;
+    }
+
+    public boolean isMakeStatic() {
+        CheckBox makeStatic = myCbMakeStatic;
+        return makeStatic != null && makeStatic.getValueOrError();
+    }
+
+    public String getClassName() {
+        EditorBox nameField = myNameField;
+        String name = nameField == null ? null : nameField.getValue();
+        return name == null ? "" : name;
+    }
+
+    public VariableInfo[] getVariableInfos() {
+        JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(myProject);
+        VariableInfo[] infos = new VariableInfo[myVariableData.length];
+        for (int idx = 0; idx < myVariableData.length; idx++) {
+            VariableData data = myVariableData[idx];
+            VariableInfo info = myVariableToInfoMap.get(data.variable);
+
+            info.passAsParameter = data.passAsParameter;
+            info.parameterName = data.name;
+            String propertyName = codeStyleManager.variableNameToPropertyName(data.name, VariableKind.PARAMETER);
+            info.fieldName = codeStyleManager.propertyNameToVariableName(propertyName, VariableKind.FIELD);
+
+            infos[idx] = info;
+        }
+        return infos;
+    }
+
+    @Override
+    @RequiredReadAction
+    protected void canRun() throws ConfigurationException {
+        String innerClassName = getClassName();
+        if ("".equals(innerClassName)) {
+            throw new ConfigurationException(RefactoringLocalize.anonymoustoinnerNoInnerClassName());
+        }
+        if (!PsiNameHelper.getInstance(myProject).isIdentifier(innerClassName)) {
+            throw new ConfigurationException(LocalizeValue.ofNullable(RefactoringMessageUtil.getIncorrectIdentifierMessage(innerClassName)));
+        }
+        if (AnonymousToInnerHandler.findTargetContainer(myAnonClass) instanceof PsiClass targetClass) {
+            for (PsiClass innerClass : targetClass.getInnerClasses()) {
+                if (innerClassName.equals(innerClass.getName())) {
+                    throw new ConfigurationException(RefactoringLocalize.innerClassExists(innerClassName, targetClass.getName()));
+                }
             }
-          }
         }
-        else {
-          LOG.assertTrue(false);
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void doAction() {
+        closeOKAction();
+    }
+
+    @Override
+    @RequiredUIAccess
+    @RequiredReadAction
+    protected Component createContentComponent(Disposable uiDisposable) {
+        EditorBox nameField = NameSuggestionsBox.create(myProject, suggestNames(), JavaFileType.INSTANCE);
+        nameField.addValueListener(event -> validateButtons());
+        myNameField = nameField;
+
+        VerticalLayout north = VerticalLayout.create();
+        north.add(FormBuilder.create().addLabeled(RefactoringLocalize.anonymoustoinnerClassNameLabelText(), nameField).build());
+        if (!myShowCanBeStatic) {
+            CheckBox makeStatic = CheckBox.create(RefactoringLocalize.anonymoustoinnerMakeClassStaticCheckboxText(), true);
+            myCbMakeStatic = makeStatic;
+            north.add(makeStatic);
         }
-      }
+
+        UnifiedParameterTablePanel parameterPanel = new UnifiedParameterTablePanel(myProject, myVariableData, myAnonClass) {
+            @Override
+            @RequiredUIAccess
+            protected void updateSignature() {
+            }
+        };
+
+        DockLayout root = DockLayout.create();
+        root.top(north);
+        root.center(LabeledLayout.create(RefactoringLocalize.anonymoustoinnerParametersPanelBorderTitle(), parameterPanel.createComponent()));
+        return root;
     }
 
-    if (errorString != null) {
-      CommonRefactoringUtil.showErrorMessage(
-        AnonymousToInnerHandler.REFACTORING_NAME,
-        errorString,
-        HelpID.ANONYMOUS_TO_INNER,
-        myProject);
-      myNameField.requestFocusInWindow();
-      return;
+    @RequiredReadAction
+    private String[] suggestNames() {
+        String name = myAnonClass.getBaseClassReference().getReferenceName();
+        PsiType[] typeParameters = myAnonClass.getBaseClassReference().getTypeParameters();
+        if (typeParameters.length > 0) {
+            String prefix = StringUtil.join(typeParameters, psiType -> {
+                PsiType type = psiType;
+                if (psiType instanceof PsiClassType) {
+                    type = TypeConversionUtil.erasure(psiType);
+                }
+                if (type == null || type.equalsToText(CommonClassNames.JAVA_LANG_OBJECT)) {
+                    return "";
+                }
+                if (type instanceof PsiArrayType) {
+                    type = type.getDeepComponentType();
+                }
+                return StringUtil.getShortName(type.getPresentableText());
+            }, "");
+            return new String[]{prefix + name, "My" + name};
+        }
+        return new String[]{"My" + name};
     }
-    super.doOKAction();
-    myNameField.requestFocusInWindow();
-  }
-
-  protected JComponent createNorthPanel() {
-    myNameField = new NameSuggestionsField(myProject);
-
-    FormBuilder formBuilder = FormBuilder.createFormBuilder()
-      .addLabeledComponent(RefactoringLocalize.anonymoustoinnerClassNameLabelText().get(), myNameField);
-
-    if(!myShowCanBeStatic) {
-      myCbMakeStatic = new NonFocusableCheckBox(RefactoringLocalize.anonymoustoinnerMakeClassStaticCheckboxText().get());
-      myCbMakeStatic.setSelected(true);
-      formBuilder.addComponent(myCbMakeStatic);
-    }
-
-    return formBuilder.getPanel();
-  }
-
-  private JComponent createParametersPanel() {
-    JPanel panel = new ParameterTablePanel(myProject, myVariableData, myAnonClass) {
-      protected void updateSignature() {
-      }
-
-      protected void doEnterAction() {
-        clickDefaultButton();
-      }
-
-      protected void doCancelAction() {
-        AnonymousToInnerDialog.this.doCancelAction();
-      }
-    };
-    panel.setBorder(IdeBorderFactory.createTitledBorder(
-      RefactoringLocalize.anonymoustoinnerParametersPanelBorderTitle().get(), false));
-    return panel;
-  }
-
-  protected JComponent createCenterPanel() {
-    JPanel panel = new JPanel(new BorderLayout());
-    panel.add(createParametersPanel(), BorderLayout.CENTER);
-    return panel;
-  }
-
-  protected void doHelpAction() {
-    HelpManager.getInstance().invokeHelp(HelpID.ANONYMOUS_TO_INNER);
-  }
 }

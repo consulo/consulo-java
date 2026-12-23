@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.refactoring.anonymousToInner;
 
+import consulo.ui.UIAccess;
+import consulo.ui.annotation.RequiredUIAccess;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.util.classMembers.ElementNeedsThis;
 import com.intellij.java.language.impl.codeInsight.ChangeContextUtil;
@@ -44,6 +46,7 @@ import consulo.undoRedo.CommandProcessor;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class AnonymousToInnerHandler implements RefactoringActionHandler {
   private static final Logger LOG = Logger.getInstance(AnonymousToInnerHandler.class);
@@ -117,26 +120,39 @@ public class AnonymousToInnerHandler implements RefactoringActionHandler {
     Map<PsiVariable,VariableInfo> variableInfoMap = new LinkedHashMap<>();
     collectUsedVariables(variableInfoMap, myAnonClass);
     myVariableInfos = variableInfoMap.values().toArray(new VariableInfo[variableInfoMap.values().size()]);
-    if (!showRefactoringDialog()) return;
+    UIAccess uiAccess = UIAccess.current();
+    showRefactoringDialogAsync().whenCompleteAsync((ok, error) -> {
+      if (error != null) {
+        LOG.error(error);
+        return;
+      }
+      if (!Boolean.TRUE.equals(ok) || !myAnonClass.isValid()) return;
 
-    CommandProcessor.getInstance().executeCommand(
-      myProject,
-      () -> {
-        Runnable action = () -> {
-          try {
-            doRefactoring();
-          } catch (IncorrectOperationException e) {
-            LOG.error(e);
-          }
-        };
-        myProject.getApplication().runWriteAction(action);
-      },
-      REFACTORING_NAME,
-      null
-    );
+      CommandProcessor.getInstance().executeCommand(
+        myProject,
+        () -> {
+          Runnable action = () -> {
+            try {
+              doRefactoring();
+            } catch (IncorrectOperationException e) {
+              LOG.error(e);
+            }
+          };
+          myProject.getApplication().runWriteAction(action);
+        },
+        REFACTORING_NAME,
+        null
+      );
+    }, uiAccess);
   }
 
-  protected boolean showRefactoringDialog() {
+  /**
+   * Asks for the new class name and the constructor parameters.
+   *
+   * @return whether to go on with the refactoring
+   */
+  @RequiredUIAccess
+  protected CompletableFuture<Boolean> showRefactoringDialogAsync() {
     boolean anInterface = myTargetClass.isInterface();
     boolean needsThis = needsThis() || PsiUtil.isInnerClass(myTargetClass);
     AnonymousToInnerDialog dialog = new AnonymousToInnerDialog(
@@ -144,14 +160,15 @@ public class AnonymousToInnerHandler implements RefactoringActionHandler {
         myAnonClass,
         myVariableInfos,
         needsThis || anInterface);
-    dialog.show();
-    if (!dialog.isOK()) {
-      return false;
-    }
-    myNewClassName = dialog.getClassName();
-    myVariableInfos = dialog.getVariableInfos();
-    myMakeStatic = !needsThis && (anInterface || dialog.isMakeStatic());
-    return true;
+    return dialog.showAndGetAsync().thenApply(ok -> {
+      if (!ok) {
+        return false;
+      }
+      myNewClassName = dialog.getClassName();
+      myVariableInfos = dialog.getVariableInfos();
+      myMakeStatic = !needsThis && (anInterface || dialog.isMakeStatic());
+      return true;
+    });
   }
 
   private void doRefactoring() throws IncorrectOperationException {

@@ -196,6 +196,10 @@ genericize.uses.in.border:
     text: Genericize uses of {0} in {1}
 global.library.source:
     text: 'Global Library: {0}'
+inheritance.to.delegation.error.invalid.field.name:
+    text: '''''{0}'''' is invalid field name for delegation'
+inheritance.to.delegation.error.invalid.inner.class.name:
+    text: '''''{0}'''' is invalid inner class name'
 initialization.expression.checkbox:
     text: 'Initialization expression (optional):'
 inline.anonymous.conflict.progress:
@@ -346,6 +350,8 @@ methods.to.pull.up.javadoc.from.panel:
     text: Methods to pull up javadoc from
 module.source:
     text: 'Module: {0}'
+move.inner.package.name.label:
+    text: 'Packa&ge name:'
 name.for.new.class.label:
     text: '&Name for new class:'
 name.for.new.parameter.label:
@@ -488,6 +494,8 @@ removed.type.parameter.from.method.command.name:
     text: Removed type parameter {0} from method {1}()
 rename.overloads:
     text: Rename &overloads
+replace.constructor.with.factory.error.invalid.factory.method.name:
+    text: '''''{0}'''' is invalid factory method name'
 replace.existing.annotations.checkbox:
     text: Replace existing annotations
 replace.existing.comments.checkbox:

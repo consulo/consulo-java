@@ -53,7 +53,7 @@ public class MoveInnerImpl {
             aClass,
             new MoveInnerProcessor(project, moveCallback),
             targetContainer);
-    dialog.show();
+    dialog.showAsync();
 
   }
 
