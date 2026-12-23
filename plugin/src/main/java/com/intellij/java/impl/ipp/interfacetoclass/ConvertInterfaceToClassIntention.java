@@ -28,7 +28,7 @@ import consulo.application.WriteAction;
 import consulo.application.util.query.Query;
 import consulo.content.scope.SearchScope;
 import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.psi.PsiElement;
@@ -137,24 +137,12 @@ public class ConvertInterfaceToClassIntention extends Intention {
             }
             return true;
         });
-        boolean conflictsDialogOK;
-        if (conflicts.isEmpty()) {
-            conflictsDialogOK = true;
-        }
-        else {
-            ConflictsDialog conflictsDialog = new ConflictsDialog(
-                anInterface.getProject(),
-                conflicts,
-                () -> {
-                    WriteAction.run(() -> convertInterfaceToClass(anInterface));
-                }
-            );
-            conflictsDialog.show();
-            conflictsDialogOK = conflictsDialog.isOK();
-        }
-        if (conflictsDialogOK) {
-            convertInterfaceToClass(anInterface);
-        }
+        ConflictsDialogDescriptor.confirmAndRun(
+            anInterface.getProject(),
+            conflicts,
+            getText(),
+            () -> WriteAction.run(() -> convertInterfaceToClass(anInterface))
+        );
     }
 
     @RequiredWriteAction

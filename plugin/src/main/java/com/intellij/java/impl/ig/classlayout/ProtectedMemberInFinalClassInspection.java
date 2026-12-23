@@ -33,7 +33,7 @@ import consulo.application.WriteAction;
 import consulo.application.util.query.Query;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.psi.PsiBundle;
 import consulo.language.psi.PsiElement;
@@ -131,29 +131,15 @@ public class ProtectedMemberInFinalClassInspection extends BaseInspection {
                 }
                 return true;
             });
-            boolean conflictsDialogOK;
-            if (conflicts.isEmpty()) {
-                conflictsDialogOK = true;
+            if (!conflicts.isEmpty() && !isOnTheFly()) {
+                return;
             }
-            else {
-                if (!isOnTheFly()) {
-                    return;
-                }
-                ConflictsDialog conflictsDialog = new ConflictsDialog(
-                    member.getProject(),
-                    conflicts,
-                    () -> {
-                        WriteAction.run(() -> {
-                            modifierList.setModifierProperty(PsiModifier.PRIVATE, true);
-                        });
-                    }
-                );
-                conflictsDialog.show();
-                conflictsDialogOK = conflictsDialog.isOK();
-            }
-            if (conflictsDialogOK) {
-                modifierList.setModifierProperty(PsiModifier.PRIVATE, true);
-            }
+            ConflictsDialogDescriptor.confirmAndRun(
+                member.getProject(),
+                conflicts,
+                getName(),
+                () -> WriteAction.run(() -> modifierList.setModifierProperty(PsiModifier.PRIVATE, true))
+            );
         }
     }
 

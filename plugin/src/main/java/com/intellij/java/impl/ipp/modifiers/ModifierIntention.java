@@ -27,7 +27,7 @@ import consulo.application.WriteAction;
 import consulo.application.util.query.Query;
 import consulo.language.editor.intention.LowPriorityAction;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.psi.PsiBundle;
@@ -66,23 +66,12 @@ abstract class ModifierIntention extends Intention implements LowPriorityAction 
             return;
         }
         MultiMap<PsiElement, LocalizeValue> conflicts = checkForConflicts(member);
-        boolean conflictsDialogOK;
-        if (conflicts.isEmpty()) {
-            conflictsDialogOK = true;
-        }
-        else {
-            ConflictsDialog conflictsDialog = new ConflictsDialog(
-                member.getProject(),
-                conflicts,
-                () -> WriteAction.run(() -> modifierList.setModifierProperty(getModifier(), true))
-            );
-            conflictsDialog.show();
-            conflictsDialogOK = conflictsDialog.isOK();
-        }
-
-        if (conflictsDialogOK) {
-            WriteAction.run(() -> modifierList.setModifierProperty(getModifier(), true));
-        }
+        ConflictsDialogDescriptor.confirmAndRun(
+            member.getProject(),
+            conflicts,
+            getText(),
+            () -> WriteAction.run(() -> modifierList.setModifierProperty(getModifier(), true))
+        );
     }
 
     @RequiredReadAction

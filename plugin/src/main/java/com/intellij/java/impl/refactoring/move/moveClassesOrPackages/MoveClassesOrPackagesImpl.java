@@ -39,7 +39,7 @@ import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.move.MoveCallback;
 import consulo.language.editor.refactoring.rename.DirectoryAsPackageRenameHandlerBase;
 import consulo.language.editor.refactoring.rename.RenameUtil;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.editor.refactoring.util.TextOccurrencesUtil;
@@ -402,18 +402,22 @@ public class MoveClassesOrPackagesImpl {
         )) {
             return;
         }
-        if (!conflicts.isEmpty()) {
-            if (project.getApplication().isUnitTestMode()) {
-                throw new BaseRefactoringProcessor.ConflictsInTestsException(conflicts.values());
-            }
-            else {
-                ConflictsDialog conflictsDialog = new ConflictsDialog(project, conflicts);
-                conflictsDialog.show();
-                if (!conflictsDialog.isOK()) {
-                    return;
-                }
-            }
+        if (conflicts.isEmpty()) {
+            rearrangeDirectories(project, directories, selectedTarget);
+            return;
         }
+        if (project.getApplication().isUnitTestMode()) {
+            throw new BaseRefactoringProcessor.ConflictsInTestsException(conflicts.values());
+        }
+        new ConflictsDialogDescriptor(project, conflicts).showAsync().whenComplete((ok, error) -> {
+            if (Boolean.TRUE.equals(ok)) {
+                rearrangeDirectories(project, directories, selectedTarget);
+            }
+        });
+    }
+
+    @RequiredUIAccess
+    private static void rearrangeDirectories(Project project, PsiDirectory[] directories, PsiDirectory selectedTarget) {
         try {
             LocalizeValue commandDescription = RefactoringLocalize.movingDirectoriesCommand();
             CommandProcessor.getInstance().newCommand()
