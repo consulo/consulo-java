@@ -17,7 +17,7 @@ package com.intellij.java.impl.refactoring.introduceparameterobject.usageInfo;
 
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ReplaceParameterReferenceWithCall extends FixableUsageInfo {
@@ -32,8 +32,9 @@ public class ReplaceParameterReferenceWithCall extends FixableUsageInfo {
     expression = element;
   }
 
+  @Override
   public void fixUsage() throws IncorrectOperationException {
-    String newExpression = newParameterName + '.' + parameterGetterName + "()";
+    final String newExpression = newParameterName + '.' + parameterGetterName + "()";
     if (expression.isValid()) {
       MutationUtils.replaceExpression(newExpression, expression);
     }

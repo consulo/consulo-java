@@ -16,7 +16,7 @@
 package com.intellij.java.impl.refactoring.extractclass.usageInfo;
 
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PropertyUtil;
 import consulo.language.psi.PsiElement;

@@ -38,7 +38,6 @@ import com.intellij.java.language.util.VisibilityUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.Application;
 import consulo.java.impl.refactoring.changeSignature.ChangeSignatureUsageProcessorEx;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.refactoring.ResolveSnapshotProvider;
@@ -68,6 +67,7 @@ import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author Maxim.Medvedev
@@ -446,7 +446,7 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
                 for (ParameterInfoImpl info : createdParamsInfo) {
                     PsiExpression newArg;
                     if (toInsertDefaultValue) {
-                        newArg = createDefaultValue(changeInfoImpl, factory, info, list);
+                        newArg = createDefaultValue(changeInfoImpl, factory, info, list, substitutor);
                     }
                     else {
                         newArg = factory.createExpressionFromText(info.getName(), list);
@@ -517,12 +517,12 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
                             continue;
                         }
                     }
-                    newArgs[i] = createActualArgument(changeInfo, list, newParams[i], toInsertDefaultValue, args);
+                    newArgs[i] = createActualArgument(changeInfo, list, newParams[i], toInsertDefaultValue, args, substitutor);
                 }
                 if (changeInfo.isArrayToVarargs()) {
                     if (newVarargInitializers == null) {
                         newArgs[newNonVarargCount] =
-                            createActualArgument(changeInfo, list, newParams[newNonVarargCount], toInsertDefaultValue, args);
+                            createActualArgument(changeInfo, list, newParams[newNonVarargCount], toInsertDefaultValue, args, substitutor);
                     }
                     else {
                         System.arraycopy(newVarargInitializers, 0, newArgs, newNonVarargCount, newVarargInitializers.length);
@@ -534,7 +534,7 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
                     for (int i = newNonVarargCount; i < newArgsLength; i++) {
                         int oldIndex = newParams[newNonVarargCount].getOldIndex();
                         if (oldIndex >= 0 && oldIndex != nonVarargCount) {
-                            newArgs[i] = createActualArgument(changeInfo, list, newParams[newNonVarargCount], toInsertDefaultValue, args);
+                            newArgs[i] = createActualArgument(changeInfo, list, newParams[newNonVarargCount], toInsertDefaultValue, args, substitutor);
                         }
                         else {
                             System.arraycopy(args, nonVarargCount, newArgs, newNonVarargCount, newVarargCount);
@@ -562,7 +562,8 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
         PsiExpressionList list,
         JavaParameterInfo info,
         boolean toInsertDefaultValue,
-        PsiExpression[] args
+        PsiExpression[] args,
+        PsiSubstitutor substitutor
     ) throws IncorrectOperationException {
         PsiElementFactory factory = JavaPsiFacade.getInstance(list.getProject()).getElementFactory();
         int index = info.getOldIndex();
@@ -570,7 +571,7 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
             return args[index];
         }
         else if (toInsertDefaultValue) {
-            return createDefaultValue(changeInfo, factory, info, list);
+            return createDefaultValue(changeInfo, factory, info, list, substitutor);
         }
         else {
             return factory.createExpressionFromText(info.getName(), list);
@@ -583,7 +584,8 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
         JavaChangeInfo changeInfo,
         PsiElementFactory factory,
         JavaParameterInfo info,
-        PsiExpressionList list
+        PsiExpressionList list,
+        PsiSubstitutor substitutor
     ) throws IncorrectOperationException {
         if (info.isUseAnySingleVariable()) {
             PsiResolveHelper resolveHelper = JavaPsiFacade.getInstance(list.getProject()).getResolveHelper();
@@ -639,7 +641,7 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
         PsiCallExpression callExpression = PsiTreeUtil.getParentOfType(list, PsiCallExpression.class);
         String defaultValue = info.getDefaultValue();
         return callExpression != null
-            ? info.getValue(callExpression)
+            ? (PsiExpression) info.getActualValue(callExpression, substitutor)
             : defaultValue.length() > 0
             ? factory.createExpressionFromText(defaultValue, list)
             : null;
@@ -668,10 +670,15 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
 
     @Override
     @RequiredUIAccess
-    public boolean setupDefaultValues(ChangeInfo changeInfo, SimpleReference<UsageInfo[]> refUsages, Project project) {
+    public CompletableFuture<Boolean> setupDefaultValuesAsync(
+        ChangeInfo changeInfo,
+        SimpleReference<UsageInfo[]> refUsages,
+        Project project
+    ) {
         if (!(changeInfo instanceof JavaChangeInfo)) {
-            return false;
+            return CompletableFuture.completedFuture(Boolean.FALSE);
         }
+        List<DefaultValueRequest> requests = new ArrayList<>();
         for (UsageInfo usageInfo : refUsages.get()) {
             if (usageInfo instanceof MethodCallUsageInfo methodCallUsageInfo && methodCallUsageInfo.isToChangeArguments()) {
                 PsiElement element = methodCallUsageInfo.getElement();
@@ -682,34 +689,60 @@ public class JavaChangeSignatureUsageProcessor implements ChangeSignatureUsagePr
                 boolean needDefaultValue = needDefaultValue(changeInfo, caller);
                 if (needDefaultValue
                     && (caller == null || !MethodSignatureUtil.isSuperMethod(methodCallUsageInfo.getReferencedMethod(), caller))) {
-                    ParameterInfo[] parameters = changeInfo.getNewParameters();
-                    for (ParameterInfo parameter : parameters) {
-                        String defaultValue = parameter.getDefaultValue();
-                        if (defaultValue == null && parameter.getOldIndex() == -1) {
-                            ((ParameterInfoImpl) parameter).setDefaultValue("");
-                            if (!Application.get().isUnitTestMode()) {
-                                PsiType type = ((ParameterInfoImpl) parameter).getTypeWrapper().getType(element, element.getManager());
-                                DefaultValueChooser chooser =
-                                    new DefaultValueChooser(project, parameter.getName(), PsiTypesUtil.getDefaultValueOfType(type));
-                                chooser.show();
-                                if (chooser.isOK()) {
-                                    if (chooser.feelLucky()) {
-                                        parameter.setUseAnySingleVariable(true);
-                                    }
-                                    else {
-                                        ((ParameterInfoImpl) parameter).setDefaultValue(chooser.getDefaultValue());
-                                    }
-                                }
-                                else {
-                                    return true;
-                                }
-                            }
-                        }
-                    }
+                    collectDefaultValueRequests(changeInfo, element, requests);
                 }
             }
         }
-        return false;
+        return askDefaultValues(project, requests.iterator());
+    }
+
+    /**
+     * A new parameter without a default value, and the first call site which needs one.
+     */
+    public record DefaultValueRequest(PsiElement callSite, ParameterInfoImpl parameter) {
+    }
+
+    /**
+     * Collects the new parameters of {@code changeInfo} which have no default value yet, marking each as blank so that
+     * the next call site does not ask again.
+     */
+    public static void collectDefaultValueRequests(ChangeInfo changeInfo, PsiElement callSite, List<DefaultValueRequest> requests) {
+        for (ParameterInfo parameter : changeInfo.getNewParameters()) {
+            if (parameter.getDefaultValue() == null && parameter.getOldIndex() == -1) {
+                ParameterInfoImpl parameterInfo = (ParameterInfoImpl) parameter;
+                parameterInfo.setDefaultValue("");
+                requests.add(new DefaultValueRequest(callSite, parameterInfo));
+            }
+        }
+    }
+
+    /**
+     * Asks for the default value of each request in turn.
+     *
+     * @return whether the user cancelled the refactoring
+     */
+    @RequiredUIAccess
+    public static CompletableFuture<Boolean> askDefaultValues(Project project, Iterator<DefaultValueRequest> requests) {
+        if (project.getApplication().isUnitTestMode() || !requests.hasNext()) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
+        }
+        DefaultValueRequest request = requests.next();
+        PsiElement callSite = request.callSite();
+        ParameterInfoImpl parameter = request.parameter();
+        PsiType type = parameter.getTypeWrapper().getType(callSite, callSite.getManager());
+        DefaultValueChooser chooser = new DefaultValueChooser(project, parameter.getName(), PsiTypesUtil.getDefaultValueOfType(type));
+        return chooser.showAsync().thenCompose(chosen -> {
+            if (!chosen) {
+                return CompletableFuture.completedFuture(Boolean.TRUE);
+            }
+            if (chooser.feelLucky()) {
+                parameter.setUseAnySingleVariable(true);
+            }
+            else {
+                parameter.setDefaultValue(chooser.getDefaultValue());
+            }
+            return askDefaultValues(project, requests);
+        });
     }
 
     @Override

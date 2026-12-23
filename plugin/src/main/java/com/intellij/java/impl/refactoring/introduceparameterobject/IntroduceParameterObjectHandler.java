@@ -1,18 +1,4 @@
-/*
- * Copyright 2000-2009 JetBrains s.r.o.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+// Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.refactoring.introduceparameterobject;
 
 import com.intellij.java.impl.ide.util.SuperMethodWarningUtil;
@@ -21,10 +7,9 @@ import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiMethodCallExpression;
 import com.intellij.java.language.psi.PsiParameter;
 import com.intellij.java.language.psi.PsiParameterList;
-import consulo.codeEditor.CaretModel;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
-import consulo.codeEditor.ScrollingModel;
 import consulo.dataContext.DataContext;
 import consulo.java.localize.JavaRefactoringLocalize;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
@@ -35,29 +20,32 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
+import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
+import org.jspecify.annotations.Nullable;
+
+import java.util.Set;
 
 public class IntroduceParameterObjectHandler implements RefactoringActionHandler {
-    private static final LocalizeValue REFACTORING_NAME = JavaRefactoringLocalize.introduceParameterObject();
+    private static final Logger LOG = Logger.getInstance(IntroduceParameterObjectHandler.class);
 
     @Override
     @RequiredUIAccess
     public void invoke(Project project, Editor editor, PsiFile file, DataContext dataContext) {
-        ScrollingModel scrollingModel = editor.getScrollingModel();
-        scrollingModel.scrollToCaret(ScrollType.MAKE_VISIBLE);
+        editor.getScrollingModel().scrollToCaret(ScrollType.MAKE_VISIBLE);
         PsiElement element = dataContext.getData(PsiElement.KEY);
         PsiMethod selectedMethod = null;
+        Set<PsiParameter> selectedParameters = Set.of();
         if (element instanceof PsiMethod method) {
             selectedMethod = method;
         }
         else if (element instanceof PsiParameter parameter && parameter.getDeclarationScope() instanceof PsiMethod methodScope) {
             selectedMethod = methodScope;
+            selectedParameters = Set.of(parameter);
         }
         else {
-            CaretModel caretModel = editor.getCaretModel();
-            int position = caretModel.getOffset();
-            PsiElement elementAt = file.findElementAt(position);
+            PsiElement elementAt = file.findElementAt(editor.getCaretModel().getOffset());
             PsiMethodCallExpression methodCallExpression = PsiTreeUtil.getParentOfType(elementAt, PsiMethodCallExpression.class);
             if (methodCallExpression != null) {
                 selectedMethod = methodCallExpression.resolveMethod();
@@ -71,12 +59,12 @@ public class IntroduceParameterObjectHandler implements RefactoringActionHandler
         }
         if (selectedMethod == null) {
             LocalizeValue message = RefactoringLocalize.cannotPerformRefactoringWithReason(
-                JavaRefactoringLocalize.theCaretShouldBePositionedAtTheNameOfTheMethodToBeRefactored()
+                JavaRefactoringLocalize.theCaretShouldBePositionedWithinAMethodDeclarationToBeRefactored()
             );
-            CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, HelpID.IntroduceParameterObject);
+            CommonRefactoringUtil.showErrorHint(project, editor, message, getRefactoringName(), HelpID.IntroduceParameterObject);
             return;
         }
-        invoke(project, selectedMethod, editor);
+        invoke(project, editor, selectedMethod, selectedParameters);
     }
 
     @Override
@@ -90,38 +78,47 @@ public class IntroduceParameterObjectHandler implements RefactoringActionHandler
             return;
         }
         Editor editor = dataContext.getData(Editor.KEY);
-        invoke(project, method, editor);
+        invoke(project, editor, method, Set.of());
     }
 
     @RequiredUIAccess
-    private static void invoke(Project project, PsiMethod selectedMethod, Editor editor) {
-        PsiMethod newMethod = SuperMethodWarningUtil.checkSuperMethod(selectedMethod, RefactoringLocalize.toRefactor());
-        if (newMethod == null) {
-            return;
-        }
-        if (!CommonRefactoringUtil.checkReadOnlyStatus(project, newMethod)) {
-            return;
-        }
+    private static void invoke(Project project, @Nullable Editor editor, PsiMethod selectedMethod, Set<PsiParameter> selectedParameters) {
+        SuperMethodWarningUtil.checkSuperMethodAsync(selectedMethod, RefactoringLocalize.toRefactor()).whenComplete((newMethod, error) -> {
+            if (error != null) {
+                LOG.error(error);
+                return;
+            }
+            if (newMethod == null) {
+                return;
+            }
+            LocalizeValue message = getErrorMessage(newMethod);
+            if (message != null) {
+                CommonRefactoringUtil.showErrorHint(project, editor, message, getRefactoringName(), HelpID.IntroduceParameterObject);
+                return;
+            }
+            if (!CommonRefactoringUtil.checkReadOnlyStatus(project, newMethod)) {
+                return;
+            }
 
+            new IntroduceParameterObjectDialog(newMethod, selectedParameters).showAsync();
+        });
+    }
+
+    @RequiredReadAction
+    private static @Nullable LocalizeValue getErrorMessage(PsiMethod newMethod) {
         PsiParameter[] parameters = newMethod.getParameterList().getParameters();
         if (parameters.length == 0) {
-            LocalizeValue message =
-                RefactoringLocalize.cannotPerformRefactoringWithReason(JavaRefactoringLocalize.methodSelectedHasNoParameters());
-            CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, HelpID.IntroduceParameterObject);
-            return;
+            return RefactoringLocalize.cannotPerformRefactoringWithReason(JavaRefactoringLocalize.methodSelectedHasNoParameters());
         }
         if (newMethod instanceof PsiCompiledElement) {
-            CommonRefactoringUtil.showErrorHint(
-                project,
-                editor,
-                RefactoringLocalize.cannotPerformRefactoringWithReason(
-                    JavaRefactoringLocalize.theSelectedMethodCannotBeWrappedBecauseItIsDefinedInANonProjectClass()
-                ),
-                REFACTORING_NAME,
-                HelpID.IntroduceParameterObject
+            return RefactoringLocalize.cannotPerformRefactoringWithReason(
+                JavaRefactoringLocalize.theSelectedMethodCannotBeWrappedBecauseItIsDefinedInANonProjectClass()
             );
-            return;
         }
-        new IntroduceParameterObjectDialog(newMethod).show();
+        return null;
+    }
+
+    private static LocalizeValue getRefactoringName() {
+        return JavaRefactoringLocalize.introduceParameterObject();
     }
 }

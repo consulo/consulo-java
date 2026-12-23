@@ -242,8 +242,46 @@ interfaces.cannot.be.inlined:
     text: Interfaces cannot be inlined
 introduce.parameter.object:
     text: Introduce Parameter Object
+introduce.parameter.object.create.inner.class:
+    text: Create &inner class
+introduce.parameter.object.create.new.class:
+    text: '&Create new class'
+introduce.parameter.object.error.class.does.not.exist:
+    text: '''''{0}'''' does not exist'
+introduce.parameter.object.error.created.class.wont.be.accessible:
+    text: Created class won''t be accessible
+introduce.parameter.object.error.existing.class.misses.compatible.constructor:
+    text: No compatible constructor in the existing class
+introduce.parameter.object.error.file.already.exits:
+    text: 'File already exits: {0}'
+introduce.parameter.object.error.inner.class.already.exist:
+    text: Inner class with name ''{0}'' already exists
+introduce.parameter.object.error.invalid.inner.class.name:
+    text: '''''{0}'''' is invalid inner class name'
+introduce.parameter.object.error.invalid.parameter.class.name:
+    text: '''''{0}'''' is invalid parameter class name'
+introduce.parameter.object.error.invalid.parameter.class.package.name:
+    text: '''''{0}'''' is invalid parameter class package name'
+introduce.parameter.object.error.invalid.qualified.parameter.class.name:
+    text: '''''{0}'''' is invalid qualified parameter class name'
+introduce.parameter.object.error.no.field.associated.found:
+    text: No field associated with {0} found
+introduce.parameter.object.escalate.visibility.option:
+    text: '&Escalate visibility'
+introduce.parameter.object.existing.class.name:
+    text: '&Name'
+introduce.parameter.object.generate.accessors.option:
+    text: '&Generate accessors'
+introduce.parameter.object.inner.class.name:
+    text: '&Name'
+introduce.parameter.object.new.class.name:
+    text: '&Name'
+introduce.parameter.object.new.class.package.name:
+    text: '&Package name'
 introduce.parameter.object.title:
     text: Introduce Parameter Object
+introduce.parameter.object.use.existing.class:
+    text: '&Use existing class'
 introduce.type.parameter:
     text: Introduce Type Parameter
 introduce.type.parameter.title:
@@ -502,6 +540,8 @@ the.caret.should.be.positioned.in.the.class.to.add.to.property.to:
     text: The caret should be positioned in the class to add to property to.
 the.caret.should.be.positioned.within.a.class.to.be.refactored:
     text: The caret should be positioned within a class to be refactored.
+the.caret.should.be.positioned.within.a.method.declaration.to.be.refactored:
+    text: The caret should be positioned within the method declaration to be refactored.
 the.refactoring.is.not.supported.on.non.static.inner.classes:
     text: The refactoring is not supported on non-static inner classes.
 the.selected.class.has.no.members.to.extract:

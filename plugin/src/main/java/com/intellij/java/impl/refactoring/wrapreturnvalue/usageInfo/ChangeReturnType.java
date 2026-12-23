@@ -19,7 +19,7 @@ package com.intellij.java.impl.refactoring.wrapreturnvalue.usageInfo;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiTypeElement;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ChangeReturnType extends FixableUsageInfo {

@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.inlineSuperClass.usageInfo;
 
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;

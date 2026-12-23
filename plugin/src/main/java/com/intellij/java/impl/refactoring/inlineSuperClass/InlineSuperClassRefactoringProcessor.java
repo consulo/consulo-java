@@ -22,9 +22,9 @@ package com.intellij.java.impl.refactoring.inlineSuperClass;
 
 import com.intellij.java.impl.refactoring.inlineSuperClass.usageInfo.*;
 import com.intellij.java.impl.refactoring.memberPushDown.PushDownConflicts;
-import com.intellij.java.impl.refactoring.memberPushDown.PushDownProcessor;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
-import com.intellij.java.impl.refactoring.util.FixableUsagesRefactoringProcessor;
+import consulo.language.editor.refactoring.memberPushDown.PushDownProcessor;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsagesRefactoringProcessor;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfoStorage;
 import com.intellij.java.language.psi.*;
@@ -51,6 +51,7 @@ import consulo.util.collection.MultiMap;
 import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -214,17 +215,13 @@ public class InlineSuperClassRefactoringProcessor extends FixableUsagesRefactori
     @RequiredUIAccess
     protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
         MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-        PushDownConflicts pushDownConflicts = new PushDownConflicts(mySuperClass, myMemberInfos);
+        PushDownConflicts pushDownConflicts = new PushDownConflicts(mySuperClass, myMemberInfos, conflicts);
         for (PsiClass targetClass : myTargetClasses) {
             for (MemberInfo info : myMemberInfos) {
                 PsiMember member = info.getMember();
                 pushDownConflicts.checkMemberPlacementInTargetClassConflict(targetClass, member);
             }
             //todo check accessibility conflicts
-        }
-        MultiMap<PsiElement, LocalizeValue> conflictsMap = pushDownConflicts.getConflicts();
-        for (PsiElement element : conflictsMap.keySet()) {
-            conflicts.put(element, conflictsMap.get(element));
         }
         if (myCurrentInheritor != null) {
             ReferencesSearch.search(myCurrentInheritor).forEach(reference -> {
@@ -272,53 +269,43 @@ public class InlineSuperClassRefactoringProcessor extends FixableUsagesRefactori
     @Override
     @RequiredWriteAction
     protected void performRefactoring(UsageInfo[] usages) {
-        new PushDownProcessor(mySuperClass.getProject(), myMemberInfos, mySuperClass, new DocCommentPolicy(myPolicy)) {
-            //push down conflicts are already collected
-            @Override
-            @RequiredUIAccess
-            protected boolean showConflicts(MultiMap<PsiElement, LocalizeValue> conflicts, UsageInfo[] usages) {
-                return true;
+        try {
+            UsageInfo[] infos = new UsageInfo[myTargetClasses.length];
+            for (int i = 0; i < infos.length; i++) {
+                infos[i] = new UsageInfo(myTargetClasses[i]);
             }
+            new PushDownProcessor<>(mySuperClass, Arrays.asList(myMemberInfos), new DocCommentPolicy(myPolicy), myCurrentInheritor != null)
+                .pushDownToClasses(infos);
 
-            @Override
-            @RequiredWriteAction
-            protected void performRefactoring(UsageInfo[] pushDownUsages) {
-                if (myCurrentInheritor != null) {
-                    encodeRefs();
-                    pushDownToClass(myCurrentInheritor);
-                }
-                else {
-                    super.performRefactoring(pushDownUsages);
-                }
-                CommonRefactoringUtil.sortDepthFirstRightLeftOrder(usages);
-                for (UsageInfo usageInfo : usages) {
-                    if (!(usageInfo instanceof ReplaceExtendsListUsageInfo || usageInfo instanceof RemoveImportUsageInfo)) {
-                        try {
-                            ((FixableUsageInfo) usageInfo).fixUsage();
-                        }
-                        catch (IncorrectOperationException e) {
-                            LOG.info(e);
-                        }
-                    }
-                }
-                replaceInnerTypeUsages();
-
-                //postpone broken hierarchy
-                for (UsageInfo usage : usages) {
-                    if (usage instanceof ReplaceExtendsListUsageInfo || usage instanceof RemoveImportUsageInfo) {
-                        ((FixableUsageInfo) usage).fixUsage();
-                    }
-                }
-                if (myCurrentInheritor == null) {
+            CommonRefactoringUtil.sortDepthFirstRightLeftOrder(usages);
+            for (UsageInfo usageInfo : usages) {
+                if (!(usageInfo instanceof ReplaceExtendsListUsageInfo || usageInfo instanceof RemoveImportUsageInfo)) {
                     try {
-                        mySuperClass.delete();
+                        ((FixableUsageInfo) usageInfo).fixUsage();
                     }
                     catch (IncorrectOperationException e) {
-                        LOG.error(e);
+                        LOG.info(e);
                     }
                 }
             }
-        }.run();
+
+            replaceInnerTypeUsages();
+
+            //postpone broken hierarchy
+            for (UsageInfo usage : usages) {
+                if (usage instanceof ReplaceExtendsListUsageInfo || usage instanceof RemoveImportUsageInfo) {
+                    ((FixableUsageInfo) usage).fixUsage();
+                }
+            }
+
+            //delete the class if all refs replaced
+            if (myCurrentInheritor == null) {
+                mySuperClass.delete();
+            }
+        }
+        catch (IncorrectOperationException e) {
+            LOG.error(e);
+        }
     }
 
     @RequiredWriteAction

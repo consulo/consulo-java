@@ -1,172 +1,263 @@
-/*
- * Copyright 2000-2009 JetBrains s.r.o.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+// Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.refactoring.introduceparameterobject;
 
 import com.intellij.java.analysis.impl.refactoring.util.VariableData;
-import com.intellij.java.impl.ide.util.TreeJavaClassChooserDialog;
 import com.intellij.java.impl.refactoring.HelpID;
-import com.intellij.java.impl.refactoring.MoveDestination;
 import com.intellij.java.impl.refactoring.PackageWrapper;
+import com.intellij.java.impl.refactoring.changeSignature.ParameterInfoImpl;
 import com.intellij.java.impl.refactoring.move.moveClassesOrPackages.DestinationFolderComboBox;
-import com.intellij.java.impl.refactoring.ui.PackageNameReferenceEditorCombo;
-import com.intellij.java.impl.refactoring.util.ParameterTablePanel;
-import com.intellij.java.impl.ui.ReferenceEditorComboWithBrowseButton;
-import com.intellij.java.language.psi.*;
+import com.intellij.java.impl.refactoring.move.moveClassesOrPackages.UnifiedDestinationFolderComboBox;
+import com.intellij.java.impl.refactoring.ui.UnifiedPackageNameReferenceEditorCombo;
+import com.intellij.java.impl.refactoring.ui.UnifiedReferenceEditorCombo;
+import com.intellij.java.impl.refactoring.util.UnifiedParameterTablePanel;
+import com.intellij.java.language.psi.JavaPsiFacade;
+import com.intellij.java.language.psi.PsiClass;
+import com.intellij.java.language.psi.PsiJavaFile;
+import com.intellij.java.language.psi.PsiMethod;
+import com.intellij.java.language.psi.PsiNameHelper;
+import com.intellij.java.language.psi.PsiParameter;
+import com.intellij.java.language.psi.PsiParameterList;
+import com.intellij.java.language.psi.PsiSubstitutor;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
+import com.intellij.java.language.psi.util.PsiFormatUtilBase;
 import com.intellij.java.language.util.VisibilityUtil;
-import consulo.application.HelpManager;
-import consulo.application.ui.wm.ApplicationIdeFocusManager;
-import consulo.application.ui.wm.IdeFocusManager;
+import com.intellij.java.impl.refactoring.MoveDestination;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.Application;
+import consulo.application.ReadAction;
 import consulo.configurable.ConfigurationException;
-import consulo.document.Document;
+import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.disposer.Disposable;
 import consulo.java.localize.JavaRefactoringLocalize;
+import consulo.language.editor.refactoring.introduceParameterObject.AbstractIntroduceParameterObjectDialog;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.RefactoringDialog;
+import consulo.language.editor.refactoring.ui.UnifiedAbstractParameterTablePanel;
+import consulo.language.editor.ui.EditorComboBox;
+import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
-import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.localize.LocalizeValue;
 import consulo.module.content.ProjectRootManager;
-import consulo.platform.base.icon.PlatformIconGroup;
-import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.HasFocus;
+import consulo.ui.RadioButton;
+import consulo.ui.RadioGroup;
+import consulo.ui.TextBox;
+import consulo.ui.ValueComponent;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.RecentsManager;
-import consulo.ui.ex.awt.ComboboxWithBrowseButton;
-import consulo.ui.ex.awt.UIUtil;
-import consulo.ui.ex.awt.event.DocumentAdapter;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.FormBuilder;
 import consulo.util.lang.StringUtil;
-import consulo.virtualFileSystem.VirtualFile;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
-import java.awt.*;
-import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-@SuppressWarnings({"OverridableMethodCallInConstructor"})
-public class IntroduceParameterObjectDialog extends RefactoringDialog {
-    private final PsiMethod sourceMethod;
-    private final VariableData[] parameterInfo;
-    private JTextField sourceMethodTextField;
-
-    private JRadioButton useExistingClassButton;
-    private JPanel myUseExistingPanel;
-
-    private JRadioButton createNewClassButton;
-    private JTextField classNameField;
-
-    private JPanel myCreateNewClassPanel;
-
-    private JRadioButton myCreateInnerClassRadioButton;
-    private JTextField myInnerClassNameTextField;
-    private JPanel myInnerClassPanel;
-
-    private JPanel myWholePanel;
-    private JPanel myParamsPanel;
-    private JCheckBox keepMethodAsDelegate;
-    private ReferenceEditorComboWithBrowseButton packageTextField;
-    private ReferenceEditorComboWithBrowseButton existingClassField;
-    private JCheckBox myGenerateAccessorsCheckBox;
-    private JCheckBox myEscalateVisibilityCheckBox;
-    private ComboboxWithBrowseButton myDestinationCb;
+public class IntroduceParameterObjectDialog
+    extends AbstractIntroduceParameterObjectDialog<PsiMethod, ParameterInfoImpl, JavaIntroduceParameterObjectClassDescriptor, VariableData> {
     private static final String RECENTS_KEY = "IntroduceParameterObject.RECENTS_KEY";
     private static final String EXISTING_KEY = "IntroduceParameterObject.EXISTING_KEY";
 
-    public IntroduceParameterObjectDialog(PsiMethod sourceMethod) {
-        super(sourceMethod.getProject(), true);
-        this.sourceMethod = sourceMethod;
-        setTitle(JavaRefactoringLocalize.introduceParameterObjectTitle());
-        DocumentListener docListener = new DocumentAdapter() {
-            @Override
-            protected void textChanged(DocumentEvent e) {
-                validateButtons();
-            }
-        };
-        PsiClass containingClass = sourceMethod.getContainingClass();
-        keepMethodAsDelegate.setVisible(containingClass != null && !containingClass.isInterface());
-        classNameField.getDocument().addDocumentListener(docListener);
-        myInnerClassNameTextField.getDocument().addDocumentListener(docListener);
-        PsiParameterList parameterList = sourceMethod.getParameterList();
-        PsiParameter[] parameters = parameterList.getParameters();
-        parameterInfo = new VariableData[parameters.length];
-        for (int i = 0; i < parameterInfo.length; i++) {
-            parameterInfo[i] = new VariableData(parameters[i]);
-            parameterInfo[i].name = parameters[i].getName();
-            parameterInfo[i].passAsParameter = true;
-        }
-
-        sourceMethodTextField.setText(PsiFormatUtil.formatMethod(
-            sourceMethod,
-            PsiSubstitutor.EMPTY,
-            PsiFormatUtil.SHOW_CONTAINING_CLASS | PsiFormatUtil.SHOW_NAME,
-            0
-        ));
-        ButtonGroup buttonGroup = new ButtonGroup();
-        buttonGroup.add(useExistingClassButton);
-        buttonGroup.add(createNewClassButton);
-        buttonGroup.add(myCreateInnerClassRadioButton);
-        createNewClassButton.setSelected(true);
-        if (containingClass != null && containingClass.getQualifiedName() == null) {
-            myCreateInnerClassRadioButton.setEnabled(false);
-        }
-        init();
-
-        ActionListener listener = actionEvent -> {
-            toggleRadioEnablement();
-            IdeFocusManager focusManager = ApplicationIdeFocusManager.getInstance().getInstanceForProject(myProject);
-            if (useExistingClass()) {
-                focusManager.requestFocus(existingClassField, true);
-            }
-            else if (myCreateInnerClassRadioButton.isSelected()) {
-                focusManager.requestFocus(myInnerClassNameTextField, true);
-            }
-            else {
-                focusManager.requestFocus(classNameField, true);
-            }
-        };
-        useExistingClassButton.addActionListener(listener);
-        createNewClassButton.addActionListener(listener);
-        myCreateInnerClassRadioButton.addActionListener(listener);
-        myGenerateAccessorsCheckBox.setSelected(true);
-        myEscalateVisibilityCheckBox.setSelected(true);
-        toggleRadioEnablement();
+    private enum Kind {
+        NEW_CLASS,
+        INNER_CLASS,
+        EXISTING_CLASS
     }
 
-    private void toggleRadioEnablement() {
-        UIUtil.setEnabled(myUseExistingPanel, useExistingClassButton.isSelected(), true);
-        UIUtil.setEnabled(myCreateNewClassPanel, createNewClassButton.isSelected(), true);
-        UIUtil.setEnabled(myInnerClassPanel, myCreateInnerClassRadioButton.isSelected(), true);
-        validateButtons();
-        enableGenerateAccessors();
+    private final Set<PsiParameter> mySelectedParameters;
+
+    private @Nullable RadioGroup<Kind> myKindGroup;
+    private @Nullable TextBox myClassNameField;
+    private @Nullable EditorComboBox myPackageField;
+    private @Nullable UnifiedDestinationFolderComboBox myDestinationCb;
+    private @Nullable TextBox myInnerClassNameField;
+    private @Nullable EditorComboBox myExistingClassField;
+    private @Nullable CheckBox myGenerateAccessorsCheckBox;
+    private @Nullable CheckBox myEscalateVisibilityCheckBox;
+    private final List<Component> myNewClassComponents = new ArrayList<>();
+
+    public IntroduceParameterObjectDialog(PsiMethod sourceMethod, Set<PsiParameter> selectedParameters) {
+        super(sourceMethod);
+        mySelectedParameters = selectedParameters;
     }
 
     @Override
-    protected String getDimensionServiceKey() {
+    protected boolean isDelegateCheckboxVisible() {
+        PsiClass containingClass = mySourceMethod.getContainingClass();
+        return containingClass != null && !containingClass.isInterface();
+    }
+
+    @Override
+    public @Nullable String getDimensionServiceKey() {
         return "RefactorJ.IntroduceParameterObject";
     }
 
     @Override
-    protected void doAction() {
+    public String getHelpId() {
+        return HelpID.IntroduceParameterObject;
+    }
+
+    @Override
+    protected String getSourceMethodPresentation() {
+        return PsiFormatUtil.formatMethod(
+            mySourceMethod,
+            PsiSubstitutor.EMPTY,
+            PsiFormatUtilBase.SHOW_CONTAINING_CLASS | PsiFormatUtilBase.SHOW_NAME,
+            0
+        );
+    }
+
+    @Override
+    @RequiredReadAction
+    protected UnifiedAbstractParameterTablePanel<VariableData> createParametersPanel() {
+        PsiParameter[] parameters = mySourceMethod.getParameterList().getParameters();
+        VariableData[] parameterInfo = new VariableData[parameters.length];
+        for (int i = 0; i < parameterInfo.length; i++) {
+            PsiParameter parameter = parameters[i];
+            parameterInfo[i] = new VariableData(parameter);
+            parameterInfo[i].name = parameter.getName();
+            parameterInfo[i].passAsParameter = mySelectedParameters.isEmpty() || mySelectedParameters.contains(parameter);
+        }
+        return new UnifiedParameterTablePanel(myProject, parameterInfo) {
+            @Override
+            @RequiredUIAccess
+            protected void updateSignature() {
+                validateButtons();
+            }
+        };
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected Component createParameterClassComponent(Disposable uiDisposable) {
+        PsiFile file = mySourceMethod.getContainingFile();
+        RadioGroup<Kind> group = RadioGroup.create();
+        myKindGroup = group;
+
+        TextBox classNameField = TextBox.create();
+        classNameField.addValueListener(event -> validateButtons());
+        myClassNameField = classNameField;
+        EditorComboBox packageField = UnifiedPackageNameReferenceEditorCombo.create(
+            file instanceof PsiJavaFile javaFile ? javaFile.getPackageName() : "",
+            myProject,
+            RECENTS_KEY
+        );
+        packageField.addValueListener(event -> validateButtons());
+        myPackageField = packageField;
+
+        FormBuilder newClassForm = FormBuilder.create()
+            .addLabeled(JavaRefactoringLocalize.introduceParameterObjectNewClassName(), classNameField)
+            .addLabeled(JavaRefactoringLocalize.introduceParameterObjectNewClassPackageName(), packageField);
+        myNewClassComponents.add(classNameField);
+        myNewClassComponents.add(packageField);
+        if (ProjectRootManager.getInstance(myProject).getContentSourceRoots().length > 1) {
+            UnifiedDestinationFolderComboBox destinationCb = new UnifiedDestinationFolderComboBox() {
+                @Override
+                public String getTargetPackage() {
+                    return getPackageName();
+                }
+            };
+            destinationCb.setData(myProject, file.getContainingDirectory(), packageField);
+            myDestinationCb = destinationCb;
+            newClassForm.addLabeled(RefactoringLocalize.targetDestinationFolder(), destinationCb.getComponent());
+            myNewClassComponents.add(destinationCb.getComponent());
+        }
+
+        TextBox innerClassNameField = TextBox.create();
+        innerClassNameField.addValueListener(event -> validateButtons());
+        myInnerClassNameField = innerClassNameField;
+
+        EditorComboBox existingClassField = UnifiedReferenceEditorCombo.create("", myProject, true, EXISTING_KEY);
+        existingClassField.addValueListener(event -> {
+            validateButtons();
+            enableGenerateAccessors(uiDisposable);
+        });
+        myExistingClassField = existingClassField;
+        CheckBox escalateVisibility = CheckBox.create(JavaRefactoringLocalize.introduceParameterObjectEscalateVisibilityOption(), true);
+        myEscalateVisibilityCheckBox = escalateVisibility;
+        CheckBox generateAccessors = CheckBox.create(JavaRefactoringLocalize.introduceParameterObjectGenerateAccessorsOption(), true);
+        myGenerateAccessorsCheckBox = generateAccessors;
+
+        RadioButton newClassButton = group.newButton(JavaRefactoringLocalize.introduceParameterObjectCreateNewClass(), Kind.NEW_CLASS);
+        RadioButton innerClassButton = group.newButton(JavaRefactoringLocalize.introduceParameterObjectCreateInnerClass(), Kind.INNER_CLASS);
+        RadioButton existingClassButton = group.newButton(JavaRefactoringLocalize.introduceParameterObjectUseExistingClass(), Kind.EXISTING_CLASS);
+        PsiClass containingClass = mySourceMethod.getContainingClass();
+        if (containingClass == null || containingClass.getQualifiedName() == null || containingClass.getContainingClass() != null) {
+            innerClassButton.setEnabled(false);
+        }
+        group.setValue(Kind.NEW_CLASS);
+        group.addValueListener(event -> {
+            toggleRadioEnablement(uiDisposable);
+            focusSelected();
+        });
+
+        VerticalLayout existingClassPanel = VerticalLayout.create();
+        existingClassPanel.add(FormBuilder.create()
+            .addLabeled(JavaRefactoringLocalize.introduceParameterObjectExistingClassName(), existingClassField)
+            .build());
+        existingClassPanel.add(escalateVisibility);
+        existingClassPanel.add(generateAccessors);
+
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(newClassButton);
+        layout.add(newClassForm.build());
+        layout.add(innerClassButton);
+        layout.add(FormBuilder.create().addLabeled(JavaRefactoringLocalize.introduceParameterObjectInnerClassName(), innerClassNameField).build());
+        layout.add(existingClassButton);
+        layout.add(existingClassPanel);
+
+        toggleRadioEnablement(uiDisposable);
+        return layout;
+    }
+
+    @RequiredUIAccess
+    private void toggleRadioEnablement(Disposable uiDisposable) {
+        Kind kind = getKind();
+        for (Component component : myNewClassComponents) {
+            component.setEnabled(kind == Kind.NEW_CLASS);
+        }
+        setEnabled(myInnerClassNameField, kind == Kind.INNER_CLASS);
+        setEnabled(myExistingClassField, kind == Kind.EXISTING_CLASS);
+        validateButtons();
+        enableGenerateAccessors(uiDisposable);
+    }
+
+    @RequiredUIAccess
+    private static void setEnabled(@Nullable Component component, boolean enabled) {
+        if (component != null) {
+            component.setEnabled(enabled);
+        }
+    }
+
+    @RequiredUIAccess
+    private void focusSelected() {
+        Kind kind = getKind();
+        Component focus = kind == Kind.EXISTING_CLASS ? myExistingClassField : kind == Kind.INNER_CLASS ? myInnerClassNameField : myClassNameField;
+        if (focus instanceof HasFocus hasFocus) {
+            hasFocus.focus();
+        }
+    }
+
+    private Kind getKind() {
+        RadioGroup<Kind> group = myKindGroup;
+        Kind kind = group == null ? null : group.getValue();
+        return kind == null ? Kind.NEW_CLASS : kind;
+    }
+
+    @Override
+    @RequiredUIAccess
+    public @Nullable Component getPreferredFocusedComponent() {
+        return myClassNameField;
+    }
+
+    @Override
+    @RequiredReadAction
+    protected JavaIntroduceParameterObjectClassDescriptor createClassDescriptor() {
         boolean useExistingClass = useExistingClass();
-        boolean keepMethod = keepMethodAsDelegate();
+        boolean createInnerClass = getKind() == Kind.INNER_CLASS;
         String className;
         String packageName;
-        boolean createInnerClass = myCreateInnerClassRadioButton.isSelected();
         if (createInnerClass) {
             className = getInnerClassName();
             packageName = "";
@@ -180,216 +271,143 @@ public class IntroduceParameterObjectDialog extends RefactoringDialog {
             packageName = getPackageName();
             className = getClassName();
         }
-        List<VariableData> parameters = new ArrayList<>();
-        for (VariableData data : parameterInfo) {
-            if (data.passAsParameter) {
-                parameters.add(data);
+
+        CheckBox escalateVisibility = myEscalateVisibilityCheckBox;
+        String newVisibility = escalateVisibility != null && escalateVisibility.isEnabled() && escalateVisibility.getValueOrError()
+            ? VisibilityUtil.ESCALATE_VISIBILITY
+            : null;
+        PackageWrapper targetPackage = new PackageWrapper(PsiManager.getInstance(myProject), packageName);
+        UnifiedDestinationFolderComboBox destinationCb = myDestinationCb;
+        MoveDestination moveDestination = destinationCb != null
+            ? destinationCb.selectDirectory(targetPackage)
+            : DestinationFolderComboBox.selectDirectory(null, targetPackage);
+        PsiParameterList parameterList = mySourceMethod.getParameterList();
+        List<ParameterInfoImpl> parameters = new ArrayList<>();
+        UnifiedAbstractParameterTablePanel<VariableData> tablePanel = myParameterTablePanel;
+        if (tablePanel != null) {
+            for (VariableData data : tablePanel.getVariableData()) {
+                if (data.passAsParameter) {
+                    int oldParameterIndex = parameterList.getParameterIndex((PsiParameter) data.variable);
+                    parameters.add(ParameterInfoImpl.create(oldParameterIndex).withName(data.name).withType(data.type));
+                }
             }
         }
-        String newVisibility =
-            myEscalateVisibilityCheckBox.isEnabled() && myEscalateVisibilityCheckBox.isSelected() ? VisibilityUtil.ESCALATE_VISIBILITY : null;
-        MoveDestination moveDestination = ((DestinationFolderComboBox)myDestinationCb)
-            .selectDirectory(new PackageWrapper(PsiManager.getInstance(myProject), packageName), false);
-        invokeRefactoring(new IntroduceParameterObjectProcessor(
+        ParameterInfoImpl[] infos = parameters.toArray(new ParameterInfoImpl[0]);
+        CheckBox generateAccessors = myGenerateAccessorsCheckBox;
+        return new JavaIntroduceParameterObjectClassDescriptor(
             className,
             packageName,
             moveDestination,
-            sourceMethod,
-            parameters.toArray(new VariableData[parameters.size()]),
-            keepMethod,
             useExistingClass,
             createInnerClass,
             newVisibility,
-            myGenerateAccessorsCheckBox.isSelected()
-        ));
+            infos,
+            mySourceMethod,
+            generateAccessors != null && generateAccessors.getValueOrError()
+        );
     }
 
     @Override
+    @RequiredReadAction
     protected void canRun() throws ConfigurationException {
-        Project project = sourceMethod.getProject();
-        PsiNameHelper nameHelper = PsiNameHelper.getInstance(project);
-
-        List<PsiParameter> parametersToExtract = getParametersToExtract();
-        if (parametersToExtract.isEmpty()) {
-            throw new ConfigurationException(LocalizeValue.localizeTODO("Nothing found to extract"));
-        }
-        if (myCreateInnerClassRadioButton.isSelected()) {
-            String innerClassName = getInnerClassName().trim();
+        super.canRun();
+        PsiNameHelper nameHelper = PsiNameHelper.getInstance(myProject);
+        Kind kind = getKind();
+        if (kind == Kind.INNER_CLASS) {
+            String innerClassName = getInnerClassName();
             if (!nameHelper.isIdentifier(innerClassName)) {
-                throw new ConfigurationException(LocalizeValue.localizeTODO("\'" + innerClassName + "\' is invalid inner class name"));
+                throw new ConfigurationException(JavaRefactoringLocalize.introduceParameterObjectErrorInvalidInnerClassName(innerClassName));
             }
-            if (sourceMethod.getContainingClass().findInnerClassByName(innerClassName, false) != null) {
-                throw new ConfigurationException(LocalizeValue.localizeTODO("Inner class with name \'" + innerClassName + "\' already exist"));
+            PsiClass containingClass = mySourceMethod.getContainingClass();
+            if (containingClass != null && containingClass.findInnerClassByName(innerClassName, false) != null) {
+                throw new ConfigurationException(JavaRefactoringLocalize.introduceParameterObjectErrorInnerClassAlreadyExist(innerClassName));
             }
         }
-        else if (!useExistingClass()) {
+        else if (kind == Kind.NEW_CLASS) {
             String className = getClassName();
-            if (className.length() == 0 || !nameHelper.isIdentifier(className)) {
-                throw new ConfigurationException(LocalizeValue.localizeTODO("\'" + className + "\' is invalid parameter class name"));
+            if (className.isEmpty() || !nameHelper.isIdentifier(className)) {
+                throw new ConfigurationException(JavaRefactoringLocalize.introduceParameterObjectErrorInvalidParameterClassName(className));
             }
             String packageName = getPackageName();
-
-            if (packageName.length() == 0 || !nameHelper.isQualifiedName(packageName)) {
-                throw new ConfigurationException(LocalizeValue.localizeTODO("\'" + packageName + "\' is invalid parameter class package name"));
+            if (packageName.isEmpty() || !nameHelper.isQualifiedName(packageName)) {
+                throw new ConfigurationException(
+                    JavaRefactoringLocalize.introduceParameterObjectErrorInvalidParameterClassPackageName(packageName)
+                );
             }
         }
         else {
             String className = getExistingClassName();
-            if (className.length() == 0 || !nameHelper.isQualifiedName(className)) {
-                throw new ConfigurationException(LocalizeValue.localizeTODO("\'" + className + "\' is invalid qualified parameter class name"));
+            if (className.isEmpty() || !nameHelper.isQualifiedName(className)) {
+                throw new ConfigurationException(
+                    JavaRefactoringLocalize.introduceParameterObjectErrorInvalidQualifiedParameterClassName(className)
+                );
             }
-            if (JavaPsiFacade.getInstance(getProject()).findClass(className, GlobalSearchScope.allScope(getProject())) == null) {
-                throw new ConfigurationException(LocalizeValue.localizeTODO("\'" + className + "\' does not exist"));
+            if (JavaPsiFacade.getInstance(myProject).findClass(className, GlobalSearchScope.allScope(myProject)) == null) {
+                throw new ConfigurationException(JavaRefactoringLocalize.introduceParameterObjectErrorClassDoesNotExist(className));
             }
         }
     }
 
     private String getInnerClassName() {
-        return myInnerClassNameTextField.getText().trim();
+        return getText(myInnerClassNameField);
     }
 
     public String getPackageName() {
-        return packageTextField.getText().trim();
+        return getText(myPackageField);
     }
 
     public String getExistingClassName() {
-        return existingClassField.getText().trim();
+        return getText(myExistingClassField);
     }
 
     public String getClassName() {
-        return classNameField.getText().trim();
+        return getText(myClassNameField);
     }
 
-    public List<PsiParameter> getParametersToExtract() {
-        List<PsiParameter> out = new ArrayList<>();
-        for (VariableData info : parameterInfo) {
-            if (info.passAsParameter) {
-                out.add((PsiParameter)info.variable);
-            }
-        }
-        return out;
-    }
-
-    @Override
-    protected JComponent createCenterPanel() {
-        sourceMethodTextField.setEditable(false);
-        ParameterTablePanel paramsPanel = new ParameterTablePanel(myProject, parameterInfo, sourceMethod) {
-            @Override
-            protected void updateSignature() {
-            }
-
-            @Override
-            protected void doEnterAction() {
-            }
-
-            @Override
-            protected void doCancelAction() {
-                IntroduceParameterObjectDialog.this.doCancelAction();
-            }
-        };
-        myParamsPanel.add(paramsPanel, BorderLayout.CENTER);
-        return myWholePanel;
-    }
-
-    @Override
-    @RequiredUIAccess
-    public JComponent getPreferredFocusedComponent() {
-        return classNameField;
-    }
-
-    @Override
-    @RequiredUIAccess
-    protected void doHelpAction() {
-        HelpManager helpManager = HelpManager.getInstance();
-        helpManager.invokeHelp(HelpID.IntroduceParameterObject);
+    private static String getText(@Nullable ValueComponent<String> field) {
+        String text = field == null ? null : field.getValue();
+        return text == null ? "" : text.trim();
     }
 
     public boolean useExistingClass() {
-        return useExistingClassButton.isSelected();
+        return getKind() == Kind.EXISTING_CLASS;
     }
 
-    public boolean keepMethodAsDelegate() {
-        return keepMethodAsDelegate.isSelected();
-    }
-
-    private void createUIComponents() {
-        PsiFile file = sourceMethod.getContainingFile();
-        packageTextField = new PackageNameReferenceEditorCombo(
-            file instanceof PsiJavaFile javaFile ? javaFile.getPackageName() : "",
-            myProject,
-            RECENTS_KEY,
-            RefactoringLocalize.chooseDestinationPackage().get()
-        );
-        Document document = packageTextField.getChildComponent().getDocument();
-        consulo.document.event.DocumentAdapter adapter = new consulo.document.event.DocumentAdapter() {
-            @Override
-            public void documentChanged(consulo.document.event.DocumentEvent e) {
-                validateButtons();
-            }
-        };
-        document.addDocumentListener(adapter);
-
-        existingClassField = new ReferenceEditorComboWithBrowseButton(
-            e -> {
-                Project project = sourceMethod.getProject();
-                GlobalSearchScope scope = GlobalSearchScope.allScope(project);
-                TreeJavaClassChooserDialog chooser =
-                    new TreeJavaClassChooserDialog(JavaRefactoringLocalize.selectWrapperClass().get(), project, scope, null, null);
-                String classText = existingClassField.getText();
-                PsiClass currentClass = JavaPsiFacade.getInstance(project).findClass(classText, GlobalSearchScope.allScope(project));
-                if (currentClass != null) {
-                    chooser.select(currentClass);
-                }
-                chooser.show();
-                PsiClass selectedClass = chooser.getSelected();
-                if (selectedClass != null) {
-                    String className = selectedClass.getQualifiedName();
-                    existingClassField.setText(className);
-                    RecentsManager.getInstance(myProject).registerRecentEntry(EXISTING_KEY, className);
-                }
-            },
-            "",
-            myProject,
-            true,
-            EXISTING_KEY
-        );
-        existingClassField.setButtonIcon(PlatformIconGroup.nodesClass());
-        existingClassField.getChildComponent().getDocument().addDocumentListener(new consulo.document.event.DocumentAdapter() {
-            @Override
-            public void documentChanged(consulo.document.event.DocumentEvent e) {
-                validateButtons();
-                enableGenerateAccessors();
-            }
-        });
-        myDestinationCb = new DestinationFolderComboBox() {
-            @Override
-            public String getTargetPackage() {
-                return getPackageName();
-            }
-        };
-        ((DestinationFolderComboBox)myDestinationCb).setData(
-            myProject,
-            sourceMethod.getContainingFile().getContainingDirectory(),
-            packageTextField.getChildComponent()
-        );
-    }
-
-    private void enableGenerateAccessors() {
-        boolean existingNotALibraryClass = false;
-        if (useExistingClassButton.isSelected()) {
-            PsiClass selectedClass =
-                JavaPsiFacade.getInstance(myProject).findClass(existingClassField.getText(), GlobalSearchScope.projectScope(myProject));
-            if (selectedClass != null) {
-                PsiFile containingFile = selectedClass.getContainingFile();
-                if (containingFile != null) {
-                    VirtualFile virtualFile = containingFile.getVirtualFile();
-                    if (virtualFile != null) {
-                        existingNotALibraryClass = ProjectRootManager.getInstance(myProject).getFileIndex().isInSourceContent(virtualFile);
-                    }
-                }
-            }
+    @RequiredUIAccess
+    private void enableGenerateAccessors(Disposable uiDisposable) {
+        CheckBox generateAccessors = myGenerateAccessorsCheckBox;
+        CheckBox escalateVisibility = myEscalateVisibilityCheckBox;
+        if (generateAccessors == null || escalateVisibility == null) {
+            return;
         }
-        myGenerateAccessorsCheckBox.setEnabled(existingNotALibraryClass);
-        myEscalateVisibilityCheckBox.setEnabled(existingNotALibraryClass);
+        if (!useExistingClass()) {
+            generateAccessors.setEnabled(false);
+            escalateVisibility.setEnabled(false);
+            return;
+        }
+        String text = getExistingClassName();
+        ReadAction.nonBlocking(() -> JavaPsiFacade.getInstance(myProject).findClass(text, GlobalSearchScope.allScope(myProject)))
+            .coalesceBy(this)
+            .expireWith(uiDisposable)
+            .finishOnUiThread(Application::getDefaultModalityState, c -> {
+                if (c != null) {
+                    boolean isRecord = c.isRecord();
+                    boolean existingIsLibraryClass = c.getContainingFile() instanceof PsiCompiledElement;
+                    if (existingIsLibraryClass) {
+                        generateAccessors.setValue(false);
+                        escalateVisibility.setValue(false);
+                    }
+                    else if (isRecord) {
+                        generateAccessors.setValue(false);
+                    }
+                    generateAccessors.setEnabled(!existingIsLibraryClass && !isRecord);
+                    escalateVisibility.setEnabled(!existingIsLibraryClass);
+                }
+                else {
+                    generateAccessors.setEnabled(false);
+                    escalateVisibility.setEnabled(false);
+                }
+            })
+            .submitDefault();
     }
 }

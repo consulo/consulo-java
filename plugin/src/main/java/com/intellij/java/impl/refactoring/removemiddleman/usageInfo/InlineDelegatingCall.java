@@ -22,7 +22,7 @@ import com.intellij.java.language.psi.PsiReferenceExpression;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.psi.*;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class InlineDelegatingCall extends FixableUsageInfo {

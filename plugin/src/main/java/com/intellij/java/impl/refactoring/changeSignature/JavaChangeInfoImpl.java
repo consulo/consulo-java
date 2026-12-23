@@ -302,7 +302,7 @@ public class JavaChangeInfoImpl implements JavaChangeInfo {
   @Nullable
   public PsiExpression getValue(int i, PsiCallExpression expr) throws IncorrectOperationException {
     if (defaultValues[i] != null) return defaultValues[i];
-    return newParams[i].getValue(expr);
+    return (PsiExpression) newParams[i].getActualValue(expr, PsiSubstitutor.EMPTY);
   }
 
   public boolean isVisibilityChanged() {

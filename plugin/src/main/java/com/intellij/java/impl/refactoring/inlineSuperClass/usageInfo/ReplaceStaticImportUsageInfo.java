@@ -20,7 +20,7 @@
  */
 package com.intellij.java.impl.refactoring.inlineSuperClass.usageInfo;
 
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiImportStaticStatement;

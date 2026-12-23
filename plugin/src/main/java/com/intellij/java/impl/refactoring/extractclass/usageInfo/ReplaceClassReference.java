@@ -17,7 +17,7 @@ package com.intellij.java.impl.refactoring.extractclass.usageInfo;
 
 import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ReplaceClassReference extends FixableUsageInfo {

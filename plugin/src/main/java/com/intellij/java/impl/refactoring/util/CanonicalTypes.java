@@ -40,6 +40,10 @@ public class CanonicalTypes {
   public abstract static class Type {
     public abstract PsiType getType(PsiElement context, PsiManager manager) throws IncorrectOperationException;
 
+    public PsiType getType(PsiElement context) throws IncorrectOperationException {
+      return getType(context, context.getManager());
+    }
+
     public abstract String getTypeText();
 
     public abstract void addImportsTo(JavaCodeFragment codeFragment);

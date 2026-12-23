@@ -26,7 +26,7 @@ import consulo.util.lang.StringUtil;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.impl.refactoring.replaceConstructorWithBuilder.ParameterData;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 import java.util.Map;

@@ -18,7 +18,7 @@ package com.intellij.java.impl.refactoring.wrapreturnvalue.usageInfo;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiReturnStatement;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class WrapReturnValue extends FixableUsageInfo {

@@ -14,43 +14,40 @@
  * limitations under the License.
  */
 
-/*
- * User: anna
- * Date: 03-Nov-2009
- */
 package com.intellij.java.impl.refactoring.introduceparameterobject.usageInfo;
 
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import com.intellij.java.impl.refactoring.introduceparameterobject.JavaIntroduceParameterObjectClassDescriptor;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewUtil;
 import consulo.language.util.IncorrectOperationException;
 import com.intellij.java.language.util.VisibilityUtil;
 
-public class BeanClassVisibilityUsageInfo extends FixableUsageInfo
-{
-	private final PsiClass existingClass;
-	private final UsageInfo[] usages;
-	private final String myNewVisibility;
-	private final PsiMethod myExistingClassCompatibleConstructor;
+public class BeanClassVisibilityUsageInfo extends FixableUsageInfo {
+  private final PsiClass existingClass;
+  private final UsageInfo[] usages;
+  private final String myNewVisibility;
+  private final JavaIntroduceParameterObjectClassDescriptor myClassDescriptor;
 
-	public BeanClassVisibilityUsageInfo(PsiClass existingClass, UsageInfo[] usages, String newVisibility, PsiMethod existingClassCompatibleConstructor)
-	{
-		super(existingClass);
-		this.existingClass = existingClass;
-		this.usages = usages;
-		myNewVisibility = newVisibility;
-		myExistingClassCompatibleConstructor = existingClassCompatibleConstructor;
-	}
+  public BeanClassVisibilityUsageInfo(PsiClass existingClass,
+                                      UsageInfo[] usages,
+                                      String newVisibility,
+                                      JavaIntroduceParameterObjectClassDescriptor classDescriptor) {
+    super(existingClass);
+    this.existingClass = existingClass;
+    this.usages = usages;
+    myNewVisibility = newVisibility;
+    myClassDescriptor = classDescriptor;
+  }
 
-	@Override
-	public void fixUsage() throws IncorrectOperationException
-	{
-		VisibilityUtil.fixVisibility(UsageViewUtil.toElements(usages), existingClass, myNewVisibility);
-		if(myExistingClassCompatibleConstructor != null)
-		{
-			VisibilityUtil.fixVisibility(UsageViewUtil.toElements(usages), myExistingClassCompatibleConstructor, myNewVisibility);
-		}
-	}
+  @Override
+  public void fixUsage() throws IncorrectOperationException {
+    VisibilityUtil.fixVisibility(UsageViewUtil.toElements(usages), existingClass, myNewVisibility);
+    final PsiMethod compatibleConstructor = myClassDescriptor.getExistingClassCompatibleConstructor();
+    if (compatibleConstructor != null) {
+      VisibilityUtil.fixVisibility(UsageViewUtil.toElements(usages), compatibleConstructor, myNewVisibility);
+    }
+  }
 }

@@ -20,7 +20,7 @@ import com.intellij.java.language.psi.PsiPostfixExpression;
 import com.intellij.java.language.psi.PsiPrefixExpression;
 import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ReplaceStaticVariableIncrementDecrement extends FixableUsageInfo {

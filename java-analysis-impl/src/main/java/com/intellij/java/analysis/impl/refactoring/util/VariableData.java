@@ -19,12 +19,11 @@ package com.intellij.java.analysis.impl.refactoring.util;
 import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.PsiVariable;
 import com.intellij.java.language.psi.SmartTypePointerManager;
+import consulo.language.editor.refactoring.extractMethod.AbstractVariableData;
 
-public class VariableData {
+public class VariableData extends AbstractVariableData {
   public final PsiVariable variable;
   public PsiType type;
-  public String name;
-  public boolean passAsParameter;
 
   public VariableData(PsiVariable var) {
     variable = var;

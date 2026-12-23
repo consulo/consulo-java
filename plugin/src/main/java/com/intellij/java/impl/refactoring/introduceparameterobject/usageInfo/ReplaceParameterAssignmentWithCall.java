@@ -20,7 +20,7 @@ import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ReplaceParameterAssignmentWithCall extends FixableUsageInfo {
@@ -37,21 +37,22 @@ public class ReplaceParameterAssignmentWithCall extends FixableUsageInfo {
     expression = element;
   }
 
+  @Override
   public void fixUsage() throws IncorrectOperationException {
-    PsiAssignmentExpression assignment = PsiTreeUtil.getParentOfType(expression, PsiAssignmentExpression.class);
+    final PsiAssignmentExpression assignment = PsiTreeUtil.getParentOfType(expression, PsiAssignmentExpression.class);
     assert assignment != null;
-    PsiExpression rhs = assignment.getRExpression();
+    final PsiExpression rhs = assignment.getRExpression();
     if (rhs == null) {
       return;
     }
-    String rhsText = rhs.getText();
-    String operator = assignment.getOperationSign().getText();
-    String newExpression;
+    final String rhsText = rhs.getText();
+    final String operator = assignment.getOperationSign().getText();
+    final String newExpression;
     if ("=".equals(operator)) {
       newExpression = newParameterName + '.' + setterName + '(' + rhsText + ')';
     }
     else {
-      String strippedOperator = operator.substring(0, operator.length() - 1);
+      final String strippedOperator = operator.substring(0, operator.length() - 1);
       newExpression =
         newParameterName + '.' + setterName + '(' + newParameterName + '.' + getterName + "()" + strippedOperator + rhsText + ')';
     }

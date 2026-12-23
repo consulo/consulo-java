@@ -15,14 +15,20 @@
  */
 package com.intellij.java.impl.refactoring.introduceparameterobject.usageInfo;
 
-import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.JavaPsiFacade;
+import com.intellij.java.language.psi.PsiBinaryExpression;
+import com.intellij.java.language.psi.PsiElementFactory;
+import com.intellij.java.language.psi.PsiExpression;
+import com.intellij.java.language.psi.PsiJavaToken;
+import com.intellij.java.language.psi.PsiStatement;
+import com.intellij.java.language.psi.PsiUnaryExpression;
 import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.impl.refactoring.psi.MutationUtils;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ReplaceParameterIncrementDecrement extends FixableUsageInfo {
-  private final PsiExpression expression;
+  private final PsiUnaryExpression expression;
   private final String newParameterName;
   private final String parameterSetterName;
   private final String parameterGetterName;
@@ -36,26 +42,19 @@ public class ReplaceParameterIncrementDecrement extends FixableUsageInfo {
     this.parameterSetterName = parameterSetterName;
     this.parameterGetterName = parameterGetterName;
     this.newParameterName = newParameterName;
-    PsiPrefixExpression prefixExpr = PsiTreeUtil.getParentOfType(element, PsiPrefixExpression.class);
-    if (prefixExpr != null) {
-      expression = prefixExpr;
-    }
-    else {
-      expression = PsiTreeUtil.getParentOfType(element, PsiPostfixExpression.class);
-    }
+    this.expression = PsiTreeUtil.getParentOfType(element, PsiUnaryExpression.class);
   }
 
+  @Override
   public void fixUsage() throws IncorrectOperationException {
-    PsiJavaToken sign = expression instanceof PsiPrefixExpression
-                              ? ((PsiPrefixExpression)expression).getOperationSign()
-                              : ((PsiPostfixExpression)expression).getOperationSign();
-    String operator = sign.getText();
-    String strippedOperator = operator.substring(0, operator.length() - 1);
-    String newExpression =
+    final PsiJavaToken sign = expression.getOperationSign();
+    final String operator = sign.getText();
+    final String strippedOperator = operator.substring(0, operator.length() - 1);
+    final String newExpression =
       newParameterName + '.' + parameterSetterName + '(' + newParameterName + '.' + parameterGetterName + "()" + strippedOperator + "1)";
     if (expression.getParent() instanceof PsiBinaryExpression) {
-      PsiElementFactory factory = JavaPsiFacade.getInstance(expression.getProject()).getElementFactory();
-      PsiStatement statement = PsiTreeUtil.getParentOfType(expression, PsiStatement.class);
+      final PsiElementFactory factory = JavaPsiFacade.getElementFactory(expression.getProject());
+      final PsiStatement statement = PsiTreeUtil.getParentOfType(expression, PsiStatement.class);
       statement.getParent().addBefore(factory.createStatementFromText(newExpression + ";", expression), statement);
       expression.replace(factory.createExpressionFromText(newParameterName + "." + parameterGetterName + "()", expression));
     } else {

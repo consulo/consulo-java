@@ -1,264 +1,201 @@
-/*
- * Copyright 2000-2009 JetBrains s.r.o.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
+// Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.refactoring.introduceparameterobject;
 
-import com.intellij.java.language.psi.*;
-import consulo.project.Project;
+import com.intellij.java.language.psi.PsiKeyword;
+import consulo.language.codeStyle.CodeStyle;
+import com.intellij.java.impl.codeInsight.generation.GenerateMembersUtil;
+
 import consulo.util.lang.StringUtil;
-import consulo.language.psi.*;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import com.intellij.java.language.JavaFeature;
+import com.intellij.java.language.psi.JavaPsiFacade;
+import com.intellij.java.language.psi.PsiAnnotation;
+import com.intellij.java.language.psi.PsiArrayType;
+import com.intellij.java.language.psi.PsiClass;
+import consulo.language.psi.PsiElement;
+import com.intellij.java.language.psi.PsiEllipsisType;
+import com.intellij.java.language.psi.PsiField;
+import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
+import com.intellij.java.language.psi.PsiModifierList;
+import com.intellij.java.language.psi.PsiParameter;
+import com.intellij.java.language.psi.PsiType;
+import com.intellij.java.language.psi.PsiTypeParameter;
+import com.intellij.java.language.psi.PsiVariable;
+import consulo.language.codeStyle.CodeStyleSettings;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
+import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.util.collection.ContainerUtil;
 
+
+
+import org.jspecify.annotations.Nullable;
+import consulo.localize.LocalizeValue;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.Collection;
 import java.util.List;
 
 class ParameterObjectBuilder {
-    private String className = null;
-    private String packageName = null;
-    private final List<ParameterSpec> fields = new ArrayList<ParameterSpec>(5);
-    private final List<PsiTypeParameter> typeParams = new ArrayList<PsiTypeParameter>();
-    private Project myProject;
-  private JavaCodeStyleManager myJavaCodeStyleManager ;
+  private final PsiElement myContext;
+  private String className;
+  private String packageName;
+  private final List<ParameterSpec> fields = new ArrayList<>(5);
+  private final List<PsiTypeParameter> typeParams = new ArrayList<>();
   private String myVisibility;
 
+  ParameterObjectBuilder(PsiElement context) {
+    myContext = context;
+  }
+
   public void setClassName(String className) {
-        this.className = className;
-    }
-
-    public void setPackageName(String packageName) {
-        this.packageName = packageName;
-    }
-
-    public void addField(PsiParameter variable, String name, PsiType type, boolean setterRequired) {
-        ParameterSpec field = new ParameterSpec(variable, name, type, setterRequired);
-        fields.add(field);
-    }
-
-    public void setTypeArguments(List<PsiTypeParameter> typeParams) {
-        this.typeParams.clear();
-        this.typeParams.addAll(typeParams);
-    }
-
-  public void setProject(Project project) {
-    myProject = project;
-    myJavaCodeStyleManager = JavaCodeStyleManager.getInstance(myProject);
+    this.className = className;
   }
 
-  public String buildBeanClass() {
-        StringBuffer out = new StringBuffer(1024);
-        if (packageName.length() > 0) out.append("package " + packageName + ';');
-        out.append('\n');
-        out.append(myVisibility + " class " + className);
-        if (!typeParams.isEmpty()) {
-            out.append('<');
-            boolean first = true;
-            for (PsiTypeParameter typeParam : typeParams) {
-                if (!first) {
-                    out.append(',');
-                }
-                out.append(typeParam.getText());
-                first = false;
-            }
-            out.append('>');
-        }
-        out.append('\n');
+  public void setPackageName(String packageName) {
+    this.packageName = packageName;
+  }
 
-        out.append('{');
-        outputFields(out);
-        outputConstructor(out);
-        outputGetters(out);
-        outputSetters(out);
-        out.append("}\n");
-        return out.toString();
+  public void addField(PsiParameter variable, String name, PsiType type, boolean setterRequired) {
+    JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(myContext.getProject());
+    final String propertyName = codeStyleManager.variableNameToPropertyName(name, VariableKind.PARAMETER);
+    String variableName = codeStyleManager.propertyNameToVariableName(propertyName, VariableKind.FIELD);
+    PsiType normalizedType = type instanceof PsiEllipsisType ellipsisType ? ellipsisType.toArrayType() : type;
+    fields.add(new ParameterSpec(variable, variableName, normalizedType, setterRequired));
+  }
+
+  public void setTypeArguments(Collection<PsiTypeParameter> typeParams) {
+    this.typeParams.clear();
+    this.typeParams.addAll(typeParams);
+  }
+
+  public String buildText() {
+    boolean recordsAvailable =
+      PsiUtil.isAvailable(JavaFeature.RECORDS, myContext) && !ContainerUtil.exists(fields, ParameterSpec::setterRequired);
+    final StringBuilder out = new StringBuilder(1024);
+    if (!packageName.isEmpty()) out.append("package ").append(packageName).append(";\n");
+    out.append(myVisibility).append(" ");
+    out.append(recordsAvailable ? PsiKeyword.RECORD : PsiKeyword.CLASS);
+    out.append(" ").append(className);
+    if (!typeParams.isEmpty()) {
+      out.append('<');
+      StringUtil.join(typeParams, PsiElement::getText, ",", out);
+      out.append('>');
     }
 
-    private void outputSetters(StringBuffer out) {
-        for (ParameterSpec field : fields) {
-            outputSetter(field, out);
+    if (recordsAvailable) {
+      out.append("(");
+      StringUtil.join(fields, param -> {
+        PsiType type = param.type();
+        if (param.parameter().isVarArgs() && type instanceof PsiArrayType arrayType) {
+          type = new PsiEllipsisType(arrayType.getComponentType(), type.getAnnotations());
         }
+        return type.getCanonicalText(true) + " " + param.name();
+      }, ",", out);
+      out.append("){}");
     }
-
-    private void outputGetters(StringBuffer out) {
-        for (ParameterSpec field : fields) {
-            outputGetter(field, out);
-        }
+    else {
+      out.append("\n{");
+      for (ParameterSpec field : fields) {
+        outputField(field, out);
+      }
+      outputConstructor(out);
+      for (ParameterSpec field : fields) {
+        outputGetter(field, out);
+      }
+      for (ParameterSpec field : fields) {
+        outputSetter(field, out);
+      }
+      out.append("}\n");
     }
+    return out.toString();
+  }
 
-    private void outputFields(StringBuffer out) {
-        for (ParameterSpec field : fields) {
-            outputField(field, out);
-        }
+  private void outputSetter(ParameterSpec spec, StringBuilder out) {
+    if (!spec.setterRequired()) {
+      return;
     }
+    PsiField field = JavaPsiFacade.getElementFactory(myContext.getProject()).createField(spec.name(), spec.type());
+    out.append(GenerateMembersUtil.generateSetterPrototype(field).getText());
+  }
 
-    private void outputSetter(ParameterSpec field, StringBuffer out) {
-        if (!field.isSetterRequired()) {
-            return;
-        }
-      PsiParameter parameter = field.getParameter();
-      PsiType type = field.getType();
-        String typeText;
-        if (parameter.isVarArgs()) {
-            typeText = ((PsiArrayType) type).getComponentType().getCanonicalText() + "...";
-        } else {
-            typeText = type.getCanonicalText();
-        }
-        String name = calculateStrippedName(field.getName());
-        String capitalizedName = StringUtil.capitalize(name);
-        String parameterName =
-                myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.PARAMETER);
-
-        out.append("\tpublic void set" + capitalizedName + '(');
-        outputAnnotationString(parameter, out);
-        out.append(CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS?"final " : "");
-        out.append(' ' +typeText + ' ' + parameterName + ")\n");
-        out.append("\t{\n");
-        String fieldName = myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.FIELD);
-      generateFieldAssignment(out, parameterName, fieldName);
-      out.append("\t}\n");
-    }
-
-  private static void generateFieldAssignment(StringBuffer out, String parameterName, String fieldName) {
+  private static void generateFieldAssignment(StringBuilder out, String parameterName, String fieldName) {
     if (fieldName.equals(parameterName)) {
-        out.append("\t\tthis." + fieldName + " = " + parameterName + ";\n");
-    } else {
-        out.append("\t\t" + fieldName + " = " + parameterName + ";\n");
+      out.append("this.");
+    }
+    out.append(fieldName).append('=').append(parameterName).append(";\n");
+  }
+
+  private void outputGetter(ParameterSpec spec, StringBuilder out) {
+    PsiField field = JavaPsiFacade.getElementFactory(myContext.getProject()).createField(spec.name(), spec.type());
+    out.append(GenerateMembersUtil.generateGetterPrototype(field).getText());
+  }
+
+  private void outputConstructor(StringBuilder out) {
+    out.append(myVisibility).append(" ").append(className).append('(');
+    boolean first = true;
+    for (ParameterSpec field : fields) {
+      if (!first) out.append(',');
+      first = false;
+      final PsiParameter parameter = field.parameter();
+      outputAnnotationString(parameter, out);
+      CodeStyleSettings settings = CodeStyle.getSettings(myContext.getContainingFile());
+      if (settings.getCustomSettings(JavaCodeStyleSettings.class).GENERATE_FINAL_PARAMETERS) {
+        out.append(" final ");
+      }
+      final PsiType type = field.type();
+      final PsiType fieldType = parameter.isVarArgs() && type instanceof PsiArrayType arrayType ?
+                                new PsiEllipsisType(arrayType.getComponentType()) : type;
+      out.append(' ').append(fieldType.getCanonicalText()).append(' ').append(parameter.getName());
+    }
+    out.append("){\n");
+    for (ParameterSpec field : fields) {
+      generateFieldAssignment(out, field.parameter().getName(), field.name());
+    }
+    out.append("}\n");
+  }
+
+  private static void outputField(ParameterSpec field, StringBuilder out) {
+    final PsiParameter parameter = field.parameter();
+    final PsiDocComment docComment = getJavadocForVariable(parameter);
+    if (docComment != null) {
+      out.append(docComment.getText()).append('\n');
+    }
+    out.append("private ");
+    if (!field.setterRequired()) {
+      out.append("final ");
+    }
+    outputAnnotationString(parameter, out);
+    out.append(field.type().getCanonicalText()).append(' ').append(field.name()).append(";\n");
+  }
+
+  private static void outputAnnotationString(PsiParameter parameter, StringBuilder out) {
+    final PsiModifierList modifierList = parameter.getModifierList();
+    assert modifierList != null;
+    for (PsiAnnotation annotation : modifierList.getAnnotations()) {
+      final PsiJavaCodeReferenceElement reference = annotation.getNameReferenceElement();
+      if (reference == null) {
+        continue;
+      }
+      final PsiClass annotationClass = (PsiClass)reference.resolve();
+      if (annotationClass != null) {
+        out.append('@').append(annotationClass.getQualifiedName()).append(annotation.getParameterList().getText());
+      }
     }
   }
 
-    private String calculateStrippedName(String name) {
-        return myJavaCodeStyleManager.variableNameToPropertyName(name, VariableKind.PARAMETER);
+  private static PsiDocComment getJavadocForVariable(PsiVariable variable) {
+    for (PsiElement child : variable.getChildren()) {
+      if (child instanceof PsiDocComment comment) {
+        return comment;
+      }
     }
-
-    private void outputGetter(ParameterSpec field, StringBuffer out) {
-        PsiParameter parameter = field.getParameter();
-        PsiType type = field.getType();
-        String typeText;
-        if (parameter.isVarArgs()) {
-            typeText = ((PsiArrayType) type).getComponentType().getCanonicalText() + "[]";
-        } else {
-            typeText = type.getCanonicalText();
-        }
-        String name = calculateStrippedName(field.getName());
-        String capitalizedName = StringUtil.capitalize(name);
-        if (PsiType.BOOLEAN.equals(type)) {
-            out.append('\t');
-            outputAnnotationString(parameter, out);
-            out.append(" public "+ typeText + " is" + capitalizedName + "()\n");
-        } else {
-            out.append('\t');
-            outputAnnotationString(parameter, out);
-            out.append(" public " +typeText + " get" + capitalizedName + "()\n");
-        }
-        out.append("\t{\n");
-        String fieldName = myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.FIELD);
-        out.append("\t\treturn " + fieldName + ";\n");
-        out.append("\t}\n");
-    }
-
-    private void outputConstructor(StringBuffer out) {
-        out.append("\t" + myVisibility + " " + className + '(');
-        for (Iterator<ParameterSpec> iterator = fields.iterator(); iterator.hasNext();) {
-            ParameterSpec field = iterator.next();
-            PsiParameter parameter = field.getParameter();
-            outputAnnotationString(parameter, out);
-            out.append(CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS ? " final " : "");
-
-            PsiType type = field.getType();
-            String typeText;
-            if (parameter.isVarArgs()) {
-              typeText = ((PsiArrayType) type).getComponentType().getCanonicalText() + "...";
-            } else {
-              typeText = type.getCanonicalText();
-            }
-            String name = calculateStrippedName(field.getName());
-            String parameterName =
-              myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.PARAMETER);
-            out.append(' ' +typeText + ' ' + parameterName);
-            if (iterator.hasNext()) {
-                out.append(", ");
-            }
-        }
-        out.append(")\n");
-        out.append("\t{\n");
-        for (ParameterSpec field : fields) {
-            String name = calculateStrippedName(field.getName());
-            String fieldName = myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.FIELD);
-            String parameterName =
-            myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.PARAMETER);
-          generateFieldAssignment(out, parameterName, fieldName);
-        }
-        out.append("\t}\n");
-    }
-
-    private void outputField(ParameterSpec field, StringBuffer out) {
-        PsiParameter parameter = field.getParameter();
-        PsiDocComment docComment = getJavadocForVariable(parameter);
-        if (docComment != null) {
-            out.append(docComment.getText());
-            out.append('\n');
-        }
-        PsiType type = field.getType();
-        String typeText;
-        if (parameter.isVarArgs()) {
-            PsiType componentType = ((PsiArrayType) type).getComponentType();
-            typeText = componentType.getCanonicalText() + "[]";
-        } else {
-            typeText = type.getCanonicalText();
-        }
-        String name = calculateStrippedName(field.getName());
-        String modifierString = "private ";
-        if (!field.isSetterRequired()) {
-            modifierString += "final ";
-        }
-        outputAnnotationString(parameter, out);
-        out.append('\t' + modifierString + typeText + ' ' + myJavaCodeStyleManager.propertyNameToVariableName(name, VariableKind.FIELD) + ";\n");
-    }
-
-    private void outputAnnotationString(PsiParameter parameter, StringBuffer out) {
-        PsiModifierList modifierList = parameter.getModifierList();
-        PsiAnnotation[] annotations = modifierList.getAnnotations();
-        for (PsiAnnotation annotation : annotations) {
-            PsiJavaCodeReferenceElement reference = annotation.getNameReferenceElement();
-            if (reference == null) {
-                continue;
-            }
-            PsiClass annotationClass = (PsiClass) reference.resolve();
-            if (annotationClass != null) {
-                PsiAnnotationParameterList parameterList = annotation.getParameterList();
-                String annotationText = '@' + annotationClass.getQualifiedName() + parameterList.getText();
-                out.append(annotationText);
-            }
-        }
-    }
-
-    private static PsiDocComment getJavadocForVariable(PsiVariable variable) {
-        PsiElement[] children = variable.getChildren();
-        for (PsiElement child : children) {
-            if (child instanceof PsiDocComment) {
-                return (PsiDocComment) child;
-            }
-        }
-        return null;
-    }
+    return null;
+  }
 
   public void setVisibility(String visibility) {
     myVisibility = visibility;
   }
-}
 
+  private record ParameterSpec(PsiParameter parameter, String name, PsiType type, boolean setterRequired) {}
+}

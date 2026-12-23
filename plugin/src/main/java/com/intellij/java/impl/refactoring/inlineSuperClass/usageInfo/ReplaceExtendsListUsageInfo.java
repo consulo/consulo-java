@@ -23,7 +23,7 @@ package com.intellij.java.impl.refactoring.inlineSuperClass.usageInfo;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import com.intellij.java.impl.refactoring.safeDelete.usageInfo.SafeDeleteExtendsClassUsageInfo;
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.util.IncorrectOperationException;
 
 public class ReplaceExtendsListUsageInfo extends FixableUsageInfo {

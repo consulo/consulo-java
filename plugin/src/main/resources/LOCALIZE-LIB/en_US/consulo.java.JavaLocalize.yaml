@@ -4,6 +4,8 @@ code.vision.inheritors.hint:
     text: "{0, choice, 1#1 Inheritor|2#{0,number} Inheritors}"
 code.vision.overrides.hint:
     text: "{0, choice, 1#1 Override|2#{0,number} Overrides}"
+introduce.parameter.object.no.accessor.conflict.message:
+    text: '{0, choice, 0#Getter|1#Setter} for field ''''{1}'''' is required'
 javadoc.author:
     text: 'Author:'
 javadoc.version:
@@ -94,10 +96,6 @@ action.inheritance.to.delegation.description:
     text: Replace inheritance with delegation
 action.inheritance.to.delegation.text:
     text: Replace _Inheritance with Delegation...
-action.introduce.parameter.object.description:
-    text: Replaces method parameters list with object
-action.introduce.parameter.object.text:
-    text: Introduce Parameter Ob_ject...
 action.make.static.description:
     text: Convert method or inner class to static and correct all references
 action.make.static.text:

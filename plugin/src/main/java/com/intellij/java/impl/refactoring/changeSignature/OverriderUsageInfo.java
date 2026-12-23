@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.changeSignature;
 
+import consulo.language.editor.refactoring.changeSignature.OverriderMethodUsageInfo;
 import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiMethod;
 import consulo.usage.UsageInfo;
@@ -24,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author ven
  */
-public class OverriderUsageInfo extends UsageInfo
+public class OverriderUsageInfo extends UsageInfo implements OverriderMethodUsageInfo<PsiMethod>
 {
 	private final PsiMethod myBaseMethod;
 	private final boolean myToInsertArgs;

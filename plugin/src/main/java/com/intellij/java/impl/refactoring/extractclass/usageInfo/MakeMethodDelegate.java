@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.extractclass.usageInfo;
 
-import com.intellij.java.impl.refactoring.util.FixableUsageInfo;
+import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import com.intellij.java.language.psi.*;
 import consulo.language.psi.PsiManager;
 import consulo.language.util.IncorrectOperationException;
