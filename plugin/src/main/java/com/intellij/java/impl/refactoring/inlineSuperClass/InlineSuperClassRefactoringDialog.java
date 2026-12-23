@@ -27,89 +27,94 @@ import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.ui.util.DocCommentPanel;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.ex.awt.IdeBorderFactory;
-import consulo.ui.ex.awt.JBUI;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
-import consulo.util.lang.StringUtil;
-
-import javax.swing.*;
-import java.awt.*;
+import consulo.ui.Label;
+import consulo.ui.Space;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.VerticalLayout;
+import org.jspecify.annotations.Nullable;
 
 public class InlineSuperClassRefactoringDialog extends InlineOptionsDialog {
-  private final PsiClass mySuperClass;
-  private final PsiClass myCurrentInheritor;
-  private final PsiClass[] myTargetClasses;
-  private final DocCommentPanel myDocPanel;
+    private final PsiClass mySuperClass;
+    private final @Nullable PsiClass myCurrentInheritor;
+    private final PsiClass[] myTargetClasses;
+    private @Nullable DocCommentPanel myDocPanel;
 
-  protected InlineSuperClassRefactoringDialog(Project project, PsiClass superClass, PsiClass currentInheritor, PsiClass... targetClasses) {
-    super(project, false, superClass);
-    mySuperClass = superClass;
-    myCurrentInheritor = currentInheritor;
-    myInvokedOnReference = currentInheritor != null;
-    myTargetClasses = targetClasses;
-    myDocPanel = new DocCommentPanel(LocalizeValue.localizeTODO("JavaDoc for inlined members"));
-    myDocPanel.setPolicy(JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC);
-    init();
-    setTitle(InlineSuperClassRefactoringHandler.REFACTORING_NAME);
-  }
-
-  @Override
-  protected void doAction() {
-    JavaRefactoringSettings settings = JavaRefactoringSettings.getInstance();
-    if (myRbInlineThisOnly.isEnabled() && myRbInlineAll.isEnabled()) {
-      settings.INLINE_SUPER_CLASS_THIS = isInlineThisOnly();
+    protected InlineSuperClassRefactoringDialog(
+        Project project,
+        PsiClass superClass,
+        @Nullable PsiClass currentInheritor,
+        PsiClass... targetClasses
+    ) {
+        super(project, superClass, InlineSuperClassRefactoringHandler.REFACTORING_NAME);
+        mySuperClass = superClass;
+        myCurrentInheritor = currentInheritor;
+        myInvokedOnReference = currentInheritor != null;
+        myTargetClasses = targetClasses;
     }
-    invokeRefactoring(new InlineSuperClassRefactoringProcessor(getProject(), isInlineThisOnly() ? myCurrentInheritor : null, mySuperClass, myDocPanel.getPolicy(), myTargetClasses));
-  }
 
-  @Override
-  protected JComponent createNorthPanel() {
-    return null;
-  }
+    @Override
+    @RequiredUIAccess
+    protected void doAction() {
+        JavaRefactoringSettings settings = JavaRefactoringSettings.getInstance();
+        if (isInlineChoiceEnabled()) {
+            settings.INLINE_SUPER_CLASS_THIS = isInlineThisOnly();
+        }
+        DocCommentPanel docPanel = myDocPanel;
+        int docPolicy = docPanel != null ? docPanel.getPolicy() : settings.PULL_UP_MEMBERS_JAVADOC;
+        invokeRefactoring(new InlineSuperClassRefactoringProcessor(
+            getProject(),
+            isInlineThisOnly() ? myCurrentInheritor : null,
+            mySuperClass,
+            docPolicy,
+            myTargetClasses
+        ));
+    }
 
-  @Override
-  protected JComponent createCenterPanel() {
-    JLabel label = new JLabel("<html>Super class \'" +
-        mySuperClass.getQualifiedName() +
-        "\' inheritors: " +
-        (myTargetClasses.length > 1 ? " <br>&nbsp;&nbsp;&nbsp;\'" : "\'") +
-        StringUtil.join(myTargetClasses, PsiClass::getQualifiedName, "\',<br>&nbsp;&nbsp;&nbsp;\'") +
-        "\'</html>");
-    label.setBorder(IdeBorderFactory.createEmptyBorder(5, 5, 5, 5));
-    JPanel panel = new JPanel(new GridBagLayout());
-    GridBagConstraints gc =
-        new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL,
-            JBUI.emptyInsets(), 0, 0);
-    panel.add(TargetAWT.to(myDocPanel.getComponent()), gc);
-    panel.add(label, gc);
-    gc.weighty = 1;
-    gc.fill = GridBagConstraints.BOTH;
-    panel.add(super.createCenterPanel(), gc);
-    return panel;
-  }
+    @Override
+    @RequiredUIAccess
+    protected VerticalLayout createCenterUIComponent() {
+        VerticalLayout layout = VerticalLayout.create();
 
-  @Override
-  protected LocalizeValue getNameLabelText() {
-    return LocalizeValue.join(LocalizeValue.localizeTODO("Class "), LocalizeValue.of(mySuperClass.getQualifiedName()));
-  }
+        DocCommentPanel docPanel = new DocCommentPanel(LocalizeValue.localizeTODO("JavaDoc for inlined members"));
+        docPanel.setPolicy(JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC);
+        myDocPanel = docPanel;
+        layout.add(docPanel.getComponent());
 
-  @Override
-  protected LocalizeValue getBorderTitle() {
-      return RefactoringLocalize.inlineMethodBorderTitle();
-  }
+        VerticalLayout inheritors = VerticalLayout.create(Space.NONE);
+        inheritors.add(Label.create(LocalizeValue.localizeTODO("Super class '" + mySuperClass.getQualifiedName() + "' inheritors:")));
+        for (PsiClass targetClass : myTargetClasses) {
+            Label inheritor = Label.create(LocalizeValue.of("'" + targetClass.getQualifiedName() + "'"));
+            inheritor.paddingBuilder().leftSet(Space.LARGE).apply();
+            inheritors.add(inheritor);
+        }
+        layout.add(inheritors);
 
-  @Override
-  protected LocalizeValue getInlineAllText() {
-    return RefactoringLocalize.allReferencesAndRemoveSuperClass();
-  }
+        layout.add(super.createCenterUIComponent());
+        return layout;
+    }
 
-  @Override
-  protected LocalizeValue getInlineThisText() {
-    return RefactoringLocalize.thisReferenceOnlyAndKeepSuperClass();
-  }
+    @Override
+    protected LocalizeValue getNameLabelText() {
+        return LocalizeValue.empty();
+    }
 
-  @Override
-  protected boolean isInlineThis() {
-    return JavaRefactoringSettings.getInstance().INLINE_SUPER_CLASS_THIS;
-  }
+    @Override
+    protected LocalizeValue getBorderTitle() {
+        return RefactoringLocalize.inlineMethodBorderTitle();
+    }
+
+    @Override
+    protected LocalizeValue getInlineAllText() {
+        return RefactoringLocalize.allReferencesAndRemoveSuperClass();
+    }
+
+    @Override
+    protected LocalizeValue getInlineThisText() {
+        return RefactoringLocalize.thisReferenceOnlyAndKeepSuperClass();
+    }
+
+    @Override
+    protected boolean isInlineThis() {
+        return JavaRefactoringSettings.getInstance().INLINE_SUPER_CLASS_THIS;
+    }
 }

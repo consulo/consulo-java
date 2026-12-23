@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.inline;
 
+import org.jspecify.annotations.Nullable;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
@@ -22,13 +23,11 @@ import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiSubstitutor;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.HelpManager;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.refactoring.inline.InlineOptionsWithSearchSettingsDialog;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 
 public class InlineMethodDialog extends InlineOptionsWithSearchSettingsDialog {
     private final PsiJavaCodeReferenceElement myReferenceElement;
@@ -47,16 +46,13 @@ public class InlineMethodDialog extends InlineOptionsWithSearchSettingsDialog {
         Editor editor,
         boolean allowInlineThisOnly
     ) {
-        super(project, true, method);
+        super(project, method, RefactoringLocalize.inlineMethodTitle());
         myMethod = method;
         myReferenceElement = ref;
         myEditor = editor;
         myAllowInlineThisOnly = allowInlineThisOnly;
         myInvokedOnReference = ref != null;
-
-        setTitle(RefactoringLocalize.inlineMethodTitle());
         myOccurrencesNumber = initOccurrencesNumber(method);
-        init();
     }
 
     @Override
@@ -104,15 +100,17 @@ public class InlineMethodDialog extends InlineOptionsWithSearchSettingsDialog {
             isSearchForTextOccurrences()
         ));
         JavaRefactoringSettings settings = JavaRefactoringSettings.getInstance();
-        if (myRbInlineThisOnly.isEnabled() && myRbInlineAll.isEnabled()) {
+        if (isInlineChoiceEnabled()) {
             settings.INLINE_METHOD_THIS = isInlineThisOnly();
         }
     }
 
     @Override
-    @RequiredUIAccess
-    protected void doHelpAction() {
-        HelpManager.getInstance().invokeHelp(myMethod.isConstructor() ? HelpID.INLINE_CONSTRUCTOR : HelpID.INLINE_METHOD);
+
+    public @Nullable String getHelpId() {
+
+        return myMethod.isConstructor() ? HelpID.INLINE_CONSTRUCTOR : HelpID.INLINE_METHOD;
+
     }
 
     @Override

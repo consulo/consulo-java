@@ -147,7 +147,7 @@ public class InlineMethodHandler extends JavaInlineActionHandler {
         }
         PsiJavaCodeReferenceElement refElement = reference != null ? (PsiJavaCodeReferenceElement) reference.getElement() : null;
         InlineMethodDialog dialog = new InlineMethodDialog(project, method, refElement, editor, allowInlineThisOnly);
-        dialog.show();
+        dialog.showAsync();
     }
 
     @RequiredReadAction

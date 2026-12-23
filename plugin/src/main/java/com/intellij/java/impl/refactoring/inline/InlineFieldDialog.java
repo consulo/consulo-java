@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.inline;
 
+import org.jspecify.annotations.Nullable;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.language.psi.PsiField;
@@ -22,12 +23,10 @@ import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.intellij.java.language.psi.PsiSubstitutor;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.HelpManager;
 import consulo.language.editor.refactoring.inline.InlineOptionsWithSearchSettingsDialog;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 
 public class InlineFieldDialog extends InlineOptionsWithSearchSettingsDialog {
     private final PsiReferenceExpression myReferenceExpression;
@@ -37,14 +36,11 @@ public class InlineFieldDialog extends InlineOptionsWithSearchSettingsDialog {
 
     @RequiredReadAction
     public InlineFieldDialog(Project project, PsiField field, PsiReferenceExpression ref) {
-        super(project, true, field);
+        super(project, field, RefactoringLocalize.inlineFieldTitle());
         myField = field;
         myReferenceExpression = ref;
         myInvokedOnReference = myReferenceExpression != null;
-
-        setTitle(RefactoringLocalize.inlineFieldTitle());
         myOccurrencesNumber = initOccurrencesNumber(myField);
-        init();
     }
 
     @Override
@@ -107,14 +103,16 @@ public class InlineFieldDialog extends InlineOptionsWithSearchSettingsDialog {
             isSearchForTextOccurrences()
         ));
         JavaRefactoringSettings settings = JavaRefactoringSettings.getInstance();
-        if (myRbInlineThisOnly.isEnabled() && myRbInlineAll.isEnabled()) {
+        if (isInlineChoiceEnabled()) {
             settings.INLINE_FIELD_THIS = isInlineThisOnly();
         }
     }
 
     @Override
-    @RequiredUIAccess
-    protected void doHelpAction() {
-        HelpManager.getInstance().invokeHelp(HelpID.INLINE_FIELD);
+
+    public @Nullable String getHelpId() {
+
+        return HelpID.INLINE_FIELD;
+
     }
 }

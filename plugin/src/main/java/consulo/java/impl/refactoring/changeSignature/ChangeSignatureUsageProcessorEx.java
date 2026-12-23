@@ -16,17 +16,25 @@
 
 package consulo.java.impl.refactoring.changeSignature;
 
-import consulo.project.Project;
-import consulo.util.lang.ref.Ref;
 import consulo.language.editor.refactoring.changeSignature.ChangeInfo;
 import consulo.language.editor.refactoring.changeSignature.ChangeSignatureUsageProcessor;
+import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.util.lang.ref.SimpleReference;
+
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author VISTALL
  * @since 2014-06-26
  */
 public interface ChangeSignatureUsageProcessorEx extends ChangeSignatureUsageProcessor {
-    boolean setupDefaultValues(ChangeInfo changeInfo, SimpleReference<UsageInfo[]> refUsages, Project project);
+    /**
+     * Asks the user for the value which each call site passes for a new parameter that has no default value.
+     *
+     * @return whether the user cancelled the refactoring
+     */
+    @RequiredUIAccess
+    CompletableFuture<Boolean> setupDefaultValuesAsync(ChangeInfo changeInfo, SimpleReference<UsageInfo[]> refUsages, Project project);
 }

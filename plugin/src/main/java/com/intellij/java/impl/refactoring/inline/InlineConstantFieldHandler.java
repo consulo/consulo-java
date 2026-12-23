@@ -110,6 +110,6 @@ public class InlineConstantFieldHandler extends JavaInlineActionHandler {
         }
         PsiReferenceExpression refExpression = reference instanceof PsiReferenceExpression refExpr ? refExpr : null;
         InlineFieldDialog dialog = new InlineFieldDialog(project, field, refExpression);
-        dialog.show();
+        dialog.showAsync();
     }
 }

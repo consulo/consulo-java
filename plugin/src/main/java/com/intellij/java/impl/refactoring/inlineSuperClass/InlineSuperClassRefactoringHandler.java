@@ -116,6 +116,6 @@ public class InlineSuperClassRefactoringHandler extends JavaInlineActionHandler 
                 }
             }
         }
-        new InlineSuperClassRefactoringDialog(project, superClass, chosen, inheritors.toArray(new PsiClass[inheritors.size()])).show();
+        new InlineSuperClassRefactoringDialog(project, superClass, chosen, inheritors.toArray(new PsiClass[inheritors.size()])).showAsync();
     }
 }

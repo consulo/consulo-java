@@ -151,7 +151,7 @@ public class InlineToAnonymousClassHandler extends JavaInlineActionHandler {
             return;
         }
 
-        new InlineToAnonymousClassDialog(project, psiClass, callToInline, canBeInvokedOnReference(callToInline, superType)).show();
+        new InlineToAnonymousClassDialog(project, psiClass, callToInline, canBeInvokedOnReference(callToInline, superType)).showAsync();
     }
 
     public static boolean canBeInvokedOnReference(PsiCall callToInline, PsiType superType) {

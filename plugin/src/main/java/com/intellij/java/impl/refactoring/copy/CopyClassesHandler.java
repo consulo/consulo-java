@@ -252,11 +252,23 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
                     }
                 }
                 CopyFilesOrDirectoriesDialog dialog = new CopyFilesOrDirectoriesDialog(files, defaultTargetDirectory, project, false);
-                dialog.show();
-                if (dialog.isOK()) {
-                    targetDirectory = dialog.getTargetDirectory();
-                    className = dialog.getNewName();
-                }
+                PsiDirectory defaultDirectory = defaultTargetDirectory;
+                dialog.showAsync().whenComplete((copy, error) -> {
+                    PsiDirectory chosenDirectory = dialog.getTargetDirectory();
+                    if (Boolean.TRUE.equals(copy) && chosenDirectory != null) {
+                        copyClassesImpl(
+                            dialog.getNewName(),
+                            project,
+                            classes,
+                            relativePathsMap,
+                            chosenDirectory,
+                            defaultDirectory,
+                            RefactoringLocalize.copyHandlerCopyClass(),
+                            false
+                        );
+                    }
+                });
+                return;
             }
         }
         if (targetDirectory != null) {

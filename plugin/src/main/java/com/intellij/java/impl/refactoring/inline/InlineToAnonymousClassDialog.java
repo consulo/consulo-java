@@ -15,12 +15,12 @@
  */
 package com.intellij.java.impl.refactoring.inline;
 
+import org.jspecify.annotations.Nullable;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.language.psi.PsiCall;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
-import consulo.application.HelpManager;
 import consulo.language.editor.refactoring.inline.InlineOptionsWithSearchSettingsDialog;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.localize.LocalizeValue;
@@ -34,12 +34,10 @@ public class InlineToAnonymousClassDialog extends InlineOptionsWithSearchSetting
   private final PsiCall myCallToInline;
 
   protected InlineToAnonymousClassDialog(Project project, PsiClass psiClass, PsiCall callToInline, boolean isInvokeOnReference) {
-    super(project, true, psiClass);
+    super(project, psiClass, RefactoringLocalize.inlineToAnonymousRefactoring());
     myClass = psiClass;
     myCallToInline = callToInline;
     myInvokedOnReference = isInvokeOnReference;
-    setTitle(RefactoringLocalize.inlineToAnonymousRefactoring());
-    init();
   }
 
   @Override
@@ -96,7 +94,10 @@ public class InlineToAnonymousClassDialog extends InlineOptionsWithSearchSetting
   }
 
   @Override
-  protected void doHelpAction() {
-    HelpManager.getInstance().invokeHelp(HelpID.INLINE_CLASS);
+
+  public @Nullable String getHelpId() {
+
+      return HelpID.INLINE_CLASS;
+
   }
 }

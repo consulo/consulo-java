@@ -27,7 +27,6 @@ import com.intellij.java.language.psi.util.*;
 import com.intellij.java.language.util.VisibilityUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.component.extension.ExtensionPoint;
 import consulo.java.impl.refactoring.changeSignature.ChangeSignatureUsageProcessorEx;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.refactoring.changeSignature.ChangeSignatureProcessorBase;
@@ -41,9 +40,7 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.Messages;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.MessageBoxes;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
@@ -51,6 +48,7 @@ import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class ChangeSignatureProcessor extends ChangeSignatureProcessorBase {
     private static final Logger LOG = Logger.getInstance(ChangeSignatureProcessor.class);
@@ -192,19 +190,44 @@ public class ChangeSignatureProcessor extends ChangeSignatureProcessorBase {
     @Override
     @RequiredUIAccess
     protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        ExtensionPoint<ChangeSignatureUsageProcessor> extensionPoint =
-            myProject.getApplication().getExtensionPoint(ChangeSignatureUsageProcessor.class);
+        CompletableFuture<Boolean> result = preprocessUsagesAsync(refUsages);
+        return result.isDone() && Boolean.TRUE.equals(joinRethrowing(result));
+    }
 
-        boolean defaultValuesSet = extensionPoint.anyMatchSafe(
-            processor -> processor instanceof ChangeSignatureUsageProcessorEx changeSignatureUsageProcessorEx
-                && changeSignatureUsageProcessorEx.setupDefaultValues(myChangeInfo, refUsages, myProject)
-        );
-        if (defaultValuesSet) {
-            return false;
+    @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(SimpleReference<UsageInfo[]> refUsages) {
+        List<ChangeSignatureUsageProcessorEx> processors = new ArrayList<>();
+        myProject.getApplication().getExtensionPoint(ChangeSignatureUsageProcessor.class).forEach(processor -> {
+            if (processor instanceof ChangeSignatureUsageProcessorEx processorEx) {
+                processors.add(processorEx);
+            }
+        });
+
+        return setupDefaultValues(processors.iterator(), refUsages)
+            .thenCompose(cancelled -> cancelled ? CompletableFuture.completedFuture(Boolean.FALSE) : resolveConflicts(refUsages));
+    }
+
+    /**
+     * @return whether the user cancelled the refactoring
+     */
+    @RequiredUIAccess
+    private CompletableFuture<Boolean> setupDefaultValues(
+        Iterator<ChangeSignatureUsageProcessorEx> processors,
+        SimpleReference<UsageInfo[]> refUsages
+    ) {
+        if (!processors.hasNext()) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
         }
+        return processors.next()
+            .setupDefaultValuesAsync(myChangeInfo, refUsages, myProject)
+            .thenCompose(cancelled -> cancelled ? CompletableFuture.completedFuture(Boolean.TRUE) : setupDefaultValues(processors, refUsages));
+    }
 
+    @RequiredUIAccess
+    private CompletableFuture<Boolean> resolveConflicts(SimpleReference<UsageInfo[]> refUsages) {
         MultiMap<PsiElement, LocalizeValue> conflictDescriptions = new MultiMap<>();
-        extensionPoint.forEach(usageProcessor -> {
+        myProject.getApplication().getExtensionPoint(ChangeSignatureUsageProcessor.class).forEach(usageProcessor -> {
             MultiMap<PsiElement, LocalizeValue> conflicts = usageProcessor.findConflicts(myChangeInfo, refUsages);
             for (PsiElement key : conflicts.keySet()) {
                 Collection<LocalizeValue> collection = conflictDescriptions.get(key);
@@ -220,78 +243,92 @@ public class ChangeSignatureProcessor extends ChangeSignatureProcessorBase {
         RenameUtil.addConflictDescriptions(usagesIn, conflictDescriptions);
         Set<UsageInfo> usagesSet = new HashSet<>(Arrays.asList(usagesIn));
         RenameUtil.removeConflictUsages(usagesSet);
+
+        CompletableFuture<Boolean> conflictsResolved = CompletableFuture.completedFuture(Boolean.TRUE);
         if (!conflictDescriptions.isEmpty()) {
             if (myProject.getApplication().isUnitTestMode()) {
                 throw new ConflictsInTestsException(conflictDescriptions.values());
             }
             if (myPrepareSuccessfulSwingThreadCallback != null) {
                 ConflictsDialogDescriptor dialog = prepareConflictsDialog(conflictDescriptions, usagesIn);
-                if (!Boolean.TRUE.equals(dialog.showAsync().getNow(Boolean.FALSE))) {
-                    if (dialog.isShowConflicts()) {
+                conflictsResolved = dialog.showAsync().thenApply(proceed -> {
+                    if (!proceed && dialog.isShowConflicts()) {
                         prepareSuccessful();
                     }
-                    return false;
-                }
+                    return proceed;
+                });
             }
         }
 
-        if (myChangeInfo.isReturnTypeChanged()) {
-            askToRemoveCovariantOverriders(usagesSet);
-        }
-
-        refUsages.set(usagesSet.toArray(new UsageInfo[usagesSet.size()]));
-        prepareSuccessful();
-        return true;
+        return conflictsResolved.thenCompose(proceed -> {
+            if (!proceed) {
+                return CompletableFuture.completedFuture(Boolean.FALSE);
+            }
+            CompletableFuture<?> covariantOverriders = myChangeInfo.isReturnTypeChanged()
+                ? askToRemoveCovariantOverriders(usagesSet)
+                : CompletableFuture.completedFuture(null);
+            return covariantOverriders.thenApply(ignored -> {
+                refUsages.set(usagesSet.toArray(new UsageInfo[usagesSet.size()]));
+                prepareSuccessful();
+                return Boolean.TRUE;
+            });
+        });
     }
 
     @RequiredUIAccess
-    private void askToRemoveCovariantOverriders(Set<UsageInfo> usages) {
-        if (PsiUtil.isLanguageLevel5OrHigher(myChangeInfo.getMethod())) {
-            List<UsageInfo> covariantOverriderInfos = new ArrayList<>();
-            for (UsageInfo usageInfo : usages) {
-                if (usageInfo instanceof OverriderUsageInfo info) {
-                    PsiMethod overrider = info.getElement();
-                    PsiMethod baseMethod = info.getBaseMethod();
-                    PsiSubstitutor substitutor = calculateSubstitutor(overrider, baseMethod);
-                    PsiType type;
-                    try {
-                        type = substitutor.substitute(getChangeInfo().newReturnType.getType(myChangeInfo.getMethod(), myManager));
-                    }
-                    catch (IncorrectOperationException e) {
-                        LOG.error(e);
-                        return;
-                    }
-                    PsiType overriderType = overrider.getReturnType();
-                    if (overriderType != null && type.isAssignableFrom(overriderType)) {
-                        covariantOverriderInfos.add(usageInfo);
-                    }
+    private CompletableFuture<?> askToRemoveCovariantOverriders(Set<UsageInfo> usages) {
+        if (!PsiUtil.isLanguageLevel5OrHigher(myChangeInfo.getMethod())) {
+            return CompletableFuture.completedFuture(null);
+        }
+        List<UsageInfo> covariantOverriderInfos = new ArrayList<>();
+        for (UsageInfo usageInfo : usages) {
+            if (usageInfo instanceof OverriderUsageInfo info) {
+                PsiMethod overrider = info.getElement();
+                PsiMethod baseMethod = info.getBaseMethod();
+                PsiSubstitutor substitutor = calculateSubstitutor(overrider, baseMethod);
+                PsiType type;
+                try {
+                    type = substitutor.substitute(getChangeInfo().newReturnType.getType(myChangeInfo.getMethod(), myManager));
                 }
-            }
-
-            // to be able to do filtering
-            preprocessCovariantOverriders(covariantOverriderInfos);
-
-            if (!covariantOverriderInfos.isEmpty()) {
-                if (myProject.getApplication().isUnitTestMode() || !isProcessCovariantOverriders()) {
-                    for (UsageInfo usageInfo : covariantOverriderInfos) {
-                        usages.remove(usageInfo);
-                    }
+                catch (IncorrectOperationException e) {
+                    LOG.error(e);
+                    return CompletableFuture.completedFuture(null);
+                }
+                PsiType overriderType = overrider.getReturnType();
+                if (overriderType != null && type.isAssignableFrom(overriderType)) {
+                    covariantOverriderInfos.add(usageInfo);
                 }
             }
         }
+
+        // to be able to do filtering
+        preprocessCovariantOverriders(covariantOverriderInfos);
+
+        if (covariantOverriderInfos.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        CompletableFuture<Boolean> process = myProject.getApplication().isUnitTestMode()
+            ? CompletableFuture.completedFuture(Boolean.FALSE)
+            : isProcessCovariantOverridersAsync();
+        return process.thenApply(processOverriders -> {
+            if (!processOverriders) {
+                covariantOverriderInfos.forEach(usages::remove);
+            }
+            return null;
+        });
     }
 
     protected void preprocessCovariantOverriders(List<UsageInfo> covariantOverriderInfos) {
     }
 
     @RequiredUIAccess
-    protected boolean isProcessCovariantOverriders() {
-        return Messages.showYesNoDialog(
-            myProject,
-            RefactoringLocalize.doYouWantToProcessOverridingMethodsWithCovariantReturnType().get(),
-            JavaChangeSignatureHandler.REFACTORING_NAME.get(),
-            UIUtil.getQuestionIcon()
-        ) == DialogWrapper.OK_EXIT_CODE;
+    protected CompletableFuture<Boolean> isProcessCovariantOverridersAsync() {
+        return MessageBoxes.yesNo()
+            .asQuestion()
+            .title(JavaChangeSignatureHandler.REFACTORING_NAME)
+            .text(RefactoringLocalize.doYouWantToProcessOverridingMethodsWithCovariantReturnType())
+            .showAsync(myProject)
+            .thenApply(Boolean.TRUE::equals);
     }
 
     @RequiredWriteAction

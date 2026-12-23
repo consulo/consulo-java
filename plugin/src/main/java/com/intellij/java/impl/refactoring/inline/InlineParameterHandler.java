@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.inline;
 
+import consulo.application.HelpManager;
 import com.intellij.java.analysis.impl.psi.controlFlow.DefUseUtil;
 import com.intellij.java.impl.codeInspection.sameParameterValue.SameParameterValueInspection;
 import com.intellij.java.impl.refactoring.HelpID;
@@ -33,7 +34,6 @@ import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
-import consulo.language.editor.refactoring.util.RefactoringMessageDialog;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
@@ -42,7 +42,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.MessageBoxes;
 import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
@@ -247,18 +247,18 @@ public class InlineParameterHandler extends JavaInlineActionHandler {
                 LocalizeValue.space(),
                 occurrencesString
             );
-            RefactoringMessageDialog dialog = new RefactoringMessageDialog(
-                REFACTORING_NAME,
-                question,
-                HelpID.INLINE_VARIABLE,
-                UIUtil.getQuestionIcon(),
-                true,
-                project
-            );
-            dialog.show();
-            if (!dialog.isOK()) {
-                return;
-            }
+            MessageBoxes.okCancel()
+                .asQuestion()
+                .title(REFACTORING_NAME)
+                .text(question)
+                .help(() -> HelpManager.getInstance().invokeHelp(HelpID.INLINE_VARIABLE))
+                .showAsync(project)
+                .whenComplete((inline, error) -> {
+                    if (Boolean.TRUE.equals(inline)) {
+                        SameParameterValueInspection.InlineParameterValueFix.inlineSameParameterValue(method, psiParameter, constantExpression);
+                    }
+                });
+            return;
         }
 
         SameParameterValueInspection.InlineParameterValueFix.inlineSameParameterValue(method, psiParameter, constantExpression);
