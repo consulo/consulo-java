@@ -21,17 +21,22 @@ import com.intellij.java.impl.refactoring.util.occurrences.OccurrenceManager;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiField;
+import com.intellij.java.language.psi.PsiLocalVariable;
 import com.intellij.java.language.psi.PsiVariable;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.content.scope.SearchScope;
 import consulo.document.RangeMarker;
+import consulo.language.editor.WriteCommandAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.language.psi.scope.LocalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.project.DumbService;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.virtualFileSystem.VirtualFile;
 
 /**
@@ -49,6 +54,8 @@ public abstract class AbstractInplaceIntroduceFieldPopup extends AbstractJavaInp
   private final SmartPointerManager mySmartPointerManager;
   protected RangeMarker myFieldRangeStart;
 
+  @RequiredUIAccess
+  @RequiredReadAction
   public AbstractInplaceIntroduceFieldPopup(Project project,
                                             Editor editor,
                                             PsiExpression expr,
@@ -106,6 +113,11 @@ public abstract class AbstractInplaceIntroduceFieldPopup extends AbstractJavaInp
     }
   }
 
+  @RequiredReadAction
+  protected void updateVariable(PsiVariable variable) {
+    myFieldRangeStart = myEditor.getDocument().createRangeMarker(variable.getTextRange());
+  }
+
   @Override
   protected PsiVariable getVariable() {
     if (myFieldRangeStart == null) return null;
@@ -119,5 +131,46 @@ public abstract class AbstractInplaceIntroduceFieldPopup extends AbstractJavaInp
     if (field != null) return field;
     element = PsiTreeUtil.skipSiblingsBackward(element, PsiWhiteSpace.class);
     return PsiTreeUtil.getParentOfType(element, PsiField.class, false);
+  }
+
+  @RequiredUIAccess
+  protected void performIntroduce(BaseExpressionToFieldHandler.Settings settings) {
+    WriteCommandAction.writeCommandAction(myProject).withName(getCommandName()).withGroupId(getCommandName()).run(
+      () -> DumbService.getInstance(myProject).withAlternativeResolveEnabled(() -> {
+        PsiField field;
+        if (getLocalVariable() != null) {
+          LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable = new LocalToFieldHandler.IntroduceFieldRunnable(
+            false,
+            (PsiLocalVariable)getLocalVariable(),
+            myParentClass,
+            settings,
+            settings.isDeclareStatic(),
+            myOccurrences
+          );
+          fieldRunnable.run();
+          field = fieldRunnable.getField();
+        }
+        else {
+          BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
+            new BaseExpressionToFieldHandler.ConvertToFieldRunnable(
+              myExpr,
+              settings,
+              settings.getForcedType(),
+              myOccurrences,
+              myOccurrenceManager,
+              getAnchorElementIfAll(),
+              getAnchorElement(),
+              myEditor,
+              myParentClass
+            );
+          convertToFieldRunnable.run();
+          field = convertToFieldRunnable.getField();
+        }
+        // the template field was deleted when the template finished, the variable is the introduced field from now on
+        if (field != null) {
+          updateVariable(field);
+        }
+      })
+    );
   }
 }

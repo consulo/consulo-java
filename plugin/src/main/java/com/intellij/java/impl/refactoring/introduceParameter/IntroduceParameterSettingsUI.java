@@ -13,6 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Copyright 2013-2026 consulo.io
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package com.intellij.java.impl.refactoring.introduceParameter;
 
 import com.intellij.java.impl.refactoring.IntroduceParameterRefactoring;
@@ -22,313 +37,278 @@ import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiLocalVariable;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiParameter;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.ui.ex.awt.NonFocusableCheckBox;
-import consulo.ui.ex.awt.StateRestoringCheckBox;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Label;
+import consulo.ui.RadioButton;
+import consulo.ui.RadioGroup;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.StateRestoringCheckBoxWrapper;
+import consulo.ui.layout.VerticalLayout;
 import consulo.util.collection.primitive.ints.IntList;
 import consulo.util.collection.primitive.ints.IntLists;
-
-import javax.swing.*;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import java.awt.*;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
+import org.jspecify.annotations.Nullable;
 
 /**
  * User: anna
  * Date: 2/27/11
  */
-public abstract class IntroduceParameterSettingsUI
-{
-	protected final boolean myIsInvokedOnDeclaration;
-	protected final boolean myHasInitializer;
+public abstract class IntroduceParameterSettingsUI {
+    protected final boolean myIsInvokedOnDeclaration;
+    protected final boolean myHasInitializer;
 
-	protected StateRestoringCheckBox myCbDeleteLocalVariable = null;
-	protected StateRestoringCheckBox myCbUseInitializer = null;
-	protected JRadioButton myReplaceFieldsWithGettersNoneRadio = null;
-	protected JRadioButton myReplaceFieldsWithGettersInaccessibleRadio = null;
-	protected JRadioButton myReplaceFieldsWithGettersAllRadio = null;
-	protected final ButtonGroup myReplaceFieldsWithGettersButtonGroup = new ButtonGroup();
-	protected final PsiParameter[] myParametersToRemove;
-	protected final boolean[] myParametersToRemoveChecked;
-	protected final boolean myIsLocalVariable;
+    protected @Nullable StateRestoringCheckBoxWrapper myCbDeleteLocalVariable;
+    protected @Nullable StateRestoringCheckBoxWrapper myCbUseInitializer;
+    protected @Nullable RadioButton myReplaceFieldsWithGettersNoneRadio;
+    protected @Nullable RadioButton myReplaceFieldsWithGettersInaccessibleRadio;
+    protected @Nullable RadioButton myReplaceFieldsWithGettersAllRadio;
+    protected final RadioGroup<Integer> myReplaceFieldsWithGettersButtonGroup = RadioGroup.create();
+    protected final @Nullable PsiParameter[] myParametersToRemove;
+    protected final boolean[] myParametersToRemoveChecked;
+    protected final boolean myIsLocalVariable;
 
-	protected JCheckBox myCbReplaceAllOccurences = null;
-	protected JCheckBox myCbGenerateDelegate = null;
+    protected @Nullable CheckBox myCbReplaceAllOccurences;
+    protected @Nullable CheckBox myCbGenerateDelegate;
 
-	public IntroduceParameterSettingsUI(PsiLocalVariable onLocalVariable,
-										PsiExpression onExpression,
-										PsiMethod methodToReplaceIn,
-										IntList parametersToRemove)
-	{
-		myHasInitializer = onLocalVariable != null && onLocalVariable.getInitializer() != null;
-		myIsInvokedOnDeclaration = onExpression == null;
-		PsiParameter[] parameters = methodToReplaceIn.getParameterList().getParameters();
-		myParametersToRemove = new PsiParameter[parameters.length];
-		myParametersToRemoveChecked = new boolean[parameters.length];
-		parametersToRemove.forEach(paramNum -> myParametersToRemove[paramNum] = parameters[paramNum]);
-		myIsLocalVariable = onLocalVariable != null;
-	}
+    @RequiredReadAction
+    public IntroduceParameterSettingsUI(
+        @Nullable PsiLocalVariable onLocalVariable,
+        @Nullable PsiExpression onExpression,
+        PsiMethod methodToReplaceIn,
+        IntList parametersToRemove
+    ) {
+        myHasInitializer = onLocalVariable != null && onLocalVariable.getInitializer() != null;
+        myIsInvokedOnDeclaration = onExpression == null;
+        PsiParameter[] parameters = methodToReplaceIn.getParameterList().getParameters();
+        myParametersToRemove = new PsiParameter[parameters.length];
+        myParametersToRemoveChecked = new boolean[parameters.length];
+        parametersToRemove.forEach(paramNum -> myParametersToRemove[paramNum] = parameters[paramNum]);
+        myIsLocalVariable = onLocalVariable != null;
+    }
 
-	protected boolean isDeleteLocalVariable()
-	{
-		return myIsInvokedOnDeclaration || myCbDeleteLocalVariable != null && myCbDeleteLocalVariable.isSelected();
-	}
+    protected boolean isDeleteLocalVariable() {
+        StateRestoringCheckBoxWrapper cbDeleteLocalVariable = myCbDeleteLocalVariable;
+        return myIsInvokedOnDeclaration || cbDeleteLocalVariable != null && cbDeleteLocalVariable.getValue();
+    }
 
-	protected boolean isUseInitializer()
-	{
-		if(myIsInvokedOnDeclaration)
-		{
-			return myHasInitializer;
-		}
-		return myCbUseInitializer != null && myCbUseInitializer.isSelected();
-	}
+    protected boolean isUseInitializer() {
+        if (myIsInvokedOnDeclaration) {
+            return myHasInitializer;
+        }
+        StateRestoringCheckBoxWrapper cbUseInitializer = myCbUseInitializer;
+        return cbUseInitializer != null && cbUseInitializer.getValue();
+    }
 
-	protected int getReplaceFieldsWithGetters()
-	{
-		if(myReplaceFieldsWithGettersAllRadio != null && myReplaceFieldsWithGettersAllRadio.isSelected())
-		{
-			return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL;
-		}
-		else if(myReplaceFieldsWithGettersInaccessibleRadio != null
-				&& myReplaceFieldsWithGettersInaccessibleRadio.isSelected())
-		{
-			return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE;
-		}
-		else if(myReplaceFieldsWithGettersNoneRadio != null && myReplaceFieldsWithGettersNoneRadio.isSelected())
-		{
-			return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE;
-		}
+    protected int getReplaceFieldsWithGetters() {
+        if (isSelected(myReplaceFieldsWithGettersAllRadio)) {
+            return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL;
+        }
+        else if (isSelected(myReplaceFieldsWithGettersInaccessibleRadio)) {
+            return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE;
+        }
+        else if (isSelected(myReplaceFieldsWithGettersNoneRadio)) {
+            return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE;
+        }
 
-		return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE;
-	}
+        return IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE;
+    }
 
-	public boolean isReplaceAllOccurences()
-	{
-		return myIsInvokedOnDeclaration || myCbReplaceAllOccurences != null && myCbReplaceAllOccurences.isSelected();
-	}
+    private static boolean isSelected(@Nullable RadioButton radioButton) {
+        return radioButton != null && radioButton.getValueOrError();
+    }
 
-	public boolean isGenerateDelegate()
-	{
-		return myCbGenerateDelegate != null && myCbGenerateDelegate.isSelected();
-	}
+    public boolean isReplaceAllOccurences() {
+        CheckBox cbReplaceAllOccurences = myCbReplaceAllOccurences;
+        return myIsInvokedOnDeclaration || cbReplaceAllOccurences != null && cbReplaceAllOccurences.getValueOrError();
+    }
 
-	protected JPanel createReplaceFieldsWithGettersPanel()
-	{
-		JPanel radioButtonPanel = new JPanel(new GridBagLayout());
+    public boolean isGenerateDelegate() {
+        CheckBox cbGenerateDelegate = myCbGenerateDelegate;
+        return cbGenerateDelegate != null && cbGenerateDelegate.getValueOrError();
+    }
 
-		GridBagConstraints gbConstraints = new GridBagConstraints();
-		gbConstraints.insets = new Insets(4, 8, 4, 8);
-		gbConstraints.weighty = 1;
-		gbConstraints.weightx = 1;
-		gbConstraints.gridy = 0;
-		gbConstraints.gridwidth = GridBagConstraints.REMAINDER;
-		gbConstraints.fill = GridBagConstraints.BOTH;
-		gbConstraints.anchor = GridBagConstraints.WEST;
-		radioButtonPanel.add(
-				new JLabel(RefactoringLocalize.replaceFieldsUsedInExpressionsWithTheirGetters().get()), gbConstraints);
+    @RequiredUIAccess
+    protected Component createReplaceFieldsWithGettersPanel() {
+        VerticalLayout radioButtonPanel = VerticalLayout.create();
 
-		myReplaceFieldsWithGettersNoneRadio = new JRadioButton();
-		myReplaceFieldsWithGettersNoneRadio.setText(RefactoringLocalize.doNotReplace().get());
+        radioButtonPanel.add(Label.create(RefactoringLocalize.replaceFieldsUsedInExpressionsWithTheirGetters()));
 
-		myReplaceFieldsWithGettersInaccessibleRadio = new JRadioButton();
-		myReplaceFieldsWithGettersInaccessibleRadio.setText(RefactoringLocalize.replaceFieldsInaccessibleInUsageContext().get());
+        RadioButton noneRadio = myReplaceFieldsWithGettersButtonGroup.newButton(
+            RefactoringLocalize.doNotReplace(),
+            IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE
+        );
+        myReplaceFieldsWithGettersNoneRadio = noneRadio;
 
-		myReplaceFieldsWithGettersAllRadio = new JRadioButton();
-		myReplaceFieldsWithGettersAllRadio.setText(RefactoringLocalize.replaceAllFields().get());
+        RadioButton inaccessibleRadio = myReplaceFieldsWithGettersButtonGroup.newButton(
+            RefactoringLocalize.replaceFieldsInaccessibleInUsageContext(),
+            IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE
+        );
+        myReplaceFieldsWithGettersInaccessibleRadio = inaccessibleRadio;
 
-		gbConstraints.gridy++;
-		radioButtonPanel.add(myReplaceFieldsWithGettersNoneRadio, gbConstraints);
-		gbConstraints.gridy++;
-		radioButtonPanel.add(myReplaceFieldsWithGettersInaccessibleRadio, gbConstraints);
-		gbConstraints.gridy++;
-		radioButtonPanel.add(myReplaceFieldsWithGettersAllRadio, gbConstraints);
+        RadioButton allRadio = myReplaceFieldsWithGettersButtonGroup.newButton(
+            RefactoringLocalize.replaceAllFields(),
+            IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL
+        );
+        myReplaceFieldsWithGettersAllRadio = allRadio;
 
-		int currentSetting = JavaRefactoringSettings.getInstance().INTRODUCE_PARAMETER_REPLACE_FIELDS_WITH_GETTERS;
+        radioButtonPanel.add(noneRadio);
+        radioButtonPanel.add(inaccessibleRadio);
+        radioButtonPanel.add(allRadio);
 
-		myReplaceFieldsWithGettersButtonGroup.add(myReplaceFieldsWithGettersNoneRadio);
-		myReplaceFieldsWithGettersButtonGroup.add(myReplaceFieldsWithGettersInaccessibleRadio);
-		myReplaceFieldsWithGettersButtonGroup.add(myReplaceFieldsWithGettersAllRadio);
+        int currentSetting = JavaRefactoringSettings.getInstance().INTRODUCE_PARAMETER_REPLACE_FIELDS_WITH_GETTERS;
 
-		if(currentSetting == IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL)
-		{
-			myReplaceFieldsWithGettersAllRadio.setSelected(true);
-		}
-		else if(currentSetting == IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE)
-		{
-			myReplaceFieldsWithGettersInaccessibleRadio.setSelected(true);
-		}
-		else if(currentSetting == IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE)
-		{
-			myReplaceFieldsWithGettersNoneRadio.setSelected(true);
-		}
+        if (currentSetting == IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL
+            || currentSetting == IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE
+            || currentSetting == IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE) {
+            myReplaceFieldsWithGettersButtonGroup.setValue(currentSetting);
+        }
 
-		return radioButtonPanel;
-	}
+        return radioButtonPanel;
+    }
 
-	protected void saveSettings(JavaRefactoringSettings settings)
-	{
-		if(myCbDeleteLocalVariable != null)
-		{
-			settings.INTRODUCE_PARAMETER_DELETE_LOCAL_VARIABLE =
-					myCbDeleteLocalVariable.isSelectedWhenSelectable();
-		}
+    protected void saveSettings(JavaRefactoringSettings settings) {
+        StateRestoringCheckBoxWrapper cbDeleteLocalVariable = myCbDeleteLocalVariable;
+        if (cbDeleteLocalVariable != null) {
+            settings.INTRODUCE_PARAMETER_DELETE_LOCAL_VARIABLE = cbDeleteLocalVariable.isSelectedWhenSelectable();
+        }
 
-		if(myCbUseInitializer != null)
-		{
-			settings.INTRODUCE_PARAMETER_USE_INITIALIZER = myCbUseInitializer.isSelectedWhenSelectable();
-		}
-	}
+        StateRestoringCheckBoxWrapper cbUseInitializer = myCbUseInitializer;
+        if (cbUseInitializer != null) {
+            settings.INTRODUCE_PARAMETER_USE_INITIALIZER = cbUseInitializer.isSelectedWhenSelectable();
+        }
+    }
 
-	protected IntList getParametersToRemove()
-	{
-		IntList parameters = IntLists.newArrayList();
-		for(int i = 0; i < myParametersToRemoveChecked.length; i++)
-		{
-			if(myParametersToRemoveChecked[i])
-			{
-				parameters.add(i);
-			}
-		}
-		return parameters;
-	}
+    protected IntList getParametersToRemove() {
+        IntList parameters = IntLists.newArrayList();
+        for (int i = 0; i < myParametersToRemoveChecked.length; i++) {
+            if (myParametersToRemoveChecked[i]) {
+                parameters.add(i);
+            }
+        }
+        return parameters;
+    }
 
-	protected void updateControls(JCheckBox[] removeParamsCb)
-	{
-		if(myCbReplaceAllOccurences != null)
-		{
-			for(JCheckBox box : removeParamsCb)
-			{
-				if(box != null)
-				{
-					box.setEnabled(myCbReplaceAllOccurences.isSelected());
-					box.setSelected(myCbReplaceAllOccurences.isSelected());
-				}
-			}
-			getTypeSelectionManager().setAllOccurrences(myCbReplaceAllOccurences.isSelected());
-			if(myCbReplaceAllOccurences.isSelected())
-			{
-				if(myCbDeleteLocalVariable != null)
-				{
-					myCbDeleteLocalVariable.makeSelectable();
-				}
-			}
-			else
-			{
-				if(myCbDeleteLocalVariable != null)
-				{
-					myCbDeleteLocalVariable.makeUnselectable(false);
-				}
-			}
-		}
-		else
-		{
-			getTypeSelectionManager().setAllOccurrences(myIsInvokedOnDeclaration);
-		}
-	}
+    @RequiredUIAccess
+    protected void updateControls(@Nullable CheckBox[] removeParamsCb) {
+        CheckBox cbReplaceAllOccurences = myCbReplaceAllOccurences;
+        if (cbReplaceAllOccurences != null) {
+            boolean replaceAll = cbReplaceAllOccurences.getValueOrError();
+            for (CheckBox box : removeParamsCb) {
+                if (box != null) {
+                    box.setEnabled(replaceAll);
+                    box.setValue(replaceAll);
+                }
+            }
+            StateRestoringCheckBoxWrapper cbDeleteLocalVariable = myCbDeleteLocalVariable;
+            if (replaceAll) {
+                if (cbDeleteLocalVariable != null) {
+                    cbDeleteLocalVariable.makeSelectable();
+                }
+            }
+            else {
+                if (cbDeleteLocalVariable != null) {
+                    cbDeleteLocalVariable.makeUnselectable(false);
+                }
+            }
+        }
+    }
 
-	protected abstract TypeSelectorManager getTypeSelectionManager();
+    protected void updateTypeSelector() {
+        CheckBox cbReplaceAllOccurences = myCbReplaceAllOccurences;
+        if (cbReplaceAllOccurences != null) {
+            getTypeSelectionManager().setAllOccurrences(cbReplaceAllOccurences.getValueOrError());
+        }
+        else {
+            getTypeSelectionManager().setAllOccurrences(myIsInvokedOnDeclaration);
+        }
+    }
 
-	protected void createRemoveParamsPanel(GridBagConstraints gbConstraints, JPanel panel)
-	{
-		final JCheckBox[] removeParamsCb = new JCheckBox[myParametersToRemove.length];
-		for(int i = 0; i < myParametersToRemove.length; i++)
-		{
-			PsiParameter parameter = myParametersToRemove[i];
-			if(parameter == null)
-			{
-				continue;
-			}
-			final NonFocusableCheckBox cb = new NonFocusableCheckBox(RefactoringLocalize.removeParameter0NoLongerUsed(parameter.getName()).get());
-			removeParamsCb[i] = cb;
-			cb.setSelected(true);
-			gbConstraints.gridy++;
-			panel.add(cb, gbConstraints);
-			final int i1 = i;
-			cb.addChangeListener(new ChangeListener()
-			{
-				@Override
-				public void stateChanged(ChangeEvent e)
-				{
-					myParametersToRemoveChecked[i1] = cb.isSelected();
-				}
-			});
-			myParametersToRemoveChecked[i] = true;
-		}
+    protected abstract TypeSelectorManager getTypeSelectionManager();
 
-		updateControls(removeParamsCb);
-		if(myCbReplaceAllOccurences != null)
-		{
-			myCbReplaceAllOccurences.addItemListener(
-					new ItemListener()
-					{
-						public void itemStateChanged(ItemEvent e)
-						{
-							updateControls(removeParamsCb);
-						}
-					}
-			);
-		}
-	}
+    @RequiredUIAccess
+    @RequiredReadAction
+    protected void createRemoveParamsPanel(VerticalLayout panel) {
+        @Nullable CheckBox[] removeParamsCb = new CheckBox[myParametersToRemove.length];
+        for (int i = 0; i < myParametersToRemove.length; i++) {
+            PsiParameter parameter = myParametersToRemove[i];
+            if (parameter == null) {
+                continue;
+            }
+            CheckBox cb = CheckBox.create(RefactoringLocalize.removeParameter0NoLongerUsed(parameter.getName()), true);
+            cb.setFocusable(false);
+            removeParamsCb[i] = cb;
+            panel.add(cb);
+            int i1 = i;
+            cb.addValueListener(event -> myParametersToRemoveChecked[i1] = cb.getValueOrError());
+            myParametersToRemoveChecked[i] = true;
+        }
 
-	public boolean isParamToRemove(PsiParameter param)
-	{
-		if(param.isVarArgs())
-		{
-			return myParametersToRemove[myParametersToRemove.length - 1] != null;
-		}
-		int parameterIndex = ((PsiMethod) param.getDeclarationScope()).getParameterList().getParameterIndex(param);
-		return myParametersToRemove[parameterIndex] != null;
-	}
+        updateControls(removeParamsCb);
+        CheckBox cbReplaceAllOccurences = myCbReplaceAllOccurences;
+        if (cbReplaceAllOccurences != null) {
+            cbReplaceAllOccurences.addValueListener(event -> updateControls(removeParamsCb));
+        }
+    }
 
-	protected void createLocalVariablePanel(GridBagConstraints gbConstraints, JPanel panel, JavaRefactoringSettings settings)
-	{
-		if(myIsLocalVariable && !myIsInvokedOnDeclaration)
-		{
-			myCbDeleteLocalVariable = new StateRestoringCheckBox();
-			myCbDeleteLocalVariable.setText(RefactoringLocalize.deleteVariableDeclaration().get());
-			myCbDeleteLocalVariable.setFocusable(false);
+    @RequiredReadAction
+    public boolean isParamToRemove(PsiParameter param) {
+        CheckBox cbReplaceAllOccurences = myCbReplaceAllOccurences;
+        if (cbReplaceAllOccurences != null && !cbReplaceAllOccurences.getValueOrError()) {
+            return false;
+        }
+        if (param.isVarArgs()) {
+            return myParametersToRemove[myParametersToRemove.length - 1] != null;
+        }
+        int parameterIndex = ((PsiMethod) param.getDeclarationScope()).getParameterList().getParameterIndex(param);
+        return myParametersToRemove[parameterIndex] != null;
+    }
 
-			gbConstraints.gridy++;
-			panel.add(myCbDeleteLocalVariable, gbConstraints);
-			myCbDeleteLocalVariable.setSelected(settings.INTRODUCE_PARAMETER_DELETE_LOCAL_VARIABLE);
+    @RequiredUIAccess
+    protected void createLocalVariablePanel(VerticalLayout panel, JavaRefactoringSettings settings) {
+        if (myIsLocalVariable && !myIsInvokedOnDeclaration) {
+            StateRestoringCheckBoxWrapper cbDeleteLocalVariable =
+                new StateRestoringCheckBoxWrapper(RefactoringLocalize.deleteVariableDeclaration());
+            myCbDeleteLocalVariable = cbDeleteLocalVariable;
 
-			gbConstraints.insets = new Insets(0, 0, 4, 8);
-			if(myHasInitializer)
-			{
-				myCbUseInitializer = new StateRestoringCheckBox();
-				myCbUseInitializer.setText(RefactoringLocalize.useVariableInitializerToInitializeParameter().get());
-				myCbUseInitializer.setSelected(settings.INTRODUCE_PARAMETER_USE_INITIALIZER);
-				myCbUseInitializer.setFocusable(false);
+            panel.add(cbDeleteLocalVariable.getComponent());
+            cbDeleteLocalVariable.setValue(settings.INTRODUCE_PARAMETER_DELETE_LOCAL_VARIABLE);
 
-				gbConstraints.gridy++;
-				panel.add(myCbUseInitializer, gbConstraints);
-			}
-		}
-	}
+            if (myHasInitializer) {
+                StateRestoringCheckBoxWrapper cbUseInitializer =
+                    new StateRestoringCheckBoxWrapper(RefactoringLocalize.useVariableInitializerToInitializeParameter());
+                cbUseInitializer.setValue(settings.INTRODUCE_PARAMETER_USE_INITIALIZER);
+                myCbUseInitializer = cbUseInitializer;
 
+                panel.add(cbUseInitializer.getComponent());
+            }
+        }
+    }
 
-	protected void createDelegateCb(GridBagConstraints gbConstraints, JPanel panel)
-	{
-		myCbGenerateDelegate = new NonFocusableCheckBox(RefactoringLocalize.delegationPanelDelegateViaOverloadingMethod().get());
-		panel.add(myCbGenerateDelegate, gbConstraints);
-	}
+    @RequiredUIAccess
+    protected void createDelegateCb(VerticalLayout panel) {
+        CheckBox cbGenerateDelegate = CheckBox.create(RefactoringLocalize.delegationPanelDelegateViaOverloadingMethod());
+        cbGenerateDelegate.setFocusable(false);
+        myCbGenerateDelegate = cbGenerateDelegate;
+        panel.add(cbGenerateDelegate);
+    }
 
-	protected void createOccurrencesCb(GridBagConstraints gbConstraints, JPanel panel, int occurenceNumber)
-	{
-		myCbReplaceAllOccurences = new NonFocusableCheckBox();
-		myCbReplaceAllOccurences.setText(RefactoringLocalize.replaceAllOccurences(occurenceNumber).get());
+    @RequiredUIAccess
+    protected void createOccurrencesCb(VerticalLayout panel, int occurenceNumber) {
+        CheckBox cbReplaceAllOccurences = CheckBox.create(RefactoringLocalize.replaceAllOccurences(occurenceNumber));
+        cbReplaceAllOccurences.setFocusable(false);
+        myCbReplaceAllOccurences = cbReplaceAllOccurences;
 
-		panel.add(myCbReplaceAllOccurences, gbConstraints);
-		myCbReplaceAllOccurences.setSelected(false);
-	}
+        panel.add(cbReplaceAllOccurences);
+        cbReplaceAllOccurences.setValue(false);
+    }
 
-	public void setReplaceAllOccurrences(boolean replaceAll)
-	{
-		if(myCbReplaceAllOccurences != null)
-		{
-			myCbReplaceAllOccurences.setSelected(replaceAll);
-		}
-	}
+    @RequiredUIAccess
+    public void setReplaceAllOccurrences(boolean replaceAll) {
+        CheckBox cbReplaceAllOccurences = myCbReplaceAllOccurences;
+        if (cbReplaceAllOccurences != null) {
+            cbReplaceAllOccurences.setValue(replaceAll);
+        }
+    }
 }

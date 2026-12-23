@@ -255,8 +255,14 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
                     runnable.run();
                 }
             }.execute();
+
+            // the refactoring went through its dialog: the selection goes, unless a template is running in the editor
+            if (editor != null && !editor.isDisposed() && LookupManager.getActiveLookup(editor) == null) {
+                editor.getSelectionModel().removeSelection();
+            }
         }, uiAccess);
-        return false;
+        // the rest waits for the user, in a dialog or in the editor: the selection is left to that
+        return true;
     }
 
     @RequiredWriteAction

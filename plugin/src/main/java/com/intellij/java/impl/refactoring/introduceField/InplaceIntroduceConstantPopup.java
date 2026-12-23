@@ -13,9 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Copyright 2013-2026 consulo.io
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package com.intellij.java.impl.refactoring.introduceField;
 
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
+import com.intellij.java.impl.refactoring.ui.NameSuggestionsGenerator;
 import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
 import com.intellij.java.impl.refactoring.util.occurrences.OccurrenceManager;
 import com.intellij.java.language.psi.*;
@@ -23,18 +39,19 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.Result;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.WriteCommandAction;
+import consulo.java.localize.JavaRefactoringLocalize;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
+import consulo.language.editor.refactoring.localize.RefactoringLocalize;
+import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.JBUI;
+import consulo.ui.layout.VerticalLayout;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.function.Supplier;
 
 /**
@@ -42,13 +59,14 @@ import java.util.function.Supplier;
  * @since 2011-03-18
  */
 public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceFieldPopup {
-    private final String myInitializerText;
+    private final @Nullable String myInitializerText;
 
-    private JCheckBox myReplaceAllCb;
+    private CheckBox myReplaceAllCb;
 
-    private JCheckBox myMoveToAnotherClassCb;
+    private CheckBox myMoveToAnotherClassCb;
 
     @RequiredReadAction
+    @RequiredUIAccess
     public InplaceIntroduceConstantPopup(
         Project project,
         Editor editor,
@@ -76,27 +94,20 @@ public class InplaceIntroduceConstantPopup extends AbstractInplaceIntroduceField
 
         myInitializerText = getExprText(expr, localVariable);
 
-        GridBagConstraints gc = new GridBagConstraints(
-            0, 0, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL,
-            JBUI.emptyInsets(), 0, 0
-        );
-        myWholePanel.add(getPreviewComponent(), gc);
-
-        gc.gridy = 1;
-        myWholePanel.add(createRightPanel(), gc);
-
-        gc.gridy = 2;
-        myWholePanel.add(createLeftPanel(), gc);
+        myWholePanel.add(getPreviewComponent());
+        Component rightPanel = createRightPanel();
+        // the only thing in it is hidden for a single occurrence, and the empty row would only be a gap
+        if (myOccurrences.length > 1) {
+            myWholePanel.add(rightPanel);
+        }
+        myWholePanel.add(createLeftPanel());
     }
 
-    @Nullable
     @RequiredReadAction
-    private static String getExprText(PsiExpression expr, PsiLocalVariable localVariable) {
-        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-String exprText = expr != null ? expr.getText() : null;
+    private static @Nullable String getExprText(@Nullable PsiExpression expr, @Nullable PsiLocalVariable localVariable) {
+        String exprText = expr != null ? expr.getText() : null;
         if (localVariable != null) {
-            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-PsiExpression initializer = localVariable.getInitializer();
+            PsiExpression initializer = localVariable.getInitializer();
             return initializer != null ? initializer.getText() : exprText;
         }
         else {
@@ -104,37 +115,28 @@ PsiExpression initializer = localVariable.getInitializer();
         }
     }
 
-    private JPanel createRightPanel() {
-        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-JPanel right = new JPanel(new GridBagLayout());
-        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-GridBagConstraints rgc = new GridBagConstraints(
-            0, GridBagConstraints.RELATIVE, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL,
-            JBUI.emptyInsets(), 0, 0
-        );
-        myReplaceAllCb = new JCheckBox("Replace all occurrences");
-        myReplaceAllCb.setMnemonic('a');
-        myReplaceAllCb.setFocusable(false);
-        myReplaceAllCb.setVisible(myOccurrences.length > 1);
-        right.add(myReplaceAllCb, rgc);
+    @RequiredUIAccess
+    private Component createRightPanel() {
+        VerticalLayout right = VerticalLayout.create();
+        CheckBox replaceAllCb = CheckBox.create(RefactoringLocalize.replaceAllOccurencesCheckbox());
+        replaceAllCb.setFocusable(false);
+        replaceAllCb.setVisible(myOccurrences.length > 1);
+        myReplaceAllCb = replaceAllCb;
+        right.add(replaceAllCb);
 
         return right;
     }
 
-    private JPanel createLeftPanel() {
-        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-JPanel left = new JPanel(new GridBagLayout());
-        myMoveToAnotherClassCb =
-            new JCheckBox("Move to another class", JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_MOVE_TO_ANOTHER_CLASS);
-        myMoveToAnotherClassCb.setMnemonic('m');
-        myMoveToAnotherClassCb.setFocusable(false);
-        left.add(
-            myMoveToAnotherClassCb,
-            new GridBagConstraints(
-                0, 0, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL,
-                JBUI.emptyInsets(), 0, 0
-            )
+    @RequiredUIAccess
+    private Component createLeftPanel() {
+        VerticalLayout left = VerticalLayout.create();
+        CheckBox moveToAnotherClassCb = CheckBox.create(
+            JavaRefactoringLocalize.introduceConstantMoveToAnotherClassCheckbox(),
+            JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_MOVE_TO_ANOTHER_CLASS
         );
+        moveToAnotherClassCb.setFocusable(false);
+        myMoveToAnotherClassCb = moveToAnotherClassCb;
+        left.add(moveToAnotherClassCb);
         return left;
     }
 
@@ -153,24 +155,20 @@ JPanel left = new JPanel(new GridBagLayout());
     @Override
     @RequiredReadAction
     @RequiredUIAccess
-    protected PsiVariable createFieldToStartTemplateOn( String[] names, PsiType psiType) {
-        //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
+    protected PsiVariable createFieldToStartTemplateOn(String[] names, PsiType psiType) {
+        PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
         return myProject.getApplication().runWriteAction((Supplier<PsiField>) () -> {
-
             PsiField field = elementFactory.createFieldFromText(
-                psiType.getCanonicalText() + " " + (getInputName() != null ? getInputName() : names[0]) + " = " + myInitializerText + ";",
+                psiType.getCanonicalText() + " " + chooseName(names, myParentClass.getLanguage()) + " = " + myInitializerText + ";",
                 myParentClass
             );
             PsiUtil.setModifierProperty(field, PsiModifier.FINAL, true);
             PsiUtil.setModifierProperty(field, PsiModifier.STATIC, true);
-            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-String visibility = getSelectedVisibility();
+            String visibility = getSelectedVisibility();
             if (visibility != null) {
                 PsiUtil.setModifierProperty(field, visibility, true);
             }
-            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-PsiElement anchorElementIfAll = getAnchorElementIfAll();
+            PsiElement anchorElementIfAll = getAnchorElementIfAll();
             PsiElement finalAnchorElement;
             for (finalAnchorElement = anchorElementIfAll;
                  finalAnchorElement != null && finalAnchorElement.getParent() != myParentClass;
@@ -185,19 +183,18 @@ PsiElement anchorElementIfAll = getAnchorElementIfAll();
                 field,
                 anchorMember
             );
-            myFieldRangeStart = myEditor.getDocument().createRangeMarker(field.getTextRange());
+            updateVariable(field);
             return field;
         });
     }
 
     @Override
-    protected String[] suggestNames(PsiType defaultType, String propName) {
-        return IntroduceConstantDialog.createNameSuggestionGenerator(
-            propName,
-            myExpr != null && myExpr.isValid() ? myExpr : null,
-            JavaCodeStyleManager.getInstance(myProject), null,
-            myParentClass
-        ).getSuggestedNameInfo(defaultType).names;
+    protected SuggestedNameInfo suggestNames(PsiType defaultType, @Nullable String propName) {
+        PsiExpression expression = myExpr != null && myExpr.isValid() ? myExpr : null;
+        JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(myProject);
+        NameSuggestionsGenerator generator =
+            IntroduceConstantDialog.createNameSuggestionGenerator(propName, expression, codeStyleManager, null, myParentClass);
+        return generator.getSuggestedNameInfo(defaultType);
     }
 
     @Override
@@ -207,12 +204,13 @@ PsiElement anchorElementIfAll = getAnchorElementIfAll();
 
     @Override
     public boolean isReplaceAllOccurrences() {
-        return myReplaceAllCb.isSelected();
+        return myReplaceAllCb.getValueOrError();
     }
 
     @Override
+    @RequiredUIAccess
     public void setReplaceAllOccurrences(boolean allOccurrences) {
-        myReplaceAllCb.setSelected(allOccurrences);
+        myReplaceAllCb.setValue(allOccurrences);
     }
 
     @Override
@@ -222,17 +220,16 @@ PsiElement anchorElementIfAll = getAnchorElementIfAll();
     }
 
     @Override
+    @RequiredUIAccess
     protected boolean performRefactoring() {
-        JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_MOVE_TO_ANOTHER_CLASS = myMoveToAnotherClassCb.isSelected();
-        if (myMoveToAnotherClassCb.isSelected()) {
+        JavaRefactoringSettings.getInstance().INTRODUCE_CONSTANT_MOVE_TO_ANOTHER_CLASS = myMoveToAnotherClassCb.getValueOrError();
+        if (myMoveToAnotherClassCb.getValueOrError()) {
             myEditor.putUserData(INTRODUCE_RESTART, true);
             myProject.getApplication().invokeLater(() -> {
                 myEditor.putUserData(ACTIVE_INTRODUCE, InplaceIntroduceConstantPopup.this);
                 try {
-                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-IntroduceConstantHandlerImpl constantHandler = new IntroduceConstantHandlerImpl();
-                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-PsiLocalVariable localVariable = (PsiLocalVariable) getLocalVariable();
+                    IntroduceConstantHandlerImpl constantHandler = new IntroduceConstantHandlerImpl();
+                    PsiLocalVariable localVariable = (PsiLocalVariable) getLocalVariable();
                     if (localVariable != null) {
                         constantHandler.invokeImpl(myProject, localVariable, myEditor);
                     }
@@ -258,13 +255,19 @@ PsiLocalVariable localVariable = (PsiLocalVariable) getLocalVariable();
     }
 
     @Override
-    protected boolean startsOnTheSameElement(RefactoringActionHandler handler, PsiElement element) {
-        return super.startsOnTheSameElement(handler, element) && handler instanceof IntroduceConstantHandlerImpl;
+    protected String getRefactoringId() {
+        return "refactoring.extractConstant";
     }
 
     @Override
+    protected boolean startsOnTheSameElement(RefactoringActionHandler handler, PsiElement element) {
+        return handler instanceof IntroduceConstantHandlerImpl && super.startsOnTheSameElement(handler, element);
+    }
+
+    @Override
+    @RequiredUIAccess
     protected void performIntroduce() {
-        final BaseExpressionToFieldHandler.Settings settings =
+        BaseExpressionToFieldHandler.Settings settings =
             new BaseExpressionToFieldHandler.Settings(getInputName(),
                 getExpr(),
                 getOccurrences(),
@@ -276,38 +279,13 @@ PsiLocalVariable localVariable = (PsiLocalVariable) getLocalVariable();
                 true,
                 myParentClass, false, false
             );
-        new WriteCommandAction(myProject, getCommandName(), getCommandName()) {
-            @Override
-            protected void run(Result result) throws Throwable {
-                if (getLocalVariable() != null) {
-                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable =
-                        new LocalToFieldHandler.IntroduceFieldRunnable(
-                            false,
-                            (PsiLocalVariable) getLocalVariable(),
-                            myParentClass,
-                            settings,
-                            true,
-                            myOccurrences
-                        );
-                    fieldRunnable.run();
-                }
-                else {
-                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
-                        new BaseExpressionToFieldHandler.ConvertToFieldRunnable(myExpr, settings, settings.getForcedType(),
-                            myOccurrences, myOccurrenceManager,
-                            getAnchorElementIfAll(), getAnchorElement(), myEditor, myParentClass
-                        );
-                    convertToFieldRunnable.run();
-                }
-            }
-        }.execute();
+        performIntroduce(settings);
     }
 
     @Override
-    protected JComponent getComponent() {
-        myReplaceAllCb.addItemListener(e -> restartInplaceIntroduceTemplate());
+    @RequiredUIAccess
+    protected Component getComponent() {
+        myReplaceAllCb.addValueListener(event -> restartInplaceIntroduceTemplate());
 
         return myWholePanel;
     }

@@ -13,6 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Copyright 2013-2026 consulo.io
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package com.intellij.java.impl.refactoring.introduceField;
 
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
@@ -22,21 +37,22 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiExpressionTrimRenderer;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.application.ApplicationManager;
-import consulo.application.Result;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.WriteCommandAction;
+import consulo.codeEditor.util.EditorUtil;
+import consulo.disposer.Disposable;
+import consulo.disposer.Disposer;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
+import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
+import consulo.project.DumbService;
 import consulo.project.Project;
-
+import consulo.ui.Component;
+import consulo.ui.LightPopup;
+import consulo.ui.annotation.RequiredUIAccess;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
 import java.util.function.Supplier;
 
 /**
@@ -49,8 +65,8 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
 
     private final IntroduceFieldPopupPanel myIntroduceFieldPanel;
 
-    static BaseExpressionToFieldHandler.InitializationPlace ourLastInitializerPlace;
-
+    @RequiredUIAccess
+    @RequiredReadAction
     public InplaceIntroduceFieldPopup(
         PsiLocalVariable localVariable,
         PsiClass parentClass,
@@ -92,52 +108,56 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
             typeSelectorManager
         );
 
-        GridBagConstraints constraints = new GridBagConstraints(
-            0, GridBagConstraints.RELATIVE, 1, 1, 1, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL,
-            new Insets(0, 0, 0, 0), 0, 0
-        );
-        myWholePanel.add(getPreviewComponent(), constraints);
+        myWholePanel.add(getPreviewComponent());
+        myWholePanel.add(myIntroduceFieldPanel.createCenterPanel());
 
-        JComponent centerPanel = myIntroduceFieldPanel.createCenterPanel();
-
-        myWholePanel.add(centerPanel, constraints);
-
-        myIntroduceFieldPanel.initializeControls(initializerExpression, ourLastInitializerPlace);
-    }
-
-    protected PsiField createFieldToStartTemplateOn(
-        final String[] names,
-        final PsiType defaultType
-    ) {
-        final PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
-        return ApplicationManager.getApplication().runWriteAction(new Supplier<PsiField>() {
-            @Override
-            public PsiField get() {
-                PsiField field = elementFactory.createField(getInputName() != null ? getInputName() : names[0], defaultType);
-                field = (PsiField) myParentClass.add(field);
-                if (myExprText != null) {
-                    updateInitializer(elementFactory, field);
-                }
-                PsiUtil.setModifierProperty(field, PsiModifier.FINAL, myIntroduceFieldPanel.isDeclareFinal());
-                String visibility = myIntroduceFieldPanel.getFieldVisibility();
-                if (visibility != null) {
-                    PsiUtil.setModifierProperty(field, visibility, true);
-                }
-                myFieldRangeStart = myEditor.getDocument().createRangeMarker(field.getTextRange());
-                return field;
-            }
-        });
+        myIntroduceFieldPanel.initializeControls(initializerExpression, IntroduceFieldDialog.ourLastInitializerPlace);
     }
 
     @Override
-    protected String[] suggestNames(PsiType defaultType, String propName) {
-        return suggestFieldName(
-            defaultType,
-            (PsiLocalVariable) getLocalVariable(),
-            myExpr != null && myExpr.isValid() ? myExpr : null,
-            myStatic,
-            myParentClass
-        ).names;
+    @RequiredUIAccess
+    protected void showBalloon() {
+        super.showBalloon();
+        LightPopup balloon = myBalloon;
+        if (balloon != null) {
+            // the place is looked up for as long as the popup is there, and no longer than the editor is
+            Disposable selection = Disposable.newDisposable();
+            balloon.addCloseListener(event -> Disposer.dispose(selection));
+            EditorUtil.disposeWithEditor(myEditor, selection);
+            myIntroduceFieldPanel.setupSelection(selection);
+        }
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected PsiField createFieldToStartTemplateOn(String[] names, PsiType defaultType) {
+        PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(myProject);
+        PsiField field = myProject.getApplication().runWriteAction(
+            (Supplier<PsiField>) () -> DumbService.getInstance(myProject).computeWithAlternativeResolveEnabled(() -> {
+                PsiField field1 = elementFactory.createField(chooseName(names, myParentClass.getLanguage()), defaultType);
+                PsiUtil.setModifierProperty(field1, PsiModifier.FINAL, myIntroduceFieldPanel.isDeclareFinal());
+                PsiUtil.setModifierProperty(field1, PsiModifier.STATIC, myStatic);
+                String visibility = myIntroduceFieldPanel.getFieldVisibility();
+                if (visibility != null) {
+                    PsiUtil.setModifierProperty(field1, visibility, true);
+                }
+                field1 = (PsiField) myParentClass.add(field1);
+                if (myExprText != null) {
+                    updateInitializer(elementFactory, field1);
+                }
+                updateVariable(field1);
+                return field1;
+            })
+        );
+        PsiDocumentManager.getInstance(myProject).doPostponedOperationsAndUnblockDocument(myEditor.getDocument());
+        return field;
+    }
+
+    @Override
+    protected SuggestedNameInfo suggestNames(PsiType defaultType, @Nullable String propName) {
+        PsiExpression expression = myExpr != null && myExpr.isValid() ? myExpr : null;
+        PsiLocalVariable variable = (PsiLocalVariable) getLocalVariable();
+        return suggestFieldName(defaultType, variable, expression, myStatic, myParentClass);
     }
 
     public static SuggestedNameInfo suggestFieldName(
@@ -157,19 +177,20 @@ public class InplaceIntroduceFieldPopup extends AbstractInplaceIntroduceFieldPop
         return VariableKind.FIELD;
     }
 
+    @Override
+    @RequiredUIAccess
     public void setReplaceAllOccurrences(boolean replaceAllOccurrences) {
         myIntroduceFieldPanel.setReplaceAllOccurrences(replaceAllOccurrences);
     }
 
     @Override
+    @RequiredUIAccess
     protected void updateTitle(@Nullable PsiVariable variable, String value) {
         if (variable == null || !variable.hasInitializer()) {
             super.updateTitle(variable, value);
         }
         else {
-
-            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-PsiExpression initializer = variable.getInitializer();
+            PsiExpression initializer = variable.getInitializer();
             assert initializer != null;
             String text = variable.getText().replace(variable.getName(), value);
             text = text.replace(initializer.getText(), PsiExpressionTrimRenderer.render(initializer));
@@ -179,16 +200,17 @@ PsiExpression initializer = variable.getInitializer();
     }
 
     @Override
+    @RequiredUIAccess
     protected void updateTitle(@Nullable PsiVariable variable) {
         if (variable != null) {
             updateTitle(variable, variable.getName());
         }
     }
 
-    public void setVisibility(String visibility) {
-        myIntroduceFieldPanel.setVisibility(visibility);
+    @Override
+    protected String getRefactoringId() {
+        return "refactoring.extractField";
     }
-
 
     @Override
     public boolean isReplaceAllOccurrences() {
@@ -204,17 +226,12 @@ PsiExpression initializer = variable.getInitializer();
 
     @Override
     protected boolean startsOnTheSameElement(RefactoringActionHandler handler, PsiElement element) {
-        return super.startsOnTheSameElement(handler, element) && handler instanceof IntroduceFieldHandler;
+        return handler instanceof IntroduceFieldHandler && super.startsOnTheSameElement(handler, element);
     }
 
     @Override
-    protected JComponent getComponent() {
-        myIntroduceFieldPanel.addOccurrenceListener(new ItemListener() {
-            @Override
-            public void itemStateChanged(ItemEvent e) {
-                restartInplaceIntroduceTemplate();
-            }
-        });
+    protected Component getComponent() {
+        myIntroduceFieldPanel.addOccurrenceListener(this::restartInplaceIntroduceTemplate);
 
         return myWholePanel;
     }
@@ -235,13 +252,15 @@ PsiExpression initializer = variable.getInitializer();
         return "IntroduceField";
     }
 
-    public BaseExpressionToFieldHandler.InitializationPlace getInitializerPlace() {
+    public BaseExpressionToFieldHandler.@Nullable InitializationPlace getInitializerPlace() {
         return myIntroduceFieldPanel.getInitializerPlace();
     }
 
+    @Override
+    @RequiredUIAccess
     protected void performIntroduce() {
-        ourLastInitializerPlace = myIntroduceFieldPanel.getInitializerPlace();
-        final BaseExpressionToFieldHandler.Settings settings =
+        IntroduceFieldDialog.ourLastInitializerPlace = myIntroduceFieldPanel.getInitializerPlace();
+        BaseExpressionToFieldHandler.Settings settings =
             new BaseExpressionToFieldHandler.Settings(getInputName(),
                 getExpr(),
                 getOccurrences(),
@@ -253,34 +272,6 @@ PsiExpression initializer = variable.getInitializer();
                 myIntroduceFieldPanel.isDeleteVariable(),
                 myParentClass, false, false
             );
-        new WriteCommandAction(myProject, getCommandName(), getCommandName()) {
-            @Override
-            protected void run(Result result) throws Throwable {
-                if (getLocalVariable() != null) {
-                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-LocalToFieldHandler.IntroduceFieldRunnable fieldRunnable =
-                        new LocalToFieldHandler.IntroduceFieldRunnable(
-                            false,
-                            (PsiLocalVariable) getLocalVariable(),
-                            myParentClass,
-                            settings,
-                            myStatic,
-                            myOccurrences
-                        );
-                    fieldRunnable.run();
-                }
-                else {
-                    //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-BaseExpressionToFieldHandler.ConvertToFieldRunnable convertToFieldRunnable =
-                        new BaseExpressionToFieldHandler.ConvertToFieldRunnable(myExpr, settings, settings.getForcedType(),
-                            myOccurrences, myOccurrenceManager,
-                            getAnchorElementIfAll(),
-                            getAnchorElement(), myEditor,
-                            myParentClass
-                        );
-                    convertToFieldRunnable.run();
-                }
-            }
-        }.execute();
+        performIntroduce(settings);
     }
 }

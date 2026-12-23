@@ -39,7 +39,8 @@ import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.refactoring.ResolveSnapshotProvider;
 import consulo.language.editor.refactoring.introduce.inplace.InplaceVariableIntroducer;
-import consulo.language.editor.refactoring.rename.inplace.TemplateSettingsInlay;
+import consulo.language.editor.refactoring.rename.inplace.SelectableInlayPresentation;
+import consulo.language.editor.refactoring.rename.inplace.TemplateInlayUtil;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateManager;
 import consulo.language.editor.template.TemplateState;
@@ -67,9 +68,6 @@ import java.util.List;
 public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<PsiExpression> {
   protected final Project myProject;
   private final SmartPsiElementPointer<PsiDeclarationStatement> myPointer;
-
-  private CheckBox myCanBeFinalCb;
-  private CheckBox myCanBeVarTypeCb;
 
   private final boolean myCantChangeFinalModifier;
   private final String myTitle;
@@ -151,13 +149,6 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
         }
         LOG.assertTrue(psiVariable.isValid());
         TypeSelectorManagerImpl.typeSelected(psiVariable.getType(), myDefaultType.getType());
-        if (myCanBeFinalCb != null) {
-          JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS = psiVariable.hasModifierProperty(PsiModifier.FINAL);
-        }
-        PsiTypeElement typeElement = psiVariable.getTypeElement();
-        if (myCanBeVarTypeCb != null && typeElement != null) {
-          JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_VAR_TYPE = typeElement.isInferredType();
-        }
         adjustLine(psiVariable, document);
 
         int startOffset = getExprMarker() != null && getExprMarker().isValid() ? getExprMarker().getStartOffset() : psiVariable.getTextOffset();
@@ -244,15 +235,50 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
   @RequiredUIAccess
   protected void afterTemplateStart() {
     super.afterTemplateStart();
+    TemplateState templateState = TemplateManager.getInstance(myProject).getTemplateState(myEditor);
+    if (templateState == null) {
+      return;
+    }
+
+    TextRange currentVariableRange = templateState.getCurrentVariableRange();
+    if (currentVariableRange == null) {
+      return;
+    }
+
     PsiVariable variable = getVariable();
     boolean canBeVarType = canBeVarType(variable);
     if (myCantChangeFinalModifier && !canBeVarType) {
       return;
     }
-    TemplateState templateState = TemplateManager.getInstance(myProject).getTemplateState(myEditor);
-    TextRange range = templateState == null ? null : templateState.getCurrentVariableRange();
-    if (range != null) {
-      TemplateSettingsInlay.create(templateState, range.getEndOffset(), () -> createOptions(canBeVarType));
+
+    SelectableInlayPresentation presentation = TemplateInlayUtil.createSettingsPresentation(templateState.getEditor());
+    TemplateInlayUtil.SelectableTemplateElement templateElement = new TemplateInlayUtil.SelectableTemplateElement(presentation);
+    TemplateInlayUtil.createNavigatableButtonWithPopup(templateState,
+                                                       currentVariableRange.getEndOffset(),
+                                                       presentation,
+                                                       createOptions(canBeVarType),
+                                                       templateElement,
+                                                       false,
+                                                       () -> saveSettingsOnHide(canBeVarType));
+  }
+
+  /**
+   * The options the popup is closed with are the ones the next variable is introduced with.
+   */
+  @RequiredUIAccess
+  private void saveSettingsOnHide(boolean canBeVarType) {
+    PsiVariable psiVariable = getVariable();
+    if (psiVariable == null) {
+      return;
+    }
+    if (!myCantChangeFinalModifier) {
+      JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS = psiVariable.hasModifierProperty(PsiModifier.FINAL);
+    }
+    if (canBeVarType) {
+      PsiTypeElement typeElement = psiVariable.getTypeElement();
+      if (typeElement != null) {
+        JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_VAR_TYPE = typeElement.isInferredType();
+      }
     }
   }
 
@@ -280,7 +306,6 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
           }
         }
       }.execute());
-      myCanBeFinalCb = canBeFinal;
       options.add(canBeFinal);
     }
     if (canBeVarType) {
@@ -288,7 +313,6 @@ public class JavaVariableInplaceIntroducer extends InplaceVariableIntroducer<Psi
       CheckBox canBeVar = CheckBox.create(JavaRefactoringLocalize.declareVarType());
       canBeVar.setValue(typeElement != null && typeElement.isInferredType());
       canBeVar.addValueListener(e -> setVarType(canBeVar.getValueOrError()));
-      myCanBeVarTypeCb = canBeVar;
       options.add(canBeVar);
     }
     return options;

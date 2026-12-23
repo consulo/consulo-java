@@ -16,6 +16,7 @@
 package com.intellij.java.impl.refactoring.introduceField;
 
 import org.jspecify.annotations.Nullable;
+import consulo.language.editor.completion.lookup.LookupManager;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
@@ -143,8 +144,14 @@ public abstract class LocalToFieldHandler {
         REFACTORING_NAME,
         null
       );
+
+      // the refactoring went through its dialog: the selection goes, unless a template is running in the editor
+      if (editor != null && !editor.isDisposed() && LookupManager.getActiveLookup(editor) == null) {
+        editor.getSelectionModel().removeSelection();
+      }
     }, uiAccess);
-    return false;
+    // the rest waits for the user, in a dialog or in the editor: the selection is left to that
+    return true;
   }
 
   private static PsiField createField(PsiLocalVariable local, PsiType forcedType, String fieldName, boolean includeInitializer) {

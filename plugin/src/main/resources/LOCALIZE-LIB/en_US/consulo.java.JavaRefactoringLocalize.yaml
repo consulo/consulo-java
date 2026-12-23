@@ -276,6 +276,10 @@ inline.super.non.project.class.warning.message:
     text: Cannot inline non-project class
 interfaces.cannot.be.inlined:
     text: Interfaces cannot be inlined
+introduce.constant.move.to.another.class.checkbox:
+    text: '&Move to another class'
+introduce.local.variable.to.reassign.title:
+    text: Choose variable to reassign
 introduce.parameter.error.invalid.parameter.name:
     text: '''''{0}'''' is invalid parameter name'
 introduce.parameter.object:

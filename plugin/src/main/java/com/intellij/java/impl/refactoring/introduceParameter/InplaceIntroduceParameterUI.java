@@ -13,6 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Copyright 2013-2026 consulo.io
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package com.intellij.java.impl.refactoring.introduceParameter;
 
 import com.intellij.java.impl.refactoring.IntroduceParameterRefactoring;
@@ -23,120 +38,110 @@ import com.intellij.java.language.psi.PsiLocalVariable;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiParameter;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.refactoring.introduce.inplace.KeyboardComboSwitcher;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.ComboBox;
+import consulo.ui.Component;
+import consulo.ui.Label;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.Presentation;
-import consulo.ui.ex.awt.IdeBorderFactory;
-import consulo.ui.ex.awt.LabeledComponent;
-import consulo.ui.ex.awt.ListCellRendererWrapper;
+import consulo.ui.layout.VerticalLayout;
 import consulo.util.collection.primitive.ints.IntList;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
+import java.util.List;
 
 /**
  * User: anna
  */
 public abstract class InplaceIntroduceParameterUI extends IntroduceParameterSettingsUI {
-  private JComboBox myReplaceFieldsCb;
-  private boolean myHasWriteAccess = false;
-  private final Project myProject;
-  private final TypeSelectorManager myTypeSelectorManager;
-  private final PsiExpression[] myOccurrences;
+    private @Nullable ComboBox<Integer> myReplaceFieldsCb;
+    private boolean myHasWriteAccess;
+    private final Project myProject;
+    private final TypeSelectorManager myTypeSelectorManager;
 
-  public InplaceIntroduceParameterUI(Project project,
-                                     PsiLocalVariable onLocalVariable,
-                                     PsiExpression onExpression,
-                                     PsiMethod methodToReplaceIn,
-                                     IntList parametersToRemove,
-                                     TypeSelectorManager typeSelectorManager,
-                                     PsiExpression[] occurrences) {
-    super(onLocalVariable, onExpression, methodToReplaceIn, parametersToRemove);
-    myProject = project;
-    myTypeSelectorManager = typeSelectorManager;
-    myOccurrences = occurrences;
+    @RequiredReadAction
+    public InplaceIntroduceParameterUI(
+        Project project,
+        @Nullable PsiLocalVariable onLocalVariable,
+        @Nullable PsiExpression onExpression,
+        PsiMethod methodToReplaceIn,
+        IntList parametersToRemove,
+        TypeSelectorManager typeSelectorManager,
+        PsiExpression[] occurrences
+    ) {
+        super(onLocalVariable, onExpression, methodToReplaceIn, parametersToRemove);
+        myProject = project;
+        myTypeSelectorManager = typeSelectorManager;
 
-    for (PsiExpression occurrence : myOccurrences) {
-      if (PsiUtil.isAccessedForWriting(occurrence)) {
-        myHasWriteAccess = true;
-        break;
-      }
-    }
-  }
-
-  protected abstract PsiParameter getParameter();
-
-  @Override
-  protected JPanel createReplaceFieldsWithGettersPanel() {
-    LabeledComponent<JComboBox> component = new LabeledComponent<JComboBox>();
-    myReplaceFieldsCb = new JComboBox(new Integer[]{IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL,
-      IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE,
-      IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE});
-    myReplaceFieldsCb.setRenderer(new ListCellRendererWrapper<Integer>() {
-      @Override
-      public void customize(JList list, Integer value, int index, boolean selected, boolean hasFocus) {
-        LocalizeValue text = switch (value) {
-          case IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE -> RefactoringLocalize.doNotReplace();
-          case IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE ->
-            RefactoringLocalize.replaceFieldsInaccessibleInUsageContext();
-          default -> RefactoringLocalize.replaceAllFields();
-        };
-        setText(text.map(Presentation.NO_MNEMONIC).get());
-      }
-    });
-    myReplaceFieldsCb.setSelectedItem(JavaRefactoringSettings.getInstance().INTRODUCE_PARAMETER_REPLACE_FIELDS_WITH_GETTERS);
-    KeyboardComboSwitcher.setupActions(myReplaceFieldsCb, myProject);
-    component.setComponent(myReplaceFieldsCb);
-    component.setText(RefactoringLocalize.replaceFieldsUsedInExpressionsWithTheirGetters().get());
-    component.getLabel().setDisplayedMnemonic('u');
-    component.setLabelLocation(BorderLayout.NORTH);
-    component.setBorder(IdeBorderFactory.createEmptyBorder(3, 3, 2, 2));
-    return component;
-  }
-
-  @Override
-  protected int getReplaceFieldsWithGetters() {
-    return myReplaceFieldsCb != null
-           ? (Integer)myReplaceFieldsCb.getSelectedItem()
-           : IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE;
-  }
-
-  @Override
-  protected TypeSelectorManager getTypeSelectionManager() {
-    return myTypeSelectorManager;
-  }
-
-  public boolean isGenerateFinal() {
-    return hasFinalModifier();
-  }
-
-  public void appendOccurrencesDelegate(JPanel myWholePanel) {
-    GridBagConstraints gc =
-      new GridBagConstraints(0, 0, 1, 1, 0, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, new Insets(0, 0, 0, 0), 0, 0);
-    if (myOccurrences.length > 1 && !myIsInvokedOnDeclaration) {
-      gc.gridy++;
-      createOccurrencesCb(gc, myWholePanel, myOccurrences.length);
-      myCbReplaceAllOccurences.addItemListener(
-        new ItemListener() {
-          public void itemStateChanged(ItemEvent e) {
-            updateControls(new JCheckBox[0]);
-          }
+        for (PsiExpression occurrence : occurrences) {
+            if (PsiUtil.isAccessedForWriting(occurrence)) {
+                myHasWriteAccess = true;
+                break;
+            }
         }
-      );
     }
-    gc.gridy++;
-    gc.insets.left = 0;
-    createDelegateCb(gc, myWholePanel);
-  }
 
-  public boolean hasFinalModifier() {
-    if (myHasWriteAccess) return false;
-    Boolean createFinals = JavaRefactoringSettings.getInstance().INTRODUCE_PARAMETER_CREATE_FINALS;
-    return createFinals == null ? CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS : createFinals.booleanValue();
-  }
+    protected abstract @Nullable PsiParameter getParameter();
+
+    @Override
+    @RequiredUIAccess
+    protected Component createReplaceFieldsWithGettersPanel() {
+        ComboBox<Integer> replaceFieldsCb = ComboBox.create(List.of(
+            IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_ALL,
+            IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE,
+            IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE
+        ));
+        replaceFieldsCb.setTextRenderer(value -> {
+            if (value == null) {
+                return LocalizeValue.empty();
+            }
+            LocalizeValue message = switch (value) {
+                case IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_NONE -> RefactoringLocalize.doNotReplace();
+                case IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE ->
+                    RefactoringLocalize.replaceFieldsInaccessibleInUsageContext();
+                default -> RefactoringLocalize.replaceAllFields();
+            };
+            return message.map(Presentation.NO_MNEMONIC);
+        });
+        replaceFieldsCb.setValue(JavaRefactoringSettings.getInstance().INTRODUCE_PARAMETER_REPLACE_FIELDS_WITH_GETTERS);
+        KeyboardComboSwitcher.setupActions(replaceFieldsCb, myProject);
+        myReplaceFieldsCb = replaceFieldsCb;
+
+        Label label = Label.create(RefactoringLocalize.replaceFieldsUsedInExpressionsWithTheirGetters());
+        label.setTarget(replaceFieldsCb);
+
+        VerticalLayout component = VerticalLayout.create();
+        component.add(label);
+        component.add(replaceFieldsCb);
+        return component;
+    }
+
+    @Override
+    protected int getReplaceFieldsWithGetters() {
+        ComboBox<Integer> replaceFieldsCb = myReplaceFieldsCb;
+        Integer selected = replaceFieldsCb != null ? replaceFieldsCb.getValue() : null;
+        return selected != null ? selected : IntroduceParameterRefactoring.REPLACE_FIELDS_WITH_GETTERS_INACCESSIBLE;
+    }
+
+    @Override
+    protected TypeSelectorManager getTypeSelectionManager() {
+        return myTypeSelectorManager;
+    }
+
+    public boolean isGenerateFinal() {
+        return hasFinalModifier();
+    }
+
+    public boolean hasFinalModifier() {
+        if (myHasWriteAccess) {
+            return false;
+        }
+        Boolean createFinals = JavaRefactoringSettings.getInstance().INTRODUCE_PARAMETER_CREATE_FINALS;
+        return createFinals == null ? CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS : createFinals;
+    }
 }

@@ -4,6 +4,20 @@ code.vision.inheritors.hint:
     text: "{0, choice, 1#1 Inheritor|2#{0,number} Inheritors}"
 code.vision.overrides.hint:
     text: "{0, choice, 1#1 Override|2#{0,number} Overrides}"
+introduce.field.initialization.place.constructor.short:
+    text: constructor
+introduce.field.initialization.place.current.method.short:
+    text: current method
+introduce.field.initialization.place.field.declaration.short:
+    text: field declaration
+introduce.field.initialization.place.setup.method.short:
+    text: setup method
+introduce.parameter.advertisement.text:
+    text: Press {0} to delegate via overloading method or {1} to show more options
+introduce.parameter.inlay.title.delegate:
+    text: Delegate
+introduce.parameter.inlay.tooltip.delegate:
+    text: Delegate via overloading method
 introduce.parameter.object.no.accessor.conflict.message:
     text: '{0, choice, 0#Getter|1#Setter} for field ''''{1}'''' is required'
 javadoc.author:

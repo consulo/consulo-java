@@ -35,6 +35,7 @@ import consulo.dataContext.DataContext;
 import consulo.java.localize.JavaRefactoringLocalize;
 import consulo.language.editor.refactoring.introduce.IntroduceScopeChooserPopup;
 import consulo.language.editor.refactoring.introduce.inplace.AbstractInplaceIntroducer;
+import consulo.language.editor.refactoring.introduce.inplace.OccurrencesChooser;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
@@ -55,6 +56,7 @@ import consulo.util.collection.primitive.ints.IntLists;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -360,8 +362,33 @@ public class IntroduceParameterHandler extends IntroduceHandlerBase {
                 // local variable
                 : CodeInsightUtil.findReferenceExpressions(method, myLocalVar);
 
+            PsiExpression expr = myExpr;
+            if (expr != null && myEditor != null && AbstractInplaceIntroducer.getActiveIntroducer(myEditor) == null) {
+                OccurrencesChooser.<PsiExpression>simpleChooser(myEditor).showChooser(
+                    expr,
+                    Arrays.asList(occurrences),
+                    choice -> introduceParameter(
+                        method,
+                        methodToSearchFor,
+                        choice.isAll() ? occurrences : new PsiExpression[]{expr},
+                        choice
+                    )
+                );
+            }
+            else {
+                introduceParameter(method, methodToSearchFor, occurrences, OccurrencesChooser.ReplaceChoice.ALL);
+            }
+        }
+
+        @RequiredUIAccess
+        private void introduceParameter(
+            PsiMethod method,
+            PsiMethod methodToSearchFor,
+            PsiExpression[] occurrences,
+            OccurrencesChooser.ReplaceChoice replaceChoice
+        ) {
             String enteredName = null;
-            boolean replaceAllOccurrences = false;
+            boolean replaceAllOccurrences = replaceChoice.isAll();
             boolean delegate = false;
             PsiType initializerType = IntroduceParameterProcessor.getInitializerType(null, myExpr, myLocalVar);
 
@@ -407,7 +434,6 @@ public class IntroduceParameterHandler extends IntroduceHandlerBase {
                 myInplaceIntroduceParameterPopup = new InplaceIntroduceParameterPopup(
                     myProject,
                     myEditor,
-                    classMemberRefs,
                     createTypeSelectorManager(occurrences, initializerType),
                     myExpr,
                     myLocalVar,
@@ -415,7 +441,8 @@ public class IntroduceParameterHandler extends IntroduceHandlerBase {
                     methodToSearchFor,
                     occurrences,
                     getParamsToRemove(method, occurrences),
-                    mustBeFinal
+                    mustBeFinal,
+                    replaceAllOccurrences ? OccurrencesChooser.ReplaceChoice.ALL : OccurrencesChooser.ReplaceChoice.NO
                 );
                 if (myInplaceIntroduceParameterPopup.startInplaceIntroduceTemplate()) {
                     return;
