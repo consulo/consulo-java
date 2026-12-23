@@ -15,10 +15,16 @@
  */
 package com.intellij.java.impl.refactoring.extractSuperclass;
 
+import java.util.concurrent.CompletableFuture;
+import org.jspecify.annotations.Nullable;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.Component;
+import consulo.language.editor.ui.util.DocCommentPanel;
+import com.intellij.java.impl.refactoring.ui.UnifiedMemberSelectionPanel;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.memberPullUp.PullUpProcessor;
-import com.intellij.java.impl.refactoring.ui.MemberSelectionPanel;
 import com.intellij.java.impl.refactoring.util.classMembers.InterfaceContainmentVerifier;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
 import com.intellij.java.impl.refactoring.util.classMembers.UsesAndInterfacesDependencyMemberInfoModel;
@@ -31,11 +37,8 @@ import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.ui.util.DocCommentPolicy;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.util.collection.ArrayUtil;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.List;
 
 class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
@@ -46,7 +49,8 @@ class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
   };
 
   public interface Callback {
-    boolean checkConflicts(ExtractSuperclassDialog dialog);
+    @RequiredUIAccess
+    CompletableFuture<Boolean> checkConflicts(ExtractSuperclassDialog dialog);
   }
 
   private final Callback myCallback;
@@ -54,24 +58,23 @@ class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
   public ExtractSuperclassDialog(Project project, PsiClass sourceClass, List<MemberInfo> selectedMembers, Callback callback) {
     super(project, sourceClass, selectedMembers, ExtractSuperclassHandler.REFACTORING_NAME);
     myCallback = callback;
-    init();
   }
 
   InterfaceContainmentVerifier getContainmentVerifier() {
     return myContainmentVerifier;
   }
 
-  protected String getClassNameLabelText() {
+  protected LocalizeValue getClassNameLabelText() {
     return isExtractSuperclass()
-      ? RefactoringLocalize.superclassName().get()
-      : RefactoringLocalize.extractsuperRenameOriginalClassTo().get();
+      ? RefactoringLocalize.superclassName()
+      : RefactoringLocalize.extractsuperRenameOriginalClassTo();
   }
 
   @Override
-  protected String getPackageNameLabelText() {
+  protected LocalizeValue getPackageNameLabelText() {
     return isExtractSuperclass()
-      ? RefactoringLocalize.packageForNewSuperclass().get()
-      : RefactoringLocalize.packageForOriginalClass().get();
+      ? RefactoringLocalize.packageForNewSuperclass()
+      : RefactoringLocalize.packageForOriginalClass();
   }
 
   protected String getEntityName() {
@@ -79,18 +82,20 @@ class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
   }
 
   @Override
-  protected String getTopLabelText() {
-    return RefactoringLocalize.extractSuperclassFrom().get();
+  protected LocalizeValue getTopLabelText() {
+    return RefactoringLocalize.extractSuperclassFrom();
   }
 
-  protected JComponent createCenterPanel() {
-    JPanel panel = new JPanel(new BorderLayout());
-    MemberSelectionPanel memberSelectionPanel = new MemberSelectionPanel(
-      RefactoringLocalize.membersToFormSuperclass().get(),
+  @Override
+  @RequiredUIAccess
+  protected Component createMembersComponent() {
+    DockLayout panel = DockLayout.create();
+    UnifiedMemberSelectionPanel memberSelectionPanel = new UnifiedMemberSelectionPanel(
+      RefactoringLocalize.membersToFormSuperclass(),
       myMemberInfos,
-      RefactoringLocalize.makeAbstract().get()
+      RefactoringLocalize.makeAbstract()
     );
-    panel.add(memberSelectionPanel, BorderLayout.CENTER);
+    panel.center(memberSelectionPanel.getComponent());
     MemberInfoModel<PsiMember, MemberInfo> memberInfoModel =
       new UsesAndInterfacesDependencyMemberInfoModel(mySourceClass, null, false, myContainmentVerifier) {
         public Boolean isFixedAbstract(MemberInfo member) {
@@ -101,8 +106,10 @@ class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
     memberSelectionPanel.getTable().setMemberInfoModel(memberInfoModel);
     memberSelectionPanel.getTable().addMemberInfoChangeListener(memberInfoModel);
 
-    panel.add(TargetAWT.to(myDocCommentPanel.getComponent()), BorderLayout.EAST);
-
+    DocCommentPanel docCommentPanel = myDocCommentPanel;
+    if (docCommentPanel != null) {
+      panel.right(docCommentPanel.getComponent());
+    }
     return panel;
   }
 
@@ -112,12 +119,13 @@ class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
   }
 
   @Override
-  protected String getExtractedSuperNameNotSpecifiedMessage() {
-    return RefactoringLocalize.noSuperclassNameSpecified().get();
+  protected LocalizeValue getExtractedSuperNameNotSpecifiedMessage() {
+    return RefactoringLocalize.noSuperclassNameSpecified();
   }
 
   @Override
-  protected boolean checkConflicts() {
+  @RequiredUIAccess
+  protected CompletableFuture<Boolean> checkConflicts() {
     return myCallback.checkConflicts(this);
   }
 
@@ -140,7 +148,7 @@ class ExtractSuperclassDialog extends JavaExtractSuperBaseDialog {
   }
 
   @Override
-  protected String getHelpId() {
+  public @Nullable String getHelpId() {
     return HelpID.EXTRACT_SUPERCLASS;
   }
 }

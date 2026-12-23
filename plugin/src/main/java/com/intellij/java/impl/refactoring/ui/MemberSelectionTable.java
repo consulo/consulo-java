@@ -49,67 +49,61 @@ public class MemberSelectionTable extends AbstractMemberSelectionTable<PsiMember
   @Nullable
   @Override
   protected Object getAbstractColumnValue(MemberInfo memberInfo) {
-    if (!(memberInfo.getMember() instanceof PsiMethod)) return null;
+    return getAbstractColumnValue(memberInfo, myMemberInfoModel);
+  }
+
+  @Override
+  protected boolean isAbstractColumnEditable(int rowIndex) {
+    return isAbstractColumnEditable(myMemberInfos.get(rowIndex), myMemberInfoModel);
+  }
+
+  @Override
+  protected Image getOverrideIcon(MemberInfo memberInfo) {
+    return getOverrideIcon(memberInfo, EMPTY_OVERRIDE_ICON);
+  }
+
+  /**
+   * Whether the member is made abstract - null when it cannot be abstract.
+   */
+  public static @Nullable Boolean getAbstractColumnValue(MemberInfo memberInfo, MemberInfoModel<PsiMember, MemberInfo> memberInfoModel) {
+    if (!(memberInfo.getMember() instanceof PsiMethod method)) return null;
     if (memberInfo.isStatic()) return null;
 
-    PsiMethod method = (PsiMethod)memberInfo.getMember();
     if (method.hasModifierProperty(PsiModifier.ABSTRACT)) {
-      Boolean fixedAbstract = myMemberInfoModel.isFixedAbstract(memberInfo);
+      Boolean fixedAbstract = memberInfoModel.isFixedAbstract(memberInfo);
       if (fixedAbstract != null) return fixedAbstract;
     }
 
-    if (!myMemberInfoModel.isAbstractEnabled(memberInfo)) {
-      return myMemberInfoModel.isAbstractWhenDisabled(memberInfo);
+    if (!memberInfoModel.isAbstractEnabled(memberInfo)) {
+      return memberInfoModel.isAbstractWhenDisabled(memberInfo);
     }
     else {
       return memberInfo.isToAbstract() ? Boolean.TRUE : Boolean.FALSE;
     }
   }
 
-  @Override
-  protected boolean isAbstractColumnEditable(int rowIndex) {
-    MemberInfo info = myMemberInfos.get(rowIndex);
-    if (!(info.getMember() instanceof PsiMethod)) return false;
+  public static boolean isAbstractColumnEditable(MemberInfo info, MemberInfoModel<PsiMember, MemberInfo> memberInfoModel) {
+    if (!(info.getMember() instanceof PsiMethod method)) return false;
     if (info.isStatic()) return false;
 
-    PsiMethod method = (PsiMethod)info.getMember();
     if (method.hasModifierProperty(PsiModifier.ABSTRACT)) {
-      if (myMemberInfoModel.isFixedAbstract(info) != null) {
+      if (memberInfoModel.isFixedAbstract(info) != null) {
         return false;
       }
     }
 
-    return info.isChecked() && myMemberInfoModel.isAbstractEnabled(info);
+    return info.isChecked() && memberInfoModel.isAbstractEnabled(info);
   }
 
-
-//  @Override
-//  protected void setVisibilityIcon(MemberInfo memberInfo, RowIcon icon) {
-//    PsiMember member = memberInfo.getMember();
-//    PsiModifierList modifiers = member != null ? member.getModifierList() : null;
-//    if (modifiers != null) {
-//      VisibilityIcons.setVisibilityIcon(modifiers, icon);
-//    }
-//    else {
-//      icon.setIcon(IconUtil.getEmptyIcon(true), VISIBILITY_ICON_POSITION);
-//    }
-//  }
-
-  @Override
-  protected Image getOverrideIcon(MemberInfo memberInfo) {
-    PsiMember member = memberInfo.getMember();
-    Image overrideIcon = MemberSelectionTable.EMPTY_OVERRIDE_ICON;
-    if (member instanceof PsiMethod) {
+  public static Image getOverrideIcon(MemberInfo memberInfo, Image emptyIcon) {
+    if (memberInfo.getMember() instanceof PsiMethod) {
       if (Boolean.TRUE.equals(memberInfo.getOverrides())) {
-        overrideIcon = AllIcons.General.OverridingMethod;
+        return AllIcons.General.OverridingMethod;
       }
       else if (Boolean.FALSE.equals(memberInfo.getOverrides())) {
-        overrideIcon = AllIcons.General.ImplementingMethod;
-      }
-      else {
-        overrideIcon = MemberSelectionTable.EMPTY_OVERRIDE_ICON;
+        return AllIcons.General.ImplementingMethod;
       }
     }
-    return overrideIcon;
+    return emptyIcon;
   }
 }

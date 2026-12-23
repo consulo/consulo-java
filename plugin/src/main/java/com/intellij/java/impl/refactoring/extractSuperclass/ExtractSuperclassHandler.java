@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.extractSuperclass;
 
+import java.util.concurrent.CompletableFuture;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.extractInterface.ExtractClassUtil;
 import com.intellij.java.impl.refactoring.memberPullUp.PullUpConflictsUtil;
@@ -25,7 +26,6 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaPackage;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.progress.ProgressManager;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.dataContext.DataContext;
@@ -113,23 +113,25 @@ public class ExtractSuperclassHandler implements RefactoringActionHandler, Extra
 
         List<MemberInfo> memberInfos = MemberInfo.extractClassMembers(mySubclass, element -> true, false);
 
+        PsiClass subclass = mySubclass;
         ExtractSuperclassDialog dialog =
-            new ExtractSuperclassDialog(project, mySubclass, memberInfos, ExtractSuperclassHandler.this);
-        dialog.show();
-        if (!dialog.isOK() || !dialog.isExtractSuperclass()) {
-            return;
-        }
+            new ExtractSuperclassDialog(project, subclass, memberInfos, ExtractSuperclassHandler.this);
+        dialog.showAsync().whenComplete((value, error) -> {
+            if (error != null || value == null || !dialog.isExtractSuperclass()) {
+                return;
+            }
 
-        CommandProcessor.getInstance().newCommand()
-            .project(myProject)
-            .name(REFACTORING_NAME)
-            .inWriteAction()
-            .run(() -> doRefactoring(project, mySubclass, dialog));
+            CommandProcessor.getInstance().newCommand()
+                .project(project)
+                .name(REFACTORING_NAME)
+                .inWriteAction()
+                .run(() -> doRefactoring(project, subclass, dialog));
+        });
     }
 
     @Override
     @RequiredUIAccess
-    public boolean checkConflicts(ExtractSuperclassDialog dialog) {
+    public CompletableFuture<Boolean> checkConflicts(ExtractSuperclassDialog dialog) {
         MemberInfo[] infos = ArrayUtil.toObjectArray(dialog.getSelectedMemberInfos(), MemberInfo.class);
         PsiDirectory targetDirectory = dialog.getTargetDirectory();
         PsiJavaPackage targetPackage;
@@ -139,28 +141,30 @@ public class ExtractSuperclassHandler implements RefactoringActionHandler, Extra
         else {
             targetPackage = null;
         }
+        PsiClass subclass = mySubclass;
         MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-        if (!ProgressManager.getInstance().runProcessWithProgressSynchronously(
-            () -> {
-                PsiClass superClass = mySubclass.getExtendsListTypes().length > 0 ? mySubclass.getSuperClass() : null;
+        return CommonRefactoringUtil.runWithProgress(
+            myProject,
+            RefactoringLocalize.detectingPossibleConflicts(),
+            () -> myProject.getApplication().runReadAction(() -> {
+                PsiClass superClass = subclass.getExtendsListTypes().length > 0 ? subclass.getSuperClass() : null;
                 conflicts.putAllValues(PullUpConflictsUtil.checkConflicts(
                     infos,
-                    mySubclass,
+                    subclass,
                     superClass,
                     targetPackage,
                     targetDirectory,
                     dialog.getContainmentVerifier(),
                     false
                 ));
-            },
-            RefactoringLocalize.detectingPossibleConflicts(),
-            true,
-            myProject
-        )) {
-            return false;
-        }
-        ExtractSuperClassUtil.checkSuperAccessible(targetDirectory, conflicts, mySubclass);
-        return ExtractSuperClassUtil.showConflicts(dialog, conflicts, myProject);
+            })
+        ).thenCompose(completed -> {
+            if (!completed) {
+                return CompletableFuture.completedFuture(Boolean.FALSE);
+            }
+            ExtractSuperClassUtil.checkSuperAccessible(targetDirectory, conflicts, subclass);
+            return ExtractSuperClassUtil.showConflicts(dialog, conflicts, myProject);
+        });
     }
 
     // invoked inside Command and Atomic action

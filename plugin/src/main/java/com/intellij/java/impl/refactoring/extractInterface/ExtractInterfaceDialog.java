@@ -15,11 +15,16 @@
  */
 package com.intellij.java.impl.refactoring.extractInterface;
 
+import org.jspecify.annotations.Nullable;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.Component;
+import consulo.language.editor.ui.util.DocCommentPanel;
+import com.intellij.java.impl.refactoring.ui.UnifiedMemberSelectionPanel;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.extractSuperclass.ExtractSuperBaseProcessor;
 import com.intellij.java.impl.refactoring.extractSuperclass.JavaExtractSuperBaseDialog;
-import com.intellij.java.impl.refactoring.ui.MemberSelectionPanel;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
 import com.intellij.java.language.psi.*;
 import consulo.language.editor.refactoring.classMember.DelegatingMemberInfoModel;
@@ -28,18 +33,14 @@ import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.ui.util.DocCommentPolicy;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.util.collection.ArrayUtil;
 
-import javax.swing.*;
-import java.awt.*;
 import java.util.List;
 
 class ExtractInterfaceDialog extends JavaExtractSuperBaseDialog {
 
   public ExtractInterfaceDialog(Project project, PsiClass sourceClass) {
     super(project, sourceClass, collectMembers(sourceClass), ExtractInterfaceHandler.REFACTORING_NAME);
-    init();
   }
 
   private static List<MemberInfo> collectMembers(PsiClass c) {
@@ -62,17 +63,17 @@ class ExtractInterfaceDialog extends JavaExtractSuperBaseDialog {
     }, true);
   }
 
-  protected String getClassNameLabelText() {
+  protected LocalizeValue getClassNameLabelText() {
     return isExtractSuperclass()
-      ? RefactoringLocalize.interfaceNamePrompt().get()
-      : RefactoringLocalize.renameImplementationClassTo().get();
+      ? RefactoringLocalize.interfaceNamePrompt()
+      : RefactoringLocalize.renameImplementationClassTo();
   }
 
   @Override
-  protected String getPackageNameLabelText() {
+  protected LocalizeValue getPackageNameLabelText() {
     return isExtractSuperclass()
-      ? RefactoringLocalize.packageForNewInterface().get()
-      : RefactoringLocalize.packageForOriginalClass().get();
+      ? RefactoringLocalize.packageForNewInterface()
+      : RefactoringLocalize.packageForOriginalClass();
   }
 
   protected String getEntityName() {
@@ -80,25 +81,28 @@ class ExtractInterfaceDialog extends JavaExtractSuperBaseDialog {
   }
 
   @Override
-  protected String getTopLabelText() {
-    return RefactoringLocalize.extractInterfaceFrom().get();
+  protected LocalizeValue getTopLabelText() {
+    return RefactoringLocalize.extractInterfaceFrom();
   }
 
-  protected JComponent createCenterPanel() {
-    JPanel panel = new JPanel(new BorderLayout());
-    final MemberSelectionPanel memberSelectionPanel = new MemberSelectionPanel(RefactoringLocalize.membersToFormInterface().get(),
-      myMemberInfos, null
-    );
+  @Override
+  @RequiredUIAccess
+  protected Component createMembersComponent() {
+    DockLayout panel = DockLayout.create();
+    UnifiedMemberSelectionPanel memberSelectionPanel =
+      new UnifiedMemberSelectionPanel(RefactoringLocalize.membersToFormInterface(), myMemberInfos, LocalizeValue.empty());
     memberSelectionPanel.getTable()
       .setMemberInfoModel(new DelegatingMemberInfoModel<>(memberSelectionPanel.getTable().getMemberInfoModel()) {
         public Boolean isFixedAbstract(MemberInfo member) {
           return Boolean.TRUE;
         }
       });
-    panel.add(memberSelectionPanel, BorderLayout.CENTER);
+    panel.center(memberSelectionPanel.getComponent());
 
-    panel.add(TargetAWT.to(myDocCommentPanel.getComponent()), BorderLayout.EAST);
-
+    DocCommentPanel docCommentPanel = myDocCommentPanel;
+    if (docCommentPanel != null) {
+      panel.right(docCommentPanel.getComponent());
+    }
     return panel;
   }
 
@@ -108,8 +112,8 @@ class ExtractInterfaceDialog extends JavaExtractSuperBaseDialog {
   }
 
   @Override
-  protected String getExtractedSuperNameNotSpecifiedMessage() {
-    return RefactoringLocalize.noInterfaceNameSpecified().get();
+  protected LocalizeValue getExtractedSuperNameNotSpecifiedMessage() {
+    return RefactoringLocalize.noInterfaceNameSpecified();
   }
 
   @Override
@@ -131,7 +135,7 @@ class ExtractInterfaceDialog extends JavaExtractSuperBaseDialog {
   }
 
   @Override
-  protected String getHelpId() {
+  public @Nullable String getHelpId() {
     return HelpID.EXTRACT_INTERFACE;
   }
 }

@@ -18,7 +18,7 @@ package com.intellij.java.impl.refactoring.memberPullUp;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.ui.ClassCellRenderer;
-import com.intellij.java.impl.refactoring.ui.MemberSelectionTable;
+import com.intellij.java.impl.refactoring.ui.UnifiedMemberSelectionTable;
 import com.intellij.java.impl.refactoring.util.RefactoringHierarchyUtil;
 import com.intellij.java.impl.refactoring.util.classMembers.InterfaceContainmentVerifier;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
@@ -30,26 +30,27 @@ import com.intellij.java.language.psi.util.MethodSignatureUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.HelpManager;
 import consulo.language.editor.refactoring.classMember.MemberInfoModel;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.memberPullUp.PullUpDialogBase;
-import consulo.language.editor.refactoring.ui.AbstractMemberSelectionTable;
+import consulo.language.editor.refactoring.ui.UnifiedAbstractMemberSelectionTable;
+import consulo.language.editor.refactoring.ui.UnifiedMemberSelectionPanelBase;
 import consulo.language.editor.ui.util.DocCommentPanel;
 import consulo.language.editor.ui.util.DocCommentPolicy;
 import consulo.language.psi.PsiElement;
 import consulo.language.statistician.StatisticsInfo;
 import consulo.language.statistician.StatisticsManager;
 import consulo.project.Project;
+import consulo.ui.ComboBox;
 import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
+import consulo.ui.layout.DockLayout;
 import consulo.util.lang.Comparing;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ItemEvent;
+import org.jspecify.annotations.Nullable;
+
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author dsl
@@ -57,7 +58,7 @@ import java.util.List;
  */
 public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo, PsiMember, PsiClass> {
     private final Callback myCallback;
-    private DocCommentPanel myJavaDocPanel;
+    private @Nullable DocCommentPanel myJavaDocPanel;
 
     private final InterfaceContainmentVerifier myInterfaceContainmentVerifier =
         psiMethod -> PullUpProcessor.checkedInterfacesContain(myMemberInfos, psiMethod);
@@ -65,7 +66,11 @@ public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo
     private static final String PULL_UP_STATISTICS_KEY = "pull.up##";
 
     public interface Callback {
-        boolean checkConflicts(PullUpDialog dialog);
+        /**
+         * @return whether to go on with the refactoring
+         */
+        @RequiredUIAccess
+        CompletableFuture<Boolean> checkConflicts(PullUpDialog dialog);
     }
 
     public PullUpDialog(
@@ -75,19 +80,18 @@ public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo
         MemberInfoStorage memberInfoStorage,
         Callback callback
     ) {
-        super(project, aClass, superClasses, memberInfoStorage, JavaPullUpHandler.REFACTORING_NAME.get());
+        super(project, aClass, superClasses, memberInfoStorage, JavaPullUpHandler.REFACTORING_NAME);
         myCallback = callback;
-
-        init();
     }
 
     @RequiredUIAccess
     public int getJavaDocPolicy() {
-        return myJavaDocPanel.getPolicy();
+        DocCommentPanel javaDocPanel = myJavaDocPanel;
+        return javaDocPanel == null ? JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC : javaDocPanel.getPolicy();
     }
 
     @Override
-    protected String getDimensionServiceKey() {
+    public @Nullable String getDimensionServiceKey() {
         return "#com.intellij.refactoring.memberPullUp.PullUpDialog";
     }
 
@@ -96,17 +100,21 @@ public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo
     }
 
     @Override
-    protected void initClassCombo(JComboBox classCombo) {
-        classCombo.setRenderer(new ClassCellRenderer(classCombo.getRenderer()));
-        classCombo.addItemListener(e -> {
-            if (e.getStateChange() == ItemEvent.SELECTED) {
-                if (myMemberSelectionPanel != null) {
-                    ((MyMemberInfoModel) myMemberInfoModel).setSuperClass(getSuperClass());
-                    myMemberSelectionPanel.getTable().setMemberInfos(myMemberInfos);
-                    myMemberSelectionPanel.getTable().fireExternalDataChange();
-                }
-            }
-        });
+    @RequiredUIAccess
+    protected void initClassCombo(ComboBox<PsiClass> classCombo) {
+        classCombo.setRenderer((presentation, item) -> ClassCellRenderer.render(presentation, item.getValue()));
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void superClassChanged() {
+        UnifiedMemberSelectionPanelBase<PsiMember, MemberInfo, UnifiedAbstractMemberSelectionTable<PsiMember, MemberInfo>> panel =
+            myMemberSelectionPanel;
+        if (panel != null) {
+            ((MyMemberInfoModel) myMemberInfoModel).setSuperClass(getSuperClass());
+            panel.getTable().setMemberInfos(myMemberInfos);
+            panel.getTable().fireExternalDataChange();
+        }
     }
 
     @Override
@@ -132,19 +140,27 @@ public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo
     }
 
     @Override
-    @RequiredUIAccess
-    protected void doHelpAction() {
-        HelpManager.getInstance().invokeHelp(HelpID.MEMBERS_PULL_UP);
+    public @Nullable String getHelpId() {
+        return HelpID.MEMBERS_PULL_UP;
     }
 
     @Override
     @RequiredUIAccess
     protected void doAction() {
-        if (!myCallback.checkConflicts(this)) {
+        myCallback.checkConflicts(this).whenComplete((proceed, error) -> {
+            if (error == null && Boolean.TRUE.equals(proceed)) {
+                pullUp();
+            }
+        });
+    }
+
+    @RequiredUIAccess
+    private void pullUp() {
+        JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC = getJavaDocPolicy();
+        PsiClass superClass = getSuperClass();
+        if (superClass == null) {
             return;
         }
-        JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC = myJavaDocPanel.getPolicy();
-        PsiClass superClass = getSuperClass();
         String name = superClass.getQualifiedName();
         if (name != null) {
             StatisticsManager.getInstance().incUseCount(new StatisticsInfo(PULL_UP_STATISTICS_KEY + myClass
@@ -155,14 +171,15 @@ public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo
         invokeRefactoring(new PullUpProcessor(myClass, superClass, infos.toArray(new MemberInfo[infos.size()]),
             new DocCommentPolicy(getJavaDocPolicy())
         ));
-        close(OK_EXIT_CODE);
+        closeOKAction();
     }
 
     @Override
     @RequiredUIAccess
-    protected void addCustomElementsToCentralPanel(JPanel panel) {
-        myJavaDocPanel = new DocCommentPanel(RefactoringLocalize.javadocForAbstracts());
-        myJavaDocPanel.setPolicy(JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC);
+    protected void addCustomElementsToCentralPanel(DockLayout panel) {
+        DocCommentPanel javaDocPanel = new DocCommentPanel(RefactoringLocalize.javadocForAbstracts());
+        javaDocPanel.setPolicy(JavaRefactoringSettings.getInstance().PULL_UP_MEMBERS_JAVADOC);
+        myJavaDocPanel = javaDocPanel;
         boolean hasJavadoc = false;
         for (MemberInfo info : myMemberInfos) {
             if (myMemberInfoModel.isAbstractEnabled(info)) {
@@ -175,14 +192,15 @@ public class PullUpDialog extends PullUpDialogBase<MemberInfoStorage, MemberInfo
             }
         }
 
-        Component component = myJavaDocPanel.getComponent();
+        Component component = javaDocPanel.getComponent();
         component.setEnabledRecursive(hasJavadoc);
-        panel.add(TargetAWT.to(component), BorderLayout.EAST);
+        panel.right(component);
     }
 
     @Override
-    protected AbstractMemberSelectionTable<PsiMember, MemberInfo> createMemberSelectionTable(List<MemberInfo> infos) {
-        return new MemberSelectionTable(infos, RefactoringLocalize.makeAbstract().get());
+    @RequiredUIAccess
+    protected UnifiedAbstractMemberSelectionTable<PsiMember, MemberInfo> createMemberSelectionTable(List<MemberInfo> infos) {
+        return new UnifiedMemberSelectionTable(infos, RefactoringLocalize.makeAbstract());
     }
 
     @Override

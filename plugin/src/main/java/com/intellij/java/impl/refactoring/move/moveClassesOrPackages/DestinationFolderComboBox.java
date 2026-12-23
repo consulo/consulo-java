@@ -40,6 +40,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.*;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -201,28 +202,9 @@ public abstract class DestinationFolderComboBox extends ComboboxWithBrowseButton
                                 Project project,
                                 boolean forceIncludeAll,
                                 Consumer<String> updateErrorMessage) {
-    LinkedHashSet<PsiDirectory> targetDirectories = new LinkedHashSet<PsiDirectory>();
-    HashMap<PsiDirectory, String> pathsToCreate = new HashMap<PsiDirectory, String>();
-    MoveClassesOrPackagesUtil
-        .buildDirectoryList(new PackageWrapper(PsiManager.getInstance(project), getTargetPackage()), sourceRoots, targetDirectories, pathsToCreate);
-    if (!forceIncludeAll && targetDirectories.size() > pathsToCreate.size()) {
-      targetDirectories.removeAll(pathsToCreate.keySet());
-    }
-    ArrayList<DirectoryChooser.ItemWrapper> items = new ArrayList<DirectoryChooser.ItemWrapper>();
-    DirectoryChooser.ItemWrapper initial = null;
-    DirectoryChooser.ItemWrapper oldOne = null;
-    for (PsiDirectory targetDirectory : targetDirectories) {
-      DirectoryChooser.ItemWrapper itemWrapper = new DirectoryChooser.ItemWrapper(targetDirectory, pathsToCreate.get(targetDirectory));
-      items.add(itemWrapper);
-      VirtualFile sourceRootForFile = fileIndex.getSourceRootForFile(targetDirectory.getVirtualFile());
-      if (Comparing.equal(sourceRootForFile, initialTargetDirectorySourceRoot)) {
-        initial = itemWrapper;
-      } else if (Comparing.equal(sourceRootForFile, oldSelection)) {
-        oldOne = itemWrapper;
-      }
-    }
-    items.add(NULL_WRAPPER);
-    DirectoryChooser.ItemWrapper selection = chooseSelection(initialTargetDirectorySourceRoot, fileIndex, items, initial, oldOne);
+    DirectoryItems directoryItems = buildItems(project, getTargetPackage(), initialTargetDirectorySourceRoot, oldSelection, fileIndex, sourceRoots, forceIncludeAll);
+    List<DirectoryChooser.ItemWrapper> items = directoryItems.items();
+    DirectoryChooser.ItemWrapper selection = directoryItems.selection();
     ComboBoxModel model = comboBox.getModel();
     if (model instanceof CollectionComboBoxModel) {
       boolean sameModel = model.getSize() == items.size();
@@ -243,14 +225,6 @@ public abstract class DestinationFolderComboBox extends ComboboxWithBrowseButton
       }
     }
     updateErrorMessage(updateErrorMessage, fileIndex, selection);
-    Collections.sort(items, new Comparator<DirectoryChooser.ItemWrapper>() {
-      @Override
-      public int compare(DirectoryChooser.ItemWrapper o1, DirectoryChooser.ItemWrapper o2) {
-        if (o1 == NULL_WRAPPER) return -1;
-        if (o2 == NULL_WRAPPER) return 1;
-        return o1.getRelativeToProjectPath().compareToIgnoreCase(o2.getRelativeToProjectPath());
-      }
-    });
     comboBox.setModel(new CollectionComboBoxModel(items, selection));
 
     Component root = SwingUtilities.getRoot(comboBox);
@@ -262,7 +236,71 @@ public abstract class DestinationFolderComboBox extends ComboboxWithBrowseButton
     }
   }
 
-  private static DirectoryChooser.@Nullable ItemWrapper chooseSelection(VirtualFile initialTargetDirectorySourceRoot,
+  /**
+   * The directories a class of the package can go to, one per source root, and the one to preselect.
+   */
+  public record DirectoryItems(List<DirectoryChooser.ItemWrapper> items, DirectoryChooser.@Nullable ItemWrapper selection) {
+  }
+
+  /**
+   * The item meaning "leave in the same source root".
+   */
+  public static boolean isLeaveInSameSourceRoot(DirectoryChooser.@Nullable ItemWrapper item) {
+    return item == NULL_WRAPPER;
+  }
+
+  public static String getLeaveInSameSourceRootText() {
+    return LEAVE_IN_SAME_SOURCE_ROOT;
+  }
+
+  public static DirectoryItems buildItems(Project project,
+                                          String targetPackage,
+                                          @Nullable VirtualFile initialTargetDirectorySourceRoot,
+                                          @Nullable VirtualFile oldSelection,
+                                          ProjectFileIndex fileIndex,
+                                          VirtualFile[] sourceRoots,
+                                          boolean forceIncludeAll) {
+    LinkedHashSet<PsiDirectory> targetDirectories = new LinkedHashSet<PsiDirectory>();
+    HashMap<PsiDirectory, String> pathsToCreate = new HashMap<PsiDirectory, String>();
+    MoveClassesOrPackagesUtil
+        .buildDirectoryList(new PackageWrapper(PsiManager.getInstance(project), targetPackage), sourceRoots, targetDirectories, pathsToCreate);
+    if (!forceIncludeAll && targetDirectories.size() > pathsToCreate.size()) {
+      targetDirectories.removeAll(pathsToCreate.keySet());
+    }
+    ArrayList<DirectoryChooser.ItemWrapper> items = new ArrayList<DirectoryChooser.ItemWrapper>();
+    DirectoryChooser.ItemWrapper initial = null;
+    DirectoryChooser.ItemWrapper oldOne = null;
+    for (PsiDirectory targetDirectory : targetDirectories) {
+      DirectoryChooser.ItemWrapper itemWrapper = new DirectoryChooser.ItemWrapper(targetDirectory, pathsToCreate.get(targetDirectory));
+      items.add(itemWrapper);
+      VirtualFile sourceRootForFile = fileIndex.getSourceRootForFile(targetDirectory.getVirtualFile());
+      if (Comparing.equal(sourceRootForFile, initialTargetDirectorySourceRoot)) {
+        initial = itemWrapper;
+      } else if (Comparing.equal(sourceRootForFile, oldSelection)) {
+        oldOne = itemWrapper;
+      }
+    }
+    items.add(NULL_WRAPPER);
+    DirectoryChooser.ItemWrapper selection = chooseSelection(initialTargetDirectorySourceRoot, fileIndex, items, initial, oldOne);
+    items.sort((o1, o2) -> {
+      if (o1 == NULL_WRAPPER) return -1;
+      if (o2 == NULL_WRAPPER) return 1;
+      return o1.getRelativeToProjectPath().compareToIgnoreCase(o2.getRelativeToProjectPath());
+    });
+    return new DirectoryItems(items, selection);
+  }
+
+  /**
+   * Where a class of the package goes for the chosen item - every source root for "leave in the same source root".
+   */
+  public static MoveDestination selectDirectory(DirectoryChooser.@Nullable ItemWrapper selectedItem, PackageWrapper targetPackage) {
+    if (selectedItem == null || selectedItem == NULL_WRAPPER) {
+      return new MultipleRootsMoveDestination(targetPackage);
+    }
+    return new AutocreatingSingleSourceRootMoveDestination(targetPackage, selectedItem.getDirectory().getVirtualFile());
+  }
+
+  private static DirectoryChooser.@Nullable ItemWrapper chooseSelection(@Nullable VirtualFile initialTargetDirectorySourceRoot,
                                                               ProjectFileIndex fileIndex,
                                                               ArrayList<DirectoryChooser.ItemWrapper> items,
                                                               DirectoryChooser.ItemWrapper initial,

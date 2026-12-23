@@ -60,7 +60,7 @@ public class ReferenceEditorComboWithBrowseButton extends ComponentWithBrowseBut
     }
   }
 
-  private static Document createDocument(String text,
+  public static Document createDocument(String text,
                                          Project project,
                                          boolean isClassesAccepted,
                                          JavaCodeFragment.VisibilityChecker visibilityChecker) {

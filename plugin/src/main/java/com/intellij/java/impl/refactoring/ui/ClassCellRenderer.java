@@ -15,6 +15,9 @@
  */
 package com.intellij.java.impl.refactoring.ui;
 
+import org.jspecify.annotations.Nullable;
+import consulo.ui.TextItemPresentation;
+import consulo.annotation.access.RequiredReadAction;
 import com.intellij.java.language.psi.PsiClass;
 import consulo.component.util.Iconable;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
@@ -53,6 +56,19 @@ public class ClassCellRenderer extends ListCellRendererWrapper<PsiClass>
 				flags |= Iconable.ICON_FLAG_READ_STATUS;
 			}
 			setIcon(TargetAWT.to(IconDescriptorUpdaters.getIcon(aClass, flags)));
+		}
+	}
+
+	/**
+	 * The same presentation for a uni UI list or combo box.
+	 */
+	@RequiredReadAction
+	public static void render(TextItemPresentation presentation, @Nullable PsiClass aClass)
+	{
+		if(aClass != null)
+		{
+			presentation.withIcon(IconDescriptorUpdaters.getIcon(aClass, Iconable.ICON_FLAG_VISIBILITY | Iconable.ICON_FLAG_READ_STATUS));
+			presentation.append(getClassText(aClass));
 		}
 	}
 

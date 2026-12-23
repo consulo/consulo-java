@@ -21,7 +21,6 @@ import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfoStorage;
 import com.intellij.java.language.psi.*;
 import consulo.application.Application;
-import consulo.application.progress.ProgressManager;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.dataContext.DataContext;
@@ -29,7 +28,7 @@ import consulo.language.editor.refactoring.ElementsHandler;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import consulo.language.editor.refactoring.classMember.MemberInfoBase;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.psi.PsiDirectory;
 import consulo.language.psi.PsiElement;
@@ -38,11 +37,11 @@ import consulo.language.psi.PsiManager;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
 import consulo.util.collection.MultiMap;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author dsl
@@ -152,20 +151,22 @@ public class JavaPullUpHandler implements RefactoringActionHandler, PullUpDialog
 
         PullUpDialog dialog = new PullUpDialog(project, aClass, bases, memberInfoStorage, this);
 
-        dialog.show();
+        dialog.showAsync();
     }
 
     @Override
     @RequiredUIAccess
-    public boolean checkConflicts(PullUpDialog dialog) {
+    public CompletableFuture<Boolean> checkConflicts(PullUpDialog dialog) {
         List<MemberInfo> infos = dialog.getSelectedMemberInfos();
         MemberInfo[] memberInfos = infos.toArray(new MemberInfo[infos.size()]);
         PsiClass superClass = dialog.getSuperClass();
-        if (!checkWritable(superClass, memberInfos)) {
-            return false;
+        if (superClass == null || !checkWritable(superClass, memberInfos)) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
         }
         MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-        if (!ProgressManager.getInstance().runProcessWithProgressSynchronously(
+        return CommonRefactoringUtil.runWithProgress(
+            myProject,
+            RefactoringLocalize.detectingPossibleConflicts(),
             () -> Application.get().runReadAction(() -> {
                 PsiDirectory targetDirectory = superClass.getContainingFile().getContainingDirectory();
                 PsiJavaPackage targetPackage =
@@ -178,23 +179,22 @@ public class JavaPullUpHandler implements RefactoringActionHandler, PullUpDialog
                     targetDirectory,
                     dialog.getContainmentVerifier()
                 ));
-            }),
-            RefactoringLocalize.detectingPossibleConflicts(),
-            true,
-            myProject
-        )) {
-            return false;
-        }
-        if (!conflicts.isEmpty()) {
-            ConflictsDialog conflictsDialog = new ConflictsDialog(myProject, conflicts);
-            conflictsDialog.show();
-            boolean ok = conflictsDialog.isOK();
-            if (!ok && conflictsDialog.isShowConflicts()) {
-                dialog.close(DialogWrapper.CANCEL_EXIT_CODE);
+            })
+        ).thenCompose(completed -> {
+            if (!completed) {
+                return CompletableFuture.completedFuture(Boolean.FALSE);
             }
-            return ok;
-        }
-        return true;
+            if (conflicts.isEmpty()) {
+                return CompletableFuture.completedFuture(Boolean.TRUE);
+            }
+            ConflictsDialogDescriptor conflictsDialog = new ConflictsDialogDescriptor(myProject, conflicts);
+            return conflictsDialog.showAsync().thenApply(proceed -> {
+                if (!proceed && conflictsDialog.isShowConflicts()) {
+                    dialog.closeCancelAction();
+                }
+                return proceed;
+            });
+        });
     }
 
     @RequiredUIAccess

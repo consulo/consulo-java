@@ -94,15 +94,22 @@ public class ExtractInterfaceHandler implements RefactoringActionHandler, Elemen
         }
 
         ExtractInterfaceDialog dialog = new ExtractInterfaceDialog(myProject, myClass);
-        dialog.show();
-        if (!dialog.isOK() || !dialog.isExtractSuperclass()) {
-            return;
-        }
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-        ExtractSuperClassUtil.checkSuperAccessible(dialog.getTargetDirectory(), conflicts, myClass);
-        if (!ExtractSuperClassUtil.showConflicts(dialog, conflicts, myProject)) {
-            return;
-        }
+        dialog.showAsync().whenComplete((value, error) -> {
+            if (error != null || value == null || !dialog.isExtractSuperclass()) {
+                return;
+            }
+            MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+            ExtractSuperClassUtil.checkSuperAccessible(dialog.getTargetDirectory(), conflicts, myClass);
+            ExtractSuperClassUtil.showConflicts(dialog, conflicts, myProject).whenComplete((proceed, conflictsError) -> {
+                if (conflictsError == null && Boolean.TRUE.equals(proceed)) {
+                    extractInterface(dialog);
+                }
+            });
+        });
+    }
+
+    @RequiredUIAccess
+    private void extractInterface(ExtractInterfaceDialog dialog) {
         CommandProcessor.getInstance().newCommand()
             .project(myProject)
             .name(REFACTORING_NAME)

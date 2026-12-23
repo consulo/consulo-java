@@ -1,0 +1,45 @@
+/*
+ * Copyright 2000-2009 JetBrains s.r.o.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+/*
+ * Created by IntelliJ IDEA.
+ * User: dsl
+ * Date: 17.06.2002
+ * Time: 16:35:43
+ * To change template for new class use
+ * Code Style | Class Templates options (Tools | IDE Options).
+ */package com.intellij.java.impl.refactoring.ui;
+
+import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
+import com.intellij.java.language.psi.PsiMember;
+import consulo.language.editor.refactoring.ui.UnifiedMemberSelectionPanelBase;
+import consulo.localize.LocalizeValue;
+import consulo.ui.annotation.RequiredUIAccess;
+
+import java.util.List;
+
+/**
+ * The uni UI counterpart of {@link MemberSelectionPanel}.
+ */
+public class UnifiedMemberSelectionPanel extends UnifiedMemberSelectionPanelBase<PsiMember, MemberInfo, UnifiedMemberSelectionTable> {
+    /**
+     * @param abstractColumnHeader the header of the "make abstract" column, empty for none
+     */
+    @RequiredUIAccess
+    public UnifiedMemberSelectionPanel(LocalizeValue title, List<MemberInfo> memberInfo, LocalizeValue abstractColumnHeader) {
+        super(title, new UnifiedMemberSelectionTable(memberInfo, abstractColumnHeader));
+    }
+}

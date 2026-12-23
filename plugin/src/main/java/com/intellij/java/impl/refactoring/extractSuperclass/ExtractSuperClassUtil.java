@@ -15,6 +15,9 @@
  */
 package com.intellij.java.impl.refactoring.extractSuperclass;
 
+import java.util.concurrent.CompletableFuture;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import com.intellij.java.impl.codeInsight.generation.OverrideImplementUtil;
 import com.intellij.java.impl.refactoring.memberPullUp.PullUpProcessor;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
@@ -26,7 +29,6 @@ import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
 import consulo.language.editor.ui.util.DocCommentPolicy;
 import consulo.language.editor.util.PsiUtilBase;
 import consulo.language.psi.PsiDirectory;
@@ -41,7 +43,6 @@ import consulo.module.content.ProjectRootManager;
 import consulo.module.content.util.ModuleContentUtil;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
 import consulo.util.collection.MultiMap;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
@@ -249,17 +250,24 @@ public class ExtractSuperClassUtil {
         }
     }
 
+    /**
+     * @return whether to go on - when the user chose to see the conflicts in the usage view, the dialog closes
+     */
     @RequiredUIAccess
-    public static boolean showConflicts(DialogWrapper dialog, MultiMap<PsiElement, LocalizeValue> conflicts, Project project) {
-        if (!conflicts.isEmpty()) {
-            ConflictsDialog conflictsDialog = new ConflictsDialog(project, conflicts);
-            conflictsDialog.show();
-            boolean ok = conflictsDialog.isOK();
-            if (!ok && conflictsDialog.isShowConflicts()) {
-                dialog.close(DialogWrapper.CANCEL_EXIT_CODE);
-            }
-            return ok;
+    public static CompletableFuture<Boolean> showConflicts(
+        RefactoringDialogDescriptor dialog,
+        MultiMap<PsiElement, LocalizeValue> conflicts,
+        Project project
+    ) {
+        if (conflicts.isEmpty()) {
+            return CompletableFuture.completedFuture(Boolean.TRUE);
         }
-        return true;
+        ConflictsDialogDescriptor conflictsDialog = new ConflictsDialogDescriptor(project, conflicts);
+        return conflictsDialog.showAsync().thenApply(proceed -> {
+            if (!proceed && conflictsDialog.isShowConflicts()) {
+                dialog.closeCancelAction();
+            }
+            return proceed;
+        });
     }
 }
