@@ -47,7 +47,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.usage.UsageViewUtil;
@@ -236,10 +235,9 @@ public class IntroduceParameterProcessor extends BaseRefactoringProcessor implem
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usagesIn = refUsages.get();
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
 
         AnySameNameVariables anySameNameVariables = new AnySameNameVariables();
         myMethodToReplaceIn.accept(anySameNameVariables);
@@ -276,7 +274,6 @@ public class IntroduceParameterProcessor extends BaseRefactoringProcessor implem
             .forEach(processor -> processor.findConflicts(this, refUsages.get(), conflicts));
 
         myHasConflicts = !conflicts.isEmpty();
-        return showConflicts(conflicts, usagesIn);
     }
 
     @RequiredReadAction

@@ -223,13 +223,14 @@ Runnable performRefactoring = new Runnable() {
               public void run() {
               }
             });
-            processor.run();
-            normalizeParameterIdxAccordingToRemovedParams(parametersToRemove);
-            //noinspection UnnecessaryFinalOnLocalVariableOrParameter
-PsiParameter parameter = getParameter();
-            if (parameter != null) {
-              InplaceIntroduceParameterPopup.super.saveSettings(parameter);
-            }
+            // the parameter is there once the refactoring is over
+            processor.runAsync().thenAccept(changed -> {
+              normalizeParameterIdxAccordingToRemovedParams(parametersToRemove);
+              PsiParameter parameter = getParameter();
+              if (parameter != null) {
+                InplaceIntroduceParameterPopup.super.saveSettings(parameter);
+              }
+            });
           }
         };
         if (ApplicationManager.getApplication().isUnitTestMode()) {

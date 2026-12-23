@@ -35,8 +35,7 @@ import consulo.localize.LocalizeValue;
 import consulo.platform.base.localize.CommonLocalize;
 import consulo.project.DumbService;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.Messages;
+import consulo.ui.MessageBoxes;
 import consulo.usage.NonCodeUsageInfo;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
@@ -116,9 +115,8 @@ public class MoveDirectoryWithClassesProcessor extends BaseRefactoringProcessor 
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         for (PsiFile psiFile : myFilesToMove.keySet()) {
             try {
                 myFilesToMove.get(psiFile).checkMove(psiFile);
@@ -130,7 +128,6 @@ public class MoveDirectoryWithClassesProcessor extends BaseRefactoringProcessor 
         for (MoveDirectoryWithClassesHelper helper : MoveDirectoryWithClassesHelper.findAll()) {
             helper.preprocessUsages(myProject, myFilesToMove.keySet(), refUsages.get(), myTargetDirectory, conflicts);
         }
-        return showConflicts(conflicts, refUsages.get());
     }
 
     @Override
@@ -153,7 +150,11 @@ public class MoveDirectoryWithClassesProcessor extends BaseRefactoringProcessor 
             DumbService.getInstance(myProject).completeJustSubmittedTasks();
         }
         catch (IncorrectOperationException e) {
-            Messages.showErrorDialog(myProject, e.getMessage(), CommonLocalize.titleError().get());
+            runAfterRefactoring(
+                () -> MessageBoxes.okError(LocalizeValue.ofNullable(e.getMessage()))
+                    .title(CommonLocalize.titleError())
+                    .showAsync(myProject)
+            );
             return;
         }
         try {
@@ -195,7 +196,7 @@ public class MoveDirectoryWithClassesProcessor extends BaseRefactoringProcessor 
         }
         catch (IncorrectOperationException e) {
             myNonCodeUsages = new NonCodeUsageInfo[0];
-            RefactoringUIUtil.processIncorrectOperation(myProject, e);
+            runAfterRefactoring(() -> RefactoringUIUtil.processIncorrectOperation(myProject, e));
         }
     }
 
@@ -213,8 +214,9 @@ public class MoveDirectoryWithClassesProcessor extends BaseRefactoringProcessor 
             return; //refactoring was aborted
         }
         RenameUtil.renameNonCodeUsages(myProject, myNonCodeUsages);
-        if (myMoveCallback != null) {
-            myMoveCallback.refactoringCompleted();
+        MoveCallback moveCallback = myMoveCallback;
+        if (moveCallback != null) {
+            runAfterRefactoring(moveCallback::refactoringCompleted);
         }
     }
 

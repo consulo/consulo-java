@@ -23,7 +23,6 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.Application;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import consulo.language.psi.*;
@@ -38,18 +37,20 @@ import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewContentManager;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.ContainerUtil;
+import consulo.util.collection.MultiMap;
 import consulo.util.collection.SmartList;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.function.Functions;
 import consulo.util.lang.ref.SimpleReference;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 import static consulo.util.lang.ObjectUtil.assertNotNull;
 
 public class TypeMigrationProcessor extends BaseRefactoringProcessor {
-    public volatile static boolean ourSkipFailedConversionInTestMode;
     private final static int MAX_ROOT_IN_PREVIEW_PRESENTATION = 3;
 
     private PsiElement[] myRoots;
@@ -57,6 +58,7 @@ public class TypeMigrationProcessor extends BaseRefactoringProcessor {
     private final boolean myAllowDependentRoots;
     private final TypeMigrationRules myRules;
     private TypeMigrationLabeler myLabeler;
+    private LocalizeValue @Nullable [] myFailedConversionsReport;
 
     public TypeMigrationProcessor(
         Project project,
@@ -122,7 +124,10 @@ public class TypeMigrationProcessor extends BaseRefactoringProcessor {
                 public void performRefactoring(UsageInfo[] usages) {
                     super.performRefactoring(usages);
                     if (editor != null) {
-                        Application.get().invokeLater(() -> {
+                        runAfterRefactoring(() -> {
+                            if (editor.isDisposed()) {
+                                return;
+                            }
                             List<PsiElement> result = new ArrayList<>();
                             for (UsageInfo usage : usages) {
                                 PsiElement element = usage.getElement();
@@ -167,28 +172,35 @@ public class TypeMigrationProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        myFailedConversionsReport = hasFailedConversions() ? myLabeler.getFailedConversionsReport() : null;
+    }
+
+    @Override
     @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        if (hasFailedConversions()) {
-            if (myProject.getApplication().isUnitTestMode()) {
-                if (ourSkipFailedConversionInTestMode) {
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
+        LocalizeValue[] failedConversionsReport = myFailedConversionsReport;
+        if (failedConversionsReport != null) {
+            FailedConversionsDialog dialog = new FailedConversionsDialog(failedConversionsReport, myProject);
+            return continueOnUI(dialog.showAndGetOk(), ok -> {
+                if (!Boolean.TRUE.equals(ok)) {
+                    int exitCode = dialog.getExitCode();
                     prepareSuccessful();
-                    return true;
+                    if (exitCode == FailedConversionsDialog.VIEW_USAGES_EXIT_CODE) {
+                        previewRefactoring(refUsages.get());
+                    }
+                    return CompletableFuture.completedFuture(Boolean.FALSE);
                 }
-                throw new BaseRefactoringProcessor.ConflictsInTestsException(Arrays.asList(myLabeler.getFailedConversionsReport()));
-            }
-            FailedConversionsDialog dialog = new FailedConversionsDialog(myLabeler.getFailedConversionsReport(), myProject);
-            if (!dialog.showAndGet()) {
-                int exitCode = dialog.getExitCode();
                 prepareSuccessful();
-                if (exitCode == FailedConversionsDialog.VIEW_USAGES_EXIT_CODE) {
-                    previewRefactoring(refUsages.get());
-                }
-                return false;
-            }
+                return CompletableFuture.completedFuture(Boolean.TRUE);
+            });
         }
         prepareSuccessful();
-        return true;
+        return CompletableFuture.completedFuture(Boolean.TRUE);
     }
 
     public boolean hasFailedConversions() {

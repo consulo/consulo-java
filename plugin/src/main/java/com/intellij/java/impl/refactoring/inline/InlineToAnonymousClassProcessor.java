@@ -32,7 +32,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
@@ -139,13 +138,9 @@ public class InlineToAnonymousClassProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = getConflicts(refUsages.get());
-        if (!conflicts.isEmpty()) {
-            return showConflicts(conflicts, refUsages.get());
-        }
-        return super.preprocessUsages(refUsages);
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        conflicts.putAllValues(getConflicts(refUsages.get()));
     }
 
     @RequiredReadAction

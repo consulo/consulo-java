@@ -153,7 +153,7 @@ public abstract class ExtractSuperBaseProcessor extends TurnRefsToSuperProcessor
                 }
             }
             catch (IncorrectOperationException e) {
-                RefactoringUIUtil.processIncorrectOperation(myProject, e);
+                runAfterRefactoring(() -> RefactoringUIUtil.processIncorrectOperation(myProject, e));
             }
             for (UsageInfo usage : usages) {
                 if (usage instanceof BindToOldUsageInfo) {

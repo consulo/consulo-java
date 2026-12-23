@@ -76,6 +76,7 @@ import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class InlineMethodProcessor extends BaseRefactoringProcessor {
     private static final Logger LOG = Logger.getInstance(InlineMethodProcessor.class);
@@ -204,14 +205,22 @@ public class InlineMethodProcessor extends BaseRefactoringProcessor {
 
     @Override
     @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
         if (!myInlineThisOnly && checkReadOnly()) {
             if (!CommonRefactoringUtil.checkReadOnlyStatus(myProject, myMethod)) {
-                return false;
+                return CompletableFuture.completedFuture(Boolean.FALSE);
             }
         }
+        return super.preprocessUsagesAsync(refUsages, conflicts);
+    }
+
+    @Override
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usagesIn = refUsages.get();
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
 
         if (!myInlineThisOnly) {
             PsiMethod[] superMethods = myMethod.findSuperMethods();
@@ -296,8 +305,6 @@ public class InlineMethodProcessor extends BaseRefactoringProcessor {
         addInaccessibleMemberConflicts(myMethod, usagesIn, new ReferencedElementsCollector(), conflicts);
 
         addInaccessibleSuperCallsConflicts(usagesIn, conflicts);
-
-        return showConflicts(conflicts, usagesIn);
     }
 
     private static void processSideEffectsInMethodReferenceQualifier(
@@ -444,28 +451,30 @@ public class InlineMethodProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> execute(UsageInfo[] usages) {
+        Editor editor = myEditor;
+        if (editor != null && !editor.isDisposed()) {
+            // the caret goes back to where it was once the method is inlined
+            LogicalPosition position = editor.getCaretModel().getLogicalPosition();
+            runAfterRefactoring(() -> {
+                if (!editor.isDisposed()) {
+                    editor.getCaretModel().moveToLogicalPosition(position);
+                }
+            });
+        }
+        return super.execute(usages);
+    }
+
+    @Override
     @RequiredWriteAction
     protected void performRefactoring(UsageInfo[] usages) {
-        int col = -1;
-        int line = -1;
-        if (myEditor != null) {
-            col = myEditor.getCaretModel().getLogicalPosition().column;
-            line = myEditor.getCaretModel().getLogicalPosition().line;
-            LogicalPosition pos = new LogicalPosition(0, 0);
-            myEditor.getCaretModel().moveToLogicalPosition(pos);
-        }
-
         LocalHistoryAction a = LocalHistory.getInstance().startAction(getCommandName());
         try {
             doRefactoring(usages);
         }
         finally {
             a.finish();
-        }
-
-        if (myEditor != null) {
-            LogicalPosition pos = new LogicalPosition(line, col);
-            myEditor.getCaretModel().moveToLogicalPosition(pos);
         }
     }
 

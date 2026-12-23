@@ -25,7 +25,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.Application;
 import consulo.application.progress.ProgressManager;
 import consulo.application.util.query.Query;
 import consulo.language.Language;
@@ -44,6 +43,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.virtualFileSystem.VirtualFile;
@@ -145,10 +145,10 @@ public class PullUpProcessor extends BaseRefactoringProcessor implements PullUpD
             PullUpHelper<MemberInfo> processor = getProcessor(element);
             processor.updateUsage(element);
         }
-        Application application = myProject.getApplication();
-        application.invokeLater(this::processMethodsDuplicates, application.getNoneModalityState(), myProject.getDisposed());
+        runAfterRefactoring(this::processMethodsDuplicates);
     }
 
+    @RequiredUIAccess
     private void processMethodsDuplicates() {
         ProgressManager.getInstance().runProcessWithProgressSynchronously(
             () -> myProject.getApplication().runReadAction(() -> {

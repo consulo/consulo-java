@@ -32,22 +32,26 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.MessageBoxes;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.Messages;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.usage.UsageViewUtil;
+import consulo.util.collection.MultiMap;
 import consulo.util.lang.ref.SimpleReference;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class TurnRefsToSuperProcessor extends TurnRefsToSuperProcessorBase {
     private static final Logger LOG = Logger.getInstance(TurnRefsToSuperProcessor.class);
 
     private PsiClass mySuper;
+    private @Nullable LocalizeValue myNoUsagesMessage;
 
     @RequiredReadAction
     public TurnRefsToSuperProcessor(
@@ -99,15 +103,29 @@ public class TurnRefsToSuperProcessor extends TurnRefsToSuperProcessorBase {
     }
 
     @Override
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        myNoUsagesMessage = refUsages.get().length == 0
+            ? RefactoringLocalize.noUsagesCanBeReplaced(myClass.getQualifiedName(), mySuper.getQualifiedName())
+            : null;
+        super.collectConflicts(refUsages, conflicts);
+    }
+
+    @Override
     @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        if (!myProject.getApplication().isUnitTestMode() && refUsages.get().length == 0) {
-            LocalizeValue message = RefactoringLocalize.noUsagesCanBeReplaced(myClass.getQualifiedName(), mySuper.getQualifiedName());
-            Messages.showInfoMessage(myProject, message.get(), TurnRefsToSuperHandler.REFACTORING_NAME.get());
-            return false;
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
+        LocalizeValue noUsagesMessage = myNoUsagesMessage;
+        if (!myProject.getApplication().isUnitTestMode() && noUsagesMessage != null) {
+            MessageBoxes.okInfo(noUsagesMessage)
+                .title(TurnRefsToSuperHandler.REFACTORING_NAME)
+                .showAsync(myProject);
+            return CompletableFuture.completedFuture(Boolean.FALSE);
         }
 
-        return super.preprocessUsages(refUsages);
+        return super.preprocessUsagesAsync(refUsages, conflicts);
     }
 
     @Override

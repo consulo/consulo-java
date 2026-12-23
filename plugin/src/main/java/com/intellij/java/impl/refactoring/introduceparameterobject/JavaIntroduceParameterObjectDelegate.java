@@ -345,7 +345,8 @@ public final class JavaIntroduceParameterObjectDelegate
       if (!classDescriptor.isCreateInnerClass() && !classDescriptor.isUseExistingClass()) {
         final PsiFile containingFile = method.getContainingFile();
         final PsiDirectory containingDirectory = containingFile.getContainingDirectory();
-        PsiDirectory directory = moveDestination.getTargetDirectory(containingDirectory);
+        // collected in a background read action: a directory which is not there yet holds no such file either
+        PsiDirectory directory = moveDestination.getTargetIfExists(containingDirectory);
         if (directory != null) {
           PsiFile file = directory.findFile(classDescriptor.getClassName() + ".java");
           if (file != null) {

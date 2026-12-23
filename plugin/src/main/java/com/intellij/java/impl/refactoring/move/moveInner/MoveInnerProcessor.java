@@ -46,7 +46,6 @@ import consulo.logging.Logger;
 import consulo.navigation.OpenFileDescriptor;
 import consulo.navigation.OpenFileDescriptorFactory;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.NonCodeUsageInfo;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
@@ -198,7 +197,7 @@ public class MoveInnerProcessor extends BaseRefactoringProcessor {
                 newClass = handler.copyClass(moveInnerOptions);
             }
             catch (IncorrectOperationException e) {
-                RefactoringUIUtil.processIncorrectOperation(myProject, e);
+                runAfterRefactoring(() -> RefactoringUIUtil.processIncorrectOperation(myProject, e));
                 return;
             }
 
@@ -291,10 +290,11 @@ public class MoveInnerProcessor extends BaseRefactoringProcessor {
                 .builder(targetFile.getVirtualFile())
                 .offset(newClass.getTextOffset())
                 .build();
-            FileEditorManager.getInstance(myProject).openTextEditorAsync(descriptor, true);
+            runAfterRefactoring(() -> FileEditorManager.getInstance(myProject).openTextEditorAsync(descriptor, true));
 
-            if (myMoveCallback != null) {
-                myMoveCallback.refactoringCompleted();
+            MoveCallback moveCallback = myMoveCallback;
+            if (moveCallback != null) {
+                runAfterRefactoring(moveCallback::refactoringCompleted);
             }
             elementListener.elementMoved(newClass);
 
@@ -334,10 +334,9 @@ public class MoveInnerProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        final MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-        final Map<PsiElement, Set<PsiElement>> reported = new HashMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        Map<PsiElement, Set<PsiElement>> reported = new HashMap<>();
         class Visitor extends JavaRecursiveElementWalkingVisitor {
             @Override
             @RequiredReadAction
@@ -373,8 +372,6 @@ public class MoveInnerProcessor extends BaseRefactoringProcessor {
                 }
             }
         });
-
-        return showConflicts(conflicts, refUsages.get());
     }
 
     private static void registerConflict(

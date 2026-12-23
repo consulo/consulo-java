@@ -106,7 +106,7 @@ public class InlineSuperCallUsageInfo extends FixableUsageInfo {
                     },
                     conflicts
                 );
-                if (InlineMethodProcessor.checkBadReturns(superConstructor) && !InlineUtil.allUsagesAreTailCalls(superConstructor)) {
+                if (InlineMethodProcessor.checkBadReturns(superConstructor) && !InlineUtil.allUsagesAreTailCallsInReadAction(superConstructor)) {
                     conflicts.putValue(
                         superConstructor,
                         LocalizeValue.localizeTODO(StringUtil.capitalize(

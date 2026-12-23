@@ -33,7 +33,6 @@ import consulo.localHistory.LocalHistoryAction;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.ArrayUtil;
@@ -74,10 +73,8 @@ public class ChangeClassSignatureProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         PsiTypeParameter[] parameters = myClass.getTypeParameters();
         Map<String, TypeParameterInfo> infos = new HashMap<>();
         for (TypeParameterInfo info : myNewSignature) {
@@ -93,7 +90,6 @@ public class ChangeClassSignatureProcessor extends BaseRefactoringProcessor {
             }
             infos.put(newName, info);
         }
-        return showConflicts(conflicts, refUsages.get());
     }
 
     @Override

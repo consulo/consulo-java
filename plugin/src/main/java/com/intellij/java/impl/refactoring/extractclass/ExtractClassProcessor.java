@@ -64,6 +64,7 @@ import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class ExtractClassProcessor extends FixableUsagesRefactoringProcessor {
     private static final Logger logger = Logger.getInstance("com.siyeh.rpp.extractclass.ExtractClassProcessor");
@@ -170,12 +171,15 @@ public class ExtractClassProcessor extends FixableUsagesRefactoringProcessor {
         return myClass;
     }
 
+    /**
+     * The conflicts, while the class the constructor created for the search is still there: a class of the chosen name
+     * which is not that one already exists.
+     */
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         myExtractEnumProcessor.findEnumConstantConflicts(refUsages);
-        if (!DestinationFolderComboBox.isAccessible(
+        if (myClass.isValid() && !DestinationFolderComboBox.isAccessible(
             myProject,
             sourceClass.getContainingFile().getVirtualFile(),
             myClass.getContainingFile().getContainingDirectory().getVirtualFile()
@@ -185,18 +189,20 @@ public class ExtractClassProcessor extends FixableUsagesRefactoringProcessor {
                 LocalizeValue.localizeTODO("Extracted class won't be accessible in " + RefactoringUIUtil.getDescription(sourceClass, true))
             );
         }
-        Application.get().runWriteAction(myClass::delete);
         Project project = sourceClass.getProject();
         GlobalSearchScope scope = GlobalSearchScope.allScope(project);
-        PsiClass existingClass =
-            JavaPsiFacade.getInstance(project).findClass(StringUtil.getQualifiedName(newPackageName, newClassName), scope);
-        if (existingClass != null) {
-            conflicts.putValue(
-                existingClass,
-                RefactoringLocalize.cannotPerformRefactoringWithReason(
-                    JavaRefactoringLocalize.thereAlreadyExistsAClassWithTheChosenName()
-                )
-            );
+        PsiClass[] sameNameClasses =
+            JavaPsiFacade.getInstance(project).findClasses(StringUtil.getQualifiedName(newPackageName, newClassName), scope);
+        for (PsiClass existingClass : sameNameClasses) {
+            if (!PsiManager.getInstance(project).areElementsEquivalent(existingClass, myClass)) {
+                conflicts.putValue(
+                    existingClass,
+                    RefactoringLocalize.cannotPerformRefactoringWithReason(
+                        JavaRefactoringLocalize.thereAlreadyExistsAClassWithTheChosenName()
+                    )
+                );
+                break;
+            }
         }
 
         if (!myGenerateAccessors) {
@@ -217,7 +223,21 @@ public class ExtractClassProcessor extends FixableUsagesRefactoringProcessor {
             }
         }
         checkConflicts(refUsages, conflicts);
-        return showConflicts(conflicts, refUsages.get());
+    }
+
+    /**
+     * Deletes the class the constructor created for the search, whatever the answer: the refactoring creates it again.
+     */
+    @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
+        if (myClass.isValid()) {
+            Application.get().runWriteAction(myClass::delete);
+        }
+        return super.preprocessUsagesAsync(refUsages, conflicts);
     }
 
 

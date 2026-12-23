@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightControlFlowUtil;
 import com.intellij.java.impl.refactoring.changeSignature.ChangeSignatureProcessor;
 import com.intellij.java.impl.refactoring.changeSignature.OverriderUsageInfo;
@@ -18,6 +17,7 @@ import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.document.util.TextRange;
@@ -36,6 +36,9 @@ import consulo.logging.Logger;
 import consulo.navigation.OpenFileDescriptor;
 import consulo.navigation.OpenFileDescriptorFactory;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.undoRedo.CommandProcessor;
 import consulo.usage.UsageInfo;
 import consulo.util.lang.Comparing;
 import org.jspecify.annotations.Nullable;
@@ -43,6 +46,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
     private static final Logger LOG = Logger.getInstance("#com.intellij.codeInsight.daemon.impl.quickfix.MethodReturnBooleanFix");
@@ -117,14 +121,35 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
             }
         }
 
-        List<PsiMethod> affectedMethods = changeReturnType(myMethod, myReturnType);
+        // the return statements are added once the signatures are changed, in a command of their own
+        changeReturnType(myMethod, myReturnType).whenComplete((affectedMethods, error) -> {
+            if (error != null || project.isDisposed() || !myMethod.isValid() || !file.isValid()) {
+                return;
+            }
+            CommandProcessor.getInstance().newCommand()
+                .project(project)
+                .name(getText())
+                .run(() -> addReturnStatements(project, file, editor, myMethod, myReturnType, affectedMethods));
+        });
+    }
 
+    private static void addReturnStatements(
+        Project project,
+        PsiFile file,
+        @Nullable Editor editor,
+        PsiMethod myMethod,
+        PsiType myReturnType,
+        List<PsiMethod> affectedMethods
+    ) {
         PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
         PsiReturnStatement statementToSelect = null;
         if (!PsiType.VOID.equals(myReturnType)) {
             ReturnStatementAdder adder = new ReturnStatementAdder(factory, myReturnType);
 
             for (PsiMethod affectedMethod : affectedMethods) {
+                if (!affectedMethod.isValid()) {
+                    continue;
+                }
                 PsiReturnStatement statement = adder.addReturnForMethod(file, affectedMethod);
                 if (statement != null && affectedMethod == myMethod) {
                     statementToSelect = statement;
@@ -135,7 +160,7 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
         if (statementToSelect != null) {
             PsiFile containingFile = myMethod.getContainingFile();
             if (containingFile == file) {
-                if (editor != null) {
+                if (editor != null && !editor.isDisposed()) {
                     selectReturnValueInEditor(statementToSelect, editor);
                 }
             }
@@ -223,27 +248,39 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
         return new PsiMethod[]{method};
     }
 
-    private List<PsiMethod> changeReturnType(PsiMethod method, PsiType returnType) {
+    /**
+     * Changes the signatures of the roots one after another.
+     *
+     * @return completes on the UI thread with the changed methods, once the last refactoring is over
+     */
+    @RequiredUIAccess
+    private CompletableFuture<List<PsiMethod>> changeReturnType(PsiMethod method, PsiType returnType) {
         PsiMethod[] methods = getChangeRoots(method, returnType);
 
         MethodSignatureChangeVisitor methodSignatureChangeVisitor = new MethodSignatureChangeVisitor();
+        CompletableFuture<?> changed = CompletableFuture.completedFuture(null);
         for (PsiMethod targetMethod : methods) {
-            methodSignatureChangeVisitor.addBase(targetMethod);
-            ChangeSignatureProcessor processor = new UsagesAwareChangeSignatureProcessor(
-                method.getProject(),
-                targetMethod,
-                false,
-                null,
-                myName,
-                returnType,
-                RemoveUnusedParameterFix
-                    .getNewParametersInfo(targetMethod, null),
-                methodSignatureChangeVisitor
-            );
-            processor.run();
+            changed = changed.thenCompose(ignored -> {
+                if (!targetMethod.isValid()) {
+                    return CompletableFuture.completedFuture(Boolean.FALSE);
+                }
+                methodSignatureChangeVisitor.addBase(targetMethod);
+                ChangeSignatureProcessor processor = new UsagesAwareChangeSignatureProcessor(
+                    method.getProject(),
+                    targetMethod,
+                    false,
+                    null,
+                    myName,
+                    returnType,
+                    RemoveUnusedParameterFix
+                        .getNewParametersInfo(targetMethod, null),
+                    methodSignatureChangeVisitor
+                );
+                return processor.runAsync();
+            });
         }
 
-        return methodSignatureChangeVisitor.getAffectedMethods();
+        return changed.thenApply(ignored -> methodSignatureChangeVisitor.getAffectedMethods());
     }
 
     private static class MethodSignatureChangeVisitor implements UsageVisitor {
@@ -306,6 +343,7 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
         }
 
         @Override
+        @RequiredReadAction
         protected void preprocessCovariantOverriders(List<UsageInfo> covariantOverriderInfos) {
             myUsageVisitor.preprocessCovariantOverriders(covariantOverriderInfos);
         }

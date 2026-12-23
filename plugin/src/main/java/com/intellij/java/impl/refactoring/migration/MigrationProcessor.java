@@ -30,16 +30,18 @@ import consulo.localHistory.LocalHistory;
 import consulo.localHistory.LocalHistoryAction;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.MessageBoxes;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.Messages;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
+import consulo.util.collection.MultiMap;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author ven
@@ -131,17 +133,19 @@ public class MigrationProcessor extends BaseRefactoringProcessor {
 
     @Override
     @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
         if (refUsages.get().length == 0) {
-            Messages.showInfoMessage(
-                myProject,
-                RefactoringLocalize.migrationNoUsagesFoundInTheProject().get(),
-                RefactoringLocalize.migrationTitle().get()
-            );
-            return false;
+            MessageBoxes.okInfo(RefactoringLocalize.migrationNoUsagesFoundInTheProject())
+                .title(RefactoringLocalize.migrationTitle())
+                .showAsync(myProject);
+            return CompletableFuture.completedFuture(Boolean.FALSE);
         }
         setPreviewUsages(true);
-        return true;
+        prepareSuccessful();
+        return CompletableFuture.completedFuture(Boolean.TRUE);
     }
 
     @Override

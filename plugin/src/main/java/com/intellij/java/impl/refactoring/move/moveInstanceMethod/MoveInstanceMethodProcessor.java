@@ -52,6 +52,7 @@ import consulo.util.lang.Comparing;
 import consulo.util.lang.ref.SimpleReference;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author ven
@@ -98,10 +99,9 @@ public class MoveInstanceMethodProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usages = refUsages.get();
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
         Set<PsiMember> members = new HashSet<>();
         members.add(myMethod);
         if (myTargetVariable instanceof PsiField field) {
@@ -154,8 +154,6 @@ public class MoveInstanceMethodProcessor extends BaseRefactoringProcessor {
         }
         catch (IncorrectOperationException ignore) {
         }
-
-        return showConflicts(conflicts, usages);
     }
 
     @Override
@@ -243,12 +241,18 @@ public class MoveInstanceMethodProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> execute(UsageInfo[] usages) {
+        // the conflicts dialog refactors without the writable check of the base
+        if (!CommonRefactoringUtil.checkReadOnlyStatus(myProject, myTargetClass)) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
+        }
+        return super.execute(usages);
+    }
+
+    @Override
     @RequiredWriteAction
     protected void performRefactoring(UsageInfo[] usages) {
-        if (!CommonRefactoringUtil.checkReadOnlyStatus(myProject, myTargetClass)) {
-            return;
-        }
-
         PsiMethod patternMethod = createMethodToAdd();
         List<PsiReference> docRefs = new ArrayList<>();
         for (UsageInfo usage : usages) {

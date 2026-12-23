@@ -225,10 +225,9 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usages = refUsages.get();
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
         List<UsageInfo> filteredUsages = new ArrayList<>();
         for (UsageInfo usage : usages) {
             if (usage instanceof ConflictsUsageInfo info) {
@@ -241,7 +240,6 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
         }
 
         refUsages.set(filteredUsages.toArray(new UsageInfo[filteredUsages.size()]));
-        return showConflicts(conflicts, usages);
     }
 
     private boolean isInsideMoved(PsiElement place) {
@@ -455,6 +453,7 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
+    @RequiredReadAction
     protected boolean isPreviewUsages(UsageInfo[] usages) {
         return UsageViewUtil.hasNonCodeUsages(usages) || super.isPreviewUsages(usages);
     }
@@ -529,7 +528,7 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
         }
         catch (IncorrectOperationException e) {
             myNonCodeUsages = new NonCodeUsageInfo[0];
-            RefactoringUIUtil.processIncorrectOperation(myProject, e);
+            runAfterRefactoring(() -> RefactoringUIUtil.processIncorrectOperation(myProject, e));
         }
     }
 
@@ -537,11 +536,14 @@ public class MoveClassesOrPackagesProcessor extends BaseRefactoringProcessor {
     @RequiredWriteAction
     protected void performPsiSpoilingRefactoring() {
         RenameUtil.renameNonCodeUsages(myProject, myNonCodeUsages);
-        if (myMoveCallback != null) {
-            if (myMoveCallback instanceof MoveClassesOrPackagesCallback moveClassesOrPackagesCallback) {
-                moveClassesOrPackagesCallback.classesOrPackagesMoved(myMoveDestination);
-            }
-            myMoveCallback.refactoringCompleted();
+        MoveCallback moveCallback = myMoveCallback;
+        if (moveCallback != null) {
+            runAfterRefactoring(() -> {
+                if (moveCallback instanceof MoveClassesOrPackagesCallback moveClassesOrPackagesCallback) {
+                    moveClassesOrPackagesCallback.classesOrPackagesMoved(myMoveDestination);
+                }
+                moveCallback.refactoringCompleted();
+            });
         }
     }
 

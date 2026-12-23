@@ -38,7 +38,6 @@ import consulo.ide.impl.find.PsiElement2UsageTargetAdapter;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.findUsage.DescriptiveNameUtil;
@@ -57,6 +56,7 @@ import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author dsl
@@ -85,6 +85,8 @@ public class InheritanceToDelegationProcessor extends BaseRefactoringProcessor {
     private Set<PsiClass> myClassInheritors;
     private Set<PsiMethod> myAbstractDelegatedMethods;
     private final Map<PsiClass, PsiSubstitutor> mySuperClassesToSubstitutors = new HashMap<>();
+    // the instances upcasted to Object, shown in a usage view once the conflicts are answered
+    private Usage @Nullable [] myObjectUpcastedUsages;
 
     public InheritanceToDelegationProcessor(
         Project project,
@@ -186,15 +188,18 @@ public class InheritanceToDelegationProcessor extends BaseRefactoringProcessor {
         return FieldAccessibility.INVISIBLE;
     }
 
+    /**
+     * The conflicts, when the refactoring is started from its dialog, and the usages the refactoring changes.
+     */
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        myObjectUpcastedUsages = null;
         UsageInfo[] usagesIn = refUsages.get();
         List<UsageInfo> oldUsages = new ArrayList<>();
         addAll(oldUsages, usagesIn);
         ObjectUpcastedUsageInfo[] objectUpcastedUsageInfos = objectUpcastedUsages(usagesIn);
         if (myPrepareSuccessfulSwingThreadCallback != null) {
-            MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
             if (objectUpcastedUsageInfos.length > 0) {
                 LocalizeValue message = RefactoringLocalize.instancesOf0UpcastedTo1WereFound(
                     RefactoringUIUtil.getDescription(myClass, true),
@@ -202,28 +207,33 @@ public class InheritanceToDelegationProcessor extends BaseRefactoringProcessor {
                 );
 
                 conflicts.putValue(myClass, message);
+                // shown after the conflicts are answered
+                myObjectUpcastedUsages = UsageInfoToUsageConverter.convert(
+                    new UsageInfoToUsageConverter.TargetElementsDescriptor(myClass),
+                    objectUpcastedUsageInfos
+                );
             }
 
             analyzeConflicts(usagesIn, conflicts);
-            if (!conflicts.isEmpty()) {
-                ConflictsDialogDescriptor conflictsDialog = prepareConflictsDialog(conflicts, usagesIn);
-                if (!Boolean.TRUE.equals(conflictsDialog.showAsync().getNow(Boolean.FALSE))) {
-                    if (conflictsDialog.isShowConflicts()) {
-                        prepareSuccessful();
-                    }
-                    return false;
-                }
-            }
-
-            if (objectUpcastedUsageInfos.length > 0) {
-                showObjectUpcastedUsageView(objectUpcastedUsageInfos);
-                setPreviewUsages(true);
-            }
         }
         List<UsageInfo> filteredUsages = filterUsages(oldUsages);
         refUsages.set(filteredUsages.toArray(new UsageInfo[filteredUsages.size()]));
-        prepareSuccessful();
-        return true;
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
+        return continueOnUI(showConflictsAsync(conflicts, refUsages.get()), proceed -> {
+            Usage[] objectUpcastedUsages = myObjectUpcastedUsages;
+            if (proceed && objectUpcastedUsages != null) {
+                showObjectUpcastedUsageView(objectUpcastedUsages);
+                setPreviewUsages(true);
+            }
+            return CompletableFuture.completedFuture(proceed);
+        });
     }
 
     @RequiredReadAction
@@ -871,7 +881,8 @@ public class InheritanceToDelegationProcessor extends BaseRefactoringProcessor {
     }
 
     @RequiredReadAction
-    private void showObjectUpcastedUsageView(ObjectUpcastedUsageInfo[] usages) {
+    @RequiredUIAccess
+    private void showObjectUpcastedUsageView(Usage[] usages) {
         UsageViewPresentation presentation = new UsageViewPresentation();
         presentation.setTargetsNodeText(RefactoringLocalize.replacingInheritanceWithDelegation());
         presentation.setCodeUsagesString(RefactoringLocalize.instancesCastedToJavaLangObject());
@@ -882,7 +893,7 @@ public class InheritanceToDelegationProcessor extends BaseRefactoringProcessor {
         UsageViewManager manager = UsageViewManager.getInstance(myProject);
         manager.showUsages(
             new UsageTarget[]{new PsiElement2UsageTargetAdapter(myClass)},
-            UsageInfoToUsageConverter.convert(new UsageInfoToUsageConverter.TargetElementsDescriptor(myClass), usages),
+            usages,
             presentation
         );
     }

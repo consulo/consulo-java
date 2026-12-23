@@ -34,7 +34,6 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.progress.ProgressManager;
 import consulo.ide.impl.idea.ide.util.DirectoryChooser;
-import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.move.MoveCallback;
 import consulo.language.editor.refactoring.rename.DirectoryAsPackageRenameHandlerBase;
@@ -405,9 +404,6 @@ public class MoveClassesOrPackagesImpl {
         if (conflicts.isEmpty()) {
             rearrangeDirectories(project, directories, selectedTarget);
             return;
-        }
-        if (project.getApplication().isUnitTestMode()) {
-            throw new BaseRefactoringProcessor.ConflictsInTestsException(conflicts.values());
         }
         new ConflictsDialogDescriptor(project, conflicts).showAsync().whenComplete((ok, error) -> {
             if (Boolean.TRUE.equals(ok)) {

@@ -41,7 +41,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.module.Module;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
@@ -316,9 +315,8 @@ public class ReplaceConstructorWithBuilderProcessor extends FixableUsagesRefacto
 
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         JavaPsiFacade psiFacade = JavaPsiFacade.getInstance(myProject);
         PsiClass builderClass =
             psiFacade.findClass(StringUtil.getQualifiedName(myPackageName, myClassName), GlobalSearchScope.projectScope(myProject));
@@ -339,8 +337,6 @@ public class ReplaceConstructorWithBuilderProcessor extends FixableUsagesRefacto
         if (commonConstructor == null) {
             conflicts.putValue(null, LocalizeValue.localizeTODO("Found constructors are not reducible to simple chain"));
         }
-
-        return showConflicts(conflicts, refUsages.get());
     }
 
     @Override

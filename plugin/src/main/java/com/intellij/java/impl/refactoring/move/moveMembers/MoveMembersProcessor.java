@@ -48,6 +48,7 @@ import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author Jeka
@@ -257,14 +258,21 @@ public class MoveMembersProcessor extends BaseRefactoringProcessor {
             }
 
             myMembersToMove.clear();
-            if (myMoveCallback != null) {
-                myMoveCallback.refactoringCompleted();
+            MoveCallback moveCallback = myMoveCallback;
+            if (moveCallback != null) {
+                runAfterRefactoring(moveCallback::refactoringCompleted);
             }
 
             if (myOpenInEditor && !movedMembers.isEmpty()) {
                 PsiMember item = ContainerUtil.getFirstItem(movedMembers.values());
                 if (item != null) {
-                    EditorHelper.openInEditorAsync(item);
+                    SmartPsiElementPointer<PsiMember> itemPointer = SmartPointerManager.createPointer(item);
+                    runAfterRefactoring(() -> {
+                        PsiMember movedItem = itemPointer.getElement();
+                        if (movedItem != null) {
+                            EditorHelper.openInEditorAsync(movedItem);
+                        }
+                    });
                 }
             }
         }
@@ -301,9 +309,8 @@ public class MoveMembersProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usages = refUsages.get();
 
         String newVisibility = myNewVisibility;
@@ -332,8 +339,6 @@ public class MoveMembersProcessor extends BaseRefactoringProcessor {
         analyzeConflictsOnMembers(myMembersToMove, newVisibility, myTargetClass, modifierListCopies, conflicts);
 
         RefactoringConflictsUtil.analyzeModuleConflicts(myProject, myMembersToMove, usages, myTargetClass, conflicts);
-
-        return showConflicts(conflicts, usages);
     }
 
     @RequiredReadAction
@@ -389,13 +394,13 @@ public class MoveMembersProcessor extends BaseRefactoringProcessor {
 
     @Override
     @RequiredUIAccess
-    public void doRun() {
+    protected CompletableFuture<Boolean> doRunAsync() {
         if (myMembersToMove.isEmpty()) {
             LocalizeValue message = RefactoringLocalize.noMembersSelected();
             CommonRefactoringUtil.showErrorMessage(MoveMembersImpl.REFACTORING_NAME, message, HelpID.MOVE_MEMBERS, myProject);
-            return;
+            return CompletableFuture.completedFuture(Boolean.FALSE);
         }
-        super.doRun();
+        return super.doRunAsync();
     }
 
     public List<PsiElement> getMembers() {

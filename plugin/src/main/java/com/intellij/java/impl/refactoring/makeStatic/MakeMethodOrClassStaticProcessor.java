@@ -24,7 +24,6 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.findUsage.DescriptiveNameUtil;
@@ -37,7 +36,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.usage.UsageViewUtil;
@@ -72,45 +70,24 @@ public abstract class MakeMethodOrClassStaticProcessor<T extends PsiTypeParamete
         return new MakeMethodOrClassStaticViewDescriptor(myMember);
     }
 
+    /**
+     * The conflicts are asked about only when the refactoring is started from its dialog; the overriding methods are not
+     * changed, whatever the answer.
+     */
     @Override
-    @RequiredUIAccess
-    protected final boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected final void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usagesIn = refUsages.get();
         if (myPrepareSuccessfulSwingThreadCallback != null) {
-            MultiMap<PsiElement, LocalizeValue> conflicts = getConflictDescriptions(usagesIn);
-            if (conflicts.size() > 0) {
-                ConflictsDialogDescriptor conflictsDialog = prepareConflictsDialog(conflicts, refUsages.get());
-                if (!Boolean.TRUE.equals(conflictsDialog.showAsync().getNow(Boolean.FALSE))) {
-                    if (conflictsDialog.isShowConflicts()) {
-                        prepareSuccessful();
-                    }
-                    return false;
-                }
-            }
-            if (!mySettings.isChangeSignature()) {
-                refUsages.set(filterInternalUsages(usagesIn));
-            }
+            conflicts.putAllValues(getConflictDescriptions(usagesIn));
         }
         refUsages.set(filterOverriding(usagesIn));
-
-        prepareSuccessful();
-        return true;
     }
 
     private static UsageInfo[] filterOverriding(UsageInfo[] usages) {
         List<UsageInfo> result = new ArrayList<>();
         for (UsageInfo usage : usages) {
             if (!(usage instanceof OverridingMethodUsageInfo)) {
-                result.add(usage);
-            }
-        }
-        return result.toArray(new UsageInfo[result.size()]);
-    }
-
-    private static UsageInfo[] filterInternalUsages(UsageInfo[] usages) {
-        List<UsageInfo> result = new ArrayList<>();
-        for (UsageInfo usage : usages) {
-            if (!(usage instanceof InternalUsageInfo)) {
                 result.add(usage);
             }
         }

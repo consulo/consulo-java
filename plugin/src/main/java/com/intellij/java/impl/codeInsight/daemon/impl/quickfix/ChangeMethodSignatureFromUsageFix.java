@@ -42,7 +42,6 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.undoRedo.CommandProcessor;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.StringUtil;
@@ -298,19 +297,19 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
                     return changeAllUsages ? super.findUsages() : UsageInfo.EMPTY_ARRAY;
                 }
 
+                // the command of the refactoring already has its name: getCommandName()
                 @Override
                 @RequiredReadAction
                 protected void performRefactoring(UsageInfo[] usages) {
-                    CommandProcessor.getInstance().setCurrentCommandName(getCommandName());
                     super.performRefactoring(usages);
                     if (callback != null) {
                         callback.accept(Arrays.asList(newParametersInfo));
                     }
+                    LanguageUndoUtil.markPsiFileForUndo(file);
                 }
             };
-            processor.run();
-            application.runWriteAction(() -> LanguageUndoUtil.markPsiFileForUndo(file));
-            return CompletableFuture.completedFuture(Arrays.asList(newParametersInfo));
+            // the next change, if any, starts once this one is over
+            return processor.runAsync().handle((changed, error) -> error == null ? Arrays.asList(newParametersInfo) : null);
         }
         else {
             List<ParameterInfoImpl> parameterInfos = newParametersInfo != null

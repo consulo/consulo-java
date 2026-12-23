@@ -36,7 +36,6 @@ import consulo.language.psi.util.SymbolPresentationUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
@@ -84,9 +83,8 @@ public class RemoveMiddlemanProcessor extends FixableUsagesRefactoringProcessor 
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         for (MemberInfo memberInfo : myDelegateMethodInfos) {
             if (memberInfo.isChecked()
                 && memberInfo.isToAbstract()
@@ -100,7 +98,6 @@ public class RemoveMiddlemanProcessor extends FixableUsagesRefactoringProcessor 
                 );
             }
         }
-        return showConflicts(conflicts, refUsages.get());
     }
 
     @RequiredReadAction

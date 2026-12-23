@@ -40,7 +40,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.usage.UsageViewUtil;
@@ -55,6 +54,9 @@ public class EncapsulateFieldsProcessor extends BaseRefactoringProcessor {
     private PsiClass myClass;
     private final EncapsulateFieldsDescriptor myDescriptor;
     private final FieldDescriptor[] myFieldDescriptors;
+    // the descriptor may be the dialog: what the conflicts need is taken on the UI thread
+    private final boolean myToEncapsulateGet;
+    private final boolean myToEncapsulateSet;
 
     private Map<String, PsiMethod> myNameToGetter;
     private Map<String, PsiMethod> myNameToSetter;
@@ -64,6 +66,8 @@ public class EncapsulateFieldsProcessor extends BaseRefactoringProcessor {
         myDescriptor = descriptor;
         myFieldDescriptors = descriptor.getSelectedFields();
         myClass = descriptor.getTargetClass();
+        myToEncapsulateGet = descriptor.isToEncapsulateGet();
+        myToEncapsulateSet = descriptor.isToEncapsulateSet();
     }
 
     public static void setNewFieldVisibility(PsiField field, EncapsulateFieldsDescriptor descriptor) {
@@ -92,10 +96,8 @@ public class EncapsulateFieldsProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         checkExistingMethods(conflicts, true);
         checkExistingMethods(conflicts, false);
         Collection<PsiClass> classes = ClassInheritorsSearch.search(myClass).findAll();
@@ -105,12 +107,12 @@ public class EncapsulateFieldsProcessor extends BaseRefactoringProcessor {
 
             for (PsiClass aClass : classes) {
                 PsiMethod getterOverrider =
-                    myDescriptor.isToEncapsulateGet() ? aClass.findMethodBySignature(fieldDescriptor.getGetterPrototype(), false) : null;
+                    myToEncapsulateGet ? aClass.findMethodBySignature(fieldDescriptor.getGetterPrototype(), false) : null;
                 if (getterOverrider != null) {
                     getters.add(getterOverrider);
                 }
                 PsiMethod setterOverrider =
-                    myDescriptor.isToEncapsulateSet() ? aClass.findMethodBySignature(fieldDescriptor.getSetterPrototype(), false) : null;
+                    myToEncapsulateSet ? aClass.findMethodBySignature(fieldDescriptor.getSetterPrototype(), false) : null;
                 if (setterOverrider != null) {
                     setters.add(setterOverrider);
                 }
@@ -145,17 +147,16 @@ public class EncapsulateFieldsProcessor extends BaseRefactoringProcessor {
                 }
             }
         }
-        return showConflicts(conflicts, refUsages.get());
     }
 
     @RequiredReadAction
     private void checkExistingMethods(MultiMap<PsiElement, LocalizeValue> conflicts, boolean isGetter) {
         if (isGetter) {
-            if (!myDescriptor.isToEncapsulateGet()) {
+            if (!myToEncapsulateGet) {
                 return;
             }
         }
-        else if (!myDescriptor.isToEncapsulateSet()) {
+        else if (!myToEncapsulateSet) {
             return;
         }
 

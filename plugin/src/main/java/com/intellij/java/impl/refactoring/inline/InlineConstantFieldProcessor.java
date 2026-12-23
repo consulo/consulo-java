@@ -41,7 +41,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.NonCodeUsageInfo;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageInfoFactory;
@@ -114,7 +113,7 @@ public class InlineConstantFieldProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
+    @RequiredReadAction
     protected UsageInfo[] findUsages() {
         if (myInlineThisOnly) {
             return new UsageInfo[]{new UsageInfo(myRefExpr)};
@@ -282,10 +281,9 @@ public class InlineConstantFieldProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usagesIn = refUsages.get();
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
 
         ReferencedElementsCollector collector = new ReferencedElementsCollector();
         PsiExpression initializer = myField.getInitializer();
@@ -328,8 +326,6 @@ public class InlineConstantFieldProcessor extends BaseRefactoringProcessor {
                 }
             }
         }
-
-        return showConflicts(conflicts, usagesIn);
     }
 
     private static boolean isAccessedForWriting(PsiExpression expr) {

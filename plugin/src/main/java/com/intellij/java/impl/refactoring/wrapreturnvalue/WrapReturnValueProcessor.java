@@ -43,7 +43,6 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.module.Module;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
@@ -167,9 +166,8 @@ public class WrapReturnValueProcessor extends FixableUsagesRefactoringProcessor 
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         PsiClass existingClass =
             JavaPsiFacade.getInstance(myProject).findClass(myQualifiedName, GlobalSearchScope.allScope(myProject));
         if (myUseExistingClass) {
@@ -254,7 +252,6 @@ public class WrapReturnValueProcessor extends FixableUsagesRefactoringProcessor 
                 conflicts.putValue(method, LocalizeValue.localizeTODO("Created class won't be accessible in the call place"));
             }
         }
-        return showConflicts(conflicts, refUsages.get());
     }
 
     @Override

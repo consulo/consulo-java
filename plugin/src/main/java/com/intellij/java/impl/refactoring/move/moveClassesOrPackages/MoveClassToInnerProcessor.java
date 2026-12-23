@@ -51,6 +51,7 @@ import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author yole
@@ -117,10 +118,9 @@ public class MoveClassToInnerProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        UsageInfo[] usages = refUsages.get();
-        return showConflicts(getConflicts(usages), usages);
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        conflicts.putAllValues(getConflicts(refUsages.get()));
     }
 
     @Override
@@ -135,12 +135,18 @@ public class MoveClassToInnerProcessor extends BaseRefactoringProcessor {
     }
 
     @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> execute(UsageInfo[] usages) {
+        // the conflicts dialog refactors without the writable check of the base
+        if (!prepareWritable(usages)) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
+        }
+        return super.execute(usages);
+    }
+
+    @Override
     @RequiredWriteAction
     protected void performRefactoring(UsageInfo[] usages) {
-        if (!prepareWritable(usages)) {
-            return;
-        }
-
         ExtensionPoint<MoveClassToInnerHandler> extensionPoint =
             myProject.getApplication().getExtensionPoint(MoveClassToInnerHandler.class);
 
@@ -221,11 +227,14 @@ public class MoveClassToInnerProcessor extends BaseRefactoringProcessor {
         if (myNonCodeUsages != null) {
             RenameUtil.renameNonCodeUsages(myProject, myNonCodeUsages);
         }
-        if (myMoveCallback != null) {
-            if (myMoveCallback instanceof MoveClassesOrPackagesCallback moveClassesOrPackagesCallback) {
-                moveClassesOrPackagesCallback.classesMovedToInner(myTargetClass);
-            }
-            myMoveCallback.refactoringCompleted();
+        MoveCallback moveCallback = myMoveCallback;
+        if (moveCallback != null) {
+            runAfterRefactoring(() -> {
+                if (moveCallback instanceof MoveClassesOrPackagesCallback moveClassesOrPackagesCallback) {
+                    moveClassesOrPackagesCallback.classesMovedToInner(myTargetClass);
+                }
+                moveCallback.refactoringCompleted();
+            });
         }
     }
 

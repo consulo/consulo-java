@@ -276,21 +276,26 @@ public class InlineUtil {
   }
 
   public static boolean allUsagesAreTailCalls(PsiMethod method) {
-    List<PsiReference> nonTailCallUsages = Collections.synchronizedList(new ArrayList<PsiReference>());
+    boolean[] allTailCalls = new boolean[1];
     boolean result = ProgressManager.getInstance().runProcessWithProgressSynchronously(
-      (Runnable) () -> ReferencesSearch.search(method).forEach(psiReference -> {
-        ProgressManager.checkCanceled();
-        if (getTailCallType(psiReference) == TailCallType.None) {
-          nonTailCallUsages.add(psiReference);
-          return false;
-        }
-        return true;
-      }),
+      (Runnable) () -> allTailCalls[0] = allUsagesAreTailCallsInReadAction(method),
       RefactoringLocalize.inlineMethodCheckingTailCallsProgress().get(),
       true,
       method.getProject()
     );
-    return result && nonTailCallUsages.isEmpty();
+    return result && allTailCalls[0];
+  }
+
+  /**
+   * {@link #allUsagesAreTailCalls} in the current read action and progress, for a caller which already searches in the
+   * background.
+   */
+  @RequiredReadAction
+  public static boolean allUsagesAreTailCallsInReadAction(PsiMethod method) {
+    return ReferencesSearch.search(method).forEach(psiReference -> {
+      ProgressManager.checkCanceled();
+      return getTailCallType(psiReference) != TailCallType.None;
+    });
   }
 
   @RequiredReadAction

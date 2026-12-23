@@ -16,15 +16,21 @@
 package com.intellij.java.impl.refactoring.inline;
 
 import com.intellij.java.analysis.impl.psi.controlFlow.DefUseUtil;
-import com.intellij.java.impl.codeInspection.sameParameterValue.SameParameterValueInspection;
+import com.intellij.java.impl.refactoring.changeSignature.JavaChangeInfo;
+import com.intellij.java.impl.refactoring.changeSignature.JavaChangeInfoImpl;
+import com.intellij.java.impl.refactoring.changeSignature.ParameterInfoImpl;
+import com.intellij.java.impl.refactoring.util.CanonicalTypes;
 import com.intellij.java.impl.refactoring.util.InlineUtil;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import com.intellij.java.language.util.VisibilityUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.editor.refactoring.BaseRefactoringProcessor;
+import consulo.language.editor.refactoring.changeSignature.ChangeSignatureProcessorBase;
+import consulo.language.editor.refactoring.rename.RenameUtil;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -33,12 +39,12 @@ import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.usage.UsageViewUtil;
 import consulo.util.collection.MultiMap;
 import consulo.util.dataholder.Key;
+import consulo.util.lang.Comparing;
 import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
@@ -58,6 +64,9 @@ public class InlineParameterExpressionProcessor extends BaseRefactoringProcessor
     private final boolean mySameClass;
     private final PsiMethod myCallingMethod;
     private final boolean myCreateLocal;
+    // the parameter is removed by the change signature of the same command, with the usages found together with ours
+    private @Nullable JavaChangeInfo myChangeInfo;
+    private UsageInfo[] myChangeSignatureUsages = UsageInfo.EMPTY_ARRAY;
 
     public InlineParameterExpressionProcessor(
         PsiCallExpression methodCall,
@@ -150,8 +159,52 @@ public class InlineParameterExpressionProcessor extends BaseRefactoringProcessor
             }
         }
 
+        myChangeInfo = createRemoveParameterChangeInfo();
+        myChangeSignatureUsages = ChangeSignatureProcessorBase.findUsages(myChangeInfo);
+
         UsageInfo[] usageInfos = result.toArray(new UsageInfo[result.size()]);
         return UsageViewUtil.removeDuplicatedUsages(usageInfos);
+    }
+
+    /**
+     * The call sites the parameter is removed from are changed too, so they must be writable as well.
+     */
+    @Override
+    protected Collection<? extends PsiElement> getElementsToWrite(UsageViewDescriptor descriptor) {
+        List<PsiElement> elements = new ArrayList<>(Arrays.asList(descriptor.getElements()));
+        for (UsageInfo usage : myChangeSignatureUsages) {
+            PsiElement element = usage.getElement();
+            if (element != null) {
+                elements.add(element);
+            }
+        }
+        return elements;
+    }
+
+    @RequiredReadAction
+    private JavaChangeInfo createRemoveParameterChangeInfo() {
+        List<ParameterInfoImpl> parameterInfos = new ArrayList<>();
+        int paramIdx = 0;
+        String paramName = myParameter.getName();
+        for (PsiParameter param : myMethod.getParameterList().getParameters()) {
+            if (!Comparing.strEqual(paramName, param.getName())) {
+                parameterInfos.add(new ParameterInfoImpl(paramIdx, param.getName(), param.getType()));
+            }
+            paramIdx++;
+        }
+
+        PsiType returnType = myMethod.getReturnType();
+        return new JavaChangeInfoImpl(
+            VisibilityUtil.getVisibilityModifier(myMethod.getModifierList()),
+            myMethod,
+            myMethod.getName(),
+            returnType != null ? CanonicalTypes.createTypeWrapper(returnType) : null,
+            parameterInfos.toArray(new ParameterInfoImpl[parameterInfos.size()]),
+            null,
+            false,
+            new HashSet<>(),
+            new HashSet<>()
+        );
     }
 
     @RequiredWriteAction
@@ -174,9 +227,8 @@ public class InlineParameterExpressionProcessor extends BaseRefactoringProcessor
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usages = refUsages.get();
         InaccessibleExpressionsDetector detector = new InaccessibleExpressionsDetector(conflicts);
         myInitializer.accept(detector);
@@ -211,7 +263,16 @@ public class InlineParameterExpressionProcessor extends BaseRefactoringProcessor
                 }
             }
         }
-        return showConflicts(conflicts, usages);
+
+        if (myChangeInfo != null) {
+            SimpleReference<UsageInfo[]> changeSignatureUsages = new SimpleReference<>(myChangeSignatureUsages);
+            ChangeSignatureProcessorBase.collectConflictsFromExtensions(changeSignatureUsages, conflicts, myChangeInfo);
+            UsageInfo[] changeSignatureUsagesIn = changeSignatureUsages.get();
+            RenameUtil.addConflictDescriptions(changeSignatureUsagesIn, conflicts);
+            Set<UsageInfo> changeSignatureUsagesSet = new LinkedHashSet<>(Arrays.asList(changeSignatureUsagesIn));
+            RenameUtil.removeConflictUsages(changeSignatureUsagesSet);
+            myChangeSignatureUsages = changeSignatureUsagesSet.toArray(new UsageInfo[changeSignatureUsagesSet.size()]);
+        }
     }
 
     private static boolean isAccessedForWriting(PsiExpression expr) {
@@ -279,7 +340,9 @@ public class InlineParameterExpressionProcessor extends BaseRefactoringProcessor
             }
         }
 
-        SameParameterValueInspection.InlineParameterValueFix.removeParameter(myMethod, myParameter);
+        if (myChangeInfo != null) {
+            ChangeSignatureProcessorBase.doChangeSignature(myChangeInfo, myChangeSignatureUsages);
+        }
 
         if (!thrownExceptions.isEmpty()) {
             for (PsiClassType exception : thrownExceptions) {

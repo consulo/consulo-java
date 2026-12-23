@@ -36,7 +36,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
@@ -143,11 +142,10 @@ public class ReplaceConstructorWithFactoryProcessor extends BaseRefactoringProce
     }
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
         UsageInfo[] usages = refUsages.get();
 
-        MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
         PsiResolveHelper helper = JavaPsiFacade.getInstance(myProject).getResolveHelper();
         PsiClass constructorContainingClass = getConstructorContainingClass();
         if (!helper.isAccessible(constructorContainingClass, myTargetClass, null)) {
@@ -190,8 +188,6 @@ public class ReplaceConstructorWithFactoryProcessor extends BaseRefactoringProce
                 }
             }
         }
-
-        return showConflicts(conflicts, usages);
     }
 
     private PsiClass getConstructorContainingClass() {

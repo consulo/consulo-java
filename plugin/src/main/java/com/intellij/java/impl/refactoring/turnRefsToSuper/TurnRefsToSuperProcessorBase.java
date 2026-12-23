@@ -32,7 +32,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.application.progress.ProgressManager;
 import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.AutomaticRenamingDialog;
@@ -42,16 +41,19 @@ import consulo.language.psi.search.PsiSearchHelper;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.MoveRenameUsageInfo;
 import consulo.usage.UsageInfo;
+import consulo.util.collection.MultiMap;
 import consulo.util.collection.Queue;
 import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author dsl
@@ -70,44 +72,62 @@ public abstract class TurnRefsToSuperProcessorBase extends BaseRefactoringProces
     private final List<UsageInfo> myVariablesUsages = new ArrayList<>();
 
     @Override
-    @RequiredUIAccess
-    protected boolean preprocessUsages(SimpleReference<UsageInfo[]> refUsages) {
-        UsageInfo[] usages = refUsages.get();
+    @RequiredReadAction
+    protected void collectConflicts(SimpleReference<UsageInfo[]> refUsages, MultiMap<PsiElement, LocalizeValue> conflicts) {
+        myVariablesRenames.clear();
+        myVariablesUsages.clear();
         List<UsageInfo> filtered = new ArrayList<>();
-        for (UsageInfo usage : usages) {
+        for (UsageInfo usage : refUsages.get()) {
             if (usage instanceof TurnToSuperReferenceUsageInfo) {
                 filtered.add(usage);
             }
         }
-
         myVariableRenamer = new AutomaticVariableRenamer(myClass, mySuperClassName, filtered);
-        if (!myProject.getApplication().isUnitTestMode() && myVariableRenamer.hasAnythingToRename()) {
-            AutomaticRenamingDialog dialog = new AutomaticRenamingDialog(myProject, myVariableRenamer);
-            if (!Boolean.TRUE.equals(dialog.showAsync().getNow(Boolean.FALSE))) {
-                return false;
-            }
-
-            List<PsiNamedElement> variables = myVariableRenamer.getElements();
-            for (PsiNamedElement namedElement : variables) {
-                PsiVariable variable = (PsiVariable)namedElement;
-                SmartPsiElementPointer pointer = SmartPointerManager.getInstance(myProject).createSmartPsiElementPointer(variable);
-                myVariablesRenames.put(pointer, myVariableRenamer.getNewName(variable));
-            }
-
-            @RequiredReadAction
-            Runnable runnable = () -> myVariableRenamer.findUsages(myVariablesUsages, false, false);
-
-            if (!ProgressManager.getInstance()
-                .runProcessWithProgressSynchronously(runnable, RefactoringLocalize.searchingForVariables(), true, myProject)) {
-                return false;
-            }
-        }
-
-        prepareSuccessful();
-        return true;
     }
 
-    private AutomaticVariableRenamer myVariableRenamer;
+    @Override
+    @RequiredUIAccess
+    protected CompletableFuture<Boolean> preprocessUsagesAsync(
+        SimpleReference<UsageInfo[]> refUsages,
+        MultiMap<PsiElement, LocalizeValue> conflicts
+    ) {
+        AutomaticVariableRenamer variableRenamer = myVariableRenamer;
+        if (myProject.getApplication().isUnitTestMode() || variableRenamer == null || !variableRenamer.hasAnythingToRename()) {
+            prepareSuccessful();
+            return CompletableFuture.completedFuture(Boolean.TRUE);
+        }
+
+        return continueOnUI(new AutomaticRenamingDialog(myProject, variableRenamer).showAsync(), accepted -> {
+            if (!Boolean.TRUE.equals(accepted)) {
+                return CompletableFuture.completedFuture(Boolean.FALSE);
+            }
+            return continueOnUI(
+                computeInReadAction(RefactoringLocalize.searchingForVariables(), () -> {
+                    myVariablesRenames.clear();
+                    myVariablesUsages.clear();
+                    SmartPointerManager pointerManager = SmartPointerManager.getInstance(myProject);
+                    for (PsiNamedElement namedElement : variableRenamer.getElements()) {
+                        PsiVariable variable = (PsiVariable) namedElement;
+                        myVariablesRenames.put(
+                            pointerManager.createSmartPsiElementPointer(variable),
+                            variableRenamer.getNewName(variable)
+                        );
+                    }
+                    variableRenamer.findUsages(myVariablesUsages, false, false);
+                    return Boolean.TRUE;
+                }),
+                searched -> {
+                    if (!Boolean.TRUE.equals(searched)) {
+                        return CompletableFuture.completedFuture(Boolean.FALSE);
+                    }
+                    prepareSuccessful();
+                    return CompletableFuture.completedFuture(Boolean.TRUE);
+                }
+            );
+        });
+    }
+
+    private @Nullable AutomaticVariableRenamer myVariableRenamer;
 
     @RequiredWriteAction
     protected void performVariablesRenaming() {

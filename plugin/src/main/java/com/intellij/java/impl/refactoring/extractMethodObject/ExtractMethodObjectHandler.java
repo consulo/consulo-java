@@ -120,12 +120,43 @@ public class ExtractMethodObjectHandler implements RefactoringActionHandler {
             .project(project)
             .name(ExtractMethodObjectProcessor.REFACTORING_NAME)
             .groupId(ExtractMethodObjectProcessor.REFACTORING_NAME)
+            .run(() -> PostprocessReformattingAspect.getInstance(project).postponeFormattingInside(() -> {
+                try {
+                    project.getApplication().runWriteAction(() -> extractProcessor.doRefactoring());
+                }
+                catch (IncorrectOperationException e) {
+                    LOG.error(e);
+                }
+            }));
+
+        // the rest works on what the processor created, so it goes on once the processor is done
+        processor.runAsync().whenComplete((changed, error) -> {
+            if (error == null && Boolean.TRUE.equals(changed) && !project.isDisposed()) {
+                finishRefactoring(project, editor, processor, extractProcessor);
+            }
+            if (!editor.isDisposed()) {
+                editor.getCaretModel().moveToOffset(marker.getStartOffset());
+                editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
+            }
+            marker.dispose();
+        });
+    }
+
+    @RequiredUIAccess
+    private static void finishRefactoring(
+        Project project,
+        Editor editor,
+        ExtractMethodObjectProcessor processor,
+        ExtractMethodObjectProcessor.MyExtractMethodProcessor extractProcessor
+    ) {
+        CommandProcessor.getInstance().newCommand()
+            .project(project)
+            .name(ExtractMethodObjectProcessor.REFACTORING_NAME)
+            .groupId(ExtractMethodObjectProcessor.REFACTORING_NAME)
             .run(() -> {
                 PostprocessReformattingAspect.getInstance(project).postponeFormattingInside(() -> {
                     try {
-                        project.getApplication().runWriteAction(() -> extractProcessor.doRefactoring());
-                        processor.run();
-                        processor.runChangeSignature();
+                        project.getApplication().runWriteAction(processor::runChangeSignature);
                     }
                     catch (IncorrectOperationException e) {
                         LOG.error(e);
@@ -136,7 +167,9 @@ public class ExtractMethodObjectHandler implements RefactoringActionHandler {
                 if (processor.isCreateInnerClass()) {
                     processor.moveUsedMethodsToInner();
                     PsiDocumentManager.getInstance(project).commitAllDocuments();
-                    DuplicatesImpl.processDuplicates(extractProcessor, project, editor);
+                    if (!editor.isDisposed()) {
+                        DuplicatesImpl.processDuplicates(extractProcessor, project, editor);
+                    }
                 }
                 project.getApplication().runWriteAction(() -> {
                     if (processor.isCreateInnerClass()) {
@@ -147,9 +180,6 @@ public class ExtractMethodObjectHandler implements RefactoringActionHandler {
                     method.delete();
                 });
             });
-        editor.getCaretModel().moveToOffset(marker.getStartOffset());
-        marker.dispose();
-        editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
     }
 
     @Override
