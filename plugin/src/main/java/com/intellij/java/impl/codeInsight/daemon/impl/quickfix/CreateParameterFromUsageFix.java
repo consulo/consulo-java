@@ -38,10 +38,12 @@ import consulo.project.Project;
 import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.lang.Comparing;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author Mike
@@ -91,14 +93,34 @@ public class CreateParameterFromUsageFix extends CreateVarFromUsageFix {
         PsiType type = expectedTypes[0];
 
         String varName = myReferenceExpression.getReferenceName();
-        PsiMethod method = PsiTreeUtil.getParentOfType(myReferenceExpression, PsiMethod.class);
-        LOG.assertTrue(method != null);
-        method = IntroduceParameterHandler.chooseEnclosingMethod(method);
-        if (method == null) {
+        PsiMethod enclosingMethod = PsiTreeUtil.getParentOfType(myReferenceExpression, PsiMethod.class);
+        LOG.assertTrue(enclosingMethod != null);
+        CompletableFuture<PsiMethod> chosenMethod = IntroduceParameterHandler.chooseEnclosingMethodAsync(enclosingMethod);
+        if (chosenMethod.isDone()) {
+            createParameter(project, type, varName, chosenMethod.getNow(null));
+            return;
+        }
+        chosenMethod.whenComplete((chosen, error) -> createParameter(project, type, varName, chosen));
+    }
+
+    @RequiredUIAccess
+    private void createParameter(Project project, PsiType type, String varName, @Nullable PsiMethod chosenMethod) {
+        if (chosenMethod == null) {
             return;
         }
 
-        method = SuperMethodWarningUtil.checkSuperMethod(method, RefactoringLocalize.toRefactor());
+        CompletableFuture<@Nullable PsiMethod> superMethod =
+            SuperMethodWarningUtil.checkSuperMethodAsync(chosenMethod, RefactoringLocalize.toRefactor());
+        if (superMethod.isDone()) {
+            changeSignature(project, type, varName, superMethod.getNow(null));
+            return;
+        }
+        UIAccess uiAccess = UIAccess.current();
+        superMethod.whenCompleteAsync((method, error) -> changeSignature(project, type, varName, method), uiAccess);
+    }
+
+    @RequiredUIAccess
+    private void changeSignature(Project project, PsiType type, String varName, @Nullable PsiMethod method) {
         if (method == null) {
             return;
         }

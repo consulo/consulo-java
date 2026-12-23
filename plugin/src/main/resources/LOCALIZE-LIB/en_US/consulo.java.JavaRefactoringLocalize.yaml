@@ -135,6 +135,8 @@ delete.delegating.methods.border:
     text: Delete delegating methods
 delete.selected.annotation.checkbox:
     text: Delete selected annotation
+dialog.message.0.would.hide.which.1.used.by.moved.2:
+    text: '{0} would hide {1} which is used by moved {2}.'
 dialog.message.nothing.found.to.extract:
     text: Nothing found to extract
 do.you.wish.to.continue:
@@ -172,6 +174,34 @@ extract.delegate.unable.create.warning.message:
     text: Unable to create class with the given name
 extract.method.error.invalid.method.name:
     text: '''''{0}'''' is invalid method name'
+extract.method.object.anonymous.make.varargs.option:
+    text: Make &varargs
+extract.method.object.class.name:
+    text: '&Class name:'
+extract.method.object.create.anonymous.class:
+    text: Create &anonymous class
+extract.method.object.create.inner.class:
+    text: Create &inner class
+extract.method.object.inner.class.visibility:
+    text: 'Visibility:'
+extract.method.object.inner.make.static.option:
+    text: Make &static
+extract.method.object.inner.make.varargs.option:
+    text: Make &varargs
+extract.method.object.inner.visibility.package.local:
+    text: pac&kage local
+extract.method.object.inner.visibility.private:
+    text: pri&vate
+extract.method.object.inner.visibility.protected:
+    text: pr&otected
+extract.method.object.inner.visibility.public:
+    text: pu&blic
+extract.method.object.method.name:
+    text: '&Method name:'
+extract.method.object.parameters:
+    text: Parameters
+extract.method.object.signature.preview:
+    text: Signature preview
 extracted.class.command.name:
     text: Extracted Class {0}
 extracted.class.should.have.unique.name:
@@ -290,6 +320,8 @@ introduce.parameter.object.title:
     text: Introduce Parameter Object
 introduce.parameter.object.use.existing.class:
     text: '&Use existing class'
+introduce.parameter.super.method.checkbox:
+    text: Refactor s&uper method
 introduce.type.parameter:
     text: Introduce Type Parameter
 introduce.type.parameter.title:
@@ -446,6 +478,8 @@ records.cannot.be.inlined:
     text: Record classes cannot be inlined
 refactor:
     text: Refactor
+refactoring.extract.method.inner.class.defined:
+    text: Inner class {0} is already defined in class {1}.
 reference:
     text: reference
 references.to.be.changed.usage.view:
@@ -625,5 +659,3 @@ wrap.return.value.title:
     text: Wrap Return Value
 wrapped.return.command.name:
     text: Wrapped return as {0} for {1}{2}{3}()
-dialog.message.0.would.hide.which.1.used.by.moved.2:
-    text: '{0} would hide {1} which is used by moved {2}.'

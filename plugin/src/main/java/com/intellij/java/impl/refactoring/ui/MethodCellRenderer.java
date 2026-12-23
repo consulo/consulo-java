@@ -15,39 +15,32 @@
  */
 package com.intellij.java.impl.refactoring.ui;
 
-import java.awt.Component;
-
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.JList;
-
-import consulo.component.util.Iconable;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiSubstitutor;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
+import com.intellij.java.language.psi.util.PsiFormatUtilBase;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.component.util.Iconable;
 import consulo.language.icon.IconDescriptorUpdaters;
+import consulo.ui.TextItemPresentation;
 
 /**
- *  @author dsl
+ * A method in the choosers of the refactorings: its icon and {@code Class.name(parameters): type}.
+ *
+ * @author dsl
  */
-public class MethodCellRenderer extends DefaultListCellRenderer {
-  public Component getListCellRendererComponent(
-          JList list,
-          Object value,
-          int index,
-          boolean isSelected,
-          boolean cellHasFocus) {
-    super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+public final class MethodCellRenderer {
+    private MethodCellRenderer() {
+    }
 
-    PsiMethod method = (PsiMethod) value;
-
-    String text = PsiFormatUtil.formatMethod(method, PsiSubstitutor.EMPTY,
-              PsiFormatUtil.SHOW_CONTAINING_CLASS | PsiFormatUtil.SHOW_NAME | PsiFormatUtil.SHOW_PARAMETERS,
-              PsiFormatUtil.SHOW_TYPE);
-    setText(text);
-
-    setIcon(TargetAWT.to(IconDescriptorUpdaters.getIcon(method, Iconable.ICON_FLAG_VISIBILITY)));
-    return this;
-  }
-
+    @RequiredReadAction
+    public static void render(PsiMethod method, TextItemPresentation presentation) {
+        presentation.withIcon(IconDescriptorUpdaters.getIcon(method, Iconable.ICON_FLAG_VISIBILITY));
+        presentation.append(PsiFormatUtil.formatMethod(
+            method,
+            PsiSubstitutor.EMPTY,
+            PsiFormatUtilBase.SHOW_CONTAINING_CLASS | PsiFormatUtilBase.SHOW_NAME | PsiFormatUtilBase.SHOW_PARAMETERS,
+            PsiFormatUtilBase.SHOW_TYPE
+        ));
+    }
 }

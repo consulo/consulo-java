@@ -19,34 +19,48 @@ import com.intellij.java.analysis.impl.refactoring.extractMethod.InputVariables;
 import com.intellij.java.analysis.impl.refactoring.util.VariableData;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.extractMethod.AbstractExtractDialog;
-import com.intellij.java.impl.refactoring.util.ParameterTablePanel;
+import com.intellij.java.impl.refactoring.util.UnifiedParameterTablePanel;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.util.VisibilityUtil;
-import consulo.application.HelpManager;
-import consulo.application.ui.wm.ApplicationIdeFocusManager;
-import consulo.document.event.DocumentAdapter;
-import consulo.document.event.DocumentEvent;
-import consulo.language.editor.refactoring.ui.ConflictsDialog;
-import consulo.language.editor.ui.awt.EditorTextField;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.disposer.Disposable;
+import consulo.java.localize.JavaRefactoringLocalize;
+import consulo.language.editor.refactoring.localize.RefactoringLocalize;
+import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
+import consulo.language.editor.ui.EditorBox;
+import consulo.language.editor.ui.EditorBoxBuilderFactory;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Label;
+import consulo.ui.RadioButton;
+import consulo.ui.RadioGroup;
+import consulo.ui.Size2D;
+import consulo.ui.Space;
+import consulo.ui.UIAccess;
+import consulo.ui.WidthAndHeight;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.HorizontalLayout;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
+import consulo.ui.util.FormBuilder;
 import consulo.util.collection.MultiMap;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionListener;
-import java.util.Enumeration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
-public class ExtractMethodObjectDialog extends DialogWrapper implements AbstractExtractDialog {
-    private final Project myProject;
+public class ExtractMethodObjectDialog extends RefactoringDialogDescriptor implements AbstractExtractDialog {
     private final PsiType myReturnType;
-    private final PsiTypeParameterList myTypeParameterList;
+    private final @Nullable PsiTypeParameterList myTypeParameterList;
     private final PsiType[] myExceptions;
     private final boolean myStaticFlag;
     private final boolean myCanBeStatic;
@@ -56,46 +70,35 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
     private final InputVariables myVariableData;
     private final PsiClass myTargetClass;
     private final boolean myWasStatic;
+    private final boolean myCanBeVarargs;
 
-
-    private JRadioButton myCreateInnerClassRb;
-    private JRadioButton myCreateAnonymousClassWrapperRb;
-    private JTextArea mySignatureArea;
-    private JCheckBox myCbMakeStatic;
-    private JCheckBox myCbMakeVarargs;
-    private JCheckBox myCbMakeVarargsAnonymous;
-
-    private JPanel myWholePanel;
-    private JPanel myParametersTableContainer;
-    private JRadioButton myPrivateRadioButton;
-    private JRadioButton myProtectedRadioButton;
-    private JRadioButton myPackageLocalRadioButton;
-    private JRadioButton myPublicRadioButton;
-
-    private EditorTextField myInnerClassName;
-    private EditorTextField myMethodName;
-
-    private JPanel myInnerClassPanel;
-    private JPanel myAnonymousClassPanel;
-    private JCheckBox myFoldCb;
-    private ButtonGroup myVisibilityGroup;
-    private VariableData[] myInputVariables;
-
+    private @Nullable RadioGroup<Boolean> myKindGroup;
+    private @Nullable EditorBox mySignatureArea;
+    private @Nullable CheckBox myCbMakeStatic;
+    private @Nullable CheckBox myCbMakeVarargs;
+    private @Nullable CheckBox myCbMakeVarargsAnonymous;
+    private @Nullable RadioGroup<String> myVisibilityGroup;
+    private @Nullable EditorBox myInnerClassName;
+    private @Nullable EditorBox myMethodName;
+    private final List<Component> myInnerClassComponents = new ArrayList<>();
+    private final List<Component> myAnonymousClassComponents = new ArrayList<>();
+    private @Nullable DockLayout myParametersTableContainer;
+    private VariableData[] myInputVariables = new VariableData[0];
+    private boolean myOK;
 
     public ExtractMethodObjectDialog(
         Project project,
         PsiClass targetClass,
         InputVariables inputVariables,
         PsiType returnType,
-        PsiTypeParameterList typeParameterList,
+        @Nullable PsiTypeParameterList typeParameterList,
         PsiType[] exceptions,
         boolean isStatic,
         boolean canBeStatic,
         PsiElement[] elementsToExtract,
         boolean multipleExitPoints
     ) {
-        super(project, true);
-        myProject = project;
+        super(project, ExtractMethodObjectProcessor.REFACTORING_NAME);
         myTargetClass = targetClass;
         myReturnType = returnType;
         myTypeParameterList = typeParameterList;
@@ -111,19 +114,29 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
         }
         canBeVarargs |= inputVariables.isFoldable() && inputVariables.isFoldingSelectedByDefault();
         myWasStatic = canBeVarargs;
+        myCanBeVarargs = canBeVarargs;
 
         myVariableData = inputVariables;
+    }
 
-        setTitle(ExtractMethodObjectProcessor.REFACTORING_NAME);
+    @Override
+    protected boolean hasPreviewButton() {
+        return false;
+    }
 
-        // Create UI components
+    @Override
+    public String getHelpId() {
+        return HelpID.EXTRACT_METHOD_OBJECT;
+    }
 
-        myCbMakeVarargs.setVisible(canBeVarargs);
-        myCbMakeVarargsAnonymous.setVisible(canBeVarargs);
+    @Override
+    public @Nullable String getDimensionServiceKey() {
+        return "#com.intellij.refactoring.extractMethodObject.ExtractMethodObjectDialog";
+    }
 
-        // Initialize UI
-        init();
-
+    @Override
+    public @Nullable WidthAndHeight getInitialSize() {
+        return WidthAndHeight.ofPixel(600, 620);
     }
 
     @Override
@@ -134,7 +147,7 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
         if (!myCanBeStatic) {
             return false;
         }
-        return myCbMakeStatic.isSelected();
+        return isSelected(myCbMakeStatic);
     }
 
     @Override
@@ -143,22 +156,13 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
     }
 
     @Override
-    public PsiType getReturnType() {
+    public @Nullable PsiType getReturnType() {
         return null;
     }
 
     @Override
-    protected Action[] createActions() {
-        return new Action[]{
-            getOKAction(),
-            getCancelAction(),
-            getHelpAction()
-        };
-    }
-
-    @Override
     public String getChosenMethodName() {
-        return myCreateInnerClassRb.isSelected() ? myInnerClassName.getText() : myMethodName.getText();
+        return createInnerClass() ? getText(myInnerClassName) : getText(myMethodName);
     }
 
     @Override
@@ -168,184 +172,268 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
 
     @Override
     @RequiredUIAccess
-    public JComponent getPreferredFocusedComponent() {
+    public @Nullable Component getPreferredFocusedComponent() {
         return myInnerClassName;
     }
 
     @Override
     @RequiredUIAccess
-    protected void doHelpAction() {
-        HelpManager.getInstance().invokeHelp(HelpID.EXTRACT_METHOD_OBJECT);
+    public CompletableFuture<Boolean> showAndGetAsync() {
+        return showAsync().handle((value, error) -> error == null && value != null && myOK);
+    }
+
+    private static String getText(@Nullable EditorBox box) {
+        String text = box == null ? null : box.getValue();
+        return text == null ? "" : text;
+    }
+
+    private static boolean isSelected(@Nullable CheckBox checkBox) {
+        return checkBox != null && checkBox.getValueOrError();
     }
 
     @Override
     @RequiredUIAccess
-    protected void doOKAction() {
+    @RequiredReadAction
+    protected Component createContentComponent(Disposable uiDisposable) {
+        RadioGroup<Boolean> kindGroup = RadioGroup.create();
+        myKindGroup = kindGroup;
+        RadioButton innerClassRb = kindGroup.newButton(JavaRefactoringLocalize.extractMethodObjectCreateInnerClass(), Boolean.TRUE);
+        RadioButton anonymousRb = kindGroup.newButton(JavaRefactoringLocalize.extractMethodObjectCreateAnonymousClass(), Boolean.FALSE);
+        anonymousRb.setEnabled(!myMultipleExitPoints);
+        kindGroup.setValue(Boolean.TRUE);
+
+        EditorBox innerClassName = createNameBox();
+        myInnerClassName = innerClassName;
+        EditorBox methodName = createNameBox();
+        myMethodName = methodName;
+
+        RadioGroup<String> visibilityGroup = RadioGroup.create();
+        myVisibilityGroup = visibilityGroup;
+        HorizontalLayout visibilityPanel = HorizontalLayout.create();
+        Label visibilityLabel = Label.create(JavaRefactoringLocalize.extractMethodObjectInnerClassVisibility());
+        visibilityPanel.add(visibilityLabel);
+        myInnerClassComponents.add(visibilityLabel);
+        addVisibility(visibilityPanel, visibilityGroup, JavaRefactoringLocalize.extractMethodObjectInnerVisibilityPrivate(), PsiModifier.PRIVATE);
+        addVisibility(visibilityPanel, visibilityGroup, JavaRefactoringLocalize.extractMethodObjectInnerVisibilityProtected(), PsiModifier.PROTECTED);
+        addVisibility(visibilityPanel, visibilityGroup, JavaRefactoringLocalize.extractMethodObjectInnerVisibilityPackageLocal(), PsiModifier.PACKAGE_LOCAL);
+        addVisibility(visibilityPanel, visibilityGroup, JavaRefactoringLocalize.extractMethodObjectInnerVisibilityPublic(), PsiModifier.PUBLIC);
+        visibilityGroup.setValue(PsiModifier.PRIVATE);
+        visibilityGroup.addValueListener(value -> updateSignature());
+
+        CheckBox makeVarargs = CheckBox.create(JavaRefactoringLocalize.extractMethodObjectInnerMakeVarargsOption(), myWasStatic);
+        makeVarargs.setVisible(myCanBeVarargs);
+        makeVarargs.addValueListener(event -> updateSignature());
+        myCbMakeVarargs = makeVarargs;
+
+        CheckBox makeStatic = CheckBox.create(JavaRefactoringLocalize.extractMethodObjectInnerMakeStaticOption());
+        if (myStaticFlag || myCanBeStatic) {
+            makeStatic.setEnabled(!myStaticFlag);
+            makeStatic.setValue(myStaticFlag);
+            makeStatic.addValueListener(event -> updateSignature());
+        }
+        else {
+            makeStatic.setValue(false);
+            makeStatic.setEnabled(false);
+        }
+        myCbMakeStatic = makeStatic;
+
+        CheckBox makeVarargsAnonymous = CheckBox.create(JavaRefactoringLocalize.extractMethodObjectAnonymousMakeVarargsOption(), myWasStatic);
+        makeVarargsAnonymous.setVisible(myCanBeVarargs);
+        makeVarargsAnonymous.addValueListener(event -> updateSignature());
+        myCbMakeVarargsAnonymous = makeVarargsAnonymous;
+
+        Component innerClassForm = FormBuilder.create()
+            .addLabeled(JavaRefactoringLocalize.extractMethodObjectClassName(), innerClassName)
+            .build();
+        HorizontalLayout innerClassOptions = HorizontalLayout.create(Space.LARGE);
+        innerClassOptions.add(makeVarargs);
+        innerClassOptions.add(makeStatic);
+        myInnerClassComponents.add(innerClassName);
+        myInnerClassComponents.add(makeVarargs);
+
+        Component anonymousForm = FormBuilder.create()
+            .addLabeled(JavaRefactoringLocalize.extractMethodObjectMethodName(), methodName)
+            .build();
+        myAnonymousClassComponents.add(methodName);
+        myAnonymousClassComponents.add(makeVarargsAnonymous);
+
+        VerticalLayout innerClassPanel = VerticalLayout.create();
+        innerClassPanel.add(innerClassForm);
+        innerClassPanel.add(visibilityPanel);
+        innerClassPanel.add(innerClassOptions);
+        innerClassPanel.paddingBuilder().leftSet(Space.LARGE).apply();
+
+        VerticalLayout anonymousPanel = VerticalLayout.create();
+        anonymousPanel.add(anonymousForm);
+        anonymousPanel.add(makeVarargsAnonymous);
+        anonymousPanel.paddingBuilder().leftSet(Space.LARGE).apply();
+
+        CheckBox fold = CheckBox.create(RefactoringLocalize.declareFoldedParameters(), myVariableData.isFoldingSelectedByDefault());
+        fold.setVisible(myVariableData.isFoldable());
+        myVariableData.setFoldingAvailable(fold.getValueOrError());
+        myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[0]);
+        fold.addValueListener(event -> {
+            myVariableData.setFoldingAvailable(fold.getValueOrError());
+            myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[0]);
+            createParametersPanel();
+            updateSignature();
+            updateVarargsEnabled();
+        });
+
+        DockLayout parametersHolder = DockLayout.create();
+        myParametersTableContainer = parametersHolder;
+        createParametersPanel();
+
+        EditorBox signature = myProject.getApplication()
+            .getInstance(EditorBoxBuilderFactory.class)
+            .create(myProject)
+            .viewer()
+            .multiline()
+            .fileType(JavaFileType.INSTANCE)
+            .build();
+        signature.setSize(new Size2D(-1, 120));
+        mySignatureArea = signature;
+
+        kindGroup.addValueListener(value -> {
+            enable(createInnerClass());
+            updateSignature();
+        });
+
+        VerticalLayout north = VerticalLayout.create();
+        north.add(innerClassRb);
+        north.add(innerClassPanel);
+        north.add(anonymousRb);
+        north.add(anonymousPanel);
+        north.add(fold);
+
+        DockLayout root = DockLayout.create();
+        root.top(north);
+        root.center(LabeledLayout.create(JavaRefactoringLocalize.extractMethodObjectParameters(), parametersHolder));
+        root.bottom(LabeledLayout.create(JavaRefactoringLocalize.extractMethodObjectSignaturePreview(), signature));
+
+        updateVarargsEnabled();
+        enable(true);
+        return root;
+    }
+
+    @RequiredUIAccess
+    private EditorBox createNameBox() {
+        EditorBox box = myProject.getApplication()
+            .getInstance(EditorBoxBuilderFactory.class)
+            .create(myProject)
+            .fileType(JavaFileType.INSTANCE)
+            .build();
+        box.addValueListener(event -> update());
+        return box;
+    }
+
+    @RequiredUIAccess
+    private void addVisibility(HorizontalLayout panel, RadioGroup<String> group, LocalizeValue text, String modifier) {
+        RadioButton button = group.newButton(text, modifier);
+        panel.add(button);
+        myInnerClassComponents.add(button);
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void doAction() {
         MultiMap<PsiElement, LocalizeValue> conflicts = new MultiMap<>();
-        if (myCreateInnerClassRb.isSelected()) {
-            PsiClass innerClass = myTargetClass.findInnerClassByName(myInnerClassName.getText(), false);
+        if (createInnerClass()) {
+            String innerClassName = getText(myInnerClassName);
+            PsiClass innerClass = myTargetClass.findInnerClassByName(innerClassName, false);
             if (innerClass != null) {
                 conflicts.putValue(
                     innerClass,
-                    LocalizeValue.localizeTODO(
-                        "Inner class " + myInnerClassName.getText() + " already defined in class " + myTargetClass.getName()
-                    )
+                    JavaRefactoringLocalize.refactoringExtractMethodInnerClassDefined(innerClassName, myTargetClass.getName())
                 );
             }
         }
-        if (conflicts.size() > 0) {
-            ConflictsDialog conflictsDialog = new ConflictsDialog(myProject, conflicts);
-            if (!conflictsDialog.showAndGet()) {
-                if (conflictsDialog.isShowConflicts()) {
-                    close(CANCEL_EXIT_CODE);
-                }
-                return;
-            }
+        if (conflicts.isEmpty()) {
+            okAfterConflicts();
+            return;
         }
 
-        JCheckBox makeVarargsCb = myCreateInnerClassRb.isSelected() ? myCbMakeVarargs : myCbMakeVarargsAnonymous;
-        if (makeVarargsCb != null && makeVarargsCb.isSelected()) {
+        UIAccess uiAccess = UIAccess.current();
+        ConflictsDialogDescriptor conflictsDialog = new ConflictsDialogDescriptor(myProject, conflicts);
+        conflictsDialog.showAsync().whenCompleteAsync((ok, error) -> {
+            if (Boolean.TRUE.equals(ok)) {
+                okAfterConflicts();
+            }
+            else if (conflictsDialog.isShowConflicts()) {
+                closeCancelAction();
+            }
+        }, uiAccess);
+    }
+
+    @RequiredUIAccess
+    private void okAfterConflicts() {
+        CheckBox makeVarargsCb = createInnerClass() ? myCbMakeVarargs : myCbMakeVarargsAnonymous;
+        if (isSelected(makeVarargsCb) && myInputVariables.length > 0) {
             VariableData data = myInputVariables[myInputVariables.length - 1];
             if (data.type instanceof PsiArrayType arrayType) {
                 data.type = new PsiEllipsisType(arrayType.getComponentType());
             }
         }
-        super.doOKAction();
+        myOK = true;
+        closeOKAction();
     }
 
+    @RequiredUIAccess
     private void updateVarargsEnabled() {
         boolean enabled = myInputVariables.length > 0 && myInputVariables[myInputVariables.length - 1].type instanceof PsiArrayType;
-        if (myCreateInnerClassRb.isSelected()) {
-            myCbMakeVarargs.setEnabled(enabled);
-        }
-        else {
-            myCbMakeVarargsAnonymous.setEnabled(enabled);
+        CheckBox makeVarargs = createInnerClass() ? myCbMakeVarargs : myCbMakeVarargsAnonymous;
+        if (makeVarargs != null) {
+            makeVarargs.setEnabled(enabled);
         }
     }
 
+    @RequiredUIAccess
     private void update() {
-        myCbMakeStatic.setEnabled(myCreateInnerClassRb.isSelected() && myCanBeStatic && !myStaticFlag);
+        CheckBox makeStatic = myCbMakeStatic;
+        if (makeStatic != null) {
+            makeStatic.setEnabled(createInnerClass() && myCanBeStatic && !myStaticFlag);
+        }
         updateSignature();
-        PsiNameHelper helper = PsiNameHelper.getInstance(myProject);
-        setOKActionEnabled(
-            (myCreateInnerClassRb.isSelected() && helper.isIdentifier(myInnerClassName.getText()))
-                || (!myCreateInnerClassRb.isSelected() && helper.isIdentifier(myMethodName.getText()))
-        );
+        validateButtons();
     }
 
     @Override
-    public String getVisibility() {
-        if (myPublicRadioButton.isSelected()) {
-            return PsiModifier.PUBLIC;
-        }
-        if (myPackageLocalRadioButton.isSelected()) {
-            return PsiModifier.PACKAGE_LOCAL;
-        }
-        if (myProtectedRadioButton.isSelected()) {
-            return PsiModifier.PROTECTED;
-        }
-        if (myPrivateRadioButton.isSelected()) {
-            return PsiModifier.PRIVATE;
-        }
-        return null;
+    protected boolean areButtonsValid() {
+        return PsiNameHelper.getInstance(myProject).isIdentifier(getChosenMethodName());
     }
 
     @Override
-    protected JComponent createCenterPanel() {
-        mySignatureArea.setEditable(false);
-        myCreateInnerClassRb.setSelected(true);
-
-        ActionListener enableDisableListener = e -> enable(myCreateInnerClassRb.isSelected());
-        myCreateInnerClassRb.addActionListener(enableDisableListener);
-        myCreateAnonymousClassWrapperRb.addActionListener(enableDisableListener);
-        myCreateAnonymousClassWrapperRb.setEnabled(!myMultipleExitPoints);
-
-        myFoldCb.setSelected(myVariableData.isFoldingSelectedByDefault());
-        myFoldCb.setVisible(myVariableData.isFoldable());
-        myVariableData.setFoldingAvailable(myFoldCb.isSelected());
-        myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[myVariableData.getInputVariables().size()]);
-        myFoldCb.addActionListener(e -> {
-            myVariableData.setFoldingAvailable(myFoldCb.isSelected());
-            myInputVariables = myVariableData.getInputVariables().toArray(new VariableData[myVariableData.getInputVariables().size()]);
-            myParametersTableContainer.removeAll();
-            myParametersTableContainer.add(createParametersPanel(), BorderLayout.CENTER);
-            myParametersTableContainer.revalidate();
-            updateSignature();
-            updateVarargsEnabled();
-        });
-        myParametersTableContainer.add(createParametersPanel(), BorderLayout.CENTER);
-
-        ActionListener updateSignatureListener = e -> {
-            updateSignature();
-            ApplicationIdeFocusManager.getInstance()
-                .getInstanceForProject(myProject)
-                .requestFocus(myCreateInnerClassRb.isSelected() ? myInnerClassName : myMethodName, false);
-        };
-
-        if (myStaticFlag || myCanBeStatic) {
-            myCbMakeStatic.setEnabled(!myStaticFlag);
-            myCbMakeStatic.setSelected(myStaticFlag);
-
-            myCbMakeStatic.addActionListener(updateSignatureListener);
-        }
-        else {
-            myCbMakeStatic.setSelected(false);
-            myCbMakeStatic.setEnabled(false);
-        }
-
-        updateVarargsEnabled();
-
-        myCbMakeVarargs.setSelected(myWasStatic);
-        myCbMakeVarargs.addActionListener(updateSignatureListener);
-
-        myCbMakeVarargsAnonymous.setSelected(myWasStatic);
-        myCbMakeVarargsAnonymous.addActionListener(updateSignatureListener);
-
-        DocumentAdapter nameListener = new DocumentAdapter() {
-            @Override
-            public void documentChanged(DocumentEvent e) {
-                update();
-            }
-        };
-        myInnerClassName.getDocument().addDocumentListener(nameListener);
-        myMethodName.getDocument().addDocumentListener(nameListener);
-
-        myPrivateRadioButton.setSelected(true);
-
-        myCreateInnerClassRb.addActionListener(updateSignatureListener);
-        myCreateAnonymousClassWrapperRb.addActionListener(updateSignatureListener);
-
-        Enumeration<AbstractButton> visibilities = myVisibilityGroup.getElements();
-        while (visibilities.hasMoreElements()) {
-            visibilities.nextElement().addActionListener(updateSignatureListener);
-        }
-
-        enable(true);
-        return myWholePanel;
+    public @Nullable String getVisibility() {
+        RadioGroup<String> visibilityGroup = myVisibilityGroup;
+        return visibilityGroup == null ? null : visibilityGroup.getValue();
     }
 
+    @RequiredUIAccess
     private void enable(boolean innerClassSelected) {
-        UIUtil.setEnabled(myInnerClassPanel, innerClassSelected, true);
-        UIUtil.setEnabled(myAnonymousClassPanel, !innerClassSelected, true);
+        for (Component component : myInnerClassComponents) {
+            component.setEnabled(innerClassSelected);
+        }
+        for (Component component : myAnonymousClassComponents) {
+            component.setEnabled(!innerClassSelected);
+        }
+        updateVarargsEnabled();
         update();
     }
 
-    private JComponent createParametersPanel() {
-        return new ParameterTablePanel(myProject, myInputVariables, myElementsToExtract) {
+    @RequiredUIAccess
+    @RequiredReadAction
+    private void createParametersPanel() {
+        DockLayout holder = myParametersTableContainer;
+        if (holder == null) {
+            return;
+        }
+        UnifiedParameterTablePanel panel = new UnifiedParameterTablePanel(myProject, myInputVariables, myElementsToExtract) {
             @Override
+            @RequiredUIAccess
             protected void updateSignature() {
+                myInputVariables = getVariableData();
                 updateVarargsEnabled();
                 ExtractMethodObjectDialog.this.updateSignature();
-            }
-
-            @Override
-            protected void doEnterAction() {
-                clickDefaultButton();
-            }
-
-            @Override
-            protected void doCancelAction() {
-                ExtractMethodObjectDialog.this.doCancelAction();
             }
 
             @Override
@@ -353,25 +441,27 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
                 return ExtractMethodObjectDialog.this.isUsedAfter(variable);
             }
         };
+        holder.center(panel.createComponent());
     }
 
     protected boolean isUsedAfter(PsiVariable variable) {
         return false;
     }
 
+    @RequiredUIAccess
     protected void updateSignature() {
-        if (mySignatureArea == null) {
+        EditorBox signature = mySignatureArea;
+        if (signature == null) {
             return;
         }
-        StringBuilder buffer = getSignature();
-        mySignatureArea.setText(buffer.toString());
+        signature.setValue(getSignature().toString());
     }
 
     protected StringBuilder getSignature() {
         String indent = "    ";
         StringBuilder buffer = new StringBuilder();
         String visibilityString = VisibilityUtil.getVisibilityString(getVisibility());
-        if (myCreateInnerClassRb.isSelected()) {
+        if (createInnerClass()) {
             buffer.append(visibilityString);
             if (buffer.length() > 0) {
                 buffer.append(" ");
@@ -380,7 +470,7 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
                 buffer.append("static ");
             }
             buffer.append("class ");
-            buffer.append(myInnerClassName.getText());
+            buffer.append(getText(myInnerClassName));
             if (myTypeParameterList != null) {
                 buffer.append(myTypeParameterList.getText());
                 buffer.append(" ");
@@ -388,7 +478,7 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
             buffer.append("{\n");
             buffer.append(indent);
             buffer.append("public ");
-            buffer.append(myInnerClassName.getText());
+            buffer.append(getText(myInnerClassName));
             methodSignature(indent, buffer);
             buffer.append("\n}");
         }
@@ -398,10 +488,10 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
             buffer.append("private ");
             buffer.append(PsiFormatUtil.formatType(myReturnType, 0, PsiSubstitutor.EMPTY));
             buffer.append(" ");
-            buffer.append(myMethodName.getText());
+            buffer.append(getText(myMethodName));
             methodSignature(indent, buffer);
             buffer.append("\n}.");
-            buffer.append(myMethodName.getText());
+            buffer.append(getText(myMethodName));
             buffer.append("(");
             buffer.append(StringUtil.join(myInputVariables, variableData -> variableData.name, ", "));
             buffer.append(")");
@@ -421,8 +511,8 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
 
             PsiType type = data.type;
             if (i == myInputVariables.length - 1 && type instanceof PsiArrayType arrayType
-                && ((myCreateInnerClassRb.isSelected() && myCbMakeVarargs.isSelected())
-                || (myCreateAnonymousClassWrapperRb.isSelected() && myCbMakeVarargsAnonymous.isSelected()))) {
+                && ((createInnerClass() && isSelected(myCbMakeVarargs))
+                || (!createInnerClass() && isSelected(myCbMakeVarargsAnonymous)))) {
                 type = new PsiEllipsisType(arrayType.getComponentType());
             }
 
@@ -451,6 +541,7 @@ public class ExtractMethodObjectDialog extends DialogWrapper implements Abstract
     }
 
     public boolean createInnerClass() {
-        return myCreateInnerClassRb.isSelected();
+        RadioGroup<Boolean> kindGroup = myKindGroup;
+        return kindGroup == null || !Boolean.FALSE.equals(kindGroup.getValue());
     }
 }

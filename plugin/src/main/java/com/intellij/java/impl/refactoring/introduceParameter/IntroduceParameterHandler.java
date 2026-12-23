@@ -29,19 +29,11 @@ import com.intellij.java.impl.refactoring.util.occurrences.ExpressionOccurrenceM
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
-import consulo.application.ui.wm.IdeFocusManager;
 import consulo.codeEditor.Editor;
-import consulo.codeEditor.EditorColors;
-import consulo.codeEditor.EditorPopupHelper;
 import consulo.codeEditor.ScrollType;
-import consulo.codeEditor.markup.HighlighterLayer;
-import consulo.codeEditor.markup.HighlighterTargetArea;
-import consulo.codeEditor.markup.MarkupModel;
-import consulo.codeEditor.markup.RangeHighlighter;
-import consulo.colorScheme.EditorColorsManager;
-import consulo.colorScheme.TextAttributes;
 import consulo.dataContext.DataContext;
-import consulo.document.util.TextRange;
+import consulo.java.localize.JavaRefactoringLocalize;
+import consulo.language.editor.refactoring.introduce.IntroduceScopeChooserPopup;
 import consulo.language.editor.refactoring.introduce.inplace.AbstractInplaceIntroducer;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
@@ -53,27 +45,18 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.JBList;
-import consulo.ui.ex.awt.ScrollPaneFactory;
-import consulo.ui.ex.popup.JBPopup;
-import consulo.ui.ex.popup.JBPopupFactory;
-import consulo.ui.ex.popup.event.JBPopupAdapter;
-import consulo.ui.ex.popup.event.LightweightWindowEvent;
+import consulo.ui.ex.dialog.ChooseItemsDialogDescriptor;
 import consulo.usage.UsageInfo;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.primitive.ints.IntList;
 import consulo.util.collection.primitive.ints.IntLists;
-import consulo.util.lang.Pair;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * @author dsl
@@ -82,7 +65,6 @@ import java.util.List;
 public class IntroduceParameterHandler extends IntroduceHandlerBase {
     private static final Logger LOG = Logger.getInstance(IntroduceParameterHandler.class);
     static final LocalizeValue REFACTORING_NAME = RefactoringLocalize.introduceParameterTitle();
-    private JBPopup myEnclosingMethodsPopup;
     private InplaceIntroduceParameterPopup myInplaceIntroduceParameterPopup;
 
     @Override
@@ -231,85 +213,21 @@ public class IntroduceParameterHandler extends IntroduceHandlerBase {
             );
             return;
         }
-        JPanel panel = new JPanel(new BorderLayout());
-        JCheckBox superMethod = new JCheckBox("Refactor super method", true);
-        superMethod.setMnemonic('U');
-        panel.add(superMethod, BorderLayout.SOUTH);
-        JBList<PsiMethod> list = new JBList<>(validEnclosingMethods);
-        list.setVisibleRowCount(5);
-        list.setCellRenderer(new MethodCellRenderer());
-        list.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setSelectedIndex(0);
-        final List<RangeHighlighter> highlighters = new ArrayList<>();
-        TextAttributes attributes =
-            EditorColorsManager.getInstance().getGlobalScheme().getAttributes(EditorColors.SEARCH_RESULT_ATTRIBUTES);
-        list.addListSelectionListener(e -> {
-            PsiMethod selectedMethod = (PsiMethod) list.getSelectedValue();
-            if (selectedMethod == null) {
-                return;
-            }
-            dropHighlighters(highlighters);
-            updateView(selectedMethod, editor, attributes, highlighters, superMethod);
-        });
-        updateView(validEnclosingMethods.get(0), editor, attributes, highlighters, superMethod);
-        JScrollPane scrollPane = ScrollPaneFactory.createScrollPane(list);
-        scrollPane.setBorder(null);
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        List<Pair<ActionListener, KeyStroke>>
-            keyboardActions = Collections.singletonList(Pair.<ActionListener, KeyStroke>create(e -> {
-            PsiMethod methodToSearchIn = (PsiMethod) list.getSelectedValue();
-            if (myEnclosingMethodsPopup != null && myEnclosingMethodsPopup.isVisible()) {
-                myEnclosingMethodsPopup.cancel();
-            }
-
-            PsiMethod methodToSearchFor = superMethod.isEnabled() && superMethod.isSelected()
-                ? methodToSearchIn.findDeepestSuperMethod() : methodToSearchIn;
-            Runnable runnable = () -> introducer.introduceParameter(methodToSearchIn, methodToSearchFor);
-            IdeFocusManager.findInstance().doWhenFocusSettlesDown(runnable);
-        }, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0)));
-        myEnclosingMethodsPopup = JBPopupFactory.getInstance().createComponentPopupBuilder(panel, list)
-            .setTitle(LocalizeValue.localizeTODO("Introduce parameter to method"))
-            .setMovable(false)
-            .setResizable(false)
-            .setRequestFocus(true)
-            .setKeyboardActions(keyboardActions)
-            .addListener(new JBPopupAdapter() {
-                @Override
-                public void onClosed(LightweightWindowEvent event) {
-                    dropHighlighters(highlighters);
-                }
+        IntroduceScopeChooserPopup.create(editor, validEnclosingMethods)
+            .title(RefactoringLocalize.refactoringIntroduceParameterPopupTitle())
+            .renderer(MethodCellRenderer::render)
+            .highlightRange(method -> {
+                PsiIdentifier nameIdentifier = method.getNameIdentifier();
+                return nameIdentifier == null ? null : nameIdentifier.getTextRange();
             })
-            .createPopup();
-        EditorPopupHelper.getInstance().showPopupInBestPositionFor(editor, myEnclosingMethodsPopup);
-    }
-
-    private static void updateView(
-        PsiMethod selectedMethod,
-        Editor editor,
-        TextAttributes attributes,
-        List<RangeHighlighter> highlighters,
-        JCheckBox superMethod
-    ) {
-        MarkupModel markupModel = editor.getMarkupModel();
-        PsiIdentifier nameIdentifier = selectedMethod.getNameIdentifier();
-        if (nameIdentifier != null) {
-            TextRange textRange = nameIdentifier.getTextRange();
-            RangeHighlighter rangeHighlighter = markupModel.addRangeHighlighter(
-                textRange.getStartOffset(), textRange.getEndOffset(), HighlighterLayer.SELECTION - 1,
-                attributes,
-                HighlighterTargetArea.EXACT_RANGE
-            );
-            highlighters.add(rangeHighlighter);
-        }
-        superMethod.setEnabled(selectedMethod.findDeepestSuperMethod() != null);
-    }
-
-    private static void dropHighlighters(List<RangeHighlighter> highlighters) {
-        for (RangeHighlighter highlighter : highlighters) {
-            highlighter.dispose();
-        }
-        highlighters.clear();
+            .checkBox(
+                method -> JavaRefactoringLocalize.introduceParameterSuperMethodCheckbox(),
+                method -> method.findDeepestSuperMethod() != null
+            )
+            .show((methodToSearchIn, superMethod) -> {
+                PsiMethod methodToSearchFor = superMethod ? methodToSearchIn.findDeepestSuperMethod() : methodToSearchIn;
+                introducer.introduceParameter(methodToSearchIn, methodToSearchFor);
+            });
     }
 
     protected static NameSuggestionsGenerator createNameSuggestionGenerator(
@@ -381,22 +299,31 @@ public class IntroduceParameterHandler extends IntroduceHandlerBase {
         return enclosingMethods;
     }
 
-    @Nullable
+    /**
+     * Lets the user choose among the enclosing methods the parameter may go to.
+     *
+     * @return the chosen method, completed on the UI thread, or null when the user cancelled
+     */
     @RequiredUIAccess
-    public static PsiMethod chooseEnclosingMethod(PsiMethod method) {
+    public static CompletableFuture<@Nullable PsiMethod> chooseEnclosingMethodAsync(PsiMethod method) {
         List<PsiMethod> validEnclosingMethods = getEnclosingMethods(method);
         if (validEnclosingMethods.size() > 1 && !method.getApplication().isUnitTestMode()) {
-            EnclosingMethodSelectionDialog dialog = new EnclosingMethodSelectionDialog(method.getProject(), validEnclosingMethods);
-            dialog.show();
-            if (!dialog.isOK()) {
-                return null;
-            }
-            method = dialog.getSelectedMethod();
+            UIAccess uiAccess = UIAccess.current();
+            return ChooseItemsDialogDescriptor.showAsync(
+                    null,
+                    RefactoringLocalize.introduceParameterTitle(),
+                    RefactoringLocalize.introduceParameterToMethod(),
+                    validEnclosingMethods,
+                    MethodCellRenderer::render,
+                    false,
+                    List.of(validEnclosingMethods.get(0))
+                )
+                .handleAsync((chosen, error) -> error != null || chosen.isEmpty() ? null : chosen.get(0), uiAccess);
         }
-        else if (validEnclosingMethods.size() == 1) {
-            method = validEnclosingMethods.get(0);
+        if (validEnclosingMethods.size() == 1) {
+            return CompletableFuture.completedFuture(validEnclosingMethods.get(0));
         }
-        return method;
+        return CompletableFuture.completedFuture(method);
     }
 
     private static boolean isLibraryInterfaceMethod(PsiMethod method) {
@@ -535,10 +462,12 @@ public class IntroduceParameterHandler extends IntroduceHandlerBase {
                     );
                 dialog.setReplaceAllOccurrences(replaceAllOccurrences);
                 dialog.setGenerateDelegate(delegate);
-                dialog.show();
-                if (myEditor != null) {
-                    myEditor.getSelectionModel().removeSelection();
-                }
+                UIAccess uiAccess = UIAccess.current();
+                dialog.showAsync().whenCompleteAsync((value, error) -> {
+                    if (myEditor != null) {
+                        myEditor.getSelectionModel().removeSelection();
+                    }
+                }, uiAccess);
             }
         }
 
