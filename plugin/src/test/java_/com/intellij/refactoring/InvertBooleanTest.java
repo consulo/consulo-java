@@ -1,7 +1,7 @@
 package com.intellij.refactoring;
 
 import com.intellij.JavaTestUtil;
-import com.intellij.java.impl.refactoring.invertBoolean.InvertBooleanProcessor;
+import consulo.language.editor.refactoring.invertBoolean.InvertBooleanProcessor;
 import consulo.codeInsight.TargetElementUtilEx;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.psi.PsiElement;

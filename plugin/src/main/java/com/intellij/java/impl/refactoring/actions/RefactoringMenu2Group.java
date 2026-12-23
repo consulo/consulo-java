@@ -16,8 +16,7 @@ import consulo.ui.ex.action.IdeActions;
 @ActionImpl(
     id = "RefactoringMenu2",
     children = {
-        @ActionRef(type = MethodDuplicatesAction.class),
-        @ActionRef(type = InvertBooleanAction.class)
+        @ActionRef(type = MethodDuplicatesAction.class)
     },
     parents = @ActionParentRef(
         value = @ActionRef(id = IdeActions.GROUP_REFACTOR),

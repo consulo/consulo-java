@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.memberPushDown;
 
+import consulo.java.localize.JavaRefactoringLocalize;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfo;
 import com.intellij.java.impl.refactoring.util.classMembers.MemberInfoStorage;
@@ -96,6 +97,35 @@ public class JavaPushDownHandler implements RefactoringActionHandler, ElementsHa
             return;
         }
 
+        Editor editor = dataContext != null ? dataContext.getData(Editor.KEY) : null;
+        if (aClass == null) {
+            LocalizeValue message = RefactoringLocalize.cannotPerformRefactoringWithReason(
+                RefactoringLocalize.theCaretShouldBePositionedInsideAClassToPushMembersFrom()
+            );
+            CommonRefactoringUtil.showErrorHint(project, editor, message, REFACTORING_NAME, HelpID.MEMBERS_PUSH_DOWN);
+            return;
+        }
+        if (aClass instanceof PsiAnonymousClass) {
+            CommonRefactoringUtil.showErrorHint(
+                project,
+                editor,
+                JavaRefactoringLocalize.classIsAnonymousWarningMessage(),
+                REFACTORING_NAME,
+                HelpID.MEMBERS_PUSH_DOWN
+            );
+            return;
+        }
+        if (aClass.hasModifierProperty(PsiModifier.FINAL)) {
+            CommonRefactoringUtil.showErrorHint(
+                project,
+                editor,
+                JavaRefactoringLocalize.classIsFinalWarningMessage(),
+                REFACTORING_NAME,
+                HelpID.MEMBERS_PUSH_DOWN
+            );
+            return;
+        }
+
         if (!CommonRefactoringUtil.checkReadOnlyStatus(project, aClass)) {
             return;
         }
@@ -109,12 +139,7 @@ public class JavaPushDownHandler implements RefactoringActionHandler, ElementsHa
                 break;
             }
         }
-        PushDownDialog dialog = new PushDownDialog(
-            project,
-            members.toArray(new MemberInfo[members.size()]),
-            aClass
-        );
-        dialog.show();
+        new PushDownDialog(project, members.toArray(new MemberInfo[0]), aClass).showAsync();
     }
 
     @Override

@@ -29,7 +29,7 @@ import com.intellij.java.impl.refactoring.introduceField.IntroduceConstantHandle
 import com.intellij.java.impl.refactoring.introduceField.IntroduceFieldHandler;
 import com.intellij.java.impl.refactoring.introduceParameter.IntroduceParameterHandler;
 import com.intellij.java.impl.refactoring.introduceVariable.IntroduceVariableHandler;
-import com.intellij.java.impl.refactoring.invertBoolean.InvertBooleanHandler;
+import consulo.language.editor.refactoring.invertBoolean.InvertBooleanHandler;
 import com.intellij.java.impl.refactoring.makeStatic.MakeStaticHandler;
 import com.intellij.java.impl.refactoring.memberPullUp.JavaPullUpHandler;
 import com.intellij.java.impl.refactoring.memberPushDown.JavaPushDownHandler;

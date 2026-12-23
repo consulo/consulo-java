@@ -33,6 +33,7 @@ import com.intellij.java.language.psi.javadoc.PsiDocTagValue;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.component.util.text.UniqueNameGenerator;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
@@ -910,6 +911,40 @@ public class RefactoringUtil {
         }
 
         return null;
+    }
+
+    @RequiredWriteAction
+    public static void renameConflictingTypeParameters(PsiMember memberCopy, PsiClass targetClass) {
+        if (memberCopy instanceof PsiTypeParameterListOwner typeParameterListOwner && !memberCopy.hasModifierProperty(PsiModifier.STATIC)) {
+            UniqueNameGenerator nameGenerator = new UniqueNameGenerator();
+            for (PsiTypeParameter param : PsiUtil.typeParametersIterable(targetClass)) {
+                String paramName = param.getName();
+                if (paramName != null) {
+                    nameGenerator.addExistingName(paramName);
+                }
+            }
+
+            PsiSubstitutor substitutor = PsiSubstitutor.EMPTY;
+            PsiElementFactory factory = JavaPsiFacade.getElementFactory(memberCopy.getProject());
+            for (PsiTypeParameter parameter : typeParameterListOwner.getTypeParameters()) {
+                String parameterName = parameter.getName();
+                if (parameterName == null) {
+                    continue;
+                }
+                if (!nameGenerator.test(parameterName)) {
+                    substitutor = substitutor.put(parameter, PsiSubstitutor.EMPTY.substitute(
+                        factory.createTypeParameter(nameGenerator.generateUniqueName(parameterName), PsiClassType.EMPTY_ARRAY)));
+                }
+            }
+            if (!PsiSubstitutor.EMPTY.equals(substitutor)) {
+                //rename usages in the method
+                replaceMovedMemberTypeParameters(memberCopy, PsiUtil.typeParametersIterable(typeParameterListOwner), substitutor, factory);
+                for (Map.Entry<PsiTypeParameter, PsiType> entry : substitutor.getSubstitutionMap().entrySet()) {
+                    //rename declaration after all usages renamed
+                    entry.getKey().setName(entry.getValue().getCanonicalText());
+                }
+            }
+        }
     }
 
     @RequiredWriteAction

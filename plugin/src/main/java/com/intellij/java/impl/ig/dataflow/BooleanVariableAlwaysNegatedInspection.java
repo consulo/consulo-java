@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.ig.dataflow;
 
-import com.intellij.java.impl.refactoring.invertBoolean.InvertBooleanDialog;
+import consulo.language.editor.refactoring.invertBoolean.InvertBooleanDialog;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.ig.BaseInspection;
@@ -76,8 +76,7 @@ public class BooleanVariableAlwaysNegatedInspection extends BaseInspection {
       if (variable == null) {
         return;
       }
-      InvertBooleanDialog dialog = new InvertBooleanDialog(variable);
-      dialog.show();
+      new InvertBooleanDialog(variable).showAsync();
     }
   }
 

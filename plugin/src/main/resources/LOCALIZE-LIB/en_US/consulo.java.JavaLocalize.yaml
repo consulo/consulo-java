@@ -8,6 +8,14 @@ javadoc.author:
     text: 'Author:'
 javadoc.version:
     text: 'Version:'
+push.down.anonymous.conflict:
+    text: Unable to push implements to anonymous class
+push.down.missed.implementation.conflict:
+    text: Non abstract {0} will miss implementation of {1}
+push.down.static.nonstatic.conflict:
+    text: Static {0} can''t be pushed to non-static {1}
+push.down.super.method.call.changed.conflict:
+    text: Super method call will resolve to another method
 usages.telescope:
     text: "{0, choice, 1#1 Usage|2#{0,number} Usages}"
 action.anonymous.to.inner.description:
@@ -90,10 +98,6 @@ action.introduce.parameter.object.description:
     text: Replaces method parameters list with object
 action.introduce.parameter.object.text:
     text: Introduce Parameter Ob_ject...
-action.invert.boolean.description:
-    text: Makes the method return or variable contain the opposite value and corrects the references
-action.invert.boolean.text:
-    text: Invert _Boolean...
 action.make.static.description:
     text: Convert method or inner class to static and correct all references
 action.make.static.text:

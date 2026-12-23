@@ -158,6 +158,43 @@ public class InheritanceUtil {
         return hasEnclosingInstanceInScope(aClass, scope, psiClass -> isSuperClassAccepted, isTypeParamsAccepted);
     }
 
+    /**
+     * @return the class which provides an instance of {@code aClass} at {@code scope}, {@code null} when there is none
+     */
+    @RequiredReadAction
+    public static @Nullable PsiClass findEnclosingInstanceInScope(
+        PsiClass aClass,
+        PsiElement scope,
+        Predicate<? super PsiClass> isSuperClassAccepted,
+        boolean isTypeParamsAccepted
+    ) {
+        PsiManager manager = aClass.getManager();
+        PsiElement place = scope;
+        while (place != null && !(place instanceof PsiFile)) {
+            if (place instanceof PsiClass psiClass) {
+                if (isSuperClassAccepted.test(psiClass)) {
+                    if (isInheritorOrSelf(psiClass, aClass, true)) {
+                        return psiClass;
+                    }
+                }
+                else if (manager.areElementsEquivalent(place, aClass)) {
+                    return aClass;
+                }
+                if (isTypeParamsAccepted && place instanceof PsiTypeParameter) {
+                    return psiClass;
+                }
+            }
+            if (place instanceof PsiModifierListOwner modifierListOwner) {
+                PsiModifierList modifierList = modifierListOwner.getModifierList();
+                if (modifierList != null && modifierList.hasModifierProperty(PsiModifier.STATIC)) {
+                    return null;
+                }
+            }
+            place = place.getParent();
+        }
+        return null;
+    }
+
     @RequiredReadAction
     public static boolean hasEnclosingInstanceInScope(
         PsiClass aClass,

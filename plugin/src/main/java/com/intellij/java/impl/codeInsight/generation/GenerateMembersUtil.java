@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.codeInsight.generation;
 
+import consulo.util.collection.ArrayUtil;
+import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateFromUsageUtils;
 import com.intellij.java.impl.generate.GenerationUtil;
 import com.intellij.java.impl.generate.exception.GenerateCodeException;
@@ -886,6 +888,39 @@ public class GenerateMembersUtil {
         VisibilityUtil.setVisibility(prototype.getModifierList(), newVisibility);
 
         return prototype;
+    }
+
+    @RequiredWriteAction
+    public static void copyAnnotations(PsiModifierList source, PsiModifierList target, String... skipAnnotations) {
+        for (PsiAnnotation annotation : source.getAnnotations()) {
+            PsiJavaCodeReferenceElement ref = annotation.getNameReferenceElement();
+            if (ref == null) {
+                continue;
+            }
+            PsiClass oldClass = ObjectUtil.tryCast(ref.resolve(), PsiClass.class);
+            if (oldClass == null) {
+                continue;
+            }
+            String qualifiedName = oldClass.getQualifiedName();
+            if (qualifiedName == null || ArrayUtil.contains(qualifiedName, skipAnnotations) || target.hasAnnotation(qualifiedName)) {
+                continue;
+            }
+            PsiClass newClass = JavaPsiFacade.getInstance(target.getProject()).findClass(qualifiedName, target.getResolveScope());
+            if (newClass == null || !oldClass.getManager().areElementsEquivalent(oldClass, newClass)) {
+                continue;
+            }
+            AddAnnotationPsiFix.addPhysicalAnnotationIfAbsent(qualifiedName, annotation.getParameterList().getAttributes(), target);
+        }
+    }
+
+    @RequiredWriteAction
+    public static void copyAnnotations(PsiModifierListOwner source, PsiModifierListOwner target, String... skipAnnotations) {
+        PsiModifierList targetModifierList = target.getModifierList();
+        PsiModifierList sourceModifierList = source.getModifierList();
+        if (targetModifierList == null || sourceModifierList == null) {
+            return;
+        }
+        copyAnnotations(sourceModifierList, targetModifierList, skipAnnotations);
     }
 
     @Nullable
