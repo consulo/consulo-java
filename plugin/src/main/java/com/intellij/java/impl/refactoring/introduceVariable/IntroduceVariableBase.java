@@ -166,7 +166,7 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
                             selectedValue.getTextRange().getEndOffset()
                         ),
                         new PsiExpressionTrimRenderer.RenderFunction(),
-                        "Expressions",
+                        RefactoringLocalize.introduceTargetChooserExpressionsTitle(),
                         selection,
                         ScopeHighlighter.NATURAL_RANGER
                     );

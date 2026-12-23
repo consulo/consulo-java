@@ -16,7 +16,7 @@
 
 import com.intellij.java.impl.refactoring.MoveDestination;
 import com.intellij.java.impl.refactoring.PackageWrapper;
-import consulo.ide.impl.idea.ide.util.DirectoryChooser;
+import consulo.ide.util.DirectoryChooserItem;
 import consulo.language.psi.PsiDirectory;
 import consulo.module.content.ProjectFileIndex;
 import consulo.module.content.ProjectRootManager;
@@ -36,8 +36,8 @@ import java.util.List;
  * without its button that chooses any source root.
  */
 public abstract class UnifiedDestinationFolderComboBox {
-    private final MutableFlatDataModel<DirectoryChooser.ItemWrapper> myModel = FlatDataModel.of(List.of());
-    private final ComboBox<DirectoryChooser.ItemWrapper> myComboBox;
+    private final MutableFlatDataModel<DirectoryChooserItem> myModel = FlatDataModel.of(List.of());
+    private final ComboBox<DirectoryChooserItem> myComboBox;
     private @Nullable VirtualFile mySelectedRoot;
 
     @RequiredUIAccess
@@ -47,7 +47,7 @@ public abstract class UnifiedDestinationFolderComboBox {
 
     public abstract String getTargetPackage();
 
-    public ComboBox<DirectoryChooser.ItemWrapper> getComponent() {
+    public ComboBox<DirectoryChooserItem> getComponent() {
         return myComboBox;
     }
 
@@ -63,17 +63,17 @@ public abstract class UnifiedDestinationFolderComboBox {
         mySelectedRoot = initialSourceRoot;
 
         myComboBox.setRenderer((presentation, item) -> {
-            DirectoryChooser.ItemWrapper itemWrapper = item.getValue();
+            DirectoryChooserItem itemWrapper = item.getValue();
             if (itemWrapper == null || DestinationFolderComboBox.isLeaveInSameSourceRoot(itemWrapper)) {
                 presentation.append(DestinationFolderComboBox.getLeaveInSameSourceRootText());
             }
             else {
-                presentation.withIcon(itemWrapper.getIcon(fileIndex));
+                presentation.withIcon(itemWrapper.getIcon());
                 presentation.append(itemWrapper.getRelativeToProjectPath());
             }
         });
         myComboBox.addValueListener(event -> {
-            DirectoryChooser.ItemWrapper itemWrapper = event.getValue();
+            DirectoryChooserItem itemWrapper = event.getValue();
             if (itemWrapper != null && !DestinationFolderComboBox.isLeaveInSameSourceRoot(itemWrapper)) {
                 PsiDirectory directory = itemWrapper.getDirectory();
                 if (directory != null) {
@@ -87,7 +87,7 @@ public abstract class UnifiedDestinationFolderComboBox {
 
     @RequiredUIAccess
     private void fill(Project project, @Nullable VirtualFile initialSourceRoot, ProjectFileIndex fileIndex, VirtualFile[] sourceRoots) {
-        DirectoryChooser.ItemWrapper selectedItem = myComboBox.getValue();
+        DirectoryChooserItem selectedItem = myComboBox.getValue();
         VirtualFile selectedRoot = selectedItem != null && !DestinationFolderComboBox.isLeaveInSameSourceRoot(selectedItem)
             && selectedItem.getDirectory() != null
             ? fileIndex.getSourceRootForFile(selectedItem.getDirectory().getVirtualFile())

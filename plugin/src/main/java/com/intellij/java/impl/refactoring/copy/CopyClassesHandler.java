@@ -50,8 +50,9 @@ import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 @ExtensionImpl(order = "before copyFilesOrDirectories")
 public class CopyClassesHandler extends CopyHandlerDelegateBase {
@@ -239,33 +240,13 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
                 targetDirectory = defaultTargetDirectory;
             }
             else {
-                defaultTargetDirectory = CopyFilesOrDirectoriesHandler.resolveDirectory(defaultTargetDirectory);
-                if (defaultTargetDirectory == null) {
-                    return;
-                }
-                PsiElement[] files = PsiUtilCore.toPsiFileArray(classes.keySet());
-                if (classes.keySet().size() == 1) {
-                    //do not choose a new name for a file when multiple classes exist in one file
-                    PsiClass[] psiClasses = classes.values().iterator().next();
-                    if (psiClasses != null) {
-                        files = psiClasses;
+                CopyFilesOrDirectoriesHandler.resolveDirectoryAsync(defaultTargetDirectory).whenComplete((resolved, error) -> {
+                    if (error != null) {
+                        LOG.error(error);
+                        return;
                     }
-                }
-                CopyFilesOrDirectoriesDialog dialog = new CopyFilesOrDirectoriesDialog(files, defaultTargetDirectory, project, false);
-                PsiDirectory defaultDirectory = defaultTargetDirectory;
-                dialog.showAsync().whenComplete((copy, error) -> {
-                    PsiDirectory chosenDirectory = dialog.getTargetDirectory();
-                    if (Boolean.TRUE.equals(copy) && chosenDirectory != null) {
-                        copyClassesImpl(
-                            dialog.getNewName(),
-                            project,
-                            classes,
-                            relativePathsMap,
-                            chosenDirectory,
-                            defaultDirectory,
-                            RefactoringLocalize.copyHandlerCopyClass(),
-                            false
-                        );
+                    if (resolved != null) {
+                        showCopyFilesDialog(project, classes, relativePathsMap, resolved);
                     }
                 });
                 return;
@@ -283,6 +264,39 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
                 false
             );
         }
+    }
+
+    @RequiredUIAccess
+    private static void showCopyFilesDialog(
+        Project project,
+        Map<PsiFile, PsiClass[]> classes,
+        Map<PsiFile, String> relativePathsMap,
+        PsiDirectory defaultTargetDirectory
+    ) {
+        PsiElement[] files = PsiUtilCore.toPsiFileArray(classes.keySet());
+        if (classes.keySet().size() == 1) {
+            //do not choose a new name for a file when multiple classes exist in one file
+            PsiClass[] psiClasses = classes.values().iterator().next();
+            if (psiClasses != null) {
+                files = psiClasses;
+            }
+        }
+        CopyFilesOrDirectoriesDialog dialog = new CopyFilesOrDirectoriesDialog(files, defaultTargetDirectory, project, false);
+        dialog.showAsync().whenComplete((copy, error) -> {
+            PsiDirectory chosenDirectory = dialog.getTargetDirectory();
+            if (Boolean.TRUE.equals(copy) && chosenDirectory != null) {
+                copyClassesImpl(
+                    dialog.getNewName(),
+                    project,
+                    classes,
+                    relativePathsMap,
+                    chosenDirectory,
+                    defaultTargetDirectory,
+                    RefactoringLocalize.copyHandlerCopyClass(),
+                    false
+                );
+            }
+        });
     }
 
     private static boolean copyOneClass(Map<PsiFile, PsiClass[]> classes) {
@@ -323,6 +337,7 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
         }
     }
 
+    @RequiredUIAccess
     private static void copyClassesImpl(
         String copyClassName,
         Project project,
@@ -333,17 +348,56 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
         LocalizeValue commandName,
         boolean selectInActivePanel
     ) {
+        // the questions about files already in the target are asked before the copy starts; the deletes of overwritten
+        // files and the copy share a command group, so they are undone together
+        PsiDirectory existingTarget = targetDirectory instanceof PsiDirectory directory ? directory
+            : ((MoveDestination) targetDirectory).getTargetIfExists(defaultTargetDirectory);
+        Object commandGroup = new Object();
+        askAboutExistingFiles(classes, map, copyClassName, existingTarget, commandGroup).whenComplete((skipped, error) -> {
+            if (error != null) {
+                LOG.error(error);
+                return;
+            }
+            copyClassesInCommand(
+                copyClassName,
+                project,
+                classes,
+                map,
+                targetDirectory,
+                defaultTargetDirectory,
+                commandName,
+                selectInActivePanel,
+                skipped,
+                commandGroup
+            );
+        });
+    }
+
+    @RequiredUIAccess
+    private static void copyClassesInCommand(
+        String copyClassName,
+        Project project,
+        Map<PsiFile, PsiClass[]> classes,
+        Map<PsiFile, String> map,
+        Object targetDirectory,
+        PsiDirectory defaultTargetDirectory,
+        LocalizeValue commandName,
+        boolean selectInActivePanel,
+        Set<PsiFile> skipped,
+        Object commandGroup
+    ) {
         boolean[] result = new boolean[]{false};
         CommandProcessor processor = CommandProcessor.getInstance();
         processor.newCommand()
             .project(project)
             .name(commandName)
+            .groupId(commandGroup)
             .inWriteAction()
             .run(() -> {
                 try {
                     PsiDirectory target = targetDirectory instanceof PsiDirectory directory ? directory
                         : ((MoveDestination) targetDirectory).getTargetDirectory(defaultTargetDirectory);
-                    PsiElement newElement = doCopyClasses(classes, map, copyClassName, target, project);
+                    PsiElement newElement = doCopyClasses(classes, map, copyClassName, target, project, skipped);
                     if (newElement != null) {
                         CopyHandler.updateSelectionInActiveProjectView(newElement, project, selectInActivePanel);
                         EditorHelper.openInEditorAsync(newElement);
@@ -386,6 +440,127 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
         PsiDirectory targetDirectory,
         Project project
     ) throws IncorrectOperationException {
+        return doCopyClasses(fileToClasses, map, copyClassName, targetDirectory, project, Set.of());
+    }
+
+    /**
+     * Asks, in the order the copy goes, about each file whose name is already taken in the target directory. A class file
+     * the user skips ends the copy, so nothing after it is asked about.
+     *
+     * @param targetDirectory the target directory when it exists already
+     * @return the files not to copy
+     */
+    @RequiredUIAccess
+    private static CompletableFuture<Set<PsiFile>> askAboutExistingFiles(
+        Map<PsiFile, PsiClass[]> fileToClasses,
+        @Nullable Map<PsiFile, String> map,
+        String copyClassName,
+        @Nullable PsiDirectory targetDirectory,
+        Object commandGroup
+    ) {
+        Set<PsiFile> skipped = new HashSet<>();
+        if (targetDirectory == null) {
+            return CompletableFuture.completedFuture(skipped);
+        }
+        List<PsiFile> classFiles = new ArrayList<>();
+        List<PsiFile> otherFiles = new ArrayList<>();
+        for (Map.Entry<PsiFile, PsiClass[]> entry : fileToClasses.entrySet()) {
+            PsiFile psiFile = entry.getKey();
+            if (psiFile instanceof PsiClassOwner && entry.getValue() != null) {
+                String relativePath = map == null ? null : map.get(psiFile);
+                if (relativePath == null || relativePath.isEmpty()) {
+                    classFiles.add(psiFile);
+                }
+            }
+            else {
+                otherFiles.add(psiFile);
+            }
+        }
+        int[] choice = fileToClasses.size() > 1 ? new int[]{-1} : null;
+        return askAboutExistingFiles(classFiles.iterator(), true, map, copyClassName, targetDirectory, choice, skipped, commandGroup)
+            .thenCompose(goOn -> goOn
+                ? askAboutExistingFiles(otherFiles.iterator(), false, map, copyClassName, targetDirectory, choice, skipped, commandGroup)
+                : CompletableFuture.completedFuture(Boolean.FALSE))
+            .thenApply(ignored -> skipped);
+    }
+
+    /**
+     * @return {@code false} when a class file is skipped, which ends the copy
+     */
+    @RequiredUIAccess
+    private static CompletableFuture<Boolean> askAboutExistingFiles(
+        Iterator<PsiFile> files,
+        boolean classFiles,
+        @Nullable Map<PsiFile, String> map,
+        String copyClassName,
+        PsiDirectory targetDirectory,
+        int @Nullable [] choice,
+        Set<PsiFile> skipped,
+        Object commandGroup
+    ) {
+        while (files.hasNext()) {
+            PsiFile file = files.next();
+            PsiDirectory directory = classFiles ? targetDirectory : findRelativeDir(targetDirectory, map == null ? null : map.get(file));
+            CompletableFuture<Boolean> skip = CommonRefactoringUtil.checkFileExistAsync(
+                directory,
+                choice,
+                file,
+                getNewFileName(file, copyClassName),
+                RefactoringLocalize.commandNameCopy(),
+                commandGroup
+            );
+            if (!skip.isDone() || skip.isCompletedExceptionally()) {
+                return skip.thenCompose(skipFile -> {
+                    if (skipFile) {
+                        skipped.add(file);
+                        if (classFiles) {
+                            return CompletableFuture.completedFuture(Boolean.FALSE);
+                        }
+                    }
+                    return askAboutExistingFiles(files, classFiles, map, copyClassName, targetDirectory, choice, skipped, commandGroup);
+                });
+            }
+            if (skip.join()) {
+                skipped.add(file);
+                if (classFiles) {
+                    return CompletableFuture.completedFuture(Boolean.FALSE);
+                }
+            }
+        }
+        return CompletableFuture.completedFuture(Boolean.TRUE);
+    }
+
+    /**
+     * The existing directory the relative path leads to, or {@code null} when it is still to be created.
+     */
+    @RequiredReadAction
+    private static @Nullable PsiDirectory findRelativeDir(PsiDirectory directory, @Nullable String relativePath) {
+        if (relativePath == null || relativePath.isEmpty()) {
+            return directory;
+        }
+        PsiDirectory current = directory;
+        for (String pathElement : relativePath.split("/")) {
+            current = current.findSubdirectory(pathElement);
+            if (current == null) {
+                return null;
+            }
+        }
+        return current;
+    }
+
+    /**
+     * @param skipped the files the user chose not to copy over the ones already in the target
+     */
+    @Nullable
+    @RequiredWriteAction
+    private static PsiElement doCopyClasses(
+        Map<PsiFile, PsiClass[]> fileToClasses,
+        @Nullable Map<PsiFile, String> map,
+        String copyClassName,
+        PsiDirectory targetDirectory,
+        Project project,
+        Set<PsiFile> skipped
+    ) throws IncorrectOperationException {
         PsiElement newElement = null;
         Map<PsiClass, PsiElement> oldToNewMap = new HashMap<>();
         for (PsiClass[] psiClasses : fileToClasses.values()) {
@@ -399,16 +574,15 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
             }
         }
         List<PsiFile> createdFiles = new ArrayList<>(fileToClasses.size());
-        int[] choice = fileToClasses.size() > 1 ? new int[]{-1} : null;
         List<PsiFile> files = new ArrayList<>();
         for (Map.Entry<PsiFile, PsiClass[]> entry : fileToClasses.entrySet()) {
             PsiFile psiFile = entry.getKey();
             PsiClass[] sources = entry.getValue();
             if (psiFile instanceof PsiClassOwner && sources != null) {
-                PsiFile createdFile = copy(psiFile, targetDirectory, copyClassName, map == null ? null : map.get(psiFile), choice);
-                if (createdFile == null) {
+                if (skipped.contains(psiFile)) {
                     return null;
                 }
+                PsiFile createdFile = copy(psiFile, targetDirectory, copyClassName, map == null ? null : map.get(psiFile));
                 for (PsiClass destination : ((PsiClassOwner) createdFile).getClasses()) {
                     if (destination instanceof SyntheticElement) {
                         continue;
@@ -431,20 +605,35 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
         }
 
         for (PsiFile file : files) {
-            try {
-                PsiDirectory finalTarget = targetDirectory;
-                String relativePath = map != null ? map.get(file) : null;
-                if (relativePath != null && !relativePath.isEmpty()) {
-                    finalTarget = buildRelativeDir(targetDirectory, relativePath).findOrCreateTargetDirectory();
-                }
-                PsiFile fileCopy =
-                    CopyFilesOrDirectoriesHandler.copyToDirectory(file, getNewFileName(file, copyClassName), finalTarget, choice, null);
-                if (fileCopy != null) {
-                    createdFiles.add(fileCopy);
-                }
+            if (skipped.contains(file)) {
+                continue;
             }
-            catch (IOException e) {
-                throw new IncorrectOperationException(e.getMessage());
+            PsiDirectory finalTarget = targetDirectory;
+            String relativePath = map != null ? map.get(file) : null;
+            if (relativePath != null && !relativePath.isEmpty()) {
+                finalTarget = buildRelativeDir(targetDirectory, relativePath).findOrCreateTargetDirectory();
+            }
+            // what to do with a file already there was asked before the copy: one the user chose to overwrite is gone now,
+            // and one still in the way is skipped rather than asked about inside the write action
+            PsiFile fileCopy;
+            try {
+                fileCopy = CopyFilesOrDirectoriesHandler.copyToDirectoryAsync(
+                    file,
+                    getNewFileName(file, copyClassName),
+                    finalTarget,
+                    new int[]{1},
+                    null
+                ).join();
+            }
+            catch (CompletionException e) {
+                Throwable cause = e.getCause();
+                if (cause instanceof IncorrectOperationException incorrectOperation) {
+                    throw incorrectOperation;
+                }
+                throw new IncorrectOperationException(cause == null ? e.getMessage() : cause.getMessage());
+            }
+            if (fileCopy != null) {
+                createdFiles.add(fileCopy);
             }
         }
 
@@ -470,14 +659,11 @@ public class CopyClassesHandler extends CopyHandlerDelegateBase {
         return newElement != null ? newElement : createdFiles.size() > 0 ? createdFiles.get(0) : null;
     }
 
-    @RequiredUIAccess
-    private static PsiFile copy(PsiFile file, PsiDirectory directory, String name, String relativePath, int[] choice) {
+    @RequiredWriteAction
+    private static PsiFile copy(PsiFile file, PsiDirectory directory, String name, @Nullable String relativePath) {
         String fileName = getNewFileName(file, name);
         if (relativePath != null && !relativePath.isEmpty()) {
             return buildRelativeDir(directory, relativePath).findOrCreateTargetDirectory().copyFileFrom(fileName, file);
-        }
-        if (CommonRefactoringUtil.checkFileExist(directory, choice, file, fileName, RefactoringLocalize.commandNameCopy())) {
-            return null;
         }
         return directory.copyFileFrom(fileName, file);
     }

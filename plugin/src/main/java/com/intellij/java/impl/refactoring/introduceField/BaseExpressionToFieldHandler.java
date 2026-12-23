@@ -692,6 +692,7 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
 
         private PsiClass myParentClass;
         private PsiClass myTargetClass;
+        private @Nullable PsiDirectory myChosenDirectory;
 
         public TargetDestination(String qualifiedName, PsiClass parentClass) {
             myQualifiedName = qualifiedName;
@@ -705,6 +706,38 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
             myProject = targetClass.getProject();
         }
 
+        /**
+         * Asks the user for the directory of the class still to be created when its package spans several directories.
+         * Without an answer the class is not created and the field goes to the parent class.
+         */
+        @RequiredUIAccess
+        public CompletableFuture<@Nullable PsiDirectory> chooseDirectoryAsync() {
+            if (myTargetClass != null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            String packageName = StringUtil.getPackageName(myQualifiedName);
+            if (Comparing.strEqual(myParentClass.getQualifiedName(), packageName)) {
+                return CompletableFuture.completedFuture(null);
+            }
+            PsiJavaPackage psiPackage = JavaPsiFacade.getInstance(myProject).findPackage(packageName);
+            if (psiPackage == null) {
+                return CompletableFuture.completedFuture(null);
+            }
+            PsiDirectory[] directories = psiPackage.getDirectories(GlobalSearchScope.allScope(myProject));
+            if (directories.length <= 1) {
+                return CompletableFuture.completedFuture(null);
+            }
+            return DirectoryChooserUtil.chooseDirectoryAsync(directories, null, myProject, new HashMap<>())
+                .thenApply(directory -> {
+                    myChosenDirectory = directory;
+                    return directory;
+                });
+        }
+
+        /**
+         * The class to put the field into, created when it does not exist yet - in the directory {@link #chooseDirectoryAsync()}
+         * asked for when its package spans several directories.
+         */
         @Nullable
         public PsiClass getTargetClass() {
             if (myTargetClass != null) {
@@ -720,12 +753,7 @@ public abstract class BaseExpressionToFieldHandler extends IntroduceHandlerBase 
             PsiDirectory psiDirectory;
             if (psiPackage != null) {
                 PsiDirectory[] directories = psiPackage.getDirectories(GlobalSearchScope.allScope(myProject));
-                psiDirectory = directories.length > 1 ? DirectoryChooserUtil.chooseDirectory(
-                    directories,
-                    null,
-                    myProject,
-                    new HashMap<>()
-                ) : directories[0];
+                psiDirectory = directories.length > 1 ? myChosenDirectory : directories[0];
             }
             else {
                 psiDirectory = PackageUtil.findOrCreateDirectoryForPackage(

@@ -43,6 +43,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 public class MoveClassesOrPackagesUtil {
@@ -338,7 +339,35 @@ public class MoveClassesOrPackagesUtil {
             project,
             relativePathsToCreate
         );
+        return getSourceRoot(project, selectedDirectory);
+    }
 
+    /**
+     * Asks the user for the source root the package goes to.
+     *
+     * @return the source root, or {@code null} when the user cancelled
+     */
+    @RequiredUIAccess
+    public static CompletableFuture<@Nullable VirtualFile> chooseSourceRootAsync(
+        PackageWrapper targetPackage,
+        VirtualFile[] contentSourceRoots,
+        @Nullable PsiDirectory initialDirectory
+    ) {
+        Project project = targetPackage.getManager().getProject();
+        //ensure that there would be no duplicates: e.g. when one content root is subfolder of another root (configured via excluded roots)
+        Set<PsiDirectory> targetDirectories = new LinkedHashSet<>();
+        Map<PsiDirectory, String> relativePathsToCreate = new HashMap<>();
+        buildDirectoryList(targetPackage, contentSourceRoots, targetDirectories, relativePathsToCreate);
+
+        return DirectoryChooserUtil.chooseDirectoryAsync(
+            targetDirectories.toArray(new PsiDirectory[targetDirectories.size()]),
+            initialDirectory,
+            project,
+            relativePathsToCreate
+        ).thenApply(selectedDirectory -> getSourceRoot(project, selectedDirectory));
+    }
+
+    private static @Nullable VirtualFile getSourceRoot(Project project, @Nullable PsiDirectory selectedDirectory) {
         if (selectedDirectory == null) {
             return null;
         }

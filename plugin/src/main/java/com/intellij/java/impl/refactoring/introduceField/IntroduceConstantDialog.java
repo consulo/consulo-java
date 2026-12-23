@@ -490,8 +490,12 @@ class IntroduceConstantDialog extends RefactoringDialogDescriptor {
                     .showAsync(myProject)
                     .whenCompleteAsync((ok, error) -> {
                         if (Boolean.TRUE.equals(ok)) {
-                            myDestinationClass = new BaseExpressionToFieldHandler.TargetDestination(targetClassName, myParentClass);
-                            checkFieldAndFinish(null, targetClassName, uiAccess);
+                            BaseExpressionToFieldHandler.TargetDestination destination =
+                                new BaseExpressionToFieldHandler.TargetDestination(targetClassName, myParentClass);
+                            destination.chooseDirectoryAsync().whenCompleteAsync((directory, chooseError) -> {
+                                myDestinationClass = destination;
+                                checkFieldAndFinish(null, targetClassName, uiAccess);
+                            }, uiAccess);
                         }
                     }, uiAccess);
                 return;
