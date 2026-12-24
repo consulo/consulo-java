@@ -27,9 +27,11 @@ import com.intellij.java.language.impl.psi.controlFlow.*;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -38,6 +40,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -203,6 +206,18 @@ public class DeferFinalAssignmentFix implements SyntheticIntentionAction {
             && expression.isValid()
             && variable.getManager().isInProject(variable)
         ;
+  }
+
+  @Override
+  @RequiredReadAction
+  public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+    if (variable.getContainingFile() != expression.getContainingFile()) {
+      return null;
+    }
+    return new DeferFinalAssignmentFix(
+      PsiTreeUtil.findSameElementInCopy(variable, target),
+      PsiTreeUtil.findSameElementInCopy(expression, target)
+    );
   }
 
   @Override

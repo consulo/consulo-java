@@ -27,6 +27,7 @@ import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -70,15 +71,20 @@ public class RemoveInitializerFix implements LocalQuickFix {
         int res;
         if (hasSideEffects) {
             hasSideEffects = PsiUtil.isStatement(psiInitializer);
-            res = RemoveUnusedVariableFix.showSideEffectsWarning(
-                sideEffects,
-                variable,
-                FileEditorManager.getInstance(project).getSelectedTextEditor(),
-                hasSideEffects,
-                sideEffects.get(0).getText(),
-                variable.getTypeElement().getText() + " " + variable.getName() + ";<br>" +
-                    PsiExpressionTrimRenderer.render((PsiExpression) psiInitializer)
-            );
+            if (IntentionPreviewUtils.isPreviewElement(psiInitializer)) {
+                res = hasSideEffects ? RemoveUnusedVariableUtil.MAKE_STATEMENT : RemoveUnusedVariableUtil.DELETE_ALL;
+            }
+            else {
+                res = RemoveUnusedVariableFix.showSideEffectsWarning(
+                    sideEffects,
+                    variable,
+                    FileEditorManager.getInstance(project).getSelectedTextEditor(),
+                    hasSideEffects,
+                    sideEffects.get(0).getText(),
+                    variable.getTypeElement().getText() + " " + variable.getName() + ";<br>" +
+                        PsiExpressionTrimRenderer.render((PsiExpression) psiInitializer)
+                );
+            }
         }
         else {
             res = RemoveUnusedVariableUtil.DELETE_ALL;

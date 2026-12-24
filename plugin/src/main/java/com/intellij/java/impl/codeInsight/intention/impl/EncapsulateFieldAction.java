@@ -82,4 +82,9 @@ public class EncapsulateFieldAction extends BaseRefactoringIntentionAction {
     PsiElement resolved = ref.resolve();
     return resolved instanceof PsiField field ? field : null;
   }
+
+  @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
 }

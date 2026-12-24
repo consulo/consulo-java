@@ -21,12 +21,11 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.application.ApplicationManager;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
+import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -65,22 +64,16 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     return super.isAvailable()
         && expression != null
         && expression.isValid()
-        && expression.getManager().isInProject(expression)
+        && BaseIntentionAction.canModify(expression)
         && !PsiUtil.isAccessedForWriting(expression);
   }
 
   @Override
-  public void invoke(final Project project, PsiFile file, PsiElement startElement, PsiElement endElement) {
+  public void invoke(Project project, PsiFile file, PsiElement startElement, PsiElement endElement) {
     if (!isAvailable()) return;
-    final PsiExpression expression = getSubExpression();
+    PsiExpression expression = getSubExpression();
     LOG.assertTrue(expression.isValid());
-    if (!FileModificationService.getInstance().preparePsiElementForWrite(expression)) return;
-    ApplicationManager.getApplication().runWriteAction(new Runnable() {
-      @Override
-      public void run() {
-        simplifyExpression(project, expression, mySubExpressionValue);
-      }
-    });
+    simplifyExpression(project, expression, mySubExpressionValue);
   }
 
   public static void simplifyExpression(Project project, PsiExpression subExpression, Boolean subExpressionValue) {

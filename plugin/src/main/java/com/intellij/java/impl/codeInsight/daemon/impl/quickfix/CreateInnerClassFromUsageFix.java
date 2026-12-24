@@ -18,12 +18,14 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.impl.codeInsight.PsiClassListCellRenderer;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
 import consulo.ide.impl.ui.impl.PopupChooserBuilder;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.ui.PsiElementListCellRenderer;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -153,6 +155,10 @@ public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix im
   private void doInvoke(PsiClass aClass, String superClassName) throws IncorrectOperationException {
     PsiJavaCodeReferenceElement ref = getRefElement();
     assert ref != null;
+    doInvoke(aClass, superClassName, ref);
+  }
+
+  private void doInvoke(PsiClass aClass, String superClassName, PsiJavaCodeReferenceElement ref) throws IncorrectOperationException {
     String refName = ref.getReferenceName();
     LOG.assertTrue(refName != null);
     PsiElementFactory elementFactory = JavaPsiFacade.getInstance(aClass.getProject()).getElementFactory();
@@ -180,5 +186,21 @@ public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix im
 
     created = (PsiClass)aClass.add(created);
     ref.bindToElement(created);
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiJavaCodeReferenceElement original = getRefElement();
+    if (original == null || original.getContainingFile() != psiFile.getOriginalFile()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    PsiJavaCodeReferenceElement element = PsiTreeUtil.findSameElementInCopy(original, psiFile);
+    PsiClass[] targets = getPossibleTargets(element);
+    if (targets.length == 0) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    doInvoke(targets[0], getSuperClassName(element), element);
+    return IntentionPreviewInfo.DIFF;
   }
 }

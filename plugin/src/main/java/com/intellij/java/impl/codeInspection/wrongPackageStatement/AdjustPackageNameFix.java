@@ -52,7 +52,7 @@ public class AdjustPackageNameFix implements LocalQuickFix {
     PsiFile myFile = element.getContainingFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(myFile)) return;
 
-    PsiDirectory directory = myFile.getContainingDirectory();
+    PsiDirectory directory = myFile.getOriginalFile().getContainingDirectory();
     if (directory == null) return;
     PsiJavaPackage myTargetPackage = JavaDirectoryService.getInstance().getPackage(directory);
     if (myTargetPackage == null) return;

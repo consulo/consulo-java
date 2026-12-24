@@ -24,6 +24,7 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.template.*;
 import consulo.language.psi.PsiElement;
@@ -217,7 +218,8 @@ public class RenameWrongRefFix implements SyntheticIntentionAction {
             }
         }
 
-        float proportion = AWTEditorUtil.calcVerticalScrollProportion(editor);
+        boolean isPhysical = file.isPhysical();
+        float proportion = isPhysical ? AWTEditorUtil.calcVerticalScrollProportion(editor) : 0;
         editor.getCaretModel().moveToOffset(element.getTextRange().getStartOffset());
 
         /*for (int i = refs.length - 1; i >= 0; i--) {
@@ -230,7 +232,15 @@ public class RenameWrongRefFix implements SyntheticIntentionAction {
 
         TemplateManager.getInstance(project).startTemplate(editor, template);
 
-        AWTEditorUtil.setVerticalScrollProportion(editor, proportion);
+        if (isPhysical) {
+            AWTEditorUtil.setVerticalScrollProportion(editor, proportion);
+        }
+    }
+
+    @Override
+    @RequiredReadAction
+    public FileModifier getFileModifierForPreview(PsiFile target) {
+        return new RenameWrongRefFix(PsiTreeUtil.findSameElementInCopy(myRefExpr, target), myUnresolvedOnly);
     }
 
     @Override

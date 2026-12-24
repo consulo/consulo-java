@@ -224,4 +224,9 @@ public class ColorChooserIntentionAction extends BaseColorIntentionAction {
                 });
             });
     }
+
+    @Override
+    public boolean startInWriteAction() {
+        return false;
+    }
 }

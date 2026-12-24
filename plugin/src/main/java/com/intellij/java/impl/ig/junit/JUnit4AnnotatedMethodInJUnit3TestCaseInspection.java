@@ -24,8 +24,10 @@ import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.ig.psiutils.TestUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -98,6 +100,18 @@ public class JUnit4AnnotatedMethodInJUnit3TestCaseInspection extends BaseInspect
         @Override
         public LocalizeValue getName() {
             return InspectionGadgetsLocalize.ignoreTestMethodInClassExtendingJunit3TestcaseQuickfix(getTargetName());
+        }
+
+        @Override
+        public boolean startInWriteAction() {
+            return true;
+        }
+
+        @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+            deleteAnnotation(previewDescriptor, IGNORE);
+            return super.generatePreview(project, previewDescriptor);
         }
 
         @Override

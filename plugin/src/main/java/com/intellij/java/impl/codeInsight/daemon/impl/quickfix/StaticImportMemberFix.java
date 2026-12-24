@@ -16,9 +16,12 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.impl.codeInsight.JavaProjectCodeInsightSettings;
+import com.intellij.java.impl.codeInsight.intention.impl.AddSingleMemberStaticImportAction;
+import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaFile;
 import com.intellij.java.language.psi.PsiMember;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
@@ -30,6 +33,7 @@ import consulo.language.editor.hint.QuestionAction;
 import consulo.language.editor.inspection.PriorityAction;
 import consulo.language.editor.intention.HintAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -137,6 +141,22 @@ public abstract class StaticImportMemberFix<T extends PsiMember> implements Synt
         return ImportClassFixBase.Result.POPUP_SHOWN;
     }
 
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiElement element = getElement();
+        if (element == null || element.getContainingFile() != psiFile.getOriginalFile() || candidates == null || candidates.isEmpty()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        T member = candidates.get(0);
+        PsiClass containingClass = member.isValid() ? member.getContainingClass() : null;
+        if (containingClass == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        AddSingleMemberStaticImportAction.bindAllClassRefs(psiFile, member, member.getName(), containingClass);
+        return IntentionPreviewInfo.DIFF;
+    }
 
     @Override
     public boolean startInWriteAction() {

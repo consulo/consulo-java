@@ -21,9 +21,11 @@ import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.psi.util.PsiFormatUtilBase;
 import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -33,6 +35,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -47,6 +50,11 @@ public class BringVariableIntoScopeFix implements SyntheticIntentionAction {
 
   public BringVariableIntoScopeFix(PsiReferenceExpression unresolvedReference) {
     myUnresolvedReference = unresolvedReference;
+  }
+
+  private BringVariableIntoScopeFix(PsiReferenceExpression unresolvedReference, @Nullable PsiLocalVariable outOfScopeVariable) {
+    this(unresolvedReference);
+    myOutOfScopeVariable = outOfScopeVariable;
   }
 
   @Override
@@ -155,6 +163,18 @@ public class BringVariableIntoScopeFix implements SyntheticIntentionAction {
     PsiElementFactory factory = JavaPsiFacade.getInstance(variable.getProject()).getElementFactory();
     PsiExpression initializer = factory.createExpressionFromText(init, variable);
     variable.setInitializer(initializer);
+  }
+
+  @Override
+  @RequiredReadAction
+  public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+    if (myOutOfScopeVariable == null) {
+      return null;
+    }
+    return new BringVariableIntoScopeFix(
+      PsiTreeUtil.findSameElementInCopy(myUnresolvedReference, target),
+      PsiTreeUtil.findSameElementInCopy(myOutOfScopeVariable, target)
+    );
   }
 
   @Override

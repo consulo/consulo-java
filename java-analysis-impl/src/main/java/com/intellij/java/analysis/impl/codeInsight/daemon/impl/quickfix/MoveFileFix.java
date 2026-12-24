@@ -17,6 +17,7 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -55,6 +56,11 @@ public class MoveFileFix implements SyntheticIntentionAction {
         throw new IncorrectOperationException("Cannot move '" + myFile.getPath() + "' into '" + myTarget.getPath() + "'", (Throwable) e);
       }
     }
+  }
+
+  @Override
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    return IntentionPreviewInfo.moveToDirectory(myFile, myTarget);
   }
 
   @Override

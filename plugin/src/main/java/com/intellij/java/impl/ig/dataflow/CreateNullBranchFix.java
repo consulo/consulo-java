@@ -1,6 +1,9 @@
 // Copyright 2000-2024 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.ig.dataflow;
 
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.inspection.FileModifier;
+import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import com.intellij.java.language.impl.psi.util.JavaPsiSwitchUtil;
 import com.intellij.java.language.JavaFeature;
@@ -52,6 +55,13 @@ public final class CreateNullBranchFix extends BaseSwitchFix {
   @Override
   public LocalizeValue getText() {
     return getName();
+  }
+
+  @Override
+  @RequiredReadAction
+  public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+    PsiSwitchBlock block = myBlock.getElement();
+    return block == null ? null : new CreateNullBranchFix(PsiTreeUtil.findSameElementInCopy(block, target), myStartTemplate);
   }
 
   @Override

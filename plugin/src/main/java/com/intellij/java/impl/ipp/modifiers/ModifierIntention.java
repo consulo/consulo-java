@@ -58,6 +58,11 @@ abstract class ModifierIntention extends Intention implements LowPriorityAction 
     }
 
     @Override
+    public PsiElement getElementToMakeWritable(PsiFile currentFile) {
+        return currentFile;
+    }
+
+    @Override
     @RequiredUIAccess
     protected final void processIntention(PsiElement element) throws IncorrectOperationException {
         PsiMember member = (PsiMember) element.getParent();

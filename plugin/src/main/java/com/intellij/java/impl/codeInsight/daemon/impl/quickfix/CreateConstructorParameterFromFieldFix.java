@@ -35,6 +35,7 @@ import consulo.ide.impl.idea.ide.util.MemberChooser;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.LocalSearchScope;
@@ -424,6 +425,40 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
     @RequiredReadAction
     private PsiField getField() {
         return myField.getElement();
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiField originalField = getField();
+        if (originalField == null || originalField.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiField field = PsiTreeUtil.findSameElementInCopy(originalField, psiFile);
+        PsiClass containingClass = field.getContainingClass();
+        if (containingClass == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        if (containingClass.getConstructors().length == 0) {
+            new AddDefaultConstructorFix(containingClass).applyFix();
+        }
+        List<PsiMethod> constructors = filterConstructorsIfFieldAlreadyAssigned(containingClass.getConstructors(), field);
+        if (constructors.isEmpty()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiMethod constructor = constructors.get(0);
+        PsiParameterList parameterList = constructor.getParameterList();
+        PsiParameter[] parameters = parameterList.getParameters();
+        String parameterName = getUniqueParameterName(parameters, field, Map.of());
+        PsiParameter newParameter = JavaPsiFacade.getElementFactory(project).createParameter(parameterName, field.getType());
+        PsiParameter lastParameter = parameters.length == 0 ? null : parameters[parameters.length - 1];
+        PsiElement addedParameter = lastParameter != null && lastParameter.isVarArgs()
+            ? parameterList.addBefore(newParameter, lastParameter)
+            : parameterList.add(newParameter);
+        if (RefactoringUtil.getChainedConstructor(constructor) == null) {
+            AssignFieldFromParameterAction.addFieldAssignmentStatement(project, field, (PsiParameter) addedParameter, editor);
+        }
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

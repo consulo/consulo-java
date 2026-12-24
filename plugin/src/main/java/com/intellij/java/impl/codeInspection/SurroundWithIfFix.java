@@ -99,7 +99,7 @@ public class SurroundWithIfFix implements LocalQuickFix {
 
             editor.getCaretModel().moveToOffset(textRange.getEndOffset() + newText.length());
 
-            PsiDocumentManager.getInstance(project).commitAllDocuments();
+            documentManager.commitDocument(document);
 
             new MergeIfAndIntention().invoke(project, editor, file);
 

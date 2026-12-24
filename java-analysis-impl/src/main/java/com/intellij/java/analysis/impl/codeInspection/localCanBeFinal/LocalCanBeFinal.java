@@ -22,7 +22,6 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
@@ -303,9 +302,6 @@ public class LocalCanBeFinal extends BaseJavaBatchLocalInspectionTool {
         @Override
         @RequiredWriteAction
         public void applyFix(Project project, ProblemDescriptor problem) {
-            if (!FileModificationService.getInstance().preparePsiElementForWrite(problem.getPsiElement())) {
-                return;
-            }
             PsiElement nameIdentifier = problem.getPsiElement();
             if (nameIdentifier == null) {
                 return;

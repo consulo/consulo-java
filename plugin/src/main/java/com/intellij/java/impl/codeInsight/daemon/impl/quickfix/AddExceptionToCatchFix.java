@@ -57,14 +57,18 @@ public class AddExceptionToCatchFix extends BaseIntentionAction implements Synth
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     int offset = editor.getCaretModel().getOffset();
 
-    PsiDocumentManager.getInstance(project).commitAllDocuments();
+    if (file.isPhysical()) {
+      PsiDocumentManager.getInstance(project).commitAllDocuments();
+    }
 
     PsiElement element = findElement(file, offset);
     PsiTryStatement tryStatement = (PsiTryStatement) element.getParent();
     List<PsiClassType> unhandledExceptions = new ArrayList<PsiClassType>(ExceptionUtil.collectUnhandledExceptions(element, null));
     ExceptionUtil.sortExceptionsByHierarchy(unhandledExceptions);
 
-    IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
+    if (file.isPhysical()) {
+      IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
+    }
 
     PsiCodeBlock catchBlockToSelect = null;
 

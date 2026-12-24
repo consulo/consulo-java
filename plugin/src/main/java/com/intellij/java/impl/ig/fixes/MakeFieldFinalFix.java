@@ -22,7 +22,9 @@ import com.intellij.java.language.psi.PsiModifierList;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -52,6 +54,19 @@ public class MakeFieldFinalFix extends InspectionGadgetsFix {
 
   public LocalizeValue getName() {
     return InspectionGadgetsLocalize.makeFieldFinalQuickfix(fieldName);
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    PsiElement element = previewDescriptor.getPsiElement();
+    if (element instanceof PsiReferenceExpression referenceExpression) {
+      PsiElement target = referenceExpression.resolve();
+      if (target == null || target.getContainingFile() != element.getContainingFile()) {
+        return IntentionPreviewInfo.EMPTY;
+      }
+    }
+    return super.generatePreview(project, previewDescriptor);
   }
 
   @Override

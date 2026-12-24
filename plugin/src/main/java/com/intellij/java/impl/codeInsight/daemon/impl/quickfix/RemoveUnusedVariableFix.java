@@ -20,6 +20,7 @@ import com.intellij.java.language.psi.PsiField;
 import com.intellij.java.language.psi.PsiVariable;
 import com.intellij.java.language.psi.util.PsiExpressionTrimRenderer;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorColors;
@@ -27,9 +28,11 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiUtilCore;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -74,16 +77,10 @@ public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
     }
 
     private void removeVariableAndReferencingStatements(Editor editor) {
-        final List<PsiElement> references = new ArrayList<PsiElement>();
         List<PsiElement> sideEffects = new ArrayList<PsiElement>();
         boolean[] canCopeWithSideEffects = {true};
+        final List<PsiElement> references = collectReferences(myVariable);
         try {
-            PsiElement context = myVariable instanceof PsiField ? ((PsiField) myVariable).getContainingClass() : PsiUtil.getVariableCodeBlock(myVariable, null);
-            if (context != null) {
-                RemoveUnusedVariableUtil.collectReferences(context, myVariable, references);
-            }
-            // do not forget to delete variable declaration
-            references.add(myVariable);
             // check for side effects
             for (PsiElement element : references) {
                 Boolean result = RemoveUnusedVariableUtil.processUsage(element, myVariable, sideEffects, RemoveUnusedVariableUtil.CANCEL);
@@ -154,6 +151,41 @@ public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
             }
         }
         return showSideEffectsWarning(sideEffects, variable, editor, canCopeWithSideEffects, text, text);
+    }
+
+    private static List<PsiElement> collectReferences(PsiVariable variable) {
+        List<PsiElement> references = new ArrayList<>();
+        PsiElement context = variable instanceof PsiField field ? field.getContainingClass() : PsiUtil.getVariableCodeBlock(variable, null);
+        if (context != null) {
+            RemoveUnusedVariableUtil.collectReferences(context, variable, references);
+        }
+        // do not forget to delete variable declaration
+        references.add(variable);
+        return references;
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        if (myVariable.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiVariable variable = PsiTreeUtil.findSameElementInCopy(myVariable, psiFile);
+        List<PsiElement> references = collectReferences(variable);
+        List<PsiElement> sideEffects = new ArrayList<>();
+        boolean canCopeWithSideEffects = true;
+        for (PsiElement element : references) {
+            Boolean result = RemoveUnusedVariableUtil.processUsage(element, variable, sideEffects, RemoveUnusedVariableUtil.CANCEL);
+            if (result == null) {
+                return IntentionPreviewInfo.EMPTY;
+            }
+            canCopeWithSideEffects &= result;
+        }
+        int deleteMode = canCopeWithSideEffects && !sideEffects.isEmpty()
+            ? RemoveUnusedVariableUtil.MAKE_STATEMENT
+            : RemoveUnusedVariableUtil.DELETE_ALL;
+        RemoveUnusedVariableUtil.deleteReferences(variable, references, deleteMode);
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

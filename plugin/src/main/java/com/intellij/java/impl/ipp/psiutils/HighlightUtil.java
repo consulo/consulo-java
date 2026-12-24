@@ -27,6 +27,7 @@ import consulo.find.FindManager;
 import consulo.find.FindModel;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.highlight.HighlightManager;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.template.*;
 import consulo.language.editor.template.macro.MacroCallNode;
 import consulo.language.psi.*;
@@ -43,7 +44,7 @@ public class HighlightUtil {
   }
 
   public static void highlightElements(Collection<? extends PsiElement> elementCollection) {
-    if (elementCollection.isEmpty()) {
+    if (elementCollection.isEmpty() || IntentionPreviewUtils.isIntentionPreviewActive()) {
       return;
     }
     Application application = Application.get();
@@ -104,6 +105,9 @@ public class HighlightUtil {
 
   @RequiredReadAction
   public static void showRenameTemplate(PsiElement context, PsiNameIdentifierOwner element) {
+    if (IntentionPreviewUtils.isPreviewElement(context)) {
+      return;
+    }
     context = CodeInsightUtilCore.forcePsiPostprocessAndRestoreElement(context);
     Query<PsiReference> query = ReferencesSearch.search(element, element.getUseScope());
     Collection<PsiReference> references = query.findAll();

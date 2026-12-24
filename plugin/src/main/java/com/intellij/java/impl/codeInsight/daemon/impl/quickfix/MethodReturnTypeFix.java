@@ -13,6 +13,7 @@ import com.intellij.java.language.impl.psi.controlFlow.AnalysisCanceledException
 import com.intellij.java.language.impl.psi.controlFlow.ControlFlow;
 import com.intellij.java.language.impl.psi.controlFlow.ControlFlowUtil;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -26,10 +27,12 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.editor.intention.HighPriorityAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.LocalSearchScope;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -460,6 +463,27 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
             }
         }
         return null;
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiType type = myReturnTypePointer.getType();
+        PsiMethod method = (PsiMethod) getStartElement();
+        if (type == null || method == null || method.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiMethod methodCopy = PsiTreeUtil.findSameElementInCopy(method, psiFile);
+        PsiTypeElement typeElement = methodCopy.getReturnTypeElement();
+        if (typeElement == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
+        JavaCodeStyleManager.getInstance(project).shortenClassReferences(typeElement.replace(factory.createTypeElement(type)));
+        if (!PsiType.VOID.equals(type)) {
+            new ReturnStatementAdder(factory, type).addReturnForMethod(psiFile, methodCopy);
+        }
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

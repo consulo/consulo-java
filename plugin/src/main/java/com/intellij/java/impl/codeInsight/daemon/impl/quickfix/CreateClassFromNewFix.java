@@ -15,18 +15,22 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.document.util.TextRange;
 import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.ExpectedTypeInfo;
 import com.intellij.java.impl.codeInsight.ExpectedTypesProvider;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
 import consulo.codeEditor.Editor;
 import consulo.document.RangeMarker;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateBuilderFactory;
@@ -300,5 +304,42 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
     @Override
     protected boolean canBeTargetClass(PsiClass psiClass) {
         return false;
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiNewExpression newExpression = getNewExpression();
+        PsiJavaCodeReferenceElement classReference = newExpression == null ? null : getReferenceElement(newExpression);
+        String name = classReference == null ? null : classReference.getReferenceName();
+        if (name == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(project);
+        PsiClass aClass = (PsiClass) psiFile.add(elementFactory.createClass(name));
+        setupPreviewClass(aClass, newExpression, classReference);
+        CodeStyleManager.getInstance(project).reformat(aClass);
+        return new IntentionPreviewInfo.CustomDiff(JavaFileType.INSTANCE, "", aClass.getText());
+    }
+
+    /**
+     * Fills the new class in as the fix does, but opens no editor and starts no template.
+     */
+    @RequiredReadAction
+    protected static void setupPreviewClass(
+        PsiClass aClass,
+        PsiNewExpression newExpression,
+        PsiJavaCodeReferenceElement classReference
+    ) {
+        setupInheritance(newExpression, aClass);
+        PsiExpressionList argList = newExpression.getArgumentList();
+        if (argList != null && argList.getExpressions().length > 0) {
+            PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(aClass.getProject());
+            PsiMethod constructor = (PsiMethod) aClass.add(elementFactory.createConstructor(classReference.getReferenceName()));
+            TemplateBuilder templateBuilder = TemplateBuilderFactory.getInstance().createTemplateBuilder(aClass);
+            CreateFromUsageUtils.setupMethodParameters(constructor, templateBuilder, argList, getTargetSubstitutor(newExpression));
+            setupSuperCall(aClass, constructor, templateBuilder);
+        }
+        setupGenericParameters(aClass, classReference);
     }
 }

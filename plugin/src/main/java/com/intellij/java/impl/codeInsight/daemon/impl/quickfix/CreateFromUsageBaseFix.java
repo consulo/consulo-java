@@ -33,6 +33,7 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateManager;
 import consulo.language.editor.template.event.TemplateEditingListener;
@@ -447,6 +448,11 @@ public abstract class CreateFromUsageBaseFix extends BaseIntentionAction impleme
                                    final Project project,
                                    @Nullable TemplateEditingListener listener,
                                    LocalizeValue commandName) {
+    if (IntentionPreviewUtils.isIntentionPreviewActive()) {
+      TemplateManager.getInstance(project).startTemplate(editor, template, listener);
+      return;
+    }
+
     Runnable runnable = new Runnable() {
       @Override
       public void run() {

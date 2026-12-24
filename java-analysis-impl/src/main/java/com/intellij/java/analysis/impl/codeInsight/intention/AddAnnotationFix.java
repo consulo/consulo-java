@@ -55,9 +55,4 @@ public class AddAnnotationFix extends AddAnnotationPsiFix implements SyntheticIn
     public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
         applyFix();
     }
-
-    @Override
-    public boolean startInWriteAction() {
-        return true;
-    }
 }

@@ -68,4 +68,9 @@ public class IntroduceVariableIntentionAction extends BaseRefactoringIntentionAc
 
     new IntroduceVariableHandler().invoke(project, editor, statement.getExpression());
   }
+
+  @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
 }

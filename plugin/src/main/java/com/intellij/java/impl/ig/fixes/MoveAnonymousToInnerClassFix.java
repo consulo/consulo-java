@@ -44,6 +44,11 @@ public class MoveAnonymousToInnerClassFix extends InspectionGadgetsFix {
     return name;
   }
 
+  @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
+
   public void doFix(final Project project, ProblemDescriptor descriptor) {
     PsiElement nameElement = descriptor.getPsiElement();
     final PsiAnonymousClass aClass = (PsiAnonymousClass)nameElement.getParent();

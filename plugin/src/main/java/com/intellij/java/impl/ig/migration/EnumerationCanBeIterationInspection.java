@@ -30,6 +30,7 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.query.Query;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -114,6 +115,10 @@ public class EnumerationCanBeIterationInspection extends BaseInspection {
         variable = (PsiVariable)target;
       }
       else {
+        return;
+      }
+      if (IntentionPreviewUtils.isIntentionPreviewActive() && variable.getContainingFile() != element.getContainingFile()) {
+        // the usages of an inherited field are updated in the original files
         return;
       }
       String variableName = createVariableName(element);

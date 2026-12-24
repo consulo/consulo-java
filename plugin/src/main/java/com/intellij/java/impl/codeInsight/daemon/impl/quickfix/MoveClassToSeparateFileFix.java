@@ -18,11 +18,13 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.impl.psi.impl.file.JavaDirectoryServiceImpl;
 import com.intellij.java.language.psi.JavaDirectoryService;
 import com.intellij.java.language.psi.PsiClass;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiDirectory;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -80,6 +82,13 @@ public class MoveClassToSeparateFileFix implements SyntheticIntentionAction {
     catch(IncorrectOperationException e){
       LOG.error(e);
     }
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiDirectory directory = myClass.getContainingFile().getContainingDirectory();
+    return directory == null ? IntentionPreviewInfo.EMPTY : IntentionPreviewInfo.movePsi(myClass, directory);
   }
 
   @Override

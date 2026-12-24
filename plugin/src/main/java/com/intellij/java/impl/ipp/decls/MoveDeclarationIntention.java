@@ -24,6 +24,7 @@ import consulo.codeEditor.EditorColors;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiReference;
@@ -89,6 +90,9 @@ public class MoveDeclarationIntention extends Intention {
     }
 
     private static void highlightElement(PsiElement element) {
+        if (IntentionPreviewUtils.isIntentionPreviewActive()) {
+            return;
+        }
         Project project = element.getProject();
         FileEditorManager editorManager =
             FileEditorManager.getInstance(project);

@@ -19,13 +19,16 @@ import com.intellij.java.language.psi.PsiEllipsisType;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiExpressionList;
 import com.intellij.java.language.psi.PsiType;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -63,8 +66,16 @@ public abstract class MethodArgumentFix implements SyntheticIntentionAction {
   }
 
   @Override
+  @RequiredReadAction
+  public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+    if (myArgList == null || myArgList.getContainingFile() != target.getOriginalFile()) {
+      return null;
+    }
+    return myArgumentFixerActionFactory.createFix(PsiTreeUtil.findSameElementInCopy(myArgList, target), myIndex, myToType);
+  }
+
+  @Override
   public void invoke(Project project, Editor editor, PsiFile file) {
-    if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     PsiExpression expression = myArgList.getExpressions()[myIndex];
 
     try {

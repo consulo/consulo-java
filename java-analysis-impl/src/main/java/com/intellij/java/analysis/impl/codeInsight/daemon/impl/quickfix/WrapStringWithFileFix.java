@@ -32,6 +32,7 @@ public class WrapStringWithFileFix extends LocalQuickFixAndIntentionActionOnPsiE
     public final static MyMethodArgumentFixerFactory REGISTAR = new MyMethodArgumentFixerFactory();
 
     @Nullable
+    @SafeFieldForPreview
     private final PsiType myType;
 
     public WrapStringWithFileFix(@Nullable PsiType type, PsiExpression expression) {

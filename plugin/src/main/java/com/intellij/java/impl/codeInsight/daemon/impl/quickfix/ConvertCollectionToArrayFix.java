@@ -17,11 +17,14 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -40,6 +43,11 @@ public class ConvertCollectionToArrayFix implements SyntheticIntentionAction {
     myNewArrayText = componentType.equalsToText(CommonClassNames.JAVA_LANG_OBJECT) ? "" : "new " + getArrayTypeText(componentType);
   }
 
+  private ConvertCollectionToArrayFix(PsiExpression collectionExpression, String newArrayText) {
+    myCollectionExpression = collectionExpression;
+    myNewArrayText = newArrayText;
+  }
+
   @Override
   public LocalizeValue getText() {
     return JavaQuickFixLocalize.collectionToArrayText(myNewArrayText);
@@ -56,6 +64,12 @@ public class ConvertCollectionToArrayFix implements SyntheticIntentionAction {
     String replacement =
       ParenthesesUtils.getText(myCollectionExpression, ParenthesesUtils.POSTFIX_PRECEDENCE) + ".toArray(" + myNewArrayText + ")";
     myCollectionExpression.replace(factory.createExpressionFromText(replacement, myCollectionExpression));
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new ConvertCollectionToArrayFix(PsiTreeUtil.findSameElementInCopy(myCollectionExpression, target), myNewArrayText);
   }
 
   @Override

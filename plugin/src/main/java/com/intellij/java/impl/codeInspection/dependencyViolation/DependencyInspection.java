@@ -150,6 +150,11 @@ public class DependencyInspection extends BaseLocalInspectionTool {
             return InspectionLocalize.editDependencyRulesText(myRule.getDisplayText());
         }
 
+        @Override
+        public boolean startInWriteAction() {
+            return false;
+        }
+
         @RequiredUIAccess
         @Override
         public void applyFix(Project project, ProblemDescriptor descriptor) {

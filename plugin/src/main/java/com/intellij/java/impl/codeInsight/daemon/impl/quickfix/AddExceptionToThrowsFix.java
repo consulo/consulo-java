@@ -18,6 +18,7 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.WriteAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.JavaQuickFixBundle;
@@ -26,6 +27,7 @@ import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -46,6 +48,18 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
 
   public AddExceptionToThrowsFix(PsiElement wrongElement) {
     myWrongElement = wrongElement;
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    List<PsiClassType> exceptions = new ArrayList<>();
+    PsiMethod targetMethod = collectExceptions(exceptions);
+    if (targetMethod == null || targetMethod.getContainingFile() != psiFile.getOriginalFile()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    processMethod(project, PsiTreeUtil.findSameElementInCopy(targetMethod, psiFile), new LinkedHashSet<>(exceptions));
+    return IntentionPreviewInfo.DIFF;
   }
 
   @Override

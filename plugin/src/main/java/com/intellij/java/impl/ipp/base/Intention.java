@@ -26,15 +26,13 @@ import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.intention.BaseElementAtCaretIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.psi.PsiUtilCore;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.virtualFileSystem.ReadonlyStatusHandler;
-import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
 
 public abstract class Intention extends BaseElementAtCaretIntentionAction {
 
+    @SafeFieldForPreview
     private final PsiElementPredicate predicate;
 
     protected Intention() {
@@ -43,9 +41,6 @@ public abstract class Intention extends BaseElementAtCaretIntentionAction {
 
     @Override
     public void invoke(Project project, Editor editor, PsiElement element) {
-        if (!isWritable(project, element)) {
-            return;
-        }
         PsiElement matchingElement = findMatchingElement(element, editor);
         if (matchingElement == null) {
             return;
@@ -187,16 +182,6 @@ public abstract class Intention extends BaseElementAtCaretIntentionAction {
     @Override
     public boolean startInWriteAction() {
         return true;
-    }
-
-    private static boolean isWritable(Project project, PsiElement element) {
-        VirtualFile virtualFile = PsiUtilCore.getVirtualFile(element);
-        if (virtualFile == null) {
-            return true;
-        }
-        ReadonlyStatusHandler readonlyStatusHandler = ReadonlyStatusHandler.getInstance(project);
-        ReadonlyStatusHandler.OperationStatus operationStatus = readonlyStatusHandler.ensureFilesWritable(virtualFile);
-        return !operationStatus.hasReadonlyFiles();
     }
 
     @Override

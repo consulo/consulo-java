@@ -68,6 +68,11 @@ public class BooleanVariableAlwaysNegatedInspection extends BaseInspection {
     }
 
     @Override
+    public boolean startInWriteAction() {
+      return false;
+    }
+
+    @Override
     protected void doFix(Project project, ProblemDescriptor descriptor)
       throws IncorrectOperationException {
       PsiElement element = descriptor.getPsiElement();

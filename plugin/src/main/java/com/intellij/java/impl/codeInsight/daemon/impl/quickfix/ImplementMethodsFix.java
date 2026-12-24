@@ -20,7 +20,10 @@ import com.intellij.java.impl.codeInsight.generation.PsiMethodMember;
 import com.intellij.java.language.impl.codeInsight.generation.OverrideImplementExploreUtil;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiEnumConstant;
+import com.intellij.java.language.psi.PsiMethod;
+import com.intellij.java.language.psi.PsiModifier;
 import com.intellij.java.language.psi.infos.CandidateInfo;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Result;
 import consulo.codeEditor.Editor;
 import consulo.externalService.statistic.FeatureUsageTracker;
@@ -29,14 +32,17 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.ProductivityFeatureNames;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -108,6 +114,35 @@ public class ImplementMethodsFix extends LocalQuickFixAndIntentionActionOnPsiEle
     }
 
     @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiElement startElement = getStartElement();
+        if (startElement == null || startElement.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiElement copy = PsiTreeUtil.findSameElementInCopy(startElement, psiFile);
+        PsiClass aClass;
+        Collection<CandidateInfo> toImplement;
+        if (copy instanceof PsiEnumConstant enumConstant) {
+            PsiClass containingClass = enumConstant.getContainingClass();
+            if (containingClass == null) {
+                return IntentionPreviewInfo.EMPTY;
+            }
+            aClass = enumConstant.getOrCreateInitializingClass();
+            toImplement = OverrideImplementExploreUtil.getMapToOverrideImplement(containingClass, true, false).values();
+        }
+        else if (copy instanceof PsiClass psiClass) {
+            aClass = psiClass;
+            toImplement = OverrideImplementExploreUtil.getMethodsToOverrideImplement(psiClass, true);
+        }
+        else {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        OverrideImplementUtil.overrideOrImplementMethodsInRightPlace(editor, aClass, toNonDefaultMembers(toImplement), false, true);
+        return IntentionPreviewInfo.DIFF;
+    }
+
+    @Override
     public boolean startInWriteAction() {
         return false;
     }
@@ -126,5 +161,16 @@ public class ImplementMethodsFix extends LocalQuickFixAndIntentionActionOnPsiEle
             OverrideImplementExploreUtil.getMapToOverrideImplement(aClass, true, implemented).values();
         return OverrideImplementUtil
             .showOverrideImplementChooser(editor, startElement, true, overrideImplement, ContainerUtil.<CandidateInfo>newArrayList());
+    }
+
+    @RequiredReadAction
+    protected static List<PsiMethodMember> toNonDefaultMembers(Collection<CandidateInfo> candidates) {
+        List<PsiMethodMember> members = new ArrayList<>();
+        for (CandidateInfo candidate : candidates) {
+            if (candidate.getElement() instanceof PsiMethod method && !method.hasModifierProperty(PsiModifier.DEFAULT)) {
+                members.add(new PsiMethodMember(candidate));
+            }
+        }
+        return members;
     }
 }

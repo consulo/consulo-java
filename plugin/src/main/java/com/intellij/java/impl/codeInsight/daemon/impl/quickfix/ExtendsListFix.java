@@ -34,8 +34,10 @@ import java.util.function.BiFunction;
 public class ExtendsListFix extends LocalQuickFixAndIntentionActionOnPsiElement {
     private static final Logger LOG = Logger.getInstance(ExtendsListFix.class);
 
+    @SafeFieldForPreview
     final PsiClass myClassToExtendFrom;
     private final boolean myToAdd;
+    @SafeFieldForPreview
     private final PsiClassType myTypeToExtendFrom;
     private final LocalizeValue myName;
 

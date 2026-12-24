@@ -70,7 +70,9 @@ public class AssignFieldFromParameterAction extends BaseIntentionAction {
     PsiParameter myParameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
     if (!FileModificationService.getInstance().prepareFileForWrite(myParameter.getContainingFile())) return;
 
-    IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
+    if (file.isPhysical()) {
+      IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
+    }
     try {
       PsiField field = findFieldToAssign(project, myParameter);
       if (field != null) addFieldAssignmentStatement(project, field, myParameter, editor);

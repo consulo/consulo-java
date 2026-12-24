@@ -27,6 +27,7 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiUtilCore;
@@ -133,7 +134,7 @@ public class AccessStaticViaInstanceFix extends LocalQuickFixAndIntentionActionO
         if (hasSideEffects && !myOnTheFly) {
             return false;
         }
-        if (!hasSideEffects || project.getApplication().isUnitTestMode()) {
+        if (!hasSideEffects || project.getApplication().isUnitTestMode() || IntentionPreviewUtils.isIntentionPreviewActive()) {
             return true;
         }
         if (editor == null) {

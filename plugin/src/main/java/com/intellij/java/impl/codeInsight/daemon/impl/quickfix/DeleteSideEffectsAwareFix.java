@@ -21,8 +21,10 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.ig.psiutils.CommentTracker;
 import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.siyeh.ig.psiutils.StatementExtractor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.editor.intention.LowPriorityAction;
 import consulo.language.psi.PsiElement;
@@ -119,5 +121,20 @@ public class DeleteSideEffectsAwareFix extends LocalQuickFixAndIntentionActionOn
         else {
             ct.deleteAndRestoreComments(statement);
         }
+    }
+
+    @Override
+    @RequiredReadAction
+    public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+        PsiStatement statement = myStatementPtr.getElement();
+        PsiExpression expression = myExpressionPtr.getElement();
+        if (statement == null || expression == null) {
+            return null;
+        }
+        return new DeleteSideEffectsAwareFix(
+            PsiTreeUtil.findSameElementInCopy(statement, target),
+            PsiTreeUtil.findSameElementInCopy(expression, target),
+            myIsAvailable
+        );
     }
 }

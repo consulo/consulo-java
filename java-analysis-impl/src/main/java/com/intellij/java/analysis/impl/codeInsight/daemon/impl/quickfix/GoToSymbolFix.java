@@ -18,6 +18,7 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 import consulo.navigation.NavigationRunner;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.NavigatablePsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.SmartPointerManager;
@@ -52,6 +53,12 @@ public class GoToSymbolFix implements SyntheticIntentionAction {
     if (e != null && e.isValid()) {
       NavigationRunner.navigate(project, e, true);
     }
+  }
+
+  @Override
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    NavigatablePsiElement e = myPointer.getElement();
+    return e != null ? IntentionPreviewInfo.navigate(e) : IntentionPreviewInfo.EMPTY;
   }
 
   @Override

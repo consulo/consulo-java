@@ -70,8 +70,13 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
 
     public static IntentionAction createFix(@Nullable PsiType type, PsiExpression expression) {
         class MyFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
-            protected MyFix(@Nullable PsiElement element) {
+            @Nullable
+            @SafeFieldForPreview
+            private final PsiType myType;
+
+            protected MyFix(@Nullable PsiType expectedType, @Nullable PsiElement element) {
                 super(element);
+                myType = expectedType;
             }
 
             @RequiredReadAction
@@ -96,7 +101,7 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
             ) {
                 return BaseIntentionAction.canModify(startElement)
                     && PsiUtil.isLanguageLevel8OrHigher(startElement)
-                    && areConvertible(((PsiExpression)startElement).getType(), type);
+                    && areConvertible(((PsiExpression)startElement).getType(), myType);
             }
 
             @Override
@@ -104,7 +109,7 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
                 return JavaQuickFixLocalize.wrapWithOptionalSingleParameterText();
             }
         }
-        return new MyFix(expression);
+        return new MyFix(type, expression);
     }
 
     public static class MyFixerActionFactory extends ArgumentFixerActionFactory {

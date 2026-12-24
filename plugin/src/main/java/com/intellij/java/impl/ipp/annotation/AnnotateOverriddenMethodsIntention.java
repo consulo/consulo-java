@@ -23,9 +23,12 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.ClassUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -63,6 +66,12 @@ public class AnnotateOverriddenMethodsIntention extends MutablyNamedIntention {
         else {
             return IntentionPowerPackLocalize.annotateOverriddenMethodsIntentionParametersName(annotationName);
         }
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        return IntentionPreviewInfo.EMPTY;
     }
 
     @Override

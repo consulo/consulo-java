@@ -19,12 +19,15 @@ import com.intellij.java.impl.refactoring.changeSignature.ChangeSignatureProcess
 import com.intellij.java.impl.refactoring.changeSignature.ParameterInfoImpl;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiParameter;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
@@ -96,6 +99,17 @@ public class RemoveUnusedParameterFix extends LocalQuickFixAndIntentionActionOnP
             }
         }
         return result.toArray(new ParameterInfoImpl[result.size()]);
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiElement parameter = getStartElement();
+        if (parameter == null || parameter.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiTreeUtil.findSameElementInCopy(parameter, psiFile).delete();
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

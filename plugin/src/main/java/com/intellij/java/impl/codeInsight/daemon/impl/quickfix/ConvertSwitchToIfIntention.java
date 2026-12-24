@@ -15,6 +15,7 @@ import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
 import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.localize.CommonQuickFixLocalize;
 import consulo.language.psi.PsiElement;
@@ -77,6 +78,12 @@ public class ConvertSwitchToIfIntention implements SyntheticIntentionAction {
     @Override
     public PsiElement getElementToMakeWritable(PsiFile file) {
         return mySwitchStatement;
+    }
+
+    @Override
+    @RequiredReadAction
+    public FileModifier getFileModifierForPreview(PsiFile target) {
+        return new ConvertSwitchToIfIntention(PsiTreeUtil.findSameElementInCopy(mySwitchStatement, target));
     }
 
     @Override

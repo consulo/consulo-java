@@ -43,8 +43,10 @@ import java.util.List;
 public class AddMethodFix extends LocalQuickFixAndIntentionActionOnPsiElement {
     private static final Logger LOG = Logger.getInstance(AddMethodFix.class);
 
+    @SafeFieldForPreview
     private final PsiMethod myMethodPrototype;
     private LocalizeValue myText = LocalizeValue.empty();
+    @SafeFieldForPreview
     private final List<String> myExceptions = new ArrayList<String>();
 
     public AddMethodFix(PsiMethod methodPrototype, PsiClass implClass) {

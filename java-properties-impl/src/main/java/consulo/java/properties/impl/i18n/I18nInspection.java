@@ -410,8 +410,12 @@ public class I18nInspection extends BaseLocalInspectionTool {
             }
 
             @Override
+            public boolean startInWriteAction() {
+                return false;
+            }
+
+            @Override
             public void applyFix(Project project, ProblemDescriptor descriptor) {
-                //do it later because it is invoked from write action
                 project.getApplication().invokeLater(
                     () -> {
                         if (!(descriptor.getPsiElement() instanceof PsiExpression expression)) {

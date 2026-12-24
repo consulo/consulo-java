@@ -25,7 +25,6 @@ import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.dataContext.DataContext;
 import consulo.dataContext.DataManager;
@@ -74,7 +73,11 @@ public class PublicConstructorInspection extends BaseInspection {
         }
 
         @Override
-        @RequiredWriteAction
+        public boolean startInWriteAction() {
+            return false;
+        }
+
+        @Override
         protected void doFix(Project project, ProblemDescriptor descriptor) throws IncorrectOperationException {
             PsiElement element = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), PsiClass.class, PsiMethod.class);
             AsyncResult<DataContext> context = DataManager.getInstance().getDataContextFromFocus();

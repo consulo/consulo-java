@@ -7,6 +7,9 @@ import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
 import com.siyeh.ig.psiutils.TypeUtils;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.inspection.FileModifier;
+import consulo.language.psi.PsiFile;
 import consulo.codeEditor.Editor;
 import consulo.fileTemplate.FileTemplate;
 import consulo.fileTemplate.FileTemplateManager;
@@ -19,7 +22,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
-
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.*;
@@ -41,6 +44,13 @@ public class CreateDefaultBranchFix extends BaseSwitchFix {
     @Override
     public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Insert 'default' branch");
+    }
+
+    @Override
+    @RequiredReadAction
+    public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+        PsiSwitchBlock block = myBlock.getElement();
+        return block == null ? null : new CreateDefaultBranchFix(PsiTreeUtil.findSameElementInCopy(block, target), myMessage);
     }
 
     @Override

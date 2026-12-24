@@ -15,8 +15,10 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.impl.codeInsight.generation.surroundWith.JavaWithTryCatchSurrounder;
 import consulo.codeEditor.Editor;
@@ -96,6 +98,12 @@ public class SurroundWithTryCatchFix implements SyntheticIntentionAction {
       editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
       editor.getSelectionModel().setSelection(range.getStartOffset(), range.getEndOffset());
     }
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new SurroundWithTryCatchFix(PsiTreeUtil.findSameElementInCopy(myStatement, target));
   }
 
   @Override

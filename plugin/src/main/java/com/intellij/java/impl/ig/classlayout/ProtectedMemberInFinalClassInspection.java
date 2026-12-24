@@ -32,6 +32,7 @@ import consulo.application.AccessToken;
 import consulo.application.WriteAction;
 import consulo.application.util.query.Query;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
@@ -75,6 +76,18 @@ public class ProtectedMemberInFinalClassInspection extends BaseInspection {
         @Override
         public LocalizeValue getName() {
             return InspectionGadgetsLocalize.makePrivateQuickfix();
+        }
+
+        @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+            PsiModifierList modifierList =
+                previewDescriptor.getPsiElement().getParent().getParent() instanceof PsiMember member ? member.getModifierList() : null;
+            if (modifierList == null) {
+                return IntentionPreviewInfo.EMPTY;
+            }
+            modifierList.setModifierProperty(PsiModifier.PRIVATE, true);
+            return IntentionPreviewInfo.DIFF;
         }
 
         @Override

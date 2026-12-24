@@ -22,6 +22,9 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import com.intellij.java.language.psi.PsiJavaFile;
 import com.intellij.java.language.psi.search.PsiShortNamesCache;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.util.HtmlBuilder;
+import consulo.application.util.HtmlChunk;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
 import consulo.dataContext.DataContext;
@@ -30,6 +33,7 @@ import consulo.language.editor.LangDataKeys;
 import consulo.language.editor.hint.QuestionAction;
 import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import consulo.language.editor.refactoring.action.RefactoringActionHandlerFactory;
 import consulo.language.editor.ui.PsiElementListCellRenderer;
@@ -167,6 +171,16 @@ public class MoveClassToModuleFix implements SyntheticIntentionAction {
             QuestionAction action = new AddImportAction(project, reference, editor, newClass);
             action.execute();
         }
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        HtmlBuilder builder = new HtmlBuilder()
+            .append(myReferenceName)
+            .append(" ").append(HtmlChunk.htmlEntity("&rarr;")).append(" ")
+            .append(myCurrentModule.getName());
+        return new IntentionPreviewInfo.Html(builder.wrapWith("p"));
     }
 
     @Override

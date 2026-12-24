@@ -18,11 +18,14 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiModifier;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -62,6 +65,12 @@ public class AddMethodBodyFix implements SyntheticIntentionAction {
     } catch (IncorrectOperationException e) {
       LOG.error(e);
     }
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new AddMethodBodyFix(PsiTreeUtil.findSameElementInCopy(myMethod, target));
   }
 
   @Override

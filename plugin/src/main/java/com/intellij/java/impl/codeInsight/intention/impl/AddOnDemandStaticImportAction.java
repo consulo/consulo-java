@@ -25,6 +25,7 @@ import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -180,14 +181,16 @@ public class AddOnDemandStaticImportAction extends PsiElementBaseIntentionAction
                 PsiElement qualifierExpression = expression.getQualifier();
                 if (qualifierExpression instanceof PsiJavaCodeReferenceElement codeReference && codeReference.isReferenceTo(aClass)) {
                     qualifierExpression.delete();
-                    HighlightManager.getInstance(project).addRangeHighlight(
-                        editor,
-                        expression.getTextRange().getStartOffset(),
-                        expression.getTextRange().getEndOffset(),
-                        EditorColors.SEARCH_RESULT_ATTRIBUTES,
-                        false,
-                        null
-                    );
+                    if (!IntentionPreviewUtils.isIntentionPreviewActive()) {
+                        HighlightManager.getInstance(project).addRangeHighlight(
+                            editor,
+                            expression.getTextRange().getStartOffset(),
+                            expression.getTextRange().getEndOffset(),
+                            EditorColors.SEARCH_RESULT_ATTRIBUTES,
+                            false,
+                            null
+                        );
+                    }
                 }
             }
         }

@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInspection;
 
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.navigation.NavigationRunner;
 import com.intellij.java.analysis.impl.refactoring.util.LambdaRefactoringUtil;
 import com.intellij.java.language.psi.*;
@@ -79,6 +80,9 @@ public class ReplaceWithTernaryOperatorFix implements LocalQuickFix {
 
     @RequiredReadAction
     static void selectElseBranch(PsiFile file, PsiConditionalExpression conditionalExpression) {
+        if (IntentionPreviewUtils.isPreviewElement(file)) {
+            return;
+        }
         PsiExpression elseExpression = conditionalExpression.getElseExpression();
         if (elseExpression != null) {
             NavigationRunner.navigate(file.getProject(), (Navigatable) elseExpression, true);

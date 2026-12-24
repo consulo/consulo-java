@@ -20,14 +20,17 @@ import com.intellij.java.language.psi.PsiCatchSection;
 import com.intellij.java.language.psi.PsiCodeBlock;
 import com.intellij.java.language.psi.PsiParameter;
 import com.intellij.java.language.psi.PsiTryStatement;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiWhiteSpace;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
@@ -97,6 +100,12 @@ public class DeleteCatchFix implements SyntheticIntentionAction {
       //move caret to previous catch section
       editor.getCaretModel().moveToOffset(previousElement.getTextRange().getEndOffset());
     }
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new DeleteCatchFix(PsiTreeUtil.findSameElementInCopy(myCatchParameter, target));
   }
 
   @Override

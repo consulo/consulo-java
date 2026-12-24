@@ -15,10 +15,12 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.localize.LocalizeValue;
 
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
@@ -26,6 +28,7 @@ import consulo.project.Project;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiExpression;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import consulo.language.util.IncorrectOperationException;
 
@@ -66,6 +69,16 @@ public class RemoveQualifierFix implements SyntheticIntentionAction {
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     myQualifier.delete();
     myExpression.bindToElement(myResolved);
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new RemoveQualifierFix(
+      PsiTreeUtil.findSameElementInCopy(myQualifier, target),
+      PsiTreeUtil.findSameElementInCopy(myExpression, target),
+      myResolved
+    );
   }
 
   @Override

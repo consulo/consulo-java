@@ -19,11 +19,13 @@ import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaHigh
 import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.PsiJavaToken;
 import com.intellij.java.language.psi.PsiTypeElement;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -84,6 +86,12 @@ public class DeleteMultiCatchFix implements SyntheticIntentionAction {
       parameter.addRangeAfter(parentType.getFirstChild(), parentType.getLastChild(), parentType);
       parentType.delete();
     }
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new DeleteMultiCatchFix(PsiTreeUtil.findSameElementInCopy(myTypeElement, target));
   }
 
   @Override

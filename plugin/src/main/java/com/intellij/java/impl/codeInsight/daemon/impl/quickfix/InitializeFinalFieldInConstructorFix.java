@@ -30,6 +30,7 @@ import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -253,6 +254,24 @@ PsiElement element = reference.getElement();
   private static String suggestInitValue(PsiField field) {
     PsiType type = field.getType();
     return PsiTypesUtil.getDefaultValueOfType(type);
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    if (myField.getContainingFile() != psiFile.getOriginalFile()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    PsiField field = PsiTreeUtil.findSameElementInCopy(myField, psiFile);
+    PsiClass containingClass = field.getContainingClass();
+    if (containingClass == null) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    if (containingClass.getConstructors().length == 0) {
+      new AddDefaultConstructorFix(containingClass).applyFix();
+    }
+    addFieldInitialization(Arrays.asList(filterIfFieldAlreadyAssigned(field, containingClass.getConstructors())), field, project);
+    return IntentionPreviewInfo.DIFF;
   }
 
   @Override

@@ -24,11 +24,13 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.icon.IconDescriptorUpdaters;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -126,7 +128,7 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
     }
     List<PsiVariable> candidates = getOrFindCandidates();
     if (candidates.size() == 1) {
-      qualify(candidates.get(0), editor);
+      qualify(candidates.get(0), myMethodCall.getElement(), editor);
     }
     else {
       chooseAndQualify(editor);
@@ -142,7 +144,7 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
             WriteCommandAction.runWriteCommandAction(selectedValue.getProject(), new Runnable() {
               @Override
               public void run() {
-                qualify(selectedValue, editor);
+                qualify(selectedValue, myMethodCall.getElement(), editor);
               }
             });
           }
@@ -165,15 +167,29 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
   }
 
   @RequiredWriteAction
-  private void qualify(PsiVariable qualifier, Editor editor) {
+  private static void qualify(PsiVariable qualifier, PsiMethodCallExpression oldExpression, Editor editor) {
     String qualifierPresentableText = qualifier.getName();
-    PsiMethodCallExpression oldExpression = myMethodCall.getElement();
     PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(qualifier.getProject());
     PsiExpression expression =
       elementFactory.createExpressionFromText(qualifierPresentableText + "." + oldExpression.getMethodExpression()
                                                                                             .getReferenceName() + "()", null);
     PsiElement replacedExpression = oldExpression.replace(expression);
     editor.getCaretModel().moveToOffset(replacedExpression.getTextOffset() + replacedExpression.getTextLength());
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiMethodCallExpression methodCall = myMethodCall.getElement();
+    if (methodCall == null || methodCall.getContainingFile() != psiFile.getOriginalFile()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    List<PsiVariable> candidates = getOrFindCandidates();
+    if (candidates.isEmpty()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    qualify(candidates.get(0), PsiTreeUtil.findSameElementInCopy(methodCall, psiFile), editor);
+    return IntentionPreviewInfo.DIFF;
   }
 
   @Override

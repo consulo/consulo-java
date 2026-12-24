@@ -15,7 +15,6 @@
  */
 package consulo.java.impl.intelliLang.util;
 
-import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalInspectionTool;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
@@ -26,6 +25,7 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.java.impl.intelliLang.validation.InjectionNotApplicable;
 
 public class RemoveAnnotationFix implements LocalQuickFix {
+  @SafeFieldForPreview
   private final LocalInspectionTool myTool;
 
   public RemoveAnnotationFix(LocalInspectionTool tool) {
@@ -37,13 +37,11 @@ public class RemoveAnnotationFix implements LocalQuickFix {
   }
 
   public void applyFix(Project project, ProblemDescriptor descriptor) {
-    if (FileModificationService.getInstance().preparePsiElementForWrite(descriptor.getPsiElement())) {
-      try {
-        descriptor.getPsiElement().delete();
-      }
-      catch (IncorrectOperationException e) {
-        Logger.getInstance(InjectionNotApplicable.class.getName()).error(e);
-      }
+    try {
+      descriptor.getPsiElement().delete();
+    }
+    catch (IncorrectOperationException e) {
+      Logger.getInstance(InjectionNotApplicable.class.getName()).error(e);
     }
   }
 }

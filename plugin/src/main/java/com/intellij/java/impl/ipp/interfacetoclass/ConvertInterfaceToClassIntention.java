@@ -32,9 +32,11 @@ import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.collection.MultiMap;
 import org.jspecify.annotations.Nullable;
 
@@ -107,7 +109,17 @@ public class ConvertInterfaceToClassIntention extends Intention {
     }
 
     @Override
-    @RequiredWriteAction
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
+    public PsiElement getElementToMakeWritable(PsiFile currentFile) {
+        return currentFile;
+    }
+
+    @Override
+    @RequiredUIAccess
     protected void processIntention(PsiElement element) throws IncorrectOperationException {
         PsiClass anInterface = (PsiClass) element.getParent();
         SearchScope searchScope = anInterface.getUseScope();

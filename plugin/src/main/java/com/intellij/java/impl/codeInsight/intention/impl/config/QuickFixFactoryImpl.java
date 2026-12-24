@@ -52,6 +52,7 @@ import consulo.language.editor.inspection.*;
 import consulo.language.editor.inspection.scheme.InspectionProfile;
 import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
 import consulo.language.editor.intention.*;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.rawHighlight.HighlightDisplayKey;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoType;
@@ -689,6 +690,12 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
             @Override
             public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
                 invokeOnTheFlyImportOptimizer(() -> fix.invoke(project, editor, file), file);
+            }
+
+            @Override
+            @RequiredReadAction
+            public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+                return fix.generatePreview(project, editor, psiFile);
             }
 
             @Override

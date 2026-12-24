@@ -15,12 +15,13 @@
  */
 package com.intellij.java.impl.ig;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import com.siyeh.ig.InspectionGadgetsFix;
 
@@ -43,11 +44,14 @@ public class DelegatingFix extends InspectionGadgetsFix {
         delegate.applyFix(project, descriptor);
     }
 
-    /**
-     * Delegating fix should check for read-only status separately
-     */
     @Override
-    protected boolean isQuickFixOnReadOnlyFile(PsiElement problemElement) {
-        return false;
+    public boolean startInWriteAction() {
+        return delegate.startInWriteAction();
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        return delegate.generatePreview(project, previewDescriptor);
     }
 }

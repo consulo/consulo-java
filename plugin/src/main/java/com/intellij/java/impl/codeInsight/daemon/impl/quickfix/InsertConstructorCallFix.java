@@ -17,14 +17,17 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.analysis.impl.psi.util.PsiMatchers;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiMatcherImpl;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
@@ -72,6 +75,12 @@ public class InsertConstructorCallFix implements SyntheticIntentionAction, HighP
             .getElement();
         editor.getCaretModel().moveToOffset(lBrace.getTextOffset() + 1);
         LanguageUndoUtil.markPsiFileForUndo(file);
+    }
+
+    @Override
+    @RequiredReadAction
+    public FileModifier getFileModifierForPreview(PsiFile target) {
+        return new InsertConstructorCallFix(PsiTreeUtil.findSameElementInCopy(myConstructor, target), myCall);
     }
 
     @Override

@@ -24,13 +24,18 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
+import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
 import consulo.language.psi.*;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.project.Project;
 import com.intellij.java.language.psi.util.ClassUtil;
 
 import java.util.List;
@@ -128,5 +133,21 @@ public class ImportClassFix extends ImportClassFixBase<PsiJavaCodeReferenceEleme
   @Override
   protected boolean isAccessible(PsiMember member, PsiJavaCodeReferenceElement reference) {
     return member.hasModifierProperty(PsiModifier.PUBLIC) || member.hasModifierProperty(PsiModifier.PROTECTED);
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiJavaCodeReferenceElement reference = getReference();
+    if (!reference.isValid() || reference.getContainingFile() != psiFile.getOriginalFile()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    PsiClass[] classes = getClassesToImport(true).toArray(PsiClass.EMPTY_ARRAY);
+    if (classes.length == 0) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    CodeInsightUtil.sortIdenticalShortNamedMembers(classes, reference);
+    bindReference(PsiTreeUtil.findSameElementInCopy(reference, psiFile), classes[0]);
+    return IntentionPreviewInfo.DIFF;
   }
 }

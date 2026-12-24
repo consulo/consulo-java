@@ -16,10 +16,13 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -62,6 +65,12 @@ public class SurroundWithQuotesAnnotationParameterValueFix implements SyntheticI
   @Override
   public LocalizeValue getText() {
     return LocalizeValue.localizeTODO("Surround annotation parameter value with quotes");
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new SurroundWithQuotesAnnotationParameterValueFix(PsiTreeUtil.findSameElementInCopy(myValue, target), myExpectedType);
   }
 
   @Override

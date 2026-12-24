@@ -16,9 +16,11 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.template.EmptyExpression;
 import consulo.language.editor.template.TemplateBuilder;
@@ -26,6 +28,7 @@ import consulo.language.editor.template.TemplateBuilderFactory;
 import consulo.language.editor.template.TemplateManager;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -120,6 +123,10 @@ public class AddMissingRequiredAnnotationParametersFix implements SyntheticInten
             }
         }
 
+        if (!file.isPhysical()) {
+            return;
+        }
+
         editor.getCaretModel().moveToOffset(myAnnotation.getParameterList().getTextRange().getStartOffset());
         PsiDocumentManager documentManager = PsiDocumentManager.getInstance(project);
         Document document = documentManager.getDocument(file);
@@ -128,6 +135,16 @@ public class AddMissingRequiredAnnotationParametersFix implements SyntheticInten
         }
         documentManager.doPostponedOperationsAndUnblockDocument(document);
         TemplateManager.getInstance(project).startTemplate(editor, builder.buildInlineTemplate(), null);
+    }
+
+    @Override
+    @RequiredReadAction
+    public FileModifier getFileModifierForPreview(PsiFile target) {
+        return new AddMissingRequiredAnnotationParametersFix(
+            PsiTreeUtil.findSameElementInCopy(myAnnotation, target),
+            myAnnotationMethods,
+            myMissedElements
+        );
     }
 
     @Override

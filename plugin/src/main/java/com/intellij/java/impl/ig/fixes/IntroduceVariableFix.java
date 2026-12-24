@@ -56,6 +56,11 @@ public class IntroduceVariableFix extends InspectionGadgetsFix {
     }
 
     @Override
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
     protected void doFix(Project project, ProblemDescriptor descriptor) throws IncorrectOperationException {
         PsiExpression expression = getExpressionToExtract(descriptor.getPsiElement());
         if (expression == null) {

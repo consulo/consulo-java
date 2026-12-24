@@ -33,6 +33,11 @@ public class ExtractMethodFix extends InspectionGadgetsFix {
     return InspectionGadgetsLocalize.extractMethodQuickfix();
   }
 
+  @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
+
   public void doFix(Project project, ProblemDescriptor descriptor) {
     PsiExpression expression = (PsiExpression)descriptor.getPsiElement();
     JavaRefactoringActionHandlerFactory factory = JavaRefactoringActionHandlerFactory.getInstance();

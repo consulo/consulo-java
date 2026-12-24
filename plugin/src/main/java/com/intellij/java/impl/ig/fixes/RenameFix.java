@@ -17,13 +17,16 @@ package com.intellij.java.impl.ig.fixes;
 
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.dataContext.DataContext;
 import consulo.dataContext.DataManager;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.RefactoringFactory;
 import consulo.language.editor.refactoring.RenameRefactoring;
 import consulo.language.editor.refactoring.rename.RenameHandlerRegistry;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiNamedElement;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.concurrent.AsyncResult;
@@ -57,6 +60,21 @@ public class RenameFix extends InspectionGadgetsFix {
 
     public String getTargetName() {
         return m_targetName;
+    }
+
+    @Override
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        if (m_targetName == null || !(previewDescriptor.getPsiElement().getParent() instanceof PsiNamedElement namedElement)) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        namedElement.setName(m_targetName);
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

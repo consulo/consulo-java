@@ -17,13 +17,20 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
+import consulo.project.Project;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
+
+import java.util.List;
 
 /**
  * @author yole
@@ -52,19 +59,23 @@ public class CreateInnerClassFromNewFix extends CreateClassFromNewFix {
     assert ref != null;
     String refName = ref.getReferenceName();
     LOG.assertTrue(refName != null);
+    PsiClass created = createInnerClass(targetClass, newExpression, refName);
+
+    setupClassFromNewExpression(created, newExpression);
+
+    setupGenericParameters(created, ref);
+  }
+
+  private static PsiClass createInnerClass(PsiClass targetClass, PsiNewExpression newExpression, String name) {
     PsiElementFactory elementFactory = JavaPsiFacade.getInstance(newExpression.getProject()).getElementFactory();
-    PsiClass created = elementFactory.createClass(refName);
+    PsiClass created = elementFactory.createClass(name);
     PsiModifierList modifierList = created.getModifierList();
     LOG.assertTrue(modifierList != null);
     modifierList.setModifierProperty(PsiModifier.PRIVATE, true);
     if (PsiUtil.getEnclosingStaticElement(newExpression, targetClass) != null || isInThisOrSuperCall(newExpression)) {
       modifierList.setModifierProperty(PsiModifier.STATIC, true);
     }
-    created = (PsiClass)targetClass.add(created);
-
-    setupClassFromNewExpression(created, newExpression);
-
-    setupGenericParameters(created, ref);
+    return (PsiClass)targetClass.add(created);
   }
 
   private static boolean isInThisOrSuperCall(PsiNewExpression newExpression) {
@@ -87,5 +98,29 @@ public class CreateInnerClassFromNewFix extends CreateClassFromNewFix {
       }
     }
     return inFirstConstructorLine;
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiNewExpression newExpression = getNewExpression();
+    List<PsiClass> targetClasses = newExpression == null ? List.of() : getTargetClasses(newExpression);
+    if (targetClasses.isEmpty()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    PsiClass targetClass = targetClasses.get(0);
+    PsiFile originalFile = psiFile.getOriginalFile();
+    if (newExpression.getContainingFile() != originalFile || targetClass.getContainingFile() != originalFile) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    PsiClass targetCopy = PsiTreeUtil.findSameElementInCopy(targetClass, psiFile);
+    PsiNewExpression expressionCopy = PsiTreeUtil.findSameElementInCopy(newExpression, psiFile);
+    PsiJavaCodeReferenceElement ref = getReferenceElement(expressionCopy);
+    String refName = ref == null ? null : ref.getReferenceName();
+    if (refName == null) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    setupPreviewClass(createInnerClass(targetCopy, expressionCopy, refName), expressionCopy, ref);
+    return IntentionPreviewInfo.DIFF;
   }
 }

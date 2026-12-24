@@ -50,6 +50,6 @@ public class EnableOptimizeImportsOnTheFlyFix implements SyntheticIntentionActio
 
   @Override
   public boolean startInWriteAction() {
-    return true;
+    return false;
   }
 }

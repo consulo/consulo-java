@@ -69,7 +69,7 @@ public class RemoveUnusedVariableUtil {
 
     PsiFile file = aClass.getContainingFile();
     PsiDirectory directory = file.getContainingDirectory();
-    PsiPackage classPackage = JavaDirectoryService.getInstance().getPackage(directory);
+    PsiPackage classPackage = directory == null ? null : JavaDirectoryService.getInstance().getPackage(directory);
     String packageName = classPackage == null ? null : classPackage.getQualifiedName();
 
     // all Throwable descendants from java.lang are side effects free

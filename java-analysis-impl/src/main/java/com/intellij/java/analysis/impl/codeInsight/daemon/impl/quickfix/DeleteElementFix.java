@@ -16,10 +16,8 @@
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.siyeh.ig.psiutils.CommentTracker;
-import consulo.application.WriteAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -47,13 +45,6 @@ public class DeleteElementFix extends LocalQuickFixAndIntentionActionOnPsiElemen
 
   @Override
   public void invoke(Project project, PsiFile file, @Nullable Editor editor, PsiElement startElement, PsiElement endElement) {
-    if (FileModificationService.getInstance().preparePsiElementForWrite(file)) {
-      WriteAction.run(() -> new CommentTracker().deleteAndRestoreComments(startElement));
-    }
-  }
-
-  @Override
-  public boolean startInWriteAction() {
-    return false;
+    new CommentTracker().deleteAndRestoreComments(startElement);
   }
 }

@@ -208,6 +208,11 @@ public class BooleanMethodIsAlwaysInvertedInspection extends GlobalJavaInspectio
         }
 
         @Override
+        public boolean startInWriteAction() {
+            return false;
+        }
+
+        @Override
         @RequiredReadAction
         public void applyFix(Project project, ProblemDescriptor descriptor) {
             PsiElement element = descriptor.getPsiElement();

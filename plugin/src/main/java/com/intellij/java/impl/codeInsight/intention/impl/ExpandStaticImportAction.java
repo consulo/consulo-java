@@ -85,7 +85,7 @@ public class ExpandStaticImportAction extends PsiElementBaseIntentionAction {
       staticImport.delete();
     }
     else {
-      if (ApplicationManager.getApplication().isUnitTestMode()) {
+      if (ApplicationManager.getApplication().isUnitTestMode() || !file.isPhysical()) {
         replaceAllAndDeleteImport(expressionToExpand, refExpr, staticImport);
       }
       else {

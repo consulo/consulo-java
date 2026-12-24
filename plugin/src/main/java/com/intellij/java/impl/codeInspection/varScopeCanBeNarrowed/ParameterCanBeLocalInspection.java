@@ -28,6 +28,8 @@ import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.ProblemHighlightType;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.inspection.scheme.InspectionManager;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.localize.LocalizeValue;
@@ -162,6 +164,18 @@ public class ParameterCanBeLocalInspection extends BaseJavaLocalInspectionTool {
         }
 
         @Override
+        public boolean startInWriteAction() {
+            return false;
+        }
+
+        @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+            applyFix(project, previewDescriptor);
+            return IntentionPreviewInfo.DIFF;
+        }
+
+        @Override
         @RequiredUIAccess
         protected PsiElement applyChanges(
             final Project project,
@@ -172,6 +186,13 @@ public class ParameterCanBeLocalInspection extends BaseJavaLocalInspectionTool {
             final Function<PsiDeclarationStatement, PsiElement> action
         ) {
             if (parameter.getDeclarationScope() instanceof PsiMethod method) {
+                if (IntentionPreviewUtils.isPreviewElement(parameter)) {
+                    PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(project);
+                    PsiElement newDeclaration = moveDeclaration(elementFactory, localName, parameter, initializer, action, references);
+                    parameter.delete();
+                    return newDeclaration;
+                }
+
                 PsiParameter[] parameters = method.getParameterList().getParameters();
 
                 List<ParameterInfoImpl> info = new ArrayList<>();

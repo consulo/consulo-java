@@ -41,6 +41,11 @@ public class EncapsulateVariableFix extends InspectionGadgetsFix {
   }
 
   @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
+
+  @Override
   public void doFix(final Project project, ProblemDescriptor descriptor) {
     PsiElement nameElement = descriptor.getPsiElement();
     PsiElement parent = nameElement.getParent();

@@ -26,6 +26,7 @@ import consulo.fileEditor.FileEditorManager;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -44,7 +45,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Supplier;
 
 /**
  * refactored from {@link FieldCanBeLocalInspection.ConvertFieldToLocalQuickFix}
@@ -82,6 +82,9 @@ public abstract class BaseConvertToLocalQuickFix<V extends PsiVariable> implemen
   protected abstract V getVariable(ProblemDescriptor descriptor);
 
   protected static void positionCaretToDeclaration(Project project, PsiFile psiFile, PsiElement declaration) {
+    if (IntentionPreviewUtils.isPreviewElement(psiFile)) {
+      return;
+    }
     Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
     if (editor != null && (IJSwingUtilities.hasFocus(editor.getComponent()) || Application.get().isUnitTestMode())) {
       PsiFile openedFile = PsiDocumentManager.getInstance(project).getPsiFile(editor.getDocument());
@@ -151,8 +154,8 @@ public abstract class BaseConvertToLocalQuickFix<V extends PsiVariable> implemen
   ) {
     PsiElementFactory elementFactory = JavaPsiFacade.getElementFactory(project);
 
-    return project.getApplication().runWriteAction(
-      (Supplier<PsiElement>)() -> {
+    return IntentionPreviewUtils.writeAndCompute(
+      () -> {
         PsiElement newDeclaration = moveDeclaration(elementFactory, localName, variable, initializer, action, references);
         beforeDelete(project, variable, newDeclaration);
         variable.normalizeDeclaration();

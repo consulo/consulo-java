@@ -18,10 +18,13 @@ package com.intellij.java.impl.codeInsight.intention.impl;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiFile;
@@ -121,7 +124,7 @@ public abstract class CreateFieldFromParameterActionBase extends BaseIntentionAc
 
     boolean isFinal = isFinalToCalc;
     String fieldName = fieldNameToCalc;
-    project.getApplication().runWriteAction(() -> {
+    IntentionPreviewUtils.write(() -> {
       try {
         performRefactoring(project, targetClass, method, myParameter, type, fieldName, isMethodStatic, isFinal);
       } catch (IncorrectOperationException e) {
@@ -142,6 +145,17 @@ public abstract class CreateFieldFromParameterActionBase extends BaseIntentionAc
     boolean methodStatic,
     boolean isFinal
   );
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiParameter parameter = FieldFromParameterUtils.findParameterAtCursor(psiFile, editor);
+    if (parameter == null) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    processParameter(project, parameter, false);
+    return IntentionPreviewInfo.DIFF;
+  }
 
   @Override
   public boolean startInWriteAction() {

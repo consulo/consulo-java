@@ -4,9 +4,14 @@ package com.intellij.java.impl.ig.fixes;
 import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
 import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.inspection.FileModifier;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.util.collection.ContainerUtil;
 import one.util.streamex.StreamEx;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
@@ -28,6 +33,13 @@ public class CreateMissingSwitchBranchesFix extends BaseSwitchFix {
     @Override
     public LocalizeValue getName() {
         return CreateSwitchBranchesUtil.getActionName(myNames);
+    }
+
+    @Override
+    @RequiredReadAction
+    public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+        PsiSwitchBlock block = myBlock.getElement();
+        return block == null ? null : new CreateMissingSwitchBranchesFix(PsiTreeUtil.findSameElementInCopy(block, target), myNames);
     }
 
     @Override

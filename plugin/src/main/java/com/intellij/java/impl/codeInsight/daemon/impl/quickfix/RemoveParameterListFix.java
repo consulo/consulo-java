@@ -15,14 +15,17 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.localize.LocalizeValue;
 
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.project.Project;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.language.psi.PsiMethod;
 import consulo.language.util.IncorrectOperationException;
 
@@ -49,6 +52,12 @@ public class RemoveParameterListFix implements SyntheticIntentionAction {
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     PsiMethod emptyMethod = JavaPsiFacade.getElementFactory(project).createMethodFromText("void foo(){}", myMethod);
     myMethod.getParameterList().replace(emptyMethod.getParameterList());
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new RemoveParameterListFix(PsiTreeUtil.findSameElementInCopy(myMethod, target));
   }
 
   @Override

@@ -28,6 +28,8 @@ import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
@@ -263,7 +265,9 @@ public class BindFieldsFromParametersAction extends BaseIntentionAction implemen
 
     @RequiredUIAccess
     private static void processParameter(Project project, PsiParameter myParameter, Set<String> usedNames) {
-        IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
+        if (myParameter.isPhysical()) {
+            IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
+        }
         PsiType type = FieldFromParameterUtils.getSubstitutedType(myParameter);
         JavaCodeStyleManager styleManager = JavaCodeStyleManager.getInstance(project);
         String parameterName = myParameter.getName();
@@ -291,7 +295,7 @@ public class BindFieldsFromParametersAction extends BaseIntentionAction implemen
         String fieldName = usedNames.add(name) ? name
             : JavaCodeStyleManager.getInstance(project).suggestUniqueVariableName(name, myParameter, true);
 
-        project.getApplication().runWriteAction(() -> {
+        IntentionPreviewUtils.write(() -> {
             try {
                 FieldFromParameterUtils.createFieldAndAddAssignment(
                     project,
@@ -308,6 +312,20 @@ public class BindFieldsFromParametersAction extends BaseIntentionAction implemen
                 LOG.error(e);
             }
         });
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiMethod method = findMethod(FieldFromParameterUtils.findParameterAtCursor(psiFile, editor), editor, psiFile);
+        if (method == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        Set<String> usedNames = new HashSet<>();
+        for (PsiParameter parameter : getAvailableParameters(method)) {
+            processParameter(project, parameter, usedNames);
+        }
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

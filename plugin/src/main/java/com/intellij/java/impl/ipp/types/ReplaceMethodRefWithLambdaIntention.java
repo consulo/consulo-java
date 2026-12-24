@@ -34,6 +34,7 @@ import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.component.util.text.UniqueNameGenerator;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -245,6 +246,10 @@ public class ReplaceMethodRefWithLambdaIntention extends Intention {
             if (singleExpression != null) {
                 body.replace(singleExpression);
             }
+        }
+
+        if (IntentionPreviewUtils.isPreviewElement(lambdaExpression)) {
+            return;
         }
 
         final PsiLambdaExpression expr = lambdaExpression;

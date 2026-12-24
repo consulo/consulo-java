@@ -24,12 +24,14 @@ import com.intellij.java.language.codeInsight.NullableNotNullManager;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -144,6 +146,22 @@ public class MakeInferredAnnotationExplicit extends BaseIntentionAction {
       return facade.getElementFactory().createAnnotationFromText("@" + nnnm.getDefaultNotNull(), null);
     }
     return annotation;
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    PsiElement leaf = psiFile.findElementAt(editor.getCaretModel().getOffset());
+    PsiModifierListOwner owner = ExternalAnnotationsLineMarkerProvider.getAnnotationOwner(leaf);
+    PsiModifierList modifierList = owner == null ? null : owner.getModifierList();
+    if (modifierList == null) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    JavaCodeStyleManager codeStyleManager = JavaCodeStyleManager.getInstance(project);
+    for (PsiAnnotation inferred : InferredAnnotationsManager.getInstance(project).findInferredAnnotations(owner)) {
+      codeStyleManager.shortenClassReferences(modifierList.addAfter(correctAnnotation(inferred), null));
+    }
+    return IntentionPreviewInfo.DIFF;
   }
 
   @Override

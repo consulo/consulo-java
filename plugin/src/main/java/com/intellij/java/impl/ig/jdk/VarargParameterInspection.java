@@ -26,9 +26,11 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.query.Query;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiReference;
+import consulo.language.psi.scope.LocalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -78,7 +80,10 @@ public class VarargParameterInspection extends BaseInspection {
                 return;
             }
             PsiEllipsisType type = (PsiEllipsisType) lastParameter.getType();
-            Query<PsiReference> query = ReferencesSearch.search(method);
+            // calls in other files are not touched while a preview is computed
+            Query<PsiReference> query = IntentionPreviewUtils.isIntentionPreviewActive()
+                ? ReferencesSearch.search(method, new LocalSearchScope(method.getContainingFile()))
+                : ReferencesSearch.search(method);
             PsiType componentType = type.getComponentType();
             String typeText;
             if (componentType instanceof PsiClassType) {
@@ -108,9 +113,13 @@ public class VarargParameterInspection extends BaseInspection {
         }
 
         public static void modifyCalls(PsiReference reference, String arrayTypeText, int indexOfFirstVarargArgument) {
-            PsiReferenceExpression referenceExpression = (PsiReferenceExpression) reference.getElement();
-            PsiMethodCallExpression methodCallExpression = (PsiMethodCallExpression) referenceExpression.getParent();
-            PsiExpressionList argumentList = methodCallExpression.getArgumentList();
+            if (!(reference.getElement().getParent() instanceof PsiCall call)) {
+                return;
+            }
+            PsiExpressionList argumentList = call.getArgumentList();
+            if (argumentList == null) {
+                return;
+            }
             PsiExpression[] arguments = argumentList.getExpressions();
             StringBuilder builder = new StringBuilder("new ");
             builder.append(arrayTypeText);
@@ -124,9 +133,9 @@ public class VarargParameterInspection extends BaseInspection {
                 }
             }
             builder.append('}');
-            Project project = referenceExpression.getProject();
+            Project project = call.getProject();
             PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
-            PsiExpression arrayExpression = factory.createExpressionFromText(builder.toString(), referenceExpression);
+            PsiExpression arrayExpression = factory.createExpressionFromText(builder.toString(), call);
             if (arguments.length > indexOfFirstVarargArgument) {
                 PsiExpression firstArgument = arguments[indexOfFirstVarargArgument];
                 argumentList.deleteChildRange(firstArgument, arguments[arguments.length - 1]);

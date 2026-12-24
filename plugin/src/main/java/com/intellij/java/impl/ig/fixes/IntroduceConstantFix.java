@@ -34,6 +34,11 @@ public class IntroduceConstantFix extends InspectionGadgetsFix {
     return InspectionGadgetsLocalize.introduceConstantQuickfix();
   }
 
+  @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
+
   public void doFix(final Project project, ProblemDescriptor descriptor) {
     final PsiElement constant = descriptor.getPsiElement();
     Application application = ApplicationManager.getApplication();

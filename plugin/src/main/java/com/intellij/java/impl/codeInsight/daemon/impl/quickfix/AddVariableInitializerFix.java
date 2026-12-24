@@ -23,9 +23,11 @@ import consulo.codeEditor.ScrollType;
 import consulo.document.util.TextRange;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -82,6 +84,12 @@ public class AddVariableInitializerFix implements SyntheticIntentionAction {
   private String suggestInitializer() {
     PsiType type = myVariable.getType();
     return PsiTypesUtil.getDefaultValueOfType(type);
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new AddVariableInitializerFix(PsiTreeUtil.findSameElementInCopy(myVariable, target));
   }
 
   @Override

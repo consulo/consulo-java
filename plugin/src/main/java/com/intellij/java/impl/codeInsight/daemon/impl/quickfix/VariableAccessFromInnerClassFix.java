@@ -26,6 +26,7 @@ import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
@@ -39,6 +40,7 @@ import consulo.project.Project;
 import consulo.util.collection.Maps;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -400,6 +402,28 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
             }
         }
         return false;
+    }
+
+    @Override
+    @RequiredReadAction
+    public @Nullable FileModifier getFileModifierForPreview(PsiFile target) {
+        if (myFixType == -1) {
+            return null;
+        }
+        VariableAccessFromInnerClassFix fix = new VariableAccessFromInnerClassFix(
+            PsiTreeUtil.findSameElementInCopy(myVariable, target),
+            PsiTreeUtil.findSameElementInCopy(myContext, target)
+        );
+        if (fix.myFixType != myFixType) {
+            return null;
+        }
+        Collection<PsiVariable> targetVars = fix.getVariablesToFix();
+        for (PsiVariable sourceVar : getVariablesToFix()) {
+            if (sourceVar.isValid()) {
+                targetVars.add(PsiTreeUtil.findSameElementInCopy(sourceVar, target));
+            }
+        }
+        return fix;
     }
 
     @Override

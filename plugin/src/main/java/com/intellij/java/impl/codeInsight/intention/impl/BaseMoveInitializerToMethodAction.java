@@ -24,6 +24,7 @@ import consulo.codeEditor.EditorColors;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -83,7 +84,7 @@ public abstract class BaseMoveInitializerToMethodAction extends PsiElementBaseIn
     List<PsiExpressionStatement> assignments = addFieldAssignments(field, methodsToAddInitialization);
     field.getInitializer().delete();
 
-    if (!assignments.isEmpty()) {
+    if (!assignments.isEmpty() && !IntentionPreviewUtils.isIntentionPreviewActive()) {
       highlightRExpression((PsiAssignmentExpression) assignments.get(0).getExpression(), project, editor);
     }
   }

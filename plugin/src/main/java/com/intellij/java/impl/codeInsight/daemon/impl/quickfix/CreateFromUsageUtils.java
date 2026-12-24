@@ -213,7 +213,7 @@ public class CreateFromUsageUtils {
           PsiFile containingFile = method.getContainingFile();
           String lineIndent = styleManager.getLineIndent(containingFile, Math.min(start, end));
           PsiDocumentManager manager = PsiDocumentManager.getInstance(method.getProject());
-          manager.doPostponedOperationsAndUnblockDocument(manager.getDocument(containingFile));
+          manager.doPostponedOperationsAndUnblockDocument(newEditor.getDocument());
           EditorModificationUtil.insertStringAtCaret(newEditor, lineIndent);
           EditorModificationUtil.insertStringAtCaret(newEditor, "\n", false, false);
         }

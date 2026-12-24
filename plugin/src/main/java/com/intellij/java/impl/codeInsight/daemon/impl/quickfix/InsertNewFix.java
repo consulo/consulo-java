@@ -20,11 +20,14 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -63,6 +66,12 @@ public class InsertNewFix implements SyntheticIntentionAction {
     assert argumentList != null;
     argumentList.replace(myMethodCall.getArgumentList());
     myMethodCall.replace(newExpression);
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new InsertNewFix(PsiTreeUtil.findSameElementInCopy(myMethodCall, target), myClass);
   }
 
   @Override

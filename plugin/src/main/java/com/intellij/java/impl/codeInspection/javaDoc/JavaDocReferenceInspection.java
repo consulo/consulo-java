@@ -362,6 +362,7 @@ public class JavaDocReferenceInspection extends BaseLocalInspectionTool {
 
     private static class RemoveTagFix implements LocalQuickFix {
         private final String myTagName;
+        @SafeFieldForPreview
         private final CharSequence myParamName;
 
         public RemoveTagFix(String tagName, CharSequence paramName) {

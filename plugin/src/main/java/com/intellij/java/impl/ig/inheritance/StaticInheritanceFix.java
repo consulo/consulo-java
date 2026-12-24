@@ -28,6 +28,7 @@ import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.progress.Task;
 import consulo.application.util.query.Query;
+import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.IntentionAction;
@@ -56,6 +57,11 @@ class StaticInheritanceFix extends InspectionGadgetsFix {
   public LocalizeValue getName() {
     LocalizeValue scope = myReplaceInWholeProject ? InspectionGadgetsLocalize.theWholeProject() : InspectionGadgetsLocalize.thisClass();
     return InspectionGadgetsLocalize.staticInheritanceReplaceQuickfix(scope);
+  }
+
+  @Override
+  public boolean startInWriteAction() {
+    return false;
   }
 
   public void doFix(final Project project, final ProblemDescriptor descriptor) throws IncorrectOperationException {
@@ -99,7 +105,7 @@ class StaticInheritanceFix extends InspectionGadgetsFix {
             }
             Runnable runnable = new Runnable() {
               public void run() {
-                if (isQuickFixOnReadOnlyFile(referenceExpression)) {
+                if (!FileModificationService.getInstance().preparePsiElementForWrite(referenceExpression)) {
                   return;
                 }
                 PsiElementFactory elementFactory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();

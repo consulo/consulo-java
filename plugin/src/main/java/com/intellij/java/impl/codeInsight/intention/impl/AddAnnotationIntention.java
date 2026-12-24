@@ -27,9 +27,11 @@ import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -81,5 +83,11 @@ public abstract class AddAnnotationIntention extends BaseIntentionAction {
     String[] toRemove = annotations.second;
     AddAnnotationFix fix = new AddAnnotationFix(toAdd, owner, toRemove);
     fix.invoke(project, editor, file);
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    return IntentionPreviewInfo.EMPTY;
   }
 }

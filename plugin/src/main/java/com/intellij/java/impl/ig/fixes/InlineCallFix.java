@@ -20,7 +20,6 @@ import com.intellij.java.language.psi.PsiMethodCallExpression;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
-import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.Application;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
@@ -35,7 +34,11 @@ public class InlineCallFix extends InspectionGadgetsFix {
     }
 
     @Override
-    @RequiredWriteAction
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
     public void doFix(Project project, ProblemDescriptor descriptor) {
         PsiElement nameElement = descriptor.getPsiElement();
         PsiReferenceExpression methodExpression = (PsiReferenceExpression) nameElement.getParent();

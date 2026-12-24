@@ -17,15 +17,19 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.impl.codeInsight.generation.OverrideImplementUtil;
 import com.intellij.java.impl.codeInsight.generation.PsiMethodMember;
+import com.intellij.java.language.impl.codeInsight.generation.OverrideImplementExploreUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.Result;
 import consulo.codeEditor.Editor;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.project.Project;
 
@@ -87,26 +91,65 @@ public class ImplementAbstractClassMethodsFix extends ImplementMethodsFix {
     new WriteCommandAction(project, file) {
       @Override
       protected void run(Result result) throws Throwable {
-        PsiNewExpression newExpression =
-            (PsiNewExpression) JavaPsiFacade.getElementFactory(project).createExpressionFromText(startElement.getText() + "{}", startElement);
-        newExpression = (PsiNewExpression) startElement.replace(newExpression);
-        PsiClass psiClass = newExpression.getAnonymousClass();
-        if (psiClass == null) return;
-        Map<PsiClass, PsiSubstitutor> subst = new HashMap<PsiClass, PsiSubstitutor>();
-        for (PsiMethodMember selectedElement : selectedElements) {
-          PsiClass baseClass = selectedElement.getElement().getContainingClass();
-          if (baseClass != null) {
-            PsiSubstitutor substitutor = subst.get(baseClass);
-            if (substitutor == null) {
-              substitutor = TypeConversionUtil.getSuperClassSubstitutor(baseClass, psiClass, PsiSubstitutor.EMPTY);
-              subst.put(baseClass, substitutor);
-            }
-            selectedElement.setSubstitutor(substitutor);
-          }
-        }
-        OverrideImplementUtil.overrideOrImplementMethodsInRightPlace(editor, psiClass, selectedElements, chooser.isCopyJavadoc(),
-            chooser.isInsertOverrideAnnotation());
+        implementNewMethods(
+            project,
+            editor,
+            (PsiNewExpression) startElement,
+            selectedElements,
+            chooser.isCopyJavadoc(),
+            chooser.isInsertOverrideAnnotation()
+        );
       }
     }.execute();
+  }
+
+  private static void implementNewMethods(
+      Project project,
+      Editor editor,
+      PsiNewExpression startElement,
+      List<PsiMethodMember> selectedElements,
+      boolean copyJavadoc,
+      boolean insertOverrideAnnotation
+  ) {
+    PsiNewExpression newExpression =
+        (PsiNewExpression) JavaPsiFacade.getElementFactory(project).createExpressionFromText(startElement.getText() + "{}", startElement);
+    newExpression = (PsiNewExpression) startElement.replace(newExpression);
+    PsiClass psiClass = newExpression.getAnonymousClass();
+    if (psiClass == null) return;
+    Map<PsiClass, PsiSubstitutor> subst = new HashMap<PsiClass, PsiSubstitutor>();
+    for (PsiMethodMember selectedElement : selectedElements) {
+      PsiClass baseClass = selectedElement.getElement().getContainingClass();
+      if (baseClass != null) {
+        PsiSubstitutor substitutor = subst.get(baseClass);
+        if (substitutor == null) {
+          substitutor = TypeConversionUtil.getSuperClassSubstitutor(baseClass, psiClass, PsiSubstitutor.EMPTY);
+          subst.put(baseClass, substitutor);
+        }
+        selectedElement.setSubstitutor(substitutor);
+      }
+    }
+    OverrideImplementUtil.overrideOrImplementMethodsInRightPlace(editor, psiClass, selectedElements, copyJavadoc,
+        insertOverrideAnnotation);
+  }
+
+  @Override
+  @RequiredReadAction
+  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    if (!(getStartElement() instanceof PsiNewExpression newExpression) || newExpression.getContainingFile() != psiFile.getOriginalFile()) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    PsiJavaCodeReferenceElement classReference = newExpression.getClassReference();
+    if (classReference == null || !(classReference.resolve() instanceof PsiClass psiClass)) {
+      return IntentionPreviewInfo.EMPTY;
+    }
+    implementNewMethods(
+        project,
+        editor,
+        PsiTreeUtil.findSameElementInCopy(newExpression, psiFile),
+        toNonDefaultMembers(OverrideImplementExploreUtil.getMapToOverrideImplement(psiClass, true, false).values()),
+        false,
+        true
+    );
+    return IntentionPreviewInfo.DIFF;
   }
 }

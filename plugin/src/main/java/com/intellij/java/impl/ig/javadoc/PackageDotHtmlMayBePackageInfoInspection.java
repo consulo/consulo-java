@@ -24,6 +24,7 @@ import com.siyeh.ig.BaseInspection;
 import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.dataContext.DataContext;
 import consulo.dataContext.DataManager;
@@ -31,6 +32,7 @@ import consulo.fileEditor.FileEditorManager;
 import consulo.html.language.psi.HtmlTag;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiDirectory;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -79,6 +81,12 @@ public class PackageDotHtmlMayBePackageInfoInspection extends BaseInspection {
         }
 
         @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+
+        @Override
         protected void doFix(Project project, ProblemDescriptor descriptor) {
             final PsiElement element = descriptor.getPsiElement();
             if (!(element instanceof XmlFile)) {
@@ -110,6 +118,12 @@ public class PackageDotHtmlMayBePackageInfoInspection extends BaseInspection {
         @Override
         public LocalizeValue getName() {
             return InspectionGadgetsLocalize.packageDotHtmlMayBePackageInfoConvertQuickfix();
+        }
+
+        @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+            return IntentionPreviewInfo.EMPTY;
         }
 
         @Override

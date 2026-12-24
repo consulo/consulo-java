@@ -26,7 +26,6 @@ import com.intellij.java.indexing.search.searches.AllOverridingMethodsSearch;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.query.Query;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
@@ -46,6 +45,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.collection.BidirectionalMap;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.Pair;
@@ -326,7 +326,12 @@ public class EmptyMethodInspection extends GlobalJavaInspectionTool implements O
         }
 
         @Override
-        @RequiredWriteAction
+        public boolean startInWriteAction() {
+            return false;
+        }
+
+        @Override
+        @RequiredUIAccess
         public void applyFix(Project project, ProblemDescriptor descriptor) {
             PsiMethod psiMethod = PsiTreeUtil.getParentOfType(descriptor.getPsiElement(), PsiMethod.class, false);
             if (psiMethod != null) {

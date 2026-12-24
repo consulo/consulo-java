@@ -26,6 +26,7 @@ import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.search.ReferencesSearch;
@@ -162,6 +163,19 @@ public class NonThreadSafeLazyInitializationInspection extends BaseInspection {
       public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Introduce holder class");
       }
+
+        @Override
+        @RequiredReadAction
+        public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+            if (!(previewDescriptor.getPsiElement() instanceof PsiReferenceExpression expression
+                    && expression.resolve() instanceof PsiField field
+                    && field.hasModifierProperty(PsiModifier.PRIVATE)
+                    && field.getContainingFile() == expression.getContainingFile())) {
+                // the usages of a visible field are updated in other files too
+                return IntentionPreviewInfo.EMPTY;
+            }
+            return super.generatePreview(project, previewDescriptor);
+        }
 
         @Override
         @RequiredWriteAction

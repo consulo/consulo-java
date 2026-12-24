@@ -264,6 +264,9 @@ public class CreateLocalVarFromInstanceofAction extends BaseIntentionAction {
             CreateFromUsageBaseFix.startTemplate(newEditor, template, project, new TemplateEditingAdapter() {
                 @Override
                 public void templateFinished(Template template, boolean brokenOff) {
+                    if (!file.isPhysical()) {
+                        return;
+                    }
                     ApplicationManager.getApplication().runWriteAction(() -> {
                         PsiDocumentManager.getInstance(project).commitDocument(editor.getDocument());
 

@@ -34,6 +34,11 @@ public class MoveClassFix extends InspectionGadgetsFix {
     return InspectionGadgetsLocalize.moveClassQuickfix();
   }
 
+  @Override
+  public boolean startInWriteAction() {
+    return false;
+  }
+
   public void doFix(final Project project, ProblemDescriptor descriptor) {
     PsiElement nameElement = descriptor.getPsiElement();
     final PsiClass aClass = (PsiClass)nameElement.getParent();

@@ -15,15 +15,18 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.localize.LocalizeValue;
 
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.project.Project;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.language.psi.PsiParameter;
 import consulo.language.util.IncorrectOperationException;
 
@@ -52,6 +55,12 @@ public class MakeVarargParameterLastFix implements SyntheticIntentionAction {
     if (!FileModificationService.getInstance().preparePsiElementForWrite(myParameter)) return;
     myParameter.getParent().add(myParameter);
     myParameter.delete();
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new MakeVarargParameterLastFix(PsiTreeUtil.findSameElementInCopy(myParameter, target));
   }
 
   @Override

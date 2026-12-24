@@ -27,6 +27,7 @@ import consulo.application.AccessToken;
 import consulo.application.WriteAction;
 import consulo.application.util.query.Query;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.psi.PsiElement;
@@ -50,6 +51,19 @@ public class MakeClassFinalFix extends InspectionGadgetsFix {
     @Override
     public LocalizeValue getName() {
         return InspectionGadgetsLocalize.makeClassFinalFixName(className);
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiClass containingClass = PsiTreeUtil.getParentOfType(previewDescriptor.getPsiElement(), PsiClass.class);
+        PsiModifierList modifierList = containingClass == null ? null : containingClass.getModifierList();
+        if (modifierList == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        modifierList.setModifierProperty(PsiModifier.FINAL, true);
+        modifierList.setModifierProperty(PsiModifier.ABSTRACT, false);
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

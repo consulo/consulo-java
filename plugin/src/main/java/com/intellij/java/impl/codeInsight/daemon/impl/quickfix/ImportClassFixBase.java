@@ -473,4 +473,8 @@ public abstract class ImportClassFixBase<T extends PsiElement, R extends PsiRefe
       }
     };
   }
+
+  protected R getReference() {
+    return myRef;
+  }
 }

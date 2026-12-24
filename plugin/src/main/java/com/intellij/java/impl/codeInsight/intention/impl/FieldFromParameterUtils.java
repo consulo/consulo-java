@@ -23,6 +23,7 @@ import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.language.codeStyle.CodeStyleManager;
+import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -275,7 +276,7 @@ public final class FieldFromParameterUtils {
                                     @Nullable PsiClass targetClass) {
     return myParameter != null
         && myParameter.isValid()
-        && myParameter.getManager().isInProject(myParameter)
+        && BaseIntentionAction.canModify(myParameter)
         && myParameter.getDeclarationScope() instanceof PsiMethod
         && ((PsiMethod) myParameter.getDeclarationScope()).getBody() != null
         && type != null

@@ -21,6 +21,7 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
@@ -30,8 +31,10 @@ import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -71,13 +74,8 @@ public class CreateConstructorMatchingSuperFix extends BaseIntentionAction imple
         PsiClass baseClass = myClass.getSuperClass();
         LOG.assertTrue(baseClass != null);
         PsiSubstitutor substitutor = TypeConversionUtil.getSuperClassSubstitutor(baseClass, myClass, PsiSubstitutor.EMPTY);
-        List<PsiMethodMember> baseConstructors = new ArrayList<PsiMethodMember>();
         PsiMethod[] baseConstrs = baseClass.getConstructors();
-        for (PsiMethod baseConstr : baseConstrs) {
-            if (PsiUtil.isAccessible(baseConstr, myClass, myClass)) {
-                baseConstructors.add(new PsiMethodMember(baseConstr, substitutor));
-            }
-        }
+        List<PsiMethodMember> baseConstructors = collectAccessibleConstructors(baseConstrs, substitutor, myClass);
 
         chooseConstructor2Delegate(project, editor, substitutor, baseConstructors, baseConstrs, myClass);
     }
@@ -109,63 +107,101 @@ public class CreateConstructorMatchingSuperFix extends BaseIntentionAction imple
             isCopyJavadoc = chooser.isCopyJavadoc();
         }
 
-        final PsiMethodMember[] constructors1 = constructors;
-        final boolean isCopyJavadoc1 = isCopyJavadoc;
-        ApplicationManager.getApplication().runWriteAction(
-            new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        if (targetClass.getLBrace() == null) {
-                            PsiClass psiClass = JavaPsiFacade.getInstance(targetClass.getProject()).getElementFactory().createClass("X");
-                            targetClass.addRangeAfter(psiClass.getLBrace(), psiClass.getRBrace(), targetClass.getLastChild());
-                        }
-                        JVMElementFactory factory = JVMElementFactories.getFactory(targetClass.getLanguage(), project);
-                        CodeStyleManager formatter = CodeStyleManager.getInstance(project);
-                        PsiMethod derived = null;
-                        for (PsiMethodMember candidate : constructors1) {
-                            PsiMethod base = candidate.getElement();
-                            derived = GenerateMembersUtil.substituteGenericMethod(base, candidate.getSubstitutor(), targetClass);
+        PsiMethodMember[] chosenConstructors = constructors;
+        boolean copyJavadoc = isCopyJavadoc;
+        ApplicationManager.getApplication()
+            .runWriteAction(() -> insertConstructors(project, editor, targetClass, chosenConstructors, copyJavadoc));
+    }
 
-                            if (!isCopyJavadoc1) {
-                                PsiDocComment docComment = derived.getDocComment();
-                                if (docComment != null) {
-                                    docComment.delete();
-                                }
-                            }
-
-                            String targetClassName = targetClass.getName();
-                            LOG.assertTrue(targetClassName != null, targetClass);
-                            derived.setName(targetClassName);
-
-                            ConstructorBodyGenerator generator = ConstructorBodyGenerator.forLanguage(derived.getLanguage());
-                            if (generator != null) {
-                                StringBuilder buffer = new StringBuilder();
-                                generator.start(buffer, derived.getName(), PsiParameter.EMPTY_ARRAY);
-                                generator.generateSuperCallIfNeeded(buffer, derived.getParameterList().getParameters());
-                                generator.finish(buffer);
-                                PsiMethod stub = factory.createMethodFromText(buffer.toString(), targetClass);
-                                derived.getBody().replace(stub.getBody());
-                            }
-                            derived = (PsiMethod) formatter.reformat(derived);
-                            derived = (PsiMethod) JavaCodeStyleManager.getInstance(project).shortenClassReferences(derived);
-                            PsiGenerationInfo<PsiMethod> info = OverrideImplementUtil.createGenerationInfo(derived);
-                            info.insert(targetClass, null, true);
-                            derived = info.getPsiMember();
-                        }
-                        if (derived != null) {
-                            editor.getCaretModel().moveToOffset(derived.getTextRange().getStartOffset());
-                            editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
-                        }
-                    }
-                    catch (IncorrectOperationException e) {
-                        LOG.error(e);
-                    }
-
-                    LanguageUndoUtil.markPsiFileForUndo(targetClass.getContainingFile());
-                }
+    private static void insertConstructors(
+        Project project,
+        Editor editor,
+        PsiClass targetClass,
+        PsiMethodMember[] constructors,
+        boolean copyJavadoc
+    ) {
+        try {
+            if (targetClass.getLBrace() == null) {
+                PsiClass psiClass = JavaPsiFacade.getInstance(targetClass.getProject()).getElementFactory().createClass("X");
+                targetClass.addRangeAfter(psiClass.getLBrace(), psiClass.getRBrace(), targetClass.getLastChild());
             }
-        );
+            JVMElementFactory factory = JVMElementFactories.getFactory(targetClass.getLanguage(), project);
+            CodeStyleManager formatter = CodeStyleManager.getInstance(project);
+            PsiMethod derived = null;
+            for (PsiMethodMember candidate : constructors) {
+                PsiMethod base = candidate.getElement();
+                derived = GenerateMembersUtil.substituteGenericMethod(base, candidate.getSubstitutor(), targetClass);
+
+                if (!copyJavadoc) {
+                    PsiDocComment docComment = derived.getDocComment();
+                    if (docComment != null) {
+                        docComment.delete();
+                    }
+                }
+
+                String targetClassName = targetClass.getName();
+                LOG.assertTrue(targetClassName != null, targetClass);
+                derived.setName(targetClassName);
+
+                ConstructorBodyGenerator generator = ConstructorBodyGenerator.forLanguage(derived.getLanguage());
+                if (generator != null) {
+                    StringBuilder buffer = new StringBuilder();
+                    generator.start(buffer, derived.getName(), PsiParameter.EMPTY_ARRAY);
+                    generator.generateSuperCallIfNeeded(buffer, derived.getParameterList().getParameters());
+                    generator.finish(buffer);
+                    PsiMethod stub = factory.createMethodFromText(buffer.toString(), targetClass);
+                    derived.getBody().replace(stub.getBody());
+                }
+                derived = (PsiMethod) formatter.reformat(derived);
+                derived = (PsiMethod) JavaCodeStyleManager.getInstance(project).shortenClassReferences(derived);
+                PsiGenerationInfo<PsiMethod> info = OverrideImplementUtil.createGenerationInfo(derived);
+                info.insert(targetClass, null, true);
+                derived = info.getPsiMember();
+            }
+            if (derived != null) {
+                editor.getCaretModel().moveToOffset(derived.getTextRange().getStartOffset());
+                editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
+            }
+        }
+        catch (IncorrectOperationException e) {
+            LOG.error(e);
+        }
+
+        LanguageUndoUtil.markPsiFileForUndo(targetClass.getContainingFile());
+    }
+
+    private static List<PsiMethodMember> collectAccessibleConstructors(
+        PsiMethod[] baseConstrs,
+        PsiSubstitutor substitutor,
+        PsiClass targetClass
+    ) {
+        List<PsiMethodMember> baseConstructors = new ArrayList<>();
+        for (PsiMethod baseConstr : baseConstrs) {
+            if (PsiUtil.isAccessible(baseConstr, targetClass, targetClass)) {
+                baseConstructors.add(new PsiMethodMember(baseConstr, substitutor));
+            }
+        }
+        return baseConstructors;
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        if (myClass.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiClass targetClass = PsiTreeUtil.findSameElementInCopy(myClass, psiFile);
+        PsiClass baseClass = targetClass.getSuperClass();
+        if (baseClass == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiSubstitutor substitutor = TypeConversionUtil.getSuperClassSubstitutor(baseClass, targetClass, PsiSubstitutor.EMPTY);
+        List<PsiMethodMember> constructors = collectAccessibleConstructors(baseClass.getConstructors(), substitutor, targetClass);
+        if (constructors.isEmpty()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        insertConstructors(project, editor, targetClass, constructors.toArray(new PsiMethodMember[0]), false);
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

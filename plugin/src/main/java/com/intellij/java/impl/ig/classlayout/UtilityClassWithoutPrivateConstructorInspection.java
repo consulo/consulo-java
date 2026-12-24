@@ -33,6 +33,7 @@ import consulo.content.scope.SearchScope;
 import consulo.deadCodeNotWorking.impl.CheckBox;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -125,6 +126,9 @@ public class UtilityClassWithoutPrivateConstructorInspection extends BaseInspect
                 PsiElement element = reference.getElement();
                 PsiElement context = element.getParent();
                 if (context instanceof PsiNewExpression) {
+                    if (IntentionPreviewUtils.isIntentionPreviewActive()) {
+                        return;
+                    }
                     SwingUtilities.invokeLater(new Runnable() {
                         public void run() {
                             Messages.showInfoMessage(

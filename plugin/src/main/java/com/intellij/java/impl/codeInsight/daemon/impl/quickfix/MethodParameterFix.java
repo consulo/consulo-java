@@ -22,14 +22,17 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -140,5 +143,22 @@ public class MethodParameterFix extends LocalQuickFixAndIntentionActionOnPsiElem
             result.add(new ParameterInfoImpl(-1, newParameter.getName(), newParameter.getType()));
         }
         return result.toArray(new ParameterInfoImpl[result.size()]);
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiMethod method = (PsiMethod) getStartElement();
+        if (method == null || method.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiParameter[] parameters = PsiTreeUtil.findSameElementInCopy(method, psiFile).getParameterList().getParameters();
+        PsiTypeElement typeElement = myIndex < parameters.length ? parameters[myIndex].getTypeElement() : null;
+        if (typeElement == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiElement newTypeElement = typeElement.replace(JavaPsiFacade.getElementFactory(project).createTypeElement(myParameterType));
+        JavaCodeStyleManager.getInstance(project).shortenClassReferences(newTypeElement);
+        return IntentionPreviewInfo.DIFF;
     }
 }

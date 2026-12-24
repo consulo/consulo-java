@@ -45,6 +45,11 @@ public class CopyConcatenatedStringToClipboardIntention extends Intention {
     }
 
     @Override
+    public boolean startInWriteAction() {
+        return false;
+    }
+
+    @Override
     protected void processIntention(PsiElement element) throws IncorrectOperationException {
         if (!(element instanceof PsiPolyadicExpression)) {
             return;

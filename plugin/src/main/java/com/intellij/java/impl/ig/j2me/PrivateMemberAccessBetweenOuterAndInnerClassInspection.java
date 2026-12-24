@@ -24,6 +24,7 @@ import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -103,7 +104,7 @@ public class PrivateMemberAccessBetweenOuterAndInnerClassInspection extends Base
                 (PsiReferenceExpression) parent;
             PsiModifierListOwner member =
                 (PsiModifierListOwner) reference.resolve();
-            if (member == null) {
+            if (member == null || !isWritableNow(member, element)) {
                 return;
             }
             PsiModifierList modifiers = member.getModifierList();
@@ -130,6 +131,9 @@ public class PrivateMemberAccessBetweenOuterAndInnerClassInspection extends Base
             PsiMethod constructor =
                 newExpression.resolveConstructor();
             if (constructor != null) {
+                if (!isWritableNow(constructor, element)) {
+                    return;
+                }
                 PsiModifierList modifierList =
                     constructor.getModifierList();
                 modifierList.setModifierProperty(
@@ -145,6 +149,9 @@ public class PrivateMemberAccessBetweenOuterAndInnerClassInspection extends Base
                 return;
             }
             PsiClass aClass = (PsiClass) target;
+            if (!isWritableNow(aClass, element)) {
+                return;
+            }
             PsiElementFactory elementFactory =
                 JavaPsiFacade.getElementFactory(project);
             PsiMethod newConstructor = elementFactory.createConstructor();
@@ -152,6 +159,13 @@ public class PrivateMemberAccessBetweenOuterAndInnerClassInspection extends Base
                 newConstructor.getModifierList();
             modifierList.setModifierProperty(PsiModifier.PACKAGE_LOCAL, true);
             aClass.add(newConstructor);
+        }
+
+        /**
+         * A reference in the file copy made for a preview may resolve to the original file, which must not be changed then.
+         */
+        private static boolean isWritableNow(PsiElement target, PsiElement element) {
+            return !IntentionPreviewUtils.isIntentionPreviewActive() || target.getContainingFile() == element.getContainingFile();
         }
     }
 

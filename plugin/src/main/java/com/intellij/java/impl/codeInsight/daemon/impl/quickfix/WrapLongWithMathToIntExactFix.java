@@ -36,6 +36,7 @@ import org.jspecify.annotations.Nullable;
 public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
     public final static MyMethodArgumentFixerFactory REGISTAR = new MyMethodArgumentFixerFactory();
 
+    @SafeFieldForPreview
     private final PsiType myType;
 
     public WrapLongWithMathToIntExactFix(PsiType type, PsiExpression expression) {

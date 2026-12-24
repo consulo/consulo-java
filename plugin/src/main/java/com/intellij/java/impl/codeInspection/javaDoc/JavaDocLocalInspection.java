@@ -28,6 +28,7 @@ import consulo.language.editor.inspection.scheme.InspectionManager;
 import consulo.language.editor.inspection.scheme.InspectionProfile;
 import consulo.language.editor.inspection.scheme.InspectionProfileManager;
 import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -383,6 +384,9 @@ public class JavaDocLocalInspection extends BaseLocalInspectionTool {
 
         @RequiredReadAction
         private static void moveCaretTo(PsiElement newCaretPosition) {
+            if (IntentionPreviewUtils.isPreviewElement(newCaretPosition)) {
+                return;
+            }
             Project project = newCaretPosition.getProject();
             PsiFile psiFile = newCaretPosition.getContainingFile();
             Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
@@ -1375,6 +1379,11 @@ public class JavaDocLocalInspection extends BaseLocalInspectionTool {
         @Override
         public LocalizeValue getName() {
             return JavaQuickFixLocalize.addDoctagToCustomTags(myTag);
+        }
+
+        @Override
+        public boolean startInWriteAction() {
+            return false;
         }
 
         @Override

@@ -8,6 +8,7 @@ import com.intellij.java.impl.refactoring.changeSignature.ChangeSignatureProcess
 import com.intellij.java.impl.refactoring.changeSignature.JavaChangeSignatureDialog;
 import com.intellij.java.impl.refactoring.changeSignature.ParameterInfoImpl;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
@@ -32,11 +33,13 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.java.impl.codeInsight.JavaTargetElementUtilEx;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.SyntheticElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -608,6 +611,44 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
             }
             suffix++;
         }
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        if (!(myTargetMethod.getContainingFile() instanceof PsiJavaFile targetFile) || myTargetMethod instanceof SyntheticElement) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        Set<ParameterInfoImpl> changedParams = new HashSet<>();
+        ParameterInfoImpl[] parameterInfos = getNewParametersInfo(
+            myExpressions,
+            myTargetMethod,
+            mySubstitutor,
+            new StringBuilder(),
+            new HashSet<>(),
+            new HashSet<>(),
+            changedParams
+        );
+        if (parameterInfos == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiParameterList parameterList = myTargetMethod.getParameterList();
+        PsiParameter[] oldParameters = parameterList.getParameters();
+        String newParameters = "(" + StringUtil.join(
+            parameterInfos,
+            info -> info.oldParameterIndex >= 0 && !changedParams.contains(info)
+                ? oldParameters[info.oldParameterIndex].getText()
+                : info.getTypeText() + " " + info.getName(),
+            ", "
+        ) + ")";
+        String methodText = myTargetMethod.getText();
+        String newMethodText = parameterList.getTextRangeInParent().replace(methodText, newParameters);
+        return new IntentionPreviewInfo.CustomDiff(
+            JavaFileType.INSTANCE,
+            targetFile != psiFile.getOriginalFile() ? targetFile.getName() : null,
+            methodText,
+            newMethodText
+        );
     }
 
     @Override

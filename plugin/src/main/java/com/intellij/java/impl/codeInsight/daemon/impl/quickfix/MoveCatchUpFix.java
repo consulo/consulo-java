@@ -19,11 +19,14 @@ import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaHigh
 import com.intellij.java.language.psi.PsiCatchSection;
 import com.intellij.java.language.psi.PsiTryStatement;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -72,6 +75,15 @@ public class MoveCatchUpFix implements SyntheticIntentionAction {
         catch (IncorrectOperationException e) {
             LOG.error(e);
         }
+    }
+
+    @Override
+    @RequiredReadAction
+    public FileModifier getFileModifierForPreview(PsiFile target) {
+        return new MoveCatchUpFix(
+            PsiTreeUtil.findSameElementInCopy(myCatchSection, target),
+            PsiTreeUtil.findSameElementInCopy(myMoveBeforeSection, target)
+        );
     }
 
     @Override

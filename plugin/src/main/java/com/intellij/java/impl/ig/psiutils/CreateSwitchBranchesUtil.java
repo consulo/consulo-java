@@ -9,6 +9,7 @@ import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.fileEditor.FileEditorManager;
 import consulo.language.editor.template.ConstantNode;
+import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateBuilderFactory;
 import consulo.language.inject.InjectedLanguageManager;
@@ -228,6 +229,9 @@ public class CreateSwitchBranchesUtil {
      */
     @Nullable
     public static Editor prepareForTemplateAndObtainEditor(PsiElement element) {
+        if (IntentionPreviewUtils.isIntentionPreviewActive()) {
+            return null;
+        }
         PsiFile file = element.getContainingFile();
         Project project = file.getProject();
         Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();

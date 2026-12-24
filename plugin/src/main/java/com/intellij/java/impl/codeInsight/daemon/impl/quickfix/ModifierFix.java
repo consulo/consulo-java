@@ -26,6 +26,7 @@ import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -33,6 +34,7 @@ import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.language.psi.resolve.PsiElementProcessor;
 import consulo.language.psi.resolve.PsiElementProcessorAdapter;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -227,6 +229,30 @@ public class ModifierFix extends LocalQuickFixAndIntentionActionOnPsiElement {
             changeModifierList(modifierList);
             LanguageUndoUtil.markPsiFileForUndo(containingFile);
         });
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+        PsiElement startElement = getStartElement();
+        if (startElement == null || startElement.getContainingFile() != psiFile.getOriginalFile()) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        PsiVariable variable = myVariable == null ? null : myVariable.getElement();
+        PsiModifierList modifierList;
+        if (variable != null) {
+            PsiVariable variableCopy = PsiTreeUtil.findSameElementInCopy(variable, psiFile);
+            variableCopy.normalizeDeclaration();
+            modifierList = variableCopy.getModifierList();
+        }
+        else {
+            modifierList = PsiTreeUtil.findSameElementInCopy((PsiModifierList)startElement, psiFile);
+        }
+        if (modifierList == null) {
+            return IntentionPreviewInfo.EMPTY;
+        }
+        changeModifierList(modifierList);
+        return IntentionPreviewInfo.DIFF;
     }
 
     @Override

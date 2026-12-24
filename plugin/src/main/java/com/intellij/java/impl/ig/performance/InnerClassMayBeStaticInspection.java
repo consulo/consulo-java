@@ -20,10 +20,12 @@ import com.siyeh.ig.BaseInspection;
 import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.query.Query;
 import consulo.content.scope.SearchScope;
 import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.search.ReferencesSearch;
@@ -60,6 +62,16 @@ public class InnerClassMayBeStaticInspection extends BaseInspection {
 
     public LocalizeValue getName() {
       return InspectionGadgetsLocalize.makeStaticQuickfix();
+    }
+
+    @Override
+    @RequiredReadAction
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+      if (!(previewDescriptor.getPsiElement().getParent() instanceof PsiClass innerClass) || !innerClass.hasModifierProperty(PsiModifier.PRIVATE)) {
+        // the usages of a visible class are updated in other files too
+        return IntentionPreviewInfo.EMPTY;
+      }
+      return super.generatePreview(project, previewDescriptor);
     }
 
     @Override

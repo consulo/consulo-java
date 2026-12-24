@@ -24,15 +24,18 @@ import com.intellij.java.language.projectRoots.JavaSdkVersion;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.InheritanceUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.content.bundle.Sdk;
 import consulo.java.language.bundle.JavaSdkTypeUtil;
 import consulo.java.language.module.extension.JavaModuleExtension;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
+import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
@@ -101,6 +104,12 @@ public class ReplaceAddAllArrayToCollectionFix implements SyntheticIntentionActi
     return "java.util.Collections.addAll(" +
            (qualifierExpression != null ? qualifierExpression.getText() : "this") +
            ", " + (expressions.length == 0 ? "" : expressions[0].getText()) + ")";
+  }
+
+  @Override
+  @RequiredReadAction
+  public FileModifier getFileModifierForPreview(PsiFile target) {
+    return new ReplaceAddAllArrayToCollectionFix(PsiTreeUtil.findSameElementInCopy(myMethodCall, target));
   }
 
   @Override

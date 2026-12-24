@@ -390,6 +390,7 @@ public class DuplicateStringLiteralInspection extends BaseLocalInspectionTool {
 
     private static class ReplaceFix extends LocalQuickFixAndIntentionActionOnPsiElement {
         private final LocalizeValue myText;
+        @SafeFieldForPreview
         private final SmartPsiElementPointer<PsiField> myConst;
 
         public ReplaceFix(PsiField constant, PsiLiteralExpression originalExpression) {
