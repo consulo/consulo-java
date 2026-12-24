@@ -16,347 +16,209 @@
 package com.intellij.java.impl.refactoring.changeClassSignature;
 
 import com.intellij.java.impl.refactoring.HelpID;
-import com.intellij.java.impl.refactoring.ui.JavaCodeFragmentTableCellEditor;
 import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.ide.impl.idea.ui.TableColumnAnimator;
+import consulo.disposer.Disposable;
+import consulo.document.Document;
+import consulo.language.editor.refactoring.changeSignature.FormParameterRowEditor;
+import consulo.language.editor.refactoring.changeSignature.ParameterRowEditor;
+import consulo.language.editor.refactoring.changeSignature.RowEditorTable;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
-import consulo.language.editor.refactoring.ui.CodeFragmentTableCellRenderer;
-import consulo.language.editor.refactoring.ui.RefactoringDialog;
-import consulo.language.editor.refactoring.ui.StringTableCellEditor;
-import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
+import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
 import consulo.language.findUsage.DescriptiveNameUtil;
+import consulo.language.psi.PsiDocumentManager;
 import consulo.localize.LocalizeValue;
-import consulo.logging.Logger;
-import consulo.project.Project;
+import consulo.ui.Component;
+import consulo.ui.Label;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.ColoredTableCellRenderer;
-import consulo.ui.ex.awt.EditableModel;
-import consulo.ui.ex.awt.SeparatorFactory;
-import consulo.ui.ex.awt.ToolbarDecorator;
-import consulo.ui.ex.awt.table.JBTable;
-import consulo.ui.ex.awt.util.TableUtil;
-import consulo.util.collection.ContainerUtil;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.LabeledLayoutStyle;
+import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.TableColumn;
-import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.*;
+import java.util.Map;
+import java.util.Set;
 
 /**
- * @author dsl
- * @author Konstantin Bulenkov
+ * Changes the type parameters of a class. A parameter the class has already can only be moved or removed; a new one has
+ * a name and the type the usages of the class get for it.
  */
-public class ChangeClassSignatureDialog extends RefactoringDialog {
-    private static final Logger LOG = Logger.getInstance(ChangeClassSignatureDialog.class);
-    private static final int NAME_COLUMN = 0;
-    private static final int VALUE_COLUMN = 1;
+public class ChangeClassSignatureDialog extends RefactoringDialogDescriptor {
+    static final LocalizeValue REFACTORING_NAME = RefactoringLocalize.changeclasssignatureRefactoringName();
 
-    private final List<TypeParameterInfo> myTypeParameterInfos;
-    private final List<PsiTypeCodeFragment> myTypeCodeFragments;
+    /**
+     * @param defaultValue the type for the usages, null for a parameter the class has already
+     */
+    private record Item(TypeParameterInfo info, @Nullable PsiTypeCodeFragment defaultValue) {
+    }
+
     private final PsiClass myClass;
     private final PsiTypeParameter[] myOriginalParameters;
-    private final Project myProject;
-    private final MyTableModel myTableModel;
-    private JBTable myTable;
-    static final LocalizeValue REFACTORING_NAME = RefactoringLocalize.changeclasssignatureRefactoringName();
-    private boolean myHideDefaultValueColumn;
+    private final RowEditorTable<Item> myParametersTable;
 
-    public ChangeClassSignatureDialog(PsiClass aClass, boolean hideDefaultValueColumn) {
-        this(
-            aClass,
-            initTypeParameterInfos(aClass.getTypeParameters().length),
-            initTypeCodeFragment(aClass.getTypeParameters().length),
-            hideDefaultValueColumn
-        );
+    @RequiredUIAccess
+    public ChangeClassSignatureDialog(PsiClass aClass) {
+        this(aClass, existingParameters(aClass));
     }
 
-    private static List<TypeParameterInfo> initTypeParameterInfos(int length) {
-        List<TypeParameterInfo> result = new ArrayList<>();
-        for (int i = 0; i < length; i++) {
-            result.add(new TypeParameterInfo(i));
-        }
-        return result;
-    }
-
-    private static List<PsiTypeCodeFragment> initTypeCodeFragment(int length) {
-        List<PsiTypeCodeFragment> result = new ArrayList<>();
-        for (int i = 0; i < length; i++) {
-            result.add(null);
-        }
-        return result;
-    }
-
-    public ChangeClassSignatureDialog(
-        PsiClass aClass,
-        Map<TypeParameterInfo, PsiTypeCodeFragment> parameters,
-        boolean hideDefaultValueColumn
-    ) {
-        this(aClass, parameters.keySet(), parameters.values(), hideDefaultValueColumn);
-    }
-
-    public ChangeClassSignatureDialog(
-        PsiClass aClass,
-        Collection<TypeParameterInfo> typeParameterInfos,
-        Collection<PsiTypeCodeFragment> typeCodeFragments,
-        boolean hideDefaultValueColumn
-    ) {
-        super(aClass.getProject(), true);
-        myHideDefaultValueColumn = hideDefaultValueColumn;
-        setTitle(REFACTORING_NAME);
+    /**
+     * @param parameters the parameters to start with, each new one with the type for the usages
+     */
+    @RequiredUIAccess
+    public ChangeClassSignatureDialog(PsiClass aClass, Map<TypeParameterInfo, @Nullable PsiTypeCodeFragment> parameters) {
+        super(aClass.getProject(), REFACTORING_NAME);
         myClass = aClass;
-        myProject = myClass.getProject();
-        myOriginalParameters = myClass.getTypeParameters();
-        myTypeParameterInfos = new ArrayList<>(typeParameterInfos);
-        myTypeCodeFragments = new ArrayList<>(typeCodeFragments);
-        myTableModel = new MyTableModel();
-        init();
+        myOriginalParameters = aClass.getTypeParameters();
+
+        List<Item> items = new ArrayList<>(parameters.size());
+        parameters.forEach((info, defaultValue) -> items.add(new Item(info, defaultValue)));
+        myParametersTable = new TypeParametersTable();
+        myParametersTable.setItems(items);
     }
 
-    private PsiTypeCodeFragment createValueCodeFragment() {
-        JavaCodeFragmentFactory factory = JavaCodeFragmentFactory.getInstance(myProject);
-        return factory.createTypeCodeFragment("", myClass.getLBrace(), true);
-    }
-
-    @Override
-    @RequiredReadAction
-    protected JComponent createNorthPanel() {
-        return new JLabel(RefactoringLocalize.changeclasssignatureClassLabelText(DescriptiveNameUtil.getDescriptiveName(myClass)).get());
+    private static Map<TypeParameterInfo, @Nullable PsiTypeCodeFragment> existingParameters(PsiClass aClass) {
+        Map<TypeParameterInfo, @Nullable PsiTypeCodeFragment> result = new LinkedHashMap<>();
+        for (int i = 0; i < aClass.getTypeParameters().length; i++) {
+            result.put(new TypeParameterInfo(i), null);
+        }
+        return result;
     }
 
     @Override
-    protected String getHelpId() {
+    public @Nullable String getHelpId() {
         return HelpID.CHANGE_CLASS_SIGNATURE;
     }
 
     @Override
     @RequiredUIAccess
-    public JComponent getPreferredFocusedComponent() {
-        return myTable;
-    }
-
-    @Override
-    protected JComponent createCenterPanel() {
-        myTable = new JBTable(myTableModel);
-        myTable.setStriped(true);
-        TableColumn nameColumn = myTable.getColumnModel().getColumn(NAME_COLUMN);
-        TableColumn valueColumn = myTable.getColumnModel().getColumn(VALUE_COLUMN);
-        Project project = myClass.getProject();
-        nameColumn.setCellRenderer(new MyCellRenderer());
-        nameColumn.setCellEditor(new StringTableCellEditor(project));
-        valueColumn.setCellRenderer(new CodeFragmentTableCellRenderer(project, JavaFileType.INSTANCE));
-        valueColumn.setCellEditor(new JavaCodeFragmentTableCellEditor(project));
-
-        myTable.setPreferredScrollableViewportSize(new Dimension(210, myTable.getRowHeight() * 4));
-        myTable.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        myTable.getSelectionModel().setSelectionInterval(0, 0);
-        myTable.setSurrendersFocusOnKeystroke(true);
-        myTable.setCellSelectionEnabled(true);
-        myTable.setFocusCycleRoot(true);
-
-        if (myHideDefaultValueColumn) {
-            final TableColumn defaultValue = myTable.getColumnModel().getColumn(VALUE_COLUMN);
-            myTable.removeColumn(defaultValue);
-            myTable.getModel().addTableModelListener(new TableModelListener() {
-                @Override
-                public void tableChanged(TableModelEvent e) {
-                    if (e.getType() == TableModelEvent.INSERT) {
-                        myTable.getModel().removeTableModelListener(this);
-                        TableColumnAnimator animator = new TableColumnAnimator(myTable);
-                        animator.setStep(20);
-                        animator.addColumn(defaultValue, myTable.getWidth() / 2);
-                        animator.startAndDoWhenDone(() -> myTable.editCellAt(myTable.getRowCount() - 1, 0));
-                        animator.start();
-                    }
-                }
-            });
-        }
-
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.add(
-            SeparatorFactory.createSeparator(RefactoringLocalize.changeclasssignatureParametersPanelBorderTitle().get(), myTable),
-            BorderLayout.NORTH
+    protected Component createContentComponent(Disposable uiDisposable) {
+        LabeledLayout parameters = LabeledLayout.create(
+            RefactoringLocalize.changeclasssignatureParametersPanelBorderTitle(),
+            myParametersTable.createComponent()
         );
-        panel.add(ToolbarDecorator.createDecorator(myTable).createPanel(), BorderLayout.CENTER);
-        return panel;
+        parameters.addStyle(LabeledLayoutStyle.NO_INDENT);
+
+        DockLayout root = DockLayout.create();
+        root.top(Label.create(RefactoringLocalize.changeclasssignatureClassLabelText(DescriptiveNameUtil.getDescriptiveName(myClass))));
+        root.center(parameters);
+        return root;
     }
 
     @Override
     @RequiredUIAccess
     protected void doAction() {
-        TableUtil.stopEditing(myTable);
-        String message = validateAndCommitData();
+        myParametersTable.closeRowEditor();
+
+        LocalizeValue message = validateAndCommitData();
         if (message != null) {
-            CommonRefactoringUtil.showErrorMessage(
-                RefactoringLocalize.errorIncorrectData(),
-                LocalizeValue.of(message),
-                HelpID.CHANGE_SIGNATURE,
-                myClass.getProject()
-            );
+            setErrorText(message);
             return;
         }
-        ChangeClassSignatureProcessor processor = new ChangeClassSignatureProcessor(
-            myClass.getProject(),
-            myClass,
-            myTypeParameterInfos.toArray(new TypeParameterInfo[myTypeParameterInfos.size()])
-        );
-        invokeRefactoring(processor);
+
+        List<TypeParameterInfo> infos = new ArrayList<>();
+        for (Item item : myParametersTable.getItems()) {
+            infos.add(item.info());
+        }
+        invokeRefactoring(new ChangeClassSignatureProcessor(myProject, myClass, infos.toArray(new TypeParameterInfo[0])));
     }
 
     @RequiredReadAction
-    private String validateAndCommitData() {
-        PsiTypeParameter[] parameters = myClass.getTypeParameters();
-        Map<String, TypeParameterInfo> infos = new HashMap<>();
-        for (TypeParameterInfo info : myTypeParameterInfos) {
-            if (!info.isForExistingParameter() &&
-                !PsiNameHelper.getInstance(myClass.getProject()).isIdentifier(info.getNewName())) {
-                return RefactoringLocalize.errorWrongNameInput(info.getNewName()).get();
+    private @Nullable LocalizeValue validateAndCommitData() {
+        PsiNameHelper nameHelper = PsiNameHelper.getInstance(myProject);
+        Set<String> names = new HashSet<>();
+        for (Item item : myParametersTable.getItems()) {
+            TypeParameterInfo info = item.info();
+            String name = getName(info);
+            if (!info.isForExistingParameter() && !nameHelper.isIdentifier(name)) {
+                return RefactoringLocalize.errorWrongNameInput(name);
             }
-            String newName = info.isForExistingParameter() ? parameters[info.getOldParameterIndex()].getName() : info.getNewName();
-            TypeParameterInfo existing = infos.get(newName);
-            if (existing != null) {
-                return myClass.getName() + " already contains type parameter " + newName;
+            if (!names.add(name)) {
+                return LocalizeValue.localizeTODO(myClass.getName() + " already contains type parameter " + name);
             }
-            infos.put(newName, info);
         }
-        LOG.assertTrue(myTypeCodeFragments.size() == myTypeParameterInfos.size());
-        for (int i = 0; i < myTypeCodeFragments.size(); i++) {
-            PsiTypeCodeFragment codeFragment = myTypeCodeFragments.get(i);
-            TypeParameterInfo info = myTypeParameterInfos.get(i);
-            if (info.getOldParameterIndex() >= 0) {
+
+        for (Item item : myParametersTable.getItems()) {
+            TypeParameterInfo info = item.info();
+            PsiTypeCodeFragment defaultValue = item.defaultValue();
+            if (defaultValue == null) {
                 continue;
             }
-            PsiType type;
             try {
-                type = codeFragment.getType();
+                PsiType type = defaultValue.getType();
                 if (type instanceof PsiPrimitiveType) {
-                    return "Type parameter can't be primitive";
+                    return LocalizeValue.localizeTODO("Type parameter can't be primitive");
                 }
+                info.setDefaultValue(type);
             }
             catch (PsiTypeCodeFragment.TypeSyntaxException e) {
-                return RefactoringLocalize.changeclasssignatureBadDefaultValue(codeFragment.getText(), info.getNewName()).get();
+                return RefactoringLocalize.changeclasssignatureBadDefaultValue(defaultValue.getText(), getName(info));
             }
             catch (PsiTypeCodeFragment.NoTypeException e) {
-                return RefactoringLocalize.changesignatureNoTypeForParameter(info.getNewName()).get();
+                return RefactoringLocalize.changesignatureNoTypeForParameter(getName(info));
             }
-            info.setDefaultValue(type);
         }
         return null;
     }
 
-    private class MyTableModel extends AbstractTableModel implements EditableModel {
-        @Override
-        public int getColumnCount() {
-            return 2;
-        }
-
-        @Override
-        public int getRowCount() {
-            return myTypeParameterInfos.size();
-        }
-
-        @Nullable
-        @Override
-        public Class getColumnClass(int columnIndex) {
-            return columnIndex == NAME_COLUMN ? String.class : null;
-        }
-
-        @Override
-        @RequiredReadAction
-        public Object getValueAt(int rowIndex, int columnIndex) {
-            switch (columnIndex) {
-                case NAME_COLUMN:
-                    TypeParameterInfo info = myTypeParameterInfos.get(rowIndex);
-                    if (info.isForExistingParameter()) {
-                        return myOriginalParameters[info.getOldParameterIndex()].getName();
-                    }
-                    else {
-                        return info.getNewName();
-                    }
-                case VALUE_COLUMN:
-                    return myTypeCodeFragments.get(rowIndex);
-            }
-            LOG.assertTrue(false);
-            return null;
-        }
-
-        @Override
-        public boolean isCellEditable(int rowIndex, int columnIndex) {
-            return !myTypeParameterInfos.get(rowIndex).isForExistingParameter();
-        }
-
-        @Override
-        public String getColumnName(int column) {
-            switch (column) {
-                case NAME_COLUMN:
-                    return RefactoringLocalize.columnNameName().get();
-                case VALUE_COLUMN:
-                    return RefactoringLocalize.changesignatureDefaultValueColumn().get();
-                default:
-                    LOG.assertTrue(false);
-            }
-            return null;
-        }
-
-        @Override
-        public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
-            switch (columnIndex) {
-                case NAME_COLUMN:
-                    myTypeParameterInfos.get(rowIndex).setNewName((String) aValue);
-                    break;
-                case VALUE_COLUMN:
-                    break;
-                default:
-                    LOG.assertTrue(false);
-            }
-        }
-
-        @Override
-        public void addRow() {
-            TableUtil.stopEditing(myTable);
-            myTypeParameterInfos.add(new TypeParameterInfo("", null));
-            myTypeCodeFragments.add(createValueCodeFragment());
-            int row = myTypeCodeFragments.size() - 1;
-            fireTableRowsInserted(row, row);
-        }
-
-        @Override
-        public void removeRow(int index) {
-            myTypeParameterInfos.remove(index);
-            myTypeCodeFragments.remove(index);
-            fireTableDataChanged();
-        }
-
-        @Override
-        public void exchangeRows(int index1, int index2) {
-            ContainerUtil.swapElements(myTypeParameterInfos, index1, index2);
-            ContainerUtil.swapElements(myTypeCodeFragments, index1, index2);
-            fireTableDataChanged();
-            //fireTableRowsUpdated(Math.min(index1, index2), Math.max(index1, index2));
-        }
-
-        @Override
-        public boolean canExchangeRows(int oldIndex, int newIndex) {
-            return true;
-        }
+    private String getName(TypeParameterInfo info) {
+        String name = info.isForExistingParameter() ? myOriginalParameters[info.getOldParameterIndex()].getName() : info.getNewName();
+        return StringUtil.notNullize(name);
     }
 
-    private class MyCellRenderer extends ColoredTableCellRenderer {
+    private final class TypeParametersTable extends RowEditorTable<Item> {
+        private TypeParametersTable() {
+            super(ChangeClassSignatureDialog.this.myProject, "changeClassSignatureParameters");
+        }
+
         @Override
-        public void customizeCellRenderer(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int col) {
-            if (value == null) {
-                return;
+        @RequiredUIAccess
+        protected Item createItem() {
+            return new Item(
+                new TypeParameterInfo("", null),
+                JavaCodeFragmentFactory.getInstance(ChangeClassSignatureDialog.this.myProject)
+                    .createTypeCodeFragment("", myClass.getLBrace(), true)
+            );
+        }
+
+        @Override
+        @RequiredUIAccess
+        protected ParameterRowEditor createRowEditor(Item item) {
+            FormParameterRowEditor editor = new FormParameterRowEditor(ChangeClassSignatureDialog.this.myProject);
+            TypeParameterInfo info = item.info();
+            PsiTypeCodeFragment defaultValue = item.defaultValue();
+            if (defaultValue == null) {
+                editor.addText(RefactoringLocalize.columnNameName(), getName(info), JavaFileType.INSTANCE, name -> {
+                }).setEnabled(false);
             }
-            setPaintFocusBorder(false);
-            acquireState(table, isSelected, false, row, col);
-            getCellState().updateRenderer(this);
-            append((String) value);
+            else {
+                editor.addText(RefactoringLocalize.columnNameName(), getName(info), JavaFileType.INSTANCE, info::setNewName);
+                editor.addCodeFragment(RefactoringLocalize.columnNameDefaultValue(), defaultValue, JavaFileType.INSTANCE);
+            }
+            return editor;
+        }
+
+        @Override
+        @RequiredUIAccess
+        protected LocalizeValue getRowPresentation(Item item) {
+            String name = getName(item.info());
+            PsiTypeCodeFragment defaultValue = item.defaultValue();
+            Document document = defaultValue == null
+                ? null
+                : PsiDocumentManager.getInstance(ChangeClassSignatureDialog.this.myProject).getDocument(defaultValue);
+            String type = document == null ? "" : document.getText().trim();
+            return type.isEmpty() ? LocalizeValue.of(name) : LocalizeValue.localizeTODO(name + " // default value = " + type);
+        }
+
+        @Override
+        @RequiredUIAccess
+        protected void changed() {
+            setErrorText(LocalizeValue.empty());
         }
     }
 }

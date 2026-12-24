@@ -75,10 +75,9 @@ public class ChangeClassSignatureFromUsageFix extends BaseIntentionAction implem
         JavaCodeFragmentFactory.getInstance(project),
         Arrays.asList(classTypeParameterList.getTypeParameters()),
         Arrays.asList(myParameterList.getTypeParameterElements())
-      ),
-      false
+      )
     );
-    dialog.show();
+    dialog.showAsync();
   }
 
   private static Map<TypeParameterInfo, PsiTypeCodeFragment> createTypeParameters(JavaCodeFragmentFactory factory,

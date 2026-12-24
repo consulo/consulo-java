@@ -33,7 +33,10 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.UIAction;
 import consulo.ui.annotation.RequiredUIAccess;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.util.concurrent.coroutine.CoroutineScope;
 import org.jspecify.annotations.Nullable;
 
 public class JavaChangeSignatureHandler implements ChangeSignatureHandler {
@@ -81,11 +84,21 @@ public class JavaChangeSignatureHandler implements ChangeSignatureHandler {
 
     @RequiredUIAccess
     private static void invoke(PsiMethod method, Project project, @Nullable Editor editor) {
-        PsiMethod newMethod = SuperMethodWarningUtil.checkSuperMethod(method, RefactoringLocalize.toRefactor());
-        if (newMethod == null) {
-            return;
-        }
+        Coroutine
+            .first(UIAction.<Object, @Nullable PsiMethod>await(
+                ignored -> SuperMethodWarningUtil.checkSuperMethodAsync(method, RefactoringLocalize.toRefactor())
+            ))
+            .then(UIAction.<@Nullable PsiMethod, @Nullable Object>apply(newMethod -> {
+                if (newMethod != null) {
+                    showDialog(method, newMethod, project, editor);
+                }
+                return null;
+            }))
+            .runAsync(CoroutineScope.of(project.coroutineContext()), null);
+    }
 
+    @RequiredUIAccess
+    private static void showDialog(PsiMethod method, PsiMethod newMethod, Project project, @Nullable Editor editor) {
         if (!newMethod.equals(method)) {
             ChangeSignatureUtil.invokeChangeSignatureOn(newMethod, project);
             return;
@@ -102,7 +115,7 @@ public class JavaChangeSignatureHandler implements ChangeSignatureHandler {
     }
 
     @RequiredUIAccess
-    private static void invoke(PsiClass aClass, Editor editor) {
+    private static void invoke(PsiClass aClass, @Nullable Editor editor) {
         PsiTypeParameterList typeParameterList = aClass.getTypeParameterList();
         Project project = aClass.getProject();
         if (typeParameterList == null) {
@@ -115,8 +128,7 @@ public class JavaChangeSignatureHandler implements ChangeSignatureHandler {
             return;
         }
 
-        ChangeClassSignatureDialog dialog = new ChangeClassSignatureDialog(aClass, true);
-        dialog.show();
+        new ChangeClassSignatureDialog(aClass).showAsync();
     }
 
     @Override
