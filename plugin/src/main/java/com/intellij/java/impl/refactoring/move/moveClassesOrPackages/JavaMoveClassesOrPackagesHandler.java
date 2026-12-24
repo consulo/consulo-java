@@ -161,12 +161,30 @@ public class JavaMoveClassesOrPackagesHandler extends MoveHandlerDelegate {
     if (targetContainer instanceof PsiDirectory targetDirectory) {
       if (CommonRefactoringUtil.checkReadOnlyStatusRecursively(project, Arrays.asList(adjustedElements), true)) {
         if (!packageHasMultipleDirectoriesInModule(project, targetDirectory)) {
-          new MoveClassesOrPackagesToNewDirectoryDialog(targetDirectory, adjustedElements, callback).show();
+          createMoveClassesOrPackagesToNewDirectoryDialog(targetDirectory, adjustedElements, callback).show();
           return;
         }
       }
     }
-    MoveClassesOrPackagesImpl.doMove(project, adjustedElements, targetContainer, callback);
+    doMoveWithMoveClassesDialog(project, adjustedElements, targetContainer, callback);
+  }
+
+  @RequiredUIAccess
+  protected void doMoveWithMoveClassesDialog(
+    Project project,
+    PsiElement[] adjustedElements,
+    @Nullable PsiElement initialTargetElement,
+    @Nullable MoveCallback moveCallback
+  ) {
+    MoveClassesOrPackagesImpl.doMove(project, adjustedElements, initialTargetElement, moveCallback);
+  }
+
+  protected DialogWrapper createMoveClassesOrPackagesToNewDirectoryDialog(
+    PsiDirectory directory,
+    PsiElement[] elementsToMove,
+    @Nullable MoveCallback moveCallback
+  ) {
+    return new MoveClassesOrPackagesToNewDirectoryDialog(directory, elementsToMove, moveCallback);
   }
 
   @RequiredUIAccess
@@ -493,7 +511,7 @@ public class JavaMoveClassesOrPackagesHandler extends MoveHandlerDelegate {
       if (adjustedElements == null) {
         return true;
       }
-      MoveClassesOrPackagesImpl.doMove(project, adjustedElements, initialTargetElement, null);
+      doMoveWithMoveClassesDialog(project, adjustedElements, initialTargetElement, null);
       return true;
     }
     return false;

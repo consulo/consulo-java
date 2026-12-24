@@ -41,7 +41,6 @@ import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.MessageBoxes;
 import consulo.usage.UsageInfo;
-import consulo.usage.UsageViewDescriptor;
 import consulo.util.collection.MultiMap;
 import consulo.util.lang.ref.SimpleReference;
 import org.jspecify.annotations.Nullable;
@@ -169,11 +168,6 @@ public class ChangeSignatureProcessor extends ChangeSignatureProcessorBase {
             myPropagateParametersMethods,
             myPropagateExceptionsMethods
         );
-    }
-
-    @Override
-    protected UsageViewDescriptor createUsageViewDescriptor(UsageInfo[] usages) {
-        return new ChangeSignatureViewDescriptor(getChangeInfo().getMethod());
     }
 
     @Override
