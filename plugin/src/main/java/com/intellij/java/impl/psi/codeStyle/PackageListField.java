@@ -48,7 +48,7 @@ import java.util.function.Consumer;
  * @author VISTALL
  * @since 2026-12-27
  */
-final class PackageListField implements CodeStyleField<PackageEntryTable> {
+public final class PackageListField implements CodeStyleField<PackageEntryTable> {
     /**
      * A row of the list. Blank lines are equal, so the rows are told apart by identity.
      */
@@ -73,7 +73,7 @@ final class PackageListField implements CodeStyleField<PackageEntryTable> {
      * @param isLayout whether the order counts, there are blank lines between the imports then
      */
     @RequiredUIAccess
-    PackageListField(LocalizeValue title, boolean isLayout, Consumer<PackageEntryTable> onChange) {
+    public PackageListField(LocalizeValue title, boolean isLayout, Consumer<PackageEntryTable> onChange) {
         myOnChange = onChange;
 
         myListBox = ListBox.create(myRows);

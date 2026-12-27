@@ -474,7 +474,7 @@ public final class JavaCodeStyle {
             .build();
 
     public static final CodeStyleProperty<PackageEntryTable> PACKAGES_TO_USE_IMPORT_ON_DEMAND =
-        packages("PACKAGES_TO_USE_IMPORT_ON_DEMAND", JavaImportLayout.defaultPackages())
+        JavaImportLayout.packages(GROUP, "PACKAGES_TO_USE_IMPORT_ON_DEMAND", JavaImportLayout.defaultPackages())
             .title(JavaCodeStyleLocalize.optionPackagesToUseImportOnDemand())
             .build();
 
@@ -669,10 +669,6 @@ public final class JavaCodeStyle {
 
     private static CodeStyleProperty.Builder<List<String>> list(String name) {
         return GROUP.value(name, List.of(), JavaCodeStyle::parseList, list -> String.join(",", list));
-    }
-
-    private static CodeStyleProperty.Builder<PackageEntryTable> packages(String name, PackageEntryTable defaultValue) {
-        return GROUP.value(name, defaultValue, JavaImportLayout::parse, JavaImportLayout::toText).oldXml(JavaImportLayout::readOldXml);
     }
 
     private static boolean isJavadocFormatted(CodeStyleValues values) {

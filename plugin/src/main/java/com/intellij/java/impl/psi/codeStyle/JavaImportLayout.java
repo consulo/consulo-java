@@ -17,6 +17,8 @@ package com.intellij.java.impl.psi.codeStyle;
 
 import consulo.language.codeStyle.PackageEntry;
 import consulo.language.codeStyle.PackageEntryTable;
+import consulo.language.codeStyle.property.CodeStyleProperty;
+import consulo.language.codeStyle.property.CodeStylePropertyGroup;
 import consulo.util.xml.serializer.InvalidDataException;
 import org.jdom.Element;
 import org.jspecify.annotations.Nullable;
@@ -41,7 +43,7 @@ public final class JavaImportLayout {
     private JavaImportLayout() {
     }
 
-    static PackageEntryTable defaultPackages() {
+    public static PackageEntryTable defaultPackages() {
         return of(List.of(new PackageEntry(false, "java.awt", false), new PackageEntry(false, "javax.swing", false)));
     }
 
@@ -55,6 +57,17 @@ public final class JavaImportLayout {
             PackageEntry.BLANK_LINE_ENTRY,
             PackageEntry.ALL_OTHER_STATIC_IMPORTS_ENTRY
         ));
+    }
+
+    /**
+     * A property with a list of packages, for the languages which have the imports of Java.
+     */
+    public static CodeStyleProperty.Builder<PackageEntryTable> packages(
+        CodeStylePropertyGroup group,
+        String name,
+        PackageEntryTable defaultValue
+    ) {
+        return group.value(name, defaultValue, JavaImportLayout::parse, JavaImportLayout::toText).oldXml(JavaImportLayout::readOldXml);
     }
 
     public static PackageEntryTable of(List<PackageEntry> entries) {
