@@ -1,5 +1,6 @@
 package com.intellij.java.analysis.impl.codeInspection;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.UnnamedConfigurable;
 import consulo.java.analysis.impl.localize.JavaInspectionsLocalize;
@@ -11,6 +12,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 2025-10-16
  */
+@CompiledJson
 public class EnhancedSwitchMigrationInspectionState implements InspectionToolState<EnhancedSwitchMigrationInspectionState> {
     public boolean myWarnOnlyOnExpressionConversion = true;
     public int myMaxNumberStatementsForBranch = 2;

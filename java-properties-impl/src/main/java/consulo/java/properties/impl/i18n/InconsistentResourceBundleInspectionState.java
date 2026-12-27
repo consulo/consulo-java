@@ -1,5 +1,6 @@
 package consulo.java.properties.impl.i18n;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -12,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 25/03/2023
  */
+@CompiledJson
 public class InconsistentResourceBundleInspectionState implements InspectionToolState<InconsistentResourceBundleInspectionState>
 {
 	public boolean REPORT_MISSING_TRANSLATIONS = true;

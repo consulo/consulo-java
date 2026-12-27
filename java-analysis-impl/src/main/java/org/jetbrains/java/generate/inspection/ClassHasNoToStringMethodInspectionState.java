@@ -1,5 +1,6 @@
 package org.jetbrains.java.generate.inspection;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 20/03/2023
  */
+@CompiledJson
 public class ClassHasNoToStringMethodInspectionState implements InspectionToolState<ClassHasNoToStringMethodInspectionState> {
   /**
    * User options for classes to exclude. Must be a regexp pattern

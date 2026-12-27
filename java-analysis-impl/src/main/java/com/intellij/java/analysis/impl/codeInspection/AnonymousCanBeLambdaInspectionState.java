@@ -1,5 +1,6 @@
 package com.intellij.java.analysis.impl.codeInspection;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -13,6 +14,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 19/03/2023
  */
+@CompiledJson
 public class AnonymousCanBeLambdaInspectionState implements InspectionToolState<AnonymousCanBeLambdaInspectionState> {
   public boolean reportNotAnnotatedInterfaces = true;
 

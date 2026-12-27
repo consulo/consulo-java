@@ -1,5 +1,6 @@
 package consulo.java.impl.intelliLang.pattern;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -13,6 +14,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 25/03/2023
  */
+@CompiledJson
 public class PatternValidatorState implements InspectionToolState<PatternValidatorState>
 {
 	public boolean CHECK_NON_CONSTANT_VALUES = true;

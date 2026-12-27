@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInspection.dataFlow;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -26,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The options of {@link ConstantValueInspection} (the option pane of JetBrains' inspection).
  */
+@CompiledJson
 public class ConstantValueInspectionState implements InspectionToolState<ConstantValueInspectionState> {
   public boolean DONT_REPORT_TRUE_ASSERT_STATEMENTS;
   public boolean IGNORE_ASSERT_STATEMENTS;

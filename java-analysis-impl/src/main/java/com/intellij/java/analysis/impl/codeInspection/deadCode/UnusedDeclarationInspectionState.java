@@ -1,5 +1,7 @@
 package com.intellij.java.analysis.impl.codeInspection.deadCode;
 
+import com.dslplatform.json.CompiledJson;
+import com.dslplatform.json.JsonAttribute;
 import com.intellij.java.analysis.codeInspection.ex.EntryPointProvider;
 import com.intellij.java.analysis.codeInspection.ex.EntryPointState;
 import consulo.language.editor.inspection.InspectionToolState;
@@ -13,6 +15,7 @@ import java.util.Map;
  * @author VISTALL
  * @since 20/03/2023
  */
+@CompiledJson
 public class UnusedDeclarationInspectionState implements InspectionToolState<UnusedDeclarationInspectionState>
 {
 	public boolean ADD_MAINS_TO_ENTRIES = true;
@@ -20,6 +23,8 @@ public class UnusedDeclarationInspectionState implements InspectionToolState<Unu
 	public boolean ADD_SERVLET_TO_ENTRIES = true;
 	public boolean ADD_NONJAVA_TO_ENTRIES = true;
 
+	// of classes only the plugins which give entry points know, set again before every run
+	@JsonAttribute(ignore = true)
 	public Map<String, EntryPointState> ENTRY_POINTS = new LinkedHashMap<>();
 
 	public boolean isAddMainsEnabled()

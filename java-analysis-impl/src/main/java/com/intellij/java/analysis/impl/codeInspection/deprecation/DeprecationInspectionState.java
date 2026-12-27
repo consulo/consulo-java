@@ -1,5 +1,6 @@
 package com.intellij.java.analysis.impl.codeInspection.deprecation;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -13,6 +14,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 20/03/2023
  */
+@CompiledJson
 public class DeprecationInspectionState implements InspectionToolState<DeprecationInspectionState> {
   public boolean IGNORE_INSIDE_DEPRECATED = false;
   public boolean IGNORE_IMPORT_STATEMENTS = true;

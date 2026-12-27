@@ -1,5 +1,6 @@
 package com.intellij.java.analysis.impl.codeInspection.nullable;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.application.Application;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 07/09/2023
  */
+@CompiledJson
 public class NullableStuffInspectionState implements InspectionToolState<NullableStuffInspectionState> {
   @Deprecated
   @SuppressWarnings({"WeakerAccess"})

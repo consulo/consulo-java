@@ -1,5 +1,6 @@
 package com.intellij.java.analysis.impl.codeInspection.redundantCast;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -13,6 +14,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 20/03/2023
  */
+@CompiledJson
 public class RedundantCastInspectionState implements InspectionToolState<RedundantCastInspectionState> {
   public boolean IGNORE_SUSPICIOUS_METHOD_CALLS;
 

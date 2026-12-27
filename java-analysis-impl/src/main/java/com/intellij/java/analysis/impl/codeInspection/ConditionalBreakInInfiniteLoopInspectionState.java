@@ -15,6 +15,7 @@
  */
 package com.intellij.java.analysis.impl.codeInspection;
 
+import com.dslplatform.json.CompiledJson;
 import consulo.configurable.ConfigurableBuilder;
 import consulo.configurable.ConfigurableBuilderState;
 import consulo.configurable.UnnamedConfigurable;
@@ -26,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The options of {@link ConditionalBreakInInfiniteLoopInspection} (the option pane of JetBrains' inspection).
  */
+@CompiledJson
 public class ConditionalBreakInInfiniteLoopInspectionState implements InspectionToolState<ConditionalBreakInInfiniteLoopInspectionState> {
   public boolean noConversionToDoWhile = false;
   public boolean allowConditionFusion = false;

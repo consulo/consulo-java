@@ -1,5 +1,6 @@
 package com.intellij.java.impl.codeInspection.dataFlow;
 
+import com.dslplatform.json.CompiledJson;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.DataFlowInspectionStateBase;
 import com.intellij.java.impl.codeInsight.NullableNotNullDialog;
 import consulo.configurable.ConfigurableBuilder;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 2023-03-25
  */
+@CompiledJson
 public class DataFlowInspectionState extends DataFlowInspectionStateBase implements InspectionToolState<DataFlowInspectionState> {
     @Nullable
     @Override
