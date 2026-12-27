@@ -122,7 +122,7 @@ public class HighlightSuppressedWarningsHandler extends HighlightUsagesHandlerBa
         continue;
       }
       List<LocalInspectionToolWrapper> toolsCopy = Collections.singletonList(localToolWrapper.createCopy());
-      GlobalInspectionContext context = InspectionManager.getInstance(project).createNewGlobalContext(false);
+      GlobalInspectionContext context = InspectionManager.getInstance(project).createNewGlobalContext();
       for (InspectionToolWrapper toolWrapper : toolsCopy) {
         toolWrapper.initialize(context);
       }
