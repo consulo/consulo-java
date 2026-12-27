@@ -202,7 +202,7 @@ public final class JavaCodeStyle {
     public static final CodeStyleProperty<Boolean> SPACE_AFTER_CLOSING_ANGLE_BRACKET_IN_TYPE_ARGUMENT =
         GROUP.bool("SPACE_AFTER_CLOSING_ANGLE_BRACKET_IN_TYPE_ARGUMENT")
             .title(JavaCodeStyleLocalize.optionSpaceAfterClosingAngleBracketInTypeArgument())
-            .section(JavaCodeStyleLocalize.sectionTypeArguments())
+            .section(StandardCodeStyle.SPACE_BEFORE_TYPE_PARAMETER_LIST.getSection())
             .build();
 
     public static final CodeStyleProperty<Boolean> SPACE_BEFORE_OPENING_ANGLE_BRACKET_IN_TYPE_PARAMETER =
@@ -307,7 +307,7 @@ public final class JavaCodeStyle {
 
     public static final CodeStyleProperty<WrapType> ANNOTATION_PARAMETER_WRAP =
         GROUP.choice("ANNOTATION_PARAMETER_WRAP", CodeStyleChoices.WRAP)
-            .title(JavaCodeStyleLocalize.optionAnnotationParameterWrap())
+            .title(JavaCodeStyleLocalize.sectionAnnotationParameters())
             .section(JavaCodeStyleLocalize.sectionAnnotationParameters())
             .build();
 
@@ -329,12 +329,12 @@ public final class JavaCodeStyle {
 
     public static final CodeStyleProperty<WrapType> ENUM_FIELD_ANNOTATION_WRAP =
         GROUP.choice("ENUM_FIELD_ANNOTATION_WRAP", CodeStyleChoices.WRAP)
-            .title(JavaCodeStyleLocalize.optionEnumFieldAnnotationWrap())
+            .title(JavaCodeStyleLocalize.sectionEnumFieldAnnotations())
             .section(JavaCodeStyleLocalize.sectionEnumFieldAnnotations())
             .build();
 
     public static final CodeStyleProperty<WrapType> RECORD_COMPONENTS_WRAP = GROUP.choice("RECORD_COMPONENTS_WRAP", CodeStyleChoices.WRAP)
-        .title(JavaCodeStyleLocalize.optionRecordComponentsWrap())
+        .title(JavaCodeStyleLocalize.sectionRecordHeader())
         .section(JavaCodeStyleLocalize.sectionRecordHeader())
         .defaultValue(WrapType.NORMAL)
         .build();
@@ -364,7 +364,7 @@ public final class JavaCodeStyle {
 
     public static final CodeStyleProperty<WrapType> DECONSTRUCTION_LIST_WRAP =
         GROUP.choice("DECONSTRUCTION_LIST_WRAP", CodeStyleChoices.WRAP)
-            .title(JavaCodeStyleLocalize.optionDeconstructionListWrap())
+            .title(JavaCodeStyleLocalize.sectionDeconstruction())
             .section(JavaCodeStyleLocalize.sectionDeconstruction())
             .defaultValue(WrapType.NORMAL)
             .build();
@@ -391,7 +391,7 @@ public final class JavaCodeStyle {
             .build();
 
     public static final CodeStyleProperty<WrapType> MULTI_CATCH_TYPES_WRAP = GROUP.choice("MULTI_CATCH_TYPES_WRAP", CodeStyleChoices.WRAP)
-        .title(JavaCodeStyleLocalize.optionMultiCatchTypesWrap())
+        .title(JavaCodeStyleLocalize.sectionMultiCatch())
         .section(JavaCodeStyleLocalize.sectionMultiCatch())
         .defaultValue(WrapType.NORMAL)
         .build();
@@ -403,7 +403,7 @@ public final class JavaCodeStyle {
         .build();
 
     public static final CodeStyleProperty<WrapType> SWITCH_EXPRESSIONS_WRAP = GROUP.choice("SWITCH_EXPRESSIONS_WRAP", CodeStyleChoices.WRAP)
-        .title(JavaCodeStyleLocalize.optionSwitchExpressionsWrap())
+        .title(JavaCodeStyleLocalize.sectionSwitchExpressions())
         .section(JavaCodeStyleLocalize.sectionSwitchExpressions())
         .defaultValue(WrapType.NORMAL)
         .build();

@@ -77,6 +77,7 @@ final class PackageListField implements CodeStyleField<PackageEntryTable> {
         myOnChange = onChange;
 
         myListBox = ListBox.create(myRows);
+        myListBox.setVisibleRowCount(isLayout ? 10 : 5);
         myListBox.setRenderer((presentation, item) -> {
             Row row = item.getValue();
             if (row != null) {

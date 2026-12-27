@@ -34,8 +34,6 @@ option.align.types.in.multi.catch:
     text: Align when multiline
 option.annotation.new.line.in.record.component:
     text: New line for annotations
-option.annotation.parameter.wrap:
-    text: Annotation parameters
 option.blank.lines.around.field.with.annotations:
     text: Before field with annotations
 option.blank.lines.around.initializer:
@@ -48,8 +46,6 @@ option.class.count.to.use.import.on.demand:
     text: 'Class count to use import with ''*'''
 option.class.names.in.javadoc:
     text: Fully qualified class names in Javadoc
-option.deconstruction.list.wrap:
-    text: Deconstruction patterns
 option.delete.unused.module.imports:
     text: Delete unused module imports
 option.do.not.import.inner:
@@ -60,8 +56,6 @@ option.do.not.wrap.after.single.annotation.in.parameter:
     text: Do not wrap after single annotation
 option.enable.javadoc.formatting:
     text: Enable Javadoc formatting
-option.enum.field.annotation.wrap:
-    text: Enum field annotations
 option.field.name.prefix:
     text: Field prefix
 option.field.name.suffix:
@@ -126,8 +120,6 @@ option.local.variable.name.prefix:
     text: Local variable prefix
 option.local.variable.name.suffix:
     text: Local variable suffix
-option.multi.catch.types.wrap:
-    text: Types in multi-catch
 option.names.count.to.use.import.on.demand:
     text: 'Names count to use static import with ''*'''
 option.new.line.after.lparen.in.annotation:
@@ -148,8 +140,6 @@ option.prefer.longer.names:
     text: Prefer longer names
 option.preserve.module.imports:
     text: Do not separate module imports into single or package imports
-option.record.components.wrap:
-    text: Record components
 option.repeat.annotations:
     text: Annotations to copy
 option.repeat.synchronized:
@@ -198,8 +188,6 @@ option.subclass.name.prefix:
     text: Subclass prefix
 option.subclass.name.suffix:
     text: Subclass suffix
-option.switch.expressions.wrap:
-    text: Switch expressions
 option.test.name.prefix:
     text: Test class prefix
 option.test.name.suffix:
@@ -246,9 +234,7 @@ section.switch.expressions:
     text: Switch expressions
 section.text.blocks:
     text: Text blocks
-section.type.arguments:
-    text: Type arguments
 section.type.parameters:
-    text: Type parameters
+    text: Type Parameters
 title.package:
     text: Package
