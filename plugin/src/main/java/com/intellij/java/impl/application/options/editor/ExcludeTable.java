@@ -16,220 +16,228 @@
 package com.intellij.java.impl.application.options.editor;
 
 import com.intellij.java.impl.codeInsight.JavaProjectCodeInsightSettings;
-import consulo.application.ApplicationBundle;
-import consulo.application.ui.wm.IdeFocusManager;
-import consulo.execution.ui.awt.ListTableWithButtons;
+import consulo.application.localize.ApplicationLocalize;
+import consulo.java.localize.JavaLocalize;
 import consulo.language.editor.CodeInsightSettings;
-import consulo.project.Project;
-import consulo.ui.ex.JBColor;
-import consulo.ui.ex.awt.*;
-import consulo.ui.ex.awt.event.DocumentAdapter;
-import consulo.ui.ex.awt.table.ComboBoxTableRenderer;
-import consulo.ui.ex.awt.table.ListTableModel;
+import consulo.localize.LocalizeValue;
+import consulo.ui.ComboBox;
+import consulo.ui.Component;
+import consulo.ui.InputBoxBuilder;
+import consulo.ui.InputProblem;
+import consulo.ui.PseudoComponent;
+import consulo.ui.Table;
+import consulo.ui.TableItemEditor;
+import consulo.ui.TextAttribute;
+import consulo.ui.TextBox;
+import consulo.ui.ValueComponent;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.action.AnActionEvent;
+import consulo.ui.ex.toolbar.AddAction;
+import consulo.ui.ex.toolbar.DownMoveAction;
+import consulo.ui.ex.toolbar.EditAction;
+import consulo.ui.ex.toolbar.RemoveAction;
+import consulo.ui.ex.toolbar.ToolbarDecoratorBuilderFactory;
+import consulo.ui.ex.toolbar.UpMoveAction;
+import consulo.ui.model.FlatDataModel;
+import consulo.ui.model.MutableFlatDataModel;
 import consulo.util.collection.ArrayUtil;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.TableCellEditor;
-import javax.swing.table.TableCellRenderer;
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Pattern;
 
-class ExcludeTable extends ListTableWithButtons<ExcludeTable.Item> {
+/**
+ * Names which are neither imported nor completed, each of them for the project or for all projects.
+ */
+class ExcludeTable implements PseudoComponent {
     private static final Pattern ourPackagePattern = Pattern.compile("([\\w*]+\\.)*[\\w*]+");
-    private static final ColumnInfo<Item, String> NAME_COLUMN = new ColumnInfo<>("Class/package/member qualified name mask") {
-        @Nullable
-        @Override
-        public String valueOf(Item pair) {
-            return pair.exclude;
-        }
 
-        @Nullable
-        @Override
-        public TableCellEditor getEditor(Item pair) {
-            final JTextField field = new JBTextField();
-            field.getDocument().addDocumentListener(new DocumentAdapter() {
+    private static final int SCOPE_COLUMN_WIDTH = 120;
+
+    private enum ExclusionScope {
+        PROJECT(JavaLocalize.autoImportExcludedScopeProject()),
+        IDE(JavaLocalize.autoImportExcludedScopeIde());
+
+        private final LocalizeValue myText;
+
+        ExclusionScope(LocalizeValue text) {
+            myText = text;
+        }
+    }
+
+    private static class Item {
+        private String myName;
+        private ExclusionScope myScope;
+
+        private Item(String name, ExclusionScope scope) {
+            myName = name;
+            myScope = scope;
+        }
+    }
+
+    private final JavaProjectCodeInsightSettings myProjectSettings;
+    private final CodeInsightSettings mySettings;
+
+    private final MutableFlatDataModel<Item> myItems = FlatDataModel.of(List.of());
+    private final Table<Item> myTable;
+    private final Component myComponent;
+
+    @RequiredUIAccess
+    ExcludeTable(JavaProjectCodeInsightSettings projectSettings, CodeInsightSettings settings) {
+        myProjectSettings = projectSettings;
+        mySettings = settings;
+
+        myTable = Table.create(myItems);
+        myTable.addColumn(JavaLocalize.autoImportExcludedNameColumn(), (Item item) -> item.myName)
+            .setRenderer((presentation, item) -> {
+                String name = item.getValue();
+                if (name != null) {
+                    presentation.append(name, isValid(name) ? TextAttribute.REGULAR : TextAttribute.ERROR);
+                }
+            })
+            .setEditor(new NameEditor());
+        myTable.addColumn(JavaLocalize.autoImportExcludedScopeColumn(), (Item item) -> item.myScope)
+            .setWidth(SCOPE_COLUMN_WIDTH)
+            .setRenderer((presentation, item) -> {
+                ExclusionScope scope = item.getValue();
+                if (scope != null) {
+                    presentation.append(scope.myText);
+                }
+            })
+            .setEditor(new ScopeEditor());
+
+        myComponent = ToolbarDecoratorBuilderFactory.getInstance()
+            .create(myTable)
+            .addOrReplaceAction(new AddAction<Item>() {
                 @Override
-                protected void textChanged(DocumentEvent e) {
-                    field.setForeground(ourPackagePattern.matcher(field.getText()).matches() ? UIUtil.getTableForeground() : JBColor.RED);
+                @RequiredUIAccess
+                protected void doAdd(AnActionEvent e) {
+                    enterName();
+                }
+            })
+            .addOrReplaceAction(new RemoveAction<Item>() {
+                @Override
+                @RequiredUIAccess
+                protected void doRemove(Item item, AnActionEvent e) {
+                    myItems.remove(item);
+                }
+            })
+            .disableAction(EditAction.class)
+            .disableAction(UpMoveAction.class)
+            .disableAction(DownMoveAction.class)
+            .build();
+    }
+
+    private static boolean isValid(String name) {
+        return ourPackagePattern.matcher(name).matches();
+    }
+
+    @Override
+    @RequiredUIAccess
+    public Component getComponent() {
+        return myComponent;
+    }
+
+    @RequiredUIAccess
+    private void enterName() {
+        InputBoxBuilder.text()
+            .title(ApplicationLocalize.excludeFromCompletionTitle())
+            .text(ApplicationLocalize.excludeFromCompletionPrompt())
+            .validator(name -> isValid(name.trim()) ? null : InputProblem.error(JavaLocalize.autoImportExcludedNameInvalid(name)))
+            .showAsync(myTable)
+            .whenComplete((name, error) -> {
+                if (name != null && !name.isBlank()) {
+                    addExcludePackage(name.trim());
                 }
             });
-            return new DefaultCellEditor(field);
-        }
-
-        @Nullable
-        @Override
-        public TableCellRenderer getRenderer(Item pair) {
-            return new DefaultTableCellRenderer() {
-                @Override
-                public Component getTableCellRendererComponent(
-                    JTable table,
-                    Object value,
-                    boolean isSelected,
-                    boolean hasFocus,
-                    int row,
-                    int column
-                ) {
-                    Component component = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                    if (!ourPackagePattern.matcher((String)value).matches()) {
-                        component.setForeground(JBColor.RED);
-                    }
-                    return component;
-                }
-            };
-        }
-
-        @Override
-        public boolean isCellEditable(Item pair) {
-            return true;
-        }
-
-        @Override
-        public void setValue(Item item, String value) {
-            item.exclude = value;
-        }
-    };
-    private static final ColumnInfo<Item, ExclusionScope> SCOPE_COLUMN = new ColumnInfo<>("Scope") {
-        @Nullable
-        @Override
-        public ExclusionScope valueOf(Item pair) {
-            return pair.scope;
-        }
-
-        @Nullable
-        @Override
-        public TableCellRenderer getRenderer(Item pair) {
-            return new ComboBoxTableRenderer<>(ExclusionScope.values());
-        }
-
-        @Nullable
-        @Override
-        public TableCellEditor getEditor(Item pair) {
-            return new DefaultCellEditor(new ComboBox(ExclusionScope.values()));
-        }
-
-        @Override
-        public boolean isCellEditable(Item pair) {
-            return true;
-        }
-
-        @Override
-        public void setValue(Item pair, ExclusionScope value) {
-            pair.scope = value;
-        }
-
-        @Nullable
-        @Override
-        public String getMaxStringValue() {
-            return "Project";
-        }
-    };
-    private final Project myProject;
-
-    public ExcludeTable(Project project) {
-        myProject = project;
-        getTableView().getEmptyText().setText(ApplicationBundle.message("exclude.from.imports.no.exclusions"));
     }
 
-    @Override
-    protected ListTableModel createListModel() {
-        return new ListTableModel<Item>(NAME_COLUMN, SCOPE_COLUMN);
-    }
-
-    @Override
-    protected Item createElement() {
-        return new Item("", ExclusionScope.IDE);
-    }
-
-    @Override
-    protected boolean isEmpty(Item element) {
-        return element.exclude.isEmpty();
-    }
-
-    @Override
-    protected Item cloneElement(Item variable) {
-        return new Item(variable.exclude, variable.scope);
-    }
-
-    @Override
-    protected boolean canDeleteElement(Item selection) {
-        return true;
-    }
-
-    void addExcludePackage(String packageName) {
-        if (packageName == null) {
-            return;
-        }
-
+    @RequiredUIAccess
+    void addExcludePackage(String name) {
         int index = 0;
-        while (index < getTableView().getListTableModel().getRowCount()) {
-            if (getTableView().getListTableModel().getItem(index).exclude.compareTo(packageName) > 0) {
-                break;
-            }
+        while (index < myItems.getSize() && myItems.get(index).myName.compareTo(name) <= 0) {
             index++;
         }
 
-        getTableView().getListTableModel().insertRow(index, new Item(packageName, ExclusionScope.IDE));
-        getTableView().clearSelection();
-        getTableView().addRowSelectionInterval(index, index);
-        ScrollingUtil.ensureIndexIsVisible(getTableView(), index, 0);
-        IdeFocusManager.getGlobalInstance().requestFocus(getTableView(), false);
+        Item item = new Item(name, ExclusionScope.IDE);
+        myItems.add(item, index);
+        myTable.select(item);
+        myTable.scrollTo(item);
     }
 
+    @RequiredUIAccess
     void reset() {
-        List<Item> rows = new ArrayList<>();
-        for (String s : CodeInsightSettings.getInstance().EXCLUDED_PACKAGES) {
-            rows.add(new Item(s, ExclusionScope.IDE));
+        List<Item> items = new ArrayList<>();
+        for (String name : mySettings.EXCLUDED_PACKAGES) {
+            items.add(new Item(name, ExclusionScope.IDE));
         }
-        for (String s : JavaProjectCodeInsightSettings.getSettings(myProject).excludedNames) {
-            rows.add(new Item(s, ExclusionScope.Project));
+        for (String name : myProjectSettings.excludedNames) {
+            items.add(new Item(name, ExclusionScope.PROJECT));
         }
-        Collections.sort(rows, (o1, o2) -> o1.exclude.compareTo(o2.exclude));
-
-        setValues(rows);
+        items.sort(Comparator.comparing(item -> item.myName));
+        myItems.replaceAll(items);
     }
 
     void apply() {
-        CodeInsightSettings.getInstance().EXCLUDED_PACKAGES = ArrayUtil.toStringArray(getExcludedPackages(ExclusionScope.IDE));
-        JavaProjectCodeInsightSettings.getSettings(myProject).excludedNames = getExcludedPackages(ExclusionScope.Project);
+        mySettings.EXCLUDED_PACKAGES = ArrayUtil.toStringArray(getExcludedNames(ExclusionScope.IDE));
+        myProjectSettings.excludedNames = getExcludedNames(ExclusionScope.PROJECT);
     }
 
-    private List<String> getExcludedPackages(ExclusionScope scope) {
-        List<String> result = new ArrayList<>();
-        for (Item pair : getTableView().getListTableModel().getItems()) {
-            if (scope == pair.scope) {
-                result.add(pair.exclude);
+    boolean isModified() {
+        return !getExcludedNames(ExclusionScope.IDE).equals(sorted(Arrays.asList(mySettings.EXCLUDED_PACKAGES)))
+            || !getExcludedNames(ExclusionScope.PROJECT).equals(sorted(myProjectSettings.excludedNames));
+    }
+
+    private List<String> getExcludedNames(ExclusionScope scope) {
+        List<String> names = new ArrayList<>();
+        for (Item item : myItems) {
+            if (item.myScope == scope && !item.myName.isEmpty()) {
+                names.add(item.myName);
             }
         }
+        return sorted(names);
+    }
+
+    private static List<String> sorted(List<String> names) {
+        List<String> result = new ArrayList<>(names);
         Collections.sort(result);
         return result;
     }
 
-    boolean isModified() {
-        return !getExcludedPackages(ExclusionScope.IDE).equals(Arrays.asList(CodeInsightSettings.getInstance().EXCLUDED_PACKAGES)) || !getExcludedPackages(
-            ExclusionScope.Project).equals
-            (JavaProjectCodeInsightSettings.getSettings(myProject).excludedNames);
+    private static class NameEditor implements TableItemEditor<Item, String> {
+        @Override
+        @RequiredUIAccess
+        public ValueComponent<String> createComponent(Item item) {
+            return TextBox.create(item.myName);
+        }
 
+        @Override
+        @RequiredUIAccess
+        public void commit(Item item, @Nullable String value) {
+            item.myName = value == null ? "" : value.trim();
+        }
     }
 
-    private enum ExclusionScope {
-        Project,
-        IDE
-    }
+    private static class ScopeEditor implements TableItemEditor<Item, ExclusionScope> {
+        @Override
+        @RequiredUIAccess
+        public ValueComponent<ExclusionScope> createComponent(Item item) {
+            ComboBox<ExclusionScope> comboBox = ComboBox.create(ExclusionScope.values());
+            comboBox.setTextRenderer(scope -> scope == null ? LocalizeValue.empty() : scope.myText);
+            comboBox.setValue(item.myScope, false);
+            return comboBox;
+        }
 
-    static class Item {
-        String exclude;
-        ExclusionScope scope;
-
-        Item(String exclude, ExclusionScope scope) {
-            this.exclude = exclude;
-            this.scope = scope;
+        @Override
+        @RequiredUIAccess
+        public void commit(Item item, @Nullable ExclusionScope value) {
+            if (value != null) {
+                item.myScope = value;
+            }
         }
     }
 }

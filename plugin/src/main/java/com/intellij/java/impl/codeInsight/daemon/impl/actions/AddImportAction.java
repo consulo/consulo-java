@@ -180,8 +180,8 @@ BaseListPopupStep<PsiClass> step =
         return;
       }
 
-      JavaAutoImportConfigurable configurable = new JavaAutoImportConfigurable(project);
-      ShowSettingsUtil.getInstance().editConfigurable("Auto Import", project, configurable, () -> configurable.addExcludePackage(prefix));
+      ShowSettingsUtil.getInstance()
+        .showAndSelect(project, JavaAutoImportConfigurable.class, configurable -> configurable.addExcludePackage(prefix));
     });
   }
 

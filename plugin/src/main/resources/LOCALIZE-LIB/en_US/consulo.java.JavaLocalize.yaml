@@ -334,3 +334,17 @@ module.extension.special.dir.module:
     text: Module dir
 module.extension.special.dir.source:
     text: Source dir
+auto.import.excluded.name.column:
+    text: Class/package/member qualified name mask
+auto.import.excluded.name.invalid:
+    text: "''{0}'' is not a name of a class, package or member"
+auto.import.excluded.scope.column:
+    text: Scope
+auto.import.excluded.scope.ide:
+    text: IDE
+auto.import.excluded.scope.project:
+    text: Project
+auto.import.popup.classes:
+    text: Show import popup for classes
+auto.import.popup.members:
+    text: Show import popup for static methods and fields
