@@ -60,7 +60,7 @@ final class PackageListField implements CodeStyleField<PackageEntryTable> {
         }
 
         private boolean isAllOther() {
-            return myEntry == PackageEntry.ALL_OTHER_IMPORTS_ENTRY || myEntry == PackageEntry.ALL_OTHER_STATIC_IMPORTS_ENTRY;
+            return myEntry.isSpecial() && myEntry != PackageEntry.BLANK_LINE_ENTRY;
         }
     }
 
@@ -155,6 +155,9 @@ final class PackageListField implements CodeStyleField<PackageEntryTable> {
         if (entry == PackageEntry.ALL_OTHER_STATIC_IMPORTS_ENTRY) {
             return JavaCodeStyleLocalize.importsAllOtherStatic();
         }
+        if (entry == PackageEntry.ALL_MODULE_IMPORTS) {
+            return JavaCodeStyleLocalize.importsAllModules();
+        }
 
         String packages = entry.getPackageName() + ".*";
         if (entry.isStatic()) {
@@ -205,7 +208,8 @@ final class PackageListField implements CodeStyleField<PackageEntryTable> {
             .showAsync(myListBox)
             .whenComplete((entered, error) -> {
                 PackageEntry entry = entered == null || entered.isBlank() ? null : JavaImportLayout.parseEntry(entered.trim());
-                if (entry != null) {
+                // the special ones are in the list already
+                if (entry != null && !entry.isSpecial()) {
                     onEntered.accept(entry);
                 }
             });

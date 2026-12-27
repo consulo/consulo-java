@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.psi.codeStyle.arrangement;
 
+import com.intellij.java.impl.psi.formatter.java.JavaFormatterAnnotationUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.searches.SuperMethodsSearch;
 import com.intellij.java.language.psi.util.MethodSignatureBackedByPsiMethod;
@@ -238,6 +239,7 @@ public class JavaArrangementVisitor extends JavaRecursiveElementVisitor {
       return;
     }
 
+    entry.setHasAnnotation(JavaFormatterAnnotationUtil.isFieldWithAnnotations(field.getNode()));
     processEntry(entry, field, field.getInitializer());
     myInfo.onFieldEntryCreated(field, entry);
 

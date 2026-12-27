@@ -16,6 +16,7 @@
 package com.intellij.java.impl.psi.codeStyle.arrangement;
 
 import com.intellij.java.analysis.impl.ide.highlighter.JavaHighlightingColors;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.JavaLanguage;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.EditorColors;
@@ -268,6 +269,8 @@ public class JavaRearranger implements Rearranger<JavaElementArrangementEntry>, 
     if (FIELD.equals(target.getType())) {
       if (parent != null && parent.getType() == INTERFACE) {
         return commonSettings.BLANK_LINES_AROUND_FIELD_IN_INTERFACE;
+      } else if (target.hasAnnotation()) {
+        return JavaCodeStyle.of(settings).get(JavaCodeStyle.BLANK_LINES_AROUND_FIELD_WITH_ANNOTATIONS);
       } else {
         return commonSettings.BLANK_LINES_AROUND_FIELD;
       }

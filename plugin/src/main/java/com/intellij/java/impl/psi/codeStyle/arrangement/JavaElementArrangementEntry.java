@@ -39,6 +39,7 @@ public class JavaElementArrangementEntry extends DefaultArrangementEntry
 
   private final  ArrangementSettingsToken myType;
   @Nullable private final String                   myName;
+  private boolean myHasAnnotation;
 
   public JavaElementArrangementEntry(@Nullable ArrangementEntry parent,
                                      TextRange range,
@@ -80,6 +81,17 @@ public class JavaElementArrangementEntry extends DefaultArrangementEntry
   @Override
   public Set<ArrangementSettingsToken> getTypes() {
     return myTypes;
+  }
+
+  /**
+   * @return whether it is a field with an annotation of its own, the blank lines around one may be other ones
+   */
+  public boolean hasAnnotation() {
+    return myHasAnnotation;
+  }
+
+  public void setHasAnnotation(boolean hasAnnotation) {
+    myHasAnnotation = hasAnnotation;
   }
 
   public ArrangementSettingsToken getType() {

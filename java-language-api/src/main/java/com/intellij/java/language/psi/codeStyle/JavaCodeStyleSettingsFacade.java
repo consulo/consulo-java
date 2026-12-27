@@ -48,6 +48,11 @@ public abstract class JavaCodeStyleSettingsFacade {
    */
   public abstract boolean isReplaceNullCheck();
 
+  /**
+   * @return whether a lambda which adds its parameters is replaced by a method reference
+   */
+  public abstract boolean isReplaceSum();
+
   public static JavaCodeStyleSettingsFacade getInstance(Project project) {
     return project.getInstance(JavaCodeStyleSettingsFacade.class);
   }

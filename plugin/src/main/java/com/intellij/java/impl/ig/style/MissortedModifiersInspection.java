@@ -15,24 +15,22 @@
  */
 package com.intellij.java.impl.ig.style;
 
+import com.intellij.java.impl.refactoring.util.ModifierListUtil;
 import com.intellij.java.language.psi.*;
 import com.siyeh.ig.BaseInspection;
 import com.siyeh.ig.BaseInspectionVisitor;
 import com.siyeh.ig.InspectionGadgetsFix;
+import com.siyeh.ig.psiutils.CommentTracker;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.deadCodeNotWorking.impl.SingleCheckboxOptionsPanel;
-import consulo.language.ast.IElementType;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiManager;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 import javax.swing.*;
-import java.util.*;
 
 @ExtensionImpl
 public class MissortedModifiersInspection extends BaseInspection {
@@ -73,48 +71,14 @@ public class MissortedModifiersInspection extends BaseInspection {
       throws IncorrectOperationException {
 
       PsiModifierList modifierList = (PsiModifierList)descriptor.getPsiElement();
-      List<String> modifiers = new ArrayList<>();
-      PsiElement[] children = modifierList.getChildren();
-      for (PsiElement child : children) {
-        if (child instanceof PsiComment) {
-          PsiComment comment = (PsiComment)child;
-          IElementType tokenType = comment.getTokenType();
-          if (JavaTokenType.END_OF_LINE_COMMENT.equals(tokenType)) {
-            String text = child.getText() + '\n';
-            modifiers.add(text);
-          }
-          else {
-            modifiers.add(child.getText());
-          }
-        }
-        else if (child instanceof PsiJavaToken) {
-          modifiers.add(child.getText());
-        }
-        else if (child instanceof PsiAnnotation) {
-          modifiers.add(0, child.getText());
-        }
+      PsiModifierList newModifierList = ModifierListUtil.createSortedModifierList(modifierList, true, false);
+      if (newModifierList != null) {
+        new CommentTracker().replaceAndRestoreComments(modifierList, newModifierList);
       }
-      Collections.sort(modifiers, new ModifierComparator());
-      StringBuilder buffer = new StringBuilder();
-      for (String modifier : modifiers) {
-        buffer.append(modifier);
-        buffer.append(' ');
-      }
-      PsiManager manager = modifierList.getManager();
-      PsiElementFactory factory = JavaPsiFacade.getInstance(manager.getProject()).getElementFactory();
-      buffer.append("void x() {}");
-      String text = buffer.toString();
-      PsiMethod method =
-        factory.createMethodFromText(text, modifierList);
-      PsiModifierList newModifierList = method.getModifierList();
-      modifierList.replace(newModifierList);
     }
   }
 
   private class MissortedModifiersVisitor extends BaseInspectionVisitor {
-
-    private final Comparator<String> modifierComparator =
-      new ModifierComparator();
 
     @Override
     public void visitClass(PsiClass aClass) {
@@ -171,57 +135,25 @@ public class MissortedModifiersInspection extends BaseInspection {
       }
       PsiElement[] children = modifierList.getChildren();
       String currentModifier = null;
+      boolean afterTypeAnnotation = false;
       for (PsiElement child : children) {
         if (child instanceof PsiJavaToken) {
           String text = child.getText();
-          if (modifierComparator.compare(text, currentModifier) < 0) {
+          if (afterTypeAnnotation || currentModifier != null && ModifierListUtil.MODIFIER_COMPARATOR.compare(text, currentModifier) < 0) {
             return true;
           }
           currentModifier = text;
         }
-        if (child instanceof PsiAnnotation) {
-          if (m_requireAnnotationsFirst && currentModifier != null) {
+        if (child instanceof PsiAnnotation annotation && m_requireAnnotationsFirst && currentModifier != null) {
+          if (!ModifierListUtil.isOfType(annotation, modifierList)) {
             //things aren't in order, since annotations come first
             return true;
           }
+          // the ones of the type stand next to it
+          afterTypeAnnotation = true;
         }
       }
       return false;
-    }
-  }
-
-  private static class ModifierComparator implements Comparator<String> {
-
-    /**
-     * @noinspection StaticCollection
-     */
-    private static final Map<String, Integer> s_modifierOrder =
-      new HashMap<String, Integer>(11);
-
-    static {
-      s_modifierOrder.put(PsiModifier.PUBLIC, Integer.valueOf(0));
-      s_modifierOrder.put(PsiModifier.PROTECTED, Integer.valueOf(1));
-      s_modifierOrder.put(PsiModifier.PRIVATE, Integer.valueOf(2));
-      s_modifierOrder.put(PsiModifier.ABSTRACT, Integer.valueOf(3));
-      s_modifierOrder.put(PsiModifier.STATIC, Integer.valueOf(4));
-      s_modifierOrder.put(PsiModifier.FINAL, Integer.valueOf(5));
-      s_modifierOrder.put(PsiModifier.TRANSIENT, Integer.valueOf(6));
-      s_modifierOrder.put(PsiModifier.VOLATILE, Integer.valueOf(7));
-      s_modifierOrder.put(PsiModifier.SYNCHRONIZED, Integer.valueOf(8));
-      s_modifierOrder.put(PsiModifier.NATIVE, Integer.valueOf(9));
-      s_modifierOrder.put(PsiModifier.STRICTFP, Integer.valueOf(10));
-    }
-
-    public int compare(String modifier1, String modifier2) {
-      Integer ordinal1 = s_modifierOrder.get(modifier1);
-      if (ordinal1 == null) {
-        return 0;
-      }
-      Integer ordinal2 = s_modifierOrder.get(modifier2);
-      if (ordinal2 == null) {
-        return 0;
-      }
-      return ordinal1.intValue() - ordinal2.intValue();
     }
   }
 }

@@ -11,6 +11,7 @@ import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.impl.psi.util.ImportsUtil;
 import com.intellij.java.language.codeInsight.ImportFilter;
 import com.intellij.java.language.impl.JavaFileType;
+import com.intellij.java.language.impl.psi.impl.source.PsiImportListImpl;
 import com.intellij.java.language.impl.psi.impl.source.PsiJavaCodeReferenceElementImpl;
 import com.intellij.java.language.impl.psi.impl.source.resolve.ResolveClassUtil;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
@@ -132,7 +133,11 @@ public class ImportHelper {
       PsiImportList newImportList = dummyFile.getImportList();
       assert newImportList != null : dummyFile.getText();
       PsiImportList result = (PsiImportList) newImportList.copy();
-      if (oldList.isReplaceEquivalent(result)) {
+      // the layout alone tells the blank lines, extra ones have to go then. A list of another PSI has no text of its own to compare
+      boolean layoutWins = oldList instanceof PsiImportListImpl
+        && !mySettings.get(JavaCodeStyle.KEEP_BLANK_LINES_BETWEEN_IMPORTS)
+        && PsiTreeUtil.getChildOfType(oldList, PsiComment.class) == null;
+      if (oldList.isReplaceEquivalent(result) && (!layoutWins || oldList.textMatches(result))) {
         return null;
       }
       if (!nonImports.isEmpty()) {
@@ -200,17 +205,34 @@ public class ImportHelper {
   }
 
   public static List<Pair<String, Boolean>> sortItemsAccordingToSettings(List<Pair<String, Boolean>> names, CodeStyleValues settings) {
+    return sortItemsWithModulesAccordingToSettings(names, settings).imports();
+  }
+
+  /**
+   * @param moduleIndex the index of the import the ones of modules go before
+   */
+  private record SortedImportItems(List<Pair<String, Boolean>> imports, int moduleIndex) {
+  }
+
+  private static SortedImportItems sortItemsWithModulesAccordingToSettings(List<Pair<String, Boolean>> names, CodeStyleValues settings) {
     int[] entryForName = ArrayUtil.newIntArray(names.size());
     PackageEntry[] entries = settings.get(JavaCodeStyle.IMPORT_LAYOUT_TABLE).getEntries();
+    boolean staticSeparately = settings.get(JavaCodeStyle.LAYOUT_STATIC_IMPORTS_SEPARATELY);
+    int moduleEntryIndex = findEntryIndex("", false, true, entries);
     for (int i = 0; i < names.size(); i++) {
       Pair<String, Boolean> pair = names.get(i);
       String packageName = pair.getFirst();
       Boolean isStatic = pair.getSecond();
-      entryForName[i] = findEntryIndex(packageName, isStatic, entries);
+      entryForName[i] = findEntryIndex(packageName, staticSeparately && isStatic, false, entries);
     }
 
     List<Pair<String, Boolean>> resultList = new ArrayList<>(names.size());
+    int moduleIndex = 0;
     for (int i = 0; i < entries.length; i++) {
+      if (i == moduleEntryIndex) {
+        moduleIndex = resultList.size();
+        continue;
+      }
       for (int j = 0; j < names.size(); j++) {
         if (entryForName[j] == i) {
           resultList.add(names.get(j));
@@ -223,7 +245,7 @@ public class ImportHelper {
         resultList.add(name);
       }
     }
-    return resultList;
+    return new SortedImportItems(resultList, moduleIndex);
   }
 
   private static Set<String> findSingleImports(PsiJavaFile file,
@@ -511,14 +533,6 @@ public class ImportHelper {
       buffer.append("static ");
     }
     buffer.append(name).append(";\n");
-  }
-
-  private record SortedImportItems(List<Pair<String, Boolean>> imports, int moduleIndex) {
-  }
-
-  private static SortedImportItems sortItemsWithModulesAccordingToSettings(List<Pair<String, Boolean>> names, CodeStyleValues settings) {
-    // Consulo's PackageEntry layout has no dedicated module-imports entry, so module imports are emitted at the top.
-    return new SortedImportItems(sortItemsAccordingToSettings(names, settings), 0);
   }
 
   /**
@@ -1016,7 +1030,7 @@ public class ImportHelper {
     return table.contains(packageName);
   }
 
-  private static int findEntryIndex(String packageName, boolean isStatic, PackageEntry[] entries) {
+  private static int findEntryIndex(String packageName, boolean isStatic, boolean isModule, PackageEntry[] entries) {
     PackageEntry bestEntry = null;
     int bestEntryIndex = -1;
     int allOtherStaticIndex = -1;
@@ -1026,11 +1040,14 @@ public class ImportHelper {
       if (entry == PackageEntry.ALL_OTHER_STATIC_IMPORTS_ENTRY) {
         allOtherStaticIndex = i;
       }
-      if (entry == PackageEntry.ALL_OTHER_IMPORTS_ENTRY) {
+      if (!isModule && entry == PackageEntry.ALL_OTHER_IMPORTS_ENTRY) {
         allOtherIndex = i;
       }
-      if (entry.isBetterMatchForPackageThan(bestEntry, packageName, isStatic)) {
+      if (!isModule && entry.isBetterMatchForPackageThan(bestEntry, packageName, isStatic)) {
         bestEntry = entry;
+        bestEntryIndex = i;
+      }
+      if (isModule && entry == PackageEntry.ALL_MODULE_IMPORTS) {
         bestEntryIndex = i;
       }
     }
@@ -1042,6 +1059,10 @@ public class ImportHelper {
   }
 
   int findEntryIndex(PsiImportStatementBase statement) {
+    PackageEntry[] entries = mySettings.get(JavaCodeStyle.IMPORT_LAYOUT_TABLE).getEntries();
+    if (statement instanceof PsiImportModuleStatement) {
+      return findEntryIndex("", false, true, entries);
+    }
     PsiJavaCodeReferenceElement ref = statement.getImportReference();
     if (ref == null) {
       return -1;
@@ -1053,7 +1074,8 @@ public class ImportHelper {
       String className = ref.getCanonicalText();
       packageName = getPackageOrClassName(className);
     }
-    return findEntryIndex(packageName, statement instanceof PsiImportStaticStatement, mySettings.get(JavaCodeStyle.IMPORT_LAYOUT_TABLE).getEntries());
+    boolean isStatic = mySettings.get(JavaCodeStyle.LAYOUT_STATIC_IMPORTS_SEPARATELY) && statement instanceof PsiImportStaticStatement;
+    return findEntryIndex(packageName, isStatic, false, entries);
   }
 
   public static boolean hasConflictingOnDemandImport(PsiJavaFile file, PsiClass psiClass, String referenceName) {

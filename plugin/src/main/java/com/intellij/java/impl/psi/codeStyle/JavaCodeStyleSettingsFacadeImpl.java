@@ -82,6 +82,11 @@ public class JavaCodeStyleSettingsFacadeImpl extends JavaCodeStyleSettingsFacade
     return getJavaSettings().get(JavaCodeStyle.REPLACE_NULL_CHECK);
   }
 
+  @Override
+  public boolean isReplaceSum() {
+    return getJavaSettings().get(JavaCodeStyle.REPLACE_SUM);
+  }
+
   private CodeStyleValues getJavaSettings() {
     return JavaCodeStyle.of(myManager.getCurrentSettings());
   }

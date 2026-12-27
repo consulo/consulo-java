@@ -24,12 +24,15 @@ import com.intellij.java.impl.generate.exception.GenerateCodeException;
 import com.intellij.java.impl.generate.template.TemplatesManager;
 import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.JavaCodeStyleManagerImpl;
+import com.intellij.java.impl.refactoring.util.ModifierListUtil;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.AnnotationTargetUtil;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.codeInsight.NullableNotNullManager;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.impl.codeInsight.generation.GenerationInfo;
+import com.intellij.java.language.impl.psi.impl.light.LightMethod;
 import com.intellij.java.language.impl.psi.impl.light.LightTypeElement;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
@@ -40,6 +43,7 @@ import com.intellij.java.language.psi.util.PropertyUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.intellij.java.language.util.VisibilityUtil;
+import com.siyeh.ig.psiutils.CommentTracker;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.util.matcher.NameUtil;
@@ -352,11 +356,35 @@ public class GenerateMembersUtil {
                 }
             }
             substituteThrows(factory, resultMethod.getThrowsList(), collisionResolvedSubstitutor, sourceMethod, thrownTypes);
+            sortModifiers(resultMethod, false, target == null ? sourceMethod : target);
             return resultMethod;
         }
         catch (IncorrectOperationException e) {
             LOG.error(e);
             return sourceMethod;
+        }
+    }
+
+    /**
+     * Puts the modifiers of a generated method into their usual order and the annotations of its type where the code style wants them.
+     *
+     * @param allowAfterModifiers whether such an annotation may stay after the modifiers anyway
+     * @param context             tells the code style
+     */
+    @RequiredWriteAction
+    static void sortModifiers(PsiMethod method, boolean allowAfterModifiers, PsiElement context) {
+        if (method instanceof LightMethod || !method.isWritable() || method.getLanguage() != JavaLanguage.INSTANCE) {
+            return;
+        }
+
+        PsiModifierList modifierList = method.getModifierList();
+        PsiModifierList sorted = ModifierListUtil.createSortedModifierList(
+            modifierList,
+            allowAfterModifiers,
+            JavaCodeStyle.of(context).get(JavaCodeStyle.GENERATE_USE_TYPE_ANNOTATION_BEFORE_TYPE)
+        );
+        if (sorted != null) {
+            new CommentTracker().replace(modifierList, sorted);
         }
     }
 
@@ -859,7 +887,11 @@ public class GenerateMembersUtil {
             NullableNotNullManager.getInstance(project).copyNullableOrNotNullAnnotation(field, annotationTarget);
         }
 
-        return generatePrototype(field, result);
+        PsiMethod method = generatePrototype(field, result);
+        if (method != null) {
+            sortModifiers(method, true, psiClass);
+        }
+        return method;
     }
 
     @Nullable

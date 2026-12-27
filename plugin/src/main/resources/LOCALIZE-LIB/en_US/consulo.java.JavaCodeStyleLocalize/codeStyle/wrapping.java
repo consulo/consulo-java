@@ -60,6 +60,9 @@ enum Breed {
     Dalmatian(), Labrador(), Dachshund()
 }
 
+record Person(@Annotation1 @Annotation2 String name, @Annotation1 int age) {
+}
+
 @Annotation1 @Annotation2 @Annotation3(param1="value1", param2="value2") @Annotation4 class Foo {
     @Annotation1 @Annotation3(param1="value1", param2="value2") public static void foo(){
     }

@@ -295,7 +295,8 @@ public class JavaFormatterUtil {
         if (prev instanceof PsiKeyword) {
           return null;
         }
-        else if (isAnnoInsideModifierListWithAtLeastOneKeyword(child, parent)) {
+        else if (isAnnoInsideModifierListWithAtLeastOneKeyword(child, parent)
+          || prev == null && JavaFormatterRecordUtil.isInRecordComponent(child)) {
           return Wrap.createWrap(WrapType.NONE, false);
         }
 
@@ -449,6 +450,10 @@ public class JavaFormatterUtil {
 
     if (nodeType == JavaElementType.FIELD) {
       return getWrapType(settings.FIELD_ANNOTATION_WRAP);
+    }
+
+    if (nodeType == JavaElementType.RECORD_COMPONENT) {
+      return JavaFormatterRecordUtil.isAnnotationOnNewLine(javaSettings) ? WrapType.ALWAYS : WrapType.NONE;
     }
 
     if (nodeType == JavaElementType.PARAMETER ||

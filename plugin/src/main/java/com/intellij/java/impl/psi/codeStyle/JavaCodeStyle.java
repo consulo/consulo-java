@@ -151,6 +151,13 @@ public final class JavaCodeStyle {
         .section(JavaCodeStyleLocalize.sectionGenerated())
         .build();
 
+    public static final CodeStyleProperty<Boolean> GENERATE_USE_TYPE_ANNOTATION_BEFORE_TYPE =
+        GROUP.bool("GENERATE_USE_TYPE_ANNOTATION_BEFORE_TYPE")
+            .title(JavaCodeStyleLocalize.optionGenerateUseTypeAnnotationBeforeType())
+            .section(JavaCodeStyleLocalize.sectionGenerated())
+            .defaultValue(true)
+            .build();
+
     public static final CodeStyleProperty<Boolean> INSERT_OVERRIDE_ANNOTATION = GROUP.bool("INSERT_OVERRIDE_ANNOTATION")
         .title(JavaCodeStyleLocalize.optionInsertOverrideAnnotation())
         .section(JavaCodeStyleLocalize.sectionGenerated())
@@ -181,6 +188,8 @@ public final class JavaCodeStyle {
         .build();
 
     public static final CodeStyleProperty<Boolean> REPLACE_SUM = GROUP.bool("REPLACE_SUM")
+        .title(JavaCodeStyleLocalize.optionReplaceSum())
+        .section(JavaCodeStyleLocalize.sectionLambda())
         .defaultValue(true)
         .externalName("replace_sum_lambda_with_method_ref")
         .build();
@@ -220,6 +229,21 @@ public final class JavaCodeStyle {
         .section(StandardCodeStyle.SPACE_BEFORE_COMMA.getSection())
         .build();
 
+    public static final CodeStyleProperty<Boolean> STRIP_WHITESPACE_FROM_BLANK_LINES_IN_TEXT_BLOCKS =
+        GROUP.bool("STRIP_WHITESPACE_FROM_BLANK_LINES_IN_TEXT_BLOCKS")
+            .title(JavaCodeStyleLocalize.optionStripWhitespaceFromBlankLinesInTextBlocks())
+            .section(StandardCodeStyle.SPACE_BEFORE_COMMA.getSection())
+            .build();
+
+    /**
+     * {@link StandardCodeStyle#SPACE_WITHIN_BRACES} is about empty blocks too, this one leaves them alone.
+     */
+    public static final CodeStyleProperty<Boolean> SPACES_INSIDE_BLOCK_BRACES_WHEN_BODY_IS_PRESENT =
+        GROUP.bool("SPACES_INSIDE_BLOCK_BRACES_WHEN_BODY_IS_PRESENT")
+            .title(JavaCodeStyleLocalize.optionSpacesInsideBlockBracesWhenBodyIsPresent())
+            .section(StandardCodeStyle.SPACE_WITHIN_PARENTHESES.getSection())
+            .build();
+
     public static final CodeStyleProperty<Boolean> SPACE_AROUND_ANNOTATION_EQ = GROUP.bool("SPACE_AROUND_ANNOTATION_EQ")
         .title(JavaCodeStyleLocalize.optionSpaceAroundAnnotationEq())
         .section(StandardCodeStyle.SPACE_AROUND_ASSIGNMENT_OPERATORS.getSection())
@@ -246,6 +270,22 @@ public final class JavaCodeStyle {
         .section(StandardCodeStyle.BLANK_LINES_AROUND_CLASS.getSection())
         .defaultValue(1)
         .build();
+
+    /**
+     * Settings of older versions know only the lines around any field, so they stay in effect until this one is set.
+     */
+    public static final CodeStyleProperty<Integer> BLANK_LINES_AROUND_FIELD_WITH_ANNOTATIONS =
+        GROUP.integer("BLANK_LINES_AROUND_FIELD_WITH_ANNOTATIONS", 0, 10)
+            .title(JavaCodeStyleLocalize.optionBlankLinesAroundFieldWithAnnotations())
+            .section(StandardCodeStyle.BLANK_LINES_AROUND_CLASS.getSection())
+            .inherits(StandardCodeStyle.BLANK_LINES_AROUND_FIELD)
+            .build();
+
+    public static final CodeStyleProperty<Integer> BLANK_LINES_BETWEEN_RECORD_COMPONENTS =
+        GROUP.integer("BLANK_LINES_BETWEEN_RECORD_COMPONENTS", 0, 10)
+            .title(JavaCodeStyleLocalize.optionBlankLinesBetweenRecordComponents())
+            .section(StandardCodeStyle.BLANK_LINES_AROUND_CLASS.getSection())
+            .build();
 
     public static final CodeStyleProperty<Integer> KEEP_BLANK_LINES_BETWEEN_PACKAGE_DECLARATION_AND_HEADER =
         GROUP.integer("KEEP_BLANK_LINES_BETWEEN_PACKAGE_DECLARATION_AND_HEADER", 0, 10)
@@ -315,6 +355,12 @@ public final class JavaCodeStyle {
         .title(JavaCodeStyleLocalize.optionRparenOnNewLineInRecordHeader())
         .section(JavaCodeStyleLocalize.sectionRecordHeader())
         .build();
+
+    public static final CodeStyleProperty<Boolean> ANNOTATION_NEW_LINE_IN_RECORD_COMPONENT =
+        GROUP.bool("ANNOTATION_NEW_LINE_IN_RECORD_COMPONENT")
+            .title(JavaCodeStyleLocalize.optionAnnotationNewLineInRecordComponent())
+            .section(JavaCodeStyleLocalize.sectionRecordHeader())
+            .build();
 
     public static final CodeStyleProperty<WrapType> DECONSTRUCTION_LIST_WRAP =
         GROUP.choice("DECONSTRUCTION_LIST_WRAP", CodeStyleChoices.WRAP)
@@ -438,21 +484,29 @@ public final class JavaCodeStyle {
         .build();
 
     public static final CodeStyleProperty<PackageEntryTable> IMPORT_LAYOUT_TABLE =
-        packages("IMPORT_LAYOUT_TABLE", JavaImportLayout.defaultLayout())
+        GROUP.value("IMPORT_LAYOUT_TABLE", JavaImportLayout.defaultLayout(), JavaImportLayout::parseLayout, JavaImportLayout::layoutToText)
+            .oldXml(JavaImportLayout::readOldXmlLayout)
             .title(JavaCodeStyleLocalize.optionImportLayoutTable())
             .externalName("imports_layout")
             .build();
 
     public static final CodeStyleProperty<Boolean> LAYOUT_ON_DEMAND_IMPORT_FROM_SAME_PACKAGE_FIRST =
         GROUP.bool("LAYOUT_ON_DEMAND_IMPORT_FROM_SAME_PACKAGE_FIRST")
+            .title(JavaCodeStyleLocalize.optionLayoutOnDemandImportFromSamePackageFirst())
             .defaultValue(true)
             .build();
 
+    public static final CodeStyleProperty<Boolean> KEEP_BLANK_LINES_BETWEEN_IMPORTS = GROUP.bool("KEEP_BLANK_LINES_BETWEEN_IMPORTS")
+        .title(JavaCodeStyleLocalize.optionKeepBlankLinesBetweenImports())
+        .build();
+
     public static final CodeStyleProperty<Boolean> PRESERVE_MODULE_IMPORTS = GROUP.bool("PRESERVE_MODULE_IMPORTS")
+        .title(JavaCodeStyleLocalize.optionPreserveModuleImports())
         .defaultValue(true)
         .build();
 
     public static final CodeStyleProperty<Boolean> DELETE_UNUSED_MODULE_IMPORTS = GROUP.bool("DELETE_UNUSED_MODULE_IMPORTS")
+        .title(JavaCodeStyleLocalize.optionDeleteUnusedModuleImports())
         .build();
 
     public static final CodeStyleProperty<Boolean> ENABLE_JAVADOC_FORMATTING = GROUP.bool("ENABLE_JAVADOC_FORMATTING")

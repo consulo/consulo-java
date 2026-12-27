@@ -17,32 +17,20 @@ package consulo.java.it.highlighting;
 
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightVisitorImpl;
 import com.intellij.java.language.LanguageLevel;
-import com.intellij.java.language.projectRoots.JavaSdkType;
 import com.intellij.java.language.psi.PsiResolveHelper;
 import consulo.application.ReadAction;
-import consulo.application.WriteAction;
-import consulo.content.bundle.Sdk;
-import consulo.content.bundle.SdkTable;
 import consulo.it.AllowLogError;
-import consulo.it.HeadlessModules;
 import consulo.it.HeadlessProjectExtension;
 import consulo.it.HeadlessProjects;
-import consulo.java.impl.module.extension.JavaMutableModuleExtensionImpl;
+import consulo.java.it.JavaSourceProject;
 import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoHolder;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiRecursiveElementWalkingVisitor;
 import consulo.localize.LocalizeKey;
 import consulo.localize.LocalizeValue;
-import consulo.module.Module;
-import consulo.module.content.ModuleRootManager;
-import consulo.module.content.layer.ModifiableRootModel;
-import consulo.project.Project;
-import consulo.virtualFileSystem.LocalFileSystem;
-import consulo.virtualFileSystem.VirtualFile;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -92,7 +80,7 @@ public class SwitchHighlightingTest {
         List<String> expected = new ArrayList<>();
         String text = stripMarkup(marked, expected);
 
-        PsiFile file = openSource(projects, fileName, text, languageLevel);
+        PsiFile file = JavaSourceProject.open(projects, fileName, text, languageLevel);
 
         List<String> actual = ReadAction.compute(() -> highlight(file));
         actual.sort(null);
@@ -172,46 +160,6 @@ public class SwitchHighlightingTest {
 
     private static String unescape(String description) {
         return description.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&");
-    }
-
-    private static PsiFile openSource(HeadlessProjects projects, String fileName, String text, LanguageLevel languageLevel)
-        throws Exception {
-        Path directory = projects.newDirectory();
-        Path srcDirectory = Files.createDirectories(directory.resolve("src"));
-        Files.writeString(srcDirectory.resolve(fileName), text, StandardCharsets.UTF_8);
-
-        Project project = projects.open(directory);
-
-        VirtualFile root = LocalFileSystem.getInstance().refreshAndFindFileByNioFile(directory);
-        assertThat(root).isNotNull();
-        VirtualFile srcRoot = root.findChild("src");
-        assertThat(srcRoot).isNotNull();
-
-        Module module = HeadlessModules.createModule(project, "main", root);
-        HeadlessModules.addSourceRoot(module, srcRoot);
-
-        WriteAction.run(() -> {
-            Sdk jdk = JavaSdkType.getDefaultJavaSdkType().createJdk("jdk", System.getProperty("java.home"));
-            SdkTable.getInstance().addSdk(jdk);
-
-            ModifiableRootModel rootModel = ModuleRootManager.getInstance(module).getModifiableModel();
-            JavaMutableModuleExtensionImpl java = rootModel.getExtensionWithoutCheck("java");
-            assertThat(java).as("java extension").isNotNull();
-            java.setEnabled(true);
-            java.getInheritableSdk().set(null, jdk);
-            java.getInheritableLanguageLevel().set(null, languageLevel);
-            // only the module settings UI adds the entry of the extension SDK, without it the JDK is not in the classpath
-            rootModel.addModuleExtensionSdkEntry(java);
-            rootModel.commit();
-        });
-
-        HeadlessProjects.awaitIdle(project);
-
-        VirtualFile file = srcRoot.findChild(fileName);
-        assertThat(file).isNotNull();
-        PsiFile psiFile = ReadAction.compute(() -> PsiManager.getInstance(project).findFile(file));
-        assertThat(psiFile).isNotNull();
-        return psiFile;
     }
 
     private static Path fixtureDirectory() {

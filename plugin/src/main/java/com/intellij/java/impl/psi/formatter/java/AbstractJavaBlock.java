@@ -166,7 +166,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
                                 AlignmentStrategy alignmentStrategy,
                                 int startOffset,
                                 FormattingMode formattingMode) {
-    Indent actualIndent = indent == null ? getDefaultSubtreeIndent(child, settings) : indent;
+    Indent actualIndent = indent == null ? getDefaultSubtreeIndent(child, settings, javaSettings) : indent;
     IElementType elementType = child.getElementType();
     Alignment alignment = alignmentStrategy.getAlignment(elementType);
     PsiElement childPsi = child.getPsi();
@@ -235,7 +235,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
                                    CommonCodeStyleSettings settings,
                                    CodeStyleValues javaSettings,
                                    FormattingMode formattingMode) {
-    Indent indent = getDefaultSubtreeIndent(child, settings);
+    Indent indent = getDefaultSubtreeIndent(child, settings, javaSettings);
     return newJavaBlock(child, settings, javaSettings, indent, null, AlignmentStrategy.getNullStrategy(), formattingMode);
   }
 
@@ -286,7 +286,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
 
 
   @Nullable
-  private static Indent getDefaultSubtreeIndent(ASTNode child, CommonCodeStyleSettings settings) {
+  private static Indent getDefaultSubtreeIndent(ASTNode child, CommonCodeStyleSettings settings, CodeStyleValues javaSettings) {
     CommonCodeStyleSettings.IndentOptions indentOptions = getJavaIndentOptions(settings);
     ASTNode parent = child.getTreeParent();
     IElementType childNodeType = child.getElementType();
@@ -294,10 +294,16 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
       if (parent.getPsi() instanceof PsiArrayInitializerMemberValue) {
         return Indent.getNormalIndent();
       }
+      if (JavaFormatterRecordUtil.shouldAdjustIndentForRecordComponentChild(child, javaSettings)) {
+        return Indent.getContinuationIndent();
+      }
       return Indent.getNoneIndent();
     }
 
     ASTNode prevElement = skipCommentsAndWhitespacesBackwards(child);
+    if (prevElement != null && JavaFormatterRecordUtil.shouldAdjustIndentForRecordComponentChild(child, javaSettings)) {
+      return Indent.getContinuationIndent();
+    }
     if (prevElement != null && prevElement.getElementType() == JavaElementType.MODIFIER_LIST) {
       return Indent.getNoneIndent();
     }

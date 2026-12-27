@@ -146,6 +146,8 @@ public class JavaCodeStyleProvider implements LanguageCodeStyleProvider {
                 JavaCodeStyle.SPACE_AROUND_TYPE_BOUNDS_IN_TYPE_PARAMETERS,
                 JavaCodeStyle.SPACE_BEFORE_COLON_IN_FOREACH,
                 JavaCodeStyle.SPACE_INSIDE_ONE_LINE_ENUM_BRACES,
+                JavaCodeStyle.STRIP_WHITESPACE_FROM_BLANK_LINES_IN_TEXT_BLOCKS,
+                JavaCodeStyle.SPACES_INSIDE_BLOCK_BRACES_WHEN_BODY_IS_PRESENT,
                 JavaCodeStyle.SPACE_AROUND_ANNOTATION_EQ,
                 JavaCodeStyle.SPACE_WITHIN_RECORD_HEADER,
                 JavaCodeStyle.SPACE_WITHIN_DECONSTRUCTION_LIST,
@@ -174,7 +176,9 @@ public class JavaCodeStyleProvider implements LanguageCodeStyleProvider {
                 StandardCodeStyle.BLANK_LINES_AROUND_METHOD,
                 StandardCodeStyle.BLANK_LINES_BEFORE_METHOD_BODY,
                 JavaCodeStyle.KEEP_BLANK_LINES_BETWEEN_PACKAGE_DECLARATION_AND_HEADER,
-                JavaCodeStyle.BLANK_LINES_AROUND_INITIALIZER
+                JavaCodeStyle.BLANK_LINES_AROUND_FIELD_WITH_ANNOTATIONS,
+                JavaCodeStyle.BLANK_LINES_AROUND_INITIALIZER,
+                JavaCodeStyle.BLANK_LINES_BETWEEN_RECORD_COMPONENTS
             );
     }
 
@@ -278,6 +282,7 @@ public class JavaCodeStyleProvider implements LanguageCodeStyleProvider {
                 JavaCodeStyle.ALIGN_MULTILINE_RECORDS,
                 JavaCodeStyle.NEW_LINE_AFTER_LPAREN_IN_RECORD_HEADER,
                 JavaCodeStyle.RPAREN_ON_NEW_LINE_IN_RECORD_HEADER,
+                JavaCodeStyle.ANNOTATION_NEW_LINE_IN_RECORD_COMPONENT,
                 JavaCodeStyle.DECONSTRUCTION_LIST_WRAP,
                 JavaCodeStyle.ALIGN_MULTILINE_DECONSTRUCTION_LIST_COMPONENTS,
                 JavaCodeStyle.NEW_LINE_AFTER_LPAREN_IN_DECONSTRUCTION_PATTERN,
@@ -312,7 +317,11 @@ public class JavaCodeStyleProvider implements LanguageCodeStyleProvider {
                 JavaCodeStyle.IMPORT_LAYOUT_TABLE,
                 onChange -> new PackageListField(JavaCodeStyle.IMPORT_LAYOUT_TABLE.getTitle(), true, onChange)
             )
-            .add(JavaCodeStyle.LAYOUT_STATIC_IMPORTS_SEPARATELY);
+            .add(JavaCodeStyle.LAYOUT_STATIC_IMPORTS_SEPARATELY)
+            .add(JavaCodeStyle.LAYOUT_ON_DEMAND_IMPORT_FROM_SAME_PACKAGE_FIRST)
+            .add(JavaCodeStyle.KEEP_BLANK_LINES_BETWEEN_IMPORTS)
+            .add(JavaCodeStyle.PRESERVE_MODULE_IMPORTS)
+            .add(JavaCodeStyle.DELETE_UNUSED_MODULE_IMPORTS);
     }
 
     private static void describeJavadoc(CodeStyleDescription description) {
@@ -361,11 +370,13 @@ public class JavaCodeStyleProvider implements LanguageCodeStyleProvider {
                 JavaCodeStyle.GENERATE_FINAL_LOCALS,
                 JavaCodeStyle.GENERATE_FINAL_PARAMETERS,
                 JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS,
+                JavaCodeStyle.GENERATE_USE_TYPE_ANNOTATION_BEFORE_TYPE,
                 JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION,
                 JavaCodeStyle.REPEAT_SYNCHRONIZED,
                 JavaCodeStyle.REPEAT_ANNOTATIONS,
                 JavaCodeStyle.REPLACE_INSTANCEOF_AND_CAST,
                 JavaCodeStyle.REPLACE_NULL_CHECK,
+                JavaCodeStyle.REPLACE_SUM,
                 StandardCodeStyle.LINE_COMMENT_AT_FIRST_COLUMN,
                 StandardCodeStyle.LINE_COMMENT_ADD_SPACE,
                 StandardCodeStyle.BLOCK_COMMENT_AT_FIRST_COLUMN

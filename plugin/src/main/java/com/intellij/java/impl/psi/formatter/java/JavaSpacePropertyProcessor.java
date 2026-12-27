@@ -732,7 +732,9 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
 
     private int getLinesAroundField() {
         if (isClass(myParent)) {
-            return mySettings.BLANK_LINES_AROUND_FIELD;
+            return JavaFormatterAnnotationUtil.isFieldWithAnnotations(myChild2)
+                ? myJavaSettings.get(JavaCodeStyle.BLANK_LINES_AROUND_FIELD_WITH_ANNOTATIONS)
+                : mySettings.BLANK_LINES_AROUND_FIELD;
         }
         else {
             return mySettings.BLANK_LINES_AROUND_FIELD_IN_INTERFACE;
@@ -783,10 +785,10 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
                 SourceTreeToPsiMap.treeToPsiNotNull(myChild1),
                 SourceTreeToPsiMap.treeToPsiNotNull(myChild2)
             ) + 1;
-            myResult = Spacing.createSpacing(0, 0, emptyLines,
-                mySettings.KEEP_LINE_BREAKS,
-                mySettings.KEEP_BLANK_LINES_IN_DECLARATIONS
-            );
+            // the layout alone tells how many lines are between two imports
+            int keepBlankLines =
+                myJavaSettings.get(JavaCodeStyle.KEEP_BLANK_LINES_BETWEEN_IMPORTS) ? mySettings.KEEP_BLANK_LINES_IN_DECLARATIONS : 0;
+            myResult = Spacing.createSpacing(0, 0, emptyLines, mySettings.KEEP_LINE_BREAKS, keepBlankLines);
         }
     }
 
@@ -1029,7 +1031,8 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             }
         }
         else if (myRole1 == ChildRole.LBRACE) {
-            int spacesAfterLBrace = mySettings.SPACE_WITHIN_BRACES ? 1 : 0;
+            boolean spaceWithBody = myJavaSettings.get(JavaCodeStyle.SPACES_INSIDE_BLOCK_BRACES_WHEN_BODY_IS_PRESENT);
+            int spacesAfterLBrace = mySettings.SPACE_WITHIN_BRACES || spaceWithBody && myRole2 != ChildRole.RBRACE ? 1 : 0;
             if (!keepInOneLine) {
                 int blankLines = 1;
                 if (myParent != null) {
@@ -1050,7 +1053,8 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             }
         }
         else if (myRole2 == ChildRole.RBRACE) {
-            int spacesBeforeRBrace = mySettings.SPACE_WITHIN_BRACES ? 1 : 0;
+            boolean spaceWithBody = myJavaSettings.get(JavaCodeStyle.SPACES_INSIDE_BLOCK_BRACES_WHEN_BODY_IS_PRESENT);
+            int spacesBeforeRBrace = mySettings.SPACE_WITHIN_BRACES || spaceWithBody ? 1 : 0;
             if (!keepInOneLine) {
                 myResult = Spacing.createSpacing(
                     spacesBeforeRBrace, spacesBeforeRBrace, 1, mySettings.KEEP_LINE_BREAKS, mySettings.KEEP_BLANK_LINES_BEFORE_RBRACE);
@@ -1408,7 +1412,13 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             createParenthSpace(myJavaSettings.get(JavaCodeStyle.NEW_LINE_AFTER_LPAREN_IN_RECORD_HEADER), myJavaSettings.get(JavaCodeStyle.SPACE_WITHIN_RECORD_HEADER));
         }
         else if (myType1 == JavaTokenType.COMMA) {
-            createSpaceInCode(mySettings.SPACE_AFTER_COMMA);
+            int blankLines = myJavaSettings.get(JavaCodeStyle.BLANK_LINES_BETWEEN_RECORD_COMPONENTS);
+            createSpaceProperty(
+                mySettings.SPACE_AFTER_COMMA,
+                mySettings.KEEP_LINE_BREAKS,
+                blankLines == 0 ? 0 : blankLines + 1,
+                mySettings.KEEP_BLANK_LINES_IN_DECLARATIONS
+            );
         }
         else if (myType2 == JavaTokenType.COMMA) {
             createSpaceInCode(mySettings.SPACE_BEFORE_COMMA);
@@ -1802,6 +1812,10 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     }
 
     private void createSpaceProperty(boolean space, boolean keepLineBreaks, int keepBlankLines) {
+        createSpaceProperty(space, keepLineBreaks, 0, keepBlankLines);
+    }
+
+    private void createSpaceProperty(boolean space, boolean keepLineBreaks, int minLineFeeds, int keepBlankLines) {
         ASTNode prev = getPrevElementType(myChild2);
         if (prev != null && prev.getElementType() == JavaTokenType.END_OF_LINE_COMMENT) {
             myResult = Spacing.createSpacing(0, 0, 1, mySettings.KEEP_LINE_BREAKS, mySettings.KEEP_BLANK_LINES_IN_CODE);
@@ -1810,7 +1824,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             if (!space && !canStickChildrenTogether(myChild1, myChild2)) {
                 space = true;
             }
-            myResult = Spacing.createSpacing(space ? 1 : 0, space ? 1 : 0, 0, keepLineBreaks, keepBlankLines);
+            myResult = Spacing.createSpacing(space ? 1 : 0, space ? 1 : 0, minLineFeeds, keepLineBreaks, keepBlankLines);
         }
     }
 

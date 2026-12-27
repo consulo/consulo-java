@@ -26,6 +26,7 @@ import java.util.List;
 
 /**
  * The text form of a list of packages, the same as in {@code .editorconfig} of IntelliJ IDEA: {@code *,|,javax.**,java.**,|,$*}.
+ * The imports of modules are {@code @*}. A layout without them has them at the top, and there they are not written.
  * A table is a value of a property, so it must not be changed.
  *
  * @author VISTALL
@@ -46,6 +47,7 @@ public final class JavaImportLayout {
 
     static PackageEntryTable defaultLayout() {
         return of(List.of(
+            PackageEntry.ALL_MODULE_IMPORTS,
             PackageEntry.ALL_OTHER_IMPORTS_ENTRY,
             PackageEntry.BLANK_LINE_ENTRY,
             new PackageEntry(false, "javax", true),
@@ -79,14 +81,25 @@ public final class JavaImportLayout {
         return table;
     }
 
+    static PackageEntryTable parseLayout(String text) {
+        return withModules(parse(text));
+    }
+
+    private static PackageEntryTable withModules(PackageEntryTable layout) {
+        if (!List.of(layout.getEntries()).contains(PackageEntry.ALL_MODULE_IMPORTS)) {
+            layout.insertEntryAt(PackageEntry.ALL_MODULE_IMPORTS, 0);
+        }
+        return layout;
+    }
+
     /**
-     * @return {@code null} for the imports of modules, there is no place for them yet
+     * @return {@code null} if the text is not a package. The import of a single module has no place of its own
      */
     public static @Nullable PackageEntry parseEntry(String text) {
         boolean isStatic = text.startsWith(STATIC);
         String name = isStatic ? text.substring(STATIC.length()).trim() : text;
         if (name.startsWith(MODULE)) {
-            return null;
+            return ALL.equals(name.substring(MODULE.length()).trim()) ? PackageEntry.ALL_MODULE_IMPORTS : null;
         }
         if (ALL.equals(name)) {
             return isStatic ? PackageEntry.ALL_OTHER_STATIC_IMPORTS_ENTRY : PackageEntry.ALL_OTHER_IMPORTS_ENTRY;
@@ -103,8 +116,18 @@ public final class JavaImportLayout {
     }
 
     static String toText(PackageEntryTable table) {
+        return toText(List.of(table.getEntries()));
+    }
+
+    static String layoutToText(PackageEntryTable layout) {
+        List<PackageEntry> entries = List.of(layout.getEntries());
+        boolean startsWithModules = !entries.isEmpty() && entries.getFirst() == PackageEntry.ALL_MODULE_IMPORTS;
+        return toText(startsWithModules ? entries.subList(1, entries.size()) : entries);
+    }
+
+    private static String toText(List<PackageEntry> entries) {
         List<String> parts = new ArrayList<>();
-        for (PackageEntry entry : table.getEntries()) {
+        for (PackageEntry entry : entries) {
             parts.add(toText(entry));
         }
         return String.join(",", parts);
@@ -114,8 +137,16 @@ public final class JavaImportLayout {
         if (entry == PackageEntry.BLANK_LINE_ENTRY) {
             return BLANK_LINE;
         }
+        if (entry == PackageEntry.ALL_MODULE_IMPORTS) {
+            return MODULE + ALL;
+        }
         String prefix = entry.isStatic() ? STATIC : "";
         return prefix + (entry.isSpecial() ? ALL : entry.getPackageName() + (entry.isWithSubpackages() ? ".**" : ".*"));
+    }
+
+    static @Nullable PackageEntryTable readOldXmlLayout(Element option) {
+        PackageEntryTable layout = readOldXml(option);
+        return layout == null ? null : withModules(layout);
     }
 
     static @Nullable PackageEntryTable readOldXml(Element option) {

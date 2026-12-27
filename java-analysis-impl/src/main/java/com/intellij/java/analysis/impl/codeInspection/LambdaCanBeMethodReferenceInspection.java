@@ -267,8 +267,12 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
 
     if (expression instanceof PsiInstanceOfExpression && JavaCodeStyleSettingsFacade.getInstance(expression.getProject()).isReplaceInstanceofAndCast()) {
       return expression;
-    } else if (expression instanceof PsiBinaryExpression && JavaCodeStyleSettingsFacade.getInstance(expression.getProject()).isReplaceNullCheck()) {
-      if (ExpressionUtils.getValueComparedWithNull((PsiBinaryExpression) expression) != null) {
+    } else if (expression instanceof PsiBinaryExpression binaryExpression) {
+      JavaCodeStyleSettingsFacade settings = JavaCodeStyleSettingsFacade.getInstance(expression.getProject());
+      if (settings.isReplaceNullCheck() && ExpressionUtils.getValueComparedWithNull(binaryExpression) != null) {
+        return expression;
+      }
+      if (settings.isReplaceSum() && JavaTokenType.PLUS.equals(binaryExpression.getOperationTokenType())) {
         return expression;
       }
     } else if (expression instanceof PsiTypeCastExpression && JavaCodeStyleSettingsFacade.getInstance(expression.getProject()).isReplaceInstanceofAndCast()) {
@@ -402,6 +406,12 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
           return "java.util.Objects::nonNull";
         }
       }
+      if (isSumOfParameters(nullCheck, parameters)
+        && nullCheck.getType() instanceof PsiPrimitiveType type
+        && TypeConversionUtil.isNumericType(type)) {
+        // int, long, float or double, the smaller ones are promoted to int
+        return type.getBoxedTypeName() + "::sum";
+      }
     } else if (element instanceof PsiTypeCastExpression) {
       PsiTypeCastExpression castExpression = (PsiTypeCastExpression) element;
       if (isSoleParameter(parameters, castExpression.getOperand())) {
@@ -412,6 +422,16 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       }
     }
     return null;
+  }
+
+  private static boolean isSumOfParameters(PsiBinaryExpression expression, PsiVariable[] parameters) {
+    if (parameters.length != 2 || !JavaTokenType.PLUS.equals(expression.getOperationTokenType())) {
+      return false;
+    }
+    PsiExpression left = expression.getLOperand();
+    PsiExpression right = expression.getROperand();
+    return resolvesToParameter(left, parameters[0]) && resolvesToParameter(right, parameters[1])
+      || resolvesToParameter(left, parameters[1]) && resolvesToParameter(right, parameters[0]);
   }
 
   private static String getQualifierTextByNewExpression(PsiNewExpression element) {

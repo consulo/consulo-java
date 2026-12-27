@@ -65,4 +65,9 @@ public class CoreJavaCodeStyleSettingsFacade extends JavaCodeStyleSettingsFacade
   public boolean isReplaceNullCheck() {
     return true;
   }
+
+  @Override
+  public boolean isReplaceSum() {
+    return true;
+  }
 }

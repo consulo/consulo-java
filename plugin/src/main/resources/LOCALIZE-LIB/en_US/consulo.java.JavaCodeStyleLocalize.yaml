@@ -6,6 +6,8 @@ class.names.if.not.imported:
     text: If not already imported
 class.names.never:
     text: 'Never, use short names and add imports'
+imports.all.modules:
+    text: all module imports
 imports.all.other:
     text: all other imports
 imports.all.other.static:
@@ -30,10 +32,16 @@ option.align.multiline.text.blocks:
     text: Align when multiline
 option.align.types.in.multi.catch:
     text: Align when multiline
+option.annotation.new.line.in.record.component:
+    text: New line for annotations
 option.annotation.parameter.wrap:
     text: Annotation parameters
+option.blank.lines.around.field.with.annotations:
+    text: Before field with annotations
 option.blank.lines.around.initializer:
     text: Around initializer
+option.blank.lines.between.record.components:
+    text: Between record components
 option.builder.methods:
     text: Builder methods
 option.class.count.to.use.import.on.demand:
@@ -42,6 +50,8 @@ option.class.names.in.javadoc:
     text: Fully qualified class names in Javadoc
 option.deconstruction.list.wrap:
     text: Deconstruction patterns
+option.delete.unused.module.imports:
+    text: Delete unused module imports
 option.do.not.import.inner:
     text: Except inner classes
 option.do.not.wrap.after.single.annotation:
@@ -60,6 +70,8 @@ option.generate.final.locals:
     text: Make generated local variables final
 option.generate.final.parameters:
     text: Make generated parameters final
+option.generate.use.type.annotation.before.type:
+    text: Place annotations of a type right before the type
 option.import.layout.table:
     text: Import layout
 option.insert.inner.class.imports:
@@ -100,10 +112,14 @@ option.jd.preserve.line.feeds:
     text: Preserve line feeds
 option.jd.use.throws.not.exception:
     text: 'Use @throws rather than @exception'
+option.keep.blank.lines.between.imports:
+    text: Keep blank lines between imports
 option.keep.blank.lines.between.package.declaration.and.header:
     text: Between header and package
 option.keep.builder.methods.indents:
     text: Keep builder methods indents
+option.layout.on.demand.import.from.same.package.first:
+    text: 'Place import with ''*'' before single class imports of the same package'
 option.layout.static.imports.separately:
     text: Layout static imports separately
 option.local.variable.name.prefix:
@@ -130,6 +146,8 @@ option.parameter.name.suffix:
     text: Parameter suffix
 option.prefer.longer.names:
     text: Prefer longer names
+option.preserve.module.imports:
+    text: Do not separate module imports into single or package imports
 option.record.components.wrap:
     text: Record components
 option.repeat.annotations:
@@ -140,6 +158,8 @@ option.replace.instanceof.and.cast:
     text: 'Use Class::isInstance and Class::cast when possible'
 option.replace.null.check:
     text: 'Replace null check with Objects::nonNull or Objects::isNull'
+option.replace.sum:
+    text: 'Use Integer::sum, etc. when possible'
 option.rparen.on.new.line.in.annotation:
     text: 'Place '')'' on new line'
 option.rparen.on.new.line.in.deconstruction.pattern:
@@ -164,12 +184,16 @@ option.space.within.deconstruction.list:
     text: Deconstruction list
 option.space.within.record.header:
     text: Record header
+option.spaces.inside.block.braces.when.body.is.present:
+    text: Code braces when body is present
 option.spaces.within.angle.brackets:
     text: Angle brackets
 option.static.field.name.prefix:
     text: Static field prefix
 option.static.field.name.suffix:
     text: Static field suffix
+option.strip.whitespace.from.blank.lines.in.text.blocks:
+    text: Strip whitespace from blank lines in text blocks
 option.subclass.name.prefix:
     text: Subclass prefix
 option.subclass.name.suffix:

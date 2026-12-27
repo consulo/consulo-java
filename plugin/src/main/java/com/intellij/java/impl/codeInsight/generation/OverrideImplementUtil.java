@@ -300,6 +300,7 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
                 }
             }
         });
+        GenerateMembersUtil.sortModifiers(method, false, targetClass);
     }
 
     public static void annotate(PsiMethod result, String fqn, String... annosToRemove) throws IncorrectOperationException {

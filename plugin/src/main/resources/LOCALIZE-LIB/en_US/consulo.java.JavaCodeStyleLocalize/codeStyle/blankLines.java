@@ -11,6 +11,8 @@ import java.util.Vector;
 public class Foo {
   private int field1;
   private int field2;
+  @Deprecated
+  private int field3;
 
   {
       field1 = 2;
@@ -27,6 +29,8 @@ public class Foo {
   }
 }
 class AnotherClass {
+}
+record Point(int x, int y) {
 }
 interface TestInterface {
     int MAX = 10;
