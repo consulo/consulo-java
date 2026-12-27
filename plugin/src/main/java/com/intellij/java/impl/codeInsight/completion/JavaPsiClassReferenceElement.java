@@ -15,12 +15,13 @@
  */
 package com.intellij.java.impl.codeInsight.completion;
 
+import consulo.language.codeStyle.CodeStyle;
 import com.intellij.java.impl.codeInsight.lookup.PsiTypeLookupItem;
 import com.intellij.java.impl.codeInsight.lookup.TypedLookupItem;
 import com.intellij.java.impl.codeInsight.lookup.impl.JavaElementLookupRenderer;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.completion.ClassConditionKey;
 import consulo.language.editor.completion.lookup.*;
 import consulo.language.psi.PsiUtilCore;
@@ -225,7 +226,7 @@ public class JavaPsiClassReferenceElement extends LookupItem<Object> implements 
   }
 
   private static boolean showSpaceAfterComma(PsiClass element) {
-    return CodeStyleSettingsManager.getSettings(element.getProject()).SPACE_AFTER_COMMA;
+    return CodeStyle.getSettings(element.getProject()).getCommonSettings(JavaLanguage.INSTANCE).SPACE_AFTER_COMMA;
   }
 
 }

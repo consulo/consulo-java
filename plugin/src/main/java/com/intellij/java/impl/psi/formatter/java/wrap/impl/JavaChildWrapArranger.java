@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.psi.formatter.java.wrap.impl;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.formatter.java.AbstractJavaBlock;
 import com.intellij.java.impl.psi.formatter.java.JavaFormatterUtil;
 import com.intellij.java.impl.psi.formatter.java.wrap.JavaWrapManager;
@@ -30,6 +30,7 @@ import consulo.language.codeStyle.CommonCodeStyleSettings;
 import consulo.language.codeStyle.FormatterUtil;
 import consulo.language.codeStyle.Wrap;
 import consulo.language.codeStyle.WrapType;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.ast.CompositeElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiErrorElement;
@@ -74,7 +75,7 @@ public class JavaChildWrapArranger
 	 */
 	@SuppressWarnings({"MethodMayBeStatic"})
 	@Nullable
-	public Wrap arrange(ASTNode child, ASTNode parent, CommonCodeStyleSettings settings, JavaCodeStyleSettings javaSettings, Wrap suggestedWrap, AbstractJavaBlock reservedWrapsProvider)
+	public Wrap arrange(ASTNode child, ASTNode parent, CommonCodeStyleSettings settings, CodeStyleValues javaSettings, Wrap suggestedWrap, AbstractJavaBlock reservedWrapsProvider)
 	{
 		ASTNode directParent = child.getTreeParent();
 		int role = ((CompositeElement) directParent).getChildRole(child);
@@ -213,7 +214,7 @@ public class JavaChildWrapArranger
 				ASTNode last = prev.getLastChildNode();
 				if(last != null && last.getElementType() == JavaElementType.ANNOTATION)
 				{
-					if(isTypeAnnotationOrFalseIfDumb(last) || javaSettings.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION && isFieldModifierListWithSingleAnnotation(prev))
+					if(isTypeAnnotationOrFalseIfDumb(last) || javaSettings.get(JavaCodeStyle.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION) && isFieldModifierListWithSingleAnnotation(prev))
 					{
 						return Wrap.createWrap(WrapType.NONE, false);
 					}
@@ -250,7 +251,7 @@ public class JavaChildWrapArranger
 			ASTNode prev = FormatterUtil.getPreviousNonWhitespaceSibling(child);
 			if(prev != null && prev.getElementType() == JavaElementType.ANNOTATION)
 			{
-				if(javaSettings.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION && isFieldModifierListWithSingleAnnotation(parent))
+				if(javaSettings.get(JavaCodeStyle.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION) && isFieldModifierListWithSingleAnnotation(parent))
 				{
 					return Wrap.createWrap(WrapType.NONE, false);
 				}

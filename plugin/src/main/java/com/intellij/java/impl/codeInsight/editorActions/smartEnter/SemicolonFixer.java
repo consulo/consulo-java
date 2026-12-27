@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.editorActions.smartEnter;
 
+import com.intellij.java.language.JavaLanguage;
 import org.jspecify.annotations.Nullable;
 
 import com.intellij.java.language.psi.*;
@@ -22,9 +23,9 @@ import consulo.language.ast.ASTNode;
 import consulo.document.Document;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.util.lang.StringUtil;
 import consulo.language.psi.*;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
 import consulo.language.impl.ast.TreeUtil;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -87,7 +88,7 @@ public class SemicolonFixer implements Fixer
 		}
 
 		String toInsert = ";";
-		if(CodeStyleSettingsManager.getSettings(psiElement.getProject()).SPACE_AFTER_SEMICOLON)
+		if(CodeStyle.getLanguageSettings(psiElement.getContainingFile(), JavaLanguage.INSTANCE).SPACE_AFTER_SEMICOLON)
 		{
 			toInsert += " ";
 		}
@@ -151,7 +152,7 @@ public class SemicolonFixer implements Fixer
 					{
 						return false;
 					}
-					if(CodeStyleSettingsManager.getSettings(psiElement.getProject()).SPACE_AFTER_SEMICOLON)
+					if(CodeStyle.getLanguageSettings(psiElement.getContainingFile(), JavaLanguage.INSTANCE).SPACE_AFTER_SEMICOLON)
 					{
 						toInsert += " ";
 					}

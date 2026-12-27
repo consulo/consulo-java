@@ -32,7 +32,6 @@ import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.PsiStatement;
 import com.intellij.java.language.psi.PsiTypeElement;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.codeStyle.FormatterUtil;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaDocElementType;
@@ -40,6 +39,7 @@ import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
 import com.intellij.java.impl.psi.impl.source.tree.StdTokenSets;
 import consulo.language.ast.IElementType;
 import consulo.language.ast.TokenSet;
+import consulo.language.codeStyle.property.CodeStyleValues;
 
 public class BlockContainingJavaBlock extends AbstractJavaBlock
 {
@@ -59,7 +59,7 @@ public class BlockContainingJavaBlock extends AbstractJavaBlock
 									Alignment alignment,
 									Indent indent,
 									CommonCodeStyleSettings settings,
-									JavaCodeStyleSettings javaSettings,
+									CodeStyleValues javaSettings,
 									FormattingMode formattingMode)
 	{
 		super(node, wrap, alignment, indent, settings, javaSettings, formattingMode);
@@ -69,7 +69,7 @@ public class BlockContainingJavaBlock extends AbstractJavaBlock
 									Indent indent,
 									AlignmentStrategy strategy,
 									CommonCodeStyleSettings settings,
-									JavaCodeStyleSettings javaSettings,
+									CodeStyleValues javaSettings,
 									FormattingMode formattingMode)
 	{
 		super(child, null, strategy, indent, settings, javaSettings, formattingMode);

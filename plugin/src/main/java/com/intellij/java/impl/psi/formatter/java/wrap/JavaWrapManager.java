@@ -20,7 +20,7 @@ import consulo.language.codeStyle.Block;
 import consulo.language.codeStyle.Wrap;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import com.intellij.java.impl.psi.formatter.java.AbstractJavaBlock;
 import com.intellij.java.impl.psi.formatter.java.wrap.impl.JavaChildBlockWrapFactory;
 import com.intellij.java.impl.psi.formatter.java.wrap.impl.JavaChildWrapArranger;
@@ -85,7 +85,7 @@ public class JavaWrapManager
 	 * {@code null} otherwise
 	 */
 	@Nullable
-	public Wrap arrangeChildWrap(ASTNode child, ASTNode parent, CommonCodeStyleSettings settings, JavaCodeStyleSettings javaSettings, Wrap suggestedWrap, AbstractJavaBlock reservedWrapsProvider)
+	public Wrap arrangeChildWrap(ASTNode child, ASTNode parent, CommonCodeStyleSettings settings, CodeStyleValues javaSettings, Wrap suggestedWrap, AbstractJavaBlock reservedWrapsProvider)
 	{
 		return myChildArranger.arrange(child, parent, settings, javaSettings, suggestedWrap, reservedWrapsProvider);
 	}

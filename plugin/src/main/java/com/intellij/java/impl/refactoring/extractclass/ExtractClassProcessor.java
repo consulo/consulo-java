@@ -16,13 +16,14 @@
 package com.intellij.java.impl.refactoring.extractclass;
 
 import com.intellij.java.impl.codeInsight.PackageUtil;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.MoveDestination;
 import com.intellij.java.impl.refactoring.extractclass.usageInfo.*;
 import com.intellij.java.impl.refactoring.move.MoveInstanceMembersUtil;
 import com.intellij.java.impl.refactoring.move.moveClassesOrPackages.DestinationFolderComboBox;
 import com.intellij.java.impl.refactoring.psi.MethodInheritanceUtils;
 import com.intellij.java.impl.refactoring.psi.TypeParametersVisitor;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.refactoring.util.FixableUsageInfo;
 import consulo.language.editor.refactoring.util.FixableUsagesRefactoringProcessor;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
@@ -272,16 +273,16 @@ public class ExtractClassProcessor extends FixableUsagesRefactoringProcessor {
 
     private String calculateDelegateFieldName() {
         Project project = sourceClass.getProject();
-        JavaCodeStyleSettings settings = JavaCodeStyleSettings.getInstance(sourceClass.getContainingFile());
+        CodeStyleValues settings = JavaCodeStyle.of(sourceClass.getContainingFile());
 
-        String baseName = settings.FIELD_NAME_PREFIX.length() == 0 ? StringUtil.decapitalize(newClassName) : newClassName;
-        String name = settings.FIELD_NAME_PREFIX + baseName + settings.FIELD_NAME_SUFFIX;
+        String baseName = settings.get(JavaCodeStyle.FIELD_NAME_PREFIX).length() == 0 ? StringUtil.decapitalize(newClassName) : newClassName;
+        String name = settings.get(JavaCodeStyle.FIELD_NAME_PREFIX) + baseName + settings.get(JavaCodeStyle.FIELD_NAME_SUFFIX);
         if (!existsFieldWithName(name) && !PsiNameHelper.getInstance(project).isKeyword(name)) {
             return name;
         }
         int counter = 1;
         while (true) {
-            name = settings.FIELD_NAME_PREFIX + baseName + counter + settings.FIELD_NAME_SUFFIX;
+            name = settings.get(JavaCodeStyle.FIELD_NAME_PREFIX) + baseName + counter + settings.get(JavaCodeStyle.FIELD_NAME_SUFFIX);
             if (!existsFieldWithName(name) && !PsiNameHelper.getInstance(project).isKeyword(name)) {
                 return name;
             }

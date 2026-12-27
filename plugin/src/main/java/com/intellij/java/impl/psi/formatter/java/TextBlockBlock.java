@@ -1,12 +1,12 @@
 // Copyright 2000-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.language.psi.PsiLiteralExpression;
 import com.intellij.java.language.psi.util.PsiLiteralUtil;
 import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
@@ -24,7 +24,7 @@ public class TextBlockBlock extends AbstractJavaBlock {
                         AlignmentStrategy alignment,
                         Indent indent,
                         CommonCodeStyleSettings settings,
-                        JavaCodeStyleSettings javaSettings,
+                        CodeStyleValues javaSettings,
                         FormattingMode formattingMode) {
     super(textBlock, wrap, alignment, indent, settings, javaSettings, formattingMode);
     myIndent = indent;

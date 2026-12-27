@@ -15,14 +15,12 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
@@ -108,8 +106,7 @@ public class ReplaceIteratorForEachLoopWithIteratorForLoopFix implements Synthet
     PsiTypeElement newItemTypeElement = elementFactory.createTypeElement(iterationParameter.getType());
     newItemVariable.getTypeElement().replace(newItemTypeElement);
     newItemVariable.setName(iterationParameterName);
-    CodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project);
-    if (codeStyleSettings.getCustomSettings(JavaCodeStyleSettings.class).GENERATE_FINAL_LOCALS) {
+    if (JavaCodeStyle.of(myStatement).get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
       PsiModifierList modifierList = newItemVariable.getModifierList();
       if (modifierList != null) {
         modifierList.setModifierProperty(PsiModifier.FINAL, true);

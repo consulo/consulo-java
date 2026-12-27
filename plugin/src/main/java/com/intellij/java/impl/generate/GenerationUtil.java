@@ -41,6 +41,8 @@ import com.intellij.java.impl.generate.velocity.VelocityFactory;
 import com.intellij.java.language.impl.codeInsight.generation.PsiElementClassMember;
 import com.intellij.java.impl.codeInsight.generation.PsiFieldMember;
 import com.intellij.java.impl.codeInsight.generation.PsiMethodMember;
+import com.intellij.java.impl.generate.element.GenerationSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import consulo.component.ProcessCanceledException;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
@@ -48,7 +50,6 @@ import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiField;
 import com.intellij.java.language.psi.PsiMember;
 import com.intellij.java.language.psi.PsiMethod;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.util.collection.ContainerUtil;
 
 import org.jspecify.annotations.Nullable;
@@ -266,7 +267,7 @@ public class GenerationUtil
 			{
 				vc.put("java_version", PsiAdapter.getJavaVersion(member));
 				Project project = member.getProject();
-				vc.put("settings", CodeStyleSettingsManager.getSettings(project));
+				vc.put("settings", new GenerationSettings(JavaCodeStyle.of(member)));
 				vc.put("project", project);
 			}
 

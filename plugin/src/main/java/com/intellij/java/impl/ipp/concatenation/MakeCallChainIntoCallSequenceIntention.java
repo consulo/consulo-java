@@ -18,12 +18,12 @@ package com.intellij.java.impl.ipp.concatenation;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.ipp.psiutils.HighlightUtil;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -105,8 +105,8 @@ public class MakeCallChainIntoCallSequenceIntention extends Intention {
                     targetText = "x";
                     showRenameTemplate = true;
                     Project project = element.getProject();
-                    JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-                    if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+                    CodeStyleValues codeStyleSettings = JavaCodeStyle.of(element);
+                    if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
                         firstStatement = "final " + rootType.getCanonicalText() + ' ' + targetText + '=' + root.getText() + ';';
                     }
                     else {
@@ -140,8 +140,8 @@ public class MakeCallChainIntoCallSequenceIntention extends Intention {
                     targetText = "x";
                     showRenameTemplate = true;
                     Project project = element.getProject();
-                    JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-                    if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+                    CodeStyleValues codeStyleSettings = JavaCodeStyle.of(element);
+                    if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
                         firstStatement = "final " + rootType.getCanonicalText() + " x=" + root.getText() + ';';
                     }
                     else {

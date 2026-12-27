@@ -16,6 +16,7 @@
 package com.intellij.java.impl.generate;
 
 import com.intellij.java.analysis.impl.generate.config.Config;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.generate.template.TemplateResource;
 import com.intellij.java.impl.generate.template.toString.ToStringTemplatesManager;
 import com.intellij.java.impl.generate.tostring.GenerateToStringClassFilter;
@@ -120,6 +121,11 @@ public class GenerateToStringActionHandlerImpl implements GenerateToStringAction
                 @Override
                 protected String getHelpId() {
                     return "editing.altInsert.tostring";
+                }
+
+                @Override
+                protected boolean isInsertOverrideAnnotationSelected() {
+                    return JavaCodeStyle.of(clazz).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION);
                 }
             };
             chooser.setTitle(LocalizeValue.localizeTODO("Generate toString()"));

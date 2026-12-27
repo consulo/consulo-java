@@ -20,6 +20,7 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleSettingsFacade;
 import consulo.annotation.component.ServiceImpl;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.codeStyle.ProjectCodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
@@ -38,22 +39,22 @@ public class JavaCodeStyleSettingsFacadeImpl extends JavaCodeStyleSettingsFacade
 
   @Override
   public int getNamesCountToUseImportOnDemand() {
-    return myManager.getCurrentSettings().getCustomSettings(JavaCodeStyleSettings.class).NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND;
+    return getJavaSettings().get(JavaCodeStyle.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND);
   }
 
   @Override
   public boolean isToImportInDemand(String qualifiedName) {
-    return myManager.getCurrentSettings().getCustomSettings(JavaCodeStyleSettings.class).PACKAGES_TO_USE_IMPORT_ON_DEMAND.contains(qualifiedName);
+    return getJavaSettings().get(JavaCodeStyle.PACKAGES_TO_USE_IMPORT_ON_DEMAND).contains(qualifiedName);
   }
 
   @Override
   public boolean useFQClassNames() {
-    return myManager.getCurrentSettings().getCustomSettings(JavaCodeStyleSettings.class).USE_FQ_CLASS_NAMES;
+    return getJavaSettings().get(JavaCodeStyle.USE_FQ_CLASS_NAMES);
   }
 
   @Override
   public boolean isJavaDocLeadingAsterisksEnabled() {
-    return myManager.getCurrentSettings().getCustomSettings(JavaCodeStyleSettings.class).JD_LEADING_ASTERISKS_ARE_ENABLED;
+    return getJavaSettings().get(JavaCodeStyle.JD_LEADING_ASTERISKS_ARE_ENABLED);
   }
 
   @Override
@@ -63,11 +64,25 @@ public class JavaCodeStyleSettingsFacadeImpl extends JavaCodeStyleSettingsFacade
 
   @Override
   public boolean isGenerateFinalParameters() {
-    return myManager.getCurrentSettings().getCustomSettings(JavaCodeStyleSettings.class).GENERATE_FINAL_PARAMETERS;
+    return getJavaSettings().get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS);
   }
 
   @Override
   public boolean isGenerateFinalLocals() {
-    return myManager.getCurrentSettings().getCustomSettings(JavaCodeStyleSettings.class).GENERATE_FINAL_LOCALS;
+    return getJavaSettings().get(JavaCodeStyle.GENERATE_FINAL_LOCALS);
+  }
+
+  @Override
+  public boolean isReplaceInstanceofAndCast() {
+    return getJavaSettings().get(JavaCodeStyle.REPLACE_INSTANCEOF_AND_CAST);
+  }
+
+  @Override
+  public boolean isReplaceNullCheck() {
+    return getJavaSettings().get(JavaCodeStyle.REPLACE_NULL_CHECK);
+  }
+
+  private CodeStyleValues getJavaSettings() {
+    return JavaCodeStyle.of(myManager.getCurrentSettings());
   }
 }

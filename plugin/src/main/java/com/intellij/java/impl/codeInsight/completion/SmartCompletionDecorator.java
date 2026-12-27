@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.completion;
 
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.AutoPopupController;
 import consulo.language.editor.CodeInsightSettings;
 import consulo.language.editor.completion.lookup.*;
@@ -26,7 +27,6 @@ import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiWhiteSpace;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.psi.PsiUtilCore;
 
@@ -129,7 +129,7 @@ public class SmartCompletionDecorator extends TailTypeDecorator<LookupElement> {
   private static void replaceMethodCallIfNeeded(InsertionContext context) {
     PsiFile file = context.getFile();
     PsiElement element = file.findElementAt(context.getTailOffset());
-    if (element instanceof PsiWhiteSpace && (!element.textContains('\n') || CodeStyleSettingsManager.getSettings(file.getProject()).getCommonSettings(JavaLanguage.INSTANCE)
+    if (element instanceof PsiWhiteSpace && (!element.textContains('\n') || CodeStyle.getSettings(file).getCommonSettings(JavaLanguage.INSTANCE)
         .METHOD_PARAMETERS_LPAREN_ON_NEXT_LINE)) {
       element = file.findElementAt(element.getTextRange().getEndOffset());
     }

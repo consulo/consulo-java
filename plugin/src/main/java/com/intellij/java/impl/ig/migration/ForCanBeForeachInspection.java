@@ -17,7 +17,7 @@ package com.intellij.java.impl.ig.migration;
 
 import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.intellij.java.impl.ig.psiutils.StringUtils;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
@@ -32,7 +32,7 @@ import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.deadCodeNotWorking.impl.MultipleCheckboxOptionsPanel;
 import consulo.language.ast.IElementType;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
@@ -429,9 +429,9 @@ public class ForCanBeForeachInspection extends BaseInspection {
                                                       contentType, null);
         }
         Project project = forStatement.getProject();
-        JavaCodeStyleSettings codeStyleSettings =
-          CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-        if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+        CodeStyleValues codeStyleSettings =
+          JavaCodeStyle.of(forStatement);
+        if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
           finalString = "final ";
         }
         else {
@@ -547,8 +547,8 @@ public class ForCanBeForeachInspection extends BaseInspection {
           String collectionName = arrayReference.getReferenceName();
           contentVariableName = createNewVariableName(forStatement, componentType, collectionName);
           Project project = forStatement.getProject();
-          JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-          if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+          CodeStyleValues codeStyleSettings = JavaCodeStyle.of(forStatement);
+          if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
             finalString = "final ";
           }
           else {
@@ -571,8 +571,8 @@ public class ForCanBeForeachInspection extends BaseInspection {
         String collectionName = arrayReference.getReferenceName();
         contentVariableName = createNewVariableName(forStatement, componentType, collectionName);
         Project project = forStatement.getProject();
-        JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-        if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+        CodeStyleValues codeStyleSettings = JavaCodeStyle.of(forStatement);
+        if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
           finalString = "final ";
         }
         else {

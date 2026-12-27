@@ -15,13 +15,14 @@
  */
 package com.intellij.java.impl.psi.impl.source.codeStyle;
 
+import com.intellij.java.language.JavaLanguage;
+import consulo.language.codeStyle.CommonCodeStyleSettings;
 import com.intellij.java.language.psi.JavaDocTokenType;
 import com.intellij.java.language.psi.JavaTokenType;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.TokenSet;
 import consulo.language.ast.TokenType;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.impl.ast.ASTFactory;
 import consulo.language.impl.ast.Factory;
 import consulo.language.impl.ast.LeafElement;
@@ -41,14 +42,14 @@ import consulo.xml.language.psi.XmlTokenType;
 public class ShiftIndentInsideHelper {
   private static final Logger LOG = Logger.getInstance("#com.intellij.psi.impl.source.codeStyle.Helper");
 
-  private final CodeStyleSettings mySettings;
+  private final CommonCodeStyleSettings mySettings;
   private final FileType myFileType;
   private final IndentHelper myIndentHelper;
   private final Project myProject;
 
   public ShiftIndentInsideHelper(FileType fileType, Project project) {
     myProject = project;
-    mySettings = CodeStyleSettingsManager.getSettings(project);
+    mySettings = CodeStyle.getSettings(project).getCommonSettings(JavaLanguage.INSTANCE);
     myFileType = fileType;
     myIndentHelper = IndentHelper.getInstance();
   }

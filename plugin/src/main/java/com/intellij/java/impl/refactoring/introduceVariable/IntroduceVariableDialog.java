@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.introduceVariable;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
 import com.intellij.java.impl.refactoring.ui.TypeSelectorManagerImpl;
@@ -25,7 +26,7 @@ import com.intellij.java.language.psi.PsiNameHelper;
 import com.intellij.java.language.psi.PsiType;
 import consulo.configurable.ConfigurationException;
 import consulo.disposer.Disposable;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
 import consulo.language.editor.ui.EditorComboBox;
@@ -177,7 +178,7 @@ class IntroduceVariableDialog extends RefactoringDialogDescriptor implements Int
         }
 
         Boolean createFinals = JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS;
-        myCbFinalState = createFinals == null ? CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_LOCALS : createFinals;
+        myCbFinalState = createFinals == null ? JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_LOCALS) : createFinals;
         CheckBox cbFinal = CheckBox.create(RefactoringLocalize.declareFinal(), myCbFinalState);
         myCbFinal = cbFinal;
         options.add(cbFinal);

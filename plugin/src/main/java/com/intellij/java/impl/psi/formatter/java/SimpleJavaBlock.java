@@ -15,7 +15,6 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.impl.psi.impl.source.tree.StdTokenSets;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaDocElementType;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
@@ -23,6 +22,7 @@ import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiFile;
 
 import java.util.ArrayList;
@@ -42,7 +42,7 @@ public class SimpleJavaBlock extends AbstractJavaBlock {
                          AlignmentStrategy alignment,
                          Indent indent,
                          CommonCodeStyleSettings settings,
-                         JavaCodeStyleSettings javaSettings,
+                         CodeStyleValues javaSettings,
                          FormattingMode formattingMode) {
     super(node, wrap, alignment, indent, settings, javaSettings, formattingMode);
   }

@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.impl.codeInsight.ReadableExternalAnnotationsManager;
 import com.intellij.java.language.projectRoots.roots.AnnotationOrderRootType;
 import com.intellij.java.language.psi.PsiJavaFile;
@@ -45,7 +45,7 @@ import consulo.fileChooser.FileChooserDescriptor;
 import consulo.fileChooser.FileChooserDescriptorFactory;
 import consulo.fileChooser.FileChooserFactory;
 import consulo.fileEditor.FileEditorManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.highlight.HighlightManager;
@@ -144,7 +144,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
     public static boolean areExternalAnnotationsApplicable(PsiModifierListOwner owner) {
         return owner.isPhysical()
             && (!owner.getManager()
-            .isInProject(owner) || CodeStyleSettingsManager.getSettings(owner.getProject()).USE_EXTERNAL_ANNOTATIONS);
+            .isInProject(owner) || JavaCodeStyle.of(CodeStyle.getSettings(owner.getProject())).get(JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS));
     }
 
     @RequiredWriteAction
@@ -622,7 +622,7 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
         //choose external place iff USE_EXTERNAL_ANNOTATIONS option is on,
         //otherwise external annotations should be read-only
         PsiFile containingFile = element.getContainingFile();
-        if (containingFile != null && JavaCodeStyleSettings.getInstance(containingFile).USE_EXTERNAL_ANNOTATIONS) {
+        if (containingFile != null && JavaCodeStyle.of(containingFile).get(JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS)) {
             VirtualFile virtualFile = containingFile.getVirtualFile();
             LOG.assertTrue(virtualFile != null);
             List<OrderEntry> entries = ProjectRootManager.getInstance(project).getFileIndex().getOrderEntriesForFile(virtualFile);
@@ -890,12 +890,12 @@ public class ExternalAnnotationsManagerImpl extends ReadableExternalAnnotationsM
 
         @Override
         protected boolean isToBeShown() {
-            return CodeStyleSettingsManager.getSettings(myProject).USE_EXTERNAL_ANNOTATIONS;
+            return JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS);
         }
 
         @Override
         protected void setToBeShown(boolean value, boolean onOk) {
-            CodeStyleSettingsManager.getSettings(myProject).USE_EXTERNAL_ANNOTATIONS = value;
+            JavaCodeStyle.of(CodeStyle.getSettings(myProject)).set(JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS, value);
         }
 
         @Override

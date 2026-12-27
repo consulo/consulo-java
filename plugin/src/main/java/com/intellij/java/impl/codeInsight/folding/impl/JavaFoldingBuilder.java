@@ -26,8 +26,7 @@ import com.intellij.java.language.psi.PsiReferenceExpression;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.util.EditorUtil;
 import consulo.language.Language;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.psi.PsiElement;
 import consulo.project.Project;
 
@@ -36,8 +35,7 @@ import consulo.project.Project;
 public class JavaFoldingBuilder extends JavaFoldingBuilderBase {
   @Override
   protected boolean isBelowRightMargin(Project project, int lineLength) {
-    CodeStyleSettings settings = CodeStyleSettingsManager.getSettings(project);
-    return lineLength <= settings.getRightMargin(JavaLanguage.INSTANCE);
+    return lineLength <= CodeStyle.getSettings(project).getRightMargin(JavaLanguage.INSTANCE);
   }
 
   @Override

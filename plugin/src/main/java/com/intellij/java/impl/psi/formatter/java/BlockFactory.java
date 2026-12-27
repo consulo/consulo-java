@@ -22,7 +22,7 @@ import consulo.language.codeStyle.Indent;
 import consulo.language.codeStyle.Wrap;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 
 public interface BlockFactory
 {
@@ -31,7 +31,7 @@ public interface BlockFactory
 
 	CommonCodeStyleSettings getSettings();
 
-	JavaCodeStyleSettings getJavaSettings();
+	CodeStyleValues getJavaSettings();
 
 	FormattingMode getFormattingMode();
 }

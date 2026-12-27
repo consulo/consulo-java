@@ -19,10 +19,10 @@ import com.intellij.java.impl.psi.impl.source.tree.JavaJspElementType;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
 import com.intellij.java.language.psi.PsiField;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
 import consulo.language.codeStyle.PreFormatProcessor;
 import consulo.language.psi.PsiElement;
@@ -65,8 +65,7 @@ public class FieldInColumnsPreFormatProcessor implements PreFormatProcessor {
     }
 
     Project project = psi.getProject();
-    CommonCodeStyleSettings settings
-        = CodeStyleSettingsManager.getInstance(project).getCurrentSettings().getCommonSettings(JavaLanguage.INSTANCE);
+    CommonCodeStyleSettings settings = CodeStyle.getSettings(file).getCommonSettings(JavaLanguage.INSTANCE);
     if (!settings.ALIGN_GROUP_FIELD_DECLARATIONS) {
       return range;
     }

@@ -1,6 +1,8 @@
 package com.intellij.java.impl.javadoc;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.CodeInsightSettings;
 import consulo.language.editor.action.EnterHandlerDelegateAdapter;
 import consulo.dataContext.DataContext;
@@ -13,7 +15,6 @@ import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiFile;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.util.lang.CharArrayUtil;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class EnterInJavadocParamDescriptionHandler extends EnterHandlerDelegateA
   @Override
   public Result postProcessEnter(final PsiFile file, Editor editor, DataContext dataContext) {
     if (!CodeInsightSettings.getInstance().SMART_INDENT_ON_ENTER
-        || !CodeStyleSettingsManager.getSettings(file.getProject()).JD_ALIGN_PARAM_COMMENTS)
+        || !JavaCodeStyle.of(CodeStyle.getSettings(file.getProject())).get(JavaCodeStyle.JD_ALIGN_PARAM_COMMENTS))
     {
       return Result.Continue;
     }

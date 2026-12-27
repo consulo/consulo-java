@@ -1,7 +1,7 @@
 // Copyright 2000-2017 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.psi.impl.source.codeStyle.javadoc;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaDocumentedElement;
@@ -10,6 +10,7 @@ import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
@@ -38,7 +39,7 @@ public class JDParser {
   private static final String P_START_TAG = "<p>";
   private static final String SELF_CLOSED_P_TAG = "<p/>";
 
-  private final JavaCodeStyleSettings mySettings;
+  private final CodeStyleValues mySettings;
   private final CommonCodeStyleSettings myCommonSettings;
 
   private final static String HTML_TAG_REGEXP = "\\s*</?\\w+\\s*(\\w+\\s*=.*)?>.*";
@@ -47,7 +48,7 @@ public class JDParser {
   private final static Pattern PRE_TAG_START_PATTERN = Pattern.compile(PRE_TAG_START_REGEXP);
 
   public JDParser(CodeStyleSettings settings) {
-    mySettings = settings.getCustomSettings(JavaCodeStyleSettings.class);
+    mySettings = JavaCodeStyle.of(settings);
     myCommonSettings = settings.getCommonSettings(JavaLanguage.INSTANCE);
   }
 
@@ -275,7 +276,7 @@ public class JDParser {
     if (s.isEmpty()) {
       return null;
     }
-    boolean p2nl = markers != null && mySettings.JD_P_AT_EMPTY_LINES;
+    boolean p2nl = markers != null && mySettings.get(JavaCodeStyle.JD_P_AT_EMPTY_LINES);
     List<String> list = new ArrayList<>();
     StringTokenizer st = new StringTokenizer(s, "\n", true);
     boolean first = true;
@@ -460,14 +461,14 @@ public class JDParser {
         }
       }
     }
-    if (!mySettings.JD_PRESERVE_LINE_FEEDS && sb.length() != 0) {
+    if (!mySettings.get(JavaCodeStyle.JD_PRESERVE_LINE_FEEDS) && sb.length() != 0) {
       result.add(new Pair<>(sb.toString(), false));
     }
     return result;
   }
 
   private boolean isKeepLineFeedsIn(String line) {
-    return mySettings.JD_PRESERVE_LINE_FEEDS || startsWithTag(line);
+    return mySettings.get(JavaCodeStyle.JD_PRESERVE_LINE_FEEDS) || startsWithTag(line);
   }
 
   private static boolean startsWithTag(String line) {
@@ -634,7 +635,7 @@ public class JDParser {
     StringBuilder sb = new StringBuilder(firstLinePrefix);
     List<String> list;
 
-    boolean canWrap = !mySettings.JD_PRESERVE_LINE_FEEDS || hasLineLongerThan(str, maxCommentLength);
+    boolean canWrap = !mySettings.get(JavaCodeStyle.JD_PRESERVE_LINE_FEEDS) || hasLineLongerThan(str, maxCommentLength);
 
     //If wrap comments selected, comments should be wrapped by the right margin
     if (myCommonSettings.WRAP_COMMENTS && canWrap) {
@@ -677,13 +678,13 @@ public class JDParser {
       boolean insidePreTag = false;
       for (int i = 0; i < list.size(); i++) {
         String line = list.get(i);
-        if (line.isEmpty() && !mySettings.JD_KEEP_EMPTY_LINES) {
+        if (line.isEmpty() && !mySettings.get(JavaCodeStyle.JD_KEEP_EMPTY_LINES)) {
           continue;
         }
         if (i != 0) {
           sb.append(continuationPrefix);
         }
-        if (line.isEmpty() && mySettings.JD_P_AT_EMPTY_LINES && !insidePreTag && !isFollowedByTagLine(list, i)) {
+        if (line.isEmpty() && mySettings.get(JavaCodeStyle.JD_P_AT_EMPTY_LINES) && !insidePreTag && !isFollowedByTagLine(list, i)) {
           sb.append(P_START_TAG);
         } else {
           sb.append(line);

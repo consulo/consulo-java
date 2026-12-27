@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.psi.impl;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.ImportHelper;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.LanguageLevel;
@@ -203,8 +204,7 @@ public class JavaPsiImplementationHelperImpl extends JavaPsiImplementationHelper
 
     @Override
     public ASTNode getDefaultImportAnchor(PsiImportList list, PsiImportStatementBase statement) {
-        CodeStyleSettings settings = CodeStyleSettingsManager.getSettings(list.getProject());
-        ImportHelper importHelper = new ImportHelper(settings);
+        ImportHelper importHelper = new ImportHelper(JavaCodeStyle.of(list));
         return importHelper.getDefaultAnchor(list, statement);
     }
 

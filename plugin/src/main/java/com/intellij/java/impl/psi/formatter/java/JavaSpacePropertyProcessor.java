@@ -1,7 +1,7 @@
 // Copyright 2000-2023 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.ImportHelper;
 import com.intellij.java.impl.psi.impl.source.tree.StdTokenSets;
 import com.intellij.java.language.JavaLanguage;
@@ -23,6 +23,7 @@ import consulo.application.Application;
 import consulo.document.util.TextRange;
 import consulo.language.ast.*;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.ast.CompositeElement;
 import consulo.language.impl.ast.TreeUtil;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
@@ -69,11 +70,11 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     private IElementType myType1;
     private IElementType myType2;
     private CommonCodeStyleSettings mySettings;
-    private JavaCodeStyleSettings myJavaSettings;
+    private CodeStyleValues myJavaSettings;
     private ImportHelper myImportHelper;
 
     @RequiredReadAction
-    private JavaSpacePropertyProcessor(Block block, CommonCodeStyleSettings settings, JavaCodeStyleSettings javaSettings) {
+    private JavaSpacePropertyProcessor(Block block, CommonCodeStyleSettings settings, CodeStyleValues javaSettings) {
         ASTNode child = AbstractJavaBlock.getTreeNode(block);
         if (child == null || isErrorElement(child)) {
             myResult = Spacing.getReadOnlySpacing();
@@ -295,7 +296,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
         else {
             startOffset = node.getTextRange().getStartOffset();
         }
-        int spaces = myJavaSettings.SPACE_INSIDE_ONE_LINE_ENUM_BRACES ? 1 : 0;
+        int spaces = myJavaSettings.get(JavaCodeStyle.SPACE_INSIDE_ONE_LINE_ENUM_BRACES) ? 1 : 0;
         TextRange textRange = new TextRange(startOffset, myParent.getTextRange().getEndOffset());
         int blankLinesCount = isLbrace ? mySettings.KEEP_BLANK_LINES_IN_DECLARATIONS : mySettings.KEEP_BLANK_LINES_BEFORE_RBRACE;
         myResult = Spacing.createDependentLFSpacing(spaces, spaces, textRange, mySettings.KEEP_LINE_BREAKS, blankLinesCount);
@@ -423,7 +424,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
         }
         PsiCodeBlock body = method.getBody();
         return body != null && !body.textContains('\n')
-            && (!myJavaSettings.NEW_LINE_WHEN_BODY_IS_PRESENTED || body.isEmpty());
+            && (!myJavaSettings.get(JavaCodeStyle.NEW_LINE_WHEN_BODY_IS_PRESENTED) || body.isEmpty());
     }
 
     @RequiredReadAction
@@ -480,7 +481,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
                 myResult = Spacing.createSpacing(0, 0, 1, mySettings.KEEP_LINE_BREAKS, mySettings.KEEP_BLANK_LINES_IN_CODE);
             }
             else if (myRole1 == ChildRole.FIELD) {
-                int blankLines = myJavaSettings.BLANK_LINES_AROUND_INITIALIZER + 1;
+                int blankLines = myJavaSettings.get(JavaCodeStyle.BLANK_LINES_AROUND_INITIALIZER) + 1;
                 myResult = Spacing.createSpacing(0, mySettings.SPACE_BEFORE_CLASS_LBRACE ? 1 : 0, blankLines, mySettings.KEEP_LINE_BREAKS,
                     mySettings.KEEP_BLANK_LINES_BEFORE_RBRACE
                 );
@@ -510,7 +511,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
                 setAroundClassSpacing();
             }
             else {
-                int blankLines = myJavaSettings.BLANK_LINES_AROUND_INITIALIZER + 1;
+                int blankLines = myJavaSettings.get(JavaCodeStyle.BLANK_LINES_AROUND_INITIALIZER) + 1;
                 myResult =
                     Spacing.createSpacing(
                         0,
@@ -624,7 +625,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
         }
 
         else if (myRole2 == ChildRole.TYPE_PARAMETER_LIST) {
-            createSpaceInCode(myJavaSettings.SPACE_BEFORE_OPENING_ANGLE_BRACKET_IN_TYPE_PARAMETER);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACE_BEFORE_OPENING_ANGLE_BRACKET_IN_TYPE_PARAMETER));
         }
 
         else if (myRole2 == ChildRole.ARGUMENT_LIST) {
@@ -656,7 +657,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
                 myResult = Spacing.createSpacing(0, 0, 1, mySettings.KEEP_LINE_BREAKS, 0);
             }
             else if (myRole1 == ChildRole.CLASS_INITIALIZER) {
-                int blankLines = myJavaSettings.BLANK_LINES_AROUND_INITIALIZER + 1;
+                int blankLines = myJavaSettings.get(JavaCodeStyle.BLANK_LINES_AROUND_INITIALIZER) + 1;
                 myResult =
                     Spacing.createSpacing(
                         0,
@@ -800,7 +801,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             int lf = mySettings.BLANK_LINES_BEFORE_PACKAGE + 1;
             // special case when header before package
             int keepLines = myType1 == JavaTokenType.C_STYLE_COMMENT
-                ? myJavaSettings.KEEP_BLANK_LINES_BETWEEN_PACKAGE_DECLARATION_AND_HEADER
+                ? myJavaSettings.get(JavaCodeStyle.KEEP_BLANK_LINES_BETWEEN_PACKAGE_DECLARATION_AND_HEADER)
                 : mySettings.KEEP_BLANK_LINES_IN_DECLARATIONS;
             myResult = Spacing.createSpacing(0, 0, lf, mySettings.KEEP_LINE_BREAKS, keepLines);
         }
@@ -943,7 +944,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
         }
         else if (((myRole1 == ChildRole.FOR_ITERATION_PARAMETER || ElementType.JAVA_PATTERN_BIT_SET.contains(myType1)) &&
             myRole2 == ChildRole.COLON
-            && myJavaSettings.SPACE_BEFORE_COLON_IN_FOREACH) ||
+            && myJavaSettings.get(JavaCodeStyle.SPACE_BEFORE_COLON_IN_FOREACH)) ||
             myRole1 == ChildRole.COLON && myRole2 == ChildRole.FOR_ITERATED_VALUE) {
             createSpaceInCode(true);
         }
@@ -1401,10 +1402,10 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     @RequiredReadAction
     public void visitRecordHeader(PsiRecordHeader recordHeader) {
         if (myType2 == JavaTokenType.RPARENTH) {
-            createParenthSpace(myJavaSettings.RPAREN_ON_NEW_LINE_IN_RECORD_HEADER, myJavaSettings.SPACE_WITHIN_RECORD_HEADER);
+            createParenthSpace(myJavaSettings.get(JavaCodeStyle.RPAREN_ON_NEW_LINE_IN_RECORD_HEADER), myJavaSettings.get(JavaCodeStyle.SPACE_WITHIN_RECORD_HEADER));
         }
         else if (myType1 == JavaTokenType.LPARENTH) {
-            createParenthSpace(myJavaSettings.NEW_LINE_AFTER_LPAREN_IN_RECORD_HEADER, myJavaSettings.SPACE_WITHIN_RECORD_HEADER);
+            createParenthSpace(myJavaSettings.get(JavaCodeStyle.NEW_LINE_AFTER_LPAREN_IN_RECORD_HEADER), myJavaSettings.get(JavaCodeStyle.SPACE_WITHIN_RECORD_HEADER));
         }
         else if (myType1 == JavaTokenType.COMMA) {
             createSpaceInCode(mySettings.SPACE_AFTER_COMMA);
@@ -1420,14 +1421,14 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
         super.visitDeconstructionList(deconstructionList);
         if (myType2 == JavaTokenType.RPARENTH) {
             createParenthSpace(
-                myJavaSettings.RPAREN_ON_NEW_LINE_IN_DECONSTRUCTION_PATTERN,
-                myJavaSettings.SPACE_WITHIN_DECONSTRUCTION_LIST
+                myJavaSettings.get(JavaCodeStyle.RPAREN_ON_NEW_LINE_IN_DECONSTRUCTION_PATTERN),
+                myJavaSettings.get(JavaCodeStyle.SPACE_WITHIN_DECONSTRUCTION_LIST)
             );
         }
         else if (myType1 == JavaTokenType.LPARENTH) {
             createParenthSpace(
-                myJavaSettings.NEW_LINE_AFTER_LPAREN_IN_DECONSTRUCTION_PATTERN,
-                myJavaSettings.SPACE_WITHIN_DECONSTRUCTION_LIST
+                myJavaSettings.get(JavaCodeStyle.NEW_LINE_AFTER_LPAREN_IN_DECONSTRUCTION_PATTERN),
+                myJavaSettings.get(JavaCodeStyle.SPACE_WITHIN_DECONSTRUCTION_LIST)
             );
         }
         else if (myType1 == JavaTokenType.COMMA) {
@@ -1776,13 +1777,13 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             createSpaceInCode(false);
         }
         else if (myRole1 == ChildRole.LT_IN_TYPE_LIST && myRole2 == ChildRole.TYPE_IN_REFERENCE_PARAMETER_LIST) {
-            createSpaceInCode(myJavaSettings.SPACES_WITHIN_ANGLE_BRACKETS);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACES_WITHIN_ANGLE_BRACKETS));
         }
         else if (myRole1 == ChildRole.COMMA && myRole2 == ChildRole.TYPE_IN_REFERENCE_PARAMETER_LIST) {
             createSpaceInCode(mySettings.SPACE_AFTER_COMMA_IN_TYPE_ARGUMENTS);
         }
         else if (myRole2 == ChildRole.GT_IN_TYPE_LIST) {
-            createSpaceInCode(myJavaSettings.SPACES_WITHIN_ANGLE_BRACKETS);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACES_WITHIN_ANGLE_BRACKETS));
         }
     }
 
@@ -1822,7 +1823,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             createSpaceInCode(false);
         }
         else if (myRole1 == ChildRole.AMPERSAND_IN_BOUNDS_LIST || myRole2 == ChildRole.AMPERSAND_IN_BOUNDS_LIST) {
-            createSpaceInCode(myJavaSettings.SPACE_AROUND_TYPE_BOUNDS_IN_TYPE_PARAMETERS);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACE_AROUND_TYPE_BOUNDS_IN_TYPE_PARAMETERS));
         }
         else if (REF_LIST_KEYWORDS.contains(myType1) || REF_LIST_KEYWORDS.contains(myType2)) {
             createSpaceInCode(true);
@@ -1926,7 +1927,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     @Override
     public void visitTypeParameterList(PsiTypeParameterList list) {
         if (myRole1 == ChildRole.LT_IN_TYPE_LIST || myRole2 == ChildRole.GT_IN_TYPE_LIST) {
-            createSpaceInCode(myJavaSettings.SPACES_WITHIN_ANGLE_BRACKETS);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACES_WITHIN_ANGLE_BRACKETS));
         }
         else if (myRole1 == ChildRole.COMMA) {
             createSpaceInCode(mySettings.SPACE_AFTER_COMMA);
@@ -1936,7 +1937,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     @Override
     public void visitReferenceElement(PsiJavaCodeReferenceElement reference) {
         if (myRole1 == ChildRole.REFERENCE_PARAMETER_LIST && myRole2 == ChildRole.REFERENCE_NAME) {
-            createSpaceInCode(myJavaSettings.SPACE_AFTER_CLOSING_ANGLE_BRACKET_IN_TYPE_ARGUMENT);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACE_AFTER_CLOSING_ANGLE_BRACKET_IN_TYPE_ARGUMENT));
         }
         else if (myRole2 == ChildRole.REFERENCE_PARAMETER_LIST) {
             createSpaceInCode(mySettings.SPACE_BEFORE_TYPE_PARAMETER_LIST);
@@ -1980,7 +1981,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
             myRole2 == ChildRole.ANNOTATION_VALUE) {
             createSpaceInCode(true);
         }
-        else if (myRole1 == ChildRole.LPARENTH && myType2 == JavaElementType.NAME_VALUE_PAIR && myJavaSettings.NEW_LINE_AFTER_LPAREN_IN_ANNOTATION) {
+        else if (myRole1 == ChildRole.LPARENTH && myType2 == JavaElementType.NAME_VALUE_PAIR && myJavaSettings.get(JavaCodeStyle.NEW_LINE_AFTER_LPAREN_IN_ANNOTATION)) {
             int spacesCount = mySettings.SPACE_BEFORE_ANNOTATION_ARRAY_INITIALIZER_LBRACE ? 1 : 0;
             myResult = Spacing.createDependentLFSpacing(
                 spacesCount,
@@ -1990,7 +1991,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
                 mySettings.KEEP_BLANK_LINES_IN_CODE
             );
         }
-        else if (myType1 == JavaElementType.NAME_VALUE_PAIR && myRole2 == ChildRole.RPARENTH && myJavaSettings.RPAREN_ON_NEW_LINE_IN_ANNOTATION) {
+        else if (myType1 == JavaElementType.NAME_VALUE_PAIR && myRole2 == ChildRole.RPARENTH && myJavaSettings.get(JavaCodeStyle.RPAREN_ON_NEW_LINE_IN_ANNOTATION)) {
             myResult = Spacing.createDependentLFSpacing(
                 0,
                 0,
@@ -2013,7 +2014,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     @Override
     public void visitNameValuePair(PsiNameValuePair pair) {
         if (myRole1 == ChildRole.OPERATION_SIGN || myRole2 == ChildRole.OPERATION_SIGN) {
-            createSpaceInCode(myJavaSettings.SPACE_AROUND_ANNOTATION_EQ);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACE_AROUND_ANNOTATION_EQ));
         }
     }
 
@@ -2143,7 +2144,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     @Override
     public void visitDeconstructionPattern(PsiDeconstructionPattern deconstructionPattern) {
         if (myType1 == JavaElementType.TYPE && myType2 == JavaElementType.DECONSTRUCTION_LIST) {
-            createSpaceInCode(myJavaSettings.SPACE_BEFORE_DECONSTRUCTION_LIST);
+            createSpaceInCode(myJavaSettings.get(JavaCodeStyle.SPACE_BEFORE_DECONSTRUCTION_LIST));
         }
         else if (myType1 == JavaElementType.DECONSTRUCTION_LIST && myType2 == JavaElementType.DECONSTRUCTION_PATTERN_VARIABLE) {
             createSpaceInCode(true);
@@ -2151,7 +2152,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     }
 
     @RequiredReadAction
-    public static Spacing getSpacing(Block node, CommonCodeStyleSettings settings, JavaCodeStyleSettings javaSettings) {
+    public static Spacing getSpacing(Block node, CommonCodeStyleSettings settings, CodeStyleValues javaSettings) {
         return new JavaSpacePropertyProcessor(node, settings, javaSettings).myResult;
     }
 
@@ -2219,7 +2220,7 @@ public final class JavaSpacePropertyProcessor extends JavaElementVisitor {
     }
 
     private boolean isAllowedToMoveSemicolonInLongCallChain() {
-        if (!myJavaSettings.WRAP_SEMICOLON_AFTER_CALL_CHAIN) {
+        if (!myJavaSettings.get(JavaCodeStyle.WRAP_SEMICOLON_AFTER_CALL_CHAIN)) {
             return false;
         }
 

@@ -22,6 +22,7 @@ package com.intellij.java.impl.refactoring.extractMethodObject;
 
 import com.intellij.java.analysis.impl.refactoring.util.duplicates.Match;
 import com.intellij.java.impl.codeInsight.generation.GenerateMembersUtil;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.extractMethod.AbstractExtractDialog;
 import com.intellij.java.impl.refactoring.extractMethod.ExtractMethodProcessor;
@@ -40,8 +41,8 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.content.scope.SearchScope;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.refactoring.BaseRefactoringProcessor;
 import consulo.language.editor.refactoring.classMember.MemberInfoBase;
 import consulo.language.psi.PsiElement;
@@ -581,7 +582,7 @@ public class ExtractMethodObjectProcessor extends BaseRefactoringProcessor {
             PsiModifierList parameterModifierList = parameter.getModifierList();
             LOG.assertTrue(parameterModifierList != null);
             PsiParameter param = myElementFactory.createParameter(parameter.getName(), parameter.getType());
-            if (CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS) {
+            if (JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS)) {
                 PsiModifierList modifierList = param.getModifierList();
                 LOG.assertTrue(modifierList != null);
                 modifierList.setModifierProperty(PsiModifier.FINAL, true);

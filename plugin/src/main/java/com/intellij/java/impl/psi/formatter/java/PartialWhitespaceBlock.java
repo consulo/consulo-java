@@ -15,10 +15,10 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 
 
 /**
@@ -33,7 +33,7 @@ public class PartialWhitespaceBlock extends SimpleJavaBlock {
                                 Alignment alignment,
                                 Indent indent,
                                 CommonCodeStyleSettings settings,
-                                JavaCodeStyleSettings javaSettings,
+                                CodeStyleValues javaSettings,
                                 FormattingMode formattingMode) {
     super(node, wrap, AlignmentStrategy.wrap(alignment), indent, settings, javaSettings, formattingMode);
     myRange = range;

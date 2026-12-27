@@ -18,15 +18,15 @@ package com.intellij.java.impl.codeInsight.editorActions.smartEnter;
 
 import consulo.language.ast.ASTNode;
 import consulo.codeEditor.Editor;
-import consulo.project.Project;
 import consulo.document.util.TextRange;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiForStatement;
 import com.intellij.java.language.psi.PsiJavaToken;
 import com.intellij.java.language.psi.PsiStatement;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import com.intellij.java.impl.psi.impl.source.tree.JavaJspElementType;
+import com.intellij.java.language.JavaLanguage;
 import consulo.language.util.IncorrectOperationException;
 
 /**
@@ -103,9 +103,8 @@ public class ForStatementFixer implements Fixer
 	 */
 	private static void registerErrorOffset(Editor editor, JavaSmartEnterProcessor processor, PsiElement lastValidForPart, PsiForStatement forStatement)
 	{
-		Project project = editor.getProject();
 		int offset = lastValidForPart.getTextRange().getEndOffset();
-		if(project != null && CodeStyleSettingsManager.getSettings(project).SPACE_AFTER_COMMA)
+		if(CodeStyle.getLanguageSettings(forStatement.getContainingFile(), JavaLanguage.INSTANCE).SPACE_AFTER_COMMA)
 		{
 			if(editor.getDocument().getCharsSequence().charAt(lastValidForPart.getTextRange().getEndOffset() - 1) != ';')
 			{

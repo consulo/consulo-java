@@ -15,11 +15,11 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.language.psi.JavaTokenType;
 import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.logging.Logger;
@@ -33,7 +33,7 @@ public class SyntheticCodeBlock implements Block, JavaBlock {
   private final Alignment myAlignment;
   private final Indent myIndentContent;
   private final CommonCodeStyleSettings mySettings;
-  private final JavaCodeStyleSettings myJavaSettings;
+  private final CodeStyleValues myJavaSettings;
   private final Wrap myWrap;
 
   private static final Logger LOG = Logger.getInstance(SyntheticCodeBlock.class);
@@ -46,7 +46,7 @@ public class SyntheticCodeBlock implements Block, JavaBlock {
   public SyntheticCodeBlock(List<Block> subBlocks,
                             Alignment alignment,
                             CommonCodeStyleSettings settings,
-                            JavaCodeStyleSettings javaSettings,
+                            CodeStyleValues javaSettings,
                             Indent indent,
                             Wrap wrap) {
     myJavaSettings = javaSettings;

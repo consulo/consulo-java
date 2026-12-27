@@ -1,7 +1,7 @@
 // Copyright 2000-2017 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.psi.impl.source.codeStyle.javadoc;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.JavaPsiFacade;
@@ -13,6 +13,7 @@ import consulo.application.util.LineTokenizer;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.CodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
@@ -50,8 +51,8 @@ public class CommentFormatter {
     myProject = file.getProject();
   }
 
-  public JavaCodeStyleSettings getSettings() {
-    return mySettings.getCustomSettings(JavaCodeStyleSettings.class);
+  public CodeStyleValues getSettings() {
+    return JavaCodeStyle.of(mySettings);
   }
 
   public JDParser getParser() {
@@ -59,7 +60,7 @@ public class CommentFormatter {
   }
 
   public void processComment(@Nullable ASTNode element) {
-    if (!getSettings().ENABLE_JAVADOC_FORMATTING) {
+    if (!getSettings().get(JavaCodeStyle.ENABLE_JAVADOC_FORMATTING)) {
       return;
     }
 

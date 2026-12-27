@@ -27,11 +27,11 @@ import consulo.language.codeStyle.AlignmentStrategy;
 import consulo.language.ast.ASTNode;
 import com.intellij.java.language.psi.JavaTokenType;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.codeStyle.FormatterUtil;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
 import consulo.language.ast.IElementType;
+import consulo.language.codeStyle.property.CodeStyleValues;
 
 public class ExtendsListBlock extends AbstractJavaBlock
 {
@@ -39,7 +39,7 @@ public class ExtendsListBlock extends AbstractJavaBlock
 							Wrap wrap,
 							Alignment alignment,
 							CommonCodeStyleSettings settings,
-							JavaCodeStyleSettings javaSettings,
+							CodeStyleValues javaSettings,
 							FormattingMode formattingMode)
 	{
 		super(node, wrap, alignment, Indent.getNoneIndent(), settings, javaSettings, formattingMode);
@@ -49,7 +49,7 @@ public class ExtendsListBlock extends AbstractJavaBlock
 							Wrap wrap,
 							AlignmentStrategy alignmentStrategy,
 							CommonCodeStyleSettings settings,
-							JavaCodeStyleSettings javaSettings,
+							CodeStyleValues javaSettings,
 							FormattingMode formattingMode)
 	{
 		super(node, wrap, alignmentStrategy, Indent.getNoneIndent(), settings, javaSettings, formattingMode);

@@ -18,6 +18,7 @@ package com.intellij.java.impl.refactoring.introduceVariable;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.completion.JavaCompletionUtil;
 import com.intellij.java.impl.codeInsight.intention.impl.TypeExpression;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.IntroduceHandlerBase;
 import com.intellij.java.impl.refactoring.IntroduceVariableUtil;
@@ -51,7 +52,7 @@ import consulo.document.FileDocumentManager;
 import consulo.document.RangeMarker;
 import consulo.document.util.TextRange;
 import consulo.externalService.statistic.FeatureUsageTracker;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.completion.lookup.LookupManager;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.inject.EditorWindow;
@@ -1344,7 +1345,7 @@ public abstract class IntroduceVariableBase extends IntroduceHandlerBase {
 
     public static boolean createFinals(Project project) {
         Boolean createFinals = JavaRefactoringSettings.getInstance().INTRODUCE_LOCAL_CREATE_FINALS;
-        return createFinals == null ? CodeStyleSettingsManager.getSettings(project).GENERATE_FINAL_LOCALS : createFinals;
+        return createFinals == null ? JavaCodeStyle.of(CodeStyle.getSettings(project)).get(JavaCodeStyle.GENERATE_FINAL_LOCALS) : createFinals;
     }
 
     @RequiredUIAccess

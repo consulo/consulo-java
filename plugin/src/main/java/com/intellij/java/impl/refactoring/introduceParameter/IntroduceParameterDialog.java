@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.introduceParameter;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.IntroduceParameterRefactoring;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
@@ -31,7 +32,7 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.configurable.ConfigurationException;
 import consulo.disposer.Disposable;
 import consulo.java.localize.JavaRefactoringLocalize;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.ui.RefactoringDialogDescriptor;
 import consulo.project.Project;
@@ -253,7 +254,7 @@ public class IntroduceParameterDialog extends RefactoringDialogDescriptor {
         Boolean settingsFinals = settings.INTRODUCE_PARAMETER_CREATE_FINALS;
         CheckBox declareFinal = CheckBox.create(
             RefactoringLocalize.declareFinal(),
-            settingsFinals == null ? CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS : settingsFinals
+            settingsFinals == null ? JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS) : settingsFinals
         );
         myCbDeclareFinal = declareFinal;
         options.add(declareFinal);

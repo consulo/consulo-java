@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.psi.impl.source.codeStyle.javadoc;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -43,14 +44,14 @@ public class JDMethodComment extends JDParamListOwnerComment
 
 		if(myReturnTag != null)
 		{
-			if(myFormatter.getSettings().JD_KEEP_EMPTY_RETURN || !myReturnTag.trim().isEmpty())
+			if(myFormatter.getSettings().get(JavaCodeStyle.JD_KEEP_EMPTY_RETURN) || !myReturnTag.trim().isEmpty())
 			{
 				JDTag tag = JDTag.RETURN;
 				sb.append(myFormatter.getParser().formatJDTagDescription(myReturnTag,
 						prefix + tag.getWithEndWhitespace(),
 						prefix + javadocContinuationIndent()));
 
-				if(myFormatter.getSettings().JD_ADD_BLANK_AFTER_RETURN)
+				if(myFormatter.getSettings().get(JavaCodeStyle.JD_ADD_BLANK_AFTER_RETURN))
 				{
 					sb.append(prefix);
 					sb.append('\n');
@@ -60,11 +61,11 @@ public class JDMethodComment extends JDParamListOwnerComment
 
 		if(myThrowsList != null)
 		{
-			JDTag tag = myFormatter.getSettings().JD_USE_THROWS_NOT_EXCEPTION ? JDTag.THROWS : JDTag.EXCEPTION;
+			JDTag tag = myFormatter.getSettings().get(JavaCodeStyle.JD_USE_THROWS_NOT_EXCEPTION) ? JDTag.THROWS : JDTag.EXCEPTION;
 			generateList(prefix, sb, myThrowsList, tag.getWithEndWhitespace(),
-					myFormatter.getSettings().JD_ALIGN_EXCEPTION_COMMENTS,
-					myFormatter.getSettings().JD_KEEP_EMPTY_EXCEPTION,
-					myFormatter.getSettings().JD_PARAM_DESCRIPTION_ON_NEW_LINE
+					myFormatter.getSettings().get(JavaCodeStyle.JD_ALIGN_EXCEPTION_COMMENTS),
+					myFormatter.getSettings().get(JavaCodeStyle.JD_KEEP_EMPTY_EXCEPTION),
+					myFormatter.getSettings().get(JavaCodeStyle.JD_PARAM_DESCRIPTION_ON_NEW_LINE)
 			);
 		}
 	}

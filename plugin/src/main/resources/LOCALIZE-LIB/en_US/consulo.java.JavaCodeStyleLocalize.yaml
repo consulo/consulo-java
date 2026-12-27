@@ -1,0 +1,230 @@
+action.add.blank.line:
+    text: Add Blank Line
+class.names.always:
+    text: Always
+class.names.if.not.imported:
+    text: If not already imported
+class.names.never:
+    text: 'Never, use short names and add imports'
+imports.all.other:
+    text: all other imports
+imports.all.other.static:
+    text: all other static imports
+imports.blank.line:
+    text: '<blank line>'
+imports.with.subpackages:
+    text: '{0} (with subpackages)'
+javadoc.formatting.is.disabled:
+    text: Javadoc formatting is disabled
+label.package:
+    text: 'Package, for example java.util.* or java.util.** with its subpackages, $ in front for static imports:'
+option.align.consecutive.assignments:
+    text: Align assignments in columns
+option.align.multiline.annotation.parameters:
+    text: Align when multiline
+option.align.multiline.deconstruction.list.components:
+    text: Align when multiline
+option.align.multiline.records:
+    text: Align when multiline
+option.align.multiline.text.blocks:
+    text: Align when multiline
+option.align.types.in.multi.catch:
+    text: Align when multiline
+option.annotation.parameter.wrap:
+    text: Annotation parameters
+option.blank.lines.around.initializer:
+    text: Around initializer
+option.builder.methods:
+    text: Builder methods
+option.class.count.to.use.import.on.demand:
+    text: 'Class count to use import with ''*'''
+option.class.names.in.javadoc:
+    text: Fully qualified class names in Javadoc
+option.deconstruction.list.wrap:
+    text: Deconstruction patterns
+option.do.not.import.inner:
+    text: Except inner classes
+option.do.not.wrap.after.single.annotation:
+    text: Do not wrap after single annotation
+option.do.not.wrap.after.single.annotation.in.parameter:
+    text: Do not wrap after single annotation
+option.enable.javadoc.formatting:
+    text: Enable Javadoc formatting
+option.enum.field.annotation.wrap:
+    text: Enum field annotations
+option.field.name.prefix:
+    text: Field prefix
+option.field.name.suffix:
+    text: Field suffix
+option.generate.final.locals:
+    text: Make generated local variables final
+option.generate.final.parameters:
+    text: Make generated parameters final
+option.import.layout.table:
+    text: Import layout
+option.insert.inner.class.imports:
+    text: Insert imports for inner classes
+option.insert.override.annotation:
+    text: 'Insert @Override annotation'
+option.jd.add.blank.after.description:
+    text: After description
+option.jd.add.blank.after.parm.comments:
+    text: After parameter descriptions
+option.jd.add.blank.after.return:
+    text: After return tag
+option.jd.align.exception.comments:
+    text: Align thrown exception descriptions
+option.jd.align.param.comments:
+    text: Align parameter descriptions
+option.jd.do.not.wrap.one.line.comments:
+    text: Do not wrap one line comments
+option.jd.indent.on.continuation:
+    text: Indent continuation lines
+option.jd.keep.empty.exception:
+    text: 'Keep empty @throws tags'
+option.jd.keep.empty.lines:
+    text: Keep empty lines
+option.jd.keep.empty.parameter:
+    text: 'Keep empty @param tags'
+option.jd.keep.empty.return:
+    text: 'Keep empty @return tags'
+option.jd.keep.invalid.tags:
+    text: Keep invalid tags
+option.jd.leading.asterisks.are.enabled:
+    text: Enable leading asterisks
+option.jd.p.at.empty.lines:
+    text: 'Generate "<p>" on empty lines'
+option.jd.param.description.on.new.line:
+    text: Parameter descriptions on new line
+option.jd.preserve.line.feeds:
+    text: Preserve line feeds
+option.jd.use.throws.not.exception:
+    text: 'Use @throws rather than @exception'
+option.keep.blank.lines.between.package.declaration.and.header:
+    text: Between header and package
+option.keep.builder.methods.indents:
+    text: Keep builder methods indents
+option.layout.static.imports.separately:
+    text: Layout static imports separately
+option.local.variable.name.prefix:
+    text: Local variable prefix
+option.local.variable.name.suffix:
+    text: Local variable suffix
+option.multi.catch.types.wrap:
+    text: Types in multi-catch
+option.names.count.to.use.import.on.demand:
+    text: 'Names count to use static import with ''*'''
+option.new.line.after.lparen.in.annotation:
+    text: 'New line after ''('''
+option.new.line.after.lparen.in.deconstruction.pattern:
+    text: 'New line after ''('''
+option.new.line.after.lparen.in.record.header:
+    text: 'New line after ''('''
+option.new.line.when.body.is.presented:
+    text: New line when body is present
+option.packages.to.use.import.on.demand:
+    text: 'Packages to use import with ''*'''
+option.parameter.name.prefix:
+    text: Parameter prefix
+option.parameter.name.suffix:
+    text: Parameter suffix
+option.prefer.longer.names:
+    text: Prefer longer names
+option.record.components.wrap:
+    text: Record components
+option.repeat.annotations:
+    text: Annotations to copy
+option.repeat.synchronized:
+    text: Repeat synchronized modifier
+option.replace.instanceof.and.cast:
+    text: 'Use Class::isInstance and Class::cast when possible'
+option.replace.null.check:
+    text: 'Replace null check with Objects::nonNull or Objects::isNull'
+option.rparen.on.new.line.in.annotation:
+    text: 'Place '')'' on new line'
+option.rparen.on.new.line.in.deconstruction.pattern:
+    text: 'Place '')'' on new line'
+option.rparen.on.new.line.in.record.header:
+    text: 'Place '')'' on new line'
+option.space.after.closing.angle.bracket.in.type.argument:
+    text: After closing angle bracket
+option.space.around.annotation.eq:
+    text: 'Annotation ''='''
+option.space.around.type.bounds.in.type.parameters:
+    text: Around type bounds
+option.space.before.colon.in.foreach:
+    text: Before colon in foreach
+option.space.before.deconstruction.list:
+    text: Deconstruction list
+option.space.before.opening.angle.bracket.in.type.parameter:
+    text: Before opening angle bracket
+option.space.inside.one.line.enum.braces:
+    text: Inside one line enum braces
+option.space.within.deconstruction.list:
+    text: Deconstruction list
+option.space.within.record.header:
+    text: Record header
+option.spaces.within.angle.brackets:
+    text: Angle brackets
+option.static.field.name.prefix:
+    text: Static field prefix
+option.static.field.name.suffix:
+    text: Static field suffix
+option.subclass.name.prefix:
+    text: Subclass prefix
+option.subclass.name.suffix:
+    text: Subclass suffix
+option.switch.expressions.wrap:
+    text: Switch expressions
+option.test.name.prefix:
+    text: Test class prefix
+option.test.name.suffix:
+    text: Test class suffix
+option.use.external.annotations:
+    text: Use external annotations
+option.use.fq.class.names:
+    text: Use fully qualified class names
+option.use.single.class.imports:
+    text: Use single class import
+option.wrap.semicolon.after.call.chain:
+    text: 'Place '';'' on new line'
+page.imports:
+    text: Imports
+page.javadoc:
+    text: JavaDoc
+section.annotation.parameters:
+    text: Annotation parameters
+section.deconstruction:
+    text: Deconstruction patterns
+section.enum.field.annotations:
+    text: Enum field annotations
+section.final:
+    text: Final modifier
+section.generated:
+    text: Generated code
+section.javadoc.alignment:
+    text: Alignment
+section.javadoc.blank.lines:
+    text: Blank lines
+section.javadoc.invalid.tags:
+    text: Invalid tags
+section.javadoc.other:
+    text: Other
+section.lambda:
+    text: Lambda body
+section.multi.catch:
+    text: Types in multi-catch
+section.naming:
+    text: Naming
+section.record.header:
+    text: Record components
+section.switch.expressions:
+    text: Switch expressions
+section.text.blocks:
+    text: Text blocks
+section.type.arguments:
+    text: Type arguments
+section.type.parameters:
+    text: Type parameters
+title.package:
+    text: Package

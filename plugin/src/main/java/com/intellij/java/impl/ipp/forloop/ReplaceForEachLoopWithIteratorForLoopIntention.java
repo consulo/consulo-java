@@ -17,13 +17,13 @@ package com.intellij.java.impl.ipp.forloop;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
@@ -79,8 +79,8 @@ public class ReplaceForEachLoopWithIteratorForLoopIntention extends Intention {
         String iterator = codeStyleManager.suggestUniqueVariableName("iterator", statement, true);
         newStatement.append(iterator).append("=").append(iteratorCall.getText()).append(';');
         newStatement.append(iterator).append(".hasNext();) {");
-        JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-        if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+        CodeStyleValues codeStyleSettings = JavaCodeStyle.of(statement);
+        if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
             newStatement.append("final ");
         }
         PsiParameter iterationParameter = statement.getIterationParameter();

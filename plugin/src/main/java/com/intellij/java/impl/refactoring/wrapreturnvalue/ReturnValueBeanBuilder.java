@@ -15,11 +15,12 @@
  */
 package com.intellij.java.impl.refactoring.wrapreturnvalue;
 
+import consulo.language.codeStyle.CodeStyle;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.PsiTypeParameter;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 
@@ -108,7 +109,7 @@ class ReturnValueBeanBuilder {
         String name = "value";
         String parameterName =
                 JavaCodeStyleManager.getInstance(myProject).propertyNameToVariableName(name, VariableKind.PARAMETER);
-        out.append(CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS ? "final " : "");
+        out.append(JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS) ? "final " : "");
         out.append(typeText + ' ' + parameterName);
         out.append(")\n");
         out.append("\t{\n");

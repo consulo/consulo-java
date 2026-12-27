@@ -17,7 +17,7 @@ package com.intellij.java.impl.ig.style;
 
 import com.intellij.java.impl.ig.psiutils.HighlightUtils;
 import com.intellij.java.impl.ig.psiutils.ImportUtils;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.siyeh.ig.BaseInspection;
@@ -26,7 +26,7 @@ import com.siyeh.ig.InspectionGadgetsFix;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.deadCodeNotWorking.impl.SingleCheckboxOptionsPanel;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -207,8 +207,8 @@ public class UnnecessaryFullyQualifiedNameInspection extends BaseInspection {
       }
       List<PsiJavaCodeReferenceElement> references = new ArrayList(2);
       references.add(reference);
-      JavaCodeStyleSettings styleSettings = CodeStyleSettingsManager.getSettings(reference.getProject()).getCustomSettings(JavaCodeStyleSettings.class);
-      if (styleSettings.INSERT_INNER_CLASS_IMPORTS) {
+      CodeStyleValues styleSettings = JavaCodeStyle.of(reference);
+      if (styleSettings.get(JavaCodeStyle.INSERT_INNER_CLASS_IMPORTS)) {
         collectInnerClassNames(reference, references);
       }
       Collections.reverse(references);

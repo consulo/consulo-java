@@ -15,11 +15,11 @@
  */
 package com.intellij.java.impl.ipp.fqnames;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.project.Project;
 import consulo.language.psi.*;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.ipp.psiutils.ImportUtils;
@@ -52,8 +52,8 @@ class FullyQualifiedNamePredicate implements PsiElementPredicate {
         return false;
       }
       Project project = element.getProject();
-      JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-      if (!codeStyleSettings.INSERT_INNER_CLASS_IMPORTS) {
+      CodeStyleValues codeStyleSettings = JavaCodeStyle.of(element);
+      if (!codeStyleSettings.get(JavaCodeStyle.INSERT_INNER_CLASS_IMPORTS)) {
         return false;
       }
     }

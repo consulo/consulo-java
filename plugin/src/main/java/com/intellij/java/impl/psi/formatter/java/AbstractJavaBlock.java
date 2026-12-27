@@ -1,7 +1,7 @@
 // Copyright 2000-2023 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.formatter.java.wrap.ReservedWrapsProvider;
 import com.intellij.java.impl.psi.impl.source.codeStyle.ShiftIndentInsideHelper;
 import com.intellij.java.language.impl.psi.impl.source.tree.ChildRole;
@@ -14,6 +14,7 @@ import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.ast.TokenType;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.ast.CompositeElement;
 import consulo.language.impl.ast.LeafElement;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
@@ -39,7 +40,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
   private static final Logger LOG = Logger.getInstance(AbstractJavaBlock.class);
 
   protected final CommonCodeStyleSettings mySettings;
-  protected final JavaCodeStyleSettings myJavaSettings;
+  protected final CodeStyleValues myJavaSettings;
   protected final CommonCodeStyleSettings.IndentOptions myIndentSettings;
   private final Indent myIndent;
   protected Indent myChildIndent;
@@ -68,7 +69,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
     }
 
     @Override
-    public JavaCodeStyleSettings getJavaSettings() {
+    public CodeStyleValues getJavaSettings() {
       return myJavaSettings;
     }
 
@@ -83,7 +84,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
                               Alignment alignment,
                               Indent indent,
                               CommonCodeStyleSettings settings,
-                              JavaCodeStyleSettings javaSettings,
+                              CodeStyleValues javaSettings,
                               FormattingMode formattingMode) {
     this(node, wrap, indent, settings, javaSettings, AlignmentStrategy.wrap(alignment), formattingMode);
   }
@@ -93,14 +94,14 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
                               AlignmentStrategy alignmentStrategy,
                               Indent indent,
                               CommonCodeStyleSettings settings,
-                              JavaCodeStyleSettings javaSettings,
+                              CodeStyleValues javaSettings,
                               FormattingMode formattingMode) {
     this(node, wrap, indent, settings, javaSettings, alignmentStrategy, formattingMode);
   }
 
   private AbstractJavaBlock(ASTNode ignored,
                             CommonCodeStyleSettings commonSettings,
-                            JavaCodeStyleSettings javaSettings,
+                            CodeStyleValues javaSettings,
                             FormattingMode formattingMode) {
     super(ignored, null, null);
     mySettings = commonSettings;
@@ -115,7 +116,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
                               Wrap wrap,
                               Indent indent,
                               CommonCodeStyleSettings settings,
-                              JavaCodeStyleSettings javaSettings,
+                              CodeStyleValues javaSettings,
                               AlignmentStrategy alignmentStrategy,
                               FormattingMode formattingMode) {
     super(node, wrap, createBlockAlignment(alignmentStrategy, node));
@@ -139,7 +140,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
 
   public Block createJavaBlock(ASTNode child,
                                CommonCodeStyleSettings settings,
-                               JavaCodeStyleSettings javaSettings,
+                               CodeStyleValues javaSettings,
                                @Nullable Indent indent,
                                @Nullable Wrap wrap,
                                Alignment alignment,
@@ -149,7 +150,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
 
   public Block createJavaBlock(ASTNode child,
                                CommonCodeStyleSettings settings,
-                               JavaCodeStyleSettings javaSettings,
+                               CodeStyleValues javaSettings,
                                Indent indent,
                                @Nullable Wrap wrap,
                                AlignmentStrategy alignmentStrategy,
@@ -159,7 +160,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
 
   private Block createJavaBlock(ASTNode child,
                                 CommonCodeStyleSettings settings,
-                                JavaCodeStyleSettings javaSettings,
+                                CodeStyleValues javaSettings,
                                 @Nullable Indent indent,
                                 Wrap wrap,
                                 AlignmentStrategy alignmentStrategy,
@@ -232,7 +233,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
 
   public static Block newJavaBlock(ASTNode child,
                                    CommonCodeStyleSettings settings,
-                                   JavaCodeStyleSettings javaSettings,
+                                   CodeStyleValues javaSettings,
                                    FormattingMode formattingMode) {
     Indent indent = getDefaultSubtreeIndent(child, settings);
     return newJavaBlock(child, settings, javaSettings, indent, null, AlignmentStrategy.getNullStrategy(), formattingMode);
@@ -240,7 +241,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
 
   public static Block newJavaBlock(ASTNode child,
                                    CommonCodeStyleSettings settings,
-                                   JavaCodeStyleSettings javaSettings,
+                                   CodeStyleValues javaSettings,
                                    @Nullable Indent indent,
                                    @Nullable Wrap wrap,
                                    AlignmentStrategy strategy,
@@ -451,10 +452,10 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
       return createAlignment(mySettings.ALIGN_MULTILINE_BINARY_OPERATION, defaultAlignment);
     }
     if (JavaFormatterUtil.isTopLevelTypeInCatchSection(nodeType, myNode)) {
-      return createAlignment(myJavaSettings.ALIGN_TYPES_IN_MULTI_CATCH, null);
+      return createAlignment(myJavaSettings.get(JavaCodeStyle.ALIGN_TYPES_IN_MULTI_CATCH), null);
     }
     if (isTextBlock(myNode.getPsi())) {
-      return createAlignment(myJavaSettings.ALIGN_MULTILINE_TEXT_BLOCKS, null);
+      return createAlignment(myJavaSettings.get(JavaCodeStyle.ALIGN_MULTILINE_TEXT_BLOCKS), null);
     }
     return null;
   }
@@ -572,14 +573,14 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
         child = processParenthesisBlock(result, child, wrapStrategy, mySettings.ALIGN_MULTILINE_PARAMETERS);
       }
       else if (childType == JavaTokenType.LPARENTH && nodeType == JavaElementType.RECORD_HEADER) {
-        Wrap wrap = Wrap.createWrap(getWrapType(myJavaSettings.RECORD_COMPONENTS_WRAP), false);
+        Wrap wrap = Wrap.createWrap(myJavaSettings.get(JavaCodeStyle.RECORD_COMPONENTS_WRAP), false);
         WrappingStrategy wrapStrategy = WrappingStrategy.createDoNotWrapCommaStrategy(wrap);
-        child = processParenthesisBlock(result, child, wrapStrategy, myJavaSettings.ALIGN_MULTILINE_RECORDS);
+        child = processParenthesisBlock(result, child, wrapStrategy, myJavaSettings.get(JavaCodeStyle.ALIGN_MULTILINE_RECORDS));
       }
       else if (childType == JavaTokenType.LPARENTH && nodeType == JavaElementType.DECONSTRUCTION_LIST) {
-        Wrap wrap = Wrap.createWrap(getWrapType(myJavaSettings.DECONSTRUCTION_LIST_WRAP), false);
+        Wrap wrap = Wrap.createWrap(myJavaSettings.get(JavaCodeStyle.DECONSTRUCTION_LIST_WRAP), false);
         WrappingStrategy wrapStrategy = WrappingStrategy.createDoNotWrapCommaStrategy(wrap);
-        child = processParenthesisBlock(result, child, wrapStrategy, myJavaSettings.ALIGN_MULTILINE_DECONSTRUCTION_LIST_COMPONENTS);
+        child = processParenthesisBlock(result, child, wrapStrategy, myJavaSettings.get(JavaCodeStyle.ALIGN_MULTILINE_DECONSTRUCTION_LIST_COMPONENTS));
       }
       else if (childType == JavaTokenType.LPARENTH && nodeType == JavaElementType.RESOURCE_LIST) {
         Wrap wrap = Wrap.createWrap(getWrapType(mySettings.RESOURCE_LIST_WRAP), false);
@@ -616,7 +617,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
       else if (childType == JavaElementType.LOCAL_VARIABLE ||
         childType == JavaElementType.DECLARATION_STATEMENT
           && (nodeType == JavaElementType.METHOD || nodeType == JavaElementType.CODE_BLOCK) ||
-        myJavaSettings.ALIGN_CONSECUTIVE_ASSIGNMENTS && childType == JavaElementType.EXPRESSION_STATEMENT) {
+        myJavaSettings.get(JavaCodeStyle.ALIGN_CONSECUTIVE_ASSIGNMENTS) && childType == JavaElementType.EXPRESSION_STATEMENT) {
         result.add(new SimpleJavaBlock(child, defaultWrap, alignmentStrategy, childIndent, mySettings, myJavaSettings, myFormattingMode));
       }
       else if (childType == JavaElementType.METHOD) {
@@ -625,7 +626,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
         result.add(block);
       }
       else if (nodeType == JavaElementType.CASE_LABEL_ELEMENT_LIST) {
-        Wrap wrap = Wrap.createWrap(getWrapType(myJavaSettings.SWITCH_EXPRESSIONS_WRAP), false);
+        Wrap wrap = Wrap.createWrap(myJavaSettings.get(JavaCodeStyle.SWITCH_EXPRESSIONS_WRAP), false);
         WrappingStrategy wrapStrategy = WrappingStrategy.createDoNotWrapCommaStrategy(wrap);
         child = processSwitchExpression(result, child, wrapStrategy);
       }
@@ -646,7 +647,7 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
         if ((myAlignmentStrategy.getAlignment(nodeType, childType) != null &&
           (nodeType == JavaElementType.IMPLEMENTS_LIST || nodeType == JavaElementType.CLASS))
           // required to pass the same alignment strategy for consequent assignment expressions
-          || (myJavaSettings.ALIGN_CONSECUTIVE_ASSIGNMENTS && ((nodeType == JavaElementType.EXPRESSION_STATEMENT
+          || (myJavaSettings.get(JavaCodeStyle.ALIGN_CONSECUTIVE_ASSIGNMENTS) && ((nodeType == JavaElementType.EXPRESSION_STATEMENT
           && childType == JavaElementType.ASSIGNMENT_EXPRESSION) || nodeType == JavaElementType.ASSIGNMENT_EXPRESSION))) {
           alignmentStrategyToUse = myAlignmentStrategy;
         }
@@ -1337,12 +1338,12 @@ public abstract class AbstractJavaBlock extends AbstractBlock implements JavaBlo
     ASTNode parent = myNode.getTreeParent();
     IElementType parentType = parent != null ? parent.getElementType() : null;
     if (parentType == JavaElementType.METHOD || myNode instanceof PsiCodeBlock) {
-      if (mySettings.ALIGN_CONSECUTIVE_VARIABLE_DECLARATIONS || myJavaSettings.ALIGN_CONSECUTIVE_ASSIGNMENTS) {
+      if (mySettings.ALIGN_CONSECUTIVE_VARIABLE_DECLARATIONS || myJavaSettings.get(JavaCodeStyle.ALIGN_CONSECUTIVE_ASSIGNMENTS)) {
         List<CompositeAligner.AlignerConfiguration> configuration = new SmartList<>();
         if (mySettings.ALIGN_CONSECUTIVE_VARIABLE_DECLARATIONS) {
           configuration.add(SubsequentVariablesAlignerConfigurations.subsequentVariableAligner);
         }
-        if (myJavaSettings.ALIGN_CONSECUTIVE_ASSIGNMENTS) {
+        if (myJavaSettings.get(JavaCodeStyle.ALIGN_CONSECUTIVE_ASSIGNMENTS)) {
           configuration.add(SubsequentVariablesAlignerConfigurations.subsequentAssignmentAligner);
         }
         return new CompositeAligner(configuration);

@@ -31,18 +31,18 @@ import consulo.codeEditor.LogicalPosition;
 import consulo.project.Project;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.JavaDocTokenType;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.language.psi.javadoc.PsiDocTag;
 import com.intellij.java.language.psi.javadoc.PsiDocTagValue;
 import com.intellij.java.language.psi.javadoc.PsiDocToken;
 import consulo.language.ast.IElementType;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.psi.util.PsiTreeUtil;
 
 /**
@@ -120,10 +120,10 @@ public class JavadocHelper
 			}
 		}
 
-		CodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getInstance(psiFile.getProject()).getCurrentSettings();
+		CodeStyleSettings codeStyleSettings = CodeStyle.getSettings(psiFile);
 		int indentSize = codeStyleSettings.getIndentSize(psiFile.getFileType());
 		int column;
-		if(codeStyleSettings.getCustomSettings(JavaCodeStyleSettings.class).JD_ALIGN_PARAM_COMMENTS)
+		if(JavaCodeStyle.of(codeStyleSettings).get(JavaCodeStyle.JD_ALIGN_PARAM_COMMENTS))
 		{
 			column = Math.max(descriptionStartColumn, parameterNameEndColumn);
 			if(column <= parameterNameEndColumn)

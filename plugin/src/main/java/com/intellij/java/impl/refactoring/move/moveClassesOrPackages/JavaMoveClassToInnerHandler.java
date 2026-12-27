@@ -15,14 +15,15 @@
  */
 package com.intellij.java.impl.refactoring.move.moveClassesOrPackages;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.impl.codeInsight.ChangeContextUtil;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.language.psi.*;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -59,7 +60,7 @@ public class JavaMoveClassToInnerHandler implements MoveClassToInnerHandler {
   @Override
   public List<PsiElement> filterImports(List<UsageInfo> usageInfos, Project project) {
     List<PsiElement> importStatements = new ArrayList<PsiElement>();
-    if (!CodeStyleSettingsManager.getSettings(project).INSERT_INNER_CLASS_IMPORTS) {
+    if (!JavaCodeStyle.of(CodeStyle.getSettings(project)).get(JavaCodeStyle.INSERT_INNER_CLASS_IMPORTS)) {
       filterUsagesInImportStatements(usageInfos, importStatements);
     }
     else {

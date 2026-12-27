@@ -90,6 +90,13 @@
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- templates of the generated methods -->
+        <dependency>
+            <groupId>org.apache.velocity</groupId>
+            <artifactId>velocity-engine-core</artifactId>
+            <version>2.2</version>
+            <scope>test</scope>
+        </dependency>
         <!-- consulo-it needs it at test scope only, so it is not inherited -->
         <dependency>
             <groupId>consulo</groupId>

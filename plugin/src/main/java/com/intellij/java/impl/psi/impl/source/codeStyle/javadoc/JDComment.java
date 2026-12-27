@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.psi.impl.source.codeStyle.javadoc;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.impl.JavaFileType;
 import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
@@ -63,7 +64,7 @@ public class JDComment
 
 	protected String javadocContinuationIndent()
 	{
-		if(!myFormatter.getSettings().JD_INDENT_ON_CONTINUATION)
+		if(!myFormatter.getSettings().get(JavaCodeStyle.JD_INDENT_ON_CONTINUATION))
 		{
 			return "";
 		}
@@ -72,7 +73,7 @@ public class JDComment
 
 	protected String continuationIndent()
 	{
-		CodeStyleSettings settings = myFormatter.getSettings().getContainer();
+		CodeStyleSettings settings = myFormatter.getSettings().getSettings();
 		CommonCodeStyleSettings.IndentOptions indentOptions = settings.getIndentOptions(JavaFileType.INSTANCE);
 		return new IndentInfo(0, indentOptions.CONTINUATION_INDENT_SIZE, 0).generateNewWhiteSpace(indentOptions);
 	}
@@ -82,7 +83,7 @@ public class JDComment
 	{
 		String prefix;
 
-		if(myFormatter.getSettings().JD_LEADING_ASTERISKS_ARE_ENABLED)
+		if(myFormatter.getSettings().get(JavaCodeStyle.JD_LEADING_ASTERISKS_ARE_ENABLED))
 		{
 			prefix = indent + " * ";
 		}
@@ -97,7 +98,7 @@ public class JDComment
 		{
 			sb.append(myFormatter.getParser().formatJDTagDescription(myDescription, prefix));
 
-			if(myFormatter.getSettings().JD_ADD_BLANK_AFTER_DESCRIPTION)
+			if(myFormatter.getSettings().get(JavaCodeStyle.JD_ADD_BLANK_AFTER_DESCRIPTION))
 			{
 				sb.append(prefix);
 				sb.append('\n');
@@ -108,7 +109,7 @@ public class JDComment
 
 		String continuationPrefix = prefix + javadocContinuationIndent();
 
-		if(!isNull(myUnknownList) && myFormatter.getSettings().JD_KEEP_INVALID_TAGS)
+		if(!isNull(myUnknownList) && myFormatter.getSettings().get(JavaCodeStyle.JD_KEEP_INVALID_TAGS))
 		{
 			for(String aUnknownList : myUnknownList)
 			{
@@ -160,8 +161,8 @@ public class JDComment
 			sb.append('\n').append('*').append('\n');
 		}
 
-		if(myMultiLineComment && myFormatter.getSettings().JD_DO_NOT_WRAP_ONE_LINE_COMMENTS
-				|| !myFormatter.getSettings().JD_DO_NOT_WRAP_ONE_LINE_COMMENTS
+		if(myMultiLineComment && myFormatter.getSettings().get(JavaCodeStyle.JD_DO_NOT_WRAP_ONE_LINE_COMMENTS)
+				|| !myFormatter.getSettings().get(JavaCodeStyle.JD_DO_NOT_WRAP_ONE_LINE_COMMENTS)
 				|| sb.indexOf("\n") != sb.length() - 1) // If comment has become multiline after formatting - it must be shown as multiline.
 		// Last symbol is always '\n', so we need to check if there is one more LF symbol before it.
 		{

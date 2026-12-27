@@ -1,8 +1,8 @@
 // Copyright 2000-2026 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.refactoring.introduceparameterobject;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.PsiKeyword;
-import consulo.language.codeStyle.CodeStyle;
 import com.intellij.java.impl.codeInsight.generation.GenerateMembersUtil;
 
 import consulo.util.lang.StringUtil;
@@ -20,9 +20,7 @@ import com.intellij.java.language.psi.PsiParameter;
 import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.PsiTypeParameter;
 import com.intellij.java.language.psi.PsiVariable;
-import consulo.language.codeStyle.CodeStyleSettings;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -139,8 +137,7 @@ class ParameterObjectBuilder {
       first = false;
       final PsiParameter parameter = field.parameter();
       outputAnnotationString(parameter, out);
-      CodeStyleSettings settings = CodeStyle.getSettings(myContext.getContainingFile());
-      if (settings.getCustomSettings(JavaCodeStyleSettings.class).GENERATE_FINAL_PARAMETERS) {
+      if (JavaCodeStyle.of(myContext).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS)) {
         out.append(" final ");
       }
       final PsiType type = field.type();

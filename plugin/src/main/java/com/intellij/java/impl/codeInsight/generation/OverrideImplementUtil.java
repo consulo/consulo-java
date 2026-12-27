@@ -15,10 +15,12 @@
  */
 package com.intellij.java.impl.codeInsight.generation;
 
+import consulo.language.codeStyle.CodeStyle;
 import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.impl.codeInsight.MethodImplementor;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.impl.codeInsight.generation.OverrideImplementExploreUtil;
@@ -105,13 +107,13 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
             method,
             substitutor,
             toCopyJavaDoc,
-            CodeStyleSettingsManager.getSettings(aClass.getProject()).INSERT_OVERRIDE_ANNOTATION
+            JavaCodeStyle.of(CodeStyle.getSettings(aClass.getProject())).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION)
         );
     }
 
     @RequiredReadAction
     public static boolean isInsertOverride(PsiMethod superMethod, PsiClass targetClass) {
-        return CodeStyleSettingsManager.getSettings(targetClass.getProject()).INSERT_OVERRIDE_ANNOTATION
+        return JavaCodeStyle.of(CodeStyle.getSettings(targetClass.getProject())).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION)
             && canInsertOverride(superMethod, targetClass);
     }
 
@@ -224,7 +226,7 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
 
         annotateOnOverrideImplement(result, aClass, method, insertOverrideIfPossible);
 
-        if (CodeStyleSettingsManager.getSettings(aClass.getProject()).REPEAT_SYNCHRONIZED
+        if (JavaCodeStyle.of(CodeStyle.getSettings(aClass.getProject())).get(JavaCodeStyle.REPEAT_SYNCHRONIZED)
             && method.hasModifierProperty(PsiModifier.SYNCHRONIZED)) {
             result.getModifierList().setModifierProperty(PsiModifier.SYNCHRONIZED, true);
         }
@@ -265,7 +267,7 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
             method,
             targetClass,
             overridden,
-            CodeStyleSettingsManager.getSettings(method.getProject()).INSERT_OVERRIDE_ANNOTATION
+            JavaCodeStyle.of(CodeStyle.getSettings(method.getProject())).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION)
         );
     }
 
@@ -744,7 +746,7 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
         Collection<PsiMethodMember> members,
         boolean copyJavadoc
     ) {
-        boolean insert = CodeStyleSettingsManager.getSettings(aClass.getProject()).INSERT_OVERRIDE_ANNOTATION;
+        boolean insert = JavaCodeStyle.of(CodeStyle.getSettings(aClass.getProject())).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION);
         overrideOrImplementMethodsInRightPlace(editor1, aClass, members, copyJavadoc, insert);
     }
 
@@ -754,7 +756,7 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
         Collection<CandidateInfo> candidatesToImplement,
         boolean copyJavadoc
     ) throws IncorrectOperationException {
-        boolean insert = CodeStyleSettingsManager.getSettings(aClass.getProject()).INSERT_OVERRIDE_ANNOTATION;
+        boolean insert = JavaCodeStyle.of(CodeStyle.getSettings(aClass.getProject())).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION);
         return overrideOrImplementMethodCandidates(aClass, candidatesToImplement, copyJavadoc, insert);
     }
 }

@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaHighlightUtil;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.*;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.dataFlow.value.DfaValue;
 import com.intellij.java.analysis.impl.refactoring.extractMethod.ExtractMethodUtil;
 import com.intellij.java.analysis.impl.refactoring.extractMethod.InputVariables;
@@ -29,6 +30,7 @@ import com.intellij.java.analysis.impl.refactoring.util.duplicates.Match;
 import com.intellij.java.analysis.impl.refactoring.util.duplicates.VariableReturnValue;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.AnonymousTargetClassPreselectionUtil;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.JavaCodeStyleManagerImpl;
 import com.intellij.java.impl.refactoring.HelpID;
 import com.intellij.java.impl.refactoring.extractMethodObject.ExtractMethodObjectHandler;
@@ -64,7 +66,6 @@ import consulo.dataContext.DataManager;
 import consulo.document.util.TextRange;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.highlight.HighlightManager;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
@@ -1281,7 +1282,7 @@ public class ExtractMethodProcessor implements MatchProvider {
         exc[0] = null;
         final PsiParameter[] parameters = method.getParameterList().getParameters();
         if (parameters.length > 0) {
-            if (CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS) {
+            if (JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS)) {
                 method.accept(new JavaRecursiveElementVisitor() {
                     @Override
                     @RequiredReadAction
@@ -1473,7 +1474,7 @@ public class ExtractMethodProcessor implements MatchProvider {
         PsiCodeBlock body = newMethod.getBody();
         LOG.assertTrue(body != null);
 
-        boolean isFinal = CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS;
+        boolean isFinal = JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS);
         PsiParameterList list = newMethod.getParameterList();
         for (VariableData data : myVariableDatum) {
             if (data.passAsParameter) {

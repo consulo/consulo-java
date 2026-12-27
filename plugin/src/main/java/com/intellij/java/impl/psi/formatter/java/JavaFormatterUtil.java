@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.formatter.java.wrap.ReservedWrapsProvider;
 import com.intellij.java.language.impl.psi.impl.source.tree.ChildRole;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
@@ -25,6 +25,7 @@ import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.ast.TokenType;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.ast.CompositeElement;
 import consulo.language.psi.PsiErrorElement;
 import consulo.language.psi.PsiWhiteSpace;
@@ -195,7 +196,7 @@ public class JavaFormatterUtil {
   static Wrap arrangeChildWrap(ASTNode child,
                                ASTNode parent,
                                CommonCodeStyleSettings settings,
-                               JavaCodeStyleSettings javaSettings,
+                               CodeStyleValues javaSettings,
                                Wrap suggestedWrap,
                                AbstractJavaBlock reservedWrapsProvider) {
     ASTNode directParent = child.getTreeParent();
@@ -272,15 +273,15 @@ public class JavaFormatterUtil {
       if (prev != null && prev.getElementType() == JavaElementType.MODIFIER_LIST) {
         ASTNode last = prev.getLastChildNode();
         if (last != null && last.getElementType() == JavaElementType.ANNOTATION) {
-          if (javaSettings.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION && isModifierListWithSingleAnnotation(prev, JavaElementType.FIELD) ||
-            javaSettings.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION_IN_PARAMETER && isModifierListWithSingleAnnotation(prev,
+          if (javaSettings.get(JavaCodeStyle.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION) && isModifierListWithSingleAnnotation(prev, JavaElementType.FIELD) ||
+            javaSettings.get(JavaCodeStyle.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION_IN_PARAMETER) && isModifierListWithSingleAnnotation(prev,
                                                                                                                 JavaElementType.PARAMETER) ||
             isAnnotationAfterKeyword(last)
           ) {
             return Wrap.createWrap(WrapType.NONE, false);
           }
           else {
-            return Wrap.createWrap(getWrapType(getAnnotationWrapType(parent, child, settings, javaSettings)), true);
+            return Wrap.createWrap(getAnnotationWrapType(parent, child, settings, javaSettings), true);
           }
         }
       }
@@ -298,7 +299,7 @@ public class JavaFormatterUtil {
           return Wrap.createWrap(WrapType.NONE, false);
         }
 
-        return Wrap.createWrap(getWrapType(getAnnotationWrapType(parent.getTreeParent(), child, settings, javaSettings)), true);
+        return Wrap.createWrap(getAnnotationWrapType(parent.getTreeParent(), child, settings, javaSettings), true);
       }
       else if (childType == JavaTokenType.END_OF_LINE_COMMENT) {
         return Wrap.createWrap(WrapType.NORMAL, true);
@@ -306,10 +307,10 @@ public class JavaFormatterUtil {
 
       ASTNode prev = FormatterUtil.getPreviousNonWhitespaceSibling(child);
       if (prev != null && prev.getElementType() == JavaElementType.ANNOTATION) {
-        if (javaSettings.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION && isModifierListWithSingleAnnotation(parent, JavaElementType.FIELD)) {
+        if (javaSettings.get(JavaCodeStyle.DO_NOT_WRAP_AFTER_SINGLE_ANNOTATION) && isModifierListWithSingleAnnotation(parent, JavaElementType.FIELD)) {
           return Wrap.createWrap(WrapType.NONE, false);
         }
-        Wrap wrap = Wrap.createWrap(getWrapType(getAnnotationWrapType(parent.getTreeParent(), child, settings, javaSettings)), true);
+        Wrap wrap = Wrap.createWrap(getAnnotationWrapType(parent.getTreeParent(), child, settings, javaSettings), true);
         putPreferredWrapInParentBlock(reservedWrapsProvider, wrap);
         return wrap;
       }
@@ -414,19 +415,19 @@ public class JavaFormatterUtil {
     return prev != null && prev.getElementType() != JavaElementType.BLOCK_STATEMENT;
   }
 
-  private static int getAnnotationWrapType(ASTNode parent,
-                                           ASTNode child,
-                                           CommonCodeStyleSettings settings,
-                                           JavaCodeStyleSettings javaSettings) {
+  private static WrapType getAnnotationWrapType(ASTNode parent,
+                                                ASTNode child,
+                                                CommonCodeStyleSettings settings,
+                                                CodeStyleValues javaSettings) {
     IElementType nodeType = parent.getElementType();
 
     if (nodeType == JavaElementType.METHOD) {
-      return settings.METHOD_ANNOTATION_WRAP;
+      return getWrapType(settings.METHOD_ANNOTATION_WRAP);
     }
 
     if (nodeType == JavaElementType.CLASS) {
       if (child.getElementType() == JavaTokenType.END_OF_LINE_COMMENT) {
-        return CommonCodeStyleSettings.DO_NOT_WRAP;
+        return WrapType.NONE;
       }
       // There is a possible case that current document state is invalid from language syntax point of view, e.g. the user starts
       // typing field definition and re-formatting is triggered by 'auto insert javadoc' processing. Example:
@@ -440,35 +441,35 @@ public class JavaFormatterUtil {
           continue;
         }
         if (node instanceof PsiErrorElement) {
-          return settings.FIELD_ANNOTATION_WRAP;
+          return getWrapType(settings.FIELD_ANNOTATION_WRAP);
         }
       }
-      return settings.CLASS_ANNOTATION_WRAP;
+      return getWrapType(settings.CLASS_ANNOTATION_WRAP);
     }
 
     if (nodeType == JavaElementType.FIELD) {
-      return settings.FIELD_ANNOTATION_WRAP;
+      return getWrapType(settings.FIELD_ANNOTATION_WRAP);
     }
 
     if (nodeType == JavaElementType.PARAMETER ||
       nodeType == JavaElementType.RECEIVER_PARAMETER ||
       nodeType == JavaElementType.RESOURCE_VARIABLE) {
-      return settings.PARAMETER_ANNOTATION_WRAP;
+      return getWrapType(settings.PARAMETER_ANNOTATION_WRAP);
     }
 
     if (nodeType == JavaElementType.LOCAL_VARIABLE) {
-      return settings.VARIABLE_ANNOTATION_WRAP;
+      return getWrapType(settings.VARIABLE_ANNOTATION_WRAP);
     }
 
     if (nodeType == JavaElementType.MODULE) {
-      return settings.CLASS_ANNOTATION_WRAP;
+      return getWrapType(settings.CLASS_ANNOTATION_WRAP);
     }
 
     if (nodeType == JavaElementType.ENUM_CONSTANT) {
-      return javaSettings.ENUM_FIELD_ANNOTATION_WRAP;
+      return javaSettings.get(JavaCodeStyle.ENUM_FIELD_ANNOTATION_WRAP);
     }
 
-    return CommonCodeStyleSettings.DO_NOT_WRAP;
+    return WrapType.NONE;
   }
 
   private static void putPreferredWrapInParentBlock(AbstractJavaBlock block, Wrap preferredWrap) {
@@ -523,7 +524,7 @@ public class JavaFormatterUtil {
   @Nullable
   static Wrap createDefaultWrap(ASTBlock block,
                                 CommonCodeStyleSettings settings,
-                                JavaCodeStyleSettings javaSettings,
+                                CodeStyleValues javaSettings,
                                 ReservedWrapsProvider reservedWrapsProvider) {
     ASTNode node = block.getNode();
     Wrap wrap = block.getWrap();
@@ -570,7 +571,7 @@ public class JavaFormatterUtil {
       return Wrap.createWrap(settings.ASSIGNMENT_WRAP, true);
     }
     else if (isTopLevelTypeInCatchSection(nodeType, node)) {
-      return Wrap.createWrap(javaSettings.MULTI_CATCH_TYPES_WRAP, false);
+      return Wrap.createWrap(javaSettings.get(JavaCodeStyle.MULTI_CATCH_TYPES_WRAP), false);
     }
     else {
       return null;

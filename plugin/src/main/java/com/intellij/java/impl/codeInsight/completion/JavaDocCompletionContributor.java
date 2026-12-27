@@ -29,6 +29,7 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.javadoc.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.matcher.PrefixMatcher;
@@ -39,7 +40,6 @@ import consulo.document.Document;
 import consulo.codeEditor.util.EditorModificationUtil;
 import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.completion.*;
 import consulo.language.editor.completion.lookup.*;
 import consulo.language.editor.inspection.SuppressionUtil;
@@ -488,7 +488,7 @@ public class JavaDocCompletionContributor extends CompletionContributor {
             int signatureOffset = afterSharp;
 
             PsiElement element = context.getFile().findElementAt(signatureOffset - 1);
-            CodeStyleSettings styleSettings = CodeStyleSettingsManager.getSettings(context.getProject());
+            CodeStyleSettings styleSettings = CodeStyle.getSettings(context.getFile());
             PsiDocTag tag = PsiTreeUtil.getParentOfType(element, PsiDocTag.class);
             if (context.getCompletionChar() == Lookup.REPLACE_SELECT_CHAR && tag != null) {
                 PsiDocTagValue valueElement = tag.getValueElement();

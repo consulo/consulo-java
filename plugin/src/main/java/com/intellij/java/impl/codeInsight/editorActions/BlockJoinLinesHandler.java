@@ -15,15 +15,15 @@
  */
 package com.intellij.java.impl.codeInsight.editorActions;
 
+import com.intellij.java.language.JavaLanguage;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.editor.action.JoinLinesHandlerDelegate;
 import com.intellij.java.language.psi.*;
 import consulo.document.Document;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiWhiteSpace;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
 import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
@@ -45,7 +45,7 @@ public class BlockJoinLinesHandler implements JoinLinesHandlerDelegate {
     if (!(codeBlock.getParent() instanceof PsiBlockStatement)) return -1;
     PsiElement parentStatement = codeBlock.getParent().getParent();
 
-    CodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(elementAtStartLineEnd.getProject());
+    CommonCodeStyleSettings codeStyleSettings = CodeStyle.getLanguageSettings(psiFile, JavaLanguage.INSTANCE);
     if (!(parentStatement instanceof PsiIfStatement && codeStyleSettings.IF_BRACE_FORCE != CommonCodeStyleSettings.FORCE_BRACES_ALWAYS ||
         parentStatement instanceof PsiWhileStatement && codeStyleSettings.WHILE_BRACE_FORCE !=
             CommonCodeStyleSettings.FORCE_BRACES_ALWAYS ||

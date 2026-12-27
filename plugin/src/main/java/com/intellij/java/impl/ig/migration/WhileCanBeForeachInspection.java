@@ -16,7 +16,7 @@
 package com.intellij.java.impl.ig.migration;
 
 import com.intellij.java.impl.ig.psiutils.StringUtils;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
@@ -32,7 +32,7 @@ import com.siyeh.ig.psiutils.VariableAccessUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.util.query.Query;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiComment;
@@ -141,10 +141,10 @@ public class WhileCanBeForeachInspection extends BaseInspection {
         }
         statementToSkip = null;
       }
-      JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
+      CodeStyleValues codeStyleSettings = JavaCodeStyle.of(whileStatement);
       StringBuilder out = new StringBuilder();
       out.append("for(");
-      if (codeStyleSettings.GENERATE_FINAL_PARAMETERS) {
+      if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS)) {
         out.append("final ");
       }
       PsiType iteratorContentType = getContentType(iterator.getType(), iterator);

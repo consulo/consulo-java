@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.makeStatic;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.move.MoveInstanceMembersUtil;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.impl.refactoring.util.javadoc.MethodJavaDocHelper;
@@ -26,8 +27,8 @@ import com.intellij.java.language.psi.javadoc.PsiDocTag;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.psi.PsiElement;
@@ -87,7 +88,7 @@ public class MakeClassStaticProcessor extends MakeMethodOrClassStaticProcessor<P
             constructors = new PsiMethod[]{defConstructor};
         }
 
-        boolean generateFinalParams = CodeStyleSettingsManager.getSettings(myProject).GENERATE_FINAL_PARAMETERS;
+        boolean generateFinalParams = JavaCodeStyle.of(CodeStyle.getSettings(myProject)).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS);
         for (PsiMethod constructor : constructors) {
             MethodJavaDocHelper javaDocHelper = new MethodJavaDocHelper(constructor);
             PsiParameterList paramList = constructor.getParameterList();

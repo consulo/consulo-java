@@ -38,6 +38,15 @@ public abstract class JavaCodeStyleSettingsFacade {
 
   public abstract boolean isGenerateFinalLocals();
 
+  /**
+   * @return whether a lambda with {@code instanceof} or a cast is replaced by a method reference
+   */
+  public abstract boolean isReplaceInstanceofAndCast();
+
+  /**
+   * @return whether a lambda which compares with {@code null} is replaced by a method reference
+   */
+  public abstract boolean isReplaceNullCheck();
 
   public static JavaCodeStyleSettingsFacade getInstance(Project project) {
     return project.getInstance(JavaCodeStyleSettingsFacade.class);

@@ -15,7 +15,6 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import static com.intellij.java.impl.psi.formatter.java.JavaFormatterUtil.getWrapType;
 
 import java.util.List;
 
@@ -24,11 +23,12 @@ import consulo.language.codeStyle.Block;
 import consulo.language.codeStyle.Indent;
 import consulo.language.codeStyle.Wrap;
 import consulo.language.ast.ASTNode;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.JavaTokenType;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiNameValuePair;
 import consulo.language.psi.PsiWhiteSpace;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.psi.util.PsiTreeUtil;
 
 public class AnnotationInitializerBlocksBuilder
@@ -36,7 +36,7 @@ public class AnnotationInitializerBlocksBuilder
 
 	private final BlockFactory myFactory;
 	private final ASTNode myNode;
-	private final JavaCodeStyleSettings myJavaSettings;
+	private final CodeStyleValues myJavaSettings;
 
 	public AnnotationInitializerBlocksBuilder(ASTNode node, BlockFactory factory)
 	{
@@ -47,8 +47,8 @@ public class AnnotationInitializerBlocksBuilder
 
 	public List<Block> buildBlocks()
 	{
-		Wrap wrap = Wrap.createWrap(getWrapType(myJavaSettings.ANNOTATION_PARAMETER_WRAP), false);
-		Alignment alignment = myJavaSettings.ALIGN_MULTILINE_ANNOTATION_PARAMETERS ? Alignment.createAlignment() : null;
+		Wrap wrap = Wrap.createWrap(myJavaSettings.get(JavaCodeStyle.ANNOTATION_PARAMETER_WRAP), false);
+		Alignment alignment = myJavaSettings.get(JavaCodeStyle.ALIGN_MULTILINE_ANNOTATION_PARAMETERS) ? Alignment.createAlignment() : null;
 
 		ChildrenBlocksBuilder.Config config = new ChildrenBlocksBuilder.Config().setDefaultIndent(Indent.getContinuationWithoutFirstIndent()).setIndent(JavaTokenType.RPARENTH, Indent.getNoneIndent()
 		).setIndent(JavaTokenType.LPARENTH, Indent.getNoneIndent())

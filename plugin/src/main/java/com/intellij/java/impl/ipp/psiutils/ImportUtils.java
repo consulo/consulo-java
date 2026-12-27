@@ -15,12 +15,12 @@
  */
 package com.intellij.java.impl.ipp.psiutils;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.ClassUtil;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiPackage;
@@ -445,9 +445,9 @@ public class ImportUtils {
       return false;
     }
     List<PsiImportStaticStatement> imports = getMatchingImports(importList, qualifiedName);
-    JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
+    CodeStyleValues codeStyleSettings = JavaCodeStyle.of(importList);
     PsiElementFactory elementFactory = psiFacade.getElementFactory();
-    if (imports.size() < codeStyleSettings.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND) {
+    if (imports.size() < codeStyleSettings.get(JavaCodeStyle.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND)) {
       importList.add(elementFactory.createImportStaticStatement(aClass, memberName));
     }
     else {

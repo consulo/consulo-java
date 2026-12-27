@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.psi.impl.source.codeStyle;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.codeStyle.ReferenceAdjuster;
 import com.intellij.java.impl.psi.statistics.JavaStatisticsManager;
 import com.intellij.java.indexing.impl.search.MethodDeepestSuperSearcher;
@@ -35,8 +35,7 @@ import consulo.application.util.matcher.NameUtil;
 import consulo.application.util.matcher.NameUtilCore;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.CodeStyle;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.impl.psi.CheckUtil;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
@@ -159,12 +158,12 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
 
     @Override
     public PsiImportList prepareOptimizeImportsResult(PsiJavaFile file) {
-        return new ImportHelper(JavaCodeStyleSettings.getInstance(file)).prepareOptimizeImportsResult(file);
+        return new ImportHelper(JavaCodeStyle.of(file)).prepareOptimizeImportsResult(file);
     }
 
     @Override
     public boolean addImport(PsiJavaFile file, PsiClass refClass) {
-        return new ImportHelper(JavaCodeStyleSettings.getInstance(file)).addImport(file, refClass);
+        return new ImportHelper(JavaCodeStyle.of(file)).addImport(file, refClass);
     }
 
     @Override
@@ -250,7 +249,7 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
 
     @Override
     public int findEntryIndex(PsiImportStatementBase statement) {
-        return new ImportHelper(JavaCodeStyleSettings.getInstance(statement.getContainingFile())).findEntryIndex(statement);
+        return new ImportHelper(JavaCodeStyle.of(statement.getContainingFile())).findEntryIndex(statement);
     }
 
     @Override
@@ -313,7 +312,7 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
             return List.of();
         }
         boolean upperCaseStyle = variableKind == VariableKind.STATIC_FINAL_FIELD;
-        boolean preferLongerNames = getJavaSettings().PREFER_LONGER_NAMES;
+        boolean preferLongerNames = getJavaSettings().get(JavaCodeStyle.PREFER_LONGER_NAMES);
         String prefix = getPrefixByVariableKind(variableKind);
         String suffix = getSuffixByVariableKind(variableKind);
 
@@ -1159,7 +1158,7 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
         boolean correctKeywords
     ) {
         boolean upperCaseStyle = variableKind == VariableKind.STATIC_FINAL_FIELD;
-        boolean preferLongerNames = getSettings().PREFER_LONGER_NAMES;
+        boolean preferLongerNames = getJavaSettings().get(JavaCodeStyle.PREFER_LONGER_NAMES);
         String prefix = getPrefixByVariableKind(variableKind);
         String suffix = getSuffixByVariableKind(variableKind);
 
@@ -1315,16 +1314,16 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
         String prefix = null;
         switch (variableKind) {
             case FIELD:
-                prefix = getJavaSettings().FIELD_NAME_PREFIX;
+                prefix = getJavaSettings().get(JavaCodeStyle.FIELD_NAME_PREFIX);
                 break;
             case STATIC_FIELD:
-                prefix = getJavaSettings().STATIC_FIELD_NAME_PREFIX;
+                prefix = getJavaSettings().get(JavaCodeStyle.STATIC_FIELD_NAME_PREFIX);
                 break;
             case PARAMETER:
-                prefix = getJavaSettings().PARAMETER_NAME_PREFIX;
+                prefix = getJavaSettings().get(JavaCodeStyle.PARAMETER_NAME_PREFIX);
                 break;
             case LOCAL_VARIABLE:
-                prefix = getJavaSettings().LOCAL_VARIABLE_NAME_PREFIX;
+                prefix = getJavaSettings().get(JavaCodeStyle.LOCAL_VARIABLE_NAME_PREFIX);
                 break;
             case STATIC_FINAL_FIELD:
                 break;
@@ -1340,16 +1339,16 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
         String suffix = null;
         switch (variableKind) {
             case FIELD:
-                suffix = getJavaSettings().FIELD_NAME_SUFFIX;
+                suffix = getJavaSettings().get(JavaCodeStyle.FIELD_NAME_SUFFIX);
                 break;
             case STATIC_FIELD:
-                suffix = getJavaSettings().STATIC_FIELD_NAME_SUFFIX;
+                suffix = getJavaSettings().get(JavaCodeStyle.STATIC_FIELD_NAME_SUFFIX);
                 break;
             case PARAMETER:
-                suffix = getJavaSettings().PARAMETER_NAME_SUFFIX;
+                suffix = getJavaSettings().get(JavaCodeStyle.PARAMETER_NAME_SUFFIX);
                 break;
             case LOCAL_VARIABLE:
-                suffix = getJavaSettings().LOCAL_VARIABLE_NAME_SUFFIX;
+                suffix = getJavaSettings().get(JavaCodeStyle.LOCAL_VARIABLE_NAME_SUFFIX);
                 break;
             case STATIC_FINAL_FIELD:
                 break;
@@ -1371,12 +1370,8 @@ public class JavaCodeStyleManagerImpl extends JavaCodeStyleManager {
         return PsiNameHelper.getInstance(myProject).isIdentifier(name, LanguageLevel.HIGHEST);
     }
 
-    private JavaCodeStyleSettings getJavaSettings() {
-        return CodeStyle.getSettings(myProject).getCustomSettings(JavaCodeStyleSettings.class);
-    }
-
-    private CodeStyleSettings getSettings() {
-        return CodeStyleSettingsManager.getSettings(myProject);
+    private CodeStyleValues getJavaSettings() {
+        return JavaCodeStyle.of(CodeStyle.getSettings(myProject));
     }
 
     @RequiredReadAction

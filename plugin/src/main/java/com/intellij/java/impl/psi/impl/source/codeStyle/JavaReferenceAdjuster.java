@@ -16,7 +16,7 @@
 package com.intellij.java.impl.psi.impl.source.codeStyle;
 
 import com.intellij.java.impl.ig.psiutils.ImportUtils;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.codeStyle.ReferenceAdjuster;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.AnnotationTargetUtil;
@@ -33,6 +33,7 @@ import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.CodeStyleSettings;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.ast.CompositeElement;
 import consulo.language.impl.ast.TreeElement;
 import consulo.language.impl.ast.TreeUtil;
@@ -155,8 +156,8 @@ public class JavaReferenceAdjuster implements ReferenceAdjuster {
   @Override
   public ASTNode process(ASTNode element, boolean addImports, boolean incompleteCode, Project project) {
     CodeStyleSettings settings = CodeStyle.getSettings(element.getPsi().getContainingFile());
-    JavaCodeStyleSettings javaSettings = settings.getCustomSettings(JavaCodeStyleSettings.class);
-    return process(element, addImports, incompleteCode, javaSettings.useFqNamesInJavadocAlways(), javaSettings.USE_FQ_CLASS_NAMES);
+    CodeStyleValues javaSettings = JavaCodeStyle.of(settings);
+    return process(element, addImports, incompleteCode, useFqNamesInJavadocAlways(javaSettings), javaSettings.get(JavaCodeStyle.USE_FQ_CLASS_NAMES));
   }
 
   private static boolean isAnnotated(ASTNode element) {
@@ -198,8 +199,8 @@ public class JavaReferenceAdjuster implements ReferenceAdjuster {
   @Override
   public void processRange(ASTNode element, int startOffset, int endOffset, Project project) {
     CodeStyleSettings settings = CodeStyle.getSettings(element.getPsi().getContainingFile());
-    JavaCodeStyleSettings javaSettings = settings.getCustomSettings(JavaCodeStyleSettings.class);
-    processRange(element, startOffset, endOffset, javaSettings.useFqNamesInJavadocAlways(), javaSettings.USE_FQ_CLASS_NAMES);
+    CodeStyleValues javaSettings = JavaCodeStyle.of(settings);
+    processRange(element, startOffset, endOffset, useFqNamesInJavadocAlways(javaSettings), javaSettings.get(JavaCodeStyle.USE_FQ_CLASS_NAMES));
   }
 
   private static void addReferencesInRange(List<ASTNode> array, ASTNode parent, int startOffset, int endOffset) {
@@ -261,7 +262,7 @@ public class JavaReferenceAdjuster implements ReferenceAdjuster {
         return reference;
       }
 
-      if (!JavaCodeStyleSettings.getInstance(reference.getContainingFile()).isInsertInnerClassImportsFor(refClass.getName())) {
+      if (!JavaCodeStyle.isInnerClassImported(JavaCodeStyle.of(reference.getContainingFile()), refClass.getName())) {
         PsiElement qualifier = reference.getQualifier();
         if (qualifier instanceof PsiQualifiedReferenceElement) {
           return getClassReferenceToShorten(parentClass, addImports, (PsiQualifiedReferenceElement) qualifier);
@@ -341,5 +342,9 @@ public class JavaReferenceAdjuster implements ReferenceAdjuster {
   @Override
   public Language getLanguage() {
     return JavaLanguage.INSTANCE;
+  }
+
+  private static boolean useFqNamesInJavadocAlways(CodeStyleValues settings) {
+    return settings.get(JavaCodeStyle.CLASS_NAMES_IN_JAVADOC) == JavaCodeStyle.JavadocClassNames.ALWAYS;
   }
 }

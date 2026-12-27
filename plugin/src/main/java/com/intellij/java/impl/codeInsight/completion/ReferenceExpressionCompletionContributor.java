@@ -18,6 +18,7 @@ package com.intellij.java.impl.codeInsight.completion;
 import com.intellij.java.impl.codeInsight.lookup.ExpressionLookupItem;
 import com.intellij.java.impl.psi.filters.ElementExtractorFilter;
 import com.intellij.java.impl.psi.filters.types.AssignableFromFilter;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.impl.psi.filters.element.ModifierFilter;
 import com.intellij.java.language.patterns.PsiMethodPattern;
 import com.intellij.java.language.psi.*;
@@ -29,7 +30,8 @@ import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.application.AllIcons;
 import consulo.application.util.matcher.PrefixMatcher;
 import consulo.externalService.statistic.FeatureUsageTracker;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
+import consulo.language.codeStyle.CommonCodeStyleSettings;
 import consulo.language.editor.completion.CompletionUtilCore;
 import consulo.language.editor.completion.lookup.InsertionContext;
 import consulo.language.editor.completion.lookup.LookupElement;
@@ -282,7 +284,7 @@ public class ReferenceExpressionCompletionContributor {
         }
       }
 
-      String prefix = getItemText(object);
+      String prefix = getItemText(element, object);
       if (prefix == null) {
         return;
       }
@@ -311,7 +313,7 @@ public class ReferenceExpressionCompletionContributor {
           FeatureUsageTracker.getInstance().triggerFeatureUsed(JavaCompletionFeatures.SECOND_SMART_COMPLETION_ARRAY_MEMBER);
 
           int tailOffset = context.getTailOffset();
-          String callSpace = getSpace(CodeStyleSettingsManager.getSettings(element.getProject()).SPACE_WITHIN_BRACKETS);
+          String callSpace = getSpace(getJavaSettings(element).SPACE_WITHIN_BRACKETS);
           context.getDocument().insertString(tailOffset, "[" + callSpace + callSpace + "]");
           context.getEditor().getCaretModel().moveToOffset(tailOffset + 1 + callSpace.length());
         }
@@ -362,7 +364,7 @@ public class ReferenceExpressionCompletionContributor {
 
         int startOffset = context.getStartOffset() - qualifierText.length();
         Project project = element.getProject();
-        String callSpace = getSpace(CodeStyleSettingsManager.getSettings(project).SPACE_WITHIN_METHOD_CALL_PARENTHESES);
+        String callSpace = getSpace(getJavaSettings(element).SPACE_WITHIN_METHOD_CALL_PARENTHESES);
         String newText = "java.util.Arrays." + methodName + "(" + callSpace + qualifierText + prefix + callSpace + ")";
         context.getDocument().replaceString(startOffset, context.getTailOffset(), newText);
 
@@ -405,7 +407,7 @@ public class ReferenceExpressionCompletionContributor {
                                             Consumer<LookupElement> result,
                                             @Nullable PsiElement qualifier,
                                             PsiType expectedType) {
-    String callSpace = getSpace(CodeStyleSettingsManager.getSettings(element.getProject()).SPACE_WITHIN_METHOD_CALL_PARENTHESES);
+    String callSpace = getSpace(getJavaSettings(element).SPACE_WITHIN_METHOD_CALL_PARENTHESES);
     PsiType componentType = PsiUtil.extractIterableTypeParameter(itemType, true);
     if (componentType == null || !(expectedType instanceof PsiArrayType)) {
       return;
@@ -416,7 +418,7 @@ public class ReferenceExpressionCompletionContributor {
       return;
     }
 
-    String bracketSpace = getSpace(CodeStyleSettingsManager.getSettings(element.getProject()).SPACE_WITHIN_BRACKETS);
+    String bracketSpace = getSpace(getJavaSettings(element).SPACE_WITHIN_BRACKETS);
     if (object instanceof PsiVariable && !JavaCompletionUtil.mayHaveSideEffects(qualifier)) {
       PsiVariable variable = (PsiVariable) object;
       addToArrayConversion(element, prefix, "new " + componentType.getCanonicalText() +
@@ -563,7 +565,7 @@ public class ReferenceExpressionCompletionContributor {
                                            String presentableString,
                                            Consumer<LookupElement> result,
                                            PsiElement qualifier) {
-    boolean callSpace = CodeStyleSettingsManager.getSettings(element.getProject()).SPACE_WITHIN_METHOD_CALL_PARENTHESES;
+    boolean callSpace = getJavaSettings(element).SPACE_WITHIN_METHOD_CALL_PARENTHESES;
     final PsiExpression conversion;
     try {
       conversion = createExpression(getQualifierText(qualifier) + prefix + ".toArray(" + getSpace(callSpace) + expressionString + getSpace(callSpace) + ")", element);
@@ -606,7 +608,7 @@ public class ReferenceExpressionCompletionContributor {
   }
 
   @Nullable
-  private static String getItemText(Object o) {
+  private static String getItemText(PsiElement place, Object o) {
     if (o instanceof PsiMethod) {
       PsiMethod method = (PsiMethod) o;
       PsiType type = method.getReturnType();
@@ -616,7 +618,7 @@ public class ReferenceExpressionCompletionContributor {
       if (method.getParameterList().getParametersCount() > 0) {
         return null;
       }
-      return method.getName() + "(" + getSpace(CodeStyleSettingsManager.getSettings(method.getProject()).SPACE_WITHIN_METHOD_CALL_PARENTHESES) + ")";
+      return method.getName() + "(" + getSpace(getJavaSettings(place).SPACE_WITHIN_METHOD_CALL_PARENTHESES) + ")";
     } else if (o instanceof PsiVariable) {
       return ((PsiVariable) o).getName();
     }
@@ -627,4 +629,8 @@ public class ReferenceExpressionCompletionContributor {
     return needSpace ? " " : "";
   }
 
+
+  private static CommonCodeStyleSettings getJavaSettings(PsiElement place) {
+    return CodeStyle.getLanguageSettings(place.getContainingFile(), JavaLanguage.INSTANCE);
+  }
 }

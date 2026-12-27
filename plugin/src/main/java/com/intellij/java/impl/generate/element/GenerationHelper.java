@@ -19,9 +19,7 @@ import java.util.List;
 
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
-import consulo.language.codeStyle.CodeStyleSettings;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 
 public class GenerationHelper
@@ -29,9 +27,9 @@ public class GenerationHelper
 
 	//used in generate equals/hashCode
 	@SuppressWarnings("unused")
-	public static String getUniqueLocalVarName(String base, List<Element> elements, CodeStyleSettings settings)
+	public static String getUniqueLocalVarName(String base, List<Element> elements, GenerationSettings settings)
 	{
-		base = settings.getCustomSettings(JavaCodeStyleSettings.class).LOCAL_VARIABLE_NAME_PREFIX + base;
+		base = settings.getLocalVariableNamePrefix() + base;
 		String id = base;
 		int index = 0;
 		while(true)

@@ -29,8 +29,8 @@ import consulo.language.codeStyle.AlignmentStrategy;
 import consulo.language.ast.ASTNode;
 import com.intellij.java.language.psi.JavaDocTokenType;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.codeStyle.FormatterUtil;
+import consulo.language.codeStyle.property.CodeStyleValues;
 
 public class DocCommentBlock extends AbstractJavaBlock
 {
@@ -39,7 +39,7 @@ public class DocCommentBlock extends AbstractJavaBlock
 						   Alignment alignment,
 						   Indent indent,
 						   CommonCodeStyleSettings settings,
-						   JavaCodeStyleSettings javaSettings,
+						   CodeStyleValues javaSettings,
 						   FormattingMode formattingMode)
 	{
 		super(node, wrap, alignment, indent, settings, javaSettings, formattingMode);

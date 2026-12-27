@@ -1,7 +1,7 @@
 // Copyright 2000-2018 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.psi.impl.source.codeStyle;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.javadoc.CommentFormatter;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.PsiClass;
@@ -11,7 +11,6 @@ import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.document.util.TextRange;
 import consulo.language.ast.ASTNode;
-import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.PreFormatProcessor;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
 import consulo.language.inject.InjectedLanguageManager;
@@ -27,7 +26,7 @@ public class FormatCommentsProcessor implements PreFormatProcessor {
     assert e != null && e.isValid();
     PsiFile file = e.getContainingFile();
     Project project = e.getProject();
-    if (!CodeStyle.getCustomSettings(file, JavaCodeStyleSettings.class).ENABLE_JAVADOC_FORMATTING ||
+    if (!JavaCodeStyle.of(file).get(JavaCodeStyle.ENABLE_JAVADOC_FORMATTING) ||
         element.getPsi().getContainingFile().getLanguage() != JavaLanguage.INSTANCE
         || InjectedLanguageManager.getInstance(project).isInjectedFragment(element.getPsi().getContainingFile())) {
       return range;

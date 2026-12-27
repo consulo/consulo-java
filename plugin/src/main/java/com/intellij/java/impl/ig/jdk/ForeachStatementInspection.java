@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.ig.jdk;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.InheritanceUtil;
@@ -25,7 +25,7 @@ import com.siyeh.ig.InspectionGadgetsFix;
 import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
@@ -64,15 +64,15 @@ public class ForeachStatementInspection extends BaseInspection {
             }
             StringBuilder newStatement = new StringBuilder();
             PsiParameter iterationParameter = statement.getIterationParameter();
-            JavaCodeStyleSettings codeStyleSettings =
-                CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
+            CodeStyleValues codeStyleSettings =
+                JavaCodeStyle.of(statement);
             if (iteratedValue.getType() instanceof PsiArrayType) {
                 PsiType type = iterationParameter.getType();
                 String index = codeStyleManager.suggestUniqueVariableName("i", statement, true);
                 newStatement.append("for(int ").append(index).append(" = 0;");
                 newStatement.append(index).append('<').append(iteratedValue.getText()).append(".length;");
                 newStatement.append(index).append("++)").append("{ ");
-                if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+                if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
                     newStatement.append("final ");
                 }
                 newStatement.append(type.getCanonicalText()).append(' ').append(iterationParameter.getName());
@@ -99,7 +99,7 @@ public class ForeachStatementInspection extends BaseInspection {
                 String iterator = codeStyleManager.suggestUniqueVariableName("iterator", statement, true);
                 newStatement.append(iterator).append("=").append(iteratorCall.getText()).append(';');
                 newStatement.append(iterator).append(".hasNext();){");
-                if (codeStyleSettings.GENERATE_FINAL_LOCALS) {
+                if (codeStyleSettings.get(JavaCodeStyle.GENERATE_FINAL_LOCALS)) {
                     newStatement.append("final ");
                 }
                 newStatement.append(typeText)

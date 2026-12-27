@@ -17,7 +17,7 @@ package com.intellij.java.impl.codeInsight.completion;
 
 import com.intellij.java.impl.codeInsight.ExpectedTypesProvider;
 import com.intellij.java.impl.codeInsight.lookup.PsiTypeLookupItem;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.ImportHelper;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.psi.*;
@@ -26,8 +26,6 @@ import com.intellij.java.language.psi.javadoc.PsiDocTag;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.codeEditor.Editor;
 import consulo.ide.impl.idea.codeInsight.completion.CodeCompletionHandlerBase;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.AutoPopupController;
 import consulo.language.editor.completion.CompletionType;
 import consulo.language.editor.completion.OffsetKey;
@@ -43,7 +41,6 @@ import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
 
 
-import static com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings.*;
 
 /**
  * @author peter
@@ -127,22 +124,13 @@ class JavaClassNameInsertHandler implements InsertHandler<JavaPsiClassReferenceE
   }
 
   private static boolean shouldInsertFqnInJavadoc(JavaPsiClassReferenceElement item, PsiFile file, Project project) {
-    CodeStyleSettings settings = CodeStyleSettingsManager.getSettings(project);
-    JavaCodeStyleSettings javaSettings = settings.getCustomSettings(JavaCodeStyleSettings.class);
-
-    switch (javaSettings.CLASS_NAMES_IN_JAVADOC) {
-      case FULLY_QUALIFY_NAMES_ALWAYS:
-        return true;
-      case SHORTEN_NAMES_ALWAYS_AND_ADD_IMPORT:
-        return false;
-      case FULLY_QUALIFY_NAMES_IF_NOT_IMPORTED:
-        if (file instanceof PsiJavaFile) {
-          PsiJavaFile javaFile = ((PsiJavaFile) file);
-          return item.getQualifiedName() != null && !ImportHelper.isAlreadyImported(javaFile, item.getQualifiedName());
-        }
-      default:
-        return false;
-    }
+    return switch (JavaCodeStyle.of(file).get(JavaCodeStyle.CLASS_NAMES_IN_JAVADOC)) {
+      case ALWAYS -> true;
+      case NEVER -> false;
+      case IF_NOT_IMPORTED -> file instanceof PsiJavaFile javaFile
+        && item.getQualifiedName() != null
+        && !ImportHelper.isAlreadyImported(javaFile, item.getQualifiedName());
+    };
   }
 
   private static boolean shouldInsertParentheses(PsiElement position) {

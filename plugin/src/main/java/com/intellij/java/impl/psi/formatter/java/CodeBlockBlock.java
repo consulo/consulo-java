@@ -32,13 +32,13 @@ import com.intellij.java.language.psi.PsiJavaModule;
 import com.intellij.java.language.psi.PsiSyntheticClass;
 import consulo.language.ast.TokenType;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.codeStyle.FormatterUtil;
 import consulo.language.codeStyle.AbstractBlock;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaDocElementType;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
 import com.intellij.java.impl.psi.impl.source.tree.StdTokenSets;
 import consulo.language.ast.IElementType;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import org.jspecify.annotations.Nullable;
 
 public class CodeBlockBlock extends AbstractJavaBlock
@@ -54,7 +54,7 @@ public class CodeBlockBlock extends AbstractJavaBlock
 						  Alignment alignment,
 						  Indent indent,
 						  CommonCodeStyleSettings settings,
-						  JavaCodeStyleSettings javaSettings,
+						  CodeStyleValues javaSettings,
 						  FormattingMode formattingMode)
 	{
 		super(node, wrap, getAlignmentStrategy(alignment, node, settings), indent, settings, javaSettings, formattingMode);

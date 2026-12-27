@@ -15,9 +15,9 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,14 +32,14 @@ public class CallChunkBlockBuilder {
 
   private final CommonCodeStyleSettings mySettings;
   private final CommonCodeStyleSettings.IndentOptions myIndentSettings;
-  private final JavaCodeStyleSettings myJavaSettings;
+  private final CodeStyleValues myJavaSettings;
   private final FormattingMode myFormattingMode;
   private final Indent mySmartIndent;
   private final boolean myUseRelativeIndents;
 
   private boolean isFirst = true;
 
-  public CallChunkBlockBuilder(CommonCodeStyleSettings settings, JavaCodeStyleSettings javaSettings,
+  public CallChunkBlockBuilder(CommonCodeStyleSettings settings, CodeStyleValues javaSettings,
                                FormattingMode formattingMode) {
     mySettings = settings;
     myIndentSettings = settings.getIndentOptions();

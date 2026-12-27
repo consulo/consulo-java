@@ -15,11 +15,12 @@
  */
 package com.intellij.java.impl.psi.formatter.java;
 
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.impl.psi.impl.source.tree.JavaElementType;
 import com.intellij.java.language.psi.JavaTokenType;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.*;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.util.collection.ContainerUtil;
@@ -36,7 +37,7 @@ import static com.intellij.java.impl.psi.formatter.java.JavaFormatterUtil.getWra
 class ChainMethodCallsBlockBuilder {
   private final CommonCodeStyleSettings mySettings;
   private final CommonCodeStyleSettings.IndentOptions myIndentSettings;
-  private final JavaCodeStyleSettings myJavaSettings;
+  private final CodeStyleValues myJavaSettings;
 
   private final Wrap myBlockWrap;
   private final Alignment myBlockAlignment;
@@ -50,7 +51,7 @@ class ChainMethodCallsBlockBuilder {
                                Wrap wrap,
                                Indent indent,
                                CommonCodeStyleSettings settings,
-                               JavaCodeStyleSettings javaSettings,
+                               CodeStyleValues javaSettings,
                                FormattingMode formattingMode) {
     myBlockWrap = wrap;
     myBlockAlignment = alignment;
@@ -77,7 +78,7 @@ class ChainMethodCallsBlockBuilder {
 
     List<Block> blocks = new ArrayList<>();
 
-    int commonIndentSize = myJavaSettings.KEEP_BUILDER_METHODS_INDENTS ? getCommonIndentSize(methodCall) : -1;
+    int commonIndentSize = myJavaSettings.get(JavaCodeStyle.KEEP_BUILDER_METHODS_INDENTS) ? getCommonIndentSize(methodCall) : -1;
 
     CallChunkBlockBuilder builder = new CallChunkBlockBuilder(mySettings, myJavaSettings, myFormattingMode);
     for (int i = 0; i < methodCall.size(); i++) {
@@ -139,9 +140,9 @@ class ChainMethodCallsBlockBuilder {
     return false;
   }
 
-  private static boolean isBuilderMethod(ChainedCallChunk chunk, JavaCodeStyleSettings settings) {
+  private static boolean isBuilderMethod(ChainedCallChunk chunk, CodeStyleValues settings) {
     String identifier = chunk.getIdentifier();
-    return identifier != null && settings.isBuilderMethod(identifier);
+    return identifier != null && settings.get(JavaCodeStyle.BUILDER_METHODS).contains(identifier);
   }
 
   private boolean canWrap(int chunkIndex, List<? extends ChainedCallChunk> methodCall) {
@@ -208,7 +209,7 @@ class ChainMethodCallsBlockBuilder {
     return false;
   }
 
-  public static boolean isLongCallChain(List<ASTNode> nodes, CommonCodeStyleSettings settings, JavaCodeStyleSettings javaCodeStyleSettings) {
+  public static boolean isLongCallChain(List<ASTNode> nodes, CommonCodeStyleSettings settings, CodeStyleValues javaCodeStyleSettings) {
     List<ChainedCallChunk> chunks = splitMethodCallOnChunksByDots(nodes, settings);
 
     int methodCallCount = 0;

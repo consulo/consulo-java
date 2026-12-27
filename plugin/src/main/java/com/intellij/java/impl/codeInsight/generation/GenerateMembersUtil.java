@@ -15,12 +15,14 @@
  */
 package com.intellij.java.impl.codeInsight.generation;
 
+import consulo.language.codeStyle.CodeStyle;
 import consulo.util.collection.ArrayUtil;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateFromUsageUtils;
 import com.intellij.java.impl.generate.GenerationUtil;
 import com.intellij.java.impl.generate.exception.GenerateCodeException;
 import com.intellij.java.impl.generate.template.TemplatesManager;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.codeStyle.JavaCodeStyleManagerImpl;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.codeInsight.AnnotationTargetUtil;
@@ -48,7 +50,6 @@ import consulo.document.Document;
 import consulo.document.RangeMarker;
 import consulo.language.ast.ASTNode;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.impl.psi.LightElement;
 import consulo.language.impl.psi.PsiWhiteSpaceImpl;
 import consulo.language.psi.*;
@@ -244,7 +245,7 @@ public class GenerateMembersUtil {
         throws IncorrectOperationException {
         if (member instanceof PsiMethod method && !aClass.isInterface()) {
             PsiParameter[] parameters = method.getParameterList().getParameters();
-            boolean generateFinals = CodeStyleSettingsManager.getSettings(aClass.getProject()).GENERATE_FINAL_PARAMETERS;
+            boolean generateFinals = JavaCodeStyle.of(CodeStyle.getSettings(aClass.getProject())).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS);
             for (PsiParameter parameter : parameters) {
                 PsiModifierList modifierList = parameter.getModifierList();
                 assert modifierList != null;
@@ -874,7 +875,7 @@ public class GenerateMembersUtil {
             return null;
         }
 
-        String visibility = CodeStyleSettingsManager.getSettings(member.getProject()).VISIBILITY;
+        String visibility = JavaCodeStyle.of(CodeStyle.getSettings(member.getProject())).get(JavaCodeStyle.VISIBILITY);
 
         @PsiModifier.ModifierConstant String newVisibility;
         if (VisibilityUtil.ESCALATE_VISIBILITY.equals(visibility)) {
@@ -930,7 +931,7 @@ public class GenerateMembersUtil {
             return generated;
         }
 
-        if (CodeStyleSettingsManager.getSettings(targetClass.getProject()).INSERT_OVERRIDE_ANNOTATION) {
+        if (JavaCodeStyle.of(CodeStyle.getSettings(targetClass.getProject())).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION)) {
             PsiMethod superMethod = targetClass.findMethodBySignature(generated, true);
             if (superMethod != null && superMethod.getContainingClass() != targetClass) {
                 OverrideImplementUtil.annotateOnOverrideImplement(generated, targetClass, superMethod, true);

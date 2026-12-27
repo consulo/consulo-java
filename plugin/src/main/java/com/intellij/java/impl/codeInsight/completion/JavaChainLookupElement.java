@@ -16,10 +16,11 @@
 package com.intellij.java.impl.codeInsight.completion;
 
 import com.intellij.java.impl.codeInsight.lookup.TypedLookupItem;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.*;
 import consulo.document.Document;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.completion.ClassConditionKey;
 import consulo.language.editor.completion.CompletionUtilCore;
 import consulo.language.editor.completion.OffsetKey;
@@ -124,7 +125,7 @@ public class JavaChainLookupElement extends LookupElementDecorator<LookupElement
 
     int start = CharArrayUtil.shiftForward(context.getDocument().getCharsSequence(), context.getStartOffset(), " \t\n");
     if (shouldParenthesizeQualifier(context.getFile(), start, qualifierContext.getTailOffset())) {
-      String space = CodeStyleSettingsManager.getSettings(qualifierContext.getProject()).SPACE_WITHIN_PARENTHESES ? " " : "";
+      String space = CodeStyle.getLanguageSettings(context.getFile(), JavaLanguage.INSTANCE).SPACE_WITHIN_PARENTHESES ? " " : "";
       document.insertString(start, "(" + space);
       document.insertString(qualifierContext.getTailOffset(), space + ")");
     }

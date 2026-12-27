@@ -16,6 +16,7 @@
 
 package com.intellij.java.impl.psi.impl.source.codeStyle.javadoc;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -38,13 +39,13 @@ public class JDParamListOwnerComment extends JDComment
 		{
 			int before = sb.length();
 			generateList(prefix, sb, myParamsList, JDTag.PARAM.getWithEndWhitespace(),
-					myFormatter.getSettings().JD_ALIGN_PARAM_COMMENTS,
-					myFormatter.getSettings().JD_KEEP_EMPTY_PARAMETER,
-					myFormatter.getSettings().JD_PARAM_DESCRIPTION_ON_NEW_LINE
+					myFormatter.getSettings().get(JavaCodeStyle.JD_ALIGN_PARAM_COMMENTS),
+					myFormatter.getSettings().get(JavaCodeStyle.JD_KEEP_EMPTY_PARAMETER),
+					myFormatter.getSettings().get(JavaCodeStyle.JD_PARAM_DESCRIPTION_ON_NEW_LINE)
 			);
 
 			int size = sb.length() - before;
-			if(size > 0 && myFormatter.getSettings().JD_ADD_BLANK_AFTER_PARM_COMMENTS)
+			if(size > 0 && myFormatter.getSettings().get(JavaCodeStyle.JD_ADD_BLANK_AFTER_PARM_COMMENTS))
 			{
 				sb.append(prefix);
 				sb.append('\n');

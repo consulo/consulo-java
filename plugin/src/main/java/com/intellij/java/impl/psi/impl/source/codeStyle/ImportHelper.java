@@ -3,7 +3,7 @@ package com.intellij.java.impl.psi.impl.source.codeStyle;
 
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightVisitorImpl;
 import com.intellij.java.impl.ig.psiutils.ImportUtils;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.psi.impl.source.resolve.reference.impl.providers.JavaClassReference;
 import com.intellij.java.impl.psi.impl.source.tree.JavaJspElementType;
 import com.intellij.java.language.JavaFeature;
@@ -21,9 +21,9 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettings;
 import consulo.language.codeStyle.PackageEntry;
 import consulo.language.codeStyle.PackageEntryTable;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.impl.psi.SourceTreeToPsiMap;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -53,20 +53,11 @@ import static java.util.stream.Collectors.toSet;
 public class ImportHelper {
   private static final Logger LOG = Logger.getInstance(ImportHelper.class);
 
-  private final JavaCodeStyleSettings mySettings;
+  private final CodeStyleValues mySettings;
   private static final String JAVA_LANG_PACKAGE = "java.lang";
 
-  public ImportHelper(JavaCodeStyleSettings settings) {
+  public ImportHelper(CodeStyleValues settings) {
     mySettings = settings;
-  }
-
-  /**
-   * @deprecated Use {@link #ImportHelper(JavaCodeStyleSettings)} instead. The instance of JavaCodeStyleSettings
-   * can be obtained using {@link JavaCodeStyleSettings#getInstance(PsiFile)} method.
-   */
-  @Deprecated
-  public ImportHelper(CodeStyleSettings settings) {
-    mySettings = settings.getCustomSettings(JavaCodeStyleSettings.class);
   }
 
   // null means no need to replace the import list because they are the same
@@ -117,7 +108,7 @@ public class ImportHelper {
                                                        moduleStatementMap.keySet(), checker);
 
     Collection<PsiImportModuleStatement> moduleImports =
-      mySettings.isDeleteUnusedModuleImports() ? moduleStatementMap.values() : previousModuleStatements;
+      mySettings.get(JavaCodeStyle.DELETE_UNUSED_MODULE_IMPORTS) ? moduleStatementMap.values() : previousModuleStatements;
 
     Set<String> toReimport = calculateOnDemandImportConflicts(file, classesOrPackagesToImportOnDemand, moduleImports,
                                                               moduleStatementMap.keySet());
@@ -126,7 +117,7 @@ public class ImportHelper {
     deleteOnDemandIfAllIsSingle(classesOrPackagesToImportOnDemand, resultList, classesToUseSingle, checker);
 
     try {
-      boolean onDemandFirst = mySettings.isLayoutOnDemandImportFromSamePackageFirst();
+      boolean onDemandFirst = mySettings.get(JavaCodeStyle.LAYOUT_ON_DEMAND_IMPORT_FROM_SAME_PACKAGE_FIRST);
       StringBuilder text = buildImportListText(resultList, classesOrPackagesToImportOnDemand.keySet(), classesToUseSingle,
                                                checker, moduleStatementMap, previousModuleStatements, onDemandFirst, moduleIndex);
       for (PsiElement nonImport : nonImports) {
@@ -164,7 +155,7 @@ public class ImportHelper {
   }
 
   public static void collectOnDemandImports(List<Pair<String, Boolean>> resultList,
-                                            JavaCodeStyleSettings settings,
+                                            CodeStyleValues settings,
                                             Map<String, Boolean> outClassesOrPackagesToImportOnDemand,
                                             Map<String, PsiImportModuleStatement> moduleStatementMap) {
     ObjectIntMap<String> packageToCountMap = ObjectMaps.newObjectIntHashMap();
@@ -208,9 +199,9 @@ public class ImportHelper {
     packageToCountMap.forEach(new MyVisitorProcedure(true));
   }
 
-  public static List<Pair<String, Boolean>> sortItemsAccordingToSettings(List<Pair<String, Boolean>> names, JavaCodeStyleSettings settings) {
+  public static List<Pair<String, Boolean>> sortItemsAccordingToSettings(List<Pair<String, Boolean>> names, CodeStyleValues settings) {
     int[] entryForName = ArrayUtil.newIntArray(names.size());
-    PackageEntry[] entries = settings.IMPORT_LAYOUT_TABLE.getEntries();
+    PackageEntry[] entries = settings.get(JavaCodeStyle.IMPORT_LAYOUT_TABLE).getEntries();
     for (int i = 0; i < names.size(); i++) {
       Pair<String, Boolean> pair = names.get(i);
       String packageName = pair.getFirst();
@@ -488,7 +479,7 @@ public class ImportHelper {
       }
     }
 
-    if (!mySettings.isDeleteUnusedModuleImports()) {
+    if (!mySettings.get(JavaCodeStyle.DELETE_UNUSED_MODULE_IMPORTS)) {
       usedModuleImports = new HashSet<>(previousModuleStatements);
     }
     StringBuilder moduleStatements = new StringBuilder();
@@ -525,7 +516,7 @@ public class ImportHelper {
   private record SortedImportItems(List<Pair<String, Boolean>> imports, int moduleIndex) {
   }
 
-  private static SortedImportItems sortItemsWithModulesAccordingToSettings(List<Pair<String, Boolean>> names, JavaCodeStyleSettings settings) {
+  private static SortedImportItems sortItemsWithModulesAccordingToSettings(List<Pair<String, Boolean>> names, CodeStyleValues settings) {
     // Consulo's PackageEntry layout has no dedicated module-imports entry, so module imports are emitted at the top.
     return new SortedImportItems(sortItemsAccordingToSettings(names, settings), 0);
   }
@@ -586,8 +577,8 @@ public class ImportHelper {
    * @param settings the code style settings that determine whether module imports should be preserved.
    * @return a list of module import statements present in the Java file.
    */
-  private static List<PsiImportModuleStatement> collectModuleImports(PsiJavaFile file, JavaCodeStyleSettings settings) {
-    if (!settings.isPreserveModuleImports()) {
+  private static List<PsiImportModuleStatement> collectModuleImports(PsiJavaFile file, CodeStyleValues settings) {
+    if (!settings.get(JavaCodeStyle.PRESERVE_MODULE_IMPORTS)) {
       return Collections.emptyList();
     }
     PsiImportList importList = file.getImportList();
@@ -682,9 +673,9 @@ public class ImportHelper {
 
     List<PsiJavaCodeReferenceElement> importRefs = getImportsFromPackage(file, packageName);
     if (useOnDemand) {
-      if (mySettings.USE_SINGLE_CLASS_IMPORTS &&
-          importRefs.size() + 1 < mySettings.CLASS_COUNT_TO_USE_IMPORT_ON_DEMAND &&
-          !mySettings.PACKAGES_TO_USE_IMPORT_ON_DEMAND.contains(packageName)) {
+      if (mySettings.get(JavaCodeStyle.USE_SINGLE_CLASS_IMPORTS) &&
+          importRefs.size() + 1 < mySettings.get(JavaCodeStyle.CLASS_COUNT_TO_USE_IMPORT_ON_DEMAND) &&
+          !mySettings.get(JavaCodeStyle.PACKAGES_TO_USE_IMPORT_ON_DEMAND).contains(packageName)) {
         useOnDemand = false;
       }
       // name of class we try to import is the same as of the class defined in this package
@@ -705,7 +696,7 @@ public class ImportHelper {
 
     if (useOnDemand &&
         refClass.getContainingClass() != null &&
-        mySettings.isInsertInnerClassImportsFor(PsiNameHelper.getShortClassName(className)) &&
+        JavaCodeStyle.isInnerClassImported(mySettings, PsiNameHelper.getShortClassName(className)) &&
         containsInCurrentPackage(file, curRefClass)) {
       return false;
     }
@@ -991,7 +982,7 @@ public class ImportHelper {
       index1 = index2;
       index2 = t;
     }
-    PackageEntry[] entries = mySettings.IMPORT_LAYOUT_TABLE.getEntries();
+    PackageEntry[] entries = mySettings.get(JavaCodeStyle.IMPORT_LAYOUT_TABLE).getEntries();
     int maxSpace = 0;
     for (int i = index1 + 1; i < index2; i++) {
       if (entries[i] == PackageEntry.BLANK_LINE_ENTRY) {
@@ -1009,19 +1000,19 @@ public class ImportHelper {
   private static boolean isToUseImportOnDemand(String packageName,
                                                int classCount,
                                                boolean isStaticImportNeeded,
-                                               JavaCodeStyleSettings settings) {
-    if (!settings.USE_SINGLE_CLASS_IMPORTS) {
+                                               CodeStyleValues settings) {
+    if (!settings.get(JavaCodeStyle.USE_SINGLE_CLASS_IMPORTS)) {
       return true;
     }
-    int limitCount = isStaticImportNeeded ? settings.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND :
-        settings.CLASS_COUNT_TO_USE_IMPORT_ON_DEMAND;
+    int limitCount = isStaticImportNeeded ? settings.get(JavaCodeStyle.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND) :
+        settings.get(JavaCodeStyle.CLASS_COUNT_TO_USE_IMPORT_ON_DEMAND);
     if (classCount >= limitCount) {
       return true;
     }
     if (packageName.isEmpty()) {
       return false;
     }
-    PackageEntryTable table = settings.PACKAGES_TO_USE_IMPORT_ON_DEMAND;
+    PackageEntryTable table = settings.get(JavaCodeStyle.PACKAGES_TO_USE_IMPORT_ON_DEMAND);
     return table.contains(packageName);
   }
 
@@ -1062,7 +1053,7 @@ public class ImportHelper {
       String className = ref.getCanonicalText();
       packageName = getPackageOrClassName(className);
     }
-    return findEntryIndex(packageName, statement instanceof PsiImportStaticStatement, mySettings.IMPORT_LAYOUT_TABLE.getEntries());
+    return findEntryIndex(packageName, statement instanceof PsiImportStaticStatement, mySettings.get(JavaCodeStyle.IMPORT_LAYOUT_TABLE).getEntries());
   }
 
   public static boolean hasConflictingOnDemandImport(PsiJavaFile file, PsiClass psiClass, String referenceName) {

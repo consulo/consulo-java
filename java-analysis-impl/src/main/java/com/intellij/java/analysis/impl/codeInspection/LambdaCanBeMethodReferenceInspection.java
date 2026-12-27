@@ -16,6 +16,7 @@
 package com.intellij.java.analysis.impl.codeInspection;
 
 import com.intellij.java.analysis.codeInspection.BaseJavaBatchLocalInspectionTool;
+import com.intellij.java.language.psi.codeStyle.JavaCodeStyleSettingsFacade;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.impl.psi.impl.source.resolve.graphInference.FunctionalInterfaceParameterizationUtil;
 import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
@@ -27,7 +28,6 @@ import com.siyeh.ig.psiutils.ExpressionUtils;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.language.ast.IElementType;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.editor.inspection.*;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
@@ -265,13 +265,13 @@ public class LambdaCanBeMethodReferenceInspection extends BaseJavaBatchLocalInsp
       }
     }
 
-    if (expression instanceof PsiInstanceOfExpression && CodeStyleSettingsManager.getSettings(expression.getProject()).REPLACE_INSTANCEOF) {
+    if (expression instanceof PsiInstanceOfExpression && JavaCodeStyleSettingsFacade.getInstance(expression.getProject()).isReplaceInstanceofAndCast()) {
       return expression;
-    } else if (expression instanceof PsiBinaryExpression && CodeStyleSettingsManager.getSettings(expression.getProject()).REPLACE_NULL_CHECK) {
+    } else if (expression instanceof PsiBinaryExpression && JavaCodeStyleSettingsFacade.getInstance(expression.getProject()).isReplaceNullCheck()) {
       if (ExpressionUtils.getValueComparedWithNull((PsiBinaryExpression) expression) != null) {
         return expression;
       }
-    } else if (expression instanceof PsiTypeCastExpression && CodeStyleSettingsManager.getSettings(expression.getProject()).REPLACE_CAST) {
+    } else if (expression instanceof PsiTypeCastExpression && JavaCodeStyleSettingsFacade.getInstance(expression.getProject()).isReplaceInstanceofAndCast()) {
       PsiTypeElement typeElement = ((PsiTypeCastExpression) expression).getCastType();
       if (typeElement != null) {
         PsiJavaCodeReferenceElement refs = typeElement.getInnermostComponentReferenceElement();

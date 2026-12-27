@@ -16,6 +16,7 @@
 package com.intellij.java.impl.codeInsight.generation;
 
 import com.intellij.java.impl.generate.GenerationUtil;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
@@ -24,8 +25,6 @@ import com.intellij.java.language.psi.util.MethodSignatureUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationManager;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.codeStyle.CodeStyleSettings;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiUtilCore;
@@ -91,9 +90,7 @@ public class GenerateEqualsHelper implements Runnable {
   }
 
   private static boolean shouldAddOverrideAnnotation(PsiElement context) {
-    CodeStyleSettings style = CodeStyleSettingsManager.getSettings(context.getProject());
-
-    return style.INSERT_OVERRIDE_ANNOTATION && PsiUtil.isLanguageLevel5OrHigher(context);
+    return JavaCodeStyle.of(context).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION) && PsiUtil.isLanguageLevel5OrHigher(context);
   }
 
   @Override
@@ -160,7 +157,6 @@ public class GenerateEqualsHelper implements Runnable {
 
   private PsiMethod createEquals() throws IncorrectOperationException {
     StringBuilder buffer = new StringBuilder();
-    CodeStyleSettings styleSettings = CodeStyleSettingsManager.getSettings(myProject);
     ArrayList<PsiField> equalsFields = new ArrayList<PsiField>();
     ContainerUtil.addAll(equalsFields, myEqualsFields);
     Collections.sort(equalsFields, EqualsFieldsComparator.INSTANCE);
@@ -195,7 +191,7 @@ public class GenerateEqualsHelper implements Runnable {
       return null;
     }
     PsiParameter parameter = parameters[0];
-    PsiUtil.setModifierProperty(parameter, PsiModifier.FINAL, styleSettings.GENERATE_FINAL_PARAMETERS);
+    PsiUtil.setModifierProperty(parameter, PsiModifier.FINAL, JavaCodeStyle.of(myClass).get(JavaCodeStyle.GENERATE_FINAL_PARAMETERS));
 
     PsiMethod method = (PsiMethod) myCodeStyleManager.reformat(result);
     PsiMethod superEquals = MethodSignatureUtil.findMethodBySignature(myClass, equalsSignature, true);

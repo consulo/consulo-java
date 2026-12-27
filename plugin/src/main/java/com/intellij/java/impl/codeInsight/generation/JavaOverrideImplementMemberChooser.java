@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.generation;
 
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.psi.infos.CandidateInfo;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -57,6 +58,7 @@ public class JavaOverrideImplementMemberChooser extends MemberChooser<PsiMethodM
   private final NotNullLazyValue<PsiMethodWithOverridingPercentMember[]> myLazyElementsWithPercent;
   private final boolean myToImplement;
   private final Project myProject;
+  private final boolean myInsertOverride;
   private boolean myMerge;
   private boolean mySortedByOverriding;
 
@@ -93,6 +95,7 @@ public class JavaOverrideImplementMemberChooser extends MemberChooser<PsiMethodM
 
     JavaOverrideImplementMemberChooser javaOverrideImplementMemberChooser =
       new JavaOverrideImplementMemberChooser(all, onlyPrimary, lazyElementsWithPercent, project, overrideVisible,
+        JavaCodeStyle.of(aClass).get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION),
         merge, toImplement, ProjectPropertiesComponent.getInstance(project).getBoolean(PROP_OVERRIDING_SORTED_OVERRIDE_IMPLEMENT));
     javaOverrideImplementMemberChooser.setTitle(getChooserTitle(toImplement, merge));
 
@@ -122,6 +125,7 @@ public class JavaOverrideImplementMemberChooser extends MemberChooser<PsiMethodM
     NotNullLazyValue<PsiMethodWithOverridingPercentMember[]> lazyElementsWithPercent,
     Project project,
     boolean isInsertOverrideVisible,
+    boolean insertOverride,
     boolean merge,
     boolean toImplement,
     boolean sortedByOverriding
@@ -131,6 +135,7 @@ public class JavaOverrideImplementMemberChooser extends MemberChooser<PsiMethodM
     myOnlyPrimaryElements = onlyPrimaryElements;
     myLazyElementsWithPercent = lazyElementsWithPercent;
     myProject = project;
+    myInsertOverride = insertOverride;
     myMerge = merge;
     myToImplement = toImplement;
     mySortedByOverriding = sortedByOverriding;
@@ -151,6 +156,11 @@ public class JavaOverrideImplementMemberChooser extends MemberChooser<PsiMethodM
     return showElementsWithPercents ? lazyElementsWithPercent.getValue() : defaultElements;
   }
 
+
+  @Override
+  protected boolean isInsertOverrideAnnotationSelected() {
+    return myInsertOverride;
+  }
 
   @Override
   protected void onAlphabeticalSortingEnabled(AnActionEvent event) {

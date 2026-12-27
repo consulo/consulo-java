@@ -24,12 +24,13 @@ package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.localize.CodeInsightLocalize;
@@ -49,7 +50,7 @@ public abstract class AddAnnotationIntention extends BaseIntentionAction {
   @Override
   public boolean isAvailable(Project project, Editor editor, PsiFile file) {
     PsiModifierListOwner owner = AddAnnotationPsiFix.getContainer(file, editor.getCaretModel().getOffset());
-    if (owner == null || owner.getManager().isInProject(owner) && !CodeStyleSettingsManager.getSettings(project).USE_EXTERNAL_ANNOTATIONS) {
+    if (owner == null || owner.getManager().isInProject(owner) && !JavaCodeStyle.of(CodeStyle.getSettings(project)).get(JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS)) {
       return false;
     }
     Pair<String, String[]> annotations = getAnnotations(project);

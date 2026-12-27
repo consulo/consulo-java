@@ -55,4 +55,14 @@ public class CoreJavaCodeStyleSettingsFacade extends JavaCodeStyleSettingsFacade
   public boolean isGenerateFinalLocals() {
     return false;
   }
+
+  @Override
+  public boolean isReplaceInstanceofAndCast() {
+    return false;
+  }
+
+  @Override
+  public boolean isReplaceNullCheck() {
+    return true;
+  }
 }

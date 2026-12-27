@@ -16,7 +16,7 @@
 package com.intellij.java.impl.refactoring.memberPullUp;
 
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.impl.refactoring.util.RefactoringHierarchyUtil;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.impl.refactoring.util.classMembers.ClassMemberReferencesVisitor;
@@ -33,7 +33,7 @@ import com.intellij.java.language.util.VisibilityUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.language.Language;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.editor.ui.util.DocCommentPolicy;
 import consulo.language.psi.PsiElement;
@@ -282,9 +282,9 @@ public class JavaPullUpHelper implements PullUpHelper<MemberInfo> {
                     ? (PsiMember) myTargetSuperClass.addBefore(methodCopy, anchor)
                     : (PsiMember) myTargetSuperClass.add(methodCopy);
             }
-            JavaCodeStyleSettings styleSettings =
-                CodeStyleSettingsManager.getSettings(method.getProject()).getCustomSettings(JavaCodeStyleSettings.class);
-            if (styleSettings.INSERT_OVERRIDE_ANNOTATION) {
+            CodeStyleValues styleSettings =
+                JavaCodeStyle.of(myTargetSuperClass);
+            if (styleSettings.get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION)) {
                 if (PsiUtil.isLanguageLevel5OrHigher(mySourceClass) && !myIsTargetInterface
                     || PsiUtil.isLanguageLevel6OrHigher(mySourceClass)) {
                     new AddAnnotationFix(Override.class.getName(), method).invoke(method.getProject(), null,

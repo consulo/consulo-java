@@ -17,7 +17,7 @@ package com.intellij.java.impl.ig.psiutils;
 
 import com.intellij.java.codeserver.core.JavaPsiModuleUtil;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaModuleGraphUtil;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.impl.psi.util.ImportsUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.search.PsiShortNamesCache;
@@ -25,6 +25,7 @@ import com.intellij.java.language.psi.util.ClassUtil;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.util.CachedValueProvider;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.project.DumbService;
 import consulo.project.Project;
 import consulo.util.lang.ThreeState;
@@ -32,7 +33,6 @@ import consulo.util.lang.ref.Ref;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiModificationTracker;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.LanguageCachedValueUtil;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -812,9 +812,9 @@ String qualifiedClassName = aClass.getQualifiedName();
       return false;
     }
     List<PsiImportStaticStatement> imports = getMatchingImports(importList, qualifiedName);
-    JavaCodeStyleSettings codeStyleSettings = CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
+    CodeStyleValues codeStyleSettings = JavaCodeStyle.of(importList);
     PsiElementFactory elementFactory = psiFacade.getElementFactory();
-    if (imports.size() < codeStyleSettings.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND) {
+    if (imports.size() < codeStyleSettings.get(JavaCodeStyle.NAMES_COUNT_TO_USE_IMPORT_ON_DEMAND)) {
       importList.add(elementFactory.createImportStaticStatement(aClass, memberName));
     } else {
       for (PsiImportStaticStatement importStatement : imports) {

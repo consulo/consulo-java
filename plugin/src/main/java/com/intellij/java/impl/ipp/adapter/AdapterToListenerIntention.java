@@ -17,13 +17,13 @@ package com.intellij.java.impl.ipp.adapter;
 
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
-import com.intellij.java.impl.psi.codeStyle.JavaCodeStyleSettings;
+import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.codeStyle.CodeStyleSettingsManager;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
@@ -182,9 +182,9 @@ public class AdapterToListenerIntention extends MutablyNamedIntention {
         PsiModifierList modifierList = newMethod.getModifierList();
         modifierList.setModifierProperty(PsiModifier.ABSTRACT, false);
         Project project = aClass.getProject();
-        JavaCodeStyleSettings codeStyleSettings =
-            CodeStyleSettingsManager.getSettings(project).getCustomSettings(JavaCodeStyleSettings.class);
-        if (codeStyleSettings.INSERT_OVERRIDE_ANNOTATION &&
+        CodeStyleValues codeStyleSettings =
+            JavaCodeStyle.of(aClass);
+        if (codeStyleSettings.get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION) &&
             PsiUtil.isLanguageLevel6OrHigher(aClass)) {
             modifierList.addAnnotation(CommonClassNames.JAVA_LANG_OVERRIDE);
         }
