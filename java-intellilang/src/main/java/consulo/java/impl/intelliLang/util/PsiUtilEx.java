@@ -15,12 +15,7 @@
  */
 package consulo.java.impl.intelliLang.util;
 
-import com.intellij.java.language.impl.ui.JavaReferenceEditorUtil;
 import com.intellij.java.language.psi.*;
-import consulo.annotation.access.RequiredReadAction;
-import consulo.application.ApplicationManager;
-import consulo.codeEditor.EditorFactory;
-import consulo.document.Document;
 import consulo.language.ast.IElementType;
 import consulo.language.psi.PsiElement;
 import consulo.module.content.ProjectFileIndex;
@@ -110,16 +105,6 @@ String shortName = ((PsiClassType)type).getClassName();
     }
     else {
       return isString(type);
-    }
-  }
-
-  @RequiredReadAction
-  public static Document createDocument( String s, Project project) {
-    if (ApplicationManager.getApplication().isUnitTestMode() || project.isDefault()) {
-      return EditorFactory.getInstance().createDocument(s);
-    }
-    else {
-      return JavaReferenceEditorUtil.createTypeDocument(s, project);
     }
   }
 

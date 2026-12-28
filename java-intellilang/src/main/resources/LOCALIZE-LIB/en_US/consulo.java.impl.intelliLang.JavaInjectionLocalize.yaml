@@ -1,0 +1,48 @@
+advanced.annotation.language:
+    text: 'Language annotation class:'
+advanced.annotation.pattern:
+    text: 'Pattern annotation class:'
+advanced.annotation.subst:
+    text: 'Substitution annotation class:'
+advanced.dfa:
+    text: 'Analysis of the strings:'
+advanced.dfa.assignments:
+    text: Look for variable assignments
+advanced.dfa.full:
+    text: Use dataflow analysis (slow)
+advanced.dfa.off:
+    text: Do not analyze anything (fast)
+advanced.dfa.resolve:
+    text: Analyze references
+advanced.group.analysis:
+    text: Checks and Analysis
+advanced.group.annotations:
+    text: Annotations
+advanced.instrumentation:
+    text: 'Checks at runtime:'
+advanced.instrumentation.assert:
+    text: Instrument with assertions
+advanced.instrumentation.exception:
+    text: Instrument with IllegalArgumentException
+advanced.instrumentation.none:
+    text: No runtime instrumentation
+advanced.source.modification:
+    text: Add @Language annotation or comment if needed
+advanced.undefined.operands:
+    text: Convert undefined operands to text in concatenations
+configurable.advanced:
+    text: Advanced
+dialog.title.choose.annotation:
+    text: Select Annotation Class
+dialog.title.choose.class:
+    text: Select Class
+injection.form.class:
+    text: 'Class:'
+injection.form.error.class:
+    text: The class must not be empty
+injection.form.error.loading:
+    text: The methods of the class are not loaded yet
+injection.form.methods:
+    text: 'Methods and parameters:'
+injection.template.parameter:
+    text: Java Parameter

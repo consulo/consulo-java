@@ -22,43 +22,37 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.AllIcons;
 import consulo.application.Result;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.configurable.Configurable;
-import consulo.ide.setting.ShowSettingsUtil;
 import consulo.java.impl.intelliLang.config.MethodParameterInjection;
-import consulo.java.impl.intelliLang.config.ui.MethodParameterPanel;
-import consulo.java.impl.intelliLang.config.ui.configurables.MethodParameterInjectionConfigurable;
-import consulo.java.impl.intelliLang.ui.AdvancedSettingsUI;
+import consulo.java.impl.intelliLang.localize.JavaInjectionLocalize;
+import consulo.java.impl.intelliLang.config.ui.MethodParameterInjectionForm;
+import consulo.java.impl.intelliLang.ui.AdvancedInjectionsConfigurable;
 import consulo.java.impl.intelliLang.util.ContextComputationProcessor;
 import consulo.java.impl.intelliLang.util.PsiUtilEx;
 import consulo.language.Language;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.inject.advanced.*;
 import consulo.language.inject.advanced.pattern.PatternCompiler;
-import consulo.language.inject.advanced.ui.AbstractInjectionPanel;
+import consulo.language.inject.advanced.ui.InjectionForm;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiLanguageInjectionHost;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
-import consulo.ui.ex.SimpleColoredText;
-import consulo.ui.ex.SimpleTextAttributes;
-import consulo.ui.ex.action.AnAction;
-import consulo.ui.ex.action.AnActionEvent;
-import consulo.ui.ex.awt.DialogBuilder;
-import consulo.ui.ex.awt.DialogWrapper;
+import consulo.ui.TextAttribute;
+import consulo.ui.TextItemPresentation;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.lang.EmptyRunnable;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 import org.jdom.Element;
 
 import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -84,7 +78,7 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
     }
 
     public Configurable[] createSettings( Project project, Configuration configuration) {
-        return new Configurable[]{new AdvancedSettingsUI(project, configuration)};
+        return new Configurable[]{new AdvancedInjectionsConfigurable(project, configuration)};
     }
 
     @Override
@@ -142,37 +136,22 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
         BaseInjection originalInjection = injectionsMap.keySet().iterator().next();
         MethodParameterInjection methodParameterInjection = createFrom(psiElement.getProject(), originalInjection,
             injectionsMap.get(originalInjection).first, false);
+        if (methodParameterInjection == null) {
+            return false;
+        }
+
         MethodParameterInjection copy = methodParameterInjection.copy();
-        BaseInjection newInjection = showInjectionUI(project, methodParameterInjection);
-        if (newInjection != null) {
+        InjectionEditorService.getInstance().showDialog(null, project, methodParameterInjection).whenComplete((edited, error) -> {
+            if (error != null) {
+                return;
+            }
+
+            BaseInjection newInjection = new BaseInjection(edited.getSupportId()).copyFrom(edited);
             newInjection.mergeOriginalPlacesFrom(copy, false);
             newInjection.mergeOriginalPlacesFrom(originalInjection, true);
-            configuration.replaceInjectionsWithUndo(
-                project, Collections.singletonList(newInjection), Collections.singletonList(originalInjection), Collections.<PsiAnnotation>emptyList());
-        }
-        return true;
-
-    }
-
-    private static BaseInjection showInjectionUI( Project project, MethodParameterInjection methodParameterInjection) {
-        final AbstractInjectionPanel panel = new MethodParameterPanel(methodParameterInjection, project);
-        panel.reset();
-        final DialogBuilder builder = new DialogBuilder(project);
-        builder.setHelpId("reference.settings.injection.language.injection.settings.java.parameter");
-        builder.addOkAction();
-        builder.addCancelAction();
-        builder.setCenterPanel(panel.getComponent());
-        builder.setTitle("Edit Injections");
-        builder.setOkOperation(new Runnable() {
-            public void run() {
-                panel.apply();
-                builder.getDialogWrapper().close(DialogWrapper.OK_EXIT_CODE);
-            }
+            configuration.replaceInjectionsWithUndo(project, List.of(newInjection), List.of(originalInjection), List.of());
         });
-        if (builder.show() == DialogWrapper.OK_EXIT_CODE) {
-            return new BaseInjection(methodParameterInjection.getSupportId()).copyFrom(methodParameterInjection);
-        }
-        return null;
+        return true;
     }
 
     public BaseInjection createInjection( Element element) {
@@ -376,12 +355,12 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
             methodParameterInjection = createFrom(project, originalCopy, contextMethod, false);
         }
 
-        ShowSettingsUtil.getInstance().editConfigurable(project, new MethodParameterInjectionConfigurable(methodParameterInjection, EmptyRunnable.getInstance(), project)).whenComplete((_, t) -> {
+        InjectionEditorService.getInstance().showDialog(null, project, methodParameterInjection).whenComplete((edited, t) -> {
             if (t != null) {
                 return;
             }
 
-            BaseInjection newInjection = new BaseInjection(methodParameterInjection.getSupportId()).copyFrom(methodParameterInjection);
+            BaseInjection newInjection = new BaseInjection(edited.getSupportId()).copyFrom(edited);
             if (originalInjection != null) {
                 newInjection.mergeOriginalPlacesFrom(originalInjection, true);
             }
@@ -518,59 +497,64 @@ public class JavaLanguageInjectionSupport extends AbstractLanguageInjectionSuppo
     }
 
     @Override
-    public AnAction[] createAddActions(final Project project, final Consumer<BaseInjection> consumer) {
-        return new AnAction[]{
-            new AnAction("Java Parameter", null, AllIcons.Nodes.Parameter) {
-                @Override
-                public void actionPerformed( AnActionEvent e) {
-                    BaseInjection injection = showInjectionUI(project, new MethodParameterInjection());
-                    if (injection != null) {
-                        consumer.accept(injection);
-                    }
-                }
-            }
-        };
+    public List<InjectionTemplate> getTemplates() {
+        return List.of(new InjectionTemplate(
+            JavaInjectionLocalize.injectionTemplateParameter(),
+            PlatformIconGroup.nodesParameter(),
+            MethodParameterInjection::new
+        ));
     }
 
     @Override
-    public AnAction createEditAction(final Project project, final Supplier<BaseInjection> producer) {
-        return new AnAction() {
-            @Override
-            public void actionPerformed( AnActionEvent e) {
-                BaseInjection originalInjection = producer.get();
-                MethodParameterInjection injection = createFrom(project, originalInjection, null, false);
-                if (injection != null) {
-                    boolean mergeEnabled = !project.isInitialized() ||
-                        JavaPsiFacade.getInstance(project).findClass(injection.getClassName(), GlobalSearchScope.allScope(project)) == null;
-                    BaseInjection newInjection = showInjectionUI(project, injection);
-                    if (newInjection != null) {
-                        newInjection.mergeOriginalPlacesFrom(originalInjection, mergeEnabled);
-                        originalInjection.copyFrom(newInjection);
-                    }
-                }
-                else {
-                    createDefaultEditAction(project, producer).actionPerformed(null);
-                }
-            }
-        };
+    @RequiredUIAccess
+    public InjectionForm<?> createForm(Project project, BaseInjection injection) {
+        return injection instanceof MethodParameterInjection methodParameterInjection
+            ? new MethodParameterInjectionForm(project, methodParameterInjection)
+            : super.createForm(project, injection);
+    }
+
+    @Override
+    @RequiredReadAction
+    public BaseInjection startEditing(Project project, BaseInjection injection) {
+        MethodParameterInjection methodParameterInjection = createFrom(project, injection, null, false);
+        // without a class there are no methods to choose from, only patterns
+        return methodParameterInjection.getClassName().isEmpty() ? super.startEditing(project, injection) : methodParameterInjection;
+    }
+
+    @Override
+    @RequiredReadAction
+    public BaseInjection finishEditing(Project project, BaseInjection edited, @Nullable BaseInjection original) {
+        if (!(edited instanceof MethodParameterInjection)) {
+            return super.finishEditing(project, edited, original);
+        }
+
+        BaseInjection result = new BaseInjection(edited.getSupportId()).copyFrom(edited);
+        if (original != null) {
+            // the methods of a class which is not there could not be shown, their places stay as they are
+            boolean mergeEnabled = !project.isInitialized()
+                || JavaPsiFacade.getInstance(project)
+                .findClass(createFrom(project, original, null, false).getClassName(), GlobalSearchScope.allScope(project)) == null;
+            result.mergeOriginalPlacesFrom(original, mergeEnabled);
+        }
+        return result;
     }
 
     private final static Pattern ourPresentationPattern = Pattern.compile("(.+)(\\(\\S+(?:\\.\\S+)+\\))");
 
     @Override
-    public void setupPresentation( BaseInjection injection, SimpleColoredText presentation, boolean isSelected) {
-        Matcher matcher = ourPresentationPattern.matcher(injection.getDisplayName());
+    public void setupPresentation(BaseInjection injection, TextItemPresentation presentation) {
+        Matcher matcher = ourPresentationPattern.matcher(StringUtil.notNullize(injection.getDisplayName()));
         if (matcher.matches()) {
-            presentation.append(matcher.group(1), SimpleTextAttributes.REGULAR_ATTRIBUTES);
-            presentation.append(matcher.group(2), isSelected ? SimpleTextAttributes.REGULAR_ATTRIBUTES : SimpleTextAttributes.GRAY_ATTRIBUTES);
+            presentation.append(matcher.group(1));
+            presentation.append(matcher.group(2), TextAttribute.GRAYED);
         }
         else {
-            super.setupPresentation(injection, presentation, isSelected);
+            super.setupPresentation(injection, presentation);
         }
     }
 
     @Override
-    public String getHelpId() {
+    public @Nullable String getHelpId(BaseInjection injection) {
         return "reference.settings.injection.language.injection.settings.java.parameter";
     }
 }
