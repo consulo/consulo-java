@@ -15,14 +15,9 @@
  */
 package com.intellij.java.impl.psi.codeStyle.arrangement;
 
-import com.intellij.java.analysis.impl.ide.highlighter.JavaHighlightingColors;
 import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.JavaLanguage;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.EditorColors;
-import consulo.colorScheme.EditorColorsScheme;
-import consulo.colorScheme.TextAttributes;
-import consulo.colorScheme.TextAttributesKey;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
 import consulo.language.Language;
@@ -38,14 +33,12 @@ import consulo.language.codeStyle.arrangement.model.ArrangementCompositeMatchCon
 import consulo.language.codeStyle.arrangement.model.ArrangementMatchCondition;
 import consulo.language.codeStyle.arrangement.std.*;
 import consulo.language.psi.PsiElement;
-import consulo.ui.color.ColorValue;
 import consulo.util.lang.Pair;
 
 import org.jspecify.annotations.Nullable;
 import java.awt.*;
 import java.util.List;
 import java.util.*;
-import consulo.util.collection.ContainerUtil;
 
 import static consulo.language.codeStyle.arrangement.std.StdArrangementTokens.EntryType.*;
 import static consulo.language.codeStyle.arrangement.std.StdArrangementTokens.General.*;
@@ -59,7 +52,7 @@ import static consulo.language.codeStyle.arrangement.std.StdArrangementTokens.Or
  */
 @ExtensionImpl
 public class JavaRearranger implements Rearranger<JavaElementArrangementEntry>, ArrangementSectionRuleAwareSettings,
-    ArrangementStandardSettingsAware, ArrangementColorsAware {
+    ArrangementStandardSettingsAware {
 
   // Type
   private static final Set<ArrangementSettingsToken> SUPPORTED_TYPES = new LinkedHashSet<>(Arrays.asList(FIELD, CONSTRUCTOR, METHOD, CLASS,
@@ -356,66 +349,6 @@ public class JavaRearranger implements Rearranger<JavaElementArrangementEntry>, 
       composite.addOperand(new ArrangementAtomMatchCondition(condition, condition));
     }
     matchRules.add(new StdArrangementMatchRule(new StdArrangementEntryMatcher(composite)));
-  }
-
-  @Nullable
-  @Override
-  public TextAttributes getTextAttributes(EditorColorsScheme scheme, ArrangementSettingsToken token, boolean selected) {
-    if (selected) {
-      TextAttributes attributes = new TextAttributes();
-      attributes.setForegroundColor(scheme.getColor(EditorColors.SELECTION_FOREGROUND_COLOR));
-      attributes.setBackgroundColor(scheme.getColor(EditorColors.SELECTION_BACKGROUND_COLOR));
-      return attributes;
-    } else if (SUPPORTED_TYPES.contains(token)) {
-      return getAttributes(scheme, JavaHighlightingColors.KEYWORD);
-    } else if (SUPPORTED_MODIFIERS.contains(token)) {
-      getAttributes(scheme, JavaHighlightingColors.KEYWORD);
-    }
-    return null;
-  }
-
-  @Nullable
-  private static TextAttributes getAttributes(EditorColorsScheme scheme, TextAttributesKey... keys) {
-    TextAttributes result = null;
-    for (TextAttributesKey key : keys) {
-      TextAttributes attributes = scheme.getAttributes(key);
-      if (attributes == null) {
-        continue;
-      }
-
-      if (result == null) {
-        result = attributes;
-      }
-
-      ColorValue currentForegroundColor = result.getForegroundColor();
-      if (currentForegroundColor == null) {
-        result.setForegroundColor(attributes.getForegroundColor());
-      }
-
-      ColorValue currentBackgroundColor = result.getBackgroundColor();
-      if (currentBackgroundColor == null) {
-        result.setBackgroundColor(attributes.getBackgroundColor());
-      }
-
-      if (result.getForegroundColor() != null && result.getBackgroundColor() != null) {
-        return result;
-      }
-    }
-
-    if (result != null && result.getForegroundColor() == null) {
-      return null;
-    }
-
-    if (result != null && result.getBackgroundColor() == null) {
-      result.setBackgroundColor(scheme.getDefaultBackground());
-    }
-    return result;
-  }
-
-  @Nullable
-  @Override
-  public Color getBorderColor(EditorColorsScheme scheme, boolean selected) {
-    return null;
   }
 
   @Override
