@@ -16,8 +16,6 @@ open module consulo.java.properties.impl {
 
   // TODO remove in future
   requires java.desktop;
-  // TODO remove in future
-  requires consulo.ide.impl;
 
   exports consulo.java.properties.impl.i18n;
   exports consulo.java.properties.impl.psi;

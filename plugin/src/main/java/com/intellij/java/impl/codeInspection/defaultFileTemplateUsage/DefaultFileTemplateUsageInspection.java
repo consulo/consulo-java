@@ -18,9 +18,7 @@ package com.intellij.java.impl.codeInspection.defaultFileTemplateUsage;
 import com.intellij.java.analysis.impl.codeInspection.BaseJavaLocalInspectionTool;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.fileTemplate.FileTemplate;
-import consulo.fileTemplate.FileTemplateManager;
-import consulo.ide.impl.idea.ide.fileTemplates.impl.FileTemplateConfigurable;
-import consulo.ide.setting.ShowSettingsUtil;
+import consulo.fileTemplate.FileTemplateEditorService;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
@@ -96,22 +94,11 @@ public class DefaultFileTemplateUsageInspection extends BaseJavaLocalInspectionT
 
         @Override
         public void applyFix(Project project, ProblemDescriptor descriptor) {
-            FileTemplateConfigurable configurable = new FileTemplateConfigurable(project);
-            configurable.setTemplate(myTemplateToEdit, null);
-            ShowSettingsUtil.getInstance().editConfigurable(project, configurable).whenComplete((res, t) -> {
-                    if (t != null) {
-                        return;
-                    }
-                    
-                    WriteCommandAction.runWriteCommandAction(
-                        project,
-                        () -> {
-                            FileTemplateManager.getInstance(project).saveAllTemplates();
-                            myReplaceTemplateFix.applyFix(project, descriptor);
-                        }
-                    );
+            project.getInstance(FileTemplateEditorService.class).editAsync(myTemplateToEdit, null).whenComplete((ignored, error) -> {
+                if (error == null) {
+                    WriteCommandAction.runWriteCommandAction(project, () -> myReplaceTemplateFix.applyFix(project, descriptor));
                 }
-            );
+            });
         }
     }
 }

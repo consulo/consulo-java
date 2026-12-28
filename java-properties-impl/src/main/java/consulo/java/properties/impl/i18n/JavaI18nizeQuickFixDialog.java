@@ -27,9 +27,8 @@ import consulo.document.Document;
 import consulo.document.event.DocumentAdapter;
 import consulo.document.event.DocumentEvent;
 import consulo.fileTemplate.FileTemplate;
+import consulo.fileTemplate.FileTemplateEditorService;
 import consulo.fileTemplate.FileTemplateManager;
-import consulo.ide.impl.idea.ide.fileTemplates.impl.FileTemplateConfigurable;
-import consulo.ide.setting.ShowSettingsUtil;
 import consulo.java.analysis.impl.util.JavaI18nUtil;
 import consulo.java.properties.impl.psi.I18nizedTextGenerator;
 import consulo.java.properties.impl.psi.PropertyCreationHandler;
@@ -144,19 +143,19 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
         if (templateName != null) {
             HyperlinkLabel link = new HyperlinkLabel(CodeInsightLocalize.i18nizeDialogTemplateLinkLabel().get());
             link.addHyperlinkListener(e -> {
-                FileTemplateConfigurable configurable = new FileTemplateConfigurable(project);
                 FileTemplate template = FileTemplateManager.getInstance(project).getCodeTemplate(templateName);
-                SwingUtilities.invokeLater(() -> configurable.setTemplate(template, null));
-                ShowSettingsUtil.getInstance().editConfigurable(TargetAWT.wrap(myPanel), configurable).whenComplete((res, throwable) -> {
-                    if (throwable != null) {
-                        return;
-                    }
-                    
-                    somethingChanged();
-                    if (myShowJavaCodeInfo) {
-                        suggestAvailableResourceBundleExpressions();
-                    }
-                });
+                project.getInstance(FileTemplateEditorService.class)
+                    .editAsync(template, TargetAWT.wrap(myPanel))
+                    .whenComplete((ignored, error) -> {
+                        if (error != null) {
+                            return;
+                        }
+
+                        somethingChanged();
+                        if (myShowJavaCodeInfo) {
+                            suggestAvailableResourceBundleExpressions();
+                        }
+                    });
             });
             myHyperLinkPanel.add(link, BorderLayout.CENTER);
         }
