@@ -33,6 +33,7 @@ import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.LabeledLayoutStyle;
 import consulo.util.xml.serializer.InvalidDataException;
 import org.jdom.Element;
 import org.jspecify.annotations.Nullable;
@@ -133,7 +134,11 @@ public class JavaCoverageIncludeFragment implements RunConfigurationFragment<Run
             @RequiredUIAccess
             @Override
             public void addRows(RunConfigurationFragmentLayout layout) {
-                layout.addBottom(LabeledLayout.create(JavaCoverageLocalize.recordCoverageFiltersTitle(), filterEditor.getComponent()));
+                layout.addBottom(LabeledLayout.create(
+                    JavaCoverageLocalize.recordCoverageFiltersTitle(),
+                    filterEditor.getComponent(),
+                    LabeledLayoutStyle.NO_INDENT
+                ));
             }
 
             @RequiredUIAccess

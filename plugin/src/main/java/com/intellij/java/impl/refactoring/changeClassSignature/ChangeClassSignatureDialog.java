@@ -100,7 +100,8 @@ public class ChangeClassSignatureDialog extends RefactoringDialogDescriptor {
     protected Component createContentComponent(Disposable uiDisposable) {
         LabeledLayout parameters = LabeledLayout.create(
             RefactoringLocalize.changeclasssignatureParametersPanelBorderTitle(),
-            myParametersTable.createComponent()
+            myParametersTable.createComponent(),
+            LabeledLayoutStyle.NO_INDENT
         );
         parameters.addStyle(LabeledLayoutStyle.NO_INDENT);
 

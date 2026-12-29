@@ -20,6 +20,22 @@ javadoc.formatting.is.disabled:
     text: Javadoc formatting is disabled
 label.package:
     text: 'Package, for example java.util.* or java.util.** with its subpackages, $ in front for static imports:'
+naming.column.prefix:
+    text: Prefix
+naming.column.suffix:
+    text: Suffix
+naming.field:
+    text: Field
+naming.local.variable:
+    text: Local variable
+naming.parameter:
+    text: Parameter
+naming.static.field:
+    text: Static field
+naming.subclass:
+    text: Subclass
+naming.test.class:
+    text: Test class
 option.align.consecutive.assignments:
     text: Align assignments in columns
 option.align.multiline.annotation.parameters:

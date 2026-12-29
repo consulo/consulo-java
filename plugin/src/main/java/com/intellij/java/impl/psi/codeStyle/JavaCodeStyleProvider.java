@@ -353,19 +353,24 @@ public class JavaCodeStyleProvider implements LanguageCodeStyleProvider {
 
     private static void describeCodeGeneration(CodeStyleDescription description) {
         description.page(StandardCodeStylePages.CODE_GENERATION)
-            .add(
-                JavaCodeStyle.FIELD_NAME_PREFIX,
-                JavaCodeStyle.FIELD_NAME_SUFFIX,
+            .section(JavaCodeStyleLocalize.sectionNaming())
+            .grid(JavaCodeStyleLocalize.namingColumnPrefix(), JavaCodeStyleLocalize.namingColumnSuffix())
+            .line(JavaCodeStyleLocalize.namingField(), JavaCodeStyle.FIELD_NAME_PREFIX, JavaCodeStyle.FIELD_NAME_SUFFIX)
+            .line(
+                JavaCodeStyleLocalize.namingStaticField(),
                 JavaCodeStyle.STATIC_FIELD_NAME_PREFIX,
-                JavaCodeStyle.STATIC_FIELD_NAME_SUFFIX,
-                JavaCodeStyle.PARAMETER_NAME_PREFIX,
-                JavaCodeStyle.PARAMETER_NAME_SUFFIX,
+                JavaCodeStyle.STATIC_FIELD_NAME_SUFFIX
+            )
+            .line(JavaCodeStyleLocalize.namingParameter(), JavaCodeStyle.PARAMETER_NAME_PREFIX, JavaCodeStyle.PARAMETER_NAME_SUFFIX)
+            .line(
+                JavaCodeStyleLocalize.namingLocalVariable(),
                 JavaCodeStyle.LOCAL_VARIABLE_NAME_PREFIX,
-                JavaCodeStyle.LOCAL_VARIABLE_NAME_SUFFIX,
-                JavaCodeStyle.SUBCLASS_NAME_PREFIX,
-                JavaCodeStyle.SUBCLASS_NAME_SUFFIX,
-                JavaCodeStyle.TEST_NAME_PREFIX,
-                JavaCodeStyle.TEST_NAME_SUFFIX,
+                JavaCodeStyle.LOCAL_VARIABLE_NAME_SUFFIX
+            )
+            .line(JavaCodeStyleLocalize.namingSubclass(), JavaCodeStyle.SUBCLASS_NAME_PREFIX, JavaCodeStyle.SUBCLASS_NAME_SUFFIX)
+            .line(JavaCodeStyleLocalize.namingTestClass(), JavaCodeStyle.TEST_NAME_PREFIX, JavaCodeStyle.TEST_NAME_SUFFIX);
+        description.page(StandardCodeStylePages.CODE_GENERATION)
+            .add(
                 JavaCodeStyle.PREFER_LONGER_NAMES,
                 JavaCodeStyle.GENERATE_FINAL_LOCALS,
                 JavaCodeStyle.GENERATE_FINAL_PARAMETERS,

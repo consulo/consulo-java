@@ -47,6 +47,7 @@ import consulo.ui.WidthAndHeight;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.layout.DockLayout;
 import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.LabeledLayoutStyle;
 import consulo.ui.layout.VerticalLayout;
 import consulo.ui.util.FormBuilder;
 import consulo.util.lang.StringUtil;
@@ -203,7 +204,11 @@ class AnonymousToInnerDialog extends RefactoringDialogDescriptor {
 
         DockLayout root = DockLayout.create();
         root.top(north);
-        root.center(LabeledLayout.create(RefactoringLocalize.anonymoustoinnerParametersPanelBorderTitle(), parameterPanel.createComponent()));
+        root.center(LabeledLayout.create(
+            RefactoringLocalize.anonymoustoinnerParametersPanelBorderTitle(),
+            parameterPanel.createComponent(),
+            LabeledLayoutStyle.NO_INDENT
+        ));
         return root;
     }
 

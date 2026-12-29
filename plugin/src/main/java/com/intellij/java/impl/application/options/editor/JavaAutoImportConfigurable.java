@@ -38,6 +38,7 @@ import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.layout.DockLayout;
 import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.LabeledLayoutStyle;
 import consulo.ui.layout.VerticalLayout;
 import consulo.ui.util.LabeledBuilder;
 import jakarta.inject.Inject;
@@ -167,7 +168,11 @@ public class JavaAutoImportConfigurable extends SimpleConfigurableByProperties i
         // the table takes the rest of the page
         return DockLayout.create()
             .top(options)
-            .center(LabeledLayout.create(ApplicationLocalize.excludeFromCompletionGroup(), excludeTable.getComponent()));
+            .center(LabeledLayout.create(
+                ApplicationLocalize.excludeFromCompletionGroup(),
+                excludeTable.getComponent(),
+                LabeledLayoutStyle.NO_INDENT
+            ));
     }
 
     @RequiredUIAccess
