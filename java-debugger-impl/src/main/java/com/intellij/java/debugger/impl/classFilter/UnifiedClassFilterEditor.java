@@ -30,6 +30,7 @@ import consulo.ui.TextBox;
 import consulo.ui.ValueComponent;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnActionEvent;
+import consulo.ui.ex.action.AnActionWithSyncUpdate;
 import consulo.ui.ex.action.DumbAwareAction;
 import consulo.ui.ex.localize.UILocalize;
 import consulo.ui.ex.toolbar.AddAction;
@@ -55,11 +56,35 @@ public class UnifiedClassFilterEditor implements PseudoComponent {
         }
     }
 
+    /**
+     * Adds a filter chosen in a dialog, not available while the editor is disabled.
+     */
+    private final class ChooseAction extends DumbAwareAction implements AnActionWithSyncUpdate {
+        private final Runnable myChoose;
+
+        private ChooseAction(LocalizeValue text, Image icon, @RequiredUIAccess Runnable choose) {
+            super(text, LocalizeValue.empty(), icon);
+            myChoose = choose;
+        }
+
+        @Override
+        @RequiredUIAccess
+        public void actionPerformed(AnActionEvent e) {
+            myChoose.run();
+        }
+
+        @Override
+        public void update(AnActionEvent e) {
+            e.getPresentation().setEnabled(myEnabled);
+        }
+    }
+
     protected final Project myProject;
     private final com.intellij.java.language.util.@Nullable ClassFilter myChooserFilter;
     private final MutableFlatDataModel<FilterRow> myModel;
     private final Table<FilterRow> myTable;
     private @Nullable Component myComponent;
+    private volatile boolean myEnabled = true;
 
     @RequiredUIAccess
     public UnifiedClassFilterEditor(Project project) {
@@ -141,19 +166,9 @@ public class UnifiedClassFilterEditor implements PseudoComponent {
             .disableAction(DownMoveAction.class);
 
         if (!myProject.isDefault() && !myProject.getApplication().isUnifiedApplication()) {
-            builder.addExtraAction(DumbAwareAction.create(
-                getAddButtonText(),
-                LocalizeValue.empty(),
-                getAddButtonIcon(),
-                e -> addClassFilter()
-            ));
+            builder.addExtraAction(new ChooseAction(getAddButtonText(), getAddButtonIcon(), this::addClassFilter));
             if (addPatternButtonVisible()) {
-                builder.addExtraAction(DumbAwareAction.create(
-                    getAddPatternButtonText(),
-                    LocalizeValue.empty(),
-                    getAddPatternButtonIcon(),
-                    e -> addPatternFilter()
-                ));
+                builder.addExtraAction(new ChooseAction(getAddPatternButtonText(), getAddPatternButtonIcon(), this::addPatternFilter));
             }
         }
         return builder.build();
@@ -193,6 +208,27 @@ public class UnifiedClassFilterEditor implements PseudoComponent {
 
     protected ClassFilter createFilter(String pattern) {
         return new ClassFilter(pattern);
+    }
+
+    @RequiredUIAccess
+    public void setEnabled(boolean enabled) {
+        myEnabled = enabled;
+        getComponent().setEnabledRecursive(enabled);
+    }
+
+    /**
+     * For a page which scrolls itself, where the table would ask for the height of all its rows.
+     */
+    public void setVisibleRowCount(int count) {
+        myTable.setVisibleRowCount(count);
+    }
+
+    /**
+     * To be called before the filters are saved, a pattern which is still typed is lost otherwise.
+     */
+    @RequiredUIAccess
+    public void stopEditing() {
+        myTable.stopEditing();
     }
 
     @RequiredUIAccess

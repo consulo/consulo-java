@@ -24,16 +24,16 @@ import com.intellij.java.debugger.impl.settings.UserRenderersConfigurable;
 import com.intellij.java.debugger.impl.ui.tree.render.NodeRenderer;
 import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
 import consulo.annotation.component.ActionImpl;
-import consulo.application.Application;
-import consulo.configurable.IdeaConfigurableBase;
-import consulo.ide.impl.idea.openapi.options.ex.SingleConfigurableEditor;
+import consulo.ide.setting.ShowSettingsUtil;
 import consulo.internal.com.sun.jdi.Type;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnAction;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.AnActionWithSyncUpdate;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -67,40 +67,33 @@ public class CreateRendererAction extends AnAction implements AnActionWithSyncUp
             return;
         }
 
-        Project project = event.getData(Project.KEY);
+        Project project = process.getProject();
+        UIAccess uiAccess = UIAccess.current();
 
         process.getManagerThread().schedule(new DebuggerContextCommandImpl(debuggerContext) {
             @Override
             public void threadAction() {
                 Type type = javaValue.getDescriptor().getType();
                 String name = type != null ? type.name() : null;
-                Application.get().invokeLater(() -> {
-                    UserRenderersConfigurable ui = new UserRenderersConfigurable();
-                    IdeaConfigurableBase<UserRenderersConfigurable, NodeRendererSettings> configurable = new IdeaConfigurableBase<>(
-                        "reference.idesettings.debugger.typerenderers",
-                        JavaDebuggerLocalize.userRenderersConfigurableDisplayName(),
-                        "reference.idesettings.debugger.typerenderers"
-                    ) {
-                        @Override
-                        protected NodeRendererSettings getSettings() {
-                            return NodeRendererSettings.getInstance();
-                        }
-
-                        @Override
-                        protected UserRenderersConfigurable createUi() {
-                            return ui;
-                        }
-                    };
-                    SingleConfigurableEditor editor = new SingleConfigurableEditor(project, configurable);
-                    if (name != null) {
-                        NodeRenderer renderer =
-                            NodeRendererSettings.getInstance().createCompoundTypeRenderer(StringUtil.getShortName(name), name, null, null);
-                        renderer.setEnabled(true);
-                        ui.addRenderer(renderer);
-                    }
-                    editor.show();
-                });
+                uiAccess.give(() -> showRenderers(project, name));
             }
         });
+    }
+
+    @RequiredUIAccess
+    private static void showRenderers(Project project, @Nullable String className) {
+        UserRenderersConfigurable configurable = new UserRenderersConfigurable(NodeRendererSettings::getInstance);
+        ShowSettingsUtil.getInstance().editConfigurable(
+            project,
+            configurable,
+            () -> {
+                if (className != null) {
+                    NodeRenderer renderer = NodeRendererSettings.getInstance()
+                        .createCompoundTypeRenderer(StringUtil.getShortName(className), className, null, null);
+                    renderer.setEnabled(true);
+                    configurable.addRenderer(renderer);
+                }
+            }
+        );
     }
 }

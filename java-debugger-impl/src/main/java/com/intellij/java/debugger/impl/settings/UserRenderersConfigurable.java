@@ -15,254 +15,88 @@
  */
 package com.intellij.java.debugger.impl.settings;
 
-import com.intellij.java.debugger.DebuggerBundle;
-import com.intellij.java.debugger.impl.ui.tree.render.CompoundNodeRenderer;
 import com.intellij.java.debugger.impl.ui.tree.render.NodeRenderer;
-import consulo.application.AllIcons;
-import consulo.configurable.IdeaConfigurableUi;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
+import consulo.configurable.Configurable;
+import consulo.configurable.SearchableConfigurable;
+import consulo.configurable.SimpleConfigurable;
 import consulo.disposer.Disposable;
-import consulo.ui.ex.action.ActionToolbarPosition;
-import consulo.ui.ex.action.AnActionEvent;
-import consulo.ui.ex.awt.*;
-import consulo.ui.ex.awt.event.DocumentAdapter;
+import consulo.localize.LocalizeValue;
+import consulo.ui.annotation.RequiredUIAccess;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
+import java.util.function.Supplier;
 
-public final class UserRenderersConfigurable extends JPanel implements IdeaConfigurableUi<NodeRendererSettings>, Disposable {
-    private final JPanel myNameFieldPanel;
-    private final JTextField myNameField;
-    private final ElementsChooser<NodeRenderer> myRendererChooser;
-    private NodeRenderer myCurrentRenderer = null;
-    private final CompoundRendererConfigurable myRendererDataConfigurable = new CompoundRendererConfigurable(this);
+/**
+ * The renderers of the user: their list, and what is shown for a value by the selected one.
+ */
+public final class UserRenderersConfigurable extends SimpleConfigurable<UserRenderersPanel>
+    implements SearchableConfigurable, Configurable.NoScroll {
+    private static final String ID = "reference.idesettings.debugger.typerenderers";
 
-    public UserRenderersConfigurable() {
-        super(new BorderLayout(JBUI.scale(4), 0));
+    private final Supplier<NodeRendererSettings> mySettingsSupplier;
 
-        myRendererChooser = new ElementsChooser<>(true);
-        setupRenderersList();
+    private @Nullable UserRenderersPanel myPanel;
 
-        ToolbarDecorator decorator = ToolbarDecorator.createDecorator((JTable) myRendererChooser.getComponent());
-        decorator.setToolbarPosition(ActionToolbarPosition.TOP);
-        decorator.setAddAction(new AddAction());
-        decorator.setRemoveAction(new RemoveAction());
-        decorator.setMoveUpAction(new MoveAction(true));
-        decorator.setMoveDownAction(new MoveAction(false));
-        decorator.addExtraAction(new CopyAction());
-
-        myNameField = new JTextField();
-        myNameFieldPanel = new JPanel(new BorderLayout());
-        myNameFieldPanel.add(new JLabel(DebuggerBundle.message("label.user.renderers.configurable.renderer.name")), BorderLayout.WEST);
-        myNameFieldPanel.add(myNameField, BorderLayout.CENTER);
-        myNameFieldPanel.setVisible(false);
-
-        JPanel center = new JPanel(new BorderLayout(0, 4));
-        center.add(myNameFieldPanel, BorderLayout.NORTH);
-        center.add(myRendererDataConfigurable, BorderLayout.CENTER);
-
-        myNameField.getDocument().addDocumentListener(new DocumentAdapter() {
-            @Override
-            protected void textChanged(DocumentEvent e) {
-                if (myCurrentRenderer != null) {
-                    myCurrentRenderer.setName(myNameField.getText());
-                    myRendererChooser.refresh(myCurrentRenderer);
-                }
-            }
-        });
-
-        Splitter splitter = new Splitter(false);
-        splitter.setProportion(0.3f);
-        splitter.setFirstComponent(decorator.createPanel());
-        splitter.setSecondComponent(center);
-        add(splitter, BorderLayout.CENTER);
+    public UserRenderersConfigurable(Supplier<NodeRendererSettings> settingsSupplier) {
+        mySettingsSupplier = settingsSupplier;
     }
 
     @Override
-    public void dispose() {
+    public String getId() {
+        return ID;
     }
 
     @Override
-    public JComponent getComponent(Disposable parentDisposable) {
-        return this;
-    }
-
-    private void setupRenderersList() {
-        myRendererChooser.getEmptyText().setText(DebuggerBundle.message("text.user.renderers.configurable.no.renderers"));
-
-        myRendererChooser.addElementsMarkListener((ElementsChooser.ElementsMarkListener<NodeRenderer>) NodeRenderer::setEnabled);
-        myRendererChooser.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                updateCurrentRenderer(myRendererChooser.getSelectedElements());
-            }
-        });
-    }
-
-    private void updateCurrentRenderer(List<NodeRenderer> selectedElements) {
-        if (selectedElements.size() != 1) {
-            // multi selection
-            setCurrentRenderer(null);
-        }
-        else {
-            setCurrentRenderer(selectedElements.get(0));
-        }
-    }
-
-    private void setCurrentRenderer(NodeRenderer renderer) {
-        if (myCurrentRenderer == renderer) {
-            return;
-        }
-        if (myRendererDataConfigurable.isModified()) {
-            myRendererDataConfigurable.apply();
-        }
-        myCurrentRenderer = renderer;
-        if (renderer != null) {
-            myNameFieldPanel.setVisible(true);
-            myNameField.setText(renderer.getName());
-        }
-        else {
-            myNameFieldPanel.setVisible(false);
-            myNameField.setText("");
-        }
-        myRendererDataConfigurable.setRenderer(renderer);
+    public LocalizeValue getDisplayName() {
+        return JavaDebuggerLocalize.userRenderersConfigurableDisplayName();
     }
 
     @Override
-    public void apply(NodeRendererSettings settings) {
-        myRendererDataConfigurable.apply();
-        flushTo(settings.getCustomRenderers());
-
-        settings.fireRenderersChanged();
+    public String getHelpTopic() {
+        return ID;
     }
 
-    private void flushTo( RendererConfiguration rendererConfiguration) {
-        int count = myRendererChooser.getElementCount();
-        List<NodeRenderer> renderers = new ArrayList<NodeRenderer>(count);
-        for (int idx = 0; idx < count; idx++) {
-            renderers.add(myRendererChooser.getElementAt(idx));
-        }
-        rendererConfiguration.setRenderers(renderers);
-    }
-
-    @Override
-    public boolean isModified(NodeRendererSettings settings) {
-        if (myRendererDataConfigurable.isModified()) {
-            return true;
-        }
-        RendererConfiguration rendererConfiguration = settings.getCustomRenderers();
-        if (myRendererChooser.getElementCount() != rendererConfiguration.getRendererCount()) {
-            return true;
-        }
-        RendererConfiguration uiConfiguration = new RendererConfiguration(settings);
-        flushTo(uiConfiguration);
-        return !uiConfiguration.equals(rendererConfiguration);
-    }
-
-    @Override
-    public void reset(NodeRendererSettings settings) {
-        myRendererChooser.removeAllElements();
-        RendererConfiguration rendererConfiguration = settings.getCustomRenderers();
-        final ArrayList<NodeRenderer> elementsToSelect = new ArrayList<NodeRenderer>(1);
-        rendererConfiguration.iterateRenderers(new Predicate<NodeRenderer>() {
-            @Override
-            public boolean test( NodeRenderer renderer) {
-                NodeRenderer clonedRenderer = (NodeRenderer) renderer.clone();
-                myRendererChooser.addElement(clonedRenderer, clonedRenderer.isEnabled());
-                if (elementsToSelect.size() == 0) {
-                    elementsToSelect.add(clonedRenderer);
-                }
-                return true;
-            }
-        });
-        myRendererChooser.selectElements(elementsToSelect);
-        updateCurrentRenderer(elementsToSelect);
-        myRendererDataConfigurable.reset();
-    }
-
+    /**
+     * Adds a renderer to the page which is shown, it is saved with the page.
+     */
+    @RequiredUIAccess
     public void addRenderer(NodeRenderer renderer) {
-        myRendererChooser.addElement(renderer, renderer.isEnabled());
-    }
-
-    private class AddAction implements AnActionButtonRunnable {
-        //public AddAction() {
-        //  super(DebuggerBundle.message("button.add"), DebuggerBundle.message("user.renderers.configurable.button.description.add"), ADD_ICON);
-        //}
-
-        @Override
-        public void run(AnActionButton button) {
-            NodeRenderer renderer = (NodeRenderer) NodeRendererSettings.getInstance().createRenderer(CompoundNodeRenderer.UNIQUE_ID);
-            renderer.setEnabled(true);
-            addRenderer(renderer);
-            SwingUtilities.invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    myNameField.requestFocus();
-                }
-            });
+        UserRenderersPanel panel = myPanel;
+        if (panel != null) {
+            panel.addRenderer(renderer);
         }
     }
 
-    private class RemoveAction implements AnActionButtonRunnable {
-        //public RemoveAction() {
-        //  super(DebuggerBundle.message("button.remove"), DebuggerBundle.message("user.renderers.configurable.button.description.remove"), REMOVE_ICON);
-        //}
-
-
-        @Override
-        public void run(AnActionButton button) {
-            for (NodeRenderer selectedElement : myRendererChooser.getSelectedElements()) {
-                myRendererChooser.removeElement(selectedElement);
-            }
-        }
+    @Override
+    @RequiredUIAccess
+    protected UserRenderersPanel createPanel(Disposable uiDisposable) {
+        UserRenderersPanel panel = new UserRenderersPanel(mySettingsSupplier, uiDisposable);
+        myPanel = panel;
+        return panel;
     }
 
-    private class CopyAction extends AnActionButton {
-        public CopyAction() {
-            super(DebuggerBundle.message("button.copy"), DebuggerBundle.message("user.renderers.configurable.button.description.copy"), AllIcons.Actions.Copy);
-        }
-
-        @Override
-        public void actionPerformed(AnActionEvent e) {
-            NodeRenderer selectedElement = myRendererChooser.getSelectedElement();
-            if (selectedElement != null) {
-                myRendererChooser.addElement((NodeRenderer) selectedElement.clone(), true);
-            }
-        }
-
-        @Override
-        public void updateButton(AnActionEvent e) {
-            super.updateButton(e);
-            e.getPresentation().setEnabled(myRendererChooser.getSelectedElement() != null);
-        }
+    @Override
+    @RequiredUIAccess
+    protected boolean isModified(UserRenderersPanel panel) {
+        return panel.isModified(mySettingsSupplier.get());
     }
 
-    private class MoveAction implements AnActionButtonRunnable {
-        private final boolean myMoveUp;
+    @Override
+    @RequiredUIAccess
+    protected void apply(UserRenderersPanel panel) {
+        panel.apply(mySettingsSupplier.get());
+    }
 
-        public MoveAction(boolean up) {
-            //super(up? DebuggerBundle.message("button.move.up") : DebuggerBundle.message("button.move.down"),
-            //      up? DebuggerBundle.message("user.renderers.configurable.button.description.move.up") : DebuggerBundle.message("user.renderers.configurable.button.description.move.down"),
-            //      up? UP_ICON : DOWN_ICON );
-            myMoveUp = up;
-        }
+    @Override
+    @RequiredUIAccess
+    protected void reset(UserRenderersPanel panel) {
+        panel.reset(mySettingsSupplier.get());
+    }
 
-        @Override
-        public void run(AnActionButton button) {
-            int selectedRow = myRendererChooser.getSelectedElementRow();
-            if (selectedRow < 0) {
-                return;
-            }
-            int newRow = selectedRow + (myMoveUp ? -1 : 1);
-            if (newRow < 0) {
-                newRow = myRendererChooser.getElementCount() - 1;
-            }
-            else if (newRow >= myRendererChooser.getElementCount()) {
-                newRow = 0;
-            }
-            myRendererChooser.moveElement(myRendererChooser.getElementAt(selectedRow), newRow);
-        }
+    @Override
+    @RequiredUIAccess
+    protected void disposeUIResources(UserRenderersPanel panel) {
+        myPanel = null;
     }
 }

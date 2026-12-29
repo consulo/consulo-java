@@ -23,7 +23,7 @@ import consulo.codeEditor.CodeInsightColors;
 import consulo.colorScheme.TextAttributesKey;
 import consulo.colorScheme.setting.AttributesDescriptor;
 import consulo.colorScheme.setting.ColorDescriptor;
-import consulo.configurable.OptionsBundle;
+import consulo.configurable.localize.ConfigurableLocalize;
 import consulo.java.language.localize.JavaLanguageLocalize;
 import consulo.java.localize.JavaLocalize;
 import consulo.language.editor.colorScheme.setting.ColorSettingsPage;
@@ -36,55 +36,55 @@ import java.util.Map;
 @ExtensionImpl
 public class JavaColorSettingsPage implements ColorSettingsPage {
   private static final AttributesDescriptor[] ourDescriptors = {
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.keyword"), JavaHighlightingColors.KEYWORD),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.number"), JavaHighlightingColors.NUMBER),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorKeyword(), JavaHighlightingColors.KEYWORD),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorNumber(), JavaHighlightingColors.NUMBER),
 
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.string"), JavaHighlightingColors.STRING),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.valid.escape.in.string"), JavaHighlightingColors.VALID_STRING_ESCAPE),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.invalid.escape.in.string"), JavaHighlightingColors.INVALID_STRING_ESCAPE),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorString(), JavaHighlightingColors.STRING),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorValidEscapeInString(), JavaHighlightingColors.VALID_STRING_ESCAPE),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorInvalidEscapeInString(), JavaHighlightingColors.INVALID_STRING_ESCAPE),
 
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.operator.sign"), JavaHighlightingColors.OPERATION_SIGN),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.parentheses"), JavaHighlightingColors.PARENTHESES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.braces"), JavaHighlightingColors.BRACES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.brackets"), JavaHighlightingColors.BRACKETS),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.comma"), JavaHighlightingColors.COMMA),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.semicolon"), JavaHighlightingColors.JAVA_SEMICOLON),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.dot"), JavaHighlightingColors.DOT),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorOperatorSign(), JavaHighlightingColors.OPERATION_SIGN),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorParentheses(), JavaHighlightingColors.PARENTHESES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorBraces(), JavaHighlightingColors.BRACES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorBrackets(), JavaHighlightingColors.BRACKETS),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorComma(), JavaHighlightingColors.COMMA),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorSemicolon(), JavaHighlightingColors.JAVA_SEMICOLON),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorDot(), JavaHighlightingColors.DOT),
 
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.line.comment"), JavaHighlightingColors.LINE_COMMENT),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.block.comment"), JavaHighlightingColors.JAVA_BLOCK_COMMENT),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.javadoc.comment"), JavaHighlightingColors.DOC_COMMENT),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.javadoc.tag"), JavaHighlightingColors.DOC_COMMENT_TAG),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.javadoc.tag.value"), JavaHighlightingColors.DOC_COMMENT_TAG_VALUE),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.javadoc.markup"), JavaHighlightingColors.DOC_COMMENT_MARKUP),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorLineComment(), JavaHighlightingColors.LINE_COMMENT),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorBlockComment(), JavaHighlightingColors.JAVA_BLOCK_COMMENT),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorJavadocComment(), JavaHighlightingColors.DOC_COMMENT),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorJavadocTag(), JavaHighlightingColors.DOC_COMMENT_TAG),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorJavadocTagValue(), JavaHighlightingColors.DOC_COMMENT_TAG_VALUE),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorJavadocMarkup(), JavaHighlightingColors.DOC_COMMENT_MARKUP),
 
       new AttributesDescriptor("Package", JavaHighlightingColors.PACKAGE_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.class"), JavaHighlightingColors.CLASS_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.anonymous.class"), JavaHighlightingColors.ANONYMOUS_CLASS_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.type.parameter"), JavaHighlightingColors.TYPE_PARAMETER_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.abstract.class"), JavaHighlightingColors.ABSTRACT_CLASS_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.interface"), JavaHighlightingColors.INTERFACE_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.enum"), JavaHighlightingColors.ENUM_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.local.variable"), JavaHighlightingColors.LOCAL_VARIABLE_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.reassigned.local.variable"), JavaHighlightingColors.REASSIGNED_LOCAL_VARIABLE_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.reassigned.parameter"), JavaHighlightingColors.REASSIGNED_PARAMETER_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.implicit.anonymous.parameter"), JavaHighlightingColors.IMPLICIT_ANONYMOUS_CLASS_PARAMETER_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.instance.field"), JavaHighlightingColors.INSTANCE_FIELD_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorClass(), JavaHighlightingColors.CLASS_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorAnonymousClass(), JavaHighlightingColors.ANONYMOUS_CLASS_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorTypeParameter(), JavaHighlightingColors.TYPE_PARAMETER_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorAbstractClass(), JavaHighlightingColors.ABSTRACT_CLASS_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorInterface(), JavaHighlightingColors.INTERFACE_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorEnum(), JavaHighlightingColors.ENUM_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorLocalVariable(), JavaHighlightingColors.LOCAL_VARIABLE_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorReassignedLocalVariable(), JavaHighlightingColors.REASSIGNED_LOCAL_VARIABLE_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorReassignedParameter(), JavaHighlightingColors.REASSIGNED_PARAMETER_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorImplicitAnonymousParameter(), JavaHighlightingColors.IMPLICIT_ANONYMOUS_CLASS_PARAMETER_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorInstanceField(), JavaHighlightingColors.INSTANCE_FIELD_ATTRIBUTES),
       new AttributesDescriptor(JavaLocalize.optionsJavaAttributeDescriptorInstanceFinalField(), JavaHighlightingColors.INSTANCE_FINAL_FIELD_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.static.field"), JavaHighlightingColors.STATIC_FIELD_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.static.final.field"), JavaHighlightingColors.STATIC_FINAL_FIELD_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.parameter"), JavaHighlightingColors.PARAMETER_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorStaticField(), JavaHighlightingColors.STATIC_FIELD_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorStaticFinalField(), JavaHighlightingColors.STATIC_FINAL_FIELD_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorParameter(), JavaHighlightingColors.PARAMETER_ATTRIBUTES),
       new AttributesDescriptor(JavaLocalize.optionsJavaAttributeDescriptorLambdaParameter(), JavaHighlightingColors.LAMBDA_PARAMETER_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.method.call"), JavaHighlightingColors.METHOD_CALL_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.method.declaration"), JavaHighlightingColors.METHOD_DECLARATION_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.constructor.call"), JavaHighlightingColors.CONSTRUCTOR_CALL_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.constructor.declaration"), JavaHighlightingColors.CONSTRUCTOR_DECLARATION_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.static.method"), JavaHighlightingColors.STATIC_METHOD_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.abstract.method"), JavaHighlightingColors.ABSTRACT_METHOD_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.inherited.method"), JavaHighlightingColors.INHERITED_METHOD_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorMethodCall(), JavaHighlightingColors.METHOD_CALL_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorMethodDeclaration(), JavaHighlightingColors.METHOD_DECLARATION_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorConstructorCall(), JavaHighlightingColors.CONSTRUCTOR_CALL_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorConstructorDeclaration(), JavaHighlightingColors.CONSTRUCTOR_DECLARATION_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorStaticMethod(), JavaHighlightingColors.STATIC_METHOD_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorAbstractMethod(), JavaHighlightingColors.ABSTRACT_METHOD_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorInheritedMethod(), JavaHighlightingColors.INHERITED_METHOD_ATTRIBUTES),
 
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.annotation.name"), JavaHighlightingColors.ANNOTATION_NAME_ATTRIBUTES),
-      new AttributesDescriptor(OptionsBundle.message("options.java.attribute.descriptor.annotation.attribute.name"), JavaHighlightingColors.ANNOTATION_ATTRIBUTE_NAME_ATTRIBUTES)
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorAnnotationName(), JavaHighlightingColors.ANNOTATION_NAME_ATTRIBUTES),
+      new AttributesDescriptor(ConfigurableLocalize.optionsJavaAttributeDescriptorAnnotationAttributeName(), JavaHighlightingColors.ANNOTATION_ATTRIBUTE_NAME_ATTRIBUTES)
   };
 
   private static final Map<String, TextAttributesKey> ourTags = RainbowHighlighter.createRainbowHLM();

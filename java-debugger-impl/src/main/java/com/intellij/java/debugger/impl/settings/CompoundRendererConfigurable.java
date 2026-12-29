@@ -15,7 +15,6 @@
  */
 package com.intellij.java.debugger.impl.settings;
 
-import com.intellij.java.debugger.DebuggerBundle;
 import com.intellij.java.debugger.engine.DebuggerUtils;
 import com.intellij.java.debugger.engine.evaluation.CodeFragmentKind;
 import com.intellij.java.debugger.engine.evaluation.TextWithImports;
@@ -25,507 +24,478 @@ import com.intellij.java.debugger.impl.JavaDebuggerEditorsProvider;
 import com.intellij.java.debugger.impl.engine.JVMNameUtil;
 import com.intellij.java.debugger.impl.engine.evaluation.TextWithImportsImpl;
 import com.intellij.java.debugger.impl.ui.JavaDebuggerSupport;
-import com.intellij.java.debugger.impl.ui.tree.render.*;
+import com.intellij.java.debugger.impl.ui.tree.render.ChildrenRenderer;
+import com.intellij.java.debugger.impl.ui.tree.render.CompoundTypeRenderer;
+import com.intellij.java.debugger.impl.ui.tree.render.EnumerationChildrenRenderer;
+import com.intellij.java.debugger.impl.ui.tree.render.ExpressionChildrenRenderer;
+import com.intellij.java.debugger.impl.ui.tree.render.LabelRenderer;
+import com.intellij.java.debugger.impl.ui.tree.render.NodeRenderer;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.psi.impl.source.PsiTypeCodeFragmentImpl;
 import com.intellij.java.language.psi.JavaCodeFragment;
 import com.intellij.java.language.psi.PsiClass;
-import com.intellij.java.language.psi.PsiType;
-import consulo.application.ApplicationManager;
+import consulo.application.concurrent.coroutine.CurrentUICoroutineContext;
+import consulo.application.concurrent.coroutine.DisposableCoroutineScope;
+import consulo.application.concurrent.coroutine.ReadLock;
 import consulo.disposer.Disposable;
+import consulo.disposer.Disposer;
+import consulo.document.Document;
 import consulo.execution.debug.breakpoint.XExpression;
 import consulo.execution.debug.ui.XDebuggerExpressionEditor;
 import consulo.execution.debug.ui.XDebuggerExpressionEditorFactory;
-import consulo.language.editor.ui.awt.ReferenceEditorWithBrowseButton;
+import consulo.language.editor.ui.EditorBox;
+import consulo.language.editor.ui.EditorBoxBuilderFactory;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
+import consulo.localize.LocalizeValue;
+import consulo.platform.base.icon.PlatformIconGroup;
+import consulo.project.DumbService;
 import consulo.project.Project;
-import consulo.ui.ex.awt.*;
-import consulo.ui.ex.awt.table.JBTable;
-import consulo.ui.ex.awt.util.TableUtil;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
-import consulo.util.lang.Pair;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Label;
+import consulo.ui.ModalityState;
+import consulo.ui.PseudoComponent;
+import consulo.ui.RadioGroup;
+import consulo.ui.Space;
+import consulo.ui.UIAccess;
+import consulo.ui.UIAction;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.action.ActionGroup;
+import consulo.ui.ex.action.ActionToolbar;
+import consulo.ui.ex.action.ActionToolbarFactory;
+import consulo.ui.ex.action.DumbAwareAction;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
+import consulo.util.concurrent.coroutine.Coroutine;
+import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.TableColumn;
-import java.awt.*;
-import java.awt.event.*;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
-class CompoundRendererConfigurable extends JPanel {
-    private CompoundTypeRenderer myRenderer;
-    private CompoundTypeRenderer myOriginalRenderer;
-    private Project myProject;
-    private final ClassNameEditorWithBrowseButton myClassNameField;
-    private final JRadioButton myRbDefaultLabel;
-    private final JRadioButton myRbExpressionLabel;
-    private final JBCheckBox myShowTypeCheckBox;
-    private final JBCheckBox myOnDemandCheckBox;
-    private final JRadioButton myRbDefaultChildrenRenderer;
-    private final JRadioButton myRbExpressionChildrenRenderer;
-    private final JRadioButton myRbListChildrenRenderer;
-    private final XDebuggerExpressionEditor myLabelEditor;
-    private final XDebuggerExpressionEditor myChildrenEditor;
-    private final XDebuggerExpressionEditor myChildrenExpandedEditor;
-    private XDebuggerExpressionEditor myListChildrenEditor;
-    private final JLabel myExpandedLabel;
-    private JBTable myTable;
-    private final JBCheckBox myAppendDefaultChildren;
-    private static final String EMPTY_PANEL_ID = "EMPTY";
-    private static final String DATA_PANEL_ID = "DATA";
-    private static final int NAME_TABLE_COLUMN = 0;
-    private static final int EXPRESSION_TABLE_COLUMN = 1;
-    private static final int ONDEMAND_TABLE_COLUMN = 2;
+/**
+ * The type a renderer is for, what it shows for a value of the type, and what is shown when the value is expanded.
+ */
+class CompoundRendererConfigurable implements PseudoComponent {
+    private static final int CONTEXT_DELAY = 300;
 
-    public CompoundRendererConfigurable(Disposable parentDisposable) {
-        super(new CardLayout());
-
-        if (myProject == null) {
-            myProject = JavaDebuggerSupport.getContextProjectForEditorFieldsInDebuggerConfigurables();
-        }
-
-        myRbDefaultLabel = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.default.renderer"));
-        myRbExpressionLabel = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.expression"));
-        ButtonGroup labelButtonsGroup = new ButtonGroup();
-        labelButtonsGroup.add(myRbDefaultLabel);
-        labelButtonsGroup.add(myRbExpressionLabel);
-
-        myShowTypeCheckBox = new JBCheckBox(DebuggerBundle.message("label.compound.renderer.configurable.show.type"));
-        myOnDemandCheckBox = new JBCheckBox(DebuggerBundle.message("label.compound.renderer.configurable.ondemand"));
-
-        myRbDefaultChildrenRenderer = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.default.renderer"));
-        myRbExpressionChildrenRenderer = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.expression"));
-        myRbListChildrenRenderer = new JRadioButton(DebuggerBundle.message("label.compound.renderer.configurable.use.expression.list"));
-        ButtonGroup childrenButtonGroup = new ButtonGroup();
-        childrenButtonGroup.add(myRbDefaultChildrenRenderer);
-        childrenButtonGroup.add(myRbExpressionChildrenRenderer);
-        childrenButtonGroup.add(myRbListChildrenRenderer);
-
-        JavaDebuggerEditorsProvider editorsProvider = new JavaDebuggerEditorsProvider();
-
-        XDebuggerExpressionEditorFactory factory = myProject.getInstance(XDebuggerExpressionEditorFactory.class);
-        myLabelEditor = factory.create(editorsProvider, "ClassLabelExpression", null, XExpression.EMPTY_EXPRESSION, false, false, true);
-        myChildrenEditor = factory.create(editorsProvider, "ClassChildrenExpression", null, XExpression.EMPTY_EXPRESSION, false, false, true);
-        myChildrenExpandedEditor = factory.create(editorsProvider, "ClassChildrenExpression", null, XExpression.EMPTY_EXPRESSION, false, false, true);
-        JComponent myChildrenListEditor = createChildrenListEditor(editorsProvider);
-
-        ItemListener updateListener = new ItemListener() {
-            @Override
-            public void itemStateChanged(ItemEvent e) {
-                updateEnabledState();
-            }
-        };
-        myRbExpressionLabel.addItemListener(updateListener);
-        myRbListChildrenRenderer.addItemListener(updateListener);
-        myRbExpressionChildrenRenderer.addItemListener(updateListener);
-
-        myClassNameField = new ClassNameEditorWithBrowseButton(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                PsiClass psiClass = DebuggerUtils.getInstance().chooseClassDialog(DebuggerBundle.message("title.compound.renderer.configurable.choose.renderer.reference.type"), myProject);
-                if (psiClass != null) {
-                    String qName = JVMNameUtil.getNonAnonymousClassName(psiClass);
-                    myClassNameField.setText(qName);
-                    updateContext(qName);
-                }
-            }
-        }, myProject);
-        myClassNameField.getEditorTextField().addFocusListener(new FocusAdapter() {
-            @Override
-            public void focusLost(FocusEvent e) {
-                updateContext(myClassNameField.getText());
-            }
-        });
-
-        myAppendDefaultChildren = new JBCheckBox(DebuggerBundle.message("label.compound.renderer.configurable.append.default.children"));
-
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.add(new JLabel(DebuggerBundle.message("label.compound.renderer.configurable.apply.to")), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints
-            .NORTHWEST, GridBagConstraints.NONE, JBUI.emptyInsets(), 0, 0));
-        panel.add(myClassNameField, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI.insetsTop(4), 0, 0));
-
-        panel.add(new JLabel(DebuggerBundle.message("label.compound.renderer.configurable.when.rendering")), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints
-            .NORTHWEST, GridBagConstraints.NONE, JBUI.insetsTop(20), 0, 0));
-        panel.add(myShowTypeCheckBox, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insetsLeft(7), 0, 0));
-        panel.add(myRbDefaultLabel, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insetsLeft(10), 0, 0));
-        panel.add(myRbExpressionLabel, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insetsLeft(10), 0, 0));
-        panel.add(TargetAWT.to(myLabelEditor.getUIComponent()), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI.insetsLeft
-            (30), 0, 0));
-        panel.add(myOnDemandCheckBox, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI.insetsLeft(30), 0, 0));
-
-        panel.add(new JLabel(DebuggerBundle.message("label.compound.renderer.configurable.when.expanding")), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints
-            .NORTHWEST, GridBagConstraints.NONE, JBUI.insetsTop(20), 0, 0));
-        panel.add(myRbDefaultChildrenRenderer, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insetsLeft(10), 0,
-            0));
-        panel.add(myRbExpressionChildrenRenderer, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insetsLeft(10),
-            0, 0));
-        panel.add(TargetAWT.to(myChildrenEditor.getUIComponent()), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI.insetsLeft
-            (30), 0, 0));
-        myExpandedLabel = new JLabel(DebuggerBundle.message("label.compound.renderer.configurable.test.can.expand"));
-        panel.add(myExpandedLabel, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insets(4, 30, 0, 0), 0, 0));
-        panel.add(TargetAWT.to(myChildrenExpandedEditor.getUIComponent()), new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI
-            .insetsLeft(30), 0, 0));
-        panel.add(myRbListChildrenRenderer, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, JBUI.insetsLeft(10),
-            0, 0));
-        panel.add(myChildrenListEditor, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 1.0, GridBagConstraints.NORTHWEST, GridBagConstraints.BOTH, JBUI.insets(4, 30, 0, 0), 0, 0));
-        panel.add(myAppendDefaultChildren, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, JBUI.insetsLeft(25), 0, 0));
-        add(new JPanel(), EMPTY_PANEL_ID);
-        add(panel, DATA_PANEL_ID);
+    private enum LabelKind {
+        DEFAULT,
+        EXPRESSION
     }
 
-    public void setRenderer(NodeRenderer renderer) {
-        if (renderer instanceof CompoundTypeRenderer) {
-            myRenderer = (CompoundTypeRenderer) renderer;
-            myOriginalRenderer = (CompoundTypeRenderer) renderer.clone();
+    private enum ChildrenKind {
+        DEFAULT,
+        EXPRESSION,
+        LIST
+    }
+
+    private final Project myProject;
+    private final Disposable myUIDisposable;
+    private final JavaDebuggerEditorsProvider myEditorsProvider = new JavaDebuggerEditorsProvider();
+
+    private final EditorBox myClassNameBox;
+
+    private final CheckBox myShowTypeBox;
+    private final RadioGroup<LabelKind> myLabelKind = RadioGroup.create();
+    private final XDebuggerExpressionEditor myLabelEditor;
+    private final CheckBox myOnDemandBox;
+
+    private final RadioGroup<ChildrenKind> myChildrenKind = RadioGroup.create();
+    private final XDebuggerExpressionEditor myChildrenEditor;
+    private final Label myExpandableLabel;
+    private final XDebuggerExpressionEditor myExpandableEditor;
+    private final ChildExpressionsTable myChildrenTable;
+    private final CheckBox myAppendDefaultChildrenBox;
+
+    private final Component myComponent;
+
+    private @Nullable CompoundTypeRenderer myRenderer;
+    /**
+     * The renderer as it was shown or applied the last time.
+     */
+    private @Nullable CompoundTypeRenderer myOriginalRenderer;
+
+    private @Nullable Future<?> myScheduledContextUpdate;
+    private int myContextRequest;
+
+    @RequiredUIAccess
+    CompoundRendererConfigurable(Disposable uiDisposable) {
+        myProject = JavaDebuggerSupport.getContextProjectForEditorFieldsInDebuggerConfigurables();
+        myUIDisposable = uiDisposable;
+        Disposer.register(uiDisposable, this::cancelScheduledContextUpdate);
+
+        myClassNameBox = createClassNameBox();
+        myClassNameBox.addValueListener(event -> scheduleContextUpdate());
+
+        myShowTypeBox = CheckBox.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableShowType());
+        myLabelEditor = createExpressionEditor("ClassLabelExpression");
+        myOnDemandBox = CheckBox.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableOndemand());
+
+        myChildrenEditor = createExpressionEditor("ClassChildrenExpression");
+        myExpandableLabel = Label.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableTestCanExpand());
+        myExpandableEditor = createExpressionEditor("ClassChildrenExpression");
+        myChildrenTable = new ChildExpressionsTable(myProject, myEditorsProvider);
+        myAppendDefaultChildrenBox = CheckBox.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableAppendDefaultChildren());
+
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(createClassNameLayout());
+        layout.add(LabeledLayout.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableWhenRendering(), createLabelLayout()));
+        layout.add(LabeledLayout.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableWhenExpanding(), createChildrenLayout()));
+        layout.setVisible(false);
+        myComponent = layout;
+
+        myLabelKind.addValueListener(kind -> updateEnabledState());
+        myChildrenKind.addValueListener(kind -> updateEnabledState());
+    }
+
+    @Override
+    public Component getComponent() {
+        return myComponent;
+    }
+
+    @RequiredUIAccess
+    private Component createClassNameLayout() {
+        Label label = Label.create(JavaDebuggerLocalize.labelCompoundRendererConfigurableApplyTo());
+        label.setTarget(myClassNameBox);
+
+        VerticalLayout layout = VerticalLayout.create(Space.SMALL);
+        layout.add(label);
+        layout.add(fillWidth(myClassNameBox));
+        return layout;
+    }
+
+    /**
+     * An editor on its own is only as wide as its text on some of the frontends.
+     */
+    @RequiredUIAccess
+    private static Component fillWidth(Component editor) {
+        return DockLayout.create(Space.NONE).center(editor);
+    }
+
+    @RequiredUIAccess
+    private Component createLabelLayout() {
+        VerticalLayout expressionLayout = VerticalLayout.create();
+        expressionLayout.add(fillWidth(myLabelEditor.getUIComponent()));
+        expressionLayout.add(myOnDemandBox);
+        expressionLayout.paddingBuilder().leftSet(Space.X_LARGE).apply();
+
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(myShowTypeBox);
+        layout.add(myLabelKind.newButton(
+            JavaDebuggerLocalize.labelCompoundRendererConfigurableUseDefaultRenderer(),
+            LabelKind.DEFAULT
+        ));
+        layout.add(myLabelKind.newButton(JavaDebuggerLocalize.labelCompoundRendererConfigurableUseExpression(), LabelKind.EXPRESSION));
+        layout.add(expressionLayout);
+        return layout;
+    }
+
+    @RequiredUIAccess
+    private Component createChildrenLayout() {
+        VerticalLayout expressionLayout = VerticalLayout.create();
+        expressionLayout.add(fillWidth(myChildrenEditor.getUIComponent()));
+        expressionLayout.add(myExpandableLabel);
+        expressionLayout.add(fillWidth(myExpandableEditor.getUIComponent()));
+        expressionLayout.paddingBuilder().leftSet(Space.X_LARGE).apply();
+
+        VerticalLayout listLayout = VerticalLayout.create();
+        listLayout.add(myChildrenTable.getComponent());
+        listLayout.add(myAppendDefaultChildrenBox);
+        listLayout.paddingBuilder().leftSet(Space.X_LARGE).apply();
+
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(myChildrenKind.newButton(
+            JavaDebuggerLocalize.labelCompoundRendererConfigurableUseDefaultRenderer(),
+            ChildrenKind.DEFAULT
+        ));
+        layout.add(myChildrenKind.newButton(
+            JavaDebuggerLocalize.labelCompoundRendererConfigurableUseExpression(),
+            ChildrenKind.EXPRESSION
+        ));
+        layout.add(expressionLayout);
+        layout.add(myChildrenKind.newButton(
+            JavaDebuggerLocalize.labelCompoundRendererConfigurableUseExpressionList(),
+            ChildrenKind.LIST
+        ));
+        layout.add(listLayout);
+        return layout;
+    }
+
+    @RequiredUIAccess
+    private XDebuggerExpressionEditor createExpressionEditor(String historyId) {
+        return myProject.getInstance(XDebuggerExpressionEditorFactory.class)
+            .create(myEditorsProvider, historyId, null, XExpression.EMPTY_EXPRESSION, false, false, true);
+    }
+
+    /**
+     * A box for the name of a type, which can be a primitive one or an array as well.
+     */
+    @RequiredUIAccess
+    private EditorBox createClassNameBox() {
+        EditorBox box = myProject.getApplication().getInstance(EditorBoxBuilderFactory.class).create(myProject).build();
+        if (myProject.isDefault()) {
+            return box;
+        }
+
+        DisposableCoroutineScope.launchAsync(
+            CurrentUICoroutineContext.of(myProject.coroutineContext()),
+            myUIDisposable,
+            () -> Coroutine
+                .first(ReadLock.<Object, @Nullable Document>apply(ignored -> createTypeDocument(myProject)))
+                .then(UIAction.<@Nullable Document, Object>apply(document -> {
+                    if (document != null) {
+                        String text = StringUtil.notNullize(box.getValue());
+                        box.setDocument(document, JavaFileType.INSTANCE);
+                        box.setValue(text, false);
+                    }
+                    return null;
+                }))
+        );
+
+        // the chooser is a dialog of the old ui
+        if (!myProject.getApplication().isUnifiedApplication()) {
+            ActionGroup actions = ActionGroup.newImmutableBuilder()
+                .add(DumbAwareAction.create(
+                    JavaDebuggerLocalize.titleCompoundRendererConfigurableChooseRendererReferenceType(),
+                    LocalizeValue.empty(),
+                    PlatformIconGroup.nodesClass(),
+                    e -> chooseClass(box)
+                ))
+                .build();
+            ActionToolbar toolbar = ActionToolbarFactory.getInstance()
+                .createActionToolbar("CompoundRendererConfigurable", actions, ActionToolbar.Style.INPLACE);
+            toolbar.setTargetUIComponent(box);
+            toolbar.updateActionsAsync();
+            box.setSuffixComponent(toolbar.getUIComponent());
+        }
+        return box;
+    }
+
+    private static @Nullable Document createTypeDocument(Project project) {
+        JavaCodeFragment fragment = new PsiTypeCodeFragmentImpl(project, true, "fragment.java", "", 0, null) {
+            @Override
+            public boolean importClass(PsiClass aClass) {
+                return false;
+            }
+        };
+        fragment.setVisibilityChecker(JavaCodeFragment.VisibilityChecker.EVERYTHING_VISIBLE);
+        return PsiDocumentManager.getInstance(project).getDocument(fragment);
+    }
+
+    @RequiredUIAccess
+    private void chooseClass(EditorBox box) {
+        PsiClass psiClass = DebuggerUtils.getInstance().chooseClassDialog(
+            JavaDebuggerLocalize.titleCompoundRendererConfigurableChooseRendererReferenceType().get(),
+            myProject
+        );
+        String className = psiClass == null ? null : JVMNameUtil.getNonAnonymousClassName(psiClass);
+        if (className != null) {
+            box.setValue(className);
+        }
+    }
+
+    private String getClassName() {
+        return StringUtil.notNullize(myClassNameBox.getValue());
+    }
+
+    private void cancelScheduledContextUpdate() {
+        Future<?> scheduled = myScheduledContextUpdate;
+        if (scheduled != null) {
+            myScheduledContextUpdate = null;
+            scheduled.cancel(false);
+        }
+    }
+
+    @RequiredUIAccess
+    private void scheduleContextUpdate() {
+        cancelScheduledContextUpdate();
+        myScheduledContextUpdate = UIAccess.current()
+            .getScheduler()
+            .schedule(this::updateContext, ModalityState.any(), CONTEXT_DELAY, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * The expressions are completed and highlighted as if they were in the class, as soon as it is found.
+     */
+    @RequiredUIAccess
+    private void updateContext() {
+        cancelScheduledContextUpdate();
+
+        int request = ++myContextRequest;
+        String className = getClassName();
+        if (myProject.isDefault() || className.isEmpty()) {
+            return;
+        }
+
+        DisposableCoroutineScope.launchAsync(
+            CurrentUICoroutineContext.of(myProject.coroutineContext()),
+            myUIDisposable,
+            () -> Coroutine
+                .first(ReadLock.<Object, @Nullable PsiElement>apply(
+                    ignored -> DumbService.isDumb(myProject) ? null : DebuggerUtilsImpl.getPsiClassAndType(className, myProject).getFirst()
+                ))
+                .then(UIAction.<@Nullable PsiElement, Object>apply(context -> {
+                    if (context != null && request == myContextRequest && context.isValid()) {
+                        myLabelEditor.setContext(context);
+                        myChildrenEditor.setContext(context);
+                        myExpandableEditor.setContext(context);
+                        myChildrenTable.setContext(context);
+                    }
+                    return null;
+                }))
+        );
+    }
+
+    @RequiredUIAccess
+    private void updateEnabledState() {
+        boolean labelExpression = myLabelKind.getValue() == LabelKind.EXPRESSION;
+        myLabelEditor.setEnabled(labelExpression);
+        myOnDemandBox.setEnabled(labelExpression);
+
+        boolean childrenExpression = myChildrenKind.getValue() == ChildrenKind.EXPRESSION;
+        myChildrenEditor.setEnabled(childrenExpression);
+        myExpandableLabel.setEnabled(childrenExpression);
+        myExpandableEditor.setEnabled(childrenExpression);
+
+        boolean childrenList = myChildrenKind.getValue() == ChildrenKind.LIST;
+        myChildrenTable.setEnabled(childrenList);
+        myAppendDefaultChildrenBox.setEnabled(childrenList);
+    }
+
+    @RequiredUIAccess
+    void setRenderer(@Nullable NodeRenderer renderer) {
+        if (renderer instanceof CompoundTypeRenderer compoundRenderer) {
+            myRenderer = compoundRenderer;
+            myOriginalRenderer = (CompoundTypeRenderer) compoundRenderer.clone();
         }
         else {
-            myRenderer = myOriginalRenderer = null;
+            myRenderer = null;
+            myOriginalRenderer = null;
         }
         reset();
     }
 
-    public CompoundTypeRenderer getRenderer() {
-        return myRenderer;
-    }
-
-    private void updateContext( String qName) {
-        ApplicationManager.getApplication().runReadAction(() ->
-        {
-            Project project = myProject;
-            if (project != null) {
-                Pair<PsiElement, PsiType> pair = DebuggerUtilsImpl.getPsiClassAndType(qName, project);
-                PsiElement context = pair.first;
-                if (context != null) {
-                    myLabelEditor.setContext(context);
-                    myChildrenEditor.setContext(context);
-                    myChildrenExpandedEditor.setContext(context);
-                    myListChildrenEditor.setContext(context);
-                }
-            }
-        });
-    }
-
-    private void updateEnabledState() {
-        boolean isLabelRenderer = myRbExpressionLabel.isSelected();
-        myLabelEditor.setEnabled(isLabelRenderer);
-        myOnDemandCheckBox.setEnabled(isLabelRenderer);
-
-        boolean isChildrenExpression = myRbExpressionChildrenRenderer.isSelected();
-        myChildrenExpandedEditor.setEnabled(isChildrenExpression);
-        myExpandedLabel.setEnabled(isChildrenExpression);
-        myChildrenEditor.setEnabled(isChildrenExpression);
-
-        boolean isListChildren = myRbListChildrenRenderer.isSelected();
-        myTable.setEnabled(isListChildren);
-        myAppendDefaultChildren.setEnabled(isListChildren);
-    }
-
-    private JComponent createChildrenListEditor(JavaDebuggerEditorsProvider editorsProvider) {
-        final MyTableModel tableModel = new MyTableModel();
-        myTable = new JBTable(tableModel);
-
-        XDebuggerExpressionEditorFactory factory = myProject.getInstance(XDebuggerExpressionEditorFactory.class);
-        myListChildrenEditor = factory.create(editorsProvider, "NamedChildrenConfigurable", null, XExpression.EMPTY_EXPRESSION, false, false, false);
-        JComponent editorComponent = (JComponent) TargetAWT.to(myListChildrenEditor.getUIComponent());
-
-        AbstractTableCellEditor editor = new AbstractTableCellEditor() {
-            @Override
-            public Object getCellEditorValue() {
-                return TextWithImportsImpl.fromXExpression(myListChildrenEditor.getExpression());
-            }
-
-            @Override
-            public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
-                myListChildrenEditor.setExpression(TextWithImportsImpl.toXExpression((TextWithImports) value));
-                return editorComponent;
-            }
-        };
-        editorComponent.registerKeyboardAction(e -> editor.stopCellEditing(), KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-        editorComponent.registerKeyboardAction(e -> editor.cancelCellEditing(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
-
-        TableColumn exprColumn = myTable.getColumnModel().getColumn(EXPRESSION_TABLE_COLUMN);
-        exprColumn.setCellEditor(editor);
-        exprColumn.setCellRenderer(new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                TextWithImports textWithImports = (TextWithImports) value;
-                String text = (textWithImports != null) ? textWithImports.getText() : "";
-                return super.getTableCellRendererComponent(table, text, isSelected, hasFocus, row, column);
-            }
-        });
-
-        return ToolbarDecorator.createDecorator(myTable).setAddAction(new AnActionButtonRunnable() {
-            @Override
-            public void run(AnActionButton button) {
-                tableModel.addRow("", DebuggerUtils.getInstance().createExpressionWithImports(""));
-            }
-        }).setRemoveAction(new AnActionButtonRunnable() {
-            @Override
-            public void run(AnActionButton button) {
-                int selectedRow = myTable.getSelectedRow();
-                if (selectedRow >= 0 && selectedRow < myTable.getRowCount()) {
-                    getTableModel().removeRow(selectedRow);
-                }
-            }
-        }).setMoveUpAction(new AnActionButtonRunnable() {
-            @Override
-            public void run(AnActionButton button) {
-                TableUtil.moveSelectedItemsUp(myTable);
-            }
-        }).setMoveDownAction(new AnActionButtonRunnable() {
-            @Override
-            public void run(AnActionButton button) {
-                TableUtil.moveSelectedItemsDown(myTable);
-            }
-        }).createPanel();
-    }
-
-    public boolean isModified() {
-        if (myRenderer == null) {
+    boolean isModified() {
+        CompoundTypeRenderer renderer = myRenderer;
+        CompoundTypeRenderer originalRenderer = myOriginalRenderer;
+        if (renderer == null || originalRenderer == null) {
             return false;
         }
-        CompoundTypeRenderer cloned = (CompoundTypeRenderer) myRenderer.clone();
+
+        CompoundTypeRenderer cloned = (CompoundTypeRenderer) renderer.clone();
         flushDataTo(cloned);
-        return !DebuggerUtilsEx.externalizableEqual(cloned, myOriginalRenderer);
+        // the name and the check box belong to the list
+        cloned.setName(originalRenderer.getName());
+        cloned.setEnabled(originalRenderer.isEnabled());
+        return !DebuggerUtilsEx.externalizableEqual(cloned, originalRenderer);
     }
 
-    public void apply() {
-        if (myRenderer == null) {
+    @RequiredUIAccess
+    void apply() {
+        CompoundTypeRenderer renderer = myRenderer;
+        if (renderer == null) {
             return;
         }
-        flushDataTo(myRenderer);
-        // update the renderer to compare with in order to find out whether we've been modified since last apply
-        myOriginalRenderer = (CompoundTypeRenderer) myRenderer.clone();
+
+        myChildrenTable.stopEditing();
+        if (isModified()) {
+            flushDataTo(renderer);
+        }
+        myOriginalRenderer = (CompoundTypeRenderer) renderer.clone();
     }
 
-    private void flushDataTo( CompoundTypeRenderer renderer) { // label
+    private void flushDataTo(CompoundTypeRenderer renderer) {
+        renderer.setShowType(myShowTypeBox.getValue());
+
         LabelRenderer labelRenderer = null;
-        renderer.setShowType(myShowTypeCheckBox.isSelected());
-        if (myRbExpressionLabel.isSelected()) {
+        if (myLabelKind.getValue() == LabelKind.EXPRESSION) {
             labelRenderer = new LabelRenderer();
             labelRenderer.setLabelExpression(TextWithImportsImpl.fromXExpression(myLabelEditor.getExpression()));
-            labelRenderer.setOnDemand(myOnDemandCheckBox.isSelected());
+            labelRenderer.setOnDemand(myOnDemandBox.getValue());
         }
         renderer.setLabelRenderer(labelRenderer);
-        // children
+
         ChildrenRenderer childrenRenderer = null;
-        if (myRbExpressionChildrenRenderer.isSelected()) {
-            childrenRenderer = new ExpressionChildrenRenderer();
-            ((ExpressionChildrenRenderer) childrenRenderer).setChildrenExpression(TextWithImportsImpl.fromXExpression(myChildrenEditor.getExpression()));
-            ((ExpressionChildrenRenderer) childrenRenderer).setChildrenExpandable(TextWithImportsImpl.fromXExpression(myChildrenExpandedEditor.getExpression()));
+        if (myChildrenKind.getValue() == ChildrenKind.EXPRESSION) {
+            ExpressionChildrenRenderer expressionRenderer = new ExpressionChildrenRenderer();
+            expressionRenderer.setChildrenExpression(TextWithImportsImpl.fromXExpression(myChildrenEditor.getExpression()));
+            expressionRenderer.setChildrenExpandable(TextWithImportsImpl.fromXExpression(myExpandableEditor.getExpression()));
+            childrenRenderer = expressionRenderer;
         }
-        else if (myRbListChildrenRenderer.isSelected()) {
-            EnumerationChildrenRenderer enumerationChildrenRenderer = new EnumerationChildrenRenderer(getTableModel().getExpressions());
-            enumerationChildrenRenderer.setAppendDefaultChildren(myAppendDefaultChildren.isSelected());
-            childrenRenderer = enumerationChildrenRenderer;
+        else if (myChildrenKind.getValue() == ChildrenKind.LIST) {
+            EnumerationChildrenRenderer enumerationRenderer = new EnumerationChildrenRenderer(myChildrenTable.getChildren());
+            enumerationRenderer.setAppendDefaultChildren(myAppendDefaultChildrenBox.getValue());
+            childrenRenderer = enumerationRenderer;
         }
         renderer.setChildrenRenderer(childrenRenderer);
-        // classname
-        renderer.setClassName(myClassNameField.getText());
+
+        renderer.setClassName(getClassName());
     }
 
-    public void reset() {
-        TextWithImports emptyExpressionFragment = new TextWithImportsImpl(CodeFragmentKind.EXPRESSION, "");
-        ((CardLayout) getLayout()).show(this, myRenderer == null ? EMPTY_PANEL_ID : DATA_PANEL_ID);
-        if (myRenderer == null) {
+    @RequiredUIAccess
+    private void reset() {
+        CompoundTypeRenderer renderer = myRenderer;
+        myComponent.setVisible(renderer != null);
+        if (renderer == null) {
             return;
         }
-        String className = myRenderer.getClassName();
-        myClassNameField.setText(className);
 
-        updateContext(className);
+        myClassNameBox.setValue(renderer.getClassName(), false);
 
-        ValueLabelRenderer labelRenderer = myRenderer.getLabelRenderer();
-        ChildrenRenderer childrenRenderer = myRenderer.getChildrenRenderer();
+        myShowTypeBox.setValue(renderer.isShowType());
 
-        myShowTypeCheckBox.setSelected(myRenderer.isShowType());
-
-        if (myRenderer.isBaseRenderer(labelRenderer)) {
-            myLabelEditor.setExpression(TextWithImportsImpl.toXExpression(emptyExpressionFragment));
-            myRbDefaultLabel.setSelected(true);
-            myOnDemandCheckBox.setSelected(false);
+        TextWithImports emptyExpression = new TextWithImportsImpl(CodeFragmentKind.EXPRESSION, "");
+        if (renderer.getLabelRenderer() instanceof LabelRenderer labelRenderer) {
+            myLabelKind.setValue(LabelKind.EXPRESSION, false);
+            setExpression(myLabelEditor, labelRenderer.getLabelExpression());
+            myOnDemandBox.setValue(labelRenderer.isOnDemand());
         }
         else {
-            myRbExpressionLabel.setSelected(true);
-            LabelRenderer lr = (LabelRenderer) labelRenderer;
-            myLabelEditor.setExpression(TextWithImportsImpl.toXExpression(lr.getLabelExpression()));
-            myOnDemandCheckBox.setSelected(lr.isOnDemand());
+            myLabelKind.setValue(LabelKind.DEFAULT, false);
+            setExpression(myLabelEditor, emptyExpression);
+            myOnDemandBox.setValue(false);
         }
 
-        getTableModel().clear();
-        myAppendDefaultChildren.setSelected(false);
+        ChildrenKind childrenKind;
+        TextWithImports childrenExpression = emptyExpression;
+        TextWithImports expandableExpression = emptyExpression;
+        List<EnumerationChildrenRenderer.ChildInfo> children = List.of();
+        boolean appendDefaultChildren = false;
 
-        if (myRenderer.isBaseRenderer(childrenRenderer)) {
-            myRbDefaultChildrenRenderer.setSelected(true);
-            myChildrenEditor.setExpression(TextWithImportsImpl.toXExpression(emptyExpressionFragment));
-            myChildrenExpandedEditor.setExpression(TextWithImportsImpl.toXExpression(emptyExpressionFragment));
+        ChildrenRenderer childrenRenderer = renderer.getChildrenRenderer();
+        if (renderer.isBaseRenderer(childrenRenderer)) {
+            childrenKind = ChildrenKind.DEFAULT;
         }
-        else if (childrenRenderer instanceof ExpressionChildrenRenderer) {
-            myRbExpressionChildrenRenderer.setSelected(true);
-            ExpressionChildrenRenderer exprRenderer = (ExpressionChildrenRenderer) childrenRenderer;
-            myChildrenEditor.setExpression(TextWithImportsImpl.toXExpression(exprRenderer.getChildrenExpression()));
-            myChildrenExpandedEditor.setExpression(TextWithImportsImpl.toXExpression(exprRenderer.getChildrenExpandable()));
+        else if (childrenRenderer instanceof ExpressionChildrenRenderer expressionRenderer) {
+            childrenKind = ChildrenKind.EXPRESSION;
+            childrenExpression = expressionRenderer.getChildrenExpression();
+            expandableExpression = expressionRenderer.getChildrenExpandable();
         }
         else {
-            myRbListChildrenRenderer.setSelected(true);
-            myChildrenEditor.setExpression(TextWithImportsImpl.toXExpression(emptyExpressionFragment));
-            myChildrenExpandedEditor.setExpression(TextWithImportsImpl.toXExpression(emptyExpressionFragment));
-            if (childrenRenderer instanceof EnumerationChildrenRenderer) {
-                EnumerationChildrenRenderer enumerationRenderer = (EnumerationChildrenRenderer) childrenRenderer;
-                getTableModel().init(enumerationRenderer.getChildren());
-                myAppendDefaultChildren.setSelected(enumerationRenderer.isAppendDefaultChildren());
+            childrenKind = ChildrenKind.LIST;
+            if (childrenRenderer instanceof EnumerationChildrenRenderer enumerationRenderer) {
+                children = enumerationRenderer.getChildren();
+                appendDefaultChildren = enumerationRenderer.isAppendDefaultChildren();
             }
         }
+
+        myChildrenKind.setValue(childrenKind, false);
+        setExpression(myChildrenEditor, childrenExpression);
+        setExpression(myExpandableEditor, expandableExpression);
+        myChildrenTable.setChildren(children);
+        myAppendDefaultChildrenBox.setValue(appendDefaultChildren);
 
         updateEnabledState();
+        updateContext();
     }
 
-    private MyTableModel getTableModel() {
-        return (MyTableModel) myTable.getModel();
-    }
-
-    private static final class MyTableModel extends AbstractTableModel {
-        private final List<EnumerationChildrenRenderer.ChildInfo> myData = new ArrayList<>();
-
-        public MyTableModel() {
-        }
-
-        public void init(List<EnumerationChildrenRenderer.ChildInfo> data) {
-            myData.clear();
-            for (EnumerationChildrenRenderer.ChildInfo childInfo : data) {
-                myData.add(new EnumerationChildrenRenderer.ChildInfo(childInfo.myName, childInfo.myExpression, childInfo.myOnDemand));
-            }
-            fireTableDataChanged();
-        }
-
-        @Override
-        public int getColumnCount() {
-            return 3;
-        }
-
-        @Override
-        public int getRowCount() {
-            return myData.size();
-        }
-
-        @Override
-        public boolean isCellEditable(int rowIndex, int columnIndex) {
-            return true;
-        }
-
-        @Override
-        public Class getColumnClass(int columnIndex) {
-            switch (columnIndex) {
-                case NAME_TABLE_COLUMN:
-                    return String.class;
-                case EXPRESSION_TABLE_COLUMN:
-                    return TextWithImports.class;
-                case ONDEMAND_TABLE_COLUMN:
-                    return Boolean.class;
-                default:
-                    return super.getColumnClass(columnIndex);
-            }
-        }
-
-        @Override
-        public Object getValueAt(int rowIndex, int columnIndex) {
-            if (rowIndex >= getRowCount()) {
-                return null;
-            }
-            EnumerationChildrenRenderer.ChildInfo row = myData.get(rowIndex);
-            switch (columnIndex) {
-                case NAME_TABLE_COLUMN:
-                    return row.myName;
-                case EXPRESSION_TABLE_COLUMN:
-                    return row.myExpression;
-                case ONDEMAND_TABLE_COLUMN:
-                    return row.myOnDemand;
-                default:
-                    return null;
-            }
-        }
-
-        @Override
-        public void setValueAt(Object aValue, int rowIndex, int columnIndex) {
-            if (rowIndex >= getRowCount()) {
-                return;
-            }
-            EnumerationChildrenRenderer.ChildInfo row = myData.get(rowIndex);
-            switch (columnIndex) {
-                case NAME_TABLE_COLUMN:
-                    row.myName = (String) aValue;
-                    break;
-                case EXPRESSION_TABLE_COLUMN:
-                    row.myExpression = (TextWithImports) aValue;
-                    break;
-                case ONDEMAND_TABLE_COLUMN:
-                    row.myOnDemand = (Boolean) aValue;
-                    break;
-            }
-        }
-
-        @Override
-        public String getColumnName(int columnIndex) {
-            switch (columnIndex) {
-                case NAME_TABLE_COLUMN:
-                    return DebuggerBundle.message("label.compound.renderer.configurable.table.header.name");
-                case EXPRESSION_TABLE_COLUMN:
-                    return DebuggerBundle.message("label.compound.renderer.configurable.table.header.expression");
-                case ONDEMAND_TABLE_COLUMN:
-                    return DebuggerBundle.message("label.compound.renderer.configurable.table.header.ondemand");
-                default:
-                    return "";
-            }
-        }
-
-        public void addRow( String name, TextWithImports expressionWithImports) {
-            myData.add(new EnumerationChildrenRenderer.ChildInfo(name, expressionWithImports, false));
-            int lastRow = myData.size() - 1;
-            fireTableRowsInserted(lastRow, lastRow);
-        }
-
-        public void removeRow( int row) {
-            if (row >= 0 && row < myData.size()) {
-                myData.remove(row);
-                fireTableRowsDeleted(row, row);
-            }
-        }
-
-        public void clear() {
-            myData.clear();
-            fireTableDataChanged();
-        }
-
-        public List<EnumerationChildrenRenderer.ChildInfo> getExpressions() {
-            return myData;
-        }
-
-        private static final class Row {
-            public String name;
-            public TextWithImports value;
-
-            public Row( String name, TextWithImports value) {
-                this.name = name;
-                this.value = value;
-            }
-        }
-    }
-
-    private static class ClassNameEditorWithBrowseButton extends ReferenceEditorWithBrowseButton {
-        private ClassNameEditorWithBrowseButton(ActionListener browseActionListener, final Project project) {
-            super(browseActionListener, project, s ->
-            {
-                JavaCodeFragment fragment = new PsiTypeCodeFragmentImpl(project, true, "fragment.java", s, 0, null) {
-                    @Override
-                    public boolean importClass(PsiClass aClass) {
-                        return false;
-                    }
-                };
-                fragment.setVisibilityChecker(JavaCodeFragment.VisibilityChecker.EVERYTHING_VISIBLE);
-                return PsiDocumentManager.getInstance(project).getDocument(fragment);
-            }, "");
-        }
+    @RequiredUIAccess
+    private static void setExpression(XDebuggerExpressionEditor editor, TextWithImports expression) {
+        editor.setExpression(TextWithImportsImpl.toXExpression(expression));
     }
 }

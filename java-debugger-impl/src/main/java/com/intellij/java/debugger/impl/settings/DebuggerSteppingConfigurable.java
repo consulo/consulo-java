@@ -15,85 +15,147 @@
  */
 package com.intellij.java.debugger.impl.settings;
 
-import com.intellij.java.debugger.DebuggerBundle;
-import com.intellij.java.debugger.impl.classFilter.ClassFilterEditor;
+import com.intellij.java.debugger.impl.DebuggerUtilsEx;
+import com.intellij.java.debugger.impl.classFilter.UnifiedClassFilterEditor;
 import com.intellij.java.debugger.impl.ui.JavaDebuggerSupport;
-import consulo.configurable.IdeaConfigurableUi;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
+import consulo.configurable.ConfigurationException;
+import consulo.configurable.SearchableConfigurable;
+import consulo.configurable.SimpleConfigurableByProperties;
 import consulo.disposer.Disposable;
-import consulo.ui.ex.awt.JBUI;
+import consulo.java.language.localize.JavaLanguageLocalize;
+import consulo.localize.LocalizeValue;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.Length;
+import consulo.ui.Space;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.VerticalLayout;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
+import java.util.function.Supplier;
 
-class DebuggerSteppingConfigurable implements IdeaConfigurableUi<DebuggerSettings> {
-    private JCheckBox myCbStepInfoFiltersEnabled;
-    private JCheckBox myCbSkipSyntheticMethods;
-    private JCheckBox myCbSkipConstructors;
-    private JCheckBox myCbSkipClassLoaders;
-    private ClassFilterEditor mySteppingFilterEditor;
-    private JCheckBox myCbSkipSimpleGetters;
+class DebuggerSteppingConfigurable extends SimpleConfigurableByProperties implements SearchableConfigurable {
+    private static final String ID = "reference.idesettings.debugger.stepping";
 
-    @Override
-    public void reset(DebuggerSettings settings) {
-        myCbSkipSimpleGetters.setSelected(settings.SKIP_GETTERS);
-        myCbSkipSyntheticMethods.setSelected(settings.SKIP_SYNTHETIC_METHODS);
-        myCbSkipConstructors.setSelected(settings.SKIP_CONSTRUCTORS);
-        myCbSkipClassLoaders.setSelected(settings.SKIP_CLASSLOADERS);
+    private static final int VISIBLE_FILTERS = 7;
+    private static final Length MIN_FILTERS_HEIGHT = Length.ofFont(16);
 
-        myCbStepInfoFiltersEnabled.setSelected(settings.TRACING_FILTERS_ENABLED);
+    private final Supplier<DebuggerSettings> mySettingsSupplier;
 
-        mySteppingFilterEditor.setFilters(settings.getSteppingFilters());
-        mySteppingFilterEditor.setEnabled(settings.TRACING_FILTERS_ENABLED);
+    private @Nullable UnifiedClassFilterEditor myFilterEditor;
+
+    DebuggerSteppingConfigurable(Supplier<DebuggerSettings> settingsSupplier) {
+        mySettingsSupplier = settingsSupplier;
     }
 
     @Override
-    public void apply(DebuggerSettings settings) {
-        getSettingsTo(settings);
-    }
-
-    private void getSettingsTo(DebuggerSettings settings) {
-        settings.SKIP_GETTERS = myCbSkipSimpleGetters.isSelected();
-        settings.SKIP_SYNTHETIC_METHODS = myCbSkipSyntheticMethods.isSelected();
-        settings.SKIP_CONSTRUCTORS = myCbSkipConstructors.isSelected();
-        settings.SKIP_CLASSLOADERS = myCbSkipClassLoaders.isSelected();
-        settings.TRACING_FILTERS_ENABLED = myCbStepInfoFiltersEnabled.isSelected();
-
-        mySteppingFilterEditor.stopEditing();
-        settings.setSteppingFilters(mySteppingFilterEditor.getFilters());
+    public String getId() {
+        return ID;
     }
 
     @Override
-    public boolean isModified(DebuggerSettings currentSettings) {
-        DebuggerSettings debuggerSettings = currentSettings.clone();
-        getSettingsTo(debuggerSettings);
-        return !debuggerSettings.equals(currentSettings);
+    public LocalizeValue getDisplayName() {
+        return JavaLanguageLocalize.javaLanguageDisplayName();
     }
 
     @Override
-    public JComponent getComponent(Disposable parentDisposable) {
-        JPanel panel = new JPanel(new GridBagLayout());
-        myCbSkipSyntheticMethods = new JCheckBox(DebuggerBundle.message("label.debugger.general.configurable.skip.synthetic.methods"));
-        myCbSkipConstructors = new JCheckBox(DebuggerBundle.message("label.debugger.general.configurable.skip.constructors"));
-        myCbSkipClassLoaders = new JCheckBox(DebuggerBundle.message("label.debugger.general.configurable.skip.classLoaders"));
-        myCbSkipSimpleGetters = new JCheckBox(DebuggerBundle.message("label.debugger.general.configurable.skip.simple.getters"));
-        myCbStepInfoFiltersEnabled = new JCheckBox(DebuggerBundle.message("label.debugger.general.configurable.step.filters.list.header"));
-        panel.add(myCbSkipSyntheticMethods, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.WEST,
-            GridBagConstraints.NONE, JBUI.emptyInsets(), 0, 0));
-        panel.add(myCbSkipConstructors, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.WEST,
-            GridBagConstraints.NONE, JBUI.emptyInsets(), 0, 0));
-        panel.add(myCbSkipClassLoaders, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.WEST,
-            GridBagConstraints.NONE, JBUI.emptyInsets(), 0, 0));
-        panel.add(myCbSkipSimpleGetters, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.WEST,
-            GridBagConstraints.NONE, JBUI.emptyInsets(), 0, 0));
-        panel.add(myCbStepInfoFiltersEnabled, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 0.0, GridBagConstraints.WEST,
-            GridBagConstraints.NONE, JBUI.insetsTop(8), 0, 0));
+    public String getHelpTopic() {
+        return ID;
+    }
 
-        mySteppingFilterEditor = new ClassFilterEditor(JavaDebuggerSupport.getContextProjectForEditorFieldsInDebuggerConfigurables(), null,
-            "reference.viewBreakpoints.classFilters.newPattern");
-        panel.add(mySteppingFilterEditor, new GridBagConstraints(0, GridBagConstraints.RELATIVE, 1, 1, 1.0, 1.0, GridBagConstraints.CENTER,
-            GridBagConstraints.BOTH, JBUI.insetsLeft(5), 0, 0));
+    @Override
+    @RequiredUIAccess
+    protected Component createLayout(PropertyBuilder propertyBuilder, Disposable uiDisposable) {
+        DebuggerSettings settings = mySettingsSupplier.get();
 
-        myCbStepInfoFiltersEnabled.addActionListener(e -> mySteppingFilterEditor.setEnabled(myCbStepInfoFiltersEnabled.isSelected()));
-        return panel;
+        VerticalLayout layout = VerticalLayout.create();
+
+        CheckBox skipSyntheticMethods = CheckBox.create(JavaDebuggerLocalize.labelDebuggerGeneralConfigurableSkipSyntheticMethods());
+        layout.add(skipSyntheticMethods);
+        propertyBuilder.add(
+            skipSyntheticMethods,
+            () -> settings.SKIP_SYNTHETIC_METHODS,
+            value -> settings.SKIP_SYNTHETIC_METHODS = value
+        );
+
+        CheckBox skipConstructors = CheckBox.create(JavaDebuggerLocalize.labelDebuggerGeneralConfigurableSkipConstructors());
+        layout.add(skipConstructors);
+        propertyBuilder.add(skipConstructors, () -> settings.SKIP_CONSTRUCTORS, value -> settings.SKIP_CONSTRUCTORS = value);
+
+        CheckBox skipClassLoaders = CheckBox.create(JavaDebuggerLocalize.labelDebuggerGeneralConfigurableSkipClassloaders());
+        layout.add(skipClassLoaders);
+        propertyBuilder.add(skipClassLoaders, () -> settings.SKIP_CLASSLOADERS, value -> settings.SKIP_CLASSLOADERS = value);
+
+        CheckBox skipSimpleGetters = CheckBox.create(JavaDebuggerLocalize.labelDebuggerGeneralConfigurableSkipSimpleGetters());
+        layout.add(skipSimpleGetters);
+        propertyBuilder.add(skipSimpleGetters, () -> settings.SKIP_GETTERS, value -> settings.SKIP_GETTERS = value);
+
+        CheckBox filtersEnabled = CheckBox.create(JavaDebuggerLocalize.labelDebuggerGeneralConfigurableStepFiltersListHeader());
+        layout.add(filtersEnabled);
+
+        UnifiedClassFilterEditor filterEditor =
+            new UnifiedClassFilterEditor(JavaDebuggerSupport.getContextProjectForEditorFieldsInDebuggerConfigurables());
+        filterEditor.setVisibleRowCount(VISIBLE_FILTERS);
+        // the page is scrolled as a whole, the table would have the height of two rows on its own
+        DockLayout filterLayout = DockLayout.create(Space.NONE);
+        filterLayout.center(filterEditor);
+        filterLayout.setMinHeight(MIN_FILTERS_HEIGHT);
+        layout.add(filterLayout);
+        myFilterEditor = filterEditor;
+
+        propertyBuilder.add(
+            filtersEnabled::getValue,
+            value -> {
+                filtersEnabled.setValue(value);
+                filterEditor.setEnabled(value);
+            },
+            () -> settings.TRACING_FILTERS_ENABLED,
+            value -> settings.TRACING_FILTERS_ENABLED = value
+        );
+        filtersEnabled.addValueListener(event -> filterEditor.setEnabled(filtersEnabled.getValue()));
+
+        return layout;
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected boolean isModified(LayoutWrapper component) {
+        UnifiedClassFilterEditor filterEditor = myFilterEditor;
+        return super.isModified(component)
+            || filterEditor != null
+            && !DebuggerUtilsEx.filterEquals(mySettingsSupplier.get().getSteppingFilters(), filterEditor.getFilters());
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void reset(LayoutWrapper component) {
+        UnifiedClassFilterEditor filterEditor = myFilterEditor;
+        if (filterEditor != null) {
+            filterEditor.setFilters(mySettingsSupplier.get().getSteppingFilters());
+        }
+
+        super.reset(component);
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void apply(LayoutWrapper component) throws ConfigurationException {
+        super.apply(component);
+
+        UnifiedClassFilterEditor filterEditor = myFilterEditor;
+        if (filterEditor != null) {
+            filterEditor.stopEditing();
+            mySettingsSupplier.get().setSteppingFilters(filterEditor.getFilters());
+        }
+    }
+
+    @Override
+    @RequiredUIAccess
+    protected void disposeUIResources(LayoutWrapper component) {
+        super.disposeUIResources(component);
+
+        myFilterEditor = null;
     }
 }

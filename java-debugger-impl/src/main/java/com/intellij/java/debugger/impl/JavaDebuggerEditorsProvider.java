@@ -19,6 +19,7 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.Project;
+import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.fileType.FileType;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +63,8 @@ public class JavaDebuggerEditorsProvider extends XDebuggerEditorsProviderBase
 		PsiFile psiFile = ReadAction.compute(() -> PsiDocumentManager.getInstance(project).getPsiFile(document));
 		if(psiFile instanceof JavaCodeFragment fragment)
 		{
-			return XDebuggerUtil.getInstance().createExpression(psiFile.getText(), languageId, fragment.importsToString(), mode);
+			// the text of the fragment is behind the document until the document is committed
+			return XDebuggerUtil.getInstance().createExpression(document.getText(), languageId, fragment.importsToString(), mode);
 		}
 		return super.createExpression(project, document, languageId, mode);
 	}
@@ -87,7 +89,12 @@ public class JavaDebuggerEditorsProvider extends XDebuggerEditorsProviderBase
 		}
 		else
 		{
-			return super.createExpressionCodeFragment(project, expression, context, isPhysical);
+			PsiFile file = super.createExpressionCodeFragment(project, expression, context, isPhysical);
+			if(text != null && file instanceof JavaCodeFragment fragment && !StringUtil.isEmpty(text.getImports()))
+			{
+				fragment.addImportsFromString(text.getImports());
+			}
+			return file;
 		}
 	}
 }

@@ -15,18 +15,14 @@
  */
 package com.intellij.java.debugger.impl.settings;
 
-import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.configurable.Configurable;
-import consulo.configurable.IdeaSimpleConfigurable;
 import consulo.execution.debug.setting.DebuggerSettingsCategory;
 import consulo.execution.debug.setting.XDebuggerSettings;
-import consulo.java.language.localize.JavaLanguageLocalize;
 import org.jspecify.annotations.Nullable;
 import jakarta.inject.Inject;
 import org.jdom.Element;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -58,27 +54,16 @@ public class JavaDebuggerSettings extends XDebuggerSettings<Element> {
             case DATA_VIEWS:
                 return createDataViewsConfigurable();
             case STEPPING:
-                return singletonList(IdeaSimpleConfigurable.create("reference.idesettings.debugger.stepping",
-                    JavaLanguageLocalize.javaLanguageDisplayName(),
-                    DebuggerSteppingConfigurable.class,
-                    settingsSupplier));
+                return singletonList(new DebuggerSteppingConfigurable(settingsSupplier));
             case HOTSWAP:
-                return singletonList(IdeaSimpleConfigurable.create("reference.idesettings.debugger.hotswap",
-                    JavaLanguageLocalize.javaLanguageDisplayName(),
-                    JavaHotSwapConfigurableUi.class,
-                    settingsSupplier));
+                return singletonList(new JavaHotSwapConfigurable(settingsSupplier));
         }
         return Collections.emptyList();
     }
 
     @SuppressWarnings("SpellCheckingInspection")
     public static List<Configurable> createDataViewsConfigurable() {
-        return Arrays.<Configurable>asList(new DebuggerDataViewsConfigurable(null),
-            IdeaSimpleConfigurable.create("reference.idesettings.debugger.typerenderers",
-                JavaDebuggerLocalize.userRenderersConfigurableDisplayName(),
-                UserRenderersConfigurable.class,
-                NodeRendererSettings::getInstance)
-        );
+        return List.of(new DebuggerDataViewsConfigurable(null), new UserRenderersConfigurable(NodeRendererSettings::getInstance));
     }
 
     @Override
