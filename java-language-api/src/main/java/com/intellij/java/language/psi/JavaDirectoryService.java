@@ -72,8 +72,10 @@ public abstract class JavaDirectoryService {
 
   /**
    * @param askForUndefinedVariables
-   *  true show dialog asking for undefined variables
+   *  true show dialog asking for undefined variables. Nothing waits for the dialog: the class is created, and opened in the editor, after
+   *  it is answered
    *  false leave them blank
+   * @return the created class instance, or null when the user is asked for undefined variables
    */
   public abstract PsiClass createClass(PsiDirectory dir, String name, String templateName, boolean askForUndefinedVariables) throws IncorrectOperationException;
 

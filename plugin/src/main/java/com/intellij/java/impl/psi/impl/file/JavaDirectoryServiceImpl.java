@@ -36,6 +36,8 @@ import consulo.language.util.ModuleUtilCore;
 import consulo.logging.Logger;
 import consulo.module.content.ProjectFileIndex;
 import consulo.module.content.ProjectRootManager;
+import consulo.navigation.Navigatable;
+import consulo.navigation.NavigationRunner;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
@@ -43,7 +45,6 @@ import jakarta.inject.Singleton;
 
 import java.util.Collections;
 import java.util.Map;
-import java.util.Properties;
 
 /**
  * @author max
@@ -131,11 +132,18 @@ public class JavaDirectoryServiceImpl extends CoreJavaDirectoryService {
     Project project = dir.getProject();
     FileTemplate template = FileTemplateManager.getInstance(project).getInternalTemplate(templateName);
 
-    Properties defaultProperties = FileTemplateManager.getInstance(project).getDefaultProperties();
-    Properties properties = new Properties(defaultProperties);
-    properties.setProperty(FileTemplate.ATTRIBUTE_NAME, name);
-    for (Map.Entry<String, String> entry : additionalProperties.entrySet()) {
-      properties.setProperty(entry.getKey(), entry.getValue());
+    Map<String, Object> properties = FileTemplateManager.getInstance(project).getDefaultVariables();
+    properties.put(FileTemplate.ATTRIBUTE_NAME, name);
+    properties.putAll(additionalProperties);
+
+    if (askToDefineVariables && CreateFromTemplateDialog.hasSomethingToAsk(dir, template, null, properties)) {
+      // this method answers at once and a dialog does not: the class is created, and opened, when the dialog is answered
+      CreateFromTemplateDialog.createAsync(dir, template, null, properties).thenAccept(result -> {
+        if (result.element() instanceof Navigatable navigatable) {
+          NavigationRunner.navigate(project, navigatable, true);
+        }
+      });
+      return null;
     }
 
     String ext = JavaFileType.INSTANCE.getDefaultExtension();
@@ -143,11 +151,14 @@ public class JavaDirectoryServiceImpl extends CoreJavaDirectoryService {
 
     PsiElement element;
     try {
-      element = askToDefineVariables ? new CreateFromTemplateDialog(project, dir, template, null, properties).create() : FileTemplateUtil.createFromTemplate(template, fileName, properties,
-          dir);
+      element = FileTemplateUtil.createFromTemplate(template, fileName, properties, dir);
     } catch (IncorrectOperationException e) {
       throw e;
     } catch (Exception e) {
+      if (askToDefineVariables) {
+        // a mistake in the template is shown to the user who creates the class
+        throw new IncorrectOperationException(e.getMessage(), e);
+      }
       LOG.error(e);
       return null;
     }

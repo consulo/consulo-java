@@ -18,12 +18,14 @@ package com.intellij.java.impl.ide.actions;
 import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.psi.impl.light.LightJavaModule;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ActionImpl;
 import consulo.dataContext.DataContext;
 import consulo.fileTemplate.AttributesDefaults;
 import consulo.fileTemplate.FileTemplate;
 import consulo.fileTemplate.FileTemplateManager;
 import consulo.ide.action.CreateFromTemplateActionBase;
+import consulo.ide.util.BackgroundRead;
 import consulo.java.localize.JavaLocalize;
 import consulo.language.content.LanguageContentFolderScopes;
 import consulo.language.editor.util.IdeView;
@@ -36,6 +38,7 @@ import consulo.module.Module;
 import consulo.module.content.ProjectFileIndex;
 import consulo.module.content.ProjectRootManager;
 import consulo.project.Project;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.AnActionWithAsyncUpdate;
 import consulo.ui.ex.action.coroutine.ActionSafeReadLock;
@@ -46,6 +49,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 import static com.intellij.java.language.impl.codeInsight.template.JavaTemplateUtil.INTERNAL_MODULE_INFO_TEMPLATE_NAME;
 import static com.intellij.java.language.psi.PsiJavaModule.MODULE_INFO_CLASS;
@@ -72,7 +76,7 @@ public class CreateModuleInfoAction extends CreateFromTemplateActionBase impleme
         }, presentation -> {
             DataContext ctx = e.getDataContext();
             boolean available = Optional.ofNullable(ctx.getData(IdeView.KEY))
-                .map(view -> getTargetDirectory(ctx, view))
+                .map(view -> findSourceRoot(view.getDirectories()))
                 .filter(PsiUtil::isLanguageLevel9OrHigher)
                 .map(PsiElement::getModule)
                 .map(
@@ -87,10 +91,17 @@ public class CreateModuleInfoAction extends CreateFromTemplateActionBase impleme
         }).toCoroutine();
     }
 
-    @Nullable
     @Override
-    protected PsiDirectory getTargetDirectory(DataContext ctx, IdeView view) {
+    @RequiredUIAccess
+    protected CompletableFuture<@Nullable PsiDirectory> getTargetDirectoryAsync(DataContext ctx, IdeView view) {
         PsiDirectory[] directories = view.getDirectories();
+        return directories.length == 0
+            ? CompletableFuture.completedFuture(null)
+            : BackgroundRead.compute(directories[0].getProject(), () -> findSourceRoot(directories));
+    }
+
+    @RequiredReadAction
+    private static @Nullable PsiDirectory findSourceRoot(PsiDirectory[] directories) {
         if (directories.length == 1) {
             PsiDirectory psiDir = directories[0];
             VirtualFile vDir = psiDir.getVirtualFile();
@@ -105,11 +116,15 @@ public class CreateModuleInfoAction extends CreateFromTemplateActionBase impleme
     }
 
     @Override
-    protected FileTemplate getTemplate(Project project, PsiDirectory dir) {
-        return FileTemplateManager.getInstance(project).getInternalTemplate(INTERNAL_MODULE_INFO_TEMPLATE_NAME);
+    @RequiredUIAccess
+    protected CompletableFuture<FileTemplate> getTemplateAsync(Project project, PsiDirectory dir) {
+        return CompletableFuture.completedFuture(
+            FileTemplateManager.getInstance(project).getInternalTemplate(INTERNAL_MODULE_INFO_TEMPLATE_NAME)
+        );
     }
 
     @Override
+    @RequiredReadAction
     protected AttributesDefaults getAttributesDefaults(DataContext ctx) {
         return new AttributesDefaults(MODULE_INFO_CLASS).withFixedName(true);
     }

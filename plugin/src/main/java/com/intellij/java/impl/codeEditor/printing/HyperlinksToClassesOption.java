@@ -24,20 +24,19 @@ import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.configurable.ConfigurationException;
 import consulo.configurable.UnnamedConfigurable;
 import consulo.disposer.Disposable;
-import consulo.ide.impl.idea.codeEditor.printing.CodeEditorBundle;
+import consulo.java.localize.JavaLocalize;
 import consulo.language.editor.action.PrintOption;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
+import consulo.ui.CheckBox;
 import consulo.ui.Component;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.virtualFileSystem.fileType.FileType;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -83,26 +82,46 @@ public class HyperlinksToClassesOption extends PrintOption {
   }
 
   private class HyperlinksToClassesConfigurable implements UnnamedConfigurable {
-    private JCheckBox myCbGenerateHyperlinksToClasses;
+    private @Nullable CheckBox myGenerateHyperlinksBox;
 
+    @RequiredUIAccess
+    @Override
     public Component createUIComponent(Disposable parentDisposable) {
-      myCbGenerateHyperlinksToClasses = new JCheckBox(CodeEditorBundle.message("export.to.html.generate.hyperlinks.checkbox"), isGenerateHyperlinksToClasses);
-      return TargetAWT.wrap(myCbGenerateHyperlinksToClasses);
+      CheckBox generateHyperlinksBox =
+        CheckBox.create(JavaLocalize.exportToHtmlGenerateHyperlinksCheckbox(), isGenerateHyperlinksToClasses);
+      myGenerateHyperlinksBox = generateHyperlinksBox;
+      return generateHyperlinksBox;
     }
 
+    @RequiredUIAccess
+    @Override
     public boolean isModified() {
-      return myCbGenerateHyperlinksToClasses.isSelected() != isGenerateHyperlinksToClasses;
+      CheckBox generateHyperlinksBox = myGenerateHyperlinksBox;
+      return generateHyperlinksBox != null && generateHyperlinksBox.getValueOrError() != isGenerateHyperlinksToClasses;
     }
 
-    public void apply() throws ConfigurationException {
-      isGenerateHyperlinksToClasses = myCbGenerateHyperlinksToClasses.isSelected();
+    @RequiredUIAccess
+    @Override
+    public void apply() {
+      CheckBox generateHyperlinksBox = myGenerateHyperlinksBox;
+      if (generateHyperlinksBox != null) {
+        isGenerateHyperlinksToClasses = generateHyperlinksBox.getValueOrError();
+      }
     }
 
+    @RequiredUIAccess
+    @Override
     public void reset() {
-      myCbGenerateHyperlinksToClasses.setSelected(isGenerateHyperlinksToClasses);
+      CheckBox generateHyperlinksBox = myGenerateHyperlinksBox;
+      if (generateHyperlinksBox != null) {
+        generateHyperlinksBox.setValue(isGenerateHyperlinksToClasses);
+      }
     }
 
+    @RequiredUIAccess
+    @Override
     public void disposeUIResources() {
+      myGenerateHyperlinksBox = null;
     }
   }
 }

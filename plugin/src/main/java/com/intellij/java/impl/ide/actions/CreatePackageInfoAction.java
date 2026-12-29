@@ -29,23 +29,26 @@ import consulo.fileTemplate.FileTemplate;
 import consulo.fileTemplate.FileTemplateManager;
 import consulo.ide.action.CreateFromTemplateActionBase;
 import consulo.ide.localize.IdeLocalize;
+import consulo.ide.util.BackgroundRead;
 import consulo.java.localize.JavaLocalize;
 import consulo.language.content.LanguageContentFolderScopes;
 import consulo.language.editor.util.IdeView;
 import consulo.language.psi.PsiDirectory;
 import consulo.module.content.ProjectFileIndex;
 import consulo.module.content.ProjectRootManager;
-import consulo.platform.base.localize.CommonLocalize;
 import consulo.project.Project;
+import consulo.ui.MessageBoxBuilder;
+import consulo.ui.MessageBoxes;
+import consulo.ui.MessageButtonRole;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.AnActionWithAsyncUpdate;
 import consulo.ui.ex.action.coroutine.ActionSafeReadLock;
-import consulo.ui.ex.awt.Messages;
-import consulo.ui.ex.awt.UIUtil;
 import consulo.util.concurrent.coroutine.Coroutine;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
+
+import java.util.concurrent.CompletableFuture;
 
 import static com.intellij.java.language.impl.codeInsight.template.JavaTemplateUtil.INTERNAL_PACKAGE_INFO_TEMPLATE_NAME;
 
@@ -62,39 +65,69 @@ public class CreatePackageInfoAction extends CreateFromTemplateActionBase implem
         );
     }
 
-    @Nullable
+    /**
+     * The names of the packages which have one of the files already.
+     */
+    private record ExistingFiles(@Nullable String withPackageInfo, @Nullable String withPackageHtml) {
+    }
+
     @Override
     @RequiredUIAccess
-    protected PsiDirectory getTargetDirectory(DataContext dataContext, IdeView view) {
+    protected CompletableFuture<@Nullable PsiDirectory> getTargetDirectoryAsync(DataContext dataContext, IdeView view) {
         PsiDirectory[] directories = view.getDirectories();
+        if (directories.length == 0) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        Project project = directories[0].getProject();
+        return BackgroundRead.compute(project, () -> findExistingFiles(directories))
+            .thenCompose(existing -> confirm(project, existing))
+            .thenCompose(confirmed -> Boolean.TRUE.equals(confirmed)
+                ? super.getTargetDirectoryAsync(dataContext, view)
+                : CompletableFuture.completedFuture(null));
+    }
+
+    @RequiredReadAction
+    private static ExistingFiles findExistingFiles(PsiDirectory[] directories) {
+        String withPackageHtml = null;
         for (PsiDirectory directory : directories) {
             PsiJavaPackage aPackage = JavaDirectoryService.getInstance().getPackage(directory);
             if (aPackage == null) {
                 continue;
             }
             if (directory.findFile(PsiJavaPackage.PACKAGE_INFO_FILE) != null) {
-                Messages.showErrorDialog(
-                    dataContext.getData(Project.KEY),
-                    JavaLocalize.errorPackageAlreadyContainsPackageInfo(aPackage.getQualifiedName()).get(),
-                    IdeLocalize.titleCannotCreateFile().get()
-                );
-                return null;
+                return new ExistingFiles(aPackage.getQualifiedName(), null);
             }
-            else if (directory.findFile("package.html") != null) {
-                if (Messages.showOkCancelDialog(
-                    dataContext.getData(Project.KEY),
-                    JavaLocalize.errorPackageAlreadyContainsPackageHtml(aPackage.getQualifiedName()).get(),
-                    JavaLocalize.errorPackageHtmlFoundTitle().get(),
-                    IdeLocalize.buttonCreate().get(),
-                    CommonLocalize.buttonCancel().get(),
-                    UIUtil.getQuestionIcon()
-                ) != Messages.OK) {
-                    return null;
-                }
+            if (withPackageHtml == null && directory.findFile("package.html") != null) {
+                withPackageHtml = aPackage.getQualifiedName();
             }
-
         }
-        return super.getTargetDirectory(dataContext, view);
+        return new ExistingFiles(null, withPackageHtml);
+    }
+
+    @RequiredUIAccess
+    private static CompletableFuture<Boolean> confirm(Project project, ExistingFiles existing) {
+        String withPackageInfo = existing.withPackageInfo();
+        if (withPackageInfo != null) {
+            MessageBoxes.okError(JavaLocalize.errorPackageAlreadyContainsPackageInfo(withPackageInfo))
+                .title(IdeLocalize.titleCannotCreateFile())
+                .showAsync(project);
+            return CompletableFuture.completedFuture(Boolean.FALSE);
+        }
+
+        String withPackageHtml = existing.withPackageHtml();
+        if (withPackageHtml != null) {
+            return MessageBoxBuilder.<Boolean>create()
+                .asQuestion()
+                .title(JavaLocalize.errorPackageHtmlFoundTitle())
+                .text(JavaLocalize.errorPackageAlreadyContainsPackageHtml(withPackageHtml))
+                .button(MessageButtonRole.OK, IdeLocalize.buttonCreate(), Boolean.TRUE)
+                .asDefaultButton()
+                .button(MessageButtonRole.CANCEL, Boolean.FALSE)
+                .asExitButton()
+                .showAsync(project);
+        }
+        return CompletableFuture.completedFuture(Boolean.TRUE);
     }
 
     @Override
@@ -139,12 +172,16 @@ public class CreatePackageInfoAction extends CreateFromTemplateActionBase implem
 
     @Nullable
     @Override
+    @RequiredReadAction
     public AttributesDefaults getAttributesDefaults(DataContext dataContext) {
         return new AttributesDefaults(INTERNAL_PACKAGE_INFO_TEMPLATE_NAME).withFixedName(true);
     }
 
     @Override
-    protected FileTemplate getTemplate(Project project, PsiDirectory dir) {
-        return FileTemplateManager.getInstance(project).getInternalTemplate(INTERNAL_PACKAGE_INFO_TEMPLATE_NAME);
+    @RequiredUIAccess
+    protected CompletableFuture<FileTemplate> getTemplateAsync(Project project, PsiDirectory dir) {
+        return CompletableFuture.completedFuture(
+            FileTemplateManager.getInstance(project).getInternalTemplate(INTERNAL_PACKAGE_INFO_TEMPLATE_NAME)
+        );
     }
 }

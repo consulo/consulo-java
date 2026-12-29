@@ -202,6 +202,8 @@ error.package.already.contains.package.info:
     text: '''''package-info.java'''' already exists for package ''''{0}'''''
 error.package.html.found.title:
     text: Found 'package.html'
+export.to.html.generate.hyperlinks.checkbox:
+    text: Generate &hyperlinks to classes
 gutter.implemented.method:
     text: Implemented method
 gutter.implementing.method:
