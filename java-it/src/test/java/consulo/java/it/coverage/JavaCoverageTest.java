@@ -17,6 +17,7 @@ package consulo.java.it.coverage;
 
 import com.intellij.java.coverage.IDEACoverageRunner;
 import com.intellij.java.coverage.JaCoCoCoverageRunner;
+import com.intellij.java.coverage.JavaCoverageAnnotator;
 import com.intellij.java.coverage.JavaCoverageEngine;
 import com.intellij.java.coverage.JavaCoverageRunner;
 import com.intellij.java.coverage.PackageAnnotator;
@@ -34,18 +35,24 @@ import consulo.execution.coverage.CoverageEngine;
 import consulo.execution.coverage.CoverageRunner;
 import consulo.execution.coverage.CoverageSuite;
 import consulo.execution.coverage.CoverageSuitesBundle;
+import consulo.execution.coverage.CoverageViewManager;
 import consulo.execution.coverage.DefaultCoverageFileProvider;
 import consulo.execution.coverage.data.BranchCoverage;
 import consulo.execution.coverage.data.CoverageLine;
 import consulo.execution.coverage.data.CoverageUnit;
+import consulo.execution.coverage.view.CoverageViewColumn;
+import consulo.execution.coverage.view.CoverageViewExtension;
 import consulo.it.AllowLogError;
 import consulo.it.HeadlessProjectExtension;
 import consulo.it.HeadlessProjects;
+import consulo.it.HeadlessUIThread;
 import consulo.java.it.JavaSourceProject;
 import consulo.language.content.ProductionContentFolderTypeProvider;
 import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiNamedElement;
 import consulo.module.Module;
 import consulo.project.Project;
+import consulo.project.ui.view.tree.AbstractTreeNode;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import org.junit.jupiter.api.Test;
@@ -113,7 +120,8 @@ public class JavaCoverageTest {
     private static final String HITS = "consulo.execution.coverage.ExecutionCoverageLocalize@hits.title";
     private static final String BRANCHES = "consulo.java.coverage.JavaCoverageLocalize@coverage.report.branches";
 
-    private record Result(Map<Integer, String> lines, String classInfo, String packageInfo, Map<Integer, String> reports, Map<Integer, String> branches) {
+    private record Result(Map<Integer, String> lines, String classInfo, String packageInfo, Map<Integer, String> reports, Map<Integer, String> branches,
+                          List<String> window) {
     }
 
     @Test
@@ -202,6 +210,10 @@ public class JavaCoverageTest {
         assertThat(result.classInfo()).isEqualTo("Demo: " + info);
         assertThat(result.packageInfo()).isEqualTo(info);
         assertThat(result.branches()).isEqualTo(new TreeMap<>(expectedBranches));
+        assertThat(result.window()).containsExactly(
+            "null: 100% (1/1), 66% (4/6), " + (countsClosingBraces ? "60% (9/15)" : "61% (8/13)"),
+            "Demo: 100% (1/1), 66% (4/6), " + (countsClosingBraces ? "60% (9/15)" : "61% (8/13)")
+        );
         assertThat(result.reports()).isEqualTo(new TreeMap<>(expectedReports));
     }
 
@@ -312,6 +324,39 @@ public class JavaCoverageTest {
                 ).get();
             }));
         }
-        return new Result(lines, String.join("; ", classInfos), packageInfos.get(""), reports, branches);
+        return new Result(lines, String.join("; ", classInfos), packageInfos.get(""), reports, branches, readWindow(engine, bundle, manager));
+    }
+
+    /**
+     * @return the values of the columns for the root of the coverage window, and for what is below it
+     */
+    private static List<String> readWindow(JavaCoverageEngine engine, CoverageSuitesBundle bundle, CoverageDataManager manager)
+        throws Exception {
+        Project project = bundle.getSuites()[0].getProject();
+        JavaCoverageAnnotator annotator = JavaCoverageAnnotator.getInstance(project);
+        HeadlessUIThread.run(() -> annotator.renewCoverageData(bundle, manager));
+        long end = System.nanoTime() + TimeUnit.MINUTES.toNanos(1);
+        while (annotator.getClassCoverageInfo("Demo") == null && System.nanoTime() < end) {
+            Thread.sleep(50);
+        }
+        HeadlessProjects.awaitIdle(project);
+
+        return ReadAction.compute(() -> {
+            CoverageViewExtension extension = engine.createCoverageViewExtension(project, bundle, new CoverageViewManager.StateBean());
+            AbstractTreeNode<?> root = extension.createRootNode();
+            List<AbstractTreeNode> nodes = new ArrayList<>();
+            nodes.add(root);
+            nodes.addAll(root.getChildren());
+
+            List<String> rows = new ArrayList<>();
+            for (AbstractTreeNode node : nodes) {
+                List<String> values = new ArrayList<>();
+                for (CoverageViewColumn column : extension.createColumns()) {
+                    values.add(String.valueOf(column.getValue(node)));
+                }
+                rows.add(((PsiNamedElement) node.getValue()).getName() + ": " + String.join(", ", values));
+            }
+            return rows;
+        });
     }
 }

@@ -22,9 +22,9 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author Roman.Chernyatchik
@@ -33,11 +33,11 @@ import java.util.Map;
 @ServiceAPI(ComponentScope.PROJECT)
 @ServiceImpl
 public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
-    private final Map<String, PackageAnnotator.PackageCoverageInfo> myPackageCoverageInfos = new HashMap<>();
-    private final Map<String, PackageAnnotator.PackageCoverageInfo> myFlattenPackageCoverageInfos = new HashMap<>();
-    private final Map<VirtualFile, PackageAnnotator.PackageCoverageInfo> myDirCoverageInfos = new HashMap<>();
-    private final Map<VirtualFile, PackageAnnotator.PackageCoverageInfo> myTestDirCoverageInfos = new HashMap<>();
-    private final Map<String, PackageAnnotator.ClassCoverageInfo> myClassCoverageInfos = new HashMap<>();
+    private final Map<String, PackageAnnotator.PackageCoverageInfo> myPackageCoverageInfos = new ConcurrentHashMap<>();
+    private final Map<String, PackageAnnotator.PackageCoverageInfo> myFlattenPackageCoverageInfos = new ConcurrentHashMap<>();
+    private final Map<VirtualFile, PackageAnnotator.PackageCoverageInfo> myDirCoverageInfos = new ConcurrentHashMap<>();
+    private final Map<VirtualFile, PackageAnnotator.PackageCoverageInfo> myTestDirCoverageInfos = new ConcurrentHashMap<>();
+    private final Map<String, PackageAnnotator.ClassCoverageInfo> myClassCoverageInfos = new ConcurrentHashMap<>();
 
     @Inject
     public JavaCoverageAnnotator(Project project) {
@@ -138,7 +138,10 @@ public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
                     PackageAnnotator.PackageCoverageInfo dirCoverageInfo,
                     Module module
                 ) {
-                    myDirCoverageInfos.put(dir, dirCoverageInfo);
+                    // a source root without the package
+                    if (dir != null) {
+                        myDirCoverageInfos.put(dir, dirCoverageInfo);
+                    }
                 }
 
                 @Override
@@ -147,7 +150,10 @@ public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
                     PackageAnnotator.PackageCoverageInfo packageCoverageInfo,
                     Module module
                 ) {
-                    myTestDirCoverageInfos.put(virtualFile, packageCoverageInfo);
+                    // a source root without the package
+                    if (virtualFile != null) {
+                        myTestDirCoverageInfos.put(virtualFile, packageCoverageInfo);
+                    }
                 }
 
                 @Override
@@ -243,59 +249,6 @@ public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
         return flattenPackages ? myFlattenPackageCoverageInfos.get(qualifiedName) : myPackageCoverageInfos.get(qualifiedName);
     }
 
-    public String getPackageClassPercentage(PsiPackage psiPackage, boolean flatten) {
-        PackageAnnotator.PackageCoverageInfo packageCoverageInfo = getPackageCoverageInfo(psiPackage, flatten);
-        if (packageCoverageInfo == null) {
-            return null;
-        }
-        return getPercentage(packageCoverageInfo.coveredClassCount, packageCoverageInfo.totalClassCount);
-    }
-
-    public String getPackageMethodPercentage(PsiPackage psiPackage, boolean flatten) {
-        PackageAnnotator.PackageCoverageInfo packageCoverageInfo = getPackageCoverageInfo(psiPackage, flatten);
-        if (packageCoverageInfo == null) {
-            return null;
-        }
-        return getPercentage(packageCoverageInfo.coveredMethodCount, packageCoverageInfo.totalMethodCount);
-    }
-
-    public String getPackageLinePercentage( PsiPackage psiPackage, boolean flatten) {
-        PackageAnnotator.PackageCoverageInfo packageCoverageInfo = getPackageCoverageInfo(psiPackage, flatten);
-        if (packageCoverageInfo == null) {
-            return null;
-        }
-        return getPercentage(packageCoverageInfo.coveredLineCount, packageCoverageInfo.totalLineCount);
-    }
-
-    public String getClassLinePercentage(String classFQName) {
-        PackageAnnotator.ClassCoverageInfo info = myClassCoverageInfos.get(classFQName);
-        if (info == null) {
-            return null;
-        }
-        int coveredLines = info.fullyCoveredLineCount + info.partiallyCoveredLineCount;
-        return getPercentage(coveredLines, info.totalLineCount);
-    }
-
-    public String getClassMethodPercentage(String classFQName) {
-        PackageAnnotator.ClassCoverageInfo info = myClassCoverageInfos.get(classFQName);
-        if (info == null) {
-            return null;
-        }
-        return getPercentage(info.coveredMethodCount, info.totalMethodCount);
-    }
-
-    public String getClassCoveredPercentage(String classFQName) {
-        PackageAnnotator.ClassCoverageInfo info = myClassCoverageInfos.get(classFQName);
-        if (info == null) {
-            return null;
-        }
-        return getPercentage(info.coveredClassCount, info.totalClassCount);
-    }
-
-    private static String getPercentage(int covered, int total) {
-        return (int) ((double) covered / total * 100) + "% (" + covered + "/" + total + ")";
-    }
-
     public static PackageAnnotator.PackageCoverageInfo merge(
         PackageAnnotator.PackageCoverageInfo info,
         PackageAnnotator.PackageCoverageInfo testInfo
@@ -312,6 +265,9 @@ public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
 
         coverageInfo.totalLineCount = info.totalLineCount + testInfo.totalLineCount;
         coverageInfo.coveredLineCount = info.coveredLineCount + testInfo.coveredLineCount;
+
+        coverageInfo.totalMethodCount = info.totalMethodCount + testInfo.totalMethodCount;
+        coverageInfo.coveredMethodCount = info.coveredMethodCount + testInfo.coveredMethodCount;
         return coverageInfo;
     }
 
@@ -321,7 +277,7 @@ public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
      */
     @Nullable
     public String getClassCoverageInformationString(String classFQName, CoverageDataManager coverageDataManager) {
-        PackageAnnotator.ClassCoverageInfo info = myClassCoverageInfos.get(classFQName);
+        PackageAnnotator.ClassCoverageInfo info = getClassCoverageInfo(classFQName);
         if (info == null) {
             return null;
         }
@@ -335,7 +291,7 @@ public class JavaCoverageAnnotator extends BaseCoverageAnnotator {
             (int) ((double) (info.fullyCoveredLineCount + info.partiallyCoveredLineCount) / info.totalLineCount * 100) + "% lines covered";
     }
 
-    public PackageAnnotator.@Nullable ClassCoverageInfo getClassCoverageInfo(String classFQName) {
-        return myClassCoverageInfos.get(classFQName);
+    public PackageAnnotator.@Nullable ClassCoverageInfo getClassCoverageInfo(@Nullable String classFQName) {
+        return classFQName == null ? null : myClassCoverageInfos.get(classFQName);
     }
 }

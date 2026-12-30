@@ -14,13 +14,14 @@ import consulo.java.coverage.localize.JavaCoverageLocalize;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.project.ui.view.tree.AbstractTreeNode;
-import consulo.ui.ex.awt.ColumnInfo;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -40,95 +41,40 @@ public class JavaCoverageViewExtension extends CoverageViewExtension {
         myAnnotator = annotator;
     }
 
-    @Override
-    public String getSummaryForNode(AbstractTreeNode node) {
-        String coverageInformationString = myAnnotator.getPackageCoverageInformationString(
-            (PsiJavaPackage) node.getValue(),
-            null,
-            getCoverageDataManager(),
-            getStateBean().myFlattenPackages
-        );
-        return "Coverage Summary for Package \'" + node.toString() + "\': " + getNotCoveredMessage(coverageInformationString);
-    }
-
-    @Override
+    /**
+     * @return coverage of the class or of the package, {@code null} when there is none
+     */
     @RequiredReadAction
-    public String getSummaryForRootNode(AbstractTreeNode childNode) {
-        Object value = childNode.getValue();
-        String coverageInformationString =
-            myAnnotator.getPackageCoverageInformationString((PsiPackage) value, null, getCoverageDataManager());
-        if (coverageInformationString == null) {
-            if (!getCoverageViewManager().isReady()) {
-                return "Loading...";
-            }
-            PackageAnnotator.PackageCoverageInfo info = new PackageAnnotator.PackageCoverageInfo();
-            Collection children = childNode.getChildren();
-            for (Object child : children) {
-                Object childValue = ((CoverageListNode) child).getValue();
-                if (childValue instanceof PsiPackage psiPackage) {
-                    PackageAnnotator.PackageCoverageInfo coverageInfo =
-                        myAnnotator.getPackageCoverageInfo(psiPackage, getStateBean().myFlattenPackages);
-                    if (coverageInfo != null) {
-                        info = JavaCoverageAnnotator.merge(info, coverageInfo);
-                    }
-                }
-                else {
-                    PackageAnnotator.ClassCoverageInfo classCoverageInfo = getClassCoverageInfo(((PsiClass) childValue));
-                    if (classCoverageInfo != null) {
-                        info.coveredClassCount += classCoverageInfo.coveredMethodCount > 0 ? 1 : 0;
-                        info.totalClassCount++;
-
-                        info.coveredMethodCount += classCoverageInfo.coveredMethodCount;
-                        info.totalMethodCount += classCoverageInfo.totalMethodCount;
-
-                        info.coveredLineCount += classCoverageInfo.partiallyCoveredLineCount + classCoverageInfo.fullyCoveredLineCount;
-                        info.totalLineCount += classCoverageInfo.totalLineCount;
-                    }
-                }
-            }
-            coverageInformationString = JavaCoverageAnnotator.getCoverageInformationString(info, false);
-        }
-        return "Coverage Summary for \'all classes in scope\': " + getNotCoveredMessage(coverageInformationString);
-    }
-
-    private static String getNotCoveredMessage(String coverageInformationString) {
-        if (coverageInformationString == null) {
-            coverageInformationString = "not covered";
-        }
-        return coverageInformationString;
-    }
-
-    @Override
-    public String getPercentage(int columnIndex, AbstractTreeNode node) {
+    private PackageAnnotator.@Nullable PackageCoverageInfo getCoverageInfo(AbstractTreeNode node) {
         Object value = node.getValue();
         if (value instanceof PsiClass psiClass) {
-
-            //no coverage gathered
-            if (psiClass.isInterface()) {
-                return null;
-            }
-
             String qualifiedName = psiClass.getQualifiedName();
-            if (columnIndex == 1) {
-                return myAnnotator.getClassCoveredPercentage(qualifiedName);
+            PackageAnnotator.ClassCoverageInfo classInfo =
+                psiClass.isInterface() || qualifiedName == null ? null : myAnnotator.getClassCoverageInfo(qualifiedName);
+            return classInfo == null ? null : toPackageInfo(classInfo);
+        }
+        if (!(value instanceof PsiPackage psiPackage)) {
+            return null;
+        }
+        PackageAnnotator.PackageCoverageInfo info = myAnnotator.getPackageCoverageInfo(psiPackage, getStateBean().myFlattenPackages);
+        if (info == null && node instanceof CoverageListRootNode) {
+            // the default package itself is outside the filters of the suite
+            for (Object child : node.getChildren()) {
+                info = JavaCoverageAnnotator.merge(info, getCoverageInfo((AbstractTreeNode) child));
             }
-            else if (columnIndex == 2) {
-                return myAnnotator.getClassMethodPercentage(qualifiedName);
-            }
+        }
+        return info;
+    }
 
-            return myAnnotator.getClassLinePercentage(qualifiedName);
-        }
-        if (value instanceof PsiPackage psiPackage) {
-            boolean flatten = getStateBean().myFlattenPackages;
-            if (columnIndex == 1) {
-                return myAnnotator.getPackageClassPercentage(psiPackage, flatten);
-            }
-            else if (columnIndex == 2) {
-                return myAnnotator.getPackageMethodPercentage(psiPackage, flatten);
-            }
-            return myAnnotator.getPackageLinePercentage(psiPackage, flatten);
-        }
-        return null;
+    private static PackageAnnotator.PackageCoverageInfo toPackageInfo(PackageAnnotator.ClassCoverageInfo classInfo) {
+        PackageAnnotator.PackageCoverageInfo info = new PackageAnnotator.PackageCoverageInfo();
+        info.totalClassCount = classInfo.totalClassCount;
+        info.coveredClassCount = classInfo.coveredClassCount;
+        info.totalMethodCount = classInfo.totalMethodCount;
+        info.coveredMethodCount = classInfo.coveredMethodCount;
+        info.totalLineCount = classInfo.totalLineCount;
+        info.coveredLineCount = classInfo.fullyCoveredLineCount + classInfo.partiallyCoveredLineCount;
+        return info;
     }
 
     @Override
@@ -308,13 +254,43 @@ public class JavaCoverageViewExtension extends CoverageViewExtension {
     }
 
     @Override
-    public ColumnInfo[] createColumnInfos() {
-        return new ColumnInfo[]{
-            new ElementColumnInfo(),
-            new PercentageCoverageColumnInfo(1, JavaCoverageLocalize.coverageViewColumnClass(), getSuitesBundle(), getStateBean()),
-            new PercentageCoverageColumnInfo(2, JavaCoverageLocalize.coverageViewColumnMethod(), getSuitesBundle(), getStateBean()),
-            new PercentageCoverageColumnInfo(3, JavaCoverageLocalize.coverageViewColumnLine(), getSuitesBundle(), getStateBean())
-        };
+    public List<CoverageViewColumn> createColumns() {
+        return List.of(
+            new Column(
+                JavaCoverageLocalize.coverageViewColumnClass(),
+                info -> new CoverageRatio(info.coveredClassCount, info.totalClassCount)
+            ),
+            new Column(
+                JavaCoverageLocalize.coverageViewColumnMethod(),
+                info -> new CoverageRatio(info.coveredMethodCount, info.totalMethodCount)
+            ),
+            new Column(
+                JavaCoverageLocalize.coverageViewColumnLine(),
+                info -> new CoverageRatio(info.coveredLineCount, info.totalLineCount)
+            )
+        );
+    }
+
+    private class Column implements CoverageViewColumn {
+        private final LocalizeValue myHeader;
+        private final Function<PackageAnnotator.PackageCoverageInfo, CoverageRatio> myRatio;
+
+        private Column(LocalizeValue header, Function<PackageAnnotator.PackageCoverageInfo, CoverageRatio> ratio) {
+            myHeader = header;
+            myRatio = ratio;
+        }
+
+        @Override
+        public LocalizeValue getHeader() {
+            return myHeader;
+        }
+
+        @Override
+        @RequiredReadAction
+        public @Nullable CoverageRatio getValue(AbstractTreeNode node) {
+            PackageAnnotator.PackageCoverageInfo info = getCoverageInfo(node);
+            return info == null ? null : myRatio.apply(info);
+        }
     }
 
     private static boolean isInCoverageScope(PsiElement element, CoverageSuitesBundle suitesBundle) {

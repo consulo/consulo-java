@@ -13,10 +13,7 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.Comparing;
-import consulo.util.xml.serializer.InvalidDataException;
-import consulo.util.xml.serializer.WriteExternalException;
 import org.jspecify.annotations.Nullable;
-import org.jdom.Element;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,9 +29,7 @@ public class JavaCoverageSuite extends BaseCoverageSuite {
     private String[] myFilters;
     private String mySuiteToMerge;
 
-    private static final String FILTER = "FILTER";
     private static final String MERGE_SUITE = "MERGE_SUITE";
-    private static final String COVERAGE_RUNNER = "RUNNER";
     private final CoverageEngine myCoverageEngine;
 
     //read external only
@@ -94,20 +89,10 @@ public class JavaCoverageSuite extends BaseCoverageSuite {
     }
 
     @Override
-    public void readExternal(Element element) throws InvalidDataException {
-        super.readExternal(element);
-
-        // filters
-        List children = element.getChildren(FILTER);
-        List<String> filters = new ArrayList<>();
-        //noinspection unchecked
-        for (Element child : ((Iterable<Element>) children)) {
-            filters.add(child.getValue());
-        }
-        myFilters = filters.isEmpty() ? null : ArrayUtil.toStringArray(filters);
-
-        // suite to merge
-        mySuiteToMerge = element.getAttributeValue(MERGE_SUITE);
+    public void loadState(CoverageSuiteState state) {
+        super.loadState(state);
+        myFilters = state.filters.isEmpty() ? null : ArrayUtil.toStringArray(state.filters);
+        mySuiteToMerge = state.options.get(MERGE_SUITE);
 
         if (getRunner() == null) {
             setRunner(CoverageRunner.getInstance(IDEACoverageRunner.class)); //default
@@ -115,20 +100,14 @@ public class JavaCoverageSuite extends BaseCoverageSuite {
     }
 
     @Override
-    public void writeExternal(Element element) throws WriteExternalException {
-        super.writeExternal(element);
+    public void saveState(CoverageSuiteState state) {
+        super.saveState(state);
         if (mySuiteToMerge != null) {
-            element.setAttribute(MERGE_SUITE, mySuiteToMerge);
+            state.options.put(MERGE_SUITE, mySuiteToMerge);
         }
         if (myFilters != null) {
-            for (String filter : myFilters) {
-                Element filterElement = new Element(FILTER);
-                filterElement.setText(filter);
-                element.addContent(filterElement);
-            }
+            Collections.addAll(state.filters, myFilters);
         }
-        CoverageRunner coverageRunner = getRunner();
-        element.setAttribute(COVERAGE_RUNNER, coverageRunner != null ? coverageRunner.getId() : "emma");
     }
 
     @Nullable

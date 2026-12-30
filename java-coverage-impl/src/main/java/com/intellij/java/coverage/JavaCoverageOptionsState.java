@@ -15,12 +15,14 @@
  */
 package com.intellij.java.coverage;
 
+import com.dslplatform.json.CompiledJson;
 import org.jspecify.annotations.Nullable;
 
 /**
  * @author VISTALL
  * @since 2026-10-24
  */
+@CompiledJson
 public class JavaCoverageOptionsState {
     private @Nullable String myRunnerId = "idea";
     private boolean myBranchCoverage = true;
