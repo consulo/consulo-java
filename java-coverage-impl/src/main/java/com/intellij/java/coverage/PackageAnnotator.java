@@ -3,18 +3,16 @@ package com.intellij.java.coverage;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiJavaPackage;
-import com.intellij.rt.coverage.data.ClassData;
-import com.intellij.rt.coverage.data.LineCoverage;
-import com.intellij.rt.coverage.data.LineData;
-import com.intellij.java.coverage.data.AgentCoverageProjectData;
-import com.intellij.rt.coverage.data.ProjectData;
-import consulo.execution.coverage.data.CoverageProjectData;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.compiler.ModuleCompilerPathsManager;
 import consulo.content.ContentFolderTypeProvider;
 import consulo.execution.coverage.CoverageDataManager;
 import consulo.execution.coverage.CoverageSuite;
 import consulo.execution.coverage.CoverageSuitesBundle;
+import consulo.execution.coverage.data.CoverageLine;
+import consulo.execution.coverage.data.CoverageProjectData;
+import consulo.execution.coverage.data.CoverageUnit;
+import consulo.execution.coverage.data.LineStatus;
 import consulo.language.content.LanguageContentFolderScopes;
 import consulo.language.content.ProductionContentFolderTypeProvider;
 import consulo.language.content.TestContentFolderTypeProvider;
@@ -100,7 +98,7 @@ public class PackageAnnotator {
 
     //get read lock myself when needed
     public void annotate(CoverageSuitesBundle suite, Annotator annotator) {
-        ProjectData data = unwrap(suite.getCoverageData());
+        CoverageProjectData data = suite.getCoverageData();
 
         if (data == null) {
             return;
@@ -199,7 +197,7 @@ public class PackageAnnotator {
 
     @RequiredReadAction
     public void annotateFilteredClass(PsiClass psiClass, CoverageSuitesBundle bundle, Annotator annotator) {
-        ProjectData data = unwrap(bundle.getCoverageData());
+        CoverageProjectData data = bundle.getCoverageData();
         if (data == null) {
             return;
         }
@@ -249,7 +247,7 @@ public class PackageAnnotator {
         File packageOutputRoot,
         Map<String, PackageCoverageInfo> packageCoverageMap,
         Map<String, PackageCoverageInfo> flattenPackageCoverageMap,
-        ProjectData projectInfo,
+        CoverageProjectData projectInfo,
         String packageVMName,
         Annotator annotator,
         Module module,
@@ -409,33 +407,34 @@ public class PackageAnnotator {
     private void collectClassCoverageInformation(
         File classFile,
         PackageCoverageInfo packageCoverageInfo,
-        ProjectData projectInfo,
+        CoverageProjectData projectInfo,
         Map<String, ClassCoverageInfo> toplevelClassCoverage,
         String className,
         String toplevelClassSrcFQName
     ) {
         ClassCoverageInfo toplevelClassCoverageInfo = new ClassCoverageInfo();
 
-        ClassData classData = projectInfo.getClassData(className);
+        CoverageUnit unit = projectInfo.getUnit(className);
 
-        if (classData != null && classData.getLines() != null) {
-            for (Object l : classData.getLines()) {
-                if (l instanceof LineData lineData) {
-                    if (lineData.getStatus() == LineCoverage.FULL) {
-                        toplevelClassCoverageInfo.fullyCoveredLineCount++;
-                    }
-                    else if (lineData.getStatus() == LineCoverage.PARTIAL) {
-                        toplevelClassCoverageInfo.partiallyCoveredLineCount++;
-                    }
-                    toplevelClassCoverageInfo.totalLineCount++;
-                    packageCoverageInfo.totalLineCount++;
+        if (unit != null && !unit.getLines().isEmpty()) {
+            for (CoverageLine line : unit.getLines()) {
+                // the lines are sparse - entries without code are null
+                if (line == null) {
+                    continue;
                 }
+                if (line.getStatus() == LineStatus.COVERED) {
+                    toplevelClassCoverageInfo.fullyCoveredLineCount++;
+                }
+                else if (line.getStatus() == LineStatus.PARTIALLY_COVERED) {
+                    toplevelClassCoverageInfo.partiallyCoveredLineCount++;
+                }
+                toplevelClassCoverageInfo.totalLineCount++;
+                packageCoverageInfo.totalLineCount++;
             }
             boolean touchedClass = false;
-            Collection<String> methodSigs = classData.getMethodSigs();
+            Set<String> methodSigs = unit.getMethodSignatures();
             for (String nameAndSig : methodSigs) {
-                int covered = classData.getStatus(nameAndSig);
-                if (covered != LineCoverage.NONE) {
+                if (unit.getMethodStatus(nameAndSig) != LineStatus.NOT_COVERED) {
                     toplevelClassCoverageInfo.coveredMethodCount++;
                     touchedClass = true;
                 }
@@ -526,10 +525,5 @@ public class PackageAnnotator {
             content,
             coverageSuite.isTracingEnabled()
         );
-    }
-
-    @Nullable
-    private static ProjectData unwrap(@Nullable CoverageProjectData data) {
-        return data instanceof AgentCoverageProjectData agent ? agent.getProjectData() : null;
     }
 }

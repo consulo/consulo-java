@@ -20,7 +20,6 @@ import com.intellij.rt.coverage.data.LineCoverage;
 import com.intellij.rt.coverage.data.LineData;
 import com.intellij.rt.coverage.data.SwitchData;
 import consulo.execution.coverage.data.BranchCoverage;
-import consulo.execution.coverage.data.BranchCoverageImpl;
 import consulo.execution.coverage.data.CoverageLine;
 import consulo.execution.coverage.data.LineStatus;
 import org.jspecify.annotations.Nullable;
@@ -98,27 +97,13 @@ public class AgentCoverageLine implements CoverageLine {
         JumpData[] jumps = myLineData.getJumps();
         if (jumps != null) {
             for (JumpData jump : jumps) {
-                BranchCoverageImpl branch = new BranchCoverageImpl(2);
-                for (int i = 0; i < jump.getTrueHits(); i++) {
-                    branch.touch(0);
-                }
-                for (int i = 0; i < jump.getFalseHits(); i++) {
-                    branch.touch(1);
-                }
-                branches.add(branch);
+                branches.add(new AgentBranchCoverage(jump.getTrueHits(), jump.getFalseHits()));
             }
         }
         SwitchData[] switches = myLineData.getSwitches();
         if (switches != null) {
             for (SwitchData switchData : switches) {
-                int[] hits = switchData.getHits();
-                BranchCoverageImpl branch = new BranchCoverageImpl(hits.length);
-                for (int i = 0; i < hits.length; i++) {
-                    for (int h = 0; h < hits[i]; h++) {
-                        branch.touch(i);
-                    }
-                }
-                branches.add(branch);
+                branches.add(new AgentBranchCoverage(switchData.getHits()));
             }
         }
         return branches;

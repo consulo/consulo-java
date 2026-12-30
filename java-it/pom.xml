@@ -90,6 +90,26 @@
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- CoverageDataManager, and the output directories of the modules -->
+        <dependency>
+            <groupId>consulo</groupId>
+            <artifactId>consulo-compiler-impl</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>consulo</groupId>
+            <artifactId>consulo-execution-coverage-impl</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- the agent jar itself, the plugin copies it under coverage/consulo -->
+        <dependency>
+            <groupId>consulo.internal</groupId>
+            <artifactId>java.coverage.agent</artifactId>
+            <version>3.0</version>
+            <scope>test</scope>
+        </dependency>
         <!-- templates of the generated methods -->
         <dependency>
             <groupId>org.apache.velocity</groupId>

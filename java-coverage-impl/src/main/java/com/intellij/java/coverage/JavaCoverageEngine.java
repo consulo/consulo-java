@@ -9,8 +9,10 @@ import com.intellij.java.language.impl.psi.controlFlow.*;
 import com.intellij.java.language.impl.psi.impl.source.tree.java.PsiSwitchStatementImpl;
 import com.intellij.java.language.psi.*;
 import com.intellij.rt.coverage.data.JumpData;
-import com.intellij.java.coverage.data.AgentCoverageLine;
+import com.intellij.java.coverage.data.AgentCoverageProjectData;
+import com.intellij.rt.coverage.data.ClassData;
 import com.intellij.rt.coverage.data.LineData;
+import consulo.execution.coverage.data.BranchCoverage;
 import consulo.execution.coverage.data.CoverageLine;
 import com.intellij.rt.coverage.data.SwitchData;
 import consulo.annotation.access.RequiredReadAction;
@@ -394,9 +396,13 @@ public class JavaCoverageEngine extends CoverageEngine {
         int endOffset,
         @Nullable CoverageLine coverageLine
     ) {
-        LineData lineData = coverageLine instanceof AgentCoverageLine agentLine ? agentLine.getLineData() : null;
-        if (lineData == null) {
+        if (coverageLine == null) {
             return ExecutionCoverageLocalize.hitsTitle(0);
+        }
+
+        LineData lineData = findAgentLineData(psiFile, coverageLine);
+        if (lineData == null) {
+            return generateBranchReport(coverageLine);
         }
 
         StringBuilder buf = new StringBuilder();
@@ -509,9 +515,62 @@ public class JavaCoverageEngine extends CoverageEngine {
         }
         catch (Exception e) {
             LOG.info(e);
-            return ExecutionCoverageLocalize.hitsTitle(0);
+            return generateBranchReport(coverageLine);
         }
         return LocalizeValue.of(buf.toString());
+    }
+
+    /**
+     * The line of the merged suite data keeps neither the keys of a switch nor the hits of its default branch, so the
+     * report is built from the data of the suites.
+     *
+     * @return {@code null} if a suite was not recorded by the internal agent, only that one records conditions
+     */
+    private @Nullable LineData findAgentLineData(PsiFile psiFile, CoverageLine coverageLine) {
+        CoverageSuitesBundle bundle = CoverageDataManager.getInstance(psiFile.getProject()).getCurrentSuitesBundle();
+        if (bundle == null) {
+            return null;
+        }
+
+        Set<String> qualifiedNames = getQualifiedNames(psiFile);
+        LineData result = null;
+        for (CoverageSuite suite : bundle.getSuites()) {
+            if (!(suite.getRunner() instanceof IDEACoverageRunner)
+                || !(suite.getCoverageData(null) instanceof AgentCoverageProjectData agentData)) {
+                return null;
+            }
+            for (ClassData classData : agentData.getProjectData().getClasses().values()) {
+                if (!qualifiedNames.contains(StringUtil.substringBefore(classData.getName() + "$", "$"))) {
+                    continue;
+                }
+                LineData lineData = classData.getLineData(coverageLine.getLineNumber());
+                if (lineData == null || !Objects.equals(lineData.getMethodSignature(), coverageLine.getMethodSignature())) {
+                    continue;
+                }
+                if (result == null) {
+                    result = new LineData(lineData.getLineNumber(), lineData.getMethodSignature());
+                }
+                result.merge(lineData);
+            }
+        }
+        return result;
+    }
+
+    private static LocalizeValue generateBranchReport(CoverageLine coverageLine) {
+        LocalizeValue hits = ExecutionCoverageLocalize.hitsTitle(coverageLine.getHits());
+        int total = 0;
+        int covered = 0;
+        for (BranchCoverage branch : coverageLine.getBranches()) {
+            for (int outcome = 0; outcome < branch.getOutcomeCount(); outcome++) {
+                total++;
+                if (branch.getHits(outcome) > 0) {
+                    covered++;
+                }
+            }
+        }
+        return total == 0
+            ? hits
+            : LocalizeValue.join(hits, LocalizeValue.of("\n"), JavaCoverageLocalize.coverageReportBranches(covered, total));
     }
 
     @Nullable
