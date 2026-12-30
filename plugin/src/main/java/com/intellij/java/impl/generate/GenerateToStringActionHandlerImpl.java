@@ -31,12 +31,10 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ServiceImpl;
 import consulo.application.Application;
 import consulo.codeEditor.Editor;
+import consulo.configurable.CompositeConfigurable;
 import consulo.configurable.Configurable;
 import consulo.configurable.ConfigurationException;
-import consulo.disposer.Disposable;
-import consulo.disposer.Disposer;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
-import consulo.ide.impl.idea.openapi.options.TabbedConfigurable;
 import consulo.ide.setting.ShowSettingsUtil;
 import consulo.language.editor.action.CodeInsightActionHandler;
 import consulo.language.editor.hint.HintManager;
@@ -245,8 +243,7 @@ public class GenerateToStringActionHandlerImpl implements GenerateToStringAction
                 @RequiredUIAccess
                 public void actionPerformed(ActionEvent e) {
                     TemplatesPanel ui = new TemplatesPanel(clazz.getProject());
-                    Disposable disposable = Disposable.newDisposable();
-                    Configurable composite = new TabbedConfigurable(disposable) {
+                    Configurable composite = new CompositeConfigurable<>() {
                         @Override
                         protected List<Configurable> createConfigurables() {
                             List<Configurable> res = new ArrayList<>();
@@ -284,7 +281,6 @@ public class GenerateToStringActionHandlerImpl implements GenerateToStringAction
                         composite,
                         () -> ui.selectItem(ToStringTemplatesManager.getInstance().getDefaultTemplate())
                     );
-                    Disposer.dispose(disposable);
                 }
             });
 

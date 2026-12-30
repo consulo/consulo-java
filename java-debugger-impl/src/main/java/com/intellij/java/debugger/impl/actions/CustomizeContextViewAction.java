@@ -22,25 +22,20 @@ import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
 import consulo.annotation.component.ActionImpl;
 import consulo.annotation.component.ActionParentRef;
 import consulo.annotation.component.ActionRef;
+import consulo.configurable.CompositeConfigurable;
 import consulo.configurable.Configurable;
 import consulo.configurable.ConfigurationException;
-import consulo.disposer.Disposable;
-import consulo.disposer.Disposer;
 import consulo.execution.debug.XDebugSession;
 import consulo.execution.debug.XDebuggerManager;
 import consulo.execution.debug.localize.XDebuggerLocalize;
-import consulo.ide.impl.idea.openapi.options.TabbedConfigurable;
-import consulo.ide.impl.idea.openapi.options.ex.SingleConfigurableEditor;
+import consulo.ide.setting.ShowSettingsUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.action.AnActionWithSyncUpdate;
 import consulo.ui.ex.action.DumbAwareAction;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.util.List;
 
 @ActionImpl(
@@ -59,46 +54,29 @@ public class CustomizeContextViewAction extends DumbAwareAction implements AnAct
     @RequiredUIAccess
     public void actionPerformed(AnActionEvent e) {
         Project project = e.getData(Project.KEY);
-        Disposable disposable = Disposable.newDisposable();
-        SingleConfigurableEditor editor = new SingleConfigurableEditor(
-            project,
-            new TabbedConfigurable(disposable) {
-                @Override
-                protected List<Configurable> createConfigurables() {
-                    return JavaDebuggerSettings.createDataViewsConfigurable();
-                }
-
-                @Override
-                @RequiredUIAccess
-                public void apply() throws ConfigurationException {
-                    super.apply();
-                    NodeRendererSettings.getInstance().fireRenderersChanged();
-                }
-
-                @Override
-                public LocalizeValue getDisplayName() {
-                    return JavaDebuggerLocalize.titleCustomizeDataViews();
-                }
-
-                @Override
-                public String getHelpTopic() {
-                    return "reference.debug.customize.data.view";
-                }
-
-                @Override
-                @RequiredUIAccess
-                protected void createConfigurableTabs() {
-                    for (Configurable configurable : getConfigurables()) {
-                        JComponent component = (JComponent) TargetAWT.to(configurable.createUIComponent(disposable));
-                        assert component != null;
-                        component.setBorder(new EmptyBorder(8, 8, 8, 8));
-                        myTabbedPane.addTab(configurable.getDisplayName().get(), component);
-                    }
-                }
+        ShowSettingsUtil.getInstance().editConfigurable(project, new CompositeConfigurable<>() {
+            @Override
+            protected List<Configurable> createConfigurables() {
+                return JavaDebuggerSettings.createDataViewsConfigurable();
             }
-        );
-        Disposer.register(editor.getDisposable(), disposable);
-        editor.show();
+
+            @Override
+            @RequiredUIAccess
+            public void apply() throws ConfigurationException {
+                super.apply();
+                NodeRendererSettings.getInstance().fireRenderersChanged();
+            }
+
+            @Override
+            public LocalizeValue getDisplayName() {
+                return JavaDebuggerLocalize.titleCustomizeDataViews();
+            }
+
+            @Override
+            public String getHelpTopic() {
+                return "reference.debug.customize.data.view";
+            }
+        });
     }
 
     @Override
