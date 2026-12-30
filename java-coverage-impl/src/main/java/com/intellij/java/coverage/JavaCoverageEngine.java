@@ -42,8 +42,8 @@ import consulo.module.content.ModuleRootManager;
 import consulo.module.content.ProjectFileIndex;
 import consulo.module.content.ProjectRootManager;
 import consulo.project.Project;
-import consulo.ui.ex.awt.Messages;
-import consulo.ui.ex.awt.UIUtil;
+import consulo.ui.MessageBoxes;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.io.FileUtil;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
@@ -210,36 +210,41 @@ public class JavaCoverageEngine extends CoverageEngine {
                 return false;
             }
             suite.checkModule(module);
-            Runnable runnable = () -> {
-                if (Messages.showOkCancelDialog(
-                    JavaCoverageLocalize.projectClassFilesAreOutOfDate().get(),
-                    JavaCoverageLocalize.projectIsOutOfDate().get(),
-                    UIUtil.getWarningIcon()
-                ) == Messages.OK) {
-                    CompilerManager compilerManager = CompilerManager.getInstance(project);
-                    compilerManager.make(
-                        compilerManager.createProjectCompileScope(),
-                        (aborted, errors, warnings, compileContext) -> {
-                            if (aborted || errors != 0) {
-                                return;
-                            }
-                            project.getApplication().invokeLater(() -> {
-                                if (project.isDisposed()) {
-                                    return;
-                                }
-                                CoverageDataManager.getInstance(project).chooseSuitesBundle(suite);
-                            });
-                        }
-                    );
-                }
-                else if (!project.isDisposed()) {
-                    CoverageDataManager.getInstance(project).chooseSuitesBundle(null);
-                }
-            };
-            project.getApplication().invokeLater(runnable);
+            project.getUIAccess().give(() -> askToRecompile(project, suite));
             return true;
         }
         return false;
+    }
+
+    @RequiredUIAccess
+    private static void askToRecompile(Project project, CoverageSuitesBundle suite) {
+        MessageBoxes.okCancel()
+            .asWarning()
+            .title(JavaCoverageLocalize.projectIsOutOfDate())
+            .text(JavaCoverageLocalize.projectClassFilesAreOutOfDate())
+            .showAsync(project)
+            .whenCompleteAsync((recompile, error) -> {
+                if (project.isDisposed()) {
+                    return;
+                }
+                if (!Boolean.TRUE.equals(recompile)) {
+                    CoverageDataManager.getInstance(project).chooseSuitesBundle(null);
+                    return;
+                }
+                CompilerManager compilerManager = CompilerManager.getInstance(project);
+                compilerManager.make(
+                    compilerManager.createProjectCompileScope(),
+                    (aborted, errors, warnings, compileContext) -> {
+                        if (!aborted && errors == 0) {
+                            project.getUIAccess().give(() -> {
+                                if (!project.isDisposed()) {
+                                    CoverageDataManager.getInstance(project).chooseSuitesBundle(suite);
+                                }
+                            });
+                        }
+                    }
+                );
+            }, project.getUIAccess());
     }
 
     private static boolean isModuleOutputNeeded(Module module, ContentFolderTypeProvider rootType) {
