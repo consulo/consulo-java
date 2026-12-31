@@ -38,9 +38,12 @@ import consulo.ide.impl.idea.codeInspection.ex.GlobalInspectionContextImpl;
 import consulo.ide.impl.idea.codeInspection.ex.InspectionRVContentProvider;
 import consulo.ide.impl.idea.codeInspection.ex.QuickFixAction;
 import consulo.ide.impl.idea.codeInspection.ui.DefaultInspectionToolPresentation;
+import consulo.ide.impl.idea.codeInspection.ui.InspectionHtmlPreview;
 import consulo.ide.impl.idea.codeInspection.ui.InspectionNode;
+import consulo.ide.impl.idea.codeInspection.ui.InspectionResultsView;
 import consulo.ide.impl.idea.codeInspection.ui.InspectionToolPresentation;
 import consulo.ide.impl.idea.codeInspection.ui.InspectionTreeNode;
+import consulo.ide.impl.idea.codeInspection.ui.RefElementNode;
 import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.impl.inspection.reference.RefElementImpl;
 import consulo.language.editor.inspection.*;
@@ -61,6 +64,8 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.platform.Platform;
 import consulo.project.Project;
+import consulo.ui.Component;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.event.details.KeyCode;
 import consulo.ui.event.details.KeyStroke;
 import consulo.ui.event.details.ModifiedInputDetails.Modifier;
@@ -124,6 +129,12 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
     return (UnusedDeclarationInspectionBase)getToolWrapper().getTool();
   }
 
+
+  @RequiredUIAccess
+  @Override
+  public Component getCustomPreviewPanel(RefElementNode node, InspectionResultsView view) {
+    return InspectionHtmlPreview.create(view, node);
+  }
 
   @Override
   public HTMLComposerBase getComposer() {
