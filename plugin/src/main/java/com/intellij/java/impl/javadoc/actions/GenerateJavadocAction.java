@@ -21,18 +21,16 @@ import consulo.annotation.component.ActionImpl;
 import consulo.annotation.component.ActionParentRef;
 import consulo.annotation.component.ActionRef;
 import consulo.annotation.component.ActionRefAnchor;
+import consulo.disposer.Disposable;
 import consulo.java.language.localize.JavadocLocalize;
 import consulo.java.localize.JavaLocalize;
 import consulo.language.editor.impl.action.BaseAnalysisAction;
 import consulo.language.editor.scope.AnalysisScope;
-import consulo.language.editor.ui.awt.scope.BaseAnalysisActionDialog;
+import consulo.language.editor.ui.scope.BaseAnalysisActionDialog;
 import consulo.project.Project;
 import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awt.event.DocumentAdapter;
 import consulo.ui.layout.VerticalLayout;
-
-import javax.swing.event.DocumentEvent;
 
 @ActionImpl(
     id = "GenerateJavadoc",
@@ -55,6 +53,7 @@ public final class GenerateJavadocAction extends BaseAnalysisAction {
     }
 
     @Override
+    @RequiredUIAccess
     protected void analyze(Project project, AnalysisScope scope) {
         myConfigurable.apply();
         JavadocGenerationManager.getInstance(project).generateJavadoc(scope);
@@ -63,31 +62,29 @@ public final class GenerateJavadocAction extends BaseAnalysisAction {
 
     @RequiredUIAccess
     @Override
-    protected void extendMainLayout(BaseAnalysisActionDialog dialog, VerticalLayout layout, Project project) {
+    protected void extendMainLayout(BaseAnalysisActionDialog dialog, VerticalLayout layout, Project project, Disposable uiDisposable) {
         myConfigurable = new JavadocConfigurable(JavadocGenerationManager.getInstance(project).getConfiguration());
-        Component component = myConfigurable.createUIComponent(dialog.getDisposable());
+        Component component = myConfigurable.createUIComponent(uiDisposable);
         myConfigurable.reset();
-        myConfigurable.getOutputDirField().getDocument().addDocumentListener(new DocumentAdapter() {
-            @Override
-            protected void textChanged(DocumentEvent e) {
-                updateAvailability(dialog);
-            }
-        });
+        myConfigurable.getOutputDirField().addValueListener(event -> updateAvailability(dialog));
         updateAvailability(dialog);
 
         layout.add(component);
     }
 
+    @RequiredUIAccess
     private void updateAvailability(BaseAnalysisActionDialog dialog) {
         dialog.setOKActionEnabled(!myConfigurable.getOutputDir().isEmpty());
     }
 
     @Override
+    @RequiredUIAccess
     protected void canceled() {
         super.canceled();
         dispose();
     }
 
+    @RequiredUIAccess
     private void dispose() {
         if (myConfigurable != null) {
             myConfigurable.disposeUIResources();

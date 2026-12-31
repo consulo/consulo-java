@@ -138,14 +138,11 @@ public class SliceManager implements PersistentStateComponent<SliceManager.Store
     String dialogTitle = getElementDescription((dataFlowToThis ? BACK_TOOLWINDOW_ID : FORTH_TOOLWINDOW_ID) + " ", element, null);
 
     dialogTitle = Pattern.compile("(<style>.*</style>)|<[^<>]*>").matcher(dialogTitle).replaceAll("");
-    SliceAnalysisParams params = handler.askForParams(element, dataFlowToThis, myStoredSettings, dialogTitle);
-    if (params == null) {
-      return;
-    }
+    handler.askForParams(element, dataFlowToThis, myStoredSettings, LocalizeValue.of(dialogTitle), params -> {
+      SliceRootNode rootNode = new SliceRootNode(myProject, new DuplicateMap(), SliceUsage.createRootUsage(element, params));
 
-    SliceRootNode rootNode = new SliceRootNode(myProject, new DuplicateMap(), SliceUsage.createRootUsage(element, params));
-
-    createToolWindow(dataFlowToThis, rootNode, false, getElementDescription(null, element, null));
+      createToolWindow(dataFlowToThis, rootNode, false, getElementDescription(null, element, null));
+    });
   }
 
   public void createToolWindow(boolean dataFlowToThis,

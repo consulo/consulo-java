@@ -31,6 +31,7 @@ import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.progress.SequentialModalProgressTask;
 import consulo.content.library.Library;
+import consulo.disposer.Disposable;
 import consulo.document.Document;
 import consulo.ide.impl.idea.openapi.project.ProjectUtil;
 import consulo.ide.impl.idea.openapi.roots.libraries.LibraryUtil;
@@ -41,7 +42,7 @@ import consulo.language.editor.impl.action.BaseAnalysisAction;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.scope.AnalysisScope;
 import consulo.language.editor.scope.localize.AnalysisScopeLocalize;
-import consulo.language.editor.ui.awt.scope.BaseAnalysisActionDialog;
+import consulo.language.editor.ui.scope.BaseAnalysisActionDialog;
 import consulo.language.file.FileViewProvider;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -90,9 +91,13 @@ public class InferNullityAnnotationsAction extends BaseAnalysisAction {
     @Override
     @RequiredUIAccess
     protected void analyze(Project project, AnalysisScope scope) {
-        boolean annotateLocalVars = myAnnotateLocalVariablesCb.getValueOrError();
-        ApplicationPropertiesComponent.getInstance().setValue(ANNOTATE_LOCAL_VARIABLES, annotateLocalVars);
-        myAnnotateLocalVariablesCb = null;
+        // there is no dialog behind a restarted analysis
+        if (myAnnotateLocalVariablesCb != null) {
+            ApplicationPropertiesComponent.getInstance()
+                .setValue(ANNOTATE_LOCAL_VARIABLES, myAnnotateLocalVariablesCb.getValueOrError());
+            myAnnotateLocalVariablesCb = null;
+        }
+        boolean annotateLocalVars = ApplicationPropertiesComponent.getInstance().getBoolean(ANNOTATE_LOCAL_VARIABLES);
 
         ProgressManager progressManager = ProgressManager.getInstance();
         Set<Module> modulesWithoutAnnotations = new HashSet<>();
@@ -394,7 +399,7 @@ public class InferNullityAnnotationsAction extends BaseAnalysisAction {
 
     @Override
     @RequiredUIAccess
-    protected void extendMainLayout(BaseAnalysisActionDialog dialog, VerticalLayout layout, Project project) {
+    protected void extendMainLayout(BaseAnalysisActionDialog dialog, VerticalLayout layout, Project project, Disposable uiDisposable) {
         myAnnotateLocalVariablesCb =
             CheckBox.create(LocalizeValue.localizeTODO("Annotate local variables"));
         myAnnotateLocalVariablesCb.setValue(ApplicationPropertiesComponent.getInstance().getBoolean(ANNOTATE_LOCAL_VARIABLES));
@@ -402,6 +407,7 @@ public class InferNullityAnnotationsAction extends BaseAnalysisAction {
     }
 
     @Override
+    @RequiredUIAccess
     protected void canceled() {
         super.canceled();
         myAnnotateLocalVariablesCb = null;

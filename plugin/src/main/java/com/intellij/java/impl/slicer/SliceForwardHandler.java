@@ -15,14 +15,19 @@
  */
 package com.intellij.java.impl.slicer;
 
+import consulo.disposer.Disposable;
 import consulo.language.editor.scope.AnalysisScope;
-import consulo.language.editor.ui.awt.scope.BaseAnalysisActionDialog;
+import consulo.language.editor.scope.dialog.ModelScopeItem;
 import consulo.language.editor.ui.scope.AnalysisUIOptions;
-import consulo.language.psi.PsiElement;
-import consulo.module.Module;
+import consulo.language.editor.ui.scope.BaseAnalysisActionDialog;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.CheckBox;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
 
-import javax.swing.*;
+import java.util.List;
 
 /**
  * @author cdr
@@ -33,38 +38,33 @@ public class SliceForwardHandler extends SliceHandler {
   }
 
   @Override
-  public SliceAnalysisParams askForParams(PsiElement element, boolean dataFlowToThis, SliceManager.StoredSettingsBean storedSettingsBean, String dialogTitle) {
-    AnalysisScope analysisScope = new AnalysisScope(element.getContainingFile());
-    Module module = element.getModule();
-    String name = module == null ? null : module.getName();
+  @RequiredUIAccess
+  protected BaseAnalysisActionDialog createDialog(Project project,
+                                                  LocalizeValue dialogTitle,
+                                                  List<ModelScopeItem> items,
+                                                  AnalysisUIOptions analysisUIOptions,
+                                                  SliceManager.StoredSettingsBean storedSettingsBean,
+                                                  SliceAnalysisParams params) {
+    CheckBox showDereferences =
+      CheckBox.create(LocalizeValue.localizeTODO("Show method calls and field accesses on variable being analysed"));
+    showDereferences.setValue(storedSettingsBean.showDereferences);
 
-    Project myProject = element.getProject();
-    final SliceForwardForm form = new SliceForwardForm();
-    form.init(storedSettingsBean.showDereferences);
-
-    AnalysisUIOptions analysisUIOptions = new AnalysisUIOptions();
-    analysisUIOptions.save(storedSettingsBean.analysisUIOptions);
-
-    BaseAnalysisActionDialog dialog = new BaseAnalysisActionDialog(dialogTitle, "Analyze scope", myProject, analysisScope, name, true,
-                                                                   analysisUIOptions,
-                                                                   element) {
+    return new BaseAnalysisActionDialog(dialogTitle, SCOPE_TITLE, project, items, analysisUIOptions, true) {
       @Override
-      protected JComponent getAdditionalActionSettings(Project project) {
-        return form.getComponent();
+      @RequiredUIAccess
+      protected void extendMainLayout(VerticalLayout layout, Project project, Disposable uiDisposable) {
+        VerticalLayout options = VerticalLayout.create();
+        options.add(showDereferences);
+        layout.add(LabeledLayout.create(LocalizeValue.localizeTODO("Analysis Options"), options));
+      }
+
+      @Override
+      @RequiredUIAccess
+      protected AnalysisScope getScope(AnalysisScope defaultScope) {
+        storedSettingsBean.showDereferences = showDereferences.getValueOrError();
+        params.showInstanceDereferences = storedSettingsBean.showDereferences;
+        return super.getScope(defaultScope);
       }
     };
-    dialog.show();
-    if (!dialog.isOK()) return null;
-
-    storedSettingsBean.analysisUIOptions.save(analysisUIOptions);
-    storedSettingsBean.showDereferences  = form.isToShowDerefs();
-
-    AnalysisScope scope = dialog.getScope(analysisScope);
-
-    SliceAnalysisParams params = new SliceAnalysisParams();
-    params.scope = scope;
-    params.dataFlowToThis = dataFlowToThis;
-    params.showInstanceDereferences = form.isToShowDerefs();
-    return params;
   }
 }

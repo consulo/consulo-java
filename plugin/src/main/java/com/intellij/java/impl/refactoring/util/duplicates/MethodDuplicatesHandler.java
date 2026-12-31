@@ -37,8 +37,9 @@ import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.editor.scope.AnalysisScope;
-import consulo.language.editor.ui.awt.scope.BaseAnalysisActionDialog;
+import consulo.language.editor.scope.dialog.ModelScopeItem;
 import consulo.language.editor.ui.scope.AnalysisUIOptions;
+import consulo.language.editor.ui.scope.BaseAnalysisActionDialog;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiRecursiveElementVisitor;
@@ -63,6 +64,9 @@ import java.util.*;
  * @author dsl
  */
 public class MethodDuplicatesHandler implements RefactoringActionHandler, ContextAwareActionHandler {
+    private record DialogData(AnalysisScope scope, List<ModelScopeItem> items) {
+    }
+
     public static final LocalizeValue REFACTORING_NAME = RefactoringLocalize.replaceMethodCodeDuplicatesTitle();
     private static final Logger LOG = Logger.getInstance(MethodDuplicatesHandler.class);
 
@@ -86,27 +90,36 @@ public class MethodDuplicatesHandler implements RefactoringActionHandler, Contex
             return;
         }
 
-        final AnalysisScope scope = new AnalysisScope(file);
-        Module module = file.getModule();
-        final BaseAnalysisActionDialog dlg = new BaseAnalysisActionDialog(
-            RefactoringLocalize.replaceMethodDuplicatesScopeChooserTitle(REFACTORING_NAME).get(),
-            RefactoringLocalize.replaceMethodDuplicatesScopeChooserMessage().get(),
+        ReadAction.nonBlocking(() -> {
+                AnalysisScope scope = new AnalysisScope(file);
+                return new DialogData(scope, BaseAnalysisActionDialog.standardItems(project, scope, file.getModule(), element));
+            })
+            .expireWith(project)
+            .expireWhen(() -> !file.isValid() || !member.isValid())
+            .submitDefault()
+            .onSuccess(data -> project.getUIAccess().give(() -> showDialog(project, member, data)));
+    }
+
+    @RequiredUIAccess
+    private static void showDialog(Project project, PsiMember member, DialogData data) {
+        BaseAnalysisActionDialog dialog = new BaseAnalysisActionDialog(
+            RefactoringLocalize.replaceMethodDuplicatesScopeChooserTitle(REFACTORING_NAME),
+            RefactoringLocalize.replaceMethodDuplicatesScopeChooserMessage(),
             project,
-            scope,
-            module != null ? module.getName() : null,
-            false,
+            data.items(),
             AnalysisUIOptions.getInstance(project),
-            element
+            false
         );
-        if (dlg.showAndGet()) {
-            ProgressManager.getInstance().run(new Task.Backgroundable(project, "Locate duplicates", true) {
+        dialog.showAsync(
+            data.scope(),
+            scope -> ProgressManager.getInstance().run(new Task.Backgroundable(project, "Locate duplicates", true) {
                 @Override
                 public void run(ProgressIndicator indicator) {
                     indicator.setIndeterminate(true);
-                    invokeOnScope(project, member, dlg.getScope(scope));
+                    invokeOnScope(project, member, scope);
                 }
-            });
-        }
+            })
+        );
     }
 
     @Nullable
