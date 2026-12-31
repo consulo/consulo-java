@@ -13,87 +13,95 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-/*
- * Class EditClassFiltersDialog
- * @author Jeka
- */
 package com.intellij.java.debugger.impl.ui.breakpoints;
 
-import com.intellij.java.debugger.DebuggerBundle;
-import com.intellij.java.language.util.ClassFilter;
+import com.intellij.java.debugger.impl.classFilter.UnifiedClassFilterEditor;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
+import com.intellij.java.debugger.ui.classFilter.ClassFilter;
+import consulo.disposer.Disposable;
 import consulo.project.Project;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.IdeBorderFactory;
-import com.intellij.java.debugger.impl.classFilter.ClassFilterEditor;
+import consulo.ui.Component;
+import consulo.ui.Length;
+import consulo.ui.WidthAndHeight;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.dialog.DialogDescriptor;
+import consulo.ui.ex.dialog.DialogService;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.SplitLayoutPosition;
+import consulo.ui.layout.TwoComponentSplitLayout;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import java.awt.*;
+import java.util.concurrent.CompletableFuture;
 
-public class EditClassFiltersDialog extends DialogWrapper {
-  private ClassFilterEditor myClassFilterEditor;
-  private ClassFilterEditor myClassExclusionFilterEditor;
-  private Project myProject;
-  private ClassFilter myChooserFilter;
+/**
+ * @author Jeka
+ */
+public class EditClassFiltersDialog extends DialogDescriptor {
+    public record Result(ClassFilter[] filters, ClassFilter[] exclusionFilters) {
+    }
 
-  public EditClassFiltersDialog(Project project) {
-    this(project, null);
-  }
+    private final Project myProject;
+    private final UnifiedClassFilterEditor myClassFilterEditor;
+    private final UnifiedClassFilterEditor myClassExclusionFilterEditor;
 
-  public EditClassFiltersDialog(Project project, ClassFilter filter) {
-    super(project, true);
-    myChooserFilter = filter;
-    myProject = project;
-    setTitle(DebuggerBundle.message("class.filters.dialog.title"));
-    init();
-  }
+    /**
+     * @param chooserFilter the classes which are offered when a class is chosen
+     */
+    @RequiredUIAccess
+    public EditClassFiltersDialog(
+        Project project,
+        com.intellij.java.language.util.@Nullable ClassFilter chooserFilter,
+        ClassFilter[] filters,
+        ClassFilter[] exclusionFilters
+    ) {
+        super(JavaDebuggerLocalize.classFiltersDialogTitle());
+        myProject = project;
+        myClassFilterEditor = new UnifiedClassFilterEditor(project, chooserFilter);
+        myClassFilterEditor.setFilters(filters);
+        myClassExclusionFilterEditor = new UnifiedClassFilterEditor(project, chooserFilter);
+        myClassExclusionFilterEditor.setFilters(exclusionFilters);
+    }
 
+    @Override
+    @RequiredUIAccess
+    public Component createCenterComponent(Disposable uiDisposable) {
+        TwoComponentSplitLayout layout = TwoComponentSplitLayout.create(SplitLayoutPosition.HORIZONTAL);
+        layout.setProportion(50);
+        layout.setFirstComponent(LabeledLayout.create(
+            JavaDebuggerLocalize.classFiltersDialogInclusionFiltersGroup(),
+            myClassFilterEditor.getComponent()
+        ));
+        layout.setSecondComponent(LabeledLayout.create(
+            JavaDebuggerLocalize.classFiltersDialogExclusionFiltersGroup(),
+            myClassExclusionFilterEditor.getComponent()
+        ));
+        return layout;
+    }
 
-  protected JComponent createCenterPanel() {
-    JPanel contentPanel = new JPanel(new BorderLayout());
+    @Override
+    public WidthAndHeight getInitialSize() {
+        return new WidthAndHeight(Length.ofPixel(800), Length.ofPixel(300));
+    }
 
-    Box mainPanel = Box.createHorizontalBox();
+    @Override
+    public String getDimensionServiceKey() {
+        return "#com.intellij.debugger.ui.breakpoints.EditClassFiltersDialog";
+    }
 
-    myClassFilterEditor = new ClassFilterEditor(myProject, myChooserFilter, "reference.viewBreakpoints.classFilters.newPattern");
-    myClassFilterEditor.setPreferredSize(new Dimension(400, 200));
-    myClassFilterEditor.setBorder(IdeBorderFactory.createTitledBorder(
-      DebuggerBundle.message("class.filters.dialog.inclusion.filters.group"), false));
-    mainPanel.add(myClassFilterEditor);
+    @Override
+    public String getHelpId() {
+        return "reference.viewBreakpoints.classFilters";
+    }
 
-    myClassExclusionFilterEditor = new ClassFilterEditor(myProject, myChooserFilter, "reference.viewBreakpoints.classFilters.newPattern");
-    myClassExclusionFilterEditor.setPreferredSize(new Dimension(400, 200));
-    myClassExclusionFilterEditor.setBorder(IdeBorderFactory.createTitledBorder(
-      DebuggerBundle.message("class.filters.dialog.exclusion.filters.group"), false));
-    mainPanel.add(myClassExclusionFilterEditor);
-
-    contentPanel.add(mainPanel, BorderLayout.CENTER);
-
-    return contentPanel;
-  }
-
-  public void dispose(){
-    myClassFilterEditor.stopEditing();
-    super.dispose();
-  }
-
-  public void setFilters(com.intellij.java.debugger.ui.classFilter.ClassFilter[] filters, com.intellij.java.debugger.ui.classFilter.ClassFilter[] inverseFilters) {
-    myClassFilterEditor.setFilters(filters);
-    myClassExclusionFilterEditor.setFilters(inverseFilters);
-  }
-
-  protected String getDimensionServiceKey(){
-    return "#com.intellij.debugger.ui.breakpoints.EditClassFiltersDialog";
-  }
-
-  public com.intellij.java.debugger.ui.classFilter.ClassFilter[] getFilters() {
-    return myClassFilterEditor.getFilters();
-  }
-
-  public com.intellij.java.debugger.ui.classFilter.ClassFilter[] getExclusionFilters() {
-    return myClassExclusionFilterEditor.getFilters();
-  }
-
-  protected String getHelpId() {
-    return "reference.viewBreakpoints.classFilters";
-  }
+    /**
+     * @return the edited filters, the result fails when the dialog is cancelled
+     */
+    @RequiredUIAccess
+    public CompletableFuture<Result> showAsync(Component parent) {
+        return myProject.getApplication().getInstance(DialogService.class).build(parent, this).showAsync().thenApply(value -> {
+            myClassFilterEditor.stopEditing();
+            myClassExclusionFilterEditor.stopEditing();
+            return new Result(myClassFilterEditor.getFilters(), myClassExclusionFilterEditor.getFilters());
+        });
+    }
 }

@@ -13,107 +13,49 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-/**
- * class MethodBreakpointPropertiesPanel
- * @author Jeka
- */
 package com.intellij.java.debugger.impl.ui.breakpoints;
 
-import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
-import javax.swing.Box;
-import javax.swing.JCheckBox;
-import javax.swing.JComponent;
-import javax.swing.JPanel;
-
 import com.intellij.java.debugger.impl.breakpoints.properties.JavaMethodBreakpointProperties;
-import com.intellij.java.debugger.DebuggerBundle;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
 import consulo.execution.debug.breakpoint.XBreakpoint;
-import consulo.ui.ex.awt.IdeBorderFactory;
-import consulo.ui.ex.awt.util.DialogUtil;
 import consulo.execution.debug.breakpoint.ui.XBreakpointCustomPropertiesPanel;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
 
-public class MethodBreakpointPropertiesPanel extends XBreakpointCustomPropertiesPanel<XBreakpoint<JavaMethodBreakpointProperties>>
-{
-	private JCheckBox myWatchEntryCheckBox;
-	private JCheckBox myWatchExitCheckBox;
+/**
+ * @author Jeka
+ */
+public class MethodBreakpointPropertiesPanel extends XBreakpointCustomPropertiesPanel<XBreakpoint<JavaMethodBreakpointProperties>> {
+    private CheckBox myWatchEntryCheckBox;
+    private CheckBox myWatchExitCheckBox;
 
-	//public MethodBreakpointPropertiesPanel(final Project project, boolean compact) {
-	//  super(project, MethodBreakpoint.CATEGORY, compact);
-	//}
+    @Override
+    @RequiredUIAccess
+    public Component getUIComponent() {
+        myWatchEntryCheckBox = CheckBox.create(JavaDebuggerLocalize.labelMethodBreakpointPropertiesPanelMethodEntry());
+        myWatchExitCheckBox = CheckBox.create(JavaDebuggerLocalize.labelMethodBreakpointPropertiesPanelMethodExit());
+        CheckBoxes.keepOneChecked(myWatchEntryCheckBox, myWatchExitCheckBox);
 
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(myWatchEntryCheckBox);
+        layout.add(myWatchExitCheckBox);
+        return LabeledLayout.create(JavaDebuggerLocalize.labelGroupWatchEvents(), layout);
+    }
 
-	@Override
-	public JComponent getComponent()
-	{
-		JPanel _panel, _panel0;
+    @Override
+    @RequiredUIAccess
+    public void loadFrom(XBreakpoint<JavaMethodBreakpointProperties> breakpoint) {
+        myWatchEntryCheckBox.setValue(breakpoint.getProperties().WATCH_ENTRY, false);
+        myWatchExitCheckBox.setValue(breakpoint.getProperties().WATCH_EXIT, false);
+    }
 
-		myWatchEntryCheckBox = new JCheckBox(DebuggerBundle.message("label.method.breakpoint.properties.panel.method.entry"));
-		myWatchExitCheckBox = new JCheckBox(DebuggerBundle.message("label.method.breakpoint.properties.panel.method.exit"));
-		DialogUtil.registerMnemonic(myWatchEntryCheckBox);
-		DialogUtil.registerMnemonic(myWatchExitCheckBox);
-
-
-		Box watchBox = Box.createVerticalBox();
-		_panel = new JPanel(new BorderLayout());
-		_panel.add(myWatchEntryCheckBox, BorderLayout.NORTH);
-		watchBox.add(_panel);
-		_panel = new JPanel(new BorderLayout());
-		_panel.add(myWatchExitCheckBox, BorderLayout.NORTH);
-		watchBox.add(_panel);
-
-		_panel = new JPanel(new BorderLayout());
-		_panel0 = new JPanel(new BorderLayout());
-		_panel0.add(watchBox, BorderLayout.CENTER);
-		_panel0.add(Box.createHorizontalStrut(3), BorderLayout.WEST);
-		_panel0.add(Box.createHorizontalStrut(3), BorderLayout.EAST);
-		_panel.add(_panel0, BorderLayout.NORTH);
-		_panel.setBorder(IdeBorderFactory.createTitledBorder(DebuggerBundle.message("label.group.watch.events"), true));
-
-		ActionListener listener = new ActionListener()
-		{
-			@Override
-			public void actionPerformed(ActionEvent e)
-			{
-				JCheckBox toCheck = null;
-				if(!myWatchEntryCheckBox.isSelected() && !myWatchExitCheckBox.isSelected())
-				{
-					Object source = e.getSource();
-					if(myWatchEntryCheckBox.equals(source))
-					{
-						toCheck = myWatchExitCheckBox;
-					}
-					else if(myWatchExitCheckBox.equals(source))
-					{
-						toCheck = myWatchEntryCheckBox;
-					}
-					if(toCheck != null)
-					{
-						toCheck.setSelected(true);
-					}
-				}
-			}
-		};
-		myWatchEntryCheckBox.addActionListener(listener);
-		myWatchExitCheckBox.addActionListener(listener);
-
-		return _panel;
-	}
-
-	@Override
-	public void loadFrom(XBreakpoint<JavaMethodBreakpointProperties> breakpoint)
-	{
-		myWatchEntryCheckBox.setSelected(breakpoint.getProperties().WATCH_ENTRY);
-		myWatchExitCheckBox.setSelected(breakpoint.getProperties().WATCH_EXIT);
-	}
-
-	@Override
-	public void saveTo(XBreakpoint<JavaMethodBreakpointProperties> breakpoint)
-	{
-		breakpoint.getProperties().WATCH_ENTRY = myWatchEntryCheckBox.isSelected();
-		breakpoint.getProperties().WATCH_EXIT = myWatchExitCheckBox.isSelected();
-	}
+    @Override
+    @RequiredUIAccess
+    public void saveTo(XBreakpoint<JavaMethodBreakpointProperties> breakpoint) {
+        breakpoint.getProperties().WATCH_ENTRY = myWatchEntryCheckBox.getValueOrError();
+        breakpoint.getProperties().WATCH_EXIT = myWatchExitCheckBox.getValueOrError();
+    }
 }

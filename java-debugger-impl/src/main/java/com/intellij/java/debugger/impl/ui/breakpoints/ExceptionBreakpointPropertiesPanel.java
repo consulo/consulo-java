@@ -13,112 +13,49 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-/*
- * Class ExceptionBreakpointPropertiesPanel
- * @author Jeka
- */
 package com.intellij.java.debugger.impl.ui.breakpoints;
 
-import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
-import javax.swing.Box;
-import javax.swing.JCheckBox;
-import javax.swing.JComponent;
-import javax.swing.JPanel;
-
 import com.intellij.java.debugger.impl.breakpoints.properties.JavaExceptionBreakpointProperties;
-import com.intellij.java.debugger.DebuggerBundle;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
 import consulo.execution.debug.breakpoint.XBreakpoint;
-import consulo.ui.ex.awt.IdeBorderFactory;
-import consulo.ui.ex.awt.util.DialogUtil;
 import consulo.execution.debug.breakpoint.ui.XBreakpointCustomPropertiesPanel;
+import consulo.ui.CheckBox;
+import consulo.ui.Component;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.layout.LabeledLayout;
+import consulo.ui.layout.VerticalLayout;
 
-public class ExceptionBreakpointPropertiesPanel extends XBreakpointCustomPropertiesPanel<XBreakpoint<JavaExceptionBreakpointProperties>>
-{
-	private JCheckBox myNotifyCaughtCheckBox;
-	private JCheckBox myNotifyUncaughtCheckBox;
-	//private ExceptionBreakpoint myExceptionBreakpoint;
+/**
+ * @author Jeka
+ */
+public class ExceptionBreakpointPropertiesPanel extends XBreakpointCustomPropertiesPanel<XBreakpoint<JavaExceptionBreakpointProperties>> {
+    private CheckBox myNotifyCaughtCheckBox;
+    private CheckBox myNotifyUncaughtCheckBox;
 
-	//public ExceptionBreakpointPropertiesPanel(Project project, boolean compact) {
-	//  super(project, ExceptionBreakpoint.CATEGORY, compact);
-	//}
+    @Override
+    @RequiredUIAccess
+    public Component getUIComponent() {
+        myNotifyCaughtCheckBox = CheckBox.create(JavaDebuggerLocalize.labelExceptionBreakpointPropertiesPanelCaughtException());
+        myNotifyUncaughtCheckBox = CheckBox.create(JavaDebuggerLocalize.labelExceptionBreakpointPropertiesPanelUncaughtException());
+        CheckBoxes.keepOneChecked(myNotifyCaughtCheckBox, myNotifyUncaughtCheckBox);
 
-	//protected ClassFilter createClassConditionFilter() {
-	//  return null;
-	//}
+        VerticalLayout layout = VerticalLayout.create();
+        layout.add(myNotifyCaughtCheckBox);
+        layout.add(myNotifyUncaughtCheckBox);
+        return LabeledLayout.create(JavaDebuggerLocalize.labelExceptionBreakpointPropertiesPanelGroupNotifications(), layout);
+    }
 
-	@Override
-	public JComponent getComponent()
-	{
-		myNotifyCaughtCheckBox = new JCheckBox(DebuggerBundle.message("label.exception.breakpoint.properties.panel.caught.exception"));
-		myNotifyUncaughtCheckBox = new JCheckBox(DebuggerBundle.message("label.exception.breakpoint.properties.panel.uncaught.exception"));
-		DialogUtil.registerMnemonic(myNotifyCaughtCheckBox);
-		DialogUtil.registerMnemonic(myNotifyUncaughtCheckBox);
+    @Override
+    @RequiredUIAccess
+    public void loadFrom(XBreakpoint<JavaExceptionBreakpointProperties> breakpoint) {
+        myNotifyCaughtCheckBox.setValue(breakpoint.getProperties().NOTIFY_CAUGHT, false);
+        myNotifyUncaughtCheckBox.setValue(breakpoint.getProperties().NOTIFY_UNCAUGHT, false);
+    }
 
-
-		Box notificationsBox = Box.createVerticalBox();
-		JPanel _panel = new JPanel(new BorderLayout());
-		_panel.add(myNotifyCaughtCheckBox, BorderLayout.NORTH);
-		notificationsBox.add(_panel);
-		_panel = new JPanel(new BorderLayout());
-		_panel.add(myNotifyUncaughtCheckBox, BorderLayout.NORTH);
-		notificationsBox.add(_panel);
-
-		_panel = new JPanel(new BorderLayout());
-		JPanel _panel0 = new JPanel(new BorderLayout());
-		_panel0.add(notificationsBox, BorderLayout.CENTER);
-		_panel0.add(Box.createHorizontalStrut(3), BorderLayout.WEST);
-		_panel0.add(Box.createHorizontalStrut(3), BorderLayout.EAST);
-		_panel.add(_panel0, BorderLayout.NORTH);
-		_panel.setBorder(IdeBorderFactory.createTitledBorder(DebuggerBundle.message("label.exception.breakpoint.properties.panel.group.notifications"), true));
-
-		ActionListener listener = new ActionListener()
-		{
-			public void actionPerformed(ActionEvent e)
-			{
-				if(!myNotifyCaughtCheckBox.isSelected() && !myNotifyUncaughtCheckBox.isSelected())
-				{
-					Object source = e.getSource();
-					JCheckBox toCheck = null;
-					if(myNotifyCaughtCheckBox.equals(source))
-					{
-						toCheck = myNotifyUncaughtCheckBox;
-					}
-					else if(myNotifyUncaughtCheckBox.equals(source))
-					{
-						toCheck = myNotifyCaughtCheckBox;
-					}
-					if(toCheck != null)
-					{
-						toCheck.setSelected(true);
-					}
-				}
-			}
-		};
-		myNotifyCaughtCheckBox.addActionListener(listener);
-		myNotifyUncaughtCheckBox.addActionListener(listener);
-		return _panel;
-	}
-
-	//protected void updateCheckboxes() {
-	//  super.updateCheckboxes();
-	//  myPassCountCheckbox.setEnabled(!(myExceptionBreakpoint instanceof AnyExceptionBreakpoint));
-	//}
-
-	@Override
-	public void loadFrom(XBreakpoint<JavaExceptionBreakpointProperties> breakpoint)
-	{
-		myNotifyCaughtCheckBox.setSelected(breakpoint.getProperties().NOTIFY_CAUGHT);
-		myNotifyUncaughtCheckBox.setSelected(breakpoint.getProperties().NOTIFY_UNCAUGHT);
-	}
-
-	@Override
-	public void saveTo(XBreakpoint<JavaExceptionBreakpointProperties> breakpoint)
-	{
-		breakpoint.getProperties().NOTIFY_CAUGHT = myNotifyCaughtCheckBox.isSelected();
-		breakpoint.getProperties().NOTIFY_UNCAUGHT = myNotifyUncaughtCheckBox.isSelected();
-	}
+    @Override
+    @RequiredUIAccess
+    public void saveTo(XBreakpoint<JavaExceptionBreakpointProperties> breakpoint) {
+        breakpoint.getProperties().NOTIFY_CAUGHT = myNotifyCaughtCheckBox.getValueOrError();
+        breakpoint.getProperties().NOTIFY_UNCAUGHT = myNotifyUncaughtCheckBox.getValueOrError();
+    }
 }

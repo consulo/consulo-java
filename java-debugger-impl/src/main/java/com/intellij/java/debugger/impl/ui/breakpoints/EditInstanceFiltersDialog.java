@@ -15,69 +15,73 @@
  */
 package com.intellij.java.debugger.impl.ui.breakpoints;
 
-import com.intellij.java.debugger.ui.classFilter.ClassFilter;
 import com.intellij.java.debugger.impl.InstanceFilter;
-import com.intellij.java.debugger.DebuggerBundle;
 import com.intellij.java.debugger.impl.ui.InstanceFilterEditor;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
+import com.intellij.java.debugger.ui.classFilter.ClassFilter;
+import consulo.disposer.Disposable;
 import consulo.project.Project;
-import consulo.ui.ex.awt.DialogWrapper;
-import consulo.ui.ex.awt.IdeBorderFactory;
+import consulo.ui.Component;
+import consulo.ui.Length;
+import consulo.ui.WidthAndHeight;
+import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.dialog.DialogDescriptor;
+import consulo.ui.ex.dialog.DialogService;
+import consulo.ui.layout.LabeledLayout;
 
-import javax.swing.*;
-import java.awt.*;
+import java.util.concurrent.CompletableFuture;
 
 /**
- * User: lex
- * Date: Aug 29, 2003
- * Time: 2:44:38 PM
+ * @author lex
+ * @since 2003-08-29
  */
-public class EditInstanceFiltersDialog extends DialogWrapper{
-  private InstanceFilterEditor myInstanceFilterEditor;
-  private final Project myProject;
+public class EditInstanceFiltersDialog extends DialogDescriptor {
+    private final Project myProject;
+    private final InstanceFilterEditor myInstanceFilterEditor;
 
-  public EditInstanceFiltersDialog (Project project) {
-    super(project, true);
-    myProject = project;
-    setTitle(DebuggerBundle.message("instance.filters.dialog.title"));
-    init();
-  }
-
-  protected JComponent createCenterPanel() {
-    JPanel contentPanel = new JPanel(new BorderLayout());
-
-    Box mainPanel = Box.createHorizontalBox();
-
-    myInstanceFilterEditor = new InstanceFilterEditor(myProject);
-    myInstanceFilterEditor.setPreferredSize(new Dimension(400, 200));
-    myInstanceFilterEditor.setBorder(IdeBorderFactory.createTitledBorder(
-      DebuggerBundle.message("instance.filters.dialog.instance.filters.group"), false));
-    mainPanel.add(myInstanceFilterEditor);
-
-    contentPanel.add(mainPanel, BorderLayout.CENTER);
-
-    return contentPanel;
-  }
-
-  public void dispose(){
-    myInstanceFilterEditor.stopEditing();
-    super.dispose();
-  }
-
-  public void setFilters(InstanceFilter[] filters) {
-    ClassFilter[] cFilters = InstanceFilter.createClassFilters(filters);
-    myInstanceFilterEditor.setFilters(cFilters);
-  }
-
-  protected String getDimensionServiceKey(){
-    return "#com.intellij.debugger.ui.breakpoints.EditInstanceFiltersDialog";
-  }
-
-  public InstanceFilter[] getFilters() {
-    ClassFilter [] cFilters = myInstanceFilterEditor.getFilters();
-    InstanceFilter [] ifilters = new InstanceFilter[cFilters.length];
-    for (int i = 0; i < ifilters.length; i++) {
-      ifilters[i] = InstanceFilter.create(cFilters[i]);
+    @RequiredUIAccess
+    public EditInstanceFiltersDialog(Project project, InstanceFilter[] filters) {
+        super(JavaDebuggerLocalize.instanceFiltersDialogTitle());
+        myProject = project;
+        myInstanceFilterEditor = new InstanceFilterEditor(project);
+        myInstanceFilterEditor.setFilters(InstanceFilter.createClassFilters(filters));
     }
-    return ifilters;
-  }
+
+    @Override
+    @RequiredUIAccess
+    public Component createCenterComponent(Disposable uiDisposable) {
+        return LabeledLayout.create(
+            JavaDebuggerLocalize.instanceFiltersDialogInstanceFiltersGroup(),
+            myInstanceFilterEditor.getComponent()
+        );
+    }
+
+    @Override
+    public WidthAndHeight getInitialSize() {
+        return new WidthAndHeight(Length.ofPixel(400), Length.ofPixel(300));
+    }
+
+    @Override
+    public String getDimensionServiceKey() {
+        return "#com.intellij.debugger.ui.breakpoints.EditInstanceFiltersDialog";
+    }
+
+    /**
+     * @return the edited filters, the result fails when the dialog is cancelled
+     */
+    @RequiredUIAccess
+    public CompletableFuture<InstanceFilter[]> showAsync(Component parent) {
+        return myProject.getApplication().getInstance(DialogService.class).build(parent, this).showAsync().thenApply(value -> getFilters());
+    }
+
+    @RequiredUIAccess
+    private InstanceFilter[] getFilters() {
+        myInstanceFilterEditor.stopEditing();
+        ClassFilter[] classFilters = myInstanceFilterEditor.getFilters();
+        InstanceFilter[] filters = new InstanceFilter[classFilters.length];
+        for (int i = 0; i < filters.length; i++) {
+            filters[i] = InstanceFilter.create(classFilters[i]);
+        }
+        return filters;
+    }
 }

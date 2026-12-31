@@ -134,8 +134,11 @@ public class UnifiedClassFilterEditor implements PseudoComponent {
                 @Override
                 @RequiredUIAccess
                 public void commit(FilterRow row, @Nullable String value) {
-                    row.myFilter.setPattern(StringUtil.notNullize(value).trim());
-                    myModel.update(row);
+                    String pattern = StringUtil.notNullize(value).trim();
+                    if (isValidPattern(pattern)) {
+                        row.myFilter.setPattern(pattern);
+                        myModel.update(row);
+                    }
                 }
             });
     }
@@ -159,13 +162,13 @@ public class UnifiedClassFilterEditor implements PseudoComponent {
                 @Override
                 @RequiredUIAccess
                 protected void doAdd(AnActionEvent e) {
-                    addRow(createFilter(""));
+                    addFilter();
                 }
             })
             .disableAction(UpMoveAction.class)
             .disableAction(DownMoveAction.class);
 
-        if (!myProject.isDefault() && !myProject.getApplication().isUnifiedApplication()) {
+        if (addClassButtonVisible() && !myProject.isDefault() && !myProject.getApplication().isUnifiedApplication()) {
             builder.addExtraAction(new ChooseAction(getAddButtonText(), getAddButtonIcon(), this::addClassFilter));
             if (addPatternButtonVisible()) {
                 builder.addExtraAction(new ChooseAction(getAddPatternButtonText(), getAddPatternButtonIcon(), this::addPatternFilter));
@@ -196,6 +199,28 @@ public class UnifiedClassFilterEditor implements PseudoComponent {
 
     @RequiredUIAccess
     protected void addPatternFilter() {
+    }
+
+    /**
+     * Adds a row to type a pattern in.
+     */
+    @RequiredUIAccess
+    protected void addFilter() {
+        addRow(createFilter(""));
+    }
+
+    /**
+     * @return false if a typed pattern is not taken, the row keeps the old one then
+     */
+    protected boolean isValidPattern(String pattern) {
+        return true;
+    }
+
+    /**
+     * @return whether classes are chosen in a dialog too
+     */
+    protected boolean addClassButtonVisible() {
+        return true;
     }
 
     @RequiredUIAccess

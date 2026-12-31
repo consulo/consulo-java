@@ -15,68 +15,53 @@
  */
 package com.intellij.java.debugger.impl.ui;
 
-import com.intellij.java.debugger.DebuggerBundle;
-import com.intellij.java.debugger.impl.classFilter.ClassFilterEditor;
-import com.intellij.java.debugger.ui.classFilter.ClassFilter;
-import consulo.platform.base.icon.PlatformIconGroup;
+import com.intellij.java.debugger.impl.classFilter.UnifiedClassFilterEditor;
+import com.intellij.java.debugger.localize.JavaDebuggerLocalize;
 import consulo.project.Project;
-import consulo.ui.ex.awt.Messages;
-import consulo.ui.ex.awt.UIUtil;
-import consulo.ui.image.Image;
+import consulo.ui.InputBoxBuilder;
+import consulo.ui.InputProblem;
+import consulo.ui.annotation.RequiredUIAccess;
 
 /**
- * User: lex
- * Date: Aug 29, 2003
- * Time: 2:38:30 PM
+ * The filters are the ids of instances.
+ *
+ * @author lex
+ * @since 2003-08-29
  */
-public class InstanceFilterEditor extends ClassFilterEditor {
-  public InstanceFilterEditor(Project project) {
-    super(project);
-  }
-
-  protected void addClassFilter() {
-    String idString = Messages.showInputDialog(myProject,
-      DebuggerBundle.message("add.instance.filter.dialog.prompt"),
-      DebuggerBundle.message("add.instance.filter.dialog.title"),
-      UIUtil.getQuestionIcon()
-    );
-    if (idString != null) {
-      ClassFilter filter = createFilter(idString);
-      if (filter != null) {
-        myTableModel.addRow(filter);
-        int row = myTableModel.getRowCount() - 1;
-        myTable.getSelectionModel().setSelectionInterval(row, row);
-        myTable.scrollRectToVisible(myTable.getCellRect(row, 0, true));
-      }
-      myTable.requestFocus();
+public class InstanceFilterEditor extends UnifiedClassFilterEditor {
+    @RequiredUIAccess
+    public InstanceFilterEditor(Project project) {
+        super(project);
     }
-  }
 
-  protected String getAddButtonText() {
-    return DebuggerBundle.message("button.add");
-  }
-
-  @Override
-  protected Image getAddButtonIcon() {
-    return PlatformIconGroup.generalAdd();
-  }
-
-  @Override
-  protected boolean addPatternButtonVisible() {
-    return false;
-  }
-
-  protected ClassFilter createFilter(String pattern) {
-    try {
-      Long.parseLong(pattern);
-      return super.createFilter(pattern);
-    } catch (NumberFormatException e) {
-      Messages.showMessageDialog(this,
-        DebuggerBundle.message("add.instance.filter.dialog.error.numeric.value.expected"),
-        DebuggerBundle.message("add.instance.filter.dialog.title"),
-        UIUtil.getErrorIcon()
-      );
-      return null;
+    @Override
+    @RequiredUIAccess
+    protected void addFilter() {
+        InputBoxBuilder.text()
+            .id("java.debugger.instance.filter")
+            .title(JavaDebuggerLocalize.addInstanceFilterDialogTitle())
+            .text(JavaDebuggerLocalize.addInstanceFilterDialogPrompt())
+            .asQuestion()
+            .validator(id -> isValidPattern(id.trim())
+                ? null
+                : InputProblem.error(JavaDebuggerLocalize.addInstanceFilterDialogErrorNumericValueExpected()))
+            .showAsync(getComponent())
+            .thenAccept(this::addPattern);
     }
-  }
+
+    @Override
+    protected boolean isValidPattern(String pattern) {
+        try {
+            Long.parseLong(pattern);
+            return true;
+        }
+        catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    @Override
+    protected boolean addClassButtonVisible() {
+        return false;
+    }
 }
