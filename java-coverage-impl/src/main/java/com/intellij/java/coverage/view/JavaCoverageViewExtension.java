@@ -79,6 +79,26 @@ public class JavaCoverageViewExtension extends CoverageViewExtension {
 
     @Override
     @RequiredReadAction
+    public boolean isFullyCovered(AbstractTreeNode node) {
+        PackageAnnotator.ClassCoverageInfo info = node.getValue() instanceof PsiClass psiClass ? getClassCoverageInfo(psiClass) : null;
+        return info != null
+            && info.coveredClassCount >= info.totalClassCount
+            && info.coveredMethodCount >= info.totalMethodCount
+            && info.fullyCoveredLineCount >= info.totalLineCount;
+    }
+
+    @Override
+    public LocalizeValue getElementsName() {
+        return JavaCoverageLocalize.coverageClasses();
+    }
+
+    @Override
+    public LocalizeValue getElementsCapitalisedName() {
+        return JavaCoverageLocalize.coverageClassesCapitalised();
+    }
+
+    @Override
+    @RequiredReadAction
     public PsiElement getElementToSelect(Object object) {
         PsiElement psiElement = super.getElementToSelect(object);
         if (psiElement != null) {
