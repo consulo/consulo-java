@@ -61,15 +61,15 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.platform.Platform;
 import consulo.project.Project;
+import consulo.ui.event.details.KeyCode;
+import consulo.ui.event.details.KeyStroke;
+import consulo.ui.event.details.ModifiedInputDetails.Modifier;
 import consulo.util.lang.CharArrayUtil;
 import consulo.util.lang.Comparing;
 import consulo.virtualFileSystem.status.FileStatus;
 import org.jspecify.annotations.Nullable;
 import org.jdom.Element;
 
-import javax.swing.*;
-import java.awt.event.InputEvent;
-import java.awt.event.KeyEvent;
 import java.util.*;
 
 public class UnusedDeclarationPresentation extends DefaultInspectionToolPresentation {
@@ -197,7 +197,7 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
       super(
         InspectionLocalize.inspectionDeadCodeSafeDeleteQuickfix(),
         AllIcons.Actions.Cancel,
-        KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0),
+        KeyStroke.pressed(KeyCode.DELETE),
         toolWrapper
       );
     }
@@ -246,7 +246,7 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
       super(
         InspectionLocalize.inspectionDeadCodeEntryPointQuickfix(),
         null,
-        KeyStroke.getKeyStroke(KeyEvent.VK_INSERT, 0),
+        KeyStroke.pressed(KeyCode.INSERT),
         toolWrapper
       );
     }
@@ -269,7 +269,7 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
       super(
         InspectionLocalize.inspectionDeadCodeCommentQuickfix(),
         null,
-        KeyStroke.getKeyStroke(KeyEvent.VK_SLASH, Platform.current().os().isMac() ? InputEvent.META_MASK : InputEvent.CTRL_MASK),
+        KeyStroke.pressed(KeyCode.SLASH, Platform.current().os().isMac() ? Modifier.META : Modifier.CTRL),
         toolWrapper
       );
     }

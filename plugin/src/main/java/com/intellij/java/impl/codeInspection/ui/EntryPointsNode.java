@@ -42,4 +42,15 @@ public class EntryPointsNode extends InspectionNode {
   public Image getIcon() {
     return AllIcons.Nodes.EntryPoints;
   }
+
+  // the wrapper is made again for every node
+  @Override
+  public boolean equals(Object o) {
+    return o instanceof EntryPointsNode;
+  }
+
+  @Override
+  public int hashCode() {
+    return EntryPointsNode.class.hashCode();
+  }
 }

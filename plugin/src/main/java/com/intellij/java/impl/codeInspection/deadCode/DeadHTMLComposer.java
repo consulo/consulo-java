@@ -39,8 +39,8 @@ import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.inspection.reference.RefElement;
 import consulo.language.editor.inspection.reference.RefEntity;
 
-import javax.swing.tree.TreeNode;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class DeadHTMLComposer extends HTMLComposerBase {
@@ -366,7 +366,7 @@ public class DeadHTMLComposer extends HTMLComposerBase {
   }
 
   public static Set<RefElement> getPossibleChildren(RefElementNode refElementNode, RefElement refElement) {
-    TreeNode[] pathToRoot = refElementNode.getPath();
+    List<InspectionTreeNode> pathToRoot = refElementNode.getPath();
 
     HashSet<RefElement> newChildren = new HashSet<>();
 
@@ -402,9 +402,8 @@ public class DeadHTMLComposer extends HTMLComposerBase {
     return newChildren;
   }
 
-  private static boolean notInPath(TreeNode[] pathToRoot, RefElement refChild) {
-    for (TreeNode aPathToRoot : pathToRoot) {
-      InspectionTreeNode node = (InspectionTreeNode)aPathToRoot;
+  private static boolean notInPath(List<InspectionTreeNode> pathToRoot, RefElement refChild) {
+    for (InspectionTreeNode node : pathToRoot) {
       if (node instanceof RefElementNode refElementNode && refElementNode.getElement() == refChild) return false;
     }
 
