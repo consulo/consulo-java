@@ -61,7 +61,7 @@ public class ToggleFieldBreakpointAction extends AnAction implements AnActionWit
     private static final Set<String> POPUP_PLACES = Set.of(
         ActionPlaces.PROJECT_VIEW_POPUP,
         ActionPlaces.STRUCTURE_VIEW_POPUP,
-        ActionPlaces.FAVORITES_VIEW_POPUP
+        ActionPlaces.BOOKMARKS_VIEW_POPUP
     );
 
     public ToggleFieldBreakpointAction() {

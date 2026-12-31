@@ -249,7 +249,7 @@
         </dependency>
         <dependency>
             <groupId>consulo</groupId>
-            <artifactId>consulo-bookmark-ui-view-api</artifactId>
+            <artifactId>consulo-bookmark-api</artifactId>
             <version>${project.version}</version>
             <scope>provided</scope>
         </dependency>

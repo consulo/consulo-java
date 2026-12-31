@@ -54,7 +54,7 @@ open module consulo.java {
     requires consulo.external.service.api;
     requires consulo.version.control.system.api;
     requires consulo.web.browser.api;
-    requires consulo.bookmark.ui.view.api;
+    requires consulo.bookmark.api;
     requires consulo.module.creation.api;
 
     // TODO remove in future
@@ -165,7 +165,6 @@ open module consulo.java {
     exports com.intellij.java.impl.ide;
     exports com.intellij.java.impl.ide.actions;
     exports com.intellij.java.impl.ide.favoritesTreeView;
-    exports com.intellij.java.impl.ide.favoritesTreeView.smartPointerPsiNodes;
     exports com.intellij.java.impl.ide.fileTemplates;
     exports com.intellij.java.impl.ide.hierarchy;
     exports com.intellij.java.impl.ide.hierarchy.call;
