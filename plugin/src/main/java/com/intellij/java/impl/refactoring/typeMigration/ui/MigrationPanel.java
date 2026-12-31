@@ -56,6 +56,7 @@ import consulo.virtualFileSystem.ReadonlyStatusHandler;
 import consulo.virtualFileSystem.VirtualFile;
 import consulo.virtualFileSystem.util.VirtualFileUtil;
 import org.jspecify.annotations.Nullable;
+import consulo.ui.ex.awtUnsafe.TargetAWT;
 
 import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -108,7 +109,7 @@ Splitter treeSplitter = new Splitter();
 
 
         myUsagesPanel = new MigrationUsagesPanel(myProject);
-        treeSplitter.setSecondComponent(myUsagesPanel);
+        treeSplitter.setSecondComponent((JComponent) TargetAWT.to(myUsagesPanel.getUIComponent()));
         Disposer.register(this, myUsagesPanel);
 
         add(createToolbar(), BorderLayout.SOUTH);
@@ -118,7 +119,7 @@ Splitter conflictsSplitter = new Splitter(true, .8f);
         Disposer.register(this, conflictsSplitter::dispose);
         conflictsSplitter.setFirstComponent(treeSplitter);
         myConflictsPanel = new MigrationConflictsPanel(myProject);
-        conflictsSplitter.setSecondComponent(myConflictsPanel);
+        conflictsSplitter.setSecondComponent((JComponent) TargetAWT.to(myConflictsPanel.getUIComponent()));
         add(conflictsSplitter, BorderLayout.CENTER);
         Disposer.register(this, myConflictsPanel);
 

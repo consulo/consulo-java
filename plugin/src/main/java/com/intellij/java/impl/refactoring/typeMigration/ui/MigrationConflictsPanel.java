@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.refactoring.typeMigration.ui;
 
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.project.Project;
 import consulo.ide.impl.idea.packageDependencies.ui.UsagesPanel;
 import consulo.language.psi.PsiElement;
@@ -40,9 +41,9 @@ public class MigrationConflictsPanel extends UsagesPanel
 		return "Found migration conflicts";
 	}
 
-	@Override
+	@RequiredUIAccess
 	public void showUsages(PsiElement[] primaryElements, UsageInfo[] usageInfos)
 	{
-		super.showUsages(primaryElements, usageInfos);
+		searchUsages(() -> new FoundUsages(primaryElements, usageInfos));
 	}
 }

@@ -15,7 +15,6 @@
  */
 package com.intellij.java.impl.refactoring.typeMigration.ui;
 
-import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -67,17 +66,11 @@ public class MigrationUsagesPanel extends UsagesPanel
 					infos.add(new UsageInfo(usage));
 				}
 			}
-			showUsages(new PsiElement[]{rootElement}, infos.toArray(UsageInfo.EMPTY_ARRAY));
+			searchUsages(() -> new FoundUsages(new PsiElement[]{rootElement}, infos.toArray(UsageInfo.EMPTY_ARRAY)));
 		}
 		else
 		{
-			showUsages(new PsiElement[]{rootElement}, new UsageInfo[]{migration});
+			searchUsages(() -> new FoundUsages(new PsiElement[]{rootElement}, new UsageInfo[]{migration}));
 		}
-	}
-
-	@Override
-	public Dimension getMaximumSize()
-	{
-		return new Dimension(-1, 300);
 	}
 }
