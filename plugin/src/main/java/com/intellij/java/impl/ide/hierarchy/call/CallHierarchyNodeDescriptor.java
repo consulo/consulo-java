@@ -54,13 +54,11 @@ import consulo.navigation.Navigatable;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.ui.image.Image;
 import consulo.ui.image.ImageEffects;
 import consulo.util.lang.Comparing;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,7 +121,7 @@ public final class CallHierarchyNodeDescriptor extends HierarchyNodeDescriptor i
     @RequiredUIAccess
     public final boolean update() {
         CompositeAppearance oldText = myHighlightedText;
-        Icon oldIcon = TargetAWT.to(getIcon());
+        Image oldIcon = getIcon();
 
         int flags = Iconable.ICON_FLAG_VISIBILITY;
         if (isMarkReadOnly()) {
