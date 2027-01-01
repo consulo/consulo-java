@@ -61,10 +61,12 @@ public abstract class JavaBreakpointTypeBase<T extends JavaBreakpointProperties>
     public XSourcePosition getSourcePosition(XBreakpoint<T> breakpoint) {
         Breakpoint javaBreakpoint = BreakpointManager.getJavaBreakpoint(breakpoint);
         if (javaBreakpoint != null) {
-            PsiClass aClass = javaBreakpoint.getPsiClass();
-            if (aClass != null && aClass.getContainingFile() != null) {
-                return ReadAction.compute(() -> XDebuggerUtil.getInstance().createPositionByElement(aClass));
-            }
+            return ReadAction.compute(() -> {
+                PsiClass aClass = javaBreakpoint.getPsiClass();
+                return aClass != null && aClass.getContainingFile() != null
+                    ? XDebuggerUtil.getInstance().createPositionByElement(aClass)
+                    : null;
+            });
         }
         return null;
     }

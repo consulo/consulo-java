@@ -33,6 +33,7 @@ import com.intellij.java.debugger.impl.engine.SuspendContextImpl;
 import com.intellij.java.language.psi.CommonClassNames;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiClass;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.execution.debug.breakpoint.XBreakpoint;
 import consulo.execution.debug.icon.ExecutionDebugIconGroup;
@@ -43,7 +44,6 @@ import consulo.internal.com.sun.jdi.ReferenceType;
 import consulo.internal.com.sun.jdi.event.ExceptionEvent;
 import consulo.internal.com.sun.jdi.event.LocatableEvent;
 import consulo.internal.com.sun.jdi.request.ExceptionRequest;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.logging.Logger;
@@ -103,14 +103,12 @@ public class ExceptionBreakpoint extends Breakpoint<JavaExceptionBreakpointPrope
     }
 
     @Override
+    @RequiredReadAction
     public PsiClass getPsiClass() {
-        return PsiDocumentManager.getInstance(myProject).commitAndRunReadAction(new Supplier<PsiClass>() {
-            @Override
-            public PsiClass get() {
-                return getQualifiedName() != null ? DebuggerUtils.findClass(getQualifiedName(), myProject, GlobalSearchScope.allScope(myProject)) :
-                    null;
-            }
-        });
+        String qualifiedName = getQualifiedName();
+        return qualifiedName != null
+            ? DebuggerUtils.findClass(qualifiedName, myProject, GlobalSearchScope.allScope(myProject))
+            : null;
     }
 
     @Override
