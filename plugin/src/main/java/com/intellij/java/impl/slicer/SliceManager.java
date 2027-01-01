@@ -38,7 +38,6 @@ import consulo.language.psi.event.PsiTreeChangeEvent;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.project.ui.wm.ToolWindowManager;
-import consulo.ui.ex.awt.UIUtil;
 import consulo.ui.ex.content.Content;
 import consulo.ui.ex.content.ContentManager;
 import consulo.ui.ex.toolWindow.ContentManagerWatcher;
@@ -48,7 +47,6 @@ import consulo.util.lang.StringUtil;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
-import java.awt.*;
 import java.util.regex.Pattern;
 
 @Singleton
@@ -60,6 +58,7 @@ public class SliceManager implements PersistentStateComponent<SliceManager.Store
   private ContentManager myBackContentManager;
   private ContentManager myForthContentManager;
   private final StoredSettingsBean myStoredSettings = new StoredSettingsBean();
+  private static final Pattern HTML_TAG = Pattern.compile("(<style>.*</style>)|<[^<>]*>");
   private static final String BACK_TOOLWINDOW_ID = "Analyze Dataflow to";
   private static final String FORTH_TOOLWINDOW_ID = "Analyze Dataflow from";
 
@@ -136,8 +135,6 @@ public class SliceManager implements PersistentStateComponent<SliceManager.Store
 
   public void slice(PsiElement element, boolean dataFlowToThis, SliceHandler handler) {
     String dialogTitle = getElementDescription((dataFlowToThis ? BACK_TOOLWINDOW_ID : FORTH_TOOLWINDOW_ID) + " ", element, null);
-
-    dialogTitle = Pattern.compile("(<style>.*</style>)|<[^<>]*>").matcher(dialogTitle).replaceAll("");
     handler.askForParams(element, dataFlowToThis, myStoredSettings, LocalizeValue.of(dialogTitle), params -> {
       SliceRootNode rootNode = new SliceRootNode(myProject, new DuplicateMap(), SliceUsage.createRootUsage(element, params));
 
@@ -182,7 +179,9 @@ public class SliceManager implements PersistentStateComponent<SliceManager.Store
       }
     };
 
-    myContent[0] = contentManager.getFactory().createContent(slicePanel, displayName, true);
+    myContent[0] = contentManager.getFactory().createUIContent(slicePanel.getUIComponent(), displayName, true);
+    myContent[0].setDisposer(slicePanel);
+    myContent[0].setUIPreferredFocusedComponent(slicePanel::getPreferredFocusedComponent);
     contentManager.addContent(myContent[0]);
     contentManager.setSelectedContent(myContent[0]);
 
@@ -198,16 +197,9 @@ public class SliceManager implements PersistentStateComponent<SliceManager.Store
       elementToSlice = element;
     }
     LocalizeValue desc = ElementDescriptionUtil.getElementDescription(elementToSlice, RefactoringDescriptionLocation.WITHOUT_PARENT);
-    return "<html><head>" + UIUtil.getCssFontDeclaration(getLabelFont()) + "</head><body>" + (prefix == null ? "" : prefix) +
-      StringUtil.first(desc.get(), 100, true) +
-      (suffix == null ? "" : suffix) +
-      "</body></html>";
-  }
-
-  // copy from com.intellij.openapi.wm.impl.content.BaseLabel since desktop libraries is not exported
-  public static Font getLabelFont() {
-    Font f = UIUtil.getLabelFont();
-    return f.deriveFont(f.getStyle(), Math.max(11, f.getSize() - 2));
+    // the description is html, and it goes into titles
+    String text = StringUtil.unescapeXml(HTML_TAG.matcher(desc.get()).replaceAll(""));
+    return (prefix == null ? "" : prefix) + StringUtil.first(text, 100, true) + (suffix == null ? "" : suffix);
   }
 
   public void runInterruptibly(ProgressIndicator progress,

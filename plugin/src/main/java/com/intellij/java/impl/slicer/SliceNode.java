@@ -24,15 +24,11 @@ import consulo.application.ReadAction;
 import consulo.application.progress.EmptyProgressIndicator;
 import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
-import consulo.ide.impl.idea.ui.DuplicateNodeRenderer;
-import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.project.ui.view.tree.AbstractTreeNode;
 import consulo.ui.ex.tree.PresentationData;
-import consulo.usage.localize.UsageLocalize;
 import consulo.util.collection.ArrayUtil;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -42,7 +38,7 @@ import java.util.function.Predicate;
 /**
  * @author cdr
  */
-public class SliceNode extends AbstractTreeNode<SliceUsage> implements DuplicateNodeRenderer.DuplicatableNode<SliceNode>, MyColoredTreeCellRenderer {
+public class SliceNode extends AbstractTreeNode<SliceUsage> {
   protected List<SliceNode> myCachedChildren;
   protected boolean dupNodeCalculated;
   protected SliceNode duplicate;
@@ -162,7 +158,6 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
     }
   }
 
-  @Override
   public SliceNode getDuplicate() {
     return duplicate;
   }
@@ -187,24 +182,31 @@ public class SliceNode extends AbstractTreeNode<SliceUsage> implements Duplicate
     return false;
   }
 
-  @Override
-  public void customizeCellRenderer(SliceUsageCellRenderer renderer,
-                                    JTree tree,
-                                    Object value,
-                                    boolean selected,
-                                    boolean expanded,
-                                    boolean leaf,
-                                    int row,
-                                    boolean hasFocus) {
-    renderer.setIcon(getPresentation().getIcon());
+  /**
+   * The text of the node, as it was when its parent has been opened.
+   */
+  @RequiredReadAction
+  SliceNodeText createText() {
+    SliceNodeText text = new SliceNodeText();
+    fillText(text);
+    return text;
+  }
+
+  @RequiredReadAction
+  protected void fillText(SliceNodeText text) {
     if (isValid()) {
-      SliceUsage sliceUsage = getValue();
-      renderer.customizeCellRendererFor(sliceUsage);
-      renderer.setToolTipText(sliceUsage.getPresentation().getTooltipText());
+      text.appendUsage(getValue());
     }
     else {
-      renderer.append(LocalizeValue.join(UsageLocalize.nodeInvalid(), LocalizeValue.space()), SliceUsageCellRenderer.ourInvalidAttributes);
+      text.appendInvalid();
     }
+  }
+
+  /**
+   * @return whether there is nothing behind the node for sure
+   */
+  boolean isForcedLeaf() {
+    return getValue() instanceof SliceDereferenceUsage || getValue() instanceof SliceTooComplexDFAUsage;
   }
 
   public void setChanged() {

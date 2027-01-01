@@ -15,18 +15,17 @@
  */
 package com.intellij.java.impl.slicer;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.project.Project;
-import consulo.ui.ex.SimpleTextAttributes;
+import consulo.ui.TextAttribute;
 import consulo.ui.ex.tree.PresentationData;
 import consulo.usage.TextChunk;
 import consulo.usage.Usage;
 import consulo.usage.UsageInfo2UsageAdapter;
-import consulo.usage.UsageViewBundle;
 import consulo.usage.util.ChunkExtractor;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -34,7 +33,7 @@ import java.util.List;
 /**
  * @author cdr
  */
-public class SliceLeafValueRootNode extends SliceNode implements MyColoredTreeCellRenderer {
+public class SliceLeafValueRootNode extends SliceNode {
   protected final List<SliceNode> myCachedChildren;
 
   public SliceLeafValueRootNode(Project project,
@@ -69,39 +68,28 @@ public class SliceLeafValueRootNode extends SliceNode implements MyColoredTreeCe
   }
 
   @Override
-  public void customizeCellRenderer(SliceUsageCellRenderer renderer,
-                                    JTree tree,
-                                    Object value,
-                                    boolean selected,
-                                    boolean expanded,
-                                    boolean leaf,
-                                    int row,
-                                    boolean hasFocus) {
-    Usage usage = getValue();
-    renderer.append("Value: ", SimpleTextAttributes.REGULAR_ATTRIBUTES);
+  @RequiredReadAction
+  protected void fillText(SliceNodeText text) {
+    text.append("Value: ", TextAttribute.REGULAR);
 
-    if (usage instanceof UsageInfo2UsageAdapter) {
-      PsiElement element = ((UsageInfo2UsageAdapter) usage).getElement();
-      if (element == null) {
-        renderer.append(UsageViewBundle.message("node.invalid") + " ", SliceUsageCellRenderer.ourInvalidAttributes);
-      } else {
-        appendElementText((UsageInfo2UsageAdapter) usage, element, renderer);
-      }
-    } else {
-      renderer.append("Other", SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES);
+    PsiElement element = getValue().getElement();
+    if (element == null) {
+      text.appendInvalid();
+      return;
     }
-  }
 
-  private static void appendElementText(UsageInfo2UsageAdapter usage,
-                                        PsiElement element,
-                                        SliceUsageCellRenderer renderer) {
     PsiFile file = element.getContainingFile();
-    List<TextChunk> result = new ArrayList<TextChunk>();
-    ChunkExtractor.getExtractor(element.getContainingFile()).createTextChunks(usage, file.getText(), element.getTextRange().getStartOffset(),
-                                                                              element.getTextRange().getEndOffset(), false, result);
-
-    for (TextChunk chunk : result) {
-      renderer.append(chunk.getText(), chunk.getSimpleAttributesIgnoreBackground());
+    List<TextChunk> chunks = new ArrayList<>();
+    ChunkExtractor.getExtractor(file).createTextChunks(
+      getValue(),
+      file.getText(),
+      element.getTextRange().getStartOffset(),
+      element.getTextRange().getEndOffset(),
+      false,
+      chunks
+    );
+    for (TextChunk chunk : chunks) {
+      text.appendChunk(chunk);
     }
   }
 }

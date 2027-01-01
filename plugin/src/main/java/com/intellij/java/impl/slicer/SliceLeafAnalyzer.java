@@ -25,8 +25,9 @@ import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.impl.ast.AstBufferUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiNamedElement;
+import consulo.localize.LocalizeValue;
 import consulo.project.ui.view.tree.AbstractTreeNode;
-import consulo.ui.ex.awt.Messages;
+import consulo.ui.MessageBoxes;
 import consulo.ui.ex.tree.AbstractTreeStructure;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.collection.FactoryMap;
@@ -176,7 +177,9 @@ public class SliceLeafAnalyzer {
                     }
 
                     if (leaves.isEmpty()) {
-                        Messages.showErrorDialog("Unable to find leaf expressions to group by", "Cannot group");
+                        MessageBoxes.okError(LocalizeValue.localizeTODO("Unable to find leaf expressions to group by"))
+                            .title(LocalizeValue.localizeTODO("Cannot group"))
+                            .showAsync(root.getProject());
                         return;
                     }
 

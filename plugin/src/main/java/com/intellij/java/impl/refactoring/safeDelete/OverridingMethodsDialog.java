@@ -31,6 +31,7 @@ import consulo.ui.ex.awt.DialogWrapper;
 import consulo.ui.ex.awt.ScrollPaneFactory;
 import consulo.ui.ex.awt.Splitter;
 import consulo.ui.ex.awt.util.TableUtil;
+import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsagePreviewPanel;
 import consulo.usage.UsagePreviewPanelFactory;
@@ -197,7 +198,7 @@ class OverridingMethodsDialog extends DialogWrapper {
 
     final Splitter splitter = new Splitter(true, 0.3f);
     splitter.setFirstComponent(panel);
-    splitter.setSecondComponent(myUsagePreviewPanel.createComponent());
+    splitter.setSecondComponent((JComponent)TargetAWT.to(myUsagePreviewPanel.getUIComponent()));
     myUsagePreviewPanel.updateLayout(null);
 
     Disposer.register(myDisposable, new Disposable() {

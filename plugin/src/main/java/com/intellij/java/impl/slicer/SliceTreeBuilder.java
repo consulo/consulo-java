@@ -15,7 +15,7 @@
  */
 package com.intellij.java.impl.slicer;
 
-import consulo.ui.ex.awt.tree.AbstractTreeBuilder;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.ui.ex.tree.AlphaComparator;
 import consulo.ui.ex.tree.NodeDescriptor;
 import consulo.project.Project;
@@ -24,14 +24,17 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 
 
-import javax.swing.*;
-import javax.swing.tree.DefaultTreeModel;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * @author cdr
  */
-public class SliceTreeBuilder extends AbstractTreeBuilder {
+/**
+ * The data flow which is shown, and its analysis.
+ */
+public class SliceTreeBuilder {
   public final boolean splitByLeafExpressions;
   public final boolean dataFlowToThis;
   public volatile boolean analysisInProgress;
@@ -64,24 +67,33 @@ public class SliceTreeBuilder extends AbstractTreeBuilder {
     }
   };
 
-  public SliceTreeBuilder(JTree tree,
-                          Project project,
-                          boolean dataFlowToThis,
-                          SliceNode rootNode,
-                          boolean splitByLeafExpressions) {
-    super(tree, (DefaultTreeModel)tree.getModel(), new SliceTreeStructure(project, rootNode), SLICE_NODE_COMPARATOR, false);
+  private final SliceTreeStructure myTreeStructure;
+
+  public SliceTreeBuilder(Project project, boolean dataFlowToThis, SliceNode rootNode, boolean splitByLeafExpressions) {
+    myTreeStructure = new SliceTreeStructure(project, rootNode);
     this.dataFlowToThis = dataFlowToThis;
     this.splitByLeafExpressions = splitByLeafExpressions;
-    initRootNode();
+  }
+
+  public SliceTreeStructure getTreeStructure() {
+    return myTreeStructure;
   }
 
   public SliceNode getRootSliceNode() {
-    return (SliceNode)getTreeStructure().getRootElement();
+    return (SliceNode)myTreeStructure.getRootElement();
   }
 
-  @Override
-  protected boolean isAutoExpandNode(NodeDescriptor nodeDescriptor) {
-    return false;
+  /**
+   * @return the nodes behind this one, in the order they are shown
+   */
+  @RequiredReadAction
+  List<SliceNode> getSortedChildren(SliceNode node) {
+    List<SliceNode> children = new ArrayList<>();
+    for (Object child : myTreeStructure.getChildElements(node)) {
+      children.add((SliceNode)child);
+    }
+    children.sort(SLICE_NODE_COMPARATOR);
+    return children;
   }
 
   public void switchToGroupedByLeavesNodes() {

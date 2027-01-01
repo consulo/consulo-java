@@ -15,15 +15,19 @@
  */
 package com.intellij.java.impl.slicer;
 
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.AllIcons;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnAction;
 import consulo.ui.ex.action.AnActionEvent;
-import consulo.ui.ex.action.AnActionWithSyncUpdate;
+import consulo.ui.ex.action.AnActionWithAsyncUpdate;
+import consulo.ui.ex.action.coroutine.ActionSafeReadLock;
+import consulo.util.concurrent.coroutine.Coroutine;
 
 /**
  * @author cdr
  */
-class GroupByLeavesAction extends AnAction implements AnActionWithSyncUpdate {
+class GroupByLeavesAction extends AnAction implements AnActionWithAsyncUpdate {
   private final SliceTreeBuilder myTreeBuilder;
   private static final String TEXT = "Group by leaf expression";
 
@@ -33,16 +37,21 @@ class GroupByLeavesAction extends AnAction implements AnActionWithSyncUpdate {
   }
 
   @Override
-  public void update(AnActionEvent e) {
-    e.getPresentation().setText(TEXT + (myTreeBuilder.analysisInProgress ? " (Analysis in progress)" : ""));
-    e.getPresentation().setEnabled(isAvailabale());
+  public Coroutine<?, ?> updateAsync(AnActionEvent e) {
+    return ActionSafeReadLock.run(
+      e,
+      presentation -> presentation.setText(TEXT + (myTreeBuilder.analysisInProgress ? " (Analysis in progress)" : "")),
+      presentation -> presentation.setEnabled(isAvailable())
+    ).toCoroutine();
   }
 
-  private boolean isAvailabale() {
+  @RequiredReadAction
+  private boolean isAvailable() {
     return !myTreeBuilder.analysisInProgress && !myTreeBuilder.splitByLeafExpressions;
   }
 
   @Override
+  @RequiredUIAccess
   public void actionPerformed(AnActionEvent e) {
     myTreeBuilder.switchToGroupedByLeavesNodes();
   }

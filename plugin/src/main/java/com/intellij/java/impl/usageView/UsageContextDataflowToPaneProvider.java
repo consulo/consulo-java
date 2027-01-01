@@ -3,9 +3,9 @@ package com.intellij.java.impl.usageView;
 import com.intellij.java.language.psi.PsiJavaFile;
 import com.intellij.java.language.psi.PsiVariable;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.ide.impl.idea.usages.impl.UsageViewImpl;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
+import consulo.localize.LocalizeValue;
 import consulo.usage.*;
 
 
@@ -13,12 +13,12 @@ import consulo.usage.*;
 public class UsageContextDataflowToPaneProvider implements UsageContextPanelProvider {
   @Override
   public UsageContextPanel create(UsageView usageView) {
-    return new UsageContextDataflowToPanel(((UsageViewImpl) usageView).getProject(), usageView.getPresentation());
+    return new UsageContextDataflowToPanel(usageView.getProject(), usageView.getPresentation());
   }
 
   @Override
   public boolean isAvailableFor(UsageView usageView) {
-    UsageTarget[] targets = ((UsageViewImpl) usageView).getTargets();
+    UsageTarget[] targets = usageView.getTargets();
     if (targets.length == 0) {
       return false;
     }
@@ -38,7 +38,7 @@ public class UsageContextDataflowToPaneProvider implements UsageContextPanelProv
   }
 
   @Override
-  public String getTabTitle() {
-    return "Dataflow to Here";
+  public LocalizeValue getTabTitle() {
+    return LocalizeValue.localizeTODO("Dataflow to Here");
   }
 }

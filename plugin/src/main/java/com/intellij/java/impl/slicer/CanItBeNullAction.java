@@ -16,18 +16,21 @@
 package com.intellij.java.impl.slicer;
 
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.execution.debug.icon.ExecutionDebugIconGroup;
 import consulo.language.psi.PsiElement;
+import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.AnAction;
 import consulo.ui.ex.action.AnActionEvent;
-import consulo.ui.ex.action.AnActionWithSyncUpdate;
+import consulo.ui.ex.action.AnActionWithAsyncUpdate;
+import consulo.ui.ex.action.coroutine.ActionSafeReadLock;
+import consulo.util.concurrent.coroutine.Coroutine;
 
-import javax.swing.tree.DefaultMutableTreeNode;
 
 /**
  * User: cdr
  */
-public class CanItBeNullAction  extends AnAction implements AnActionWithSyncUpdate {
+public class CanItBeNullAction  extends AnAction implements AnActionWithAsyncUpdate {
   private final SliceTreeBuilder myTreeBuilder;
   private static final String TEXT = "Group by leaf expression nullity";
 
@@ -37,19 +40,22 @@ public class CanItBeNullAction  extends AnAction implements AnActionWithSyncUpda
   }
 
   @Override
-  public void update(AnActionEvent e) {
-    e.getPresentation().setText(TEXT + (myTreeBuilder.analysisInProgress ? " (Analysis in progress)" : ""));
-    e.getPresentation().setEnabled(isAvailable());
+  public Coroutine<?, ?> updateAsync(AnActionEvent e) {
+    return ActionSafeReadLock.run(
+      e,
+      presentation -> presentation.setText(TEXT + (myTreeBuilder.analysisInProgress ? " (Analysis in progress)" : "")),
+      presentation -> presentation.setEnabled(isAvailable())
+    ).toCoroutine();
   }
 
+  @RequiredReadAction
   private boolean isAvailable() {
     if (myTreeBuilder.analysisInProgress) return false;
     if (!myTreeBuilder.dataFlowToThis) return false;
     if (myTreeBuilder.splitByLeafExpressions) return false;
-    DefaultMutableTreeNode root = myTreeBuilder.getRootNode();
-    if (root == null) return false;
-    SliceRootNode rootNode = (SliceRootNode)root.getUserObject();
-    PsiElement element = rootNode == null ? null : rootNode.getRootUsage().getUsageInfo().getElement();
+    PsiElement element = myTreeBuilder.getRootSliceNode() instanceof SliceRootNode rootNode
+      ? rootNode.getRootUsage().getUsageInfo().getElement()
+      : null;
     PsiType type;
     if (element instanceof PsiVariable) {
       type = ((PsiVariable)element).getType();
@@ -64,6 +70,7 @@ public class CanItBeNullAction  extends AnAction implements AnActionWithSyncUpda
   }
 
   @Override
+  @RequiredUIAccess
   public void actionPerformed(AnActionEvent e) {
     myTreeBuilder.switchToLeafNulls();
   }

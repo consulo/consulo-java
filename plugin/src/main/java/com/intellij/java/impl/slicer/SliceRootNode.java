@@ -20,7 +20,6 @@ import consulo.project.ui.view.tree.AbstractTreeNode;
 import consulo.application.progress.ProgressIndicator;
 import consulo.project.Project;
 
-import javax.swing.*;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -88,14 +87,7 @@ public class SliceRootNode extends SliceNode
 
 
 	@Override
-	public void customizeCellRenderer(SliceUsageCellRenderer renderer,
-			JTree tree,
-			Object value,
-			boolean selected,
-			boolean expanded,
-			boolean leaf,
-			int row,
-			boolean hasFocus)
+	protected void fillText(SliceNodeText text)
 	{
 	}
 

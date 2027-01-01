@@ -1,7 +1,7 @@
 package com.intellij.java.impl.usageView;
 
 import consulo.annotation.component.ExtensionImpl;
-import consulo.ide.impl.idea.usages.impl.UsageViewImpl;
+import consulo.localize.LocalizeValue;
 import consulo.usage.UsageContextPanel;
 import consulo.usage.UsageView;
 
@@ -10,11 +10,11 @@ import consulo.usage.UsageView;
 public class UsageContextDataflowFromPanelProvider extends UsageContextDataflowToPaneProvider {
   @Override
   public UsageContextPanel create(UsageView usageView) {
-    return new UsageContextDataflowFromPanel(((UsageViewImpl) usageView).getProject(), usageView.getPresentation());
+    return new UsageContextDataflowFromPanel(usageView.getProject(), usageView.getPresentation());
   }
 
   @Override
-  public String getTabTitle() {
-    return "Dataflow from Here";
+  public LocalizeValue getTabTitle() {
+    return LocalizeValue.localizeTODO("Dataflow from Here");
   }
 }

@@ -15,340 +15,242 @@
  */
 package com.intellij.java.impl.slicer;
 
-import consulo.navigation.NavigationRunner;
-import consulo.application.AllIcons;
-import consulo.application.progress.ProgressIndicator;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.application.Application;
 import consulo.dataContext.DataSink;
 import consulo.dataContext.UiDataProvider;
 import consulo.disposer.Disposable;
 import consulo.disposer.Disposer;
-import consulo.ide.localize.IdeLocalize;
+import consulo.localize.LocalizeValue;
 import consulo.navigation.Navigatable;
+import consulo.navigation.NavigationRunner;
+import consulo.platform.base.icon.PlatformIconGroup;
+import consulo.platform.base.localize.ActionLocalize;
 import consulo.project.Project;
-import consulo.project.ui.view.tree.AbstractTreeNode;
 import consulo.project.ui.wm.ToolWindowManager;
 import consulo.project.ui.wm.ToolWindowManagerListener;
+import consulo.ui.Component;
+import consulo.ui.Tree;
+import consulo.ui.TreeModel;
+import consulo.ui.TreeNode;
 import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.*;
-import consulo.ui.ex.awt.*;
-import consulo.ui.ex.awt.speedSearch.TreeSpeedSearch;
-import consulo.ui.ex.awt.tree.Tree;
-import consulo.ui.ex.awt.tree.TreeUtil;
+import consulo.ui.ex.localize.UILocalize;
 import consulo.ui.ex.toolWindow.ToolWindow;
 import consulo.ui.ex.toolWindow.ToolWindowAnchor;
-import consulo.usage.*;
-import consulo.util.dataholder.Key;
-import org.jetbrains.annotations.TestOnly;
+import consulo.ui.ex.tree.ApplicationTreeExecutorFactory;
+import consulo.ui.layout.DockLayout;
+import consulo.ui.layout.ScrollableLayout;
+import consulo.ui.layout.SplitLayoutPosition;
+import consulo.ui.layout.TwoComponentSplitLayout;
+import consulo.usage.UsageInfo;
+import consulo.usage.UsagePreviewPanel;
+import consulo.usage.UsagePreviewPanelFactory;
+import consulo.usage.UsageViewPresentation;
+import consulo.usage.UsageViewSettings;
+import consulo.usage.localize.UsageLocalize;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.TreeExpansionEvent;
-import javax.swing.event.TreeWillExpandListener;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
-import javax.swing.tree.TreeSelectionModel;
-import java.awt.*;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * @author cdr
  */
-public abstract class SlicePanel extends JPanel implements UiDataProvider, Disposable {
-    private final
-    SliceTreeBuilder myBuilder;
-    private final JTree myTree;
-
-    private final AutoScrollToSourceHandler myAutoScrollToSourceHandler = new AutoScrollToSourceHandler() {
-        @Override
-        protected boolean isAutoScrollMode() {
-            return isAutoScroll();
-        }
-
-        @Override
-        protected void setAutoScrollMode(boolean state) {
-            setAutoScroll(state);
-        }
-    };
-    private UsagePreviewPanel myUsagePreviewPanel;
+public abstract class SlicePanel implements UiDataProvider, Disposable {
     private final Project myProject;
-    private boolean isDisposed;
     private final ToolWindow myToolWindow;
+    private final SliceTreeBuilder myBuilder;
+    private final Tree<SliceNode> myTree;
+    private final ActionToolbar myToolbar;
+    private final DockLayout myRootLayout = DockLayout.create();
+
+    private @Nullable Component myCenterComponent;
+    private @Nullable UsagePreviewPanel myUsagePreviewPanel;
+    private volatile @Nullable SliceNode mySelectedNode;
+    private boolean isDisposed;
 
     @RequiredUIAccess
     public SlicePanel(
-        final Project project,
+        Project project,
         boolean dataFlowToThis,
         SliceNode rootNode,
         boolean splitByLeafExpressions,
-        final ToolWindow toolWindow
+        ToolWindow toolWindow
     ) {
-        super(new BorderLayout());
+        myProject = project;
         myToolWindow = toolWindow;
-        ToolWindowManagerListener listener = new ToolWindowManagerListener() {
-            ToolWindowAnchor myAnchor = toolWindow.getAnchor();
+        myBuilder = new SliceTreeBuilder(project, dataFlowToThis, rootNode, splitByLeafExpressions);
 
-            @Override
-            public void toolWindowRegistered(String id) {
+        myTree = Tree.create(
+            new SliceTreeModel(),
+            Application.get().getInstance(ApplicationTreeExecutorFactory.class).forBackgroundThreadWithReadAction(this)
+        );
+        Disposer.register(this, myTree.destroyHook());
+        myTree.setSpeedSearchConverter(node -> node.getValue() == null ? "" : node.getValue().toString());
+        myTree.addSelectListener(event -> treeSelectionChanged());
+        myTree.addExpandListener(event -> {
+            SliceNode node = event.getValue().getValue();
+            if (node != null) {
+                node.calculateDupNode();
             }
+        });
+        DumbAwareAction.create(event -> navigateToSelected(true)).registerCustomShortcutSet(CommonShortcuts.ENTER, myTree, this);
+
+        myToolbar = createToolbar();
+        myRootLayout.left(myToolbar.getUIComponent());
+        myRootLayout.putUserData(UiDataProvider.KEY, this);
+
+        project.getMessageBus().connect(this).subscribe(ToolWindowManagerListener.class, new ToolWindowManagerListener() {
+            private ToolWindowAnchor myAnchor = toolWindow.getAnchor();
 
             @Override
             public void stateChanged(ToolWindowManager toolWindowManager) {
-                if (!project.isOpen()) {
-                    return;
-                }
-                if (toolWindow.getAnchor() != myAnchor) {
+                if (project.isOpen() && toolWindow.getAnchor() != myAnchor) {
                     myAnchor = myToolWindow.getAnchor();
                     layoutPanel();
                 }
             }
-        };
-        project.getMessageBus().connect(this).subscribe(ToolWindowManagerListener.class, listener);
-
-        UIAccess.assertIsUIThread();
-        myProject = project;
-        myTree = createTree();
-
-        myBuilder = new SliceTreeBuilder(myTree, project, dataFlowToThis, rootNode, splitByLeafExpressions);
-        myBuilder.setCanYieldUpdate(!project.getApplication().isUnitTestMode());
-
-        Disposer.register(this, myBuilder);
-
-        myBuilder.addSubtreeToUpdate((DefaultMutableTreeNode) myTree.getModel().getRoot(), () -> {
-            if (isDisposed || myBuilder.isDisposed() || myProject.isDisposed()) {
-                return;
-            }
-            SliceNode rootNode1 = myBuilder.getRootSliceNode();
-            myBuilder.expand(rootNode1, () -> {
-                if (isDisposed || myBuilder.isDisposed() || myProject.isDisposed()) {
-                    return;
-                }
-                myBuilder.select(rootNode1.myCachedChildren.get(0)); //first there is ony one child
-            });
-            treeSelectionChanged();
         });
 
         layoutPanel();
+        selectFirstNode();
     }
 
-    private void layoutPanel() {
-        if (myUsagePreviewPanel != null) {
-            Disposer.dispose(myUsagePreviewPanel);
+    public Component getUIComponent() {
+        return myRootLayout;
+    }
+
+    public Component getPreferredFocusedComponent() {
+        return myTree;
+    }
+
+    @RequiredUIAccess
+    private void selectFirstNode() {
+        TreeNode<SliceNode> root = myTree.getRootNode();
+        if (root == null) {
+            return;
         }
-        removeAll();
-        JScrollPane pane = ScrollPaneFactory.createScrollPane(myTree);
+        root.findChild(node -> true).thenAcceptAsync(
+            first -> { //first there is ony one child
+                if (first != null && !isDisposed && myTree.getSelectedNode() == null) {
+                    myTree.select(first);
+                }
+            },
+            UIAccess.current()
+        );
+    }
 
+    @RequiredUIAccess
+    private void layoutPanel() {
+        UsagePreviewPanel oldPreviewPanel = myUsagePreviewPanel;
+        Component oldCenter = myCenterComponent;
+        if (oldCenter != null) {
+            myRootLayout.remove(oldCenter);
+        }
+
+        Component center;
         if (isPreview()) {
-            pane.setBorder(IdeBorderFactory.createBorder(SideBorder.LEFT | SideBorder.RIGHT));
-
             boolean vertical = myToolWindow.getAnchor() == ToolWindowAnchor.LEFT || myToolWindow.getAnchor() == ToolWindowAnchor.RIGHT;
-            Splitter splitter = new Splitter(vertical, UsageViewSettings.getInstance().PREVIEW_USAGES_SPLITTER_PROPORTIONS);
-            splitter.setFirstComponent(pane);
-            myUsagePreviewPanel = UsagePreviewPanelFactory.getInstance().createPreviewPanel(myProject, new UsageViewPresentation());
-            JComponent component = myUsagePreviewPanel.createComponent();
-            component.setBorder(IdeBorderFactory.createBorder(SideBorder.LEFT));
+            UsagePreviewPanel previewPanel =
+                UsagePreviewPanelFactory.getInstance().createPreviewPanel(myProject, new UsageViewPresentation());
+            Disposer.register(this, previewPanel);
+            myUsagePreviewPanel = previewPanel;
 
-            Disposer.register(this, myUsagePreviewPanel);
-            splitter.setSecondComponent(component);
-            add(splitter, BorderLayout.CENTER);
+            UsageViewSettings settings = UsageViewSettings.getInstance();
+            TwoComponentSplitLayout splitLayout =
+                TwoComponentSplitLayout.create(vertical ? SplitLayoutPosition.VERTICAL : SplitLayoutPosition.HORIZONTAL);
+            splitLayout.setProportion(Math.round(settings.getPreviewUsagesSplitterProportion() * 100));
+            splitLayout.addSplitProportionChangedListener(
+                event -> settings.setPreviewUsagesSplitterProportion(event.getProportion() / 100f)
+            );
+            splitLayout.setFirstComponent(ScrollableLayout.create(myTree));
+            splitLayout.setSecondComponent(previewPanel.getUIComponent());
+            center = splitLayout;
         }
         else {
-            pane.setBorder(IdeBorderFactory.createBorder(SideBorder.LEFT));
-            add(pane, BorderLayout.CENTER);
+            myUsagePreviewPanel = null;
+            center = ScrollableLayout.create(myTree);
         }
+        myCenterComponent = center;
+        myRootLayout.center(center);
 
-        add(createToolbar().getComponent(), BorderLayout.WEST);
-
-        myTree.getParent().setBackground(UIManager.getColor("Tree.background"));
-
-        revalidate();
+        if (oldPreviewPanel != null) {
+            Disposer.dispose(oldPreviewPanel);
+        }
+        updatePreview();
     }
 
     @Override
     public void dispose() {
-        if (myUsagePreviewPanel != null) {
-            UsageViewSettings.getInstance().PREVIEW_USAGES_SPLITTER_PROPORTIONS = ((Splitter) myUsagePreviewPanel.createComponent().getParent()).getProportion();
-            myUsagePreviewPanel = null;
-        }
-
         isDisposed = true;
-        ToolTipManager.sharedInstance().unregisterComponent(myTree);
+        myUsagePreviewPanel = null;
     }
 
-    private JTree createTree() {
-        DefaultMutableTreeNode root = new DefaultMutableTreeNode();
-        Tree tree = new Tree(new DefaultTreeModel(root))/* {
-    @Override
-      protected void paintComponent(Graphics g) {
-        DuplicateNodeRenderer.paintDuplicateNodesBackground(g, this);
-        super.paintComponent(g);
-      }
-    }*/;
-        tree.setOpaque(false);
-
-        tree.setToggleClickCount(-1);
-        SliceUsageCellRenderer renderer = new SliceUsageCellRenderer();
-        renderer.setOpaque(false);
-        tree.setCellRenderer(renderer);
-        UIUtil.setLineStyleAngled(tree);
-        tree.setRootVisible(false);
-
-        tree.setShowsRootHandles(true);
-        tree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
-        tree.setSelectionPath(new TreePath(root.getPath()));
-        //ActionGroup group = (ActionGroup)ActionManager.getInstance().getAction(IdeActions.GROUP_METHOD_HIERARCHY_POPUP);
-        //PopupHandler.installPopupHandler(tree, group, ActionPlaces.METHOD_HIERARCHY_VIEW_POPUP, ActionManager.getInstance());
-        EditSourceOnDoubleClickHandler.install(tree);
-
-        new TreeSpeedSearch(tree);
-        TreeUtil.installActions(tree);
-        ToolTipManager.sharedInstance().registerComponent(tree);
-
-        myAutoScrollToSourceHandler.install(tree);
-
-        tree.getSelectionModel().addTreeSelectionListener(e -> treeSelectionChanged());
-
-        tree.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyPressed(KeyEvent e) {
-                if (KeyEvent.VK_ENTER == e.getKeyCode()) {
-                    List<Navigatable> navigatables = getNavigatables();
-                    if (navigatables.isEmpty()) {
-                        return;
-                    }
-                    for (Navigatable navigatable : navigatables) {
-                        if (navigatable instanceof AbstractTreeNode treeNode && treeNode.getValue() instanceof Usage usage) {
-                            navigatable = usage;
-                        }
-                        if (navigatable.calcNavigateOptions().canNavigateToSource()) {
-                            Navigatable target = navigatable;
-                            UIAccess uiAccess = UIAccess.current();
-                            NavigationRunner.navigate(myProject, target, false).whenCompleteAsync((result, error) -> {
-                                if (error == null && target instanceof Usage usage && usage.isValid()) {
-                                    usage.highlightInEditor();
-                                }
-                            }, uiAccess);
-                        }
-                    }
-                    e.consume();
-                }
-            }
-        });
-
-        tree.addTreeWillExpandListener(new TreeWillExpandListener() {
-            @Override
-            public void treeWillCollapse(TreeExpansionEvent event) {
-            }
-
-            @Override
-            public void treeWillExpand(TreeExpansionEvent event) {
-                TreePath path = event.getPath();
-                SliceNode node = fromPath(path);
-                node.calculateDupNode();
-            }
-        });
-
-        return tree;
-    }
-
+    @RequiredUIAccess
     private void treeSelectionChanged() {
-        SwingUtilities.invokeLater(() -> {
-            if (isDisposed) {
-                return;
-            }
-            List<UsageInfo> infos = getSelectedUsageInfos();
-            if (infos != null && myUsagePreviewPanel != null) {
-                myUsagePreviewPanel.updateLayout(infos);
-            }
-        });
+        if (isDisposed) {
+            return;
+        }
+        TreeNode<SliceNode> selected = myTree.getSelectedNode();
+        mySelectedNode = selected == null ? null : selected.getValue();
+        updatePreview();
+        if (isAutoScroll()) {
+            navigateToSelected(false);
+        }
     }
 
-    private static SliceNode fromPath(TreePath path) {
-        Object lastPathComponent = path.getLastPathComponent();
-        if (lastPathComponent instanceof DefaultMutableTreeNode node) {
-            Object userObject = node.getUserObject();
-            if (userObject instanceof SliceNode sliceNode) {
-                return sliceNode;
-            }
+    @RequiredUIAccess
+    private void updatePreview() {
+        UsagePreviewPanel previewPanel = myUsagePreviewPanel;
+        if (previewPanel != null) {
+            SliceNode node = mySelectedNode;
+            List<UsageInfo> infos = node == null ? null : List.of(node.getValue().getUsageInfo());
+            previewPanel.updateLayout(infos);
         }
-        return null;
     }
 
-    @Nullable
-    private List<UsageInfo> getSelectedUsageInfos() {
-        TreePath[] paths = myTree.getSelectionPaths();
-        if (paths == null) {
-            return null;
+    @RequiredUIAccess
+    private void navigateToSelected(boolean requestFocus) {
+        SliceNode node = mySelectedNode;
+        if (node == null) {
+            return;
         }
-        ArrayList<UsageInfo> result = new ArrayList<>();
-        for (TreePath path : paths) {
-            SliceNode sliceNode = fromPath(path);
-            if (sliceNode != null) {
-                result.add(sliceNode.getValue().getUsageInfo());
+        UIAccess uiAccess = UIAccess.current();
+        NavigationRunner.navigate(myProject, node, requestFocus).whenCompleteAsync((result, error) -> {
+            if (error == null && !isDisposed && node.isValid()) {
+                node.getValue().highlightInEditor();
             }
-        }
-        if (result.isEmpty()) {
-            return null;
-        }
-        return result;
+        }, uiAccess);
     }
 
     @Override
     public void uiDataSnapshot(DataSink sink) {
-        List<Navigatable> navigatables = getNavigatables();
-        if (!navigatables.isEmpty()) {
-            sink.set(Navigatable.KEY_OF_ARRAY, navigatables.toArray(new Navigatable[navigatables.size()]));
+        SliceNode node = mySelectedNode;
+        if (node != null) {
+            sink.set(Navigatable.KEY_OF_ARRAY, new Navigatable[]{node});
         }
     }
 
-    private List<Navigatable> getNavigatables() {
-        TreePath[] paths = myTree.getSelectionPaths();
-        if (paths == null) {
-            return Collections.emptyList();
-        }
-        ArrayList<Navigatable> navigatables = new ArrayList<>();
-        for (TreePath path : paths) {
-            Object lastPathComponent = path.getLastPathComponent();
-            if (lastPathComponent instanceof DefaultMutableTreeNode node) {
-                Object userObject = node.getUserObject();
-                if (userObject instanceof Navigatable userNavigatable) {
-                    navigatables.add(userNavigatable);
-                }
-                else if (node instanceof Navigatable navigatable) {
-                    navigatables.add(navigatable);
-                }
-            }
-        }
-        return navigatables;
-    }
-
+    @RequiredUIAccess
     private ActionToolbar createToolbar() {
-        DefaultActionGroup actionGroup = new DefaultActionGroup();
-        actionGroup.add(new MyRefreshAction(myTree));
+        ActionGroup.Builder actionGroup = ActionGroup.newImmutableBuilder();
+        MyRefreshAction refreshAction = new MyRefreshAction();
+        refreshAction.registerCustomShortcutSet(
+            ActionManager.getInstance().getAction(IdeActions.ACTION_REFRESH).getShortcutSet(),
+            myTree,
+            this
+        );
+        actionGroup.add(refreshAction);
         if (isToShowAutoScrollButton()) {
-            actionGroup.add(myAutoScrollToSourceHandler.createToggleAction());
+            actionGroup.add(new AutoScrollAction());
         }
         if (isToShowCloseButton()) {
             actionGroup.add(new CloseAction());
         }
         if (isToShowPreviewButton()) {
-            actionGroup.add(new ToggleAction(UsageViewBundle.message("preview.usages.action.text"), "preview", AllIcons.Actions.PreviewDetails) {
-                @Override
-                public boolean isSelected(AnActionEvent e) {
-                    return isPreview();
-                }
-
-                @Override
-                public void setSelected(AnActionEvent e, boolean state) {
-                    setPreview(state);
-                    layoutPanel();
-                }
-            });
+            actionGroup.add(new PreviewAction());
         }
 
         if (myBuilder.dataFlowToThis) {
@@ -356,9 +258,10 @@ public abstract class SlicePanel extends JPanel implements UiDataProvider, Dispo
             actionGroup.add(new CanItBeNullAction(myBuilder));
         }
 
-        //actionGroup.add(new ContextHelpAction(HELP_ID));
-
-        return ActionManager.getInstance().createActionToolbar(ActionPlaces.TYPE_HIERARCHY_VIEW_TOOLBAR, actionGroup, false);
+        ActionToolbar toolbar = ActionToolbarFactory.getInstance()
+            .createActionToolbar(ActionPlaces.TYPE_HIERARCHY_VIEW_TOOLBAR, actionGroup.build(), ActionToolbar.Style.VERTICAL);
+        toolbar.setTargetUIComponent(myTree);
+        return toolbar;
     }
 
     public boolean isToShowAutoScrollButton() {
@@ -381,42 +284,91 @@ public abstract class SlicePanel extends JPanel implements UiDataProvider, Dispo
 
     public abstract void setPreview(boolean preview);
 
-    private class CloseAction extends CloseTabToolbarAction {
+    @RequiredUIAccess
+    protected void close() {
+    }
+
+    private final class SliceTreeModel implements TreeModel<SliceNode> {
         @Override
-        public final void actionPerformed(AnActionEvent e) {
+        @RequiredReadAction
+        public void buildChildren(Function<SliceNode, TreeNode<SliceNode>> nodeFactory, @Nullable SliceNode parentValue) {
+            SliceNode parent = parentValue == null ? myBuilder.getRootSliceNode() : parentValue;
+            for (SliceNode child : myBuilder.getSortedChildren(parent)) {
+                SliceNodeText text = child.createText();
+                TreeNode<SliceNode> node = nodeFactory.apply(child);
+                node.setLeaf(child.isForcedLeaf());
+                node.setRenderer((value, presentation) -> text.render(presentation));
+            }
+        }
+
+        @Override
+        @RequiredUIAccess
+        public boolean onDoubleClick(Tree<SliceNode> tree, TreeNode<SliceNode> node) {
+            navigateToSelected(true);
+            return false;
+        }
+    }
+
+    private final class CloseAction extends CloseTabToolbarAction {
+        @Override
+        @RequiredUIAccess
+        public void actionPerformed(AnActionEvent e) {
             close();
         }
     }
 
-    protected void close() {
-        ProgressIndicator progress = myBuilder.getUi().getProgress();
-        if (progress != null) {
-            progress.cancel();
-        }
-    }
-
-    private final class MyRefreshAction extends RefreshAction {
-        private MyRefreshAction(JComponent tree) {
-            super(IdeLocalize.actionRefresh(), IdeLocalize.actionRefresh(), AllIcons.Actions.Refresh);
-            registerShortcutOn(tree);
+    private final class AutoScrollAction extends DumbAwareToggleAction {
+        private AutoScrollAction() {
+            super(
+                UILocalize.autoscrollToSourceActionName(),
+                UILocalize.autoscrollToSourceActionDescription(),
+                PlatformIconGroup.generalAutoscrolltosource()
+            );
         }
 
         @Override
-        public final void actionPerformed(AnActionEvent e) {
-            SliceNode rootNode = (SliceNode) myBuilder.getRootNode().getUserObject();
-            rootNode.setChanged();
-            myBuilder.addSubtreeToUpdate(myBuilder.getRootNode());
+        public boolean isSelected(AnActionEvent e) {
+            return isAutoScroll();
         }
 
         @Override
-        public final void update(AnActionEvent event) {
-            Presentation presentation = event.getPresentation();
-            presentation.setEnabled(true);
+        @RequiredUIAccess
+        public void setSelected(AnActionEvent e, boolean state) {
+            setAutoScroll(state);
+            if (state) {
+                navigateToSelected(false);
+            }
         }
     }
 
-    @TestOnly
-    public SliceTreeBuilder getBuilder() {
-        return myBuilder;
+    private final class PreviewAction extends DumbAwareToggleAction {
+        private PreviewAction() {
+            super(UsageLocalize.previewUsagesActionText(), LocalizeValue.empty(), PlatformIconGroup.actionsPreviewdetails());
+        }
+
+        @Override
+        public boolean isSelected(AnActionEvent e) {
+            return isPreview();
+        }
+
+        @Override
+        @RequiredUIAccess
+        public void setSelected(AnActionEvent e, boolean state) {
+            setPreview(state);
+            layoutPanel();
+        }
+    }
+
+    private final class MyRefreshAction extends DumbAwareAction {
+        private MyRefreshAction() {
+            super(ActionLocalize.actionRefreshText(), LocalizeValue.empty(), PlatformIconGroup.actionsRefresh());
+        }
+
+        @Override
+        @RequiredUIAccess
+        public void actionPerformed(AnActionEvent e) {
+            myBuilder.getRootSliceNode().setChanged();
+            myTree.refreshAll();
+        }
     }
 }

@@ -32,6 +32,7 @@ import consulo.project.Project;
 import consulo.project.ui.wm.ToolWindowId;
 import consulo.project.ui.wm.ToolWindowManager;
 import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.ex.awtUnsafe.TargetAWT;
 import consulo.ui.ex.content.Content;
 import consulo.usage.UsageInfo;
 import consulo.usage.UsageViewContentManager;
@@ -233,7 +234,7 @@ public class TypeMigrationProcessor extends BaseRefactoringProcessor {
                 name += "...";
             }
         }
-        Content content = UsageViewContentManager.getInstance(myProject).addContent(name, false, panel, true, true);
+        Content content = UsageViewContentManager.getInstance(myProject).addContent(name, false, TargetAWT.wrap(panel), true, true);
         panel.setContent(content);
         ToolWindowManager.getInstance(myProject).getToolWindow(ToolWindowId.FIND).activate(null);
     }

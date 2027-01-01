@@ -21,9 +21,8 @@ import consulo.navigation.NavigationRequest;
 import consulo.navigation.NavigateOptions;
 import consulo.navigation.Navigatable;
 import consulo.project.Project;
-import consulo.ui.ex.SimpleTextAttributes;
+import consulo.ui.TextAttribute;
 
-import javax.swing.*;
 import java.util.ArrayList;
 
 /**
@@ -48,15 +47,8 @@ public class SliceLeafValueClassNode extends SliceLeafValueRootNode {
   }
 
   @Override
-  public void customizeCellRenderer(SliceUsageCellRenderer renderer,
-                                    JTree tree,
-                                    Object value,
-                                    boolean selected,
-                                    boolean expanded,
-                                    boolean leaf,
-                                    int row,
-                                    boolean hasFocus) {
-    renderer.append(myClassName, SimpleTextAttributes.DARK_TEXT);
+  protected void fillText(SliceNodeText text) {
+    text.append(myClassName, TextAttribute.REGULAR);
   }
 
   @Override
