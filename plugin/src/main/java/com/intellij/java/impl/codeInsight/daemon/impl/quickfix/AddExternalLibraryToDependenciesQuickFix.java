@@ -20,9 +20,8 @@ import com.intellij.java.language.projectRoots.roots.ExternalLibraryDescriptor;
 import consulo.application.WriteAction;
 import consulo.application.dumb.IndexNotReadyException;
 import consulo.codeEditor.Editor;
-import consulo.language.psi.PsiFile;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiReference;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.module.Module;
@@ -52,17 +51,19 @@ class AddExternalLibraryToDependenciesQuickFix extends AddOrderEntryFix {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Add '" + myLibraryDescriptor.getPresentableName() + "' to classpath");
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
         return !project.isDisposed() && !myCurrentModule.isDisposed();
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         DependencyScope scope = suggestScopeByLocation(myCurrentModule, myReference.getElement());
         JavaProjectModelModificationService.getInstance(project)
             .addDependency(myCurrentModule, myLibraryDescriptor, scope)

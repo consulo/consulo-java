@@ -7,9 +7,7 @@ import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.PsiNameValuePair;
 import com.siyeh.ig.psiutils.CommentTracker;
 import com.siyeh.localize.InspectionGadgetsLocalize;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -20,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * @author VISTALL
  * @since 25.05.2024
  */
-public class ChangeAnnotationParameterQuickFix extends LocalQuickFixAndIntentionActionOnPsiElement implements SyntheticIntentionAction {
+public class ChangeAnnotationParameterQuickFix extends LocalQuickFixOnPsiElement {
   private final String myName;
   private final String myNewValue;
   private final LocalizeValue myMessage;
@@ -45,7 +43,6 @@ public class ChangeAnnotationParameterQuickFix extends LocalQuickFixAndIntention
   @Override
   public void invoke(Project project,
                      PsiFile psiFile,
-                     @Nullable Editor editor,
                      PsiElement psiElement,
                      PsiElement psiElement1) {
     if (!(psiElement instanceof PsiAnnotation annotation)) {

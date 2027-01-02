@@ -15,25 +15,22 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.language.psi.PsiParameter;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.localize.LocalizeValue;
-
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.project.Project;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import com.intellij.java.language.psi.PsiParameter;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
 
 /**
  * @author ven
  */
-public class MakeVarargParameterLastFix implements SyntheticIntentionAction {
+public class MakeVarargParameterLastFix implements LocalQuickFix {
   public MakeVarargParameterLastFix(PsiParameter parameter) {
     myParameter = parameter;
   }
@@ -41,17 +38,17 @@ public class MakeVarargParameterLastFix implements SyntheticIntentionAction {
   private final PsiParameter myParameter;
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.makeVarargParameterLastText(myParameter.getName());
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myParameter.isValid() && myParameter.getManager().isInProject(myParameter);
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     if (!FileModificationService.getInstance().preparePsiElementForWrite(myParameter)) return;
     myParameter.getParent().add(myParameter);
     myParameter.delete();

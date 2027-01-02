@@ -15,13 +15,13 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.impl.codeInsight.ExpectedTypeInfo;
 import com.intellij.java.impl.codeInsight.ExpectedTypesProvider;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.localize.LocalizeValue;
@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author ven
  */
-public abstract class CreateClassFromUsageBaseFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public abstract class CreateClassFromUsageBaseFix extends NamedQuickFix {
   protected static final Logger LOG = Logger.getInstance(
     CreateClassFromUsageBaseFix.class);
   protected CreateClassKind myKind;
@@ -103,7 +103,9 @@ public abstract class CreateClassFromUsageBaseFix extends BaseIntentionAction im
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    Project project = descriptor.getProject();
+    Editor editor = descriptor.getEditor();
     PsiJavaCodeReferenceElement element = getRefElement();
     if (element == null ||
       !element.getManager().isInProject(element) ||

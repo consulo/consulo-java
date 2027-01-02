@@ -17,21 +17,48 @@ package com.intellij.java.impl.ipp.trivialif;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiIfStatement;
 import com.intellij.java.language.psi.PsiJavaToken;
 import com.intellij.java.language.psi.PsiStatement;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SplitElseIfIntention", fileExtensions = "java", categories = {"Java", "Boolean"})
 public class SplitElseIfIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.SplitElseIfIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupBoolean()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.splitElseIfDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.splitElseIfBefore(),
+            JavaIntentionLocalize.splitElseIfAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.splitElseIfIntentionName();
     }
 

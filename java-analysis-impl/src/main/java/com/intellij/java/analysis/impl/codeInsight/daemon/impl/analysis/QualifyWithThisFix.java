@@ -19,19 +19,17 @@ import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiReferenceExpression;
 import com.intellij.java.language.psi.PsiThisExpression;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 /**
 * User: anna
 */
-class QualifyWithThisFix implements SyntheticIntentionAction {
+class QualifyWithThisFix implements LocalQuickFix {
   private final PsiClass myContainingClass;
   private final PsiElement myExpression;
 
@@ -41,17 +39,17 @@ class QualifyWithThisFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Qualify with " + myContainingClass.getName() + ".this");
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return true;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiThisExpression thisExpression =
       RefactoringChangeUtil.createThisExpression(PsiManager.getInstance(project), myContainingClass);
     ((PsiReferenceExpression)myExpression).setQualifierExpression(thisExpression);

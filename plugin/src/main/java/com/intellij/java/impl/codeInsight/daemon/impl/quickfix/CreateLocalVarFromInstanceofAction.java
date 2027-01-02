@@ -15,30 +15,35 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.codeEditor.ScrollType;
 import com.intellij.java.impl.refactoring.JavaRefactoringSettings;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.CaretModel;
 import consulo.codeEditor.Editor;
+import consulo.codeEditor.ScrollType;
 import consulo.codeEditor.action.EditorAction;
 import consulo.dataContext.DataManager;
 import consulo.document.util.TextRange;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.editor.template.*;
 import consulo.language.editor.template.event.TemplateEditingAdapter;
@@ -47,6 +52,7 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.ex.action.ActionManager;
@@ -63,39 +69,71 @@ import java.util.Set;
  * @author cdr
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.CreateLocalVarFromInstanceofAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class CreateLocalVarFromInstanceofAction extends BaseIntentionAction {
+public class CreateLocalVarFromInstanceofAction extends SingleFixIntentionTool {
     private static final Logger LOG = Logger.getInstance(CreateLocalVarFromInstanceofAction.class);
 
-    public CreateLocalVarFromInstanceofAction() {
-        setText(JavaQuickFixLocalize.createLocalFromInstanceofUsageFamily());
+    @Override
+    public String getId() {
+        return "java.CreateLocalVarFromInstanceofAction";
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.createLocalVarFromInstanceofDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.createLocalVarFromInstanceofBefore(),
+            JavaIntentionLocalize.createLocalVarFromInstanceofAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
+        return JavaQuickFixLocalize.createLocalFromInstanceofUsageFamily();
+    }
+
+    @Override
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         PsiInstanceOfExpression instanceOfExpression = getInstanceOfExpressionAtCaret(editor, file);
         if (instanceOfExpression == null) {
-            return false;
+            return null;
         }
         PsiTypeElement checkType = instanceOfExpression.getCheckType();
         if (checkType == null) {
-            return false;
+            return null;
         }
         PsiExpression operand = instanceOfExpression.getOperand();
         PsiType operandType = operand.getType();
         if (TypeConversionUtil.isPrimitiveAndNotNull(operandType)) {
-            return false;
+            return null;
         }
         PsiType type = checkType.getType();
         String castTo = type.getPresentableText();
-        setText(JavaQuickFixLocalize.createLocalFromInstanceofUsageText(castTo, operand.getText()));
-
         PsiStatement statement = PsiTreeUtil.getParentOfType(instanceOfExpression, PsiStatement.class);
         boolean insideIf = statement instanceof PsiIfStatement
             && PsiTreeUtil.isAncestor(((PsiIfStatement) statement).getCondition(), instanceOfExpression, false);
         boolean insideWhile = statement instanceof PsiWhileStatement
             && PsiTreeUtil.isAncestor(((PsiWhileStatement) statement).getCondition(), instanceOfExpression, false);
-        return (insideIf || insideWhile) && !isAlreadyCastedTo(type, instanceOfExpression, statement);
+        return (insideIf || insideWhile) && !isAlreadyCastedTo(type, instanceOfExpression, statement)
+            ? JavaQuickFixLocalize.createLocalFromInstanceofUsageText(castTo, operand.getText())
+            : null;
     }
 
     private static boolean isAlreadyCastedTo(PsiType type, PsiInstanceOfExpression instanceOfExpression, PsiStatement statement) {
@@ -233,7 +271,10 @@ public class CreateLocalVarFromInstanceofAction extends BaseIntentionAction {
     }
 
     @Override
-    public void invoke(final Project project, final Editor editor, final PsiFile file) {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

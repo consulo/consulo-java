@@ -16,24 +16,26 @@
 package com.intellij.java.impl.ipp.types;
 
 import com.intellij.java.analysis.impl.codeInspection.RedundantLambdaCodeBlockInspection;
+import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.refactoring.introduceField.ElementToWorkOn;
 import com.intellij.java.impl.refactoring.introduceVariable.IntroduceVariableHandler;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.MethodSignature;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.RedundantCastUtil;
-import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Application;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.component.util.text.UniqueNameGenerator;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
@@ -49,12 +51,35 @@ import java.util.Map;
 import java.util.function.Function;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceMethodRefWithLambdaIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class ReplaceMethodRefWithLambdaIntention extends Intention {
     private static final Logger LOG = Logger.getInstance(ReplaceMethodRefWithLambdaIntention.class);
 
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ReplaceMethodRefWithLambdaIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceMethodRefWithLambdaDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceMethodRefWithLambdaBefore(),
+            JavaIntentionLocalize.replaceMethodRefWithLambdaAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceMethodRefWithLambdaIntentionName();
     }
 

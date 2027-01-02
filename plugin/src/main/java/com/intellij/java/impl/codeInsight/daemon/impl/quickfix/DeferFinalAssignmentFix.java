@@ -28,11 +28,11 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DeferFinalAssignmentFix implements SyntheticIntentionAction {
+public class DeferFinalAssignmentFix implements LocalQuickFix {
   private static final Logger LOG = Logger.getInstance(DeferFinalAssignmentFix.class);
 
   private final PsiVariable variable;
@@ -57,12 +57,12 @@ public class DeferFinalAssignmentFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.deferFinalAssignmentWithTempText(variable.getName());
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     if (!FileModificationService.getInstance().prepareFileForWrite(variable.getContainingFile())) return;
 
     if (variable instanceof PsiField) {
@@ -196,7 +196,7 @@ public class DeferFinalAssignmentFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return
         variable != null
             && variable.isValid()

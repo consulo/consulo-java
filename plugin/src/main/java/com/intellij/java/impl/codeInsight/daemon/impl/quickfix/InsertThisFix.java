@@ -17,9 +17,7 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
-import consulo.codeEditor.Editor;
-import consulo.language.psi.PsiFile;
-import consulo.project.Project;
+import consulo.language.editor.inspection.ProblemDescriptor;
 
 import java.util.Arrays;
 
@@ -30,8 +28,8 @@ public class InsertThisFix extends InsertConstructorCallFix {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return super.isAvailable(project, editor, file) && hasConstructorToDelegate();
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        return super.isAvailable(descriptor) && hasConstructorToDelegate();
     }
 
     private boolean hasConstructorToDelegate() {

@@ -30,9 +30,10 @@ import consulo.language.editor.CodeInsightSettings;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.hint.HintManager;
 import consulo.language.editor.hint.QuestionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.PriorityAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HintAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -42,7 +43,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
-public abstract class StaticImportMemberFix<T extends PsiMember> implements SyntheticIntentionAction, HintAction, PriorityAction {
+public abstract class StaticImportMemberFix<T extends PsiMember> implements LocalQuickFix, HintAction, PriorityAction {
     private List<T> candidates;
 
     @Override
@@ -55,7 +56,7 @@ public abstract class StaticImportMemberFix<T extends PsiMember> implements Synt
     protected abstract String getMemberPresentableText(T t);
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         LocalizeValue text = getBaseText();
         if (candidates != null && candidates.size() == 1) {
             text = text.map(s -> s + " '" + getMemberPresentableText(candidates.get(0)) + "'");
@@ -67,7 +68,8 @@ public abstract class StaticImportMemberFix<T extends PsiMember> implements Synt
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         return PsiUtil.isLanguageLevel5OrHigher(file) && file instanceof PsiJavaFile && getElement() != null && getElement().isValid() && getQualifierExpression() == null && resolveRef() == null &&
             file.getManager().isInProject(file) && !(candidates == null ? candidates = getMembersToImport(false) : candidates).isEmpty();
     }
@@ -95,7 +97,9 @@ public abstract class StaticImportMemberFix<T extends PsiMember> implements Synt
     protected abstract PsiElement resolveRef();
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
@@ -144,7 +148,8 @@ public abstract class StaticImportMemberFix<T extends PsiMember> implements Synt
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiElement element = getElement();
         if (element == null || element.getContainingFile() != psiFile.getOriginalFile() || candidates == null || candidates.isEmpty()) {
             return IntentionPreviewInfo.EMPTY;

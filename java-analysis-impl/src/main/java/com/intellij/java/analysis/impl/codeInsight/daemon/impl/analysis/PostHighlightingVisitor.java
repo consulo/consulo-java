@@ -46,13 +46,13 @@ import consulo.language.editor.ImplicitUsageProvider;
 import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.highlight.HighlightingLevelManager;
 import consulo.language.editor.inspection.HighlightInfoTypeSeverityByKey;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.SuppressionUtil;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.inspection.scheme.InspectionProfile;
 import consulo.language.editor.inspection.scheme.InspectionProjectProfileManager;
 import consulo.language.editor.inspection.scheme.InspectionToolWrapper;
 import consulo.language.editor.intention.EmptyIntentionAction;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.rawHighlight.*;
 import consulo.language.editor.util.CollectHighlightsUtil;
 import consulo.language.file.FileViewProvider;
@@ -183,7 +183,7 @@ public class PostHighlightingVisitor {
         }
 
         if (myHasRedundantImports || myHasMissortedImports) {
-            IntentionAction fix = QuickFixFactory.getInstance().createOptimizeImportsFix(true);
+            LocalQuickFix fix = QuickFixFactory.getInstance().createOptimizeImportsFix(true);
             OptimizeImportRestarter.getInstance(myProject).scheduleOnDaemonFinish(myFile, fix);
         }
     }
@@ -283,7 +283,7 @@ public class PostHighlightingVisitor {
 
         if (!myRefCountHolder.isReferenced(variable)) {
             LocalizeValue message = JavaErrorLocalize.localVariableIsNeverUsed(identifier.getText());
-            IntentionAction fix = variable instanceof PsiResourceVariable
+            LocalQuickFix fix = variable instanceof PsiResourceVariable
                 ? QuickFixFactory.getInstance().createRenameToIgnoredFix(variable)
                 : QuickFixFactory.getInstance().createRemoveUnusedVariableFix(variable);
             return UnusedSymbolUtil.createUnusedSymbolInfo(identifier, message, myDeadCodeInfoType)

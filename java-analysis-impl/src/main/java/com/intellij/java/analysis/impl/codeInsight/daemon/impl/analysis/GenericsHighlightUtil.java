@@ -23,8 +23,8 @@ import com.intellij.java.language.impl.codeInsight.daemon.JavaErrorBundle;
 import com.intellij.java.language.impl.psi.impl.PsiClassImplUtil;
 import com.intellij.java.language.projectRoots.JavaSdkVersion;
 import com.intellij.java.language.projectRoots.JavaVersionService;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.search.PsiShortNamesCache;
 import com.intellij.java.language.psi.search.searches.SuperMethodsSearch;
 import com.intellij.java.language.psi.util.*;
@@ -34,7 +34,7 @@ import consulo.document.util.TextRange;
 import consulo.java.language.impl.localize.JavaErrorLocalize;
 import consulo.java.language.localize.JavaCompilationErrorLocalize;
 import consulo.language.content.FileIndexFacade;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.intention.QuickFixActionRegistrar;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoHolder;
@@ -949,7 +949,7 @@ public class GenericsHighlightUtil {
             HighlightInfo.Builder hlBuilder = HighlightInfo.newHighlightInfo(HighlightInfoType.ERROR)
                 .range(expression)
                 .descriptionAndTooltip(JavaCompilationErrorLocalize.foreachNotApplicable(JavaHighlightUtil.formatType(expression.getType())));
-            IntentionAction fix = QuickFixFactory.getInstance().createNotIterableForEachLoopFix(expression);
+            LocalQuickFix fix = QuickFixFactory.getInstance().createNotIterableForEachLoopFix(expression);
             if (fix != null) {
                 hlBuilder.registerFix(fix);
             }

@@ -15,15 +15,49 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.localize.LocalizeValue;
+import consulo.xml.language.XmlFileType;
+
+import java.util.List;
 
 /**
  * @author spleaner
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertRelativePathToAbsoluteIntentionAction", categories = {"Java", "Other"}, fileExtensions = "java")
 public class ConvertRelativePathToAbsoluteIntentionAction extends ConvertAbsolutePathToRelativeIntentionAction {
+  @Override
+  public String getId() {
+    return "java.ConvertRelativePathToAbsoluteIntentionAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.convertRelativePathToAbsoluteDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      XmlFileType.INSTANCE,
+      JavaIntentionLocalize.convertRelativePathToAbsoluteBefore(),
+      JavaIntentionLocalize.convertRelativePathToAbsoluteAfter()
+    ));
+  }
 
   @Override
   protected boolean isConvertToRelative() {

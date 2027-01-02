@@ -25,7 +25,7 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
-import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -64,7 +64,7 @@ public class SimplifyBooleanExpressionFix extends LocalQuickFixOnPsiElement {
     return super.isAvailable()
         && expression != null
         && expression.isValid()
-        && BaseIntentionAction.canModify(expression)
+        && IntentionContext.canModify(expression)
         && !PsiUtil.isAccessedForWriting(expression);
   }
 

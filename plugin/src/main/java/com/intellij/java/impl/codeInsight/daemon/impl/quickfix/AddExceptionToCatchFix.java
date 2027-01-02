@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.impl.codeInsight.generation.surroundWith.SurroundWithUtil;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
@@ -27,8 +28,7 @@ import consulo.document.util.TextRange;
 import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -45,7 +45,7 @@ import java.util.List;
 /**
  * @author mike
  */
-public class AddExceptionToCatchFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public class AddExceptionToCatchFix extends NamedQuickFix {
   private static final Logger LOG = Logger.getInstance(AddExceptionToCatchFix.class);
 
   public AddExceptionToCatchFix() {
@@ -53,7 +53,9 @@ public class AddExceptionToCatchFix extends BaseIntentionAction implements Synth
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     int offset = editor.getCaretModel().getOffset();
 
@@ -157,7 +159,9 @@ public class AddExceptionToCatchFix extends BaseIntentionAction implements Synth
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
+    PsiFile file = descriptor.getFile();
     if (!(file instanceof PsiJavaFile)) return false;
 
     int offset = editor.getCaretModel().getOffset();

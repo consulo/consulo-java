@@ -18,20 +18,24 @@ package com.intellij.java.impl.codeInsight;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.codeInsight.ExternalAnnotationsManager;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiUtilCore;
-import consulo.language.util.IncorrectOperationException;
 import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
 import consulo.module.Module;
@@ -39,6 +43,7 @@ import consulo.project.DumbService;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.VirtualFile;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,14 +51,47 @@ import java.util.Collections;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MakeExternalAnnotationExplicit", fileExtensions = "java", categories = {"Java", "Annotations"})
-public class MakeExternalAnnotationExplicit extends BaseIntentionAction {
-  public MakeExternalAnnotationExplicit() {
-    setText(LocalizeValue.localizeTODO("Make External Annotations Explicit"));
+public class MakeExternalAnnotationExplicit extends SingleFixIntentionTool {
+  @Override
+  public String getId() {
+    return "java.MakeExternalAnnotationExplicit";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupAnnotations()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.makeExternalAnnotationExplicitDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.makeExternalAnnotationExplicitBefore(),
+      JavaIntentionLocalize.makeExternalAnnotationExplicitAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return LocalizeValue.localizeTODO("Make External Annotations Explicit");
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiElement leaf = file.findElementAt(editor.getCaretModel().getOffset());
     PsiModifierListOwner owner = ExternalAnnotationsLineMarkerProvider.getAnnotationOwner(leaf);
     if (owner != null && owner.getLanguage().isKindOf(JavaLanguage.INSTANCE) && isWritable(owner) && ModuleUtilCore.findModuleForPsiElement(file) != null && PsiUtil.getLanguageLevel(file)
@@ -66,16 +104,18 @@ public class MakeExternalAnnotationExplicit extends BaseIntentionAction {
           String name = nameRef != null ? nameRef.getReferenceName() : annotation.getQualifiedName();
           return "@" + name + annotation.getParameterList().getText();
         }, " ");
-        setText(LocalizeValue.localizeTODO("Insert '" + annos + "'"));
-        return true;
+        return LocalizeValue.localizeTODO("Insert '" + annos + "'");
       }
     }
 
-    return false;
+    return null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiElement leaf = file.findElementAt(editor.getCaretModel().getOffset());
     PsiModifierListOwner owner = ExternalAnnotationsLineMarkerProvider.getAnnotationOwner(leaf);
     assert owner != null;

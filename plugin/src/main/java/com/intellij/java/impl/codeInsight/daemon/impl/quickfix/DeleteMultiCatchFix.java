@@ -20,22 +20,20 @@ import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.PsiJavaToken;
 import com.intellij.java.language.psi.PsiTypeElement;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 import java.util.List;
 
-public class DeleteMultiCatchFix implements SyntheticIntentionAction {
+public class DeleteMultiCatchFix implements LocalQuickFix {
   private final PsiTypeElement myTypeElement;
 
   public DeleteMultiCatchFix(PsiTypeElement typeElement) {
@@ -43,17 +41,18 @@ public class DeleteMultiCatchFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.deleteCatchText(JavaHighlightUtil.formatType(myTypeElement.getType()));
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    Project project = descriptor.getProject();
     return myTypeElement.isValid() && PsiManager.getInstance(project).isInProject(myTypeElement.getContainingFile());
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     if (!FileModificationService.getInstance().prepareFileForWrite(myTypeElement.getContainingFile())) return;
 
     PsiElement parentType = myTypeElement.getParent();

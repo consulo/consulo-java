@@ -1,17 +1,15 @@
 // Copyright 2000-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
@@ -19,7 +17,7 @@ import consulo.util.lang.ObjectUtil;
 
 import java.util.Objects;
 
-public class WrapSwitchRuleStatementsIntoBlockFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public class WrapSwitchRuleStatementsIntoBlockFix extends NamedQuickFix {
   private final PsiSwitchLabeledRuleStatement myRuleStatement;
 
   public WrapSwitchRuleStatementsIntoBlockFix(PsiSwitchLabeledRuleStatement ruleStatement) {
@@ -27,7 +25,8 @@ public class WrapSwitchRuleStatementsIntoBlockFix extends BaseIntentionAction im
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!(file instanceof PsiJavaFile)) {
       return false;
     }
@@ -47,7 +46,7 @@ public class WrapSwitchRuleStatementsIntoBlockFix extends BaseIntentionAction im
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     if (!myRuleStatement.isValid()) {
       return;
     }

@@ -19,17 +19,43 @@ import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.ipp.psiutils.ImportUtils;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceAssertEqualsWithAssertLiteralIntention", fileExtensions = "java", categories = {"Java", "JUnit"})
 public class ReplaceAssertEqualsWithAssertLiteralIntention extends MutablyNamedIntention {
+    @Override
+    public String getId() {
+        return "java.ReplaceAssertEqualsWithAssertLiteralIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupJunit()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceAssertEqualsWithAssertLiteralDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceAssertEqualsWithAssertLiteralBefore(),
+            JavaIntentionLocalize.replaceAssertEqualsWithAssertLiteralAfter()
+        ));
+    }
 
     @Override
     protected LocalizeValue getTextForElement(PsiElement element) {
@@ -49,7 +75,7 @@ public class ReplaceAssertEqualsWithAssertLiteralIntention extends MutablyNamedI
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceAssertEqualsWithAssertLiteralIntentionFamilyName();
     }
 

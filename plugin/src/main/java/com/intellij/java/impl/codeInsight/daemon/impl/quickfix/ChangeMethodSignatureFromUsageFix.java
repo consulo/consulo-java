@@ -32,7 +32,8 @@ import consulo.ide.localize.IdeLocalize;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.java.impl.codeInsight.JavaTargetElementUtilEx;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
@@ -55,7 +56,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionAction {
+public class ChangeMethodSignatureFromUsageFix implements LocalQuickFix {
     private static class ParameterTypes {
         @Nullable
         private final PsiType[] myParamTypes;
@@ -132,7 +133,7 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         LocalizeValue shortText = myShortName;
         if (shortText.isNotEmpty()) {
             return shortText;
@@ -179,7 +180,7 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (!myTargetMethod.isValid() || myTargetMethod.getContainingClass() == null) {
             return false;
         }
@@ -220,7 +221,9 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
@@ -615,7 +618,8 @@ public class ChangeMethodSignatureFromUsageFix implements SyntheticIntentionActi
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         if (!(myTargetMethod.getContainingFile() instanceof PsiJavaFile targetFile) || myTargetMethod instanceof SyntheticElement) {
             return IntentionPreviewInfo.EMPTY;
         }

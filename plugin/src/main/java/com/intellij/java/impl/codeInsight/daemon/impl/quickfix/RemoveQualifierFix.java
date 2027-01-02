@@ -15,27 +15,24 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.annotation.access.RequiredReadAction;
-import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.localize.LocalizeValue;
-
-import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.FileModifier;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.project.Project;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiExpression;
+import com.intellij.java.language.psi.PsiReferenceExpression;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import com.intellij.java.language.psi.PsiReferenceExpression;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
 
 /**
  * @author cdr
  */
-public class RemoveQualifierFix implements SyntheticIntentionAction {
+public class RemoveQualifierFix implements LocalQuickFix {
   private final PsiExpression myQualifier;
   private final PsiReferenceExpression myExpression;
   private final PsiClass myResolved;
@@ -47,12 +44,12 @@ public class RemoveQualifierFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.removeQualifierActionText();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return
       myQualifier != null
       && myQualifier.isValid()
@@ -65,7 +62,8 @@ public class RemoveQualifierFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     myQualifier.delete();
     myExpression.bindToElement(myResolved);

@@ -27,7 +27,7 @@ import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AddMethodFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class AddMethodFix extends EditorQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance(AddMethodFix.class);
 
     @SafeFieldForPreview

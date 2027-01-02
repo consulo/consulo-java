@@ -20,21 +20,19 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
@@ -42,7 +40,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 
-public class SurroundWithArrayFix extends PsiElementBaseIntentionAction implements SyntheticIntentionAction {
+public class SurroundWithArrayFix extends NamedQuickFix {
     private final PsiCall myMethodCall;
     @Nullable
     private final PsiExpression myExpression;
@@ -53,12 +51,13 @@ public class SurroundWithArrayFix extends PsiElementBaseIntentionAction implemen
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Surround with array initialization");
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        PsiElement element = descriptor.getFile().findElementAt(descriptor.getOffset());
         return getExpression(element) != null;
     }
 
@@ -120,7 +119,8 @@ public class SurroundWithArrayFix extends PsiElementBaseIntentionAction implemen
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiElement element = descriptor.getFile().findElementAt(descriptor.getOffset());
         if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) {
             return;
         }

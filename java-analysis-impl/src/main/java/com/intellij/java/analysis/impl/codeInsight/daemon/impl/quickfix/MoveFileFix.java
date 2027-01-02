@@ -15,10 +15,9 @@
  */
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
-import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
@@ -26,7 +25,7 @@ import consulo.virtualFileSystem.VirtualFile;
 
 import java.io.IOException;
 
-public class MoveFileFix implements SyntheticIntentionAction {
+public class MoveFileFix implements LocalQuickFix {
   private final VirtualFile myFile;
   private final VirtualFile myTarget;
   private final LocalizeValue myMessage;
@@ -38,17 +37,17 @@ public class MoveFileFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return myMessage;
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return true;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     if (myFile.isValid() && myTarget.isValid()) {
       try {
         myFile.move(this, myTarget);
@@ -59,7 +58,7 @@ public class MoveFileFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
     return IntentionPreviewInfo.moveToDirectory(myFile, myTarget);
   }
 

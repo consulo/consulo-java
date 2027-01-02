@@ -17,13 +17,14 @@ package com.intellij.java.impl.codeInsight.intention.impl.config;
 
 import com.intellij.java.analysis.codeInsight.intention.QuickFixFactory;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.IncreaseLanguageLevelFix;
-import com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix.WrapLongWithMathToIntExactFix;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix.*;
+import com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix.WrapLongWithMathToIntExactFix;
 import com.intellij.java.analysis.impl.codeInsight.quickfix.SetupJDKFix;
 import com.intellij.java.analysis.impl.codeInspection.deadCode.UnusedDeclarationInspectionBase;
 import com.intellij.java.analysis.impl.codeInspection.ex.EntryPointsManagerBase;
 import com.intellij.java.analysis.impl.codeInspection.unusedSymbol.UnusedSymbolLocalInspectionBase;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.*;
+import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.ConvertToStringLiteralFix;
 import com.intellij.java.impl.codeInsight.daemon.quickFix.CreateClassOrPackageFix;
 import com.intellij.java.impl.codeInsight.daemon.quickFix.CreateFieldOrPropertyFix;
 import com.intellij.java.impl.codeInsight.intention.impl.ReplaceAssignmentWithComparisonFix;
@@ -37,10 +38,8 @@ import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PropertyMemberType;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ServiceImpl;
-import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
-import consulo.language.editor.refactoring.rename.RenameElementFix;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.AutoImportHelper;
@@ -56,9 +55,9 @@ import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.rawHighlight.HighlightDisplayKey;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoType;
+import consulo.language.editor.refactoring.rename.RenameElementFix;
 import consulo.language.psi.*;
 import consulo.language.util.AttachmentFactoryUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.module.Module;
@@ -68,8 +67,8 @@ import consulo.undoRedo.ProjectUndoManager;
 import consulo.undoRedo.UndoManager;
 import consulo.undoRedo.util.UndoUtil;
 import consulo.util.lang.Comparing;
-import org.jspecify.annotations.Nullable;
 import jakarta.inject.Singleton;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -127,7 +126,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
 
         @Override
         @RequiredReadAction
-        public LocalQuickFixAndIntentionActionOnPsiElement create() {
+        public LocalQuickFix create() {
             if (myModifier == null) {
                 throw new IllegalStateException("Should have called add/remove/toggle() to specify modifier");
             }
@@ -154,7 +153,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createMethodReturnFix(
+    public LocalQuickFix createMethodReturnFix(
         PsiMethod method,
         PsiType toReturn,
         boolean fixWholeHierarchy
@@ -163,12 +162,12 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createAddMethodFix(PsiMethod method, PsiClass toClass) {
+    public LocalQuickFix createAddMethodFix(PsiMethod method, PsiClass toClass) {
         return new AddMethodFix(method, toClass);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createAddMethodFix(
+    public LocalQuickFix createAddMethodFix(
         String methodText,
         PsiClass toClass,
         String... exceptions
@@ -177,17 +176,17 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createImplementMethodsFix(PsiClass aClass) {
+    public LocalQuickFix createImplementMethodsFix(PsiClass aClass) {
         return new ImplementMethodsFix(aClass);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createImplementMethodsFix(PsiElement psiElement) {
+    public LocalQuickFix createImplementMethodsFix(PsiElement psiElement) {
         return new ImplementMethodsFix(psiElement);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createAssignmentToComparisonFix(PsiAssignmentExpression expr) {
+    public LocalQuickFix createAssignmentToComparisonFix(PsiAssignmentExpression expr) {
         return new ReplaceAssignmentWithComparisonFix(expr);
     }
 
@@ -202,18 +201,18 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createAddDefaultConstructorFix(PsiClass aClass) {
+    public LocalQuickFix createAddDefaultConstructorFix(PsiClass aClass) {
         return new AddDefaultConstructorFix(aClass);
     }
 
     @Override
     @RequiredReadAction
-    public LocalQuickFixAndIntentionActionOnPsiElement createAddConstructorFix(PsiClass aClass, String modifier) {
+    public LocalQuickFix createAddConstructorFix(PsiClass aClass, String modifier) {
         return aClass.getName() != null ? new AddDefaultConstructorFix(aClass, modifier) : null;
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createMethodParameterTypeFix(
+    public LocalQuickFix createMethodParameterTypeFix(
         PsiMethod method,
         int index,
         PsiType newType,
@@ -223,17 +222,17 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createMakeClassInterfaceFix(PsiClass aClass) {
+    public LocalQuickFix createMakeClassInterfaceFix(PsiClass aClass) {
         return new MakeClassInterfaceFix(aClass, true);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createMakeClassInterfaceFix(PsiClass aClass, boolean makeInterface) {
+    public LocalQuickFix createMakeClassInterfaceFix(PsiClass aClass, boolean makeInterface) {
         return new MakeClassInterfaceFix(aClass, makeInterface);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createExtendsListFix(
+    public LocalQuickFix createExtendsListFix(
         PsiClass aClass,
         PsiClassType typeToExtendFrom,
         boolean toAdd
@@ -242,18 +241,18 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createRemoveUnusedParameterFix(PsiParameter parameter) {
+    public LocalQuickFix createRemoveUnusedParameterFix(PsiParameter parameter) {
         return new RemoveUnusedParameterFix(parameter);
     }
 
     @Override
-    public IntentionAction createRemoveUnusedVariableFix(PsiVariable variable) {
+    public LocalQuickFix createRemoveUnusedVariableFix(PsiVariable variable) {
         return new RemoveUnusedVariableFix(variable);
     }
 
     @Override
     @Nullable
-    public IntentionAction createCreateClassOrPackageFix(
+    public LocalQuickFix createCreateClassOrPackageFix(
         PsiElement context,
         String qualifiedName,
         boolean createClass,
@@ -264,7 +263,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
 
     @Override
     @Nullable
-    public IntentionAction createCreateClassOrInterfaceFix(
+    public LocalQuickFix createCreateClassOrInterfaceFix(
         PsiElement context,
         String qualifiedName,
         boolean createClass,
@@ -274,7 +273,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createCreateFieldOrPropertyFix(
+    public LocalQuickFix createCreateFieldOrPropertyFix(
         PsiClass aClass,
         String name,
         PsiType type,
@@ -285,37 +284,37 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createSetupJDKFix() {
+    public LocalQuickFix createSetupJDKFix() {
         return SetupJDKFix.getInstance();
     }
 
     @Override
-    public IntentionAction createAddExceptionToCatchFix() {
+    public LocalQuickFix createAddExceptionToCatchFix() {
         return new AddExceptionToCatchFix();
     }
 
     @Override
-    public IntentionAction createAddExceptionToThrowsFix(PsiElement element) {
+    public LocalQuickFix createAddExceptionToThrowsFix(PsiElement element) {
         return new AddExceptionToThrowsFix(element);
     }
 
     @Override
-    public IntentionAction createAddExceptionFromFieldInitializerToConstructorThrowsFix(PsiElement element) {
+    public LocalQuickFix createAddExceptionFromFieldInitializerToConstructorThrowsFix(PsiElement element) {
         return new AddExceptionFromFieldInitializerToConstructorThrowsFix(element);
     }
 
     @Override
-    public IntentionAction createSurroundWithTryCatchFix(PsiElement element) {
+    public LocalQuickFix createSurroundWithTryCatchFix(PsiElement element) {
         return new SurroundWithTryCatchFix(element);
     }
 
     @Override
-    public IntentionAction createGeneralizeCatchFix(PsiElement element, PsiClassType type) {
+    public LocalQuickFix createGeneralizeCatchFix(PsiElement element, PsiClassType type) {
         return new GeneralizeCatchFix(element, type);
     }
 
     @Override
-    public IntentionAction createChangeToAppendFix(
+    public LocalQuickFix createChangeToAppendFix(
         IElementType sign,
         PsiType type,
         PsiAssignmentExpression assignment
@@ -324,72 +323,72 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createAddTypeCastFix(PsiType type, PsiExpression expression) {
+    public LocalQuickFix createAddTypeCastFix(PsiType type, PsiExpression expression) {
         return new AddTypeCastFix(type, expression);
     }
 
     @Override
-    public IntentionAction createWrapExpressionFix(PsiType type, PsiExpression expression) {
+    public LocalQuickFix createWrapExpressionFix(PsiType type, PsiExpression expression) {
         return new WrapExpressionFix(type, expression);
     }
 
     @Override
-    public IntentionAction createReuseVariableDeclarationFix(PsiLocalVariable variable) {
+    public LocalQuickFix createReuseVariableDeclarationFix(PsiLocalVariable variable) {
         return new ReuseVariableDeclarationFix(variable);
     }
 
     @Override
-    public IntentionAction createConvertToStringLiteralAction() {
-        return new ConvertToStringLiteralAction();
+    public LocalQuickFix createConvertToStringLiteralAction() {
+        return new ConvertToStringLiteralFix();
     }
 
     @Override
-    public IntentionAction createDeleteCatchFix(PsiParameter parameter) {
+    public LocalQuickFix createDeleteCatchFix(PsiParameter parameter) {
         return new DeleteCatchFix(parameter);
     }
 
     @Override
-    public IntentionAction createDeleteMultiCatchFix(PsiTypeElement element) {
+    public LocalQuickFix createDeleteMultiCatchFix(PsiTypeElement element) {
         return new DeleteMultiCatchFix(element);
     }
 
     @Override
-    public IntentionAction createConvertSwitchToIfIntention(PsiSwitchStatement statement) {
+    public LocalQuickFix createConvertSwitchToIfIntention(PsiSwitchStatement statement) {
         return new ConvertSwitchToIfIntention(statement);
     }
 
     @Override
-    public IntentionAction createNegationBroadScopeFix(PsiPrefixExpression expr) {
+    public LocalQuickFix createNegationBroadScopeFix(PsiPrefixExpression expr) {
         return new NegationBroadScopeFix(expr);
     }
 
     @Override
-    public IntentionAction createCreateFieldFromUsageFix(PsiReferenceExpression place) {
+    public LocalQuickFix createCreateFieldFromUsageFix(PsiReferenceExpression place) {
         return new CreateFieldFromUsageFix(place);
     }
 
     @Override
-    public IntentionAction createReplaceWithListAccessFix(PsiArrayAccessExpression expression) {
+    public LocalQuickFix createReplaceWithListAccessFix(PsiArrayAccessExpression expression) {
         return new ReplaceWithListAccessFix(expression);
     }
 
     @Override
-    public IntentionAction createAddNewArrayExpressionFix(PsiArrayInitializerExpression expression) {
+    public LocalQuickFix createAddNewArrayExpressionFix(PsiArrayInitializerExpression expression) {
         return new AddNewArrayExpressionFix(expression);
     }
 
     @Override
-    public IntentionAction createMoveCatchUpFix(PsiCatchSection section, PsiCatchSection section1) {
+    public LocalQuickFix createMoveCatchUpFix(PsiCatchSection section, PsiCatchSection section1) {
         return new MoveCatchUpFix(section, section1);
     }
 
     @Override
-    public IntentionAction createRenameWrongRefFix(PsiReferenceExpression ref) {
+    public LocalQuickFix createRenameWrongRefFix(PsiReferenceExpression ref) {
         return new RenameWrongRefFix(ref);
     }
 
     @Override
-    public IntentionAction createRemoveQualifierFix(
+    public LocalQuickFix createRemoveQualifierFix(
         PsiExpression qualifier,
         PsiReferenceExpression expression,
         PsiClass resolved
@@ -398,32 +397,32 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createRemoveParameterListFix(PsiMethod parent) {
+    public LocalQuickFix createRemoveParameterListFix(PsiMethod parent) {
         return new RemoveParameterListFix(parent);
     }
 
     @Override
-    public IntentionAction createShowModulePropertiesFix(PsiElement element) {
+    public LocalQuickFix createShowModulePropertiesFix(PsiElement element) {
         return new ShowModulePropertiesFix(element);
     }
 
     @Override
-    public IntentionAction createShowModulePropertiesFix(Module module) {
+    public LocalQuickFix createShowModulePropertiesFix(Module module) {
         return new ShowModulePropertiesFix(module);
     }
 
     @Override
-    public IntentionAction createIncreaseLanguageLevelFix(LanguageLevel level) {
+    public LocalQuickFix createIncreaseLanguageLevelFix(LanguageLevel level) {
         return new IncreaseLanguageLevelFix(level);
     }
 
     @Override
-    public IntentionAction createChangeParameterClassFix(PsiClass aClass, PsiClassType type) {
+    public LocalQuickFix createChangeParameterClassFix(PsiClass aClass, PsiClassType type) {
         return new ChangeParameterClassFix(aClass, type);
     }
 
     @Override
-    public IntentionAction createReplaceInaccessibleFieldWithGetterSetterFix(
+    public LocalQuickFix createReplaceInaccessibleFieldWithGetterSetterFix(
         PsiElement element,
         PsiMethod getter,
         boolean isSetter
@@ -432,82 +431,82 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createSurroundWithArrayFix(@Nullable PsiCall methodCall, @Nullable PsiExpression expression) {
+    public LocalQuickFix createSurroundWithArrayFix(@Nullable PsiCall methodCall, @Nullable PsiExpression expression) {
         return new SurroundWithArrayFix(methodCall, expression);
     }
 
     @Override
-    public IntentionAction createImplementAbstractClassMethodsFix(PsiElement elementToHighlight) {
+    public LocalQuickFix createImplementAbstractClassMethodsFix(PsiElement elementToHighlight) {
         return new ImplementAbstractClassMethodsFix(elementToHighlight);
     }
 
     @Override
-    public IntentionAction createMoveClassToSeparateFileFix(PsiClass aClass) {
+    public LocalQuickFix createMoveClassToSeparateFileFix(PsiClass aClass) {
         return new MoveClassToSeparateFileFix(aClass);
     }
 
     @Override
-    public IntentionAction createRenameFileFix(String newName) {
+    public LocalQuickFix createRenameFileFix(String newName) {
         return new RenameFileFix(newName);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createRenameElementFix(PsiNamedElement element) {
+    public LocalQuickFix createRenameElementFix(PsiNamedElement element) {
         return new RenameElementFix(element);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createRenameElementFix(PsiNamedElement element, String newName) {
+    public LocalQuickFix createRenameElementFix(PsiNamedElement element, String newName) {
         return new RenameElementFix(element, newName);
     }
 
     @Override
-    public IntentionAction createChangeExtendsToImplementsFix(PsiClass aClass, PsiClassType classToExtendFrom) {
+    public LocalQuickFix createChangeExtendsToImplementsFix(PsiClass aClass, PsiClassType classToExtendFrom) {
         return new ChangeExtendsToImplementsFix(aClass, classToExtendFrom);
     }
 
     @Override
-    public IntentionAction createCreateConstructorMatchingSuperFix(PsiClass aClass) {
+    public LocalQuickFix createCreateConstructorMatchingSuperFix(PsiClass aClass) {
         return new CreateConstructorMatchingSuperFix(aClass);
     }
 
     @Override
-    public IntentionAction createRemoveNewQualifierFix(PsiNewExpression expression, PsiClass aClass) {
+    public LocalQuickFix createRemoveNewQualifierFix(PsiNewExpression expression, PsiClass aClass) {
         return new RemoveNewQualifierFix(expression, aClass);
     }
 
     @Override
-    public IntentionAction createSuperMethodReturnFix(PsiMethod superMethod, PsiType superMethodType) {
+    public LocalQuickFix createSuperMethodReturnFix(PsiMethod superMethod, PsiType superMethodType) {
         return new SuperMethodReturnFix(superMethod, superMethodType);
     }
 
     @Override
-    public IntentionAction createInsertNewFix(PsiMethodCallExpression call, PsiClass aClass) {
+    public LocalQuickFix createInsertNewFix(PsiMethodCallExpression call, PsiClass aClass) {
         return new InsertNewFix(call, aClass);
     }
 
     @Override
-    public IntentionAction createAddMethodBodyFix(PsiMethod method) {
+    public LocalQuickFix createAddMethodBodyFix(PsiMethod method) {
         return new AddMethodBodyFix(method);
     }
 
     @Override
-    public IntentionAction createDeleteMethodBodyFix(PsiMethod method) {
+    public LocalQuickFix createDeleteMethodBodyFix(PsiMethod method) {
         return new DeleteMethodBodyFix(method);
     }
 
     @Override
-    public IntentionAction createInsertSuperFix(PsiMethod constructor) {
+    public LocalQuickFix createInsertSuperFix(PsiMethod constructor) {
         return new InsertSuperFix(constructor);
     }
 
     @Override
-    public IntentionAction createInsertThisFix(PsiMethod constructor) {
+    public LocalQuickFix createInsertThisFix(PsiMethod constructor) {
         return new InsertThisFix(constructor);
     }
 
     @Override
-    public IntentionAction createChangeMethodSignatureFromUsageFix(
+    public LocalQuickFix createChangeMethodSignatureFromUsageFix(
         PsiMethod targetMethod,
         PsiExpression[] expressions,
         PsiSubstitutor substitutor,
@@ -526,7 +525,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createChangeMethodSignatureFromUsageReverseOrderFix(
+    public LocalQuickFix createChangeMethodSignatureFromUsageReverseOrderFix(
         PsiMethod targetMethod,
         PsiExpression[] expressions,
         PsiSubstitutor substitutor,
@@ -545,97 +544,97 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createCreateMethodFromUsageFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createCreateMethodFromUsageFix(PsiMethodCallExpression call) {
         return new CreateMethodFromUsageFix(call);
     }
 
     @Override
-    public IntentionAction createCreateMethodFromUsageFix(PsiMethodReferenceExpression methodReferenceExpression) {
+    public LocalQuickFix createCreateMethodFromUsageFix(PsiMethodReferenceExpression methodReferenceExpression) {
         return new CreateMethodFromMethodReferenceFix(methodReferenceExpression);
     }
 
     @Override
-    public IntentionAction createCreateAbstractMethodFromUsageFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createCreateAbstractMethodFromUsageFix(PsiMethodCallExpression call) {
         return new CreateAbstractMethodFromUsageFix(call);
     }
 
     @Override
-    public IntentionAction createCreatePropertyFromUsageFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createCreatePropertyFromUsageFix(PsiMethodCallExpression call) {
         return new CreatePropertyFromUsageFix(call);
     }
 
     @Override
-    public IntentionAction createCreateConstructorFromSuperFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createCreateConstructorFromSuperFix(PsiMethodCallExpression call) {
         return new CreateConstructorFromSuperFix(call);
     }
 
     @Override
-    public IntentionAction createCreateConstructorFromThisFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createCreateConstructorFromThisFix(PsiMethodCallExpression call) {
         return new CreateConstructorFromThisFix(call);
     }
 
     @Override
-    public IntentionAction createCreateGetterSetterPropertyFromUsageFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createCreateGetterSetterPropertyFromUsageFix(PsiMethodCallExpression call) {
         return new CreateGetterSetterPropertyFromUsageFix(call);
     }
 
     @Override
-    public IntentionAction createStaticImportMethodFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createStaticImportMethodFix(PsiMethodCallExpression call) {
         return new StaticImportMethodFix(call);
     }
 
     @Override
-    public IntentionAction createReplaceAddAllArrayToCollectionFix(PsiMethodCallExpression call) {
+    public LocalQuickFix createReplaceAddAllArrayToCollectionFix(PsiMethodCallExpression call) {
         return new ReplaceAddAllArrayToCollectionFix(call);
     }
 
     @Override
-    public IntentionAction createCreateConstructorFromCallFix(PsiConstructorCall call) {
+    public LocalQuickFix createCreateConstructorFromCallFix(PsiConstructorCall call) {
         return new CreateConstructorFromCallFix(call);
     }
 
     @Override
-    public List<IntentionAction> getVariableTypeFromCallFixes(PsiMethodCallExpression call, PsiExpressionList list) {
+    public List<LocalQuickFix> getVariableTypeFromCallFixes(PsiMethodCallExpression call, PsiExpressionList list) {
         return VariableTypeFromCallFix.getQuickFixActions(call, list);
     }
 
     @Override
-    public IntentionAction createAddReturnFix(PsiMethod method) {
+    public LocalQuickFix createAddReturnFix(PsiMethod method) {
         return new AddReturnFix(method);
     }
 
     @Override
-    public IntentionAction createAddVariableInitializerFix(PsiVariable variable) {
+    public LocalQuickFix createAddVariableInitializerFix(PsiVariable variable) {
         return new AddVariableInitializerFix(variable);
     }
 
     @Override
-    public IntentionAction createDeferFinalAssignmentFix(PsiVariable variable, PsiReferenceExpression expression) {
+    public LocalQuickFix createDeferFinalAssignmentFix(PsiVariable variable, PsiReferenceExpression expression) {
         return new DeferFinalAssignmentFix(variable, expression);
     }
 
     @Override
-    public IntentionAction createVariableAccessFromInnerClassFix(PsiVariable variable, PsiElement scope) {
+    public LocalQuickFix createVariableAccessFromInnerClassFix(PsiVariable variable, PsiElement scope) {
         return new VariableAccessFromInnerClassFix(variable, scope);
     }
 
     @Override
-    public IntentionAction createCreateConstructorParameterFromFieldFix(PsiField field) {
+    public LocalQuickFix createCreateConstructorParameterFromFieldFix(PsiField field) {
         return new CreateConstructorParameterFromFieldFix(field);
     }
 
     @Override
-    public IntentionAction createInitializeFinalFieldInConstructorFix(PsiField field) {
+    public LocalQuickFix createInitializeFinalFieldInConstructorFix(PsiField field) {
         return new InitializeFinalFieldInConstructorFix(field);
     }
 
     @Override
-    public IntentionAction createRemoveTypeArgumentsFix(PsiElement variable) {
+    public LocalQuickFix createRemoveTypeArgumentsFix(PsiElement variable) {
         return new RemoveTypeArgumentsFix(variable);
     }
 
     @Override
-    public IntentionAction createChangeClassSignatureFromUsageFix(
+    public LocalQuickFix createChangeClassSignatureFromUsageFix(
         PsiClass owner,
         PsiReferenceParameterList parameterList
     ) {
@@ -643,7 +642,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createReplacePrimitiveWithBoxedTypeAction(
+    public LocalQuickFix createReplacePrimitiveWithBoxedTypeAction(
         PsiTypeElement element,
         String typeName,
         String boxedTypeName
@@ -652,12 +651,12 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createMakeVarargParameterLastFix(PsiParameter parameter) {
+    public LocalQuickFix createMakeVarargParameterLastFix(PsiParameter parameter) {
         return new MakeVarargParameterLastFix(parameter);
     }
 
     @Override
-    public IntentionAction createMoveBoundClassToFrontFix(PsiClass aClass, PsiClassType type) {
+    public LocalQuickFix createMoveBoundClassToFrontFix(PsiClass aClass, PsiClassType type) {
         return new MoveBoundClassToFrontFix(aClass, type);
     }
 
@@ -667,35 +666,35 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createCreateAnnotationMethodFromUsageFix(PsiNameValuePair pair) {
+    public LocalQuickFix createCreateAnnotationMethodFromUsageFix(PsiNameValuePair pair) {
         return new CreateAnnotationMethodFromUsageFix(pair);
     }
 
     @Override
-    public IntentionAction createOptimizeImportsFix(final boolean onTheFly) {
+    public LocalQuickFix createOptimizeImportsFix(final boolean onTheFly) {
         final OptimizeImportsFix fix = new OptimizeImportsFix();
 
-        return new SyntheticIntentionAction() {
+        return new LocalQuickFix() {
             @Override
-            public LocalizeValue getText() {
-                return fix.getText();
+            public LocalizeValue getName() {
+                return fix.getName();
             }
 
             @Override
             @RequiredReadAction
-            public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-                return (!onTheFly || timeToOptimizeImports(file)) && fix.isAvailable(project, editor, file);
+            public boolean isAvailable(ProblemDescriptor descriptor) {
+                return (!onTheFly || timeToOptimizeImports(descriptor.getFile())) && fix.isAvailable(descriptor);
             }
 
             @Override
-            public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-                invokeOnTheFlyImportOptimizer(() -> fix.invoke(project, editor, file), file);
+            public void applyFix(Project project, ProblemDescriptor descriptor) {
+                invokeOnTheFlyImportOptimizer(() -> fix.applyFix(project, descriptor), descriptor.getFile());
             }
 
             @Override
             @RequiredReadAction
-            public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
-                return fix.generatePreview(project, editor, psiFile);
+            public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+                return fix.generatePreview(project, previewDescriptor);
             }
 
             @Override
@@ -712,7 +711,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
         UnusedDeclarationInspectionBase unusedParametersInspection =
             (UnusedDeclarationInspectionBase)profile.getUnwrappedTool(UnusedSymbolLocalInspectionBase.SHORT_NAME, parameter);
         LOG.assertTrue(parameter.getApplication().isUnitTestMode() || unusedParametersInspection != null);
-        List<IntentionAction> options = new ArrayList<>();
+        List<LocalQuickFix> options = new ArrayList<>();
         HighlightDisplayKey myUnusedSymbolKey = HighlightDisplayKey.find(UnusedSymbolLocalInspectionBase.SHORT_NAME);
         options.addAll(IntentionManager.getInstance().getStandardIntentionOptions(myUnusedSymbolKey, parameter));
         if (unusedParametersInspection != null) {
@@ -729,7 +728,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createAddToDependencyInjectionAnnotationsFix(
+    public LocalQuickFix createAddToDependencyInjectionAnnotationsFix(
         Project project,
         String qualifiedName,
         String element
@@ -744,37 +743,37 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createAddToImplicitlyWrittenFieldsFix(Project project, String qualifiedName) {
+    public LocalQuickFix createAddToImplicitlyWrittenFieldsFix(Project project, String qualifiedName) {
         EntryPointsManagerBase entryPointsManagerBase = EntryPointsManagerBase.getInstance(project);
         return entryPointsManagerBase.new AddImplicitlyWriteAnnotation(qualifiedName);
     }
 
     @Override
-    public IntentionAction createCreateGetterOrSetterFix(boolean createGetter, boolean createSetter, PsiField field) {
+    public LocalQuickFix createCreateGetterOrSetterFix(boolean createGetter, boolean createSetter, PsiField field) {
         return new CreateGetterOrSetterFix(createGetter, createSetter, field);
     }
 
     @Override
-    public IntentionAction createRenameToIgnoredFix(PsiNamedElement namedElement) {
+    public LocalQuickFix createRenameToIgnoredFix(PsiNamedElement namedElement) {
         return new RenameToIgnoredFix(namedElement);
     }
 
     @Override
-    public IntentionAction createEnableOptimizeImportsOnTheFlyFix() {
+    public LocalQuickFix createEnableOptimizeImportsOnTheFlyFix() {
         return new EnableOptimizeImportsOnTheFlyFix();
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createDeleteFix(PsiElement element) {
+    public LocalQuickFix createDeleteFix(PsiElement element) {
         return new DeleteElementFix(element);
     }
 
-    public LocalQuickFixAndIntentionActionOnPsiElement createDeleteFix(PsiElement element, LocalizeValue text) {
+    public LocalQuickFix createDeleteFix(PsiElement element, LocalizeValue text) {
         return new DeleteElementFix(element, text);
     }
 
     @Override
-    public IntentionAction createSafeDeleteFix(PsiElement element) {
+    public LocalQuickFix createSafeDeleteFix(PsiElement element) {
         return new SafeDeleteFix(element);
     }
 
@@ -819,7 +818,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createAddMissingRequiredAnnotationParametersFix(
+    public LocalQuickFix createAddMissingRequiredAnnotationParametersFix(
         PsiAnnotation annotation,
         PsiMethod[] annotationMethods,
         Collection<String> missedElements
@@ -828,7 +827,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createSurroundWithQuotesAnnotationParameterValueFix(
+    public LocalQuickFix createSurroundWithQuotesAnnotationParameterValueFix(
         PsiAnnotationMemberValue value,
         PsiType expectedType
     ) {
@@ -836,23 +835,23 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction addMethodQualifierFix(PsiMethodCallExpression methodCall) {
+    public LocalQuickFix addMethodQualifierFix(PsiMethodCallExpression methodCall) {
         return new AddMethodQualifierFix(methodCall);
     }
 
     @Override
-    public IntentionAction createWrapWithAdapterFix(@Nullable PsiType type, PsiExpression expression) {
+    public LocalQuickFix createWrapWithAdapterFix(@Nullable PsiType type, PsiExpression expression) {
         return new WrapLongWithMathToIntExactFix(type, expression);
     }
 
     @Override
-    public IntentionAction createWrapWithOptionalFix(@Nullable PsiType type, PsiExpression expression) {
+    public LocalQuickFix createWrapWithOptionalFix(@Nullable PsiType type, PsiExpression expression) {
         return WrapObjectWithOptionalOfNullableFix.createFix(type, expression);
     }
 
     @Nullable
     @Override
-    public IntentionAction createNotIterableForEachLoopFix(PsiExpression expression) {
+    public LocalQuickFix createNotIterableForEachLoopFix(PsiExpression expression) {
         PsiElement parent = expression.getParent();
         if (parent instanceof PsiForeachStatement) {
             PsiType type = expression.getType();
@@ -864,7 +863,7 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public List<IntentionAction> createAddAnnotationAttributeNameFixes(PsiNameValuePair pair) {
+    public List<LocalQuickFix> createAddAnnotationAttributeNameFixes(PsiNameValuePair pair) {
         return AddAnnotationAttributeNameFix.createFixes(pair);
     }
 
@@ -916,17 +915,17 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createCollectionToArrayFix(PsiExpression collectionExpression, PsiArrayType arrayType) {
+    public LocalQuickFix createCollectionToArrayFix(PsiExpression collectionExpression, PsiArrayType arrayType) {
         return new ConvertCollectionToArrayFix(collectionExpression, arrayType);
     }
 
     @Override
-    public IntentionAction createInsertMethodCallFix(PsiMethodCallExpression call, PsiMethod method) {
+    public LocalQuickFix createInsertMethodCallFix(PsiMethodCallExpression call, PsiMethod method) {
         return new InsertMethodCallFix(call, method);
     }
 
     @Override
-    public LocalQuickFixAndIntentionActionOnPsiElement createAccessStaticViaInstanceFix(
+    public LocalQuickFix createAccessStaticViaInstanceFix(
         PsiReferenceExpression methodRef,
         JavaResolveResult result
     ) {
@@ -934,27 +933,27 @@ public class QuickFixFactoryImpl extends QuickFixFactory {
     }
 
     @Override
-    public IntentionAction createWrapStringWithFileFix(@Nullable PsiType type, PsiExpression expression) {
+    public LocalQuickFix createWrapStringWithFileFix(@Nullable PsiType type, PsiExpression expression) {
         return new WrapStringWithFileFix(type, expression);
     }
 
     @Override
-    public IntentionAction createAddMissingEnumBranchesFix(PsiSwitchBlock switchBlock, Set<String> missingCases) {
+    public LocalQuickFix createAddMissingEnumBranchesFix(PsiSwitchBlock switchBlock, Set<String> missingCases) {
         return new CreateMissingSwitchBranchesFix(switchBlock, missingCases);
     }
 
     @Override
-    public IntentionAction createAddSwitchDefaultFix(PsiSwitchBlock switchBlock, LocalizeValue message) {
+    public LocalQuickFix createAddSwitchDefaultFix(PsiSwitchBlock switchBlock, LocalizeValue message) {
         return new CreateDefaultBranchFix(switchBlock, message);
     }
 
     @Override
-    public IntentionAction createWrapSwitchRuleStatementsIntoBlockFix(PsiSwitchLabeledRuleStatement rule) {
+    public LocalQuickFix createWrapSwitchRuleStatementsIntoBlockFix(PsiSwitchLabeledRuleStatement rule) {
         return new WrapSwitchRuleStatementsIntoBlockFix(rule);
     }
 
     @Override
-    public IntentionAction createDeleteSideEffectAwareFix(PsiExpressionStatement statement) {
+    public LocalQuickFix createDeleteSideEffectAwareFix(PsiExpressionStatement statement) {
         return new DeleteSideEffectsAwareFix(statement, statement.getExpression());
     }
 }

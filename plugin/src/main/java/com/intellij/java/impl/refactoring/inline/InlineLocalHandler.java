@@ -31,6 +31,8 @@ import consulo.java.localize.JavaRefactoringLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.editor.highlight.HighlightManager;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
 import consulo.language.editor.util.PsiUtilBase;
@@ -236,7 +238,8 @@ public class InlineLocalHandler extends JavaInlineActionHandler {
                 }
 
                 if (ReferencesSearch.search(local).findFirst() == null) {
-                    QuickFixFactory.getInstance().createRemoveUnusedVariableFix(local).invoke(project, editor, local.getContainingFile());
+                    LocalQuickFix fix = QuickFixFactory.getInstance().createRemoveUnusedVariableFix(local);
+                    fix.applyFix(project, IntentionContext.of(project, editor, local.getContainingFile()).createDescriptor(fix));
                 }
 
                 if (editor != null && !project.getApplication().isUnitTestMode()) {

@@ -17,23 +17,50 @@ package com.intellij.java.impl.ipp.concatenation;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 /**
  * @author Bas Leijdekkers
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MergeCallSequenceToChainIntention", fileExtensions = "java", categories = {"Java", "Strings"})
 public class MergeCallSequenceToChainIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.MergeCallSequenceToChainIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupStrings()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.mergeCallSequenceToChainDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.mergeCallSequenceToChainBefore(),
+            JavaIntentionLocalize.mergeCallSequenceToChainAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.mergeCallSequenceToChainIntentionName();
     }
 

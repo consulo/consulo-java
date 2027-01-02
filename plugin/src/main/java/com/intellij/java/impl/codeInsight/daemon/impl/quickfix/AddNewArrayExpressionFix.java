@@ -17,15 +17,14 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
@@ -33,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author ven
  */
-public class AddNewArrayExpressionFix implements SyntheticIntentionAction {
+public class AddNewArrayExpressionFix implements LocalQuickFix {
     private final PsiArrayInitializerExpression myInitializer;
 
     public AddNewArrayExpressionFix(PsiArrayInitializerExpression initializer) {
@@ -41,7 +40,7 @@ public class AddNewArrayExpressionFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         PsiType type = getType(myInitializer);
         return JavaQuickFixLocalize.addNewArrayText(type.getPresentableText());
     }
@@ -53,7 +52,7 @@ public class AddNewArrayExpressionFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (!myInitializer.isValid() || !myInitializer.getManager().isInProject(myInitializer)) {
             return false;
         }
@@ -61,7 +60,7 @@ public class AddNewArrayExpressionFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         doFix(myInitializer);
     }
 

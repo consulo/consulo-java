@@ -22,8 +22,9 @@ import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiMatcherImpl;
@@ -33,7 +34,7 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 
-public class InsertSuperFix implements SyntheticIntentionAction, HighPriorityAction {
+public class InsertSuperFix implements LocalQuickFix, HighPriorityAction {
   private static final Logger LOG = Logger.getInstance(InsertSuperFix.class);
 
   private final PsiMethod myConstructor;
@@ -43,12 +44,12 @@ public class InsertSuperFix implements SyntheticIntentionAction, HighPriorityAct
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.insertSuperConstructorCallText("super();");
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myConstructor.isValid()
         && myConstructor.getBody() != null
         && myConstructor.getBody().getLBrace() != null
@@ -57,7 +58,9 @@ public class InsertSuperFix implements SyntheticIntentionAction, HighPriorityAct
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(myConstructor.getContainingFile())) return;
     try {
       PsiStatement superCall =

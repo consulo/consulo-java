@@ -20,12 +20,13 @@ import com.intellij.java.language.JavaLanguage;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.language.Language;
-import consulo.project.Project;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.testIntegration.TestCreator;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.editor.testIntegration.TestCreator;
 import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
+import consulo.project.Project;
 
 
 @ExtensionImpl
@@ -45,7 +46,7 @@ public class JavaTestCreator implements TestCreator {
       CreateTestAction action = new CreateTestAction();
       PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
       if (action.isAvailableForElement(element)) {
-        action.invoke(project, editor, file.getContainingFile());
+        action.applyFix(IntentionContext.of(project, editor, file.getContainingFile()), element);
       }
     } catch (IncorrectOperationException e) {
       LOG.warn(e);

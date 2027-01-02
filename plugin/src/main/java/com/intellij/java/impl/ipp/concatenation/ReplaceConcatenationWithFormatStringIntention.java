@@ -18,11 +18,13 @@ package com.intellij.java.impl.ipp.concatenation;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.ipp.psiutils.ConcatenationUtils;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiConcatenationUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -31,10 +33,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceConcatenationWithFormatStringIntention", fileExtensions = "java", categories = {"Java", "Strings"})
 public class ReplaceConcatenationWithFormatStringIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ReplaceConcatenationWithFormatStringIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupStrings()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceConcatenationWithFormatStringDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceConcatenationWithFormatStringBefore(),
+            JavaIntentionLocalize.replaceConcatenationWithFormatStringAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceConcatenationWithFormatStringIntentionName();
     }
 

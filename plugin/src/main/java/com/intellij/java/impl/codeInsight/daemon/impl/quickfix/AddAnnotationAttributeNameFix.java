@@ -16,9 +16,8 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -32,7 +31,7 @@ import java.util.stream.Collectors;
 /**
  * @author Pavel.Dolgov
  */
-public class AddAnnotationAttributeNameFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class AddAnnotationAttributeNameFix extends LocalQuickFixOnPsiElement {
     private final String myName;
 
     public AddAnnotationAttributeNameFix(PsiNameValuePair pair, String name) {
@@ -49,7 +48,6 @@ public class AddAnnotationAttributeNameFix extends LocalQuickFixAndIntentionActi
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {
@@ -66,7 +64,7 @@ public class AddAnnotationAttributeNameFix extends LocalQuickFixAndIntentionActi
         return super.isAvailable(project, file, startElement, endElement) && startElement instanceof PsiNameValuePair;
     }
 
-    public static List<IntentionAction> createFixes(PsiNameValuePair pair) {
+    public static List<LocalQuickFix> createFixes(PsiNameValuePair pair) {
         PsiAnnotationMemberValue value = pair.getValue();
         if (value == null || pair.getName() != null) {
             return Collections.emptyList();

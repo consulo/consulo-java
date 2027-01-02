@@ -15,29 +15,64 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
+import java.util.List;
 
 /**
  * @author mike
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddRuntimeExceptionToThrowsAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class AddRuntimeExceptionToThrowsAction implements IntentionAction {
+public class AddRuntimeExceptionToThrowsAction extends SingleFixIntentionTool {
+    @Override
+    public String getId() {
+        return "java.AddRuntimeExceptionToThrowsAction";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.addRuntimeExceptionToThrowsDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.addRuntimeExceptionToThrowsBefore(),
+            JavaIntentionLocalize.addRuntimeExceptionToThrowsAfter()
+        ));
+    }
 
     @Override
     public boolean startInWriteAction() {
@@ -45,12 +80,15 @@ public class AddRuntimeExceptionToThrowsAction implements IntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.addRuntimeExceptionToThrowsText();
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
@@ -75,21 +113,24 @@ public class AddRuntimeExceptionToThrowsAction implements IntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         if (!(file instanceof PsiJavaFile)) {
-            return false;
+            return null;
         }
         PsiClassType exception = getRuntimeExceptionAtCaret(editor, file);
         if (exception == null) {
-            return false;
+            return null;
         }
 
         PsiMethod method = PsiTreeUtil.getParentOfType(elementAtCaret(editor, file), PsiMethod.class);
         if (method == null || !method.getThrowsList().isPhysical()) {
-            return false;
+            return null;
         }
 
-        return !isMethodThrows(method, exception);
+        return !isMethodThrows(method, exception) ? getName() : null;
     }
 
     private static PsiClassType getRuntimeExceptionAtCaret(Editor editor, PsiFile file) {

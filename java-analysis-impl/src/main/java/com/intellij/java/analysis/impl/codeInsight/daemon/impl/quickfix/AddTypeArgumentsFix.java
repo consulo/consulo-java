@@ -34,7 +34,7 @@ public class AddTypeArgumentsFix extends MethodArgumentFix {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     if (myArgList.getExpressions().length == 1) {
       return JavaQuickFixLocalize.addTypeArgumentsSingleArgumentText();
     }

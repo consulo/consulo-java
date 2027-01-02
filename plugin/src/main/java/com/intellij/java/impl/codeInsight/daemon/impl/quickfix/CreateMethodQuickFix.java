@@ -20,10 +20,9 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.psi.util.PsiFormatUtilBase;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -36,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.function.Function;
 
-public class CreateMethodQuickFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class CreateMethodQuickFix extends LocalQuickFixOnPsiElement {
     protected final String mySignature;
     protected final String myBody;
 
@@ -67,7 +66,6 @@ public class CreateMethodQuickFix extends LocalQuickFixAndIntentionActionOnPsiEl
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

@@ -27,7 +27,8 @@ import consulo.document.util.TextRange;
 import consulo.document.util.UnfairTextRange;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -38,7 +39,7 @@ import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import org.jspecify.annotations.Nullable;
 
-public class ChangeNewOperatorTypeFix implements SyntheticIntentionAction {
+public class ChangeNewOperatorTypeFix implements LocalQuickFix {
     private final PsiType myType;
     private final PsiNewExpression myExpression;
 
@@ -48,7 +49,7 @@ public class ChangeNewOperatorTypeFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.changeNewOperatorTypeText(
             new PsiExpressionTrimRenderer.RenderFunction().apply(myExpression),
             myType.getPresentableText(),
@@ -57,7 +58,7 @@ public class ChangeNewOperatorTypeFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myType.isValid()
             && myExpression.isValid()
             && myExpression.getManager().isInProject(myExpression)
@@ -67,7 +68,9 @@ public class ChangeNewOperatorTypeFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

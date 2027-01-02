@@ -15,26 +15,52 @@
  */
 package com.intellij.java.impl.ipp.opassign;
 
+import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
-import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.ast.IElementType;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceOperatorAssignmentWithAssignmentIntention", fileExtensions = "java", categories = {"Java", "Other"})
 public class ReplaceOperatorAssignmentWithAssignmentIntention extends MutablyNamedIntention {
 
     private static final Map<IElementType, IElementType> tokenMap = new HashMap<IElementType, IElementType>();
+
+    @Override
+    public String getId() {
+        return "java.ReplaceOperatorAssignmentWithAssignmentIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceOperatorAssignmentWithAssignmentDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceOperatorAssignmentWithAssignmentBefore(),
+            JavaIntentionLocalize.replaceOperatorAssignmentWithAssignmentAfter()
+        ));
+    }
 
     static {
         tokenMap.put(JavaTokenType.PLUSEQ, JavaTokenType.PLUS);
@@ -56,7 +82,7 @@ public class ReplaceOperatorAssignmentWithAssignmentIntention extends MutablyNam
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceWithOperatorAssignmentIntentionFamilyName();
     }
 

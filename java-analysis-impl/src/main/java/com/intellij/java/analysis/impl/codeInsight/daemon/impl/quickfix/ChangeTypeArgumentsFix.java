@@ -26,10 +26,10 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeInferencePolicy;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -41,7 +41,7 @@ import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
-public class ChangeTypeArgumentsFix implements SyntheticIntentionAction, HighPriorityAction {
+public class ChangeTypeArgumentsFix implements LocalQuickFix, HighPriorityAction {
     private final PsiMethod myTargetMethod;
     private final PsiClass myPsiClass;
     private final PsiExpression[] myExpressions;
@@ -61,7 +61,7 @@ public class ChangeTypeArgumentsFix implements SyntheticIntentionAction, HighPri
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         PsiSubstitutor substitutor = inferTypeArguments();
         return LocalizeValue.localizeTODO("Change type arguments to <" + StringUtil.join(
             myPsiClass.getTypeParameters(),
@@ -74,7 +74,7 @@ public class ChangeTypeArgumentsFix implements SyntheticIntentionAction, HighPri
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         PsiTypeParameter[] typeParameters = myPsiClass.getTypeParameters();
         if (typeParameters.length > 0
             && myNewExpression != null && myNewExpression.isValid() && myNewExpression.getArgumentList() != null) {
@@ -112,7 +112,8 @@ public class ChangeTypeArgumentsFix implements SyntheticIntentionAction, HighPri
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

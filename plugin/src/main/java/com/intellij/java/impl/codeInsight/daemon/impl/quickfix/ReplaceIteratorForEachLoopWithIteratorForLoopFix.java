@@ -19,14 +19,13 @@ import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
@@ -34,7 +33,7 @@ import consulo.project.Project;
 /**
  * @author Pavel.Dolgov
  */
-public class ReplaceIteratorForEachLoopWithIteratorForLoopFix implements SyntheticIntentionAction {
+public class ReplaceIteratorForEachLoopWithIteratorForLoopFix implements LocalQuickFix {
   private final PsiForeachStatement myStatement;
 
   public ReplaceIteratorForEachLoopWithIteratorForLoopFix(PsiForeachStatement statement) {
@@ -42,7 +41,7 @@ public class ReplaceIteratorForEachLoopWithIteratorForLoopFix implements Synthet
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Replace 'for each' loop with iterator 'for' loop");
   }
 
@@ -58,12 +57,12 @@ public class ReplaceIteratorForEachLoopWithIteratorForLoopFix implements Synthet
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myStatement.isValid() && myStatement.getManager().isInProject(myStatement);
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiExpression iteratedValue = myStatement.getIteratedValue();
     if (iteratedValue == null) {
       return;

@@ -15,24 +15,50 @@
  */
 package com.intellij.java.impl.ipp.forloop;
 
+import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
-import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.codeStyle.property.CodeStyleValues;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceForEachLoopWithIteratorForLoopIntention", fileExtensions = "java", categories = {"Java", "Control Flow"})
 public class ReplaceForEachLoopWithIteratorForLoopIntention extends Intention {
+    @Override
+    public String getId() {
+        return "java.ReplaceForEachLoopWithIteratorForLoopIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceForEachLoopWithIteratorForLoopDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceForEachLoopWithIteratorForLoopBefore(),
+            JavaIntentionLocalize.replaceForEachLoopWithIteratorForLoopAfter()
+        ));
+    }
 
     @Override
     public PsiElementPredicate getElementPredicate() {
@@ -40,7 +66,7 @@ public class ReplaceForEachLoopWithIteratorForLoopIntention extends Intention {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceForEachLoopWithIndexedForLoopIntentionName();
     }
 

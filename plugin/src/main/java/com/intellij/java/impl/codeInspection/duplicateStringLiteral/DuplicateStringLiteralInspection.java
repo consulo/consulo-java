@@ -22,8 +22,8 @@ import com.intellij.java.impl.refactoring.util.occurrences.BaseOccurrenceManager
 import com.intellij.java.impl.refactoring.util.occurrences.OccurrenceFilter;
 import com.intellij.java.impl.refactoring.util.occurrences.OccurrenceManager;
 import com.intellij.java.language.JavaLanguage;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.psi.util.PsiFormatUtilBase;
 import consulo.annotation.access.RequiredReadAction;
@@ -33,7 +33,6 @@ import consulo.application.progress.ProgressIndicator;
 import consulo.application.progress.ProgressManager;
 import consulo.application.util.StringSearcher;
 import consulo.application.util.function.CommonProcessors;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.util.JavaI18nUtil;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.*;
@@ -54,9 +53,9 @@ import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
+import java.util.*;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
-import java.util.*;
 
 @ExtensionImpl
 public class DuplicateStringLiteralInspection extends BaseLocalInspectionTool {
@@ -388,7 +387,7 @@ public class DuplicateStringLiteralInspection extends BaseLocalInspectionTool {
         }
     }
 
-    private static class ReplaceFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+    private static class ReplaceFix extends LocalQuickFixOnPsiElement {
         private final LocalizeValue myText;
         @SafeFieldForPreview
         private final SmartPsiElementPointer<PsiField> myConst;
@@ -414,7 +413,6 @@ public class DuplicateStringLiteralInspection extends BaseLocalInspectionTool {
         public void invoke(
             Project project,
             PsiFile file,
-            @Nullable Editor editor,
             PsiElement startElement,
             PsiElement endElement
         ) {

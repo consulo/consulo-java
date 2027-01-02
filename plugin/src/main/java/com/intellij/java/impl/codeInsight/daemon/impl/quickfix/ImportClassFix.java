@@ -26,21 +26,20 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.util.ClassUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
-import consulo.util.lang.Comparing;
-import consulo.util.lang.StringUtil;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.project.Project;
-import com.intellij.java.language.psi.util.ClassUtil;
+import consulo.util.lang.Comparing;
+import consulo.util.lang.StringUtil;
 
 import java.util.List;
 
-public class ImportClassFix extends ImportClassFixBase<PsiJavaCodeReferenceElement, PsiJavaCodeReferenceElement> implements SyntheticIntentionAction {
+public class ImportClassFix extends ImportClassFixBase<PsiJavaCodeReferenceElement, PsiJavaCodeReferenceElement> {
   public ImportClassFix(PsiJavaCodeReferenceElement element) {
     super(element, element);
   }
@@ -137,7 +136,8 @@ public class ImportClassFix extends ImportClassFixBase<PsiJavaCodeReferenceEleme
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    PsiFile psiFile = previewDescriptor.getFile();
     PsiJavaCodeReferenceElement reference = getReference();
     if (!reference.isValid() || reference.getContainingFile() != psiFile.getOriginalFile()) {
       return IntentionPreviewInfo.EMPTY;

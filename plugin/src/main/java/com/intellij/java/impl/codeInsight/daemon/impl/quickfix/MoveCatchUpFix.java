@@ -20,11 +20,11 @@ import com.intellij.java.language.psi.PsiCatchSection;
 import com.intellij.java.language.psi.PsiTryStatement;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -32,7 +32,7 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 
-public class MoveCatchUpFix implements SyntheticIntentionAction {
+public class MoveCatchUpFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance("#com.intellij.codeInsight.daemon.impl.quickfix.DeleteCatchFix");
 
     private final PsiCatchSection myCatchSection;
@@ -44,12 +44,12 @@ public class MoveCatchUpFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.moveCatchUpText(JavaHighlightUtil.formatType(myCatchSection.getCatchType()), JavaHighlightUtil.formatType(myMoveBeforeSection.getCatchType()));
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myCatchSection.isValid()
             && myCatchSection.getManager().isInProject(myCatchSection)
             && myMoveBeforeSection.isValid()
@@ -63,7 +63,7 @@ public class MoveCatchUpFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         if (!FileModificationService.getInstance().prepareFileForWrite(myCatchSection.getContainingFile())) {
             return;
         }

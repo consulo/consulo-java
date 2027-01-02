@@ -15,55 +15,66 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import com.intellij.java.language.psi.JavaPsiFacade;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.JavaTokenType;
-import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.IntentionHolder;
+import consulo.language.editor.intention.IntentionTool;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
-import consulo.util.lang.StringUtil;
+
+import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertToStringLiteralAction", categories = {"Java", "Strings"}, fileExtensions = "java")
-public class ConvertToStringLiteralAction implements IntentionAction {
+public class ConvertToStringLiteralAction extends IntentionTool {
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.ConvertToStringLiteralAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupStrings()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.convertToStringLiteralDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.convertToStringLiteralBefore(),
+      JavaIntentionLocalize.convertToStringLiteralAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.convertToStringText();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
-    return PsiUtil.isJavaToken(element, JavaTokenType.CHARACTER_LITERAL);
-  }
-
-  @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-    PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
-    if (element != null && PsiUtil.isJavaToken(element, JavaTokenType.CHARACTER_LITERAL)) {
-      String text = StringUtil.unescapeStringCharacters(element.getText());
-      int length = text.length();
-      if (length > 1 && text.charAt(0) == '\'' && text.charAt(length - 1) == '\'') {
-        String value = StringUtil.escapeStringCharacters(text.substring(1, length - 1));
-        PsiExpression expression = JavaPsiFacade.getElementFactory(project).createExpressionFromText('"' + value + '"', null);
-        PsiElement literal = expression.getFirstChild();
-        if (literal != null && PsiUtil.isJavaToken(literal, JavaTokenType.STRING_LITERAL)) {
-          element.replace(literal);
-        }
-      }
+  @RequiredReadAction
+  public void buildFixes(IntentionContext context, IntentionHolder holder) {
+    PsiElement element = context.findLeaf();
+    if (PsiUtil.isJavaToken(element, JavaTokenType.CHARACTER_LITERAL)) {
+      holder.registerFix(element, new ConvertToStringLiteralFix());
     }
-  }
-
-  @Override
-  public boolean startInWriteAction() {
-    return true;
   }
 }

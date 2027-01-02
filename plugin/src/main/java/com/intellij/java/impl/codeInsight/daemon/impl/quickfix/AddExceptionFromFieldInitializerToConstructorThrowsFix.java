@@ -15,20 +15,18 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
 import consulo.application.ApplicationManager;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.NavigatablePsiElement;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.logging.Logger;
 import consulo.project.Project;
 
@@ -39,7 +37,7 @@ import java.util.Set;
 /**
  * @author Dmitry Batkovich
  */
-public class AddExceptionFromFieldInitializerToConstructorThrowsFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public class AddExceptionFromFieldInitializerToConstructorThrowsFix extends NamedQuickFix {
   private final static Logger LOG = Logger.getInstance(AddExceptionFromFieldInitializerToConstructorThrowsFix.class);
 
   private final PsiElement myWrongElement;
@@ -49,7 +47,7 @@ public class AddExceptionFromFieldInitializerToConstructorThrowsFix extends Base
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     if (!myWrongElement.isValid()) {
       return false;
     }
@@ -79,7 +77,8 @@ public class AddExceptionFromFieldInitializerToConstructorThrowsFix extends Base
   }
 
   @Override
-  public void invoke(final Project project, Editor editor, final PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
       return;
     }
@@ -96,7 +95,7 @@ public class AddExceptionFromFieldInitializerToConstructorThrowsFix extends Base
           ApplicationManager.getApplication().runWriteAction(new Runnable() {
             @Override
             public void run() {
-              defaultConstructorFix.invoke(project, null, file);
+              defaultConstructorFix.applyFix();
             }
           });
           constructors = aClass.getConstructors();

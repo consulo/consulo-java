@@ -1,6 +1,8 @@
 // Copyright 2000-2018 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
+import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
 import com.intellij.java.impl.ig.psiutils.VariableNameGenerator;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.impl.codeInsight.BlockUtils;
@@ -11,12 +13,10 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.siyeh.ig.psiutils.BreakConverter;
 import com.siyeh.ig.psiutils.CommentTracker;
-import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
-import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.localize.CommonQuickFixLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -33,7 +33,7 @@ import one.util.streamex.StreamEx;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class ConvertSwitchToIfIntention implements SyntheticIntentionAction {
+public class ConvertSwitchToIfIntention implements LocalQuickFix {
     private final PsiSwitchStatement mySwitchStatement;
 
     public ConvertSwitchToIfIntention(PsiSwitchStatement switchStatement) {
@@ -41,13 +41,13 @@ public class ConvertSwitchToIfIntention implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return CommonQuickFixLocalize.fixReplaceXWithY(PsiKeyword.SWITCH, PsiKeyword.IF);
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return isAvailable(mySwitchStatement);
     }
 
@@ -71,7 +71,7 @@ public class ConvertSwitchToIfIntention implements SyntheticIntentionAction {
 
     @Override
     @RequiredReadAction
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         doProcessIntention(mySwitchStatement);
     }
 

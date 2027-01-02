@@ -21,15 +21,15 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.analysis.impl.codeInsight.quickfix.ChangeVariableTypeQuickFixProvider;
-import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionAction;
-import com.intellij.java.language.psi.PsiVariable;
 import com.intellij.java.language.psi.PsiType;
+import com.intellij.java.language.psi.PsiVariable;
+import consulo.annotation.component.ExtensionImpl;
+import consulo.language.editor.inspection.LocalQuickFix;
 
 @ExtensionImpl
 public class VariableTypeQuickFixProvider implements ChangeVariableTypeQuickFixProvider{
   @Override
-  public IntentionAction[] getFixes(PsiVariable variable, PsiType toReturn) {
-    return new IntentionAction[]{new VariableTypeFix(variable, toReturn)};
+  public LocalQuickFix[] getFixes(PsiVariable variable, PsiType toReturn) {
+    return new LocalQuickFix[]{new VariableTypeFix(variable, toReturn)};
   }
 }

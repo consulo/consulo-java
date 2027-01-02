@@ -18,13 +18,15 @@ package com.intellij.java.impl.ipp.adapter;
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.psi.codeStyle.JavaCodeStyle;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.codeStyle.property.CodeStyleValues;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -34,8 +36,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AdapterToListenerIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class AdapterToListenerIntention extends MutablyNamedIntention {
+    @Override
+    public String getId() {
+        return "java.AdapterToListenerIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.adapterToListenerDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.adapterToListenerBefore(),
+            JavaIntentionLocalize.adapterToListenerAfter()
+        ));
+    }
+
     @Override
     protected PsiElementPredicate getElementPredicate() {
         return new AdapterToListenerPredicate();
@@ -48,7 +73,7 @@ public class AdapterToListenerIntention extends MutablyNamedIntention {
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.adapterToListenerIntentionFamilyName();
     }
 

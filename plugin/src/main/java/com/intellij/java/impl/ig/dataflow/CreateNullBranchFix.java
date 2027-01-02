@@ -1,33 +1,32 @@
 // Copyright 2000-2024 JetBrains s.r.o. and contributors. Use of this source code is governed by the Apache 2.0 license.
 package com.intellij.java.impl.ig.dataflow;
 
-import consulo.annotation.access.RequiredReadAction;
-import consulo.language.editor.inspection.FileModifier;
-import consulo.language.psi.PsiFile;
-import consulo.localize.LocalizeValue;
-import com.intellij.java.language.impl.psi.util.JavaPsiSwitchUtil;
+import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
+import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
+import com.intellij.java.impl.ig.fixes.BaseSwitchFix;
+import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
 import com.intellij.java.language.JavaFeature;
+import com.intellij.java.language.impl.psi.util.JavaPsiSwitchUtil;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiCodeBlock;
-import consulo.language.psi.PsiElement;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiStatement;
 import com.intellij.java.language.psi.PsiSwitchBlock;
 import com.intellij.java.language.psi.PsiSwitchLabelStatementBase;
 import com.intellij.java.language.psi.PsiType;
-import consulo.language.psi.PsiWhiteSpace;
-import consulo.language.psi.util.PsiTreeUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
+import com.siyeh.InspectionGadgetsBundle;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.inspection.FileModifier;
+import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
+import consulo.language.psi.PsiWhiteSpace;
+import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
-import com.siyeh.InspectionGadgetsBundle;
-import com.intellij.java.impl.ig.fixes.BaseSwitchFix;
-import com.intellij.java.impl.ig.fixes.CreateDefaultBranchFix;
-import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
-import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
-import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -50,11 +49,6 @@ public final class CreateNullBranchFix extends BaseSwitchFix {
   @Override
   public LocalizeValue getName() {
     return LocalizeValue.of(InspectionGadgetsBundle.message("create.null.branch.fix.family.name"));
-  }
-
-  @Override
-  public LocalizeValue getText() {
-    return getName();
   }
 
   @Override

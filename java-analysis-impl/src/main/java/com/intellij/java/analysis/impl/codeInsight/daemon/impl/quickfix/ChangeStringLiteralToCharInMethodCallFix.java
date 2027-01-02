@@ -19,13 +19,12 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.infos.CandidateInfo;
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
@@ -35,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.HashSet;
 import java.util.Set;
 
-public class ChangeStringLiteralToCharInMethodCallFix implements SyntheticIntentionAction {
+public class ChangeStringLiteralToCharInMethodCallFix implements LocalQuickFix {
     private final PsiLiteralExpression myLiteral;
     private final PsiCall myCall;
 
@@ -46,7 +45,7 @@ public class ChangeStringLiteralToCharInMethodCallFix implements SyntheticIntent
 
     @Override
     @RequiredReadAction
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         String convertedValue = convertedValue();
         boolean isString = isString(myLiteral.getType());
         return JavaQuickFixLocalize.fixSingleCharacterStringToCharLiteralText(
@@ -57,12 +56,13 @@ public class ChangeStringLiteralToCharInMethodCallFix implements SyntheticIntent
     }
 
     @Override
-    public boolean isAvailable( Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myCall.isValid() && myLiteral.isValid() && myCall.getManager().isInProject(myCall);
     }
 
     @Override
-    public void invoke( Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

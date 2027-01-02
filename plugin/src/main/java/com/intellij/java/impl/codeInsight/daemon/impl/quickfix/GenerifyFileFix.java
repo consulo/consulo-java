@@ -18,52 +18,29 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.impl.refactoring.actions.TypeCookAction;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
-import consulo.fileEditor.FileEditorManager;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
-import consulo.undoRedo.CommandProcessor;
 
-public class GenerifyFileFix implements SyntheticIntentionAction, LocalQuickFix {
+public class GenerifyFileFix implements LocalQuickFix {
     private LocalizeValue myText = LocalizeValue.empty();
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return myText;
     }
 
     @Override
-    public LocalizeValue getName() {
-        return getText();
-    }
-
-    @Override
-    @RequiredUIAccess
-    public void applyFix(Project project, ProblemDescriptor descriptor) {
-        PsiElement element = descriptor.getPsiElement();
-        if (element == null) {
-            return;
-        }
-        PsiFile file = element.getContainingFile();
-        if (isAvailable(project, null, file)) {
-            CommandProcessor.getInstance().newCommand()
-                .project(project)
-                .inWriteAction()
-                .run(() -> invoke(project, FileEditorManager.getInstance(project).getSelectedTextEditor(), file));
-        }
-    }
-
-    @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
+        PsiFile file = descriptor.getFile();
         if (file != null && file.isValid()) {
             myText = JavaQuickFixLocalize.generifyText(file.getName());
             return PsiManager.getInstance(project).isInProject(file);
@@ -76,7 +53,9 @@ public class GenerifyFileFix implements SyntheticIntentionAction, LocalQuickFix 
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

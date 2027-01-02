@@ -36,7 +36,7 @@ public class CastMethodArgumentFix extends MethodArgumentFix {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     if (myArgList.getExpressions().length == 1) {
       return JavaQuickFixLocalize.castSingleParameterText(JavaHighlightUtil.formatType(myToType));
     }

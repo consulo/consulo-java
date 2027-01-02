@@ -21,11 +21,11 @@ import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -41,7 +41,7 @@ import java.util.List;
 /**
  * @author cdr
  */
-public class PermuteArgumentsFix implements SyntheticIntentionAction {
+public class PermuteArgumentsFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(PermuteArgumentsFix.class);
     private final PsiCall myCall;
     private final PsiCall myPermutation;
@@ -57,18 +57,20 @@ public class PermuteArgumentsFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.permuteArguments();
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
         return !project.isDisposed() && myCall.isValid() && myCall.getManager().isInProject(myCall);
     }
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

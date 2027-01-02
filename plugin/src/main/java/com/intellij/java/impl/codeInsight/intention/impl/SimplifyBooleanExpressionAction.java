@@ -20,36 +20,73 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix.SimplifyBooleanExpressionFix;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiConditionalExpression;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiType;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SimplifyBooleanExpressionAction", categories = {"Java", "Boolean"}, fileExtensions = "java")
-public class SimplifyBooleanExpressionAction implements IntentionAction{
+public class SimplifyBooleanExpressionAction extends SingleFixIntentionTool{
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.SimplifyBooleanExpressionAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupBoolean()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.simplifyBooleanExpressionDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.simplifyBooleanExpressionBefore(),
+      JavaIntentionLocalize.simplifyBooleanExpressionAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.simplifyBooleanExpressionFamily();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiExpression expression = getExpressionToSimplify(editor, file);
-    return expression != null && SimplifyBooleanExpressionFix.canBeSimplified(expression);
+    return expression != null && SimplifyBooleanExpressionFix.canBeSimplified(expression) ? getName() : null;
   }
 
   private static PsiExpression getExpressionToSimplify(Editor editor, PsiFile file) {
@@ -66,7 +103,9 @@ public class SimplifyBooleanExpressionAction implements IntentionAction{
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     PsiExpression expression = getExpressionToSimplify(editor, file);
     SimplifyBooleanExpressionFix.simplifyExpression(expression);

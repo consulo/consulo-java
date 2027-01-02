@@ -18,8 +18,8 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -28,7 +28,6 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
-import consulo.util.lang.StringUtil;
 
 import java.util.List;
 
@@ -102,7 +101,8 @@ public class CreateInnerClassFromNewFix extends CreateClassFromNewFix {
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    PsiFile psiFile = previewDescriptor.getFile();
     PsiNewExpression newExpression = getNewExpression();
     List<PsiClass> targetClasses = newExpression == null ? List.of() : getTargetClasses(newExpression);
     if (targetClasses.isEmpty()) {

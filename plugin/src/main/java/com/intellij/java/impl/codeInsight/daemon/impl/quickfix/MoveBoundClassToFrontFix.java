@@ -19,7 +19,6 @@ import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.Highligh
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiClassType;
 import com.intellij.java.language.psi.PsiReferenceList;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.util.LanguageUndoUtil;
@@ -29,7 +28,6 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
 public class MoveBoundClassToFrontFix extends ExtendsListFix {
     private static final Logger LOG = Logger.getInstance(MoveBoundClassToFrontFix.class);
@@ -52,7 +50,6 @@ public class MoveBoundClassToFrontFix extends ExtendsListFix {
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

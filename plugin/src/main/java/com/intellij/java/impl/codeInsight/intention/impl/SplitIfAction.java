@@ -16,15 +16,20 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
@@ -32,54 +37,86 @@ import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
-import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author mike
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SplitIfAction", categories = {"Java", "Control Flow"}, fileExtensions = "java")
-public class SplitIfAction extends PsiElementBaseIntentionAction {
+public class SplitIfAction extends ElementIntentionTool {
   private static final Logger LOG = Logger.getInstance(SplitIfAction.class);
 
-  public SplitIfAction() {
-    setText(CodeInsightLocalize.intentionSplitIfFamily());
+  @Override
+  public String getId() {
+    return "java.SplitIfAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!(element instanceof PsiJavaToken)) {
-      return false;
-    }
-    PsiJavaToken token = (PsiJavaToken)element;
-    if (!(token.getParent() instanceof PsiPolyadicExpression)) return false;
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
 
-    PsiPolyadicExpression expression = (PsiPolyadicExpression)token.getParent();
-    boolean isAndExpression = expression.getOperationTokenType() == JavaTokenType.ANDAND;
-    boolean isOrExpression = expression.getOperationTokenType() == JavaTokenType.OROR;
-    if (!isAndExpression && !isOrExpression) return false;
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+  }
 
-    while (expression.getParent() instanceof PsiPolyadicExpression polyadicExpression) {
-      expression = polyadicExpression;
-      if (isAndExpression && expression.getOperationTokenType() != JavaTokenType.ANDAND) return false;
-      if (isOrExpression && expression.getOperationTokenType() != JavaTokenType.OROR) return false;
-    }
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.splitIfDescription();
+  }
 
-    if (!(expression.getParent() instanceof PsiIfStatement)) return false;
-    PsiIfStatement ifStatement = (PsiIfStatement)expression.getParent();
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.splitIfBefore(),
+      JavaIntentionLocalize.splitIfAfter()
+    ));
+  }
 
-    if (!PsiTreeUtil.isAncestor(ifStatement.getCondition(), expression, false)) return false;
-    if (ifStatement.getThenBranch() == null) return false;
-
-    setText(CodeInsightLocalize.intentionSplitIfText());
-
-    return true;
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionSplitIfFamily();
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    if (!(element instanceof PsiJavaToken)) {
+      return null;
+    }
+    PsiJavaToken token = (PsiJavaToken)element;
+    if (!(token.getParent() instanceof PsiPolyadicExpression)) return null;
+
+    PsiPolyadicExpression expression = (PsiPolyadicExpression)token.getParent();
+    boolean isAndExpression = expression.getOperationTokenType() == JavaTokenType.ANDAND;
+    boolean isOrExpression = expression.getOperationTokenType() == JavaTokenType.OROR;
+    if (!isAndExpression && !isOrExpression) return null;
+
+    while (expression.getParent() instanceof PsiPolyadicExpression polyadicExpression) {
+      expression = polyadicExpression;
+      if (isAndExpression && expression.getOperationTokenType() != JavaTokenType.ANDAND) return null;
+      if (isOrExpression && expression.getOperationTokenType() != JavaTokenType.OROR) return null;
+    }
+
+    if (!(expression.getParent() instanceof PsiIfStatement)) return null;
+    PsiIfStatement ifStatement = (PsiIfStatement)expression.getParent();
+
+    if (!PsiTreeUtil.isAncestor(ifStatement.getCondition(), expression, false)) return null;
+    if (ifStatement.getThenBranch() == null) return null;
+
+    return CodeInsightLocalize.intentionSplitIfText();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Editor editor = context.editor();
     try {
       if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
 

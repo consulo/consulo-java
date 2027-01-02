@@ -31,7 +31,6 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.application.AllIcons;
 import consulo.application.Application;
 import consulo.application.util.DateFormatUtil;
-import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.document.util.TextRange;
 import consulo.ide.impl.idea.codeInspection.ex.GlobalInspectionContextImpl;
@@ -47,20 +46,18 @@ import consulo.ide.impl.idea.codeInspection.ui.RefElementNode;
 import consulo.language.editor.annotation.HighlightSeverity;
 import consulo.language.editor.impl.inspection.reference.RefElementImpl;
 import consulo.language.editor.inspection.*;
+import consulo.language.editor.inspection.QuickFix;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.editor.inspection.reference.RefElement;
 import consulo.language.editor.inspection.reference.RefEntity;
 import consulo.language.editor.inspection.reference.RefUtil;
 import consulo.language.editor.inspection.scheme.InspectionToolWrapper;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.refactoring.safeDelete.SafeDeleteHandler;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiUtilCore;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.platform.Platform;
 import consulo.project.Project;
@@ -72,8 +69,8 @@ import consulo.ui.event.details.ModifiedInputDetails.Modifier;
 import consulo.util.lang.CharArrayUtil;
 import consulo.util.lang.Comparing;
 import consulo.virtualFileSystem.status.FileStatus;
-import org.jspecify.annotations.Nullable;
 import org.jdom.Element;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -313,7 +310,7 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
     }
   }
 
-  private static class CommentOutFix implements SyntheticIntentionAction {
+  private static class CommentOutFix implements LocalQuickFix {
     private final PsiElement myElement;
 
     private CommentOutFix(PsiElement element) {
@@ -321,18 +318,18 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
       return InspectionLocalize.inspectionDeadCodeCommentQuickfix();
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
       return true;
     }
 
     @Override
     @RequiredReadAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
       if (myElement != null && myElement.isValid()) {
         commentOutDead(PsiTreeUtil.getParentOfType(myElement, PsiModifierListOwner.class));
       }
@@ -537,7 +534,7 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
   @Override
   @Nullable
   @RequiredReadAction
-  public IntentionAction findQuickFixes(CommonProblemDescriptor descriptor, String hint) {
+  public QuickFix<?> findQuickFix(CommonProblemDescriptor descriptor, String hint) {
     if (descriptor instanceof ProblemDescriptor problemDescriptor) {
       if (DELETE.equals(hint)) {
         return new PermanentDeleteFix(problemDescriptor.getPsiElement());
@@ -549,7 +546,7 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
     return null;
   }
 
-  private static class PermanentDeleteFix implements SyntheticIntentionAction {
+  private static class PermanentDeleteFix implements LocalQuickFix {
     private final PsiElement myElement;
 
     private PermanentDeleteFix(PsiElement element) {
@@ -557,17 +554,17 @@ public class UnusedDeclarationPresentation extends DefaultInspectionToolPresenta
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
       return InspectionLocalize.inspectionDeadCodeSafeDeleteQuickfix();
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
       return true;
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
       if (myElement != null && myElement.isValid()) {
         project.getApplication().invokeLater(() -> SafeDeleteHandler.invoke(
           myElement.getProject(),

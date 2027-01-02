@@ -15,22 +15,57 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiMethod;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+
+import java.util.List;
 
 /**
  * @author yole
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.CopyAbstractMethodImplementationAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
 public class CopyAbstractMethodImplementationAction extends ImplementAbstractMethodAction {
-  public CopyAbstractMethodImplementationAction() {
-    setText(LocalizeValue.localizeTODO("Copy Abstract Method Implementation"));
+  @Override
+  public String getId() {
+    return "java.CopyAbstractMethodImplementationAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.copyAbstractMethodImplementationDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.copyAbstractMethodImplementationBefore(),
+      JavaIntentionLocalize.copyAbstractMethodImplementationAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return LocalizeValue.localizeTODO("Copy Abstract Method Implementation");
   }
 
   @Override

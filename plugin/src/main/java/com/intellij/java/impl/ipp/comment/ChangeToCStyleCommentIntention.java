@@ -17,13 +17,15 @@ package com.intellij.java.impl.ipp.comment;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.ast.IElementType;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
@@ -36,14 +38,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ChangeToCStyleCommentIntention", fileExtensions = "java", categories = {"Java", "Comments"})
 public class ChangeToCStyleCommentIntention extends Intention {
+    @Override
+    public String getId() {
+        return "java.ChangeToCStyleCommentIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupComments()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.changeToCStyleCommentDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.changeToCStyleCommentBefore(),
+            JavaIntentionLocalize.changeToCStyleCommentAfter()
+        ));
+    }
 
     private static final Class<PsiWhiteSpace>[] WHITESPACE_CLASS =
         new Class[]{PsiWhiteSpace.class};
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.changeToCStyleCommentIntentionName();
     }
 

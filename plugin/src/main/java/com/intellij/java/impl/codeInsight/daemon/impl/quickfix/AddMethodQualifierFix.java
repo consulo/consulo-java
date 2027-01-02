@@ -23,7 +23,8 @@ import consulo.codeEditor.EditorPopupHelper;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.icon.IconDescriptorUpdaters;
 import consulo.language.psi.PsiElement;
@@ -31,7 +32,6 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.ex.popup.BaseListPopupStep;
@@ -47,7 +47,7 @@ import java.util.List;
 /**
  * @author Dmitry Batkovich
  */
-public class AddMethodQualifierFix implements SyntheticIntentionAction {
+public class AddMethodQualifierFix implements LocalQuickFix {
   private final SmartPsiElementPointer<PsiMethodCallExpression> myMethodCall;
   private List<PsiVariable> myCandidates = null;
 
@@ -57,7 +57,7 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
 
   @Override
   @RequiredReadAction
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     List<PsiVariable> candidates = getOrFindCandidates();
     if (candidates.isEmpty()) {
       return JavaQuickFixLocalize.addMethodQualifierFixFamily();
@@ -71,7 +71,7 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     PsiMethodCallExpression element = myMethodCall.getElement();
     if (element == null || !element.isValid()) {
       return false;
@@ -122,7 +122,9 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
 
   @Override
   @RequiredWriteAction
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().preparePsiElementsForWrite(file)) {
       return;
     }
@@ -179,7 +181,9 @@ public class AddMethodQualifierFix implements SyntheticIntentionAction {
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    Editor editor = previewDescriptor.getEditor();
+    PsiFile psiFile = previewDescriptor.getFile();
     PsiMethodCallExpression methodCall = myMethodCall.getElement();
     if (methodCall == null || methodCall.getContainingFile() != psiFile.getOriginalFile()) {
       return IntentionPreviewInfo.EMPTY;

@@ -18,11 +18,13 @@ package com.intellij.java.impl.ipp.initialization;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.ipp.psiutils.HighlightUtil;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.PsiParserFacade;
@@ -30,11 +32,36 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SplitDeclarationAndInitializationIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class SplitDeclarationAndInitializationIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.SplitDeclarationAndInitializationIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.splitDeclarationAndInitializationDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.splitDeclarationAndInitializationBefore(),
+            JavaIntentionLocalize.splitDeclarationAndInitializationAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.splitDeclarationAndInitializationIntentionName();
     }
 

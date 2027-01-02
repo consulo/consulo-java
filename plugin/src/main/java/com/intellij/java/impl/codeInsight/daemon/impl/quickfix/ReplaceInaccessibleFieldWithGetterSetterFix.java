@@ -16,18 +16,16 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class ReplaceInaccessibleFieldWithGetterSetterFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class ReplaceInaccessibleFieldWithGetterSetterFix extends LocalQuickFixOnPsiElement {
     private final String myMethodName;
     private final boolean myIsSetter;
 
@@ -41,7 +39,6 @@ public class ReplaceInaccessibleFieldWithGetterSetterFix extends LocalQuickFixAn
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

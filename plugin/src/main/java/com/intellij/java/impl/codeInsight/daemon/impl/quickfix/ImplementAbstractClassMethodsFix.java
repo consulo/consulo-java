@@ -26,14 +26,15 @@ import consulo.codeEditor.Editor;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.project.Project;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -134,7 +135,9 @@ public class ImplementAbstractClassMethodsFix extends ImplementMethodsFix {
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    Editor editor = previewDescriptor.getEditor();
+    PsiFile psiFile = previewDescriptor.getFile();
     if (!(getStartElement() instanceof PsiNewExpression newExpression) || newExpression.getContainingFile() != psiFile.getOriginalFile()) {
       return IntentionPreviewInfo.EMPTY;
     }

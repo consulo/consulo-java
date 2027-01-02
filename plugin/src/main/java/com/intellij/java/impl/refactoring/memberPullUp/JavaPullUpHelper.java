@@ -287,9 +287,7 @@ public class JavaPullUpHelper implements PullUpHelper<MemberInfo> {
             if (styleSettings.get(JavaCodeStyle.INSERT_OVERRIDE_ANNOTATION)) {
                 if (PsiUtil.isLanguageLevel5OrHigher(mySourceClass) && !myIsTargetInterface
                     || PsiUtil.isLanguageLevel6OrHigher(mySourceClass)) {
-                    new AddAnnotationFix(Override.class.getName(), method).invoke(method.getProject(), null,
-                        mySourceClass.getContainingFile()
-                    );
+                    new AddAnnotationFix(Override.class.getName(), method).applyFix();
                 }
             }
             if (!PsiUtil.isLanguageLevel6OrHigher(mySourceClass) && myIsTargetInterface) {

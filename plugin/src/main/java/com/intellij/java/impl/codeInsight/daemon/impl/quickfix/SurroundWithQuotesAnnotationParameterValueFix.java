@@ -19,11 +19,11 @@ import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
@@ -31,7 +31,7 @@ import consulo.util.lang.StringUtil;
 /**
  * @author Dmitry Batkovich
  */
-public class SurroundWithQuotesAnnotationParameterValueFix implements SyntheticIntentionAction {
+public class SurroundWithQuotesAnnotationParameterValueFix implements LocalQuickFix {
   private final PsiAnnotationMemberValue myValue;
   private final PsiType myExpectedType;
 
@@ -42,7 +42,7 @@ public class SurroundWithQuotesAnnotationParameterValueFix implements SyntheticI
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     if (!myValue.isValid() || !myExpectedType.isValid() || !(myExpectedType instanceof PsiClassType)) {
       return false;
     }
@@ -52,7 +52,8 @@ public class SurroundWithQuotesAnnotationParameterValueFix implements SyntheticI
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
     String newText = myValue.getText();
     newText = StringUtil.stripQuotesAroundValue(newText);
     newText = "\"" + newText + "\"";
@@ -63,7 +64,7 @@ public class SurroundWithQuotesAnnotationParameterValueFix implements SyntheticI
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Surround annotation parameter value with quotes");
   }
 

@@ -15,12 +15,12 @@
  */
 package com.intellij.java.impl.codeInspection;
 
+import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.intellij.java.analysis.impl.codeInspection.JavaSuppressionUtil;
 import com.intellij.java.impl.codeInsight.generation.surroundWith.JavaWithIfSurrounder;
 import com.intellij.java.impl.ipp.trivialif.MergeIfAndIntention;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.psi.*;
-import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.InspectionGadgetsLocalize;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
@@ -31,6 +31,7 @@ import consulo.document.util.TextRange;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.util.PsiUtilBase;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiDocumentManager;
@@ -101,7 +102,7 @@ public class SurroundWithIfFix implements LocalQuickFix {
 
             documentManager.commitDocument(document);
 
-            new MergeIfAndIntention().invoke(project, editor, file);
+            new MergeIfAndIntention().applyFix(IntentionContext.of(project, editor, file));
 
             editor.getScrollingModel().scrollToCaret(ScrollType.RELATIVE);
         }

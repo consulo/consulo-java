@@ -15,7 +15,6 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.quickFix;
 
-import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.generation.GenerateFieldOrPropertyHandler;
 import com.intellij.java.impl.codeInsight.generation.GenerateMembersUtil;
@@ -33,7 +32,6 @@ import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.generation.ClassMember;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.template.*;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
@@ -42,13 +40,14 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 
 import java.util.List;
 
 /**
  * @author peter
  */
-public class CreateFieldOrPropertyFix implements IntentionAction, LocalQuickFix {
+public class CreateFieldOrPropertyFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(CreateFieldOrPropertyFix.class);
 
     private final PsiClass myClass;
@@ -72,15 +71,10 @@ public class CreateFieldOrPropertyFix implements IntentionAction, LocalQuickFix 
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return myMemberType == PropertyMemberType.FIELD
             ? JavaQuickFixLocalize.createFieldText(myName)
             : JavaQuickFixLocalize.createPropertyText(myName);
-    }
-
-    @Override
-    public LocalizeValue getName() {
-        return getText();
     }
 
     @Override
@@ -89,13 +83,8 @@ public class CreateFieldOrPropertyFix implements IntentionAction, LocalQuickFix 
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return true;
-    }
-
-    @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
-        applyFixInner(project);
     }
 
     private void applyFixInner(final Project project) {

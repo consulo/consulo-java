@@ -17,22 +17,21 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.impl.codeInsight.completion.JavaLookupElementBuilder;
 import com.intellij.java.impl.codeInsight.intention.impl.TypeExpression;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PropertyUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.application.ApplicationManager;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
 import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.completion.lookup.LookupElement;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.template.*;
 import consulo.language.editor.template.event.TemplateEditingAdapter;
 import consulo.language.psi.*;
@@ -50,7 +49,7 @@ import java.util.Set;
 /**
  * @author ven
  */
-public class CreatePropertyFromUsageFix extends CreateFromUsageBaseFix implements HighPriorityAction, SyntheticIntentionAction {
+public class CreatePropertyFromUsageFix extends CreateFromUsageBaseFix implements HighPriorityAction, LocalQuickFix {
   private static final Logger LOG = Logger.getInstance(CreatePropertyFromUsageFix.class);
   private static final String FIELD_VARIABLE = "FIELD_NAME_VARIABLE";
   private static final String TYPE_VARIABLE = "FIELD_TYPE_VARIABLE";

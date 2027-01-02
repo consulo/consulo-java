@@ -17,23 +17,49 @@ package com.intellij.java.impl.ipp.types;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
-
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.InferLambdaParameterTypeIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class InferLambdaParameterTypeIntention extends Intention {
   private static final Logger LOG = Logger.getInstance(InferLambdaParameterTypeIntention.class);
-  private String myInferredTypesText;
+
+  @Override
+  public String getId() {
+    return "java.InferLambdaParameterTypeIntention";
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.inferLambdaParameterTypeDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.inferLambdaParameterTypeBefore(),
+      JavaIntentionLocalize.inferLambdaParameterTypeAfter()
+    ));
+  }
 
   @Override
   protected PsiElementPredicate getElementPredicate() {
@@ -41,8 +67,16 @@ public class InferLambdaParameterTypeIntention extends Intention {
   }
 
   @Override
-  public LocalizeValue getText() {
-    return LocalizeValue.localizeTODO("Expand lambda to " + myInferredTypesText + " -> {...}");
+  public LocalizeValue getName() {
+    return JavaIntentionLocalize.inferLambdaParameterTypeName();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(PsiElement element) {
+    PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
+    String types = lambdaExpression == null ? null : getInferredTypes(lambdaExpression.getFunctionalInterfaceType(), lambdaExpression);
+    return types == null ? null : JavaIntentionLocalize.inferLambdaParameterTypeText(types);
   }
 
   @Override
@@ -83,7 +117,7 @@ public class InferLambdaParameterTypeIntention extends Intention {
   }
 
 
-  private class LambdaParametersPredicate implements PsiElementPredicate {
+  private static class LambdaParametersPredicate implements PsiElementPredicate {
     @Override
     public boolean satisfiedBy(PsiElement element) {
       PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
@@ -98,8 +132,7 @@ public class InferLambdaParameterTypeIntention extends Intention {
         if (PsiTreeUtil.isAncestor(lambdaExpression.getParameterList(), element, false)) {
           PsiType functionalInterfaceType = lambdaExpression.getFunctionalInterfaceType();
           if (functionalInterfaceType != null && LambdaUtil.getFunctionalInterfaceMethod(functionalInterfaceType) != null && LambdaUtil.isLambdaFullyInferred(lambdaExpression, functionalInterfaceType)) {
-            myInferredTypesText = getInferredTypes(functionalInterfaceType, lambdaExpression);
-            return myInferredTypesText != null;
+            return getInferredTypes(functionalInterfaceType, lambdaExpression) != null;
           }
         }
       }

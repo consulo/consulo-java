@@ -18,15 +18,14 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
@@ -37,7 +36,7 @@ import java.util.Set;
 /**
  * @author ven
  */
-public class WrapExpressionFix implements SyntheticIntentionAction {
+public class WrapExpressionFix implements LocalQuickFix {
     private final PsiExpression myExpression;
     private final PsiClassType myExpectedType;
     private final boolean myPrimitiveExpected;
@@ -61,7 +60,7 @@ public class WrapExpressionFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredReadAction
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         PsiMethod wrapper = myExpression.isValid() && myExpectedType != null
             ? findWrapper(myExpression.getType(), myExpectedType, myPrimitiveExpected)
             : null;
@@ -105,7 +104,7 @@ public class WrapExpressionFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myExpression.isValid()
             && myExpression.getManager().isInProject(myExpression)
             && myExpectedType != null
@@ -116,7 +115,8 @@ public class WrapExpressionFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

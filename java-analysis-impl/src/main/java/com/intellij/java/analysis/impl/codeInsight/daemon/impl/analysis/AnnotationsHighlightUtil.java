@@ -28,17 +28,15 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.java.language.impl.localize.JavaErrorLocalize;
 import consulo.java.language.localize.JavaCompilationErrorLocalize;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoType;
 import consulo.language.pattern.ElementPattern;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -80,7 +78,7 @@ public class AnnotationsHighlightUtil {
                 HighlightInfo.Builder hlBuilder = HighlightInfo.newHighlightInfo(HighlightInfoType.ERROR)
                     .range(ref.getElement())
                     .descriptionAndTooltip(JavaErrorLocalize.annotationMissingMethod(ref.getCanonicalText()));
-                for (IntentionAction action : QuickFixFactory.getInstance().createAddAnnotationAttributeNameFixes(pair)) {
+                for (LocalQuickFix action : QuickFixFactory.getInstance().createAddAnnotationAttributeNameFixes(pair)) {
                     hlBuilder.registerFix(action);
                 }
                 return hlBuilder.create();
@@ -910,7 +908,7 @@ public class AnnotationsHighlightUtil {
         }
     }
 
-    private static class DeleteAnnotationAction implements SyntheticIntentionAction {
+    private static class DeleteAnnotationAction implements LocalQuickFix {
         private final PsiAnnotation myAnnotation;
 
         private DeleteAnnotationAction(PsiAnnotation annotation) {
@@ -918,18 +916,18 @@ public class AnnotationsHighlightUtil {
         }
 
         @Override
-        public LocalizeValue getText() {
+        public LocalizeValue getName() {
             return LocalizeValue.localizeTODO("Remove");
         }
 
         @Override
-        public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+        public boolean isAvailable(ProblemDescriptor descriptor) {
             return true;
         }
 
         @Override
         @RequiredWriteAction
-        public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+        public void applyFix(Project project, ProblemDescriptor descriptor) {
             myAnnotation.delete();
         }
 

@@ -15,19 +15,16 @@
  */
 package consulo.java.properties.impl.i18n;
 
-import consulo.annotation.access.RequiredWriteAction;
-import consulo.undoRedo.CommandProcessor;
-import consulo.ui.UIAccess;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.JavaTokenType;
+import consulo.annotation.access.RequiredWriteAction;
 import consulo.codeEditor.Editor;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.DaemonCodeAnalyzer;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inject.InjectedEditorManager;
 import consulo.language.editor.intention.SuppressIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -35,13 +32,15 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
+import consulo.undoRedo.CommandProcessor;
 import consulo.util.lang.StringUtil;
 
 
 /**
  * User: cdr
  */
-class SuppressByCommentOutAction extends SuppressIntentionAction implements SyntheticIntentionAction {
+class SuppressByCommentOutAction extends SuppressIntentionAction {
   private final String nonNlsCommentPattern;
 
   SuppressByCommentOutAction(String nonNlsCommentPattern) {
@@ -61,7 +60,7 @@ class SuppressByCommentOutAction extends SuppressIntentionAction implements Synt
       }
       CommandProcessor.getInstance().newCommand()
           .project(project)
-          .name(getText())
+          .name(getName())
           .inWriteAction()
           .run(() -> {
             if (javaElement.isValid()) {
@@ -116,7 +115,7 @@ class SuppressByCommentOutAction extends SuppressIntentionAction implements Synt
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Suppress with '" + nonNlsCommentPattern + "' comment");
   }
 }

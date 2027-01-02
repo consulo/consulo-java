@@ -17,12 +17,14 @@ package com.intellij.java.impl.ipp.concatenation;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.ig.psiutils.ExpressionUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.ast.IElementType;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.util.IncorrectOperationException;
@@ -30,12 +32,36 @@ import consulo.localize.LocalizeValue;
 import consulo.ui.ex.awt.CopyPasteManager;
 
 import java.awt.datatransfer.StringSelection;
+import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SwapMethodCallArgumentsIntention", fileExtensions = "java", categories = {"Java", "Strings"})
 public class CopyConcatenatedStringToClipboardIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.SwapMethodCallArgumentsIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupStrings()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.copyConcatenatedStringToClipboardDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.copyConcatenatedStringToClipboardBefore(),
+            JavaIntentionLocalize.copyConcatenatedStringToClipboardAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.copyConcatenatedStringToClipboardIntentionName();
     }
 

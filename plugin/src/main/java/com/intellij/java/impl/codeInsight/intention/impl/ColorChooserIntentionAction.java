@@ -22,28 +22,31 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.patterns.PsiJavaPatterns;
 import com.intellij.java.language.patterns.PsiMethodPattern;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
-import consulo.project.Project;
+import consulo.localize.LocalizeValue;
 import consulo.ui.ColorPickerBuilder;
 import consulo.ui.Component;
 import consulo.ui.color.ColorValue;
 import consulo.ui.color.RGBColor;
 import consulo.ui.style.StandardColors;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 
 /**
@@ -51,19 +54,40 @@ import consulo.util.lang.StringUtil;
  * @author Konstantin Bulenkov
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "id.ColorChooserIntentionAction", fileExtensions = "java", categories = {"Java", "Other"})
 public class ColorChooserIntentionAction extends BaseColorIntentionAction {
     private static final PsiMethodPattern DECODE_METHOD = PsiJavaPatterns.psiMethod().definedInClass(JAVA_AWT_COLOR).withName("decode");
 
     private static final PsiMethodPattern GET_COLOR_METHOD = PsiJavaPatterns.psiMethod().definedInClass(JAVA_AWT_COLOR).withName("getColor");
 
-    public ColorChooserIntentionAction() {
-        setText(CodeInsightLocalize.intentionColorChooserDialog());
+    @Override
+    public String getId() {
+        return "id.ColorChooserIntentionAction";
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-        return super.isAvailable(project, editor, element) || isInsideDecodeOrGetColorMethod(element);
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.colorChooserDescription();
+    }
+
+    @Override
+    public LocalizeValue getName() {
+        return CodeInsightLocalize.intentionColorChooserDialog();
+    }
+
+    @Override
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+        return super.getFixName(context, element) != null || isInsideDecodeOrGetColorMethod(element) ? getName() : null;
     }
 
     public static boolean isInsideDecodeOrGetColorMethod(PsiElement element) {
@@ -77,7 +101,8 @@ public class ColorChooserIntentionAction extends BaseColorIntentionAction {
 
     @Override
     @RequiredReadAction
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context, PsiElement element) {
+        Editor editor = context.editor();
         if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) {
             return;
         }
@@ -112,7 +137,7 @@ public class ColorChooserIntentionAction extends BaseColorIntentionAction {
         ColorValue temp = oldColor;
 
         ColorPickerBuilder.create()
-            .withTitle(getText())
+            .withTitle(getName())
             .withColor(temp)
             .showAsync(editorComponent)
             .whenComplete((colorValue, throwable) -> {
@@ -204,7 +229,7 @@ public class ColorChooserIntentionAction extends BaseColorIntentionAction {
 
     private void replaceColor(Component editorComponent, PsiNewExpression expression, ColorValue oldColor) {
         ColorPickerBuilder.create()
-            .withTitle(getText())
+            .withTitle(getName())
             .withColor(oldColor)
             .withAlpha()
             .showAsync(editorComponent)

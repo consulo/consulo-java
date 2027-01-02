@@ -16,22 +16,19 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import consulo.ide.setting.ShowSettingsUtil;
-import consulo.language.editor.inspection.IntentionAndQuickFixAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.psi.PsiElement;
+import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
+import consulo.module.Module;
+import consulo.project.Project;
 import consulo.ui.ex.action.ActionManager;
 import consulo.ui.ex.action.AnAction;
 import consulo.ui.ex.action.IdeActions;
-import consulo.codeEditor.Editor;
-import consulo.module.Module;
-import consulo.language.util.ModuleUtilCore;
-import consulo.project.Project;
-import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
-
 import org.jspecify.annotations.Nullable;
 
-public class ShowModulePropertiesFix extends IntentionAndQuickFixAction implements SyntheticIntentionAction {
+public class ShowModulePropertiesFix implements LocalQuickFix {
     private final String myModuleName;
 
     public ShowModulePropertiesFix(PsiElement context) {
@@ -49,12 +46,12 @@ public class ShowModulePropertiesFix extends IntentionAndQuickFixAction implemen
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myModuleName != null;
     }
 
     @Override
-    public void applyFix(Project project, PsiFile file, @Nullable Editor editor) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         ShowSettingsUtil.getInstance().showProjectStructureDialog(project, projectStructureSelector -> {
             projectStructureSelector.select(myModuleName, null, true);
         });

@@ -18,15 +18,14 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
@@ -35,7 +34,7 @@ import consulo.project.Project;
  * if (!a == b) ...  =>  if (!(a == b)) ...
  */
 
-public class NegationBroadScopeFix implements SyntheticIntentionAction {
+public class NegationBroadScopeFix implements LocalQuickFix {
     private final PsiPrefixExpression myPrefixExpression;
 
     public NegationBroadScopeFix(PsiPrefixExpression prefixExpression) {
@@ -43,7 +42,7 @@ public class NegationBroadScopeFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         String text = myPrefixExpression.getOperand().getText();
         text += " ";
         PsiElement parent = myPrefixExpression.getParent();
@@ -67,7 +66,7 @@ public class NegationBroadScopeFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (myPrefixExpression == null || !myPrefixExpression.isValid()) {
             return false;
         }
@@ -84,7 +83,8 @@ public class NegationBroadScopeFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().preparePsiElementForWrite(myPrefixExpression)) {
             return;
         }

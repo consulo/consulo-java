@@ -26,7 +26,7 @@ import com.intellij.java.language.psi.*;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.editor.intention.QuickFixActionRegistrar;
 import consulo.language.editor.ui.PopupNavigationUtil;
 import consulo.language.editor.ui.util.DocCommentPolicy;
@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedHashSet;
 
-public class PullAsAbstractUpFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class PullAsAbstractUpFix extends EditorQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance(PullAsAbstractUpFix.class);
     private final LocalizeValue myName;
 

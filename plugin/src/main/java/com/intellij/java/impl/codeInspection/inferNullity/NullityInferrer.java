@@ -211,7 +211,7 @@ public class NullityInferrer
 
 	private static void invoke(Project project, PsiModifierListOwner element, String fqn, String toRemove)
 	{
-		new AddAnnotationFix(fqn, element, toRemove).invoke(project, null, element.getContainingFile());
+		new AddAnnotationFix(fqn, element, toRemove).applyFix();
 	}
 
 	public int getCount()

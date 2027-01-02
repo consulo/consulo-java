@@ -22,9 +22,12 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.NullableNotNullManager;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.Pair;
@@ -32,8 +35,27 @@ import consulo.util.lang.Pair;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddNotNullAnnotationIntention", categories = {"Java", "Control Flow"}, fileExtensions = "java")
 public class AddNotNullAnnotationIntention extends AddAnnotationIntention {
+  @Override
+  public String getId() {
+    return "java.AddNotNullAnnotationIntention";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.addNotNullAnnotationDescription();
+  }
+
   @Override
   public Pair<String, String[]> getAnnotations(Project project) {
     return new Pair<String, String[]>(NullableNotNullManager.getInstance(project).getDefaultNotNull(), getNullables(project));

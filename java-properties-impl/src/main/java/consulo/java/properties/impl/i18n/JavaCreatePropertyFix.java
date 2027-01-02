@@ -22,10 +22,7 @@ import com.intellij.lang.properties.psi.PropertiesFile;
 import com.intellij.lang.properties.references.CreatePropertyFix;
 import com.intellij.lang.properties.references.I18nizeQuickFixDialog;
 import com.intellij.lang.properties.references.I18nizeQuickFixModel;
-import consulo.application.AccessToken;
-import consulo.application.ApplicationManager;
 import consulo.application.WriteAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -34,14 +31,14 @@ import consulo.project.Project;
 import consulo.util.lang.Couple;
 import consulo.util.lang.Pair;
 import consulo.util.lang.StringUtil;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 /**
  * @author Maxim.Mossienko
  */
-public class JavaCreatePropertyFix extends CreatePropertyFix implements SyntheticIntentionAction {
+public class JavaCreatePropertyFix extends CreatePropertyFix {
   private static final Logger LOG = Logger.getInstance(JavaCreatePropertyFix.class);
 
   public JavaCreatePropertyFix() {}

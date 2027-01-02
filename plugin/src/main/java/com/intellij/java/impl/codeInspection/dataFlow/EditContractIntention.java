@@ -1,53 +1,87 @@
 // Copyright 2000-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.codeInspection.dataFlow;
 
-import com.intellij.java.analysis.impl.codeInspection.dataFlow.ContractInspection;
 import com.intellij.java.analysis.impl.codeInsight.DefaultInferredAnnotationProvider;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
+import com.intellij.java.analysis.impl.codeInspection.dataFlow.ContractInspection;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.JavaMethodContractUtil;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.MutationSignature;
 import com.intellij.java.analysis.impl.codeInspection.dataFlow.StandardMethodContract;
 import com.intellij.java.impl.codeInsight.ExternalAnnotationsManagerImpl;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
 import com.intellij.java.language.codeInsight.ExternalAnnotationsManager;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiAnnotation;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiModifierListOwner;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.DaemonCodeAnalyzer;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.LowPriorityAction;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.awt.*;
 import consulo.ui.ex.awt.event.DocumentAdapter;
 import consulo.util.lang.StringUtil;
-import org.jspecify.annotations.Nullable;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
-import javax.swing.event.DocumentEvent;
 import java.awt.*;
 import java.util.Collections;
+import java.util.List;
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
 
 /**
  * @author peter
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "id.EditContractIntention", fileExtensions = "java", categories = {"Java", "Annotations"})
-public class EditContractIntention extends BaseIntentionAction implements LowPriorityAction {
+public class EditContractIntention extends SingleFixIntentionTool implements LowPriorityAction {
     private static final String ourPrompt = "<html>Please specify the contract text<p>" +
         "Example: <code>_, null -> false</code><br>" +
         "<small>See intention action description for more details</small></html>";
 
-    public EditContractIntention() {
-        setText(LocalizeValue.localizeTODO("Edit method contract"));
+    @Override
+    public String getId() {
+        return "id.EditContractIntention";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupAnnotations()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.editContractDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.editContractBefore(),
+            JavaIntentionLocalize.editContractAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
+        return LocalizeValue.localizeTODO("Edit method contract");
     }
 
     @Nullable
@@ -62,21 +96,25 @@ public class EditContractIntention extends BaseIntentionAction implements LowPri
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         PsiMethod method = getTargetMethod(editor, file);
         if (method != null) {
             boolean hasContract = JavaMethodContractUtil.findContractAnnotation(method) != null;
-            setText(LocalizeValue.localizeTODO(
+            return LocalizeValue.localizeTODO(
                 hasContract ? "Edit method contract of '" + method.getName() + "'" : "Add method contract to '" + method.getName() + "'"
-            ));
-            return true;
+            );
         }
-        return false;
+        return null;
     }
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         final PsiMethod method = getTargetMethod(editor, file);
         assert method != null;
         PsiAnnotation existingAnno = AnnotationUtil.findAnnotationInHierarchy(method, Collections.singleton(Contract.class.getName()));

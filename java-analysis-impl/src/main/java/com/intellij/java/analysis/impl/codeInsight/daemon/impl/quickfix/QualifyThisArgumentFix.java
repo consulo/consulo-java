@@ -23,6 +23,7 @@
  */
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.infos.CandidateInfo;
@@ -30,21 +31,18 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
-import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public class QualifyThisArgumentFix extends PsiElementBaseIntentionAction {
+public class QualifyThisArgumentFix extends NamedQuickFix {
     private final PsiThisExpression myExpression;
     private final PsiClass myPsiClass;
 
@@ -55,7 +53,7 @@ public class QualifyThisArgumentFix extends PsiElementBaseIntentionAction {
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (!myExpression.isValid()) {
             return false;
         }
@@ -68,7 +66,7 @@ public class QualifyThisArgumentFix extends PsiElementBaseIntentionAction {
 
     @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         myExpression.replace(RefactoringChangeUtil.createThisExpression(PsiManager.getInstance(project), myPsiClass));
     }
 

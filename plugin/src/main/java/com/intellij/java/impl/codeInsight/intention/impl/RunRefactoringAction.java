@@ -15,23 +15,19 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
-import consulo.localize.LocalizeValue;
-
 import consulo.application.AllIcons;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.project.Project;
-import consulo.language.psi.PsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.refactoring.action.BaseRefactoringIntentionAction;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
 import consulo.ui.image.Image;
 
 /**
  * User: anna
  * Date: 9/5/11
  */
-public class RunRefactoringAction extends BaseRefactoringIntentionAction implements SyntheticIntentionAction {
+public class RunRefactoringAction extends BaseRefactoringIntentionAction {
   private final RefactoringActionHandler myHandler;
   private final LocalizeValue myCommandName;
 
@@ -41,18 +37,13 @@ public class RunRefactoringAction extends BaseRefactoringIntentionAction impleme
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return myCommandName;
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    return true;
-  }
-
-  @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
-    myHandler.invoke(project, editor, element.getContainingFile(), null);
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    myHandler.invoke(project, descriptor.getEditor(), descriptor.getFile(), null);
   }
 
   @Override

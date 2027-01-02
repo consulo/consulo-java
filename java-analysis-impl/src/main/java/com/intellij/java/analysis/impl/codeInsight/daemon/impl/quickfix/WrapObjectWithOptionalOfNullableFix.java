@@ -21,12 +21,12 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
-import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
@@ -53,7 +53,7 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (myArgList.getExpressionCount() == 1) {
             return JavaQuickFixLocalize.wrapWithOptionalSingleParameterText();
         }
@@ -64,12 +64,13 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        return PsiUtil.isLanguageLevel8OrHigher(file) && super.isAvailable(project, editor, file);
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
+        return PsiUtil.isLanguageLevel8OrHigher(file) && super.isAvailable(descriptor);
     }
 
-    public static IntentionAction createFix(@Nullable PsiType type, PsiExpression expression) {
-        class MyFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
+    public static LocalQuickFix createFix(@Nullable PsiType type, PsiExpression expression) {
+        class MyFix extends LocalQuickFixOnPsiElement implements HighPriorityAction {
             @Nullable
             @SafeFieldForPreview
             private final PsiType myType;
@@ -84,7 +85,6 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
             public void invoke(
                 Project project,
                 PsiFile file,
-                @Nullable Editor editor,
                 PsiElement startElement,
                 PsiElement endElement
             ) {
@@ -99,7 +99,7 @@ public class WrapObjectWithOptionalOfNullableFix extends MethodArgumentFix imple
                 PsiElement startElement,
                 PsiElement endElement
             ) {
-                return BaseIntentionAction.canModify(startElement)
+                return IntentionContext.canModify(startElement)
                     && PsiUtil.isLanguageLevel8OrHigher(startElement)
                     && areConvertible(((PsiExpression)startElement).getType(), myType);
             }

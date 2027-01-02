@@ -19,8 +19,7 @@ import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import com.intellij.java.language.psi.PsiReferenceParameterList;
 import com.intellij.java.language.psi.PsiTypeElement;
 import com.intellij.java.language.psi.PsiVariable;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -33,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * @author anna
  * @since 2012-01-18
  */
-public class RemoveTypeArgumentsFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
+public class RemoveTypeArgumentsFix extends LocalQuickFixOnPsiElement implements HighPriorityAction {
     private static final Logger LOGGER = Logger.getInstance(RemoveTypeArgumentsFix.class);
 
     public RemoveTypeArgumentsFix(@Nullable PsiElement element) {
@@ -59,7 +58,6 @@ public class RemoveTypeArgumentsFix extends LocalQuickFixAndIntentionActionOnPsi
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

@@ -15,58 +15,93 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.PsiJavaToken;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author Danila Ponomarenko
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.BreakStringOnLineBreaksIntentionAction", categories = {"Java", "Refactorings"}, fileExtensions = "java")
-public class BreakStringOnLineBreaksIntentionAction extends PsiElementBaseIntentionAction {
+public class BreakStringOnLineBreaksIntentionAction extends ElementIntentionTool {
+  @Override
+  public String getId() {
+    return "java.BreakStringOnLineBreaksIntentionAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupRefactorings()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.breakStringOnLineBreaksDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.breakStringOnLineBreaksBefore(),
+      JavaIntentionLocalize.breakStringOnLineBreaksAfter()
+    ));
+  }
+
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     if (!(element instanceof PsiJavaToken)) {
-      return false;
+      return null;
     }
 
     PsiJavaToken token = (PsiJavaToken)element;
 
     if (token.getTokenType() != JavaTokenType.STRING_LITERAL) {
-      return false;
+      return null;
     }
 
     String text = token.getText();
     if (text == null) {
-      return false;
+      return null;
     }
 
     int indexOfSlashN = text.indexOf("\\n");
     if (indexOfSlashN == -1 || Comparing.equal(text.substring(indexOfSlashN, text.length()), "\\n\"")){
-      return false;
+      return null;
     }
 
     int indexOfSlashNSlashR = text.indexOf("\\n\\r");
-    return indexOfSlashNSlashR == -1 || !Comparing.equal(text.substring(indexOfSlashNSlashR, text.length()), "\\n\\r\"");
+    return indexOfSlashNSlashR == -1 || !Comparing.equal(text.substring(indexOfSlashNSlashR, text.length()), "\\n\\r\"") ? getName() : null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     if (!(element instanceof PsiJavaToken)) {
       return;
     }
@@ -101,7 +136,7 @@ public class BreakStringOnLineBreaksIntentionAction extends PsiElementBaseIntent
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionBreakStringOnLineBreaksText();
   }
 }

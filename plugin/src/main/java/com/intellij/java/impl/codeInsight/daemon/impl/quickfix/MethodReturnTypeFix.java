@@ -25,7 +25,8 @@ import consulo.document.util.TextRange;
 import consulo.fileEditor.FileEditorManager;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
@@ -51,7 +52,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
+public class MethodReturnTypeFix extends EditorQuickFixOnPsiElement implements HighPriorityAction {
     private static final Logger LOG = Logger.getInstance("#com.intellij.codeInsight.daemon.impl.quickfix.MethodReturnBooleanFix");
 
     private final SmartTypePointer myReturnTypePointer;
@@ -467,7 +468,8 @@ public class MethodReturnTypeFix extends LocalQuickFixAndIntentionActionOnPsiEle
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiType type = myReturnTypePointer.getType();
         PsiMethod method = (PsiMethod) getStartElement();
         if (type == null || method == null || method.getContainingFile() != psiFile.getOriginalFile()) {

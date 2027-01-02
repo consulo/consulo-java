@@ -15,13 +15,14 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
-import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
-import consulo.project.Project;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.HighPriorityAction;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 import org.jspecify.annotations.Nullable;
 
 import static consulo.language.pattern.PlatformPatterns.psiElement;
@@ -29,21 +30,22 @@ import static consulo.language.pattern.PlatformPatterns.psiElement;
 /**
  * @author Danila Ponomarenko
  */
-public abstract class BaseColorIntentionAction extends PsiElementBaseIntentionAction implements HighPriorityAction {
+public abstract class BaseColorIntentionAction extends ElementIntentionTool implements HighPriorityAction {
   protected static final String JAVA_AWT_COLOR = "java.awt.Color";
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     if (!psiElement().inside(psiElement(PsiNewExpression.class)).accepts(element)) {
-      return false;
+      return null;
     }
 
     PsiNewExpression expression = PsiTreeUtil.getParentOfType(element, PsiNewExpression.class, false);
     if (expression == null) {
-      return false;
+      return null;
     }
 
-    return isJavaAwtColor(expression.getClassOrAnonymousClassReference()) && isValueArguments(expression.getArgumentList());
+    return isJavaAwtColor(expression.getClassOrAnonymousClassReference()) && isValueArguments(expression.getArgumentList()) ? getName() : null;
   }
 
   private static boolean isJavaAwtColor(@Nullable PsiJavaCodeReferenceElement ref) {

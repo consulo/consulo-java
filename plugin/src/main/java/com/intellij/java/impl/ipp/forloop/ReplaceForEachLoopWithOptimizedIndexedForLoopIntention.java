@@ -15,24 +15,51 @@
  */
 package com.intellij.java.impl.ipp.forloop;
 
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiForeachStatement;
 import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.PsiTypeCastExpression;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.localize.LocalizeValue;
+
+import java.util.List;
 
 /**
  * User: anna
  * Date: 8/1/12
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceForEachLoopWithOptimizedIndexedForLoopIntention", fileExtensions = "java", categories = {"Java", "Control Flow"})
 public class ReplaceForEachLoopWithOptimizedIndexedForLoopIntention extends ReplaceForEachLoopWithIndexedForLoopIntention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ReplaceForEachLoopWithOptimizedIndexedForLoopIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceForEachLoopWithOptimizedIndexedForLoopDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceForEachLoopWithOptimizedIndexedForLoopBefore(),
+            JavaIntentionLocalize.replaceForEachLoopWithOptimizedIndexedForLoopAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceForEachLoopWithOptimizedIndexedForLoopIntentionName();
     }
 

@@ -36,11 +36,10 @@ import consulo.annotation.access.RequiredWriteAction;
 import consulo.application.dumb.IndexNotReadyException;
 import consulo.document.util.TextRange;
 import consulo.document.util.TextRangeUtil;
-import consulo.language.ast.TokenSet;
 import consulo.java.language.impl.localize.JavaErrorLocalize;
 import consulo.java.language.localize.JavaCompilationErrorLocalize;
-import consulo.language.editor.inspection.LocalQuickFixOnPsiElementAsIntentionAdapter;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.ast.TokenSet;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.intention.QuickFixActionRegistrar;
 import consulo.language.editor.intention.UnresolvedReferenceQuickFixProvider;
 import consulo.language.editor.localize.DaemonLocalize;
@@ -63,8 +62,8 @@ import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 import consulo.util.lang.xml.XmlStringUtil;
 import consulo.virtualFileSystem.VirtualFile;
-import org.jspecify.annotations.Nullable;
 import org.intellij.lang.annotations.Language;
+import org.jspecify.annotations.Nullable;
 
 import java.text.MessageFormat;
 import java.util.*;
@@ -417,18 +416,18 @@ public class HighlightMethodUtil {
                 return HighlightInfo.newHighlightInfo(HighlightInfoType.ERROR)
                     .range(textRange)
                     .descriptionAndTooltip(description)
-                    .registerFix(new LocalQuickFixOnPsiElementAsIntentionAdapter(factory.createMethodThrowsFix(
+                    .registerFix(factory.createMethodThrowsFix(
                         method,
                         exception,
                         false,
                         false
-                    )))
-                    .registerFix(new LocalQuickFixOnPsiElementAsIntentionAdapter(factory.createMethodThrowsFix(
+                    ))
+                    .registerFix(factory.createMethodThrowsFix(
                         superMethod,
                         exception,
                         true,
                         true
-                    )))
+                    ))
                     .create();
             }
         }
@@ -1070,7 +1069,7 @@ public class HighlightMethodUtil {
             hlBuilder.newFix(factory.createStaticImportMethodFix(methodCall)).fixRange(fixRange).register();
             hlBuilder.newFix(factory.addMethodQualifierFix(methodCall)).fixRange(fixRange).register();
         }
-        for (IntentionAction action : factory.getVariableTypeFromCallFixes(methodCall, list)) {
+        for (LocalQuickFix action : factory.getVariableTypeFromCallFixes(methodCall, list)) {
             hlBuilder.newFix(action).fixRange(fixRange).register();
         }
         hlBuilder.newFix(factory.createReplaceAddAllArrayToCollectionFix(methodCall)).fixRange(fixRange).register();
@@ -1447,7 +1446,7 @@ public class HighlightMethodUtil {
         boolean isStatic = method.isStatic();
         boolean isPrivate = method.isPrivate();
 
-        List<IntentionAction> additionalFixes = new ArrayList<>();
+        List<LocalQuickFix> additionalFixes = new ArrayList<>();
         LocalizeValue description;
         QuickFixFactory factory = QuickFixFactory.getInstance();
         if (hasNoBody) {
@@ -1504,7 +1503,7 @@ public class HighlightMethodUtil {
         if (method.isAbstract() && !isInterface) {
             hlBuilder.registerFix(factory.createModifierFixBuilder(method).remove(PsiModifier.ABSTRACT).create());
         }
-        for (IntentionAction intentionAction : additionalFixes) {
+        for (LocalQuickFix intentionAction : additionalFixes) {
             hlBuilder.registerFix(intentionAction);
         }
         return hlBuilder;
@@ -1893,14 +1892,12 @@ public class HighlightMethodUtil {
             .range(textRange)
             .descriptionAndTooltip(HighlightUtil.getUnhandledExceptionsDescriptor(unhandled));
         for (PsiClassType exception : unhandled) {
-            highlightInfo.registerFix(new LocalQuickFixOnPsiElementAsIntentionAdapter(
-                QuickFixFactory.getInstance().createMethodThrowsFix(
+            highlightInfo.registerFix(QuickFixFactory.getInstance().createMethodThrowsFix(
                     method,
                     exception,
                     true,
                     false
-                )
-            ));
+                ));
         }
         return highlightInfo;
     }

@@ -15,31 +15,32 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.annotation.access.RequiredReadAction;
-import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.FileModifier;
-import com.intellij.java.language.psi.*;
 import com.intellij.java.impl.codeInsight.generation.surroundWith.JavaWithTryCatchSurrounder;
+import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
+import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.LogicalPosition;
 import consulo.codeEditor.ScrollType;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.localize.LocalizeValue;
-import consulo.project.Project;
 import consulo.document.util.TextRange;
+import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.FileModificationService;
+import consulo.language.editor.inspection.FileModifier;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.*;
 import consulo.language.psi.util.PsiTreeUtil;
-import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
+import consulo.project.Project;
 
 
 /**
  * @author mike
  * Date: Aug 19, 2002
  */
-public class SurroundWithTryCatchFix implements SyntheticIntentionAction {
+public class SurroundWithTryCatchFix implements LocalQuickFix {
   private static final Logger LOG = Logger.getInstance(SurroundWithTryCatchFix.class);
 
   private PsiStatement myStatement = null;
@@ -55,12 +56,12 @@ public class SurroundWithTryCatchFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.surroundWithTryCatchFix();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myStatement != null &&
            myStatement.isValid() &&
            (!(myStatement instanceof PsiExpressionStatement) ||
@@ -68,7 +69,9 @@ public class SurroundWithTryCatchFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
 
     int col = editor.getCaretModel().getLogicalPosition().column;

@@ -16,17 +16,44 @@
 package com.intellij.java.impl.ipp.integer;
 
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiType;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertIntegerToDecimalIntention", fileExtensions = "java", categories = {"Java", "Numbers"})
 public class ConvertIntegerToDecimalIntention extends ConvertNumberIntentionBase {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ConvertIntegerToDecimalIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupNumbers()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.convertIntegerToDecimalDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.convertIntegerToDecimalBefore(),
+            JavaIntentionLocalize.convertIntegerToDecimalAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.convertIntegerToDecimalIntentionName();
     }
 

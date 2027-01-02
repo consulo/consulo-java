@@ -1,16 +1,15 @@
 // Copyright 2000-2020 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import com.intellij.java.language.psi.*;
-import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
-import consulo.project.Project;
-import consulo.util.lang.StringUtil;
-import consulo.language.psi.*;
-import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
-import com.intellij.java.language.psi.util.TypeConversionUtil;
 import com.intellij.java.impl.refactoring.changeSignature.ParameterInfoImpl;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
+import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
+import com.intellij.java.language.psi.util.TypeConversionUtil;
+import consulo.annotation.access.RequiredReadAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.psi.*;
+import consulo.util.lang.StringUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -31,10 +30,10 @@ public class ChangeMethodSignatureFromUsageReverseOrderFix extends ChangeMethodS
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (myTargetMethod.isValid()
             && myExpressions.length > myTargetMethod.getParameterList().getParametersCount()
-            && super.isAvailable(project, editor, file)) {
+            && super.isAvailable(descriptor)) {
             List<ParameterInfoImpl> result = new ArrayList<>();
             if (super.findNewParamsPlace(
                 myExpressions,

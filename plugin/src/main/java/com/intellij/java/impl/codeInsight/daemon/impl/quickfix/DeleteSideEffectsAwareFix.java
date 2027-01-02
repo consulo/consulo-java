@@ -15,17 +15,16 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.intellij.java.language.impl.codeInsight.BlockUtils;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.ig.psiutils.CommentTracker;
-import com.intellij.java.analysis.impl.codeInspection.SideEffectChecker;
 import com.siyeh.ig.psiutils.StatementExtractor;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.intention.LowPriorityAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -39,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public class DeleteSideEffectsAwareFix extends LocalQuickFixAndIntentionActionOnPsiElement implements LowPriorityAction {
+public class DeleteSideEffectsAwareFix extends LocalQuickFixOnPsiElement implements LowPriorityAction {
     private final SmartPsiElementPointer<PsiStatement> myStatementPtr;
     private final SmartPsiElementPointer<PsiExpression> myExpressionPtr;
     private final LocalizeValue myMessage;
@@ -93,7 +92,6 @@ public class DeleteSideEffectsAwareFix extends LocalQuickFixAndIntentionActionOn
     @Override
     public void invoke(Project project,
                        PsiFile file,
-                       @Nullable Editor editor,
                        PsiElement startElement,
                        PsiElement endElement) {
         PsiStatement statement = myStatementPtr.getElement();

@@ -22,7 +22,8 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
@@ -30,32 +31,36 @@ import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public abstract class CreateFieldFromParameterActionBase extends BaseIntentionAction {
+public abstract class CreateFieldFromParameterActionBase extends SingleFixIntentionTool {
   private static final Logger LOG = Logger.getInstance(CreateFieldFromParameterActionBase.class);
 
-  protected CreateFieldFromParameterActionBase() {
-    setText(CodeInsightLocalize.intentionCreateFieldFromParameterFamily());
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionCreateFieldFromParameterFamily();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiParameter parameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
     if (parameter == null || !isAvailable(parameter)) {
-      return false;
+      return null;
     }
-    setText(CodeInsightLocalize.intentionCreateFieldFromParameterText(parameter.getName()));
-
-    return true;
+    return CodeInsightLocalize.intentionCreateFieldFromParameterText(parameter.getName());
   }
 
   protected abstract boolean isAvailable(PsiParameter parameter);
@@ -63,7 +68,10 @@ public abstract class CreateFieldFromParameterActionBase extends BaseIntentionAc
 
   @Override
   @RequiredUIAccess
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiParameter myParameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
     if (myParameter == null || !FileModificationService.getInstance().prepareFileForWrite(file)) return;
 
@@ -148,7 +156,10 @@ public abstract class CreateFieldFromParameterActionBase extends BaseIntentionAc
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
+    Project project = previewContext.project();
+    Editor editor = previewContext.editor();
+    PsiFile psiFile = previewContext.file();
     PsiParameter parameter = FieldFromParameterUtils.findParameterAtCursor(psiFile, editor);
     if (parameter == null) {
       return IntentionPreviewInfo.EMPTY;

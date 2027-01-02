@@ -18,17 +18,13 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.impl.projectRoots.JavaSdkVersionUtil;
 import com.intellij.java.language.projectRoots.JavaSdkVersion;
-import consulo.codeEditor.Editor;
 import consulo.content.bundle.Sdk;
 import consulo.java.language.module.extension.JavaModuleExtension;
 import consulo.java.language.module.extension.JavaMutableModuleExtension;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.localize.CodeInsightLocalize;
-import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
@@ -43,7 +39,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author cdr
  */
-public class IncreaseLanguageLevelFix implements SyntheticIntentionAction, LocalQuickFix {
+public class IncreaseLanguageLevelFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(IncreaseLanguageLevelFix.class);
 
     private final LanguageLevel myLevel;
@@ -53,20 +49,8 @@ public class IncreaseLanguageLevelFix implements SyntheticIntentionAction, Local
     }
 
     @Override
-    public LocalizeValue getText() {
-        return CodeInsightLocalize.setLanguageLevelTo0(myLevel.getDescription().get());
-    }
-
-    @Override
     public LocalizeValue getName() {
-        return getText();
-    }
-
-    @Override
-    @RequiredUIAccess
-    public void applyFix(Project project, ProblemDescriptor descriptor) {
-        PsiElement element = descriptor.getPsiElement();
-        invoke(project, null, element.getContainingFile());
+        return CodeInsightLocalize.setLanguageLevelTo0(myLevel.getDescription().get());
     }
 
     private static boolean isJdkSupportsLevel(@Nullable Sdk jdk, LanguageLevel level) {
@@ -79,7 +63,9 @@ public class IncreaseLanguageLevelFix implements SyntheticIntentionAction, Local
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
+        PsiFile file = descriptor.getFile();
         VirtualFile virtualFile = file.getVirtualFile();
         if (virtualFile == null) {
             return false;
@@ -95,7 +81,8 @@ public class IncreaseLanguageLevelFix implements SyntheticIntentionAction, Local
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         VirtualFile virtualFile = file.getVirtualFile();
         LOG.assertTrue(virtualFile != null);
         Module module = ModuleUtilCore.findModuleForFile(virtualFile, project);

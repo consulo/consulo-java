@@ -15,7 +15,6 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.quickFix;
 
-import consulo.navigation.NavigationRunner;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClassKind;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateFromUsageUtils;
 import com.intellij.java.impl.psi.util.CreateClassUtil;
@@ -25,11 +24,10 @@ import com.intellij.java.language.psi.PsiJavaPackage;
 import com.intellij.java.language.psi.util.ClassKind;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
-import consulo.codeEditor.Editor;
 import consulo.ide.util.DirectoryChooserUtil;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiDirectory;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -41,6 +39,7 @@ import consulo.logging.Logger;
 import consulo.module.Module;
 import consulo.module.content.ProjectFileIndex;
 import consulo.module.content.ProjectRootManager;
+import consulo.navigation.NavigationRunner;
 import consulo.project.Project;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
@@ -50,7 +49,7 @@ import java.util.*;
 /**
  * @author peter
  */
-public class CreateClassOrPackageFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class CreateClassOrPackageFix extends LocalQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance(CreateClassOrPackageFix.class);
     private final List<PsiDirectory> myWritableDirectoryList;
     private final String myPresentation;
@@ -134,10 +133,9 @@ public class CreateClassOrPackageFix extends LocalQuickFixAndIntentionActionOnPs
     @Override
     public void invoke(final Project project,
                        final PsiFile file,
-                       @Nullable Editor editor,
                        final PsiElement startElement,
                        PsiElement endElement) {
-        if (isAvailable(project, null, file)) {
+        if (isAvailable()) {
             new WriteCommandAction(project) {
                 @Override
                 protected void run(Result result) throws Throwable {

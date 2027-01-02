@@ -16,8 +16,7 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.analysis;
 
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -28,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author anna
  */
-class ReplacePrimitiveWithBoxedTypeAction extends LocalQuickFixAndIntentionActionOnPsiElement {
+class ReplacePrimitiveWithBoxedTypeAction extends LocalQuickFixOnPsiElement {
     private final String myPrimitiveName;
     private final String myBoxedTypeName;
     private static final Logger LOG = Logger.getInstance(ReplacePrimitiveWithBoxedTypeAction.class);
@@ -67,7 +66,6 @@ class ReplacePrimitiveWithBoxedTypeAction extends LocalQuickFixAndIntentionActio
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

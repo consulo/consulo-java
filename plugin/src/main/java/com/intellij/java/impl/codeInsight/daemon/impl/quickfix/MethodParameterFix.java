@@ -23,10 +23,10 @@ import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
@@ -38,12 +38,11 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MethodParameterFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class MethodParameterFix extends LocalQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance("#com.intellij.codeInsight.daemon.impl.quickfix.MethodReturnFix");
 
     private final PsiType myParameterType;
@@ -84,7 +83,6 @@ public class MethodParameterFix extends LocalQuickFixAndIntentionActionOnPsiElem
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {
@@ -147,7 +145,8 @@ public class MethodParameterFix extends LocalQuickFixAndIntentionActionOnPsiElem
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiMethod method = (PsiMethod) getStartElement();
         if (method == null || method.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;

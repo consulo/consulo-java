@@ -25,7 +25,8 @@ import consulo.language.editor.FileModificationService;
 import consulo.language.editor.completion.lookup.LookupElement;
 import consulo.language.editor.completion.lookup.LookupElementBuilder;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.template.*;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -44,7 +45,7 @@ import java.util.*;
  * @author mike
  * @since 2002-08-20
  */
-public class RenameWrongRefFix implements SyntheticIntentionAction {
+public class RenameWrongRefFix implements LocalQuickFix {
     private final PsiReferenceExpression myRefExpr;
     private static final String INPUT_VARIABLE_NAME = "INPUTVAR";
     private static final String OTHER_VARIABLE_NAME = "OTHERVAR";
@@ -60,13 +61,14 @@ public class RenameWrongRefFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.renameWrongReferenceText();
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         if (!myRefExpr.isValid() || !myRefExpr.getManager().isInProject(myRefExpr)) {
             return false;
         }
@@ -199,7 +201,9 @@ public class RenameWrongRefFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

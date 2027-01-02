@@ -18,19 +18,45 @@ package com.intellij.java.impl.ipp.constant;
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.ipp.psiutils.HighlightUtil;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiExpression;
 import com.siyeh.ig.psiutils.ExpressionUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.util.lang.StringUtil;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConstantExpressionIntention", fileExtensions = "java", categories = {"Java", "Other"})
 public class ConstantExpressionIntention extends MutablyNamedIntention {
+    @Override
+    public String getId() {
+        return "java.ConstantExpressionIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.constantExpressionDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.constantExpressionBefore(),
+            JavaIntentionLocalize.constantExpressionAfter()
+        ));
+    }
 
     @Override
     protected LocalizeValue getTextForElement(PsiElement element) {
@@ -39,7 +65,7 @@ public class ConstantExpressionIntention extends MutablyNamedIntention {
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.constantExpressionIntentionFamilyName();
     }
 

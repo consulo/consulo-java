@@ -22,15 +22,14 @@ import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiModifier;
 import com.intellij.java.language.psi.util.PropertyUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.LowPriorityAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
@@ -41,7 +40,7 @@ import java.util.List;
 /**
  * @author ven
  */
-public class CreateGetterOrSetterFix implements SyntheticIntentionAction, LowPriorityAction {
+public class CreateGetterOrSetterFix implements LocalQuickFix, LowPriorityAction {
     private final boolean myCreateGetter;
     private final boolean myCreateSetter;
     private final PsiField myField;
@@ -55,7 +54,7 @@ public class CreateGetterOrSetterFix implements SyntheticIntentionAction, LowPri
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (myCreateGetter && myCreateSetter) {
             return JavaQuickFixLocalize.createGetterAndSetterForField(myField.getName());
         }
@@ -71,7 +70,7 @@ public class CreateGetterOrSetterFix implements SyntheticIntentionAction, LowPri
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (!myField.isValid()) {
             return false;
         }
@@ -109,7 +108,7 @@ public class CreateGetterOrSetterFix implements SyntheticIntentionAction, LowPri
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         if (!FileModificationService.getInstance().preparePsiElementForWrite(myField)) {
             return;
         }

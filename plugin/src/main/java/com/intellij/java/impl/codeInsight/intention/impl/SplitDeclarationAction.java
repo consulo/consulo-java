@@ -17,54 +17,89 @@ package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.siyeh.ig.psiutils.CommentTracker;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.ref.Ref;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author max
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SplitDeclarationAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class SplitDeclarationAction extends PsiElementBaseIntentionAction {
-  public SplitDeclarationAction() {
-    setText(CodeInsightLocalize.intentionSplitDeclarationFamily());
+public class SplitDeclarationAction extends ElementIntentionTool {
+  @Override
+  public String getId() {
+    return "java.SplitDeclarationAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.splitDeclarationDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.splitDeclarationBefore(),
+      JavaIntentionLocalize.splitDeclarationAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionSplitDeclarationFamily();
   }
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     if (element instanceof PsiCompiledElement
       || !element.getManager().isInProject(element)
       || !element.getLanguage().isKindOf(JavaLanguage.INSTANCE)) {
-      return false;
+      return null;
     }
 
-    PsiElement context = PsiTreeUtil.getParentOfType(element, PsiDeclarationStatement.class, PsiClass.class);
-    if (context instanceof PsiDeclarationStatement declarationStatement) {
-      return isAvailableOnDeclarationStatement(declarationStatement, element);
+    PsiElement parent = PsiTreeUtil.getParentOfType(element, PsiDeclarationStatement.class, PsiClass.class);
+    if (parent instanceof PsiDeclarationStatement declarationStatement) {
+      return getFixName(declarationStatement);
     }
 
     PsiField field = PsiTreeUtil.getParentOfType(element, PsiField.class);
     if (field != null && PsiTreeUtil.getParentOfType(element, PsiDocComment.class) == null && isAvailableOnField(field)) {
-      setText(CodeInsightLocalize.intentionSplitDeclarationText());
-      return true;
+      return CodeInsightLocalize.intentionSplitDeclarationText();
     }
-    return false;
+    return null;
   }
 
   @RequiredReadAction
@@ -86,21 +121,21 @@ public class SplitDeclarationAction extends PsiElementBaseIntentionAction {
   }
 
   @RequiredReadAction
-  private boolean isAvailableOnDeclarationStatement(PsiDeclarationStatement decl, PsiElement element) {
+  private static @Nullable LocalizeValue getFixName(PsiDeclarationStatement decl) {
     PsiElement[] declaredElements = decl.getDeclaredElements();
     if (declaredElements.length == 0 || !(declaredElements[0] instanceof PsiLocalVariable)) {
-      return false;
+      return null;
     }
     if (declaredElements.length == 1) {
       PsiLocalVariable var = (PsiLocalVariable)declaredElements[0];
       if (var.getInitializer() == null || var.getTypeElement().isInferredType()) {
-        return false;
+        return null;
       }
       PsiElement parent = decl.getParent();
       if (parent instanceof PsiForStatement) {
         String varName = var.getName();
         if (varName == null) {
-          return false;
+          return null;
         }
 
         parent = parent.getNextSibling();
@@ -122,27 +157,26 @@ public class SplitDeclarationAction extends PsiElementBaseIntentionAction {
             }
           });
           if (conflictFound.get()) {
-            return false;
+            return null;
           }
           parent = parent.getNextSibling();
         }
       }
-      setText(CodeInsightLocalize.intentionSplitDeclarationAssignmentText());
-      return true;
+      return CodeInsightLocalize.intentionSplitDeclarationAssignmentText();
     }
     else {
       if (decl.getParent() instanceof PsiForStatement) {
-        return false;
+        return null;
       }
 
-      setText(CodeInsightLocalize.intentionSplitDeclarationText());
-      return true;
+      return CodeInsightLocalize.intentionSplitDeclarationText();
     }
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     PsiDeclarationStatement decl = PsiTreeUtil.getParentOfType(element, PsiDeclarationStatement.class);
 
     PsiManager psiManager = PsiManager.getInstance(project);

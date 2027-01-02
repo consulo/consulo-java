@@ -16,7 +16,7 @@ import consulo.annotation.access.RequiredWriteAction;
 import consulo.java.analysis.localize.JavaAnalysisLocalize;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
-import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.impl.psi.LightElement;
 import consulo.language.psi.*;
@@ -29,8 +29,8 @@ import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.StringUtil;
-import org.jspecify.annotations.Nullable;
 import one.util.streamex.StreamEx;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.annotation.RetentionPolicy;
 import java.util.List;
@@ -232,7 +232,7 @@ public class AddAnnotationPsiFix extends LocalQuickFixOnPsiElement {
         Project project = modifierListOwner.getProject();
         ExternalAnnotationsManager annotationsManager = ExternalAnnotationsManager.getInstance(project);
         PsiClass aClass = JavaPsiFacade.getInstance(project).findClass(myAnnotation, modifierListOwner.getResolveScope());
-        if (aClass != null && BaseIntentionAction.canModify(modifierListOwner)) {
+        if (aClass != null && IntentionContext.canModify(modifierListOwner)) {
             if (AnnotationsHighlightUtil.getRetentionPolicy(aClass) == RetentionPolicy.RUNTIME) {
                 return ExternalAnnotationsManager.AnnotationPlace.IN_CODE;
             }

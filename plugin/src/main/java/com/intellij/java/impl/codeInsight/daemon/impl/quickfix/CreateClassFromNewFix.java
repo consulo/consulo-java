@@ -15,21 +15,20 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.annotation.access.RequiredReadAction;
-import consulo.document.util.TextRange;
-import consulo.ui.UIAccess;
 import com.intellij.java.impl.codeInsight.ExpectedTypeInfo;
 import com.intellij.java.impl.codeInsight.ExpectedTypesProvider;
 import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
-import consulo.codeEditor.Editor;
 import consulo.document.RangeMarker;
+import consulo.document.util.TextRange;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateBuilder;
@@ -42,6 +41,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.undoRedo.CommandProcessor;
 import org.jspecify.annotations.Nullable;
 
@@ -75,8 +75,8 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
                     public void run() {
                         psiClass[0] = CreateFromUsageUtils.createClass(referenceElement, CreateClassKind.CLASS, null);
                     }
-                }, getText().get(), getText());
-                new WriteCommandAction(newExpression.getProject(), getText().get(), getText().get()) {
+                }, getName().get(), getName());
+                new WriteCommandAction(newExpression.getProject(), getName().get(), getName().get()) {
                     @Override
                     protected void run(Result result) throws Throwable {
                         setupClassFromNewExpression(psiClass[0], newExpression);
@@ -127,7 +127,7 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
                 }
                 final RangeMarker textRange = editor.getDocument().createRangeMarker(classRange);
                 {
-                    new WriteCommandAction(project, getText().get(), getText().get()) {
+                    new WriteCommandAction(project, getName().get(), getName().get()) {
                         @Override
                         protected void run(Result result) throws Throwable {
                             try {
@@ -138,7 +138,7 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
                             }
                         }
                     }.execute();
-                    startTemplate(editor, template, project, null, getText());
+                    startTemplate(editor, template, project, null, getName());
                 }
             }, uiAccess);
         }
@@ -308,7 +308,8 @@ public class CreateClassFromNewFix extends CreateFromUsageBaseFix {
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiNewExpression newExpression = getNewExpression();
         PsiJavaCodeReferenceElement classReference = newExpression == null ? null : getReferenceElement(newExpression);
         String name = classReference == null ? null : classReference.getReferenceName();

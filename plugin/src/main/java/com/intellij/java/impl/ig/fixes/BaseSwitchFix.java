@@ -5,16 +5,14 @@ import com.intellij.java.language.psi.PsiSwitchBlock;
 import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.project.Project;
 
 
-public abstract class BaseSwitchFix implements LocalQuickFix, SyntheticIntentionAction
+public abstract class BaseSwitchFix implements LocalQuickFix
 {
 	protected final SmartPsiElementPointer<PsiSwitchBlock> myBlock;
 
@@ -30,12 +28,6 @@ public abstract class BaseSwitchFix implements LocalQuickFix, SyntheticIntention
 	}
 
 	@Override
-	public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException
-	{
-		invoke();
-	}
-
-	@Override
 	public boolean startInWriteAction()
 	{
 		return true;
@@ -44,11 +36,15 @@ public abstract class BaseSwitchFix implements LocalQuickFix, SyntheticIntention
 	abstract protected void invoke();
 
 	@Override
-	public boolean isAvailable(Project project, Editor editor, PsiFile file)
+	public boolean isAvailable(ProblemDescriptor descriptor)
 	{
+		Editor editor = descriptor.getEditor();
+		PsiFile file = descriptor.getFile();
 		PsiSwitchBlock startSwitch = myBlock.getElement();
-		if(startSwitch == null)
+		if(startSwitch == null || editor == null)
+		{
 			return false;
+		}
 		int offset = Math.min(editor.getCaretModel().getOffset(), startSwitch.getTextRange().getEndOffset() - 1);
 		PsiSwitchBlock currentSwitch = PsiTreeUtil.getNonStrictParentOfType(file.findElementAt(offset), PsiSwitchBlock.class);
 		return currentSwitch == startSwitch;

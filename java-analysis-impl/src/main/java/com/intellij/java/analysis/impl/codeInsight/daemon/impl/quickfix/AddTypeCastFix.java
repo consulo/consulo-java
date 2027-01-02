@@ -27,18 +27,16 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class AddTypeCastFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class AddTypeCastFix extends LocalQuickFixOnPsiElement {
   @SafeFieldForPreview
   private final PsiType myType;
 
@@ -63,7 +61,6 @@ public class AddTypeCastFix extends LocalQuickFixAndIntentionActionOnPsiElement 
   @Override
   public void invoke(Project project,
                      PsiFile file,
-                     @Nullable Editor editor,
                      PsiElement startElement,
                      PsiElement endElement) {
     addTypeCast(project, (PsiExpression)startElement, myType);

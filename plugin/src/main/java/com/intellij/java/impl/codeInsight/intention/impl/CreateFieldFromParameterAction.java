@@ -16,21 +16,54 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiParameter;
 import com.intellij.java.language.psi.PsiType;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.util.PsiTreeUtil;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+
+import java.util.List;
 
 /**
  * @author Max Medvedev
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.CreateFieldFromParameterAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
 public class CreateFieldFromParameterAction extends CreateFieldFromParameterActionBase {
+  @Override
+  public String getId() {
+    return "java.CreateFieldFromParameterAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.createFieldFromParameterDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.createFieldFromParameterBefore(),
+      JavaIntentionLocalize.createFieldFromParameterAfter()
+    ));
+  }
 
   @Override
   protected boolean isAvailable(PsiParameter psiParameter) {

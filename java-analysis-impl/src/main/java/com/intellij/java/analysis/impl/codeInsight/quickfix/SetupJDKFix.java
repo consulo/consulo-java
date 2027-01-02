@@ -16,12 +16,11 @@
 package com.intellij.java.analysis.impl.codeInsight.quickfix;
 
 import consulo.application.ApplicationManager;
-import consulo.codeEditor.Editor;
 import consulo.content.bundle.Sdk;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
@@ -32,7 +31,7 @@ import consulo.project.Project;
  * @author mike
  *         Date: Aug 20, 2002
  */
-public class SetupJDKFix implements IntentionAction, HighPriorityAction, SyntheticIntentionAction {
+public class SetupJDKFix implements LocalQuickFix, HighPriorityAction {
   private static final SetupJDKFix ourInstance = new SetupJDKFix();
 
   public static SetupJDKFix getInstance() {
@@ -43,18 +42,21 @@ public class SetupJDKFix implements IntentionAction, HighPriorityAction, Synthet
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.setupJdkLocationText();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    Project project = descriptor.getProject();
+    PsiFile file = descriptor.getFile();
     return false;
     //return JavaPsiFacade.getInstance(project).findClass(CommonClassNames.JAVA_LANG_OBJECT, file.getResolveScope()) == null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, final PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     Sdk projectJdk = null;
     if (projectJdk == null) return;
     ApplicationManager.getApplication().runWriteAction(new Runnable() {

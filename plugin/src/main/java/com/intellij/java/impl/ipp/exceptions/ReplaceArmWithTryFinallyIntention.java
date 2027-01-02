@@ -17,10 +17,12 @@ package com.intellij.java.impl.ipp.exceptions;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -28,10 +30,33 @@ import consulo.localize.LocalizeValue;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceArmWithTryFinallyIntention", fileExtensions = "java", categories = {"Java", "Other"})
 public class ReplaceArmWithTryFinallyIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ReplaceArmWithTryFinallyIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceArmWithTryFinallyDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceArmWithTryFinallyBefore(),
+            JavaIntentionLocalize.replaceArmWithTryFinallyAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceArmWithTryFinallyIntentionName();
     }
 

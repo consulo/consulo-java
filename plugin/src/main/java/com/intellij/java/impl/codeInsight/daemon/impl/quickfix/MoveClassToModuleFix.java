@@ -31,15 +31,14 @@ import consulo.dataContext.DataContext;
 import consulo.dataContext.DataManager;
 import consulo.language.editor.LangDataKeys;
 import consulo.language.editor.hint.QuestionAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import consulo.language.editor.refactoring.action.RefactoringActionHandlerFactory;
 import consulo.language.editor.ui.PsiElementListCellRenderer;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.module.Module;
@@ -62,7 +61,7 @@ import java.util.function.Consumer;
 /**
  * @author cdr
  */
-public class MoveClassToModuleFix implements SyntheticIntentionAction {
+public class MoveClassToModuleFix implements LocalQuickFix {
     private final Map<PsiClass, Module> myModules = new LinkedHashMap<PsiClass, Module>();
     private final String myReferenceName;
     private final Module myCurrentModule;
@@ -100,7 +99,7 @@ public class MoveClassToModuleFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (myModules.size() == 1) {
             PsiClass aClass = myModules.keySet().iterator().next();
             return LocalizeValue.localizeTODO("Move '" + aClass.getQualifiedName() + "' from module '" + myModules.get(aClass).getName() +
@@ -110,12 +109,14 @@ public class MoveClassToModuleFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return !myModules.isEmpty();
     }
 
     @Override
-    public void invoke(final Project project, final Editor editor, final PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (myModules.size() == 1) {
             moveClass(project, editor, file, myModules.keySet().iterator().next());
         }
@@ -175,7 +176,7 @@ public class MoveClassToModuleFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
         HtmlBuilder builder = new HtmlBuilder()
             .append(myReferenceName)
             .append(" ").append(HtmlChunk.htmlEntity("&rarr;")).append(" ")
@@ -188,7 +189,7 @@ public class MoveClassToModuleFix implements SyntheticIntentionAction {
         return false;
     }
 
-    public static void registerFixes(Consumer<IntentionAction> consumer, PsiJavaCodeReferenceElement reference) {
+    public static void registerFixes(Consumer<LocalQuickFix> consumer, PsiJavaCodeReferenceElement reference) {
         PsiElement psiElement = reference.getElement();
         String referenceName = reference.getRangeInElement().substring(psiElement.getText());
         Project project = psiElement.getProject();

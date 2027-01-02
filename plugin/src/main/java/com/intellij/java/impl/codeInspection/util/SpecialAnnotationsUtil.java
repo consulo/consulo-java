@@ -20,14 +20,11 @@ import com.intellij.java.analysis.impl.codeInspection.util.SpecialAnnotationsUti
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.util.TreeClassChooser;
 import com.intellij.java.language.util.TreeClassChooserFactory;
-import consulo.codeEditor.Editor;
 import consulo.dataContext.DataManager;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.platform.base.icon.PlatformIconGroup;
 import consulo.project.Project;
@@ -35,11 +32,11 @@ import consulo.project.ProjectManager;
 import consulo.ui.ex.action.AnActionEvent;
 import consulo.ui.ex.awt.*;
 
+import java.awt.*;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
-import java.awt.*;
-import java.util.List;
 
 /**
  * @author Gregory.Shrago
@@ -138,24 +135,24 @@ public class SpecialAnnotationsUtil {
     return panel;
   }
 
-  public static IntentionAction createAddToSpecialAnnotationsListIntentionAction(
+  public static LocalQuickFix createAddToSpecialAnnotationsListIntentionAction(
     LocalizeValue text,
     LocalizeValue family,
     final List<String> targetList,
     final String qualifiedName
   ) {
-    return new SyntheticIntentionAction() {
+    return new LocalQuickFix() {
       @Override
-      public LocalizeValue getText() {
+      public LocalizeValue getName() {
         return text;
       }
 
-      public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+      public boolean isAvailable(ProblemDescriptor descriptor) {
         return true;
       }
 
       @Override
-      public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+      public void applyFix(Project project, ProblemDescriptor descriptor) {
         SpecialAnnotationsUtilBase.doQuickFixInternal(project, targetList, qualifiedName);
       }
 

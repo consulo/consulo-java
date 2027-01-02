@@ -17,13 +17,18 @@ package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.analysis.codeInsight.intention.QuickFixFactory;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.JavaHighlightUtil;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiMethod;
 import com.intellij.java.language.psi.PsiModifier;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -31,15 +36,44 @@ import consulo.project.Project;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * @author cdr
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MoveInitializerToConstructorAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
 public class MoveInitializerToConstructorAction extends BaseMoveInitializerToMethodAction {
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.MoveInitializerToConstructorAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.moveInitializerToConstructorDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.moveInitializerToConstructorBefore(),
+      JavaIntentionLocalize.moveInitializerToConstructorAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionMoveInitializerToConstructor();
   }
 
@@ -69,9 +103,9 @@ public class MoveInitializerToConstructorAction extends BaseMoveInitializerToMet
     PsiFile file,
     PsiClass aClass
   ) {
-    IntentionAction addDefaultConstructorFix = QuickFixFactory.getInstance().createAddDefaultConstructorFix(aClass);
+    LocalQuickFix addDefaultConstructorFix = QuickFixFactory.getInstance().createAddDefaultConstructorFix(aClass);
     int offset = editor.getCaretModel().getOffset();
-    addDefaultConstructorFix.invoke(project, editor, file);
+    addDefaultConstructorFix.applyFix(project, IntentionContext.of(project, editor, file).createDescriptor(addDefaultConstructorFix));
     editor.getCaretModel().moveToOffset(offset); //restore caret
     return Arrays.asList(aClass.getConstructors());
   }

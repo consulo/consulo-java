@@ -22,7 +22,8 @@ import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
@@ -35,7 +36,7 @@ import consulo.util.collection.ContainerUtil;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AddReturnFix implements SyntheticIntentionAction {
+public class AddReturnFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(AddReturnFix.class);
     private final PsiMethod myMethod;
 
@@ -44,12 +45,12 @@ public class AddReturnFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.addReturnStatementText();
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myMethod != null
             && myMethod.isValid()
             && myMethod.getManager().isInProject(myMethod)
@@ -59,7 +60,8 @@ public class AddReturnFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         if (!FileModificationService.getInstance().prepareFileForWrite(myMethod.getContainingFile())) {
             return;
         }

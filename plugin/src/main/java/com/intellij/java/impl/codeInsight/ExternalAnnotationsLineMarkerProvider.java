@@ -31,7 +31,6 @@ import consulo.codeEditor.markup.GutterIconRenderer;
 import consulo.dataContext.DataContext;
 import consulo.dataContext.DataManager;
 import consulo.fileEditor.FileEditorManager;
-import consulo.ide.impl.idea.ide.actions.ApplyIntentionAction;
 import consulo.java.impl.codeInsight.JavaCodeInsightSettings;
 import consulo.java.language.impl.icon.JavaPsiImplIconGroup;
 import consulo.language.Language;
@@ -39,14 +38,14 @@ import consulo.language.editor.Pass;
 import consulo.language.editor.gutter.GutterIconNavigationHandler;
 import consulo.language.editor.gutter.LineMarkerInfo;
 import consulo.language.editor.gutter.LineMarkerProviderDescriptor;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionActionDelegate;
 import consulo.language.editor.intention.IntentionManager;
+import consulo.language.editor.intention.IntentionTool;
 import consulo.language.psi.*;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.Component;
 import consulo.ui.annotation.RequiredUIAccess;
+import consulo.ui.event.ComponentEvent;
 import consulo.ui.ex.action.ActionGroup;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.ui.ex.popup.JBPopupFactory;
@@ -55,8 +54,6 @@ import consulo.util.collection.ContainerUtil;
 import consulo.util.lang.xml.XmlStringUtil;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
-
-import consulo.ui.event.ComponentEvent;
 
 import java.util.function.Function;
 
@@ -159,9 +156,10 @@ public class ExternalAnnotationsLineMarkerProvider extends LineMarkerProviderDes
     @Nullable
     protected JBPopup createActionGroupPopup(PsiFile file, Project project, Editor editor, @Nullable Component component) {
       ActionGroup.Builder group = ActionGroup.newImmutableBuilder();
-      for (IntentionAction action : IntentionManager.getInstance().getAvailableIntentionActions()) {
-        if (shouldShowInGutterPopup(action) && action.isAvailable(project, editor, file)) {
-          group.add(new ApplyIntentionAction(action, action.getText(), editor, file));
+      IntentionManager intentionManager = IntentionManager.getInstance();
+      for (IntentionTool tool : intentionManager.getAvailableIntentionTools()) {
+        if (shouldShowInGutterPopup(tool)) {
+          intentionManager.createActions(tool, editor, file).forEach(group::add);
         }
       }
 
@@ -173,14 +171,13 @@ public class ExternalAnnotationsLineMarkerProvider extends LineMarkerProviderDes
       return null;
     }
 
-    private static boolean shouldShowInGutterPopup(IntentionAction action) {
-      return action instanceof AddAnnotationIntention ||
-          action instanceof DeannotateIntentionAction ||
-          action instanceof EditContractIntention ||
-          action instanceof ToggleSourceInferredAnnotations ||
-          action instanceof MakeInferredAnnotationExplicit ||
-          action instanceof MakeExternalAnnotationExplicit ||
-          action instanceof IntentionActionDelegate && shouldShowInGutterPopup(((IntentionActionDelegate) action).getDelegate());
+    private static boolean shouldShowInGutterPopup(IntentionTool tool) {
+      return tool instanceof AddAnnotationIntention ||
+          tool instanceof DeannotateIntentionAction ||
+          tool instanceof EditContractIntention ||
+          tool instanceof ToggleSourceInferredAnnotations ||
+          tool instanceof MakeInferredAnnotationExplicit ||
+          tool instanceof MakeExternalAnnotationExplicit;
     }
   }
 }

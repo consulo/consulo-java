@@ -17,6 +17,7 @@ package com.intellij.java.impl.ipp.opassign;
 
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiAssignmentExpression;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiJavaToken;
@@ -24,13 +25,38 @@ import com.intellij.java.language.psi.PsiPolyadicExpression;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceWithOperatorAssignmentIntention", fileExtensions = "java", categories = {"Java", "Other"})
 public class ReplaceWithOperatorAssignmentIntention extends MutablyNamedIntention {
+    @Override
+    public String getId() {
+        return "java.ReplaceWithOperatorAssignmentIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceWithOperatorAssignmentDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceWithOperatorAssignmentBefore(),
+            JavaIntentionLocalize.replaceWithOperatorAssignmentAfter()
+        ));
+    }
 
     @Override
     public LocalizeValue getTextForElement(PsiElement element) {
@@ -45,7 +71,7 @@ public class ReplaceWithOperatorAssignmentIntention extends MutablyNamedIntentio
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceWithOperatorAssignmentIntentionFamilyName();
     }
 

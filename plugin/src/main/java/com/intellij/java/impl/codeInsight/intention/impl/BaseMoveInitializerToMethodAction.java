@@ -19,11 +19,13 @@ import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateFromUsageUt
 import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorColors;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
@@ -31,6 +33,7 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.ref.Ref;
 import org.jspecify.annotations.Nullable;
@@ -44,16 +47,17 @@ import java.util.List;
  *
  * @author Danila Ponomarenko
  */
-public abstract class BaseMoveInitializerToMethodAction extends PsiElementBaseIntentionAction {
+public abstract class BaseMoveInitializerToMethodAction extends ElementIntentionTool {
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (element instanceof PsiCompiledElement) return false;
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    if (element instanceof PsiCompiledElement) return null;
     PsiField field = PsiTreeUtil.getParentOfType(element, PsiField.class, false, PsiMember.class, PsiCodeBlock.class, PsiDocComment.class);
-    if (field == null || hasUnsuitableModifiers(field)) return false;
-    if (!field.hasInitializer()) return false;
+    if (field == null || hasUnsuitableModifiers(field)) return null;
+    if (!field.hasInitializer()) return null;
     PsiClass psiClass = field.getContainingClass();
 
-    return psiClass != null && !psiClass.isInterface() && !(psiClass instanceof PsiAnonymousClass)/* && !(psiClass instanceof JspClass)*/;
+    return psiClass != null && !psiClass.isInterface() && !(psiClass instanceof PsiAnonymousClass)/* && !(psiClass instanceof JspClass)*/ ? getName() : null;
   }
 
   private boolean hasUnsuitableModifiers(PsiField field) {
@@ -69,7 +73,9 @@ public abstract class BaseMoveInitializerToMethodAction extends PsiElementBaseIn
 
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    Editor editor = context.editor();
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
 
     PsiField field = PsiTreeUtil.getParentOfType(element, PsiField.class);

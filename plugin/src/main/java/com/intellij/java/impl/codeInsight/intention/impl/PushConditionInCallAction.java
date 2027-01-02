@@ -15,55 +15,92 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.PsiEquivalenceUtil;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.PushConditionInCallAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class PushConditionInCallAction extends PsiElementBaseIntentionAction {
-  public PushConditionInCallAction() {
-    setText(LocalizeValue.localizeTODO("Push condition inside call"));
+public class PushConditionInCallAction extends ElementIntentionTool {
+  @Override
+  public String getId() {
+    return "java.PushConditionInCallAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
 
-    if (element instanceof PsiCompiledElement) return false;
-    if (!element.getManager().isInProject(element)) return false;
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
 
-   // if (!(element instanceof PsiJavaToken && ((PsiJavaToken)element).getTokenType() == JavaTokenType.QUEST)) return false;
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.pushConditionInCallDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.pushConditionInCallBefore(),
+      JavaIntentionLocalize.pushConditionInCallAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return LocalizeValue.localizeTODO("Push condition inside call");
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+
+    if (element instanceof PsiCompiledElement) return null;
+    if (!element.getManager().isInProject(element)) return null;
+
+   // if (!(element instanceof PsiJavaToken && ((PsiJavaToken)element).getTokenType() == JavaTokenType.QUEST)) return null;
     PsiConditionalExpression conditionalExpression = PsiTreeUtil.getParentOfType(element, PsiConditionalExpression.class);
-    if (conditionalExpression == null) return false;
+    if (conditionalExpression == null) return null;
     PsiExpression thenExpression = conditionalExpression.getThenExpression();
-    if (!(thenExpression instanceof PsiCallExpression)) return false;
+    if (!(thenExpression instanceof PsiCallExpression)) return null;
     PsiMethod thenMethod = ((PsiCallExpression)thenExpression).resolveMethod();
     PsiExpressionList thenArgsList = ((PsiCallExpression)thenExpression).getArgumentList();
-    if (thenArgsList == null) return false;
+    if (thenArgsList == null) return null;
     PsiExpression[] thenExpressions = thenArgsList.getExpressions();
 
     PsiExpression elseExpression = conditionalExpression.getElseExpression();
-    if (!(elseExpression instanceof PsiCallExpression)) return false;
+    if (!(elseExpression instanceof PsiCallExpression)) return null;
     PsiMethod elseMethod = ((PsiCallExpression)elseExpression).resolveMethod();
     PsiExpressionList elseArgsList = ((PsiCallExpression)elseExpression).getArgumentList();
-    if (elseArgsList == null) return false;
+    if (elseArgsList == null) return null;
     PsiExpression[] elseExpressions = elseArgsList.getExpressions();
 
-    if (thenMethod != elseMethod || thenMethod == null) return false;
+    if (thenMethod != elseMethod || thenMethod == null) return null;
 
-    if (thenExpressions.length != elseExpressions.length) return false;
+    if (thenExpressions.length != elseExpressions.length) return null;
 
     PsiExpression tExpr = null;
     PsiExpression eExpr = null;
@@ -76,18 +113,18 @@ public class PushConditionInCallAction extends PsiElementBaseIntentionAction {
           eExpr = rExpr;
         }
         else {
-          return false;
+          return null;
         }
       }
     }
-    setText(LocalizeValue.localizeTODO("Push condition '" + conditionalExpression.getCondition().getText() + "' inside " +
-            (thenMethod.isConstructor() ? "constructor" : "method") + " call"));
-    return true;
+    return LocalizeValue.localizeTODO("Push condition '" + conditionalExpression.getCondition().getText() + "' inside " +
+            (thenMethod.isConstructor() ? "constructor" : "method") + " call");
   }
 
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
 
     PsiConditionalExpression conditionalExpression = PsiTreeUtil.getParentOfType(element, PsiConditionalExpression.class);

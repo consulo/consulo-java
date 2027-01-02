@@ -18,18 +18,14 @@ package com.intellij.java.analysis.impl.codeInsight.intention;
 import com.intellij.java.language.psi.PsiModifierListOwner;
 import com.intellij.java.language.psi.PsiNameValuePair;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.project.Project;
-
 import consulo.ui.annotation.RequiredUIAccess;
 
 /**
  * @author ven
  */
-public class AddAnnotationFix extends AddAnnotationPsiFix implements SyntheticIntentionAction {
+public class AddAnnotationFix extends AddAnnotationPsiFix {
     @RequiredReadAction
     public AddAnnotationFix(String fqn, PsiModifierListOwner modifierListOwner, String... annotationsToRemove) {
         this(fqn, modifierListOwner, PsiNameValuePair.EMPTY_ARRAY, annotationsToRemove);
@@ -47,12 +43,12 @@ public class AddAnnotationFix extends AddAnnotationPsiFix implements SyntheticIn
 
     @Override
     @RequiredUIAccess
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return isAvailable();
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         applyFix();
     }
 }

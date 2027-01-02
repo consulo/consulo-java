@@ -25,21 +25,19 @@ import com.intellij.java.language.psi.PsiDocCommentOwner;
 import com.intellij.java.language.psi.PsiModifierListOwner;
 import consulo.application.Application;
 import consulo.application.ApplicationManager;
-import consulo.codeEditor.Editor;
 import consulo.component.persist.PersistentStateComponent;
 import consulo.disposer.Disposer;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.impl.inspection.reference.RefElementImpl;
 import consulo.language.editor.impl.inspection.reference.SmartRefElementPointerImpl;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.inspection.reference.RefElement;
 import consulo.language.editor.inspection.reference.RefEntity;
 import consulo.language.editor.inspection.reference.RefManager;
 import consulo.language.editor.inspection.reference.SmartRefElementPointer;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
@@ -382,7 +380,7 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     return AnnotationUtil.isAnnotated(owner, ADDITIONAL_ANNOTATIONS) || AnnotationUtil.isAnnotated(owner, getAdditionalAnnotations());
   }
 
-  public class AddImplicitlyWriteAnnotation implements SyntheticIntentionAction {
+  public class AddImplicitlyWriteAnnotation implements LocalQuickFix {
     private final String myQualifiedName;
 
     public AddImplicitlyWriteAnnotation(String qualifiedName) {
@@ -390,17 +388,17 @@ public abstract class EntryPointsManagerBase extends EntryPointsManager implemen
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
       return JavaQuickFixLocalize.fixUnusedSymbolInjectionText("fields", myQualifiedName);
     }
 
     @Override
-    public boolean isAvailable(Project project1, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
       return true;
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
       //TODO [VISTALL]
       //myWriteAnnotations.add(myQualifiedName);
       //ProjectInspectionProfileManager.getInstance(project).fireProfileChanged();

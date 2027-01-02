@@ -16,10 +16,9 @@
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -27,11 +26,10 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiFunction;
 
-public class ExtendsListFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class ExtendsListFix extends LocalQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance(ExtendsListFix.class);
 
     @SafeFieldForPreview
@@ -110,7 +108,6 @@ public class ExtendsListFix extends LocalQuickFixAndIntentionActionOnPsiElement 
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

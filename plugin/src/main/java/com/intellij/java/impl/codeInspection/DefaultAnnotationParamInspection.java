@@ -7,11 +7,11 @@ import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
 import consulo.component.extension.ExtensionPoint;
 import consulo.java.analysis.impl.localize.JavaInspectionsLocalize;
 import consulo.java.localize.JavaLocalize;
 import consulo.language.editor.inspection.*;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiElementVisitor;
@@ -19,7 +19,6 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
 /**
  * @author Dmitry Avdeev
@@ -89,7 +88,7 @@ public final class DefaultAnnotationParamInspection extends AbstractBaseJavaLoca
     }
 
     private static LocalQuickFix createRemoveParameterFix(PsiAnnotationMemberValue value) {
-        return new LocalQuickFixAndIntentionActionOnPsiElement(value) {
+        return new LocalQuickFixOnPsiElement(value) {
             @Override
             public LocalizeValue getText() {
                 return JavaLocalize.quickfixFamilyRemoveRedundantParameter();
@@ -100,7 +99,6 @@ public final class DefaultAnnotationParamInspection extends AbstractBaseJavaLoca
             public void invoke(
                 Project project,
                 PsiFile psiFile,
-                @Nullable Editor editor,
                 PsiElement startElement,
                 PsiElement endElement
             ) {

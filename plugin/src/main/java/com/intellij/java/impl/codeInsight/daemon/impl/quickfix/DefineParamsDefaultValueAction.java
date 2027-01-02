@@ -18,8 +18,10 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.impl.codeInsight.intention.impl.ParameterClassMember;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.AllIcons;
 import consulo.application.ApplicationManager;
@@ -27,13 +29,16 @@ import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.document.RangeMarker;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.generation.ClassMember;
 import consulo.language.editor.hint.HintManager;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.LowPriorityAction;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateBuilderFactory;
@@ -41,7 +46,6 @@ import consulo.language.editor.template.TextExpression;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -56,12 +60,41 @@ import java.util.HashSet;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.DefineParamsDefaultValueAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class DefineParamsDefaultValueAction extends PsiElementBaseIntentionAction implements Iconable, LowPriorityAction {
+public class DefineParamsDefaultValueAction extends ElementIntentionTool implements Iconable, LowPriorityAction {
   private static final Logger LOG = Logger.getInstance(DefineParamsDefaultValueAction.class);
 
-  public DefineParamsDefaultValueAction() {
-    setText(LocalizeValue.localizeTODO("Generate overloaded method with default parameter values"));
+  @Override
+  public String getId() {
+    return "java.DefineParamsDefaultValueAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.defineParamsDefaultValueDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.defineParamsDefaultValueBefore(),
+      JavaIntentionLocalize.defineParamsDefaultValueAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return LocalizeValue.localizeTODO("Generate overloaded method with default parameter values");
   }
 
   @Override
@@ -75,29 +108,31 @@ public class DefineParamsDefaultValueAction extends PsiElementBaseIntentionActio
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     if (!JavaLanguage.INSTANCE.equals(element.getLanguage())) {
-      return false;
+      return null;
     }
     PsiElement parent = PsiTreeUtil.getParentOfType(element, PsiMethod.class, PsiCodeBlock.class);
     if (!(parent instanceof PsiMethod)) {
-      return false;
+      return null;
     }
     PsiMethod method = (PsiMethod) parent;
     PsiParameterList parameterList = method.getParameterList();
     if (parameterList.getParametersCount() == 0) {
-      return false;
+      return null;
     }
     PsiClass containingClass = method.getContainingClass();
     if (containingClass == null || (containingClass.isInterface() && !PsiUtil.isLanguageLevel8OrHigher(method))) {
-      return false;
+      return null;
     }
-    setText(LocalizeValue.localizeTODO("Generate overloaded " + (method.isConstructor() ? "constructor" : "method") + " with default parameter values"));
-    return true;
+    return LocalizeValue.localizeTODO("Generate overloaded " + (method.isConstructor() ? "constructor" : "method") + " with default parameter values");
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    Editor editor = context.editor();
     PsiParameter[] parameters = getParams(element);
     if (parameters == null || parameters.length == 0) {
       return;

@@ -18,7 +18,7 @@ package com.intellij.java.analysis.codeInspection;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ExtensionAPI;
 import consulo.component.extension.ExtensionPointName;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiElement;
 
 /**
@@ -31,5 +31,5 @@ import consulo.language.psi.PsiElement;
 public interface UnusedDeclarationFixProvider {
     ExtensionPointName<UnusedDeclarationFixProvider> EP_NAME = ExtensionPointName.create(UnusedDeclarationFixProvider.class);
 
-    IntentionAction[] getQuickFixes(PsiElement unusedElement);
+    LocalQuickFix[] getQuickFixes(PsiElement unusedElement);
 }

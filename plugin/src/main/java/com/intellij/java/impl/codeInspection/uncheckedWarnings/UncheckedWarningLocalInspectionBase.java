@@ -32,22 +32,21 @@ import consulo.language.editor.inspection.LocalInspectionToolSession;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemsHolder;
 import consulo.language.editor.inspection.localize.InspectionLocalize;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiElementVisitor;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.util.xml.serializer.WriteExternalException;
-import org.jspecify.annotations.Nullable;
 import org.intellij.lang.annotations.Pattern;
 import org.jdom.Element;
+import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
+import javax.swing.*;
 
 public abstract class UncheckedWarningLocalInspectionBase extends BaseJavaBatchLocalInspectionTool {
     public static final String SHORT_NAME = "UNCHECKED_WARNING";
@@ -77,7 +76,7 @@ public abstract class UncheckedWarningLocalInspectionBase extends BaseJavaBatchL
         List<LocalQuickFix> result = new ArrayList<>();
         if (itemType != null) {
             parameter.getApplication().getExtensionPoint(ChangeVariableTypeQuickFixProvider.class).forEach(fixProvider -> {
-                for (IntentionAction action : fixProvider.getFixes(parameter, itemType)) {
+                for (LocalQuickFix action : fixProvider.getFixes(parameter, itemType)) {
                     if (action instanceof LocalQuickFix fix) {
                         result.add(fix);
                     }

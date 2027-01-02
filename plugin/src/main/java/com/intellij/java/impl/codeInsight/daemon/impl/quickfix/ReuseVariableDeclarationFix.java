@@ -21,26 +21,23 @@ import com.intellij.java.language.impl.psi.scope.util.PsiScopesUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
-
 import org.jspecify.annotations.Nullable;
 
 /**
  * @author cdr
  * Date: Nov 20, 2002
  */
-public class ReuseVariableDeclarationFix implements SyntheticIntentionAction {
+public class ReuseVariableDeclarationFix implements LocalQuickFix {
   private final PsiLocalVariable myVariable;
 
   public ReuseVariableDeclarationFix(PsiLocalVariable variable) {
@@ -48,12 +45,12 @@ public class ReuseVariableDeclarationFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.reuseVariableDeclarationText(myVariable.getName());
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     if (myVariable == null || !myVariable.isValid()) {
       return false;
     }
@@ -64,7 +61,7 @@ public class ReuseVariableDeclarationFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiVariable refVariable = findPreviousVariable();
     if (refVariable == null) return;
 

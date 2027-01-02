@@ -24,6 +24,7 @@ import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
 import consulo.compiler.util.ModuleCompilerUtil;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
@@ -107,7 +108,7 @@ class AddModuleDependencyFix extends AddOrderEntryFix {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (myModules.size() == 1) {
             Module module = ContainerUtil.getFirstItem(myModules);
             LOG.assertTrue(module != null);
@@ -119,13 +120,15 @@ class AddModuleDependencyFix extends AddOrderEntryFix {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
         return !project.isDisposed() && !myCurrentModule.isDisposed() && !myModules.isEmpty() && myModules.stream()
             .noneMatch(Module::isDisposed);
     }
 
     @Override
-    public void invoke(Project project, @Nullable Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         if (myModules.size() == 1) {
             addDependencyOnModule(project, editor, ContainerUtil.getFirstItem(myModules));
         }

@@ -22,16 +22,38 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.Pair;
 
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddDeprecationAnnotationIntention", categories = {"Java", "Control Flow"}, fileExtensions = "java")
 public class AddDeprecationAnnotationIntention extends AddAnnotationIntention {
+  @Override
+  public String getId() {
+    return "java.AddDeprecationAnnotationIntention";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.addDeprecationAnnotationDescription();
+  }
+
   @Override
   public Pair<String, String[]> getAnnotations(Project project) {
     return new Pair<String, String[]>("java.lang.annotation.Deprecated", ArrayUtil.EMPTY_STRING_ARRAY);

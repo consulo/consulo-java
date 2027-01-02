@@ -20,12 +20,10 @@ import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeIn
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -37,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * @author anna
  * @since 2012-02-17
  */
-public class AddTypeArgumentsConditionalFix implements SyntheticIntentionAction {
+public class AddTypeArgumentsConditionalFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(AddTypeArgumentsConditionalFix.class);
 
     private final PsiSubstitutor mySubstitutor;
@@ -55,18 +53,18 @@ public class AddTypeArgumentsConditionalFix implements SyntheticIntentionAction 
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Add explicit type arguments");
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return mySubstitutor.isValid() && myExpression.isValid() && myMethod.isValid();
     }
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         PsiTypeParameter[] typeParameters = myMethod.getTypeParameters();
         String typeArguments = "<" + StringUtil.join(
             typeParameters,

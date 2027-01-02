@@ -15,71 +15,106 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiExpressionTrimRenderer;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author Danila Ponomarenko
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ExtractIfConditionAction", categories = {"Java", "Control Flow"}, fileExtensions = "java")
-public class ExtractIfConditionAction extends PsiElementBaseIntentionAction {
-  public ExtractIfConditionAction() {
-    setText(CodeInsightLocalize.intentionExtractIfConditionFamily());
+public class ExtractIfConditionAction extends ElementIntentionTool {
+  @Override
+  public String getId() {
+    return "java.ExtractIfConditionAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.extractIfConditionDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.extractIfConditionBefore(),
+      JavaIntentionLocalize.extractIfConditionAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionExtractIfConditionFamily();
   }
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     PsiIfStatement ifStatement = PsiTreeUtil.getParentOfType(element, PsiIfStatement.class);
     if (ifStatement == null || ifStatement.getCondition() == null) {
-      return false;
+      return null;
     }
 
     PsiExpression condition = ifStatement.getCondition();
 
     if (condition == null || !(condition instanceof PsiPolyadicExpression)) {
-      return false;
+      return null;
     }
 
     PsiPolyadicExpression polyadicExpression = (PsiPolyadicExpression)condition;
     PsiType expressionType = polyadicExpression.getType();
     if (expressionType == null || !PsiType.BOOLEAN.isAssignableFrom(expressionType)) {
-      return false;
+      return null;
     }
 
     IElementType operation = polyadicExpression.getOperationTokenType();
 
     if (operation != JavaTokenType.OROR && operation != JavaTokenType.ANDAND) {
-      return false;
+      return null;
     }
 
     PsiExpression operand = findOperand(element, polyadicExpression);
 
     if (operand == null) {
-      return false;
+      return null;
     }
-    setText(CodeInsightLocalize.intentionExtractIfConditionText(PsiExpressionTrimRenderer.render(operand)));
-    return true;
+    return CodeInsightLocalize.intentionExtractIfConditionText(PsiExpressionTrimRenderer.render(operand));
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     PsiIfStatement ifStatement = PsiTreeUtil.getParentOfType(element, PsiIfStatement.class);
     if (ifStatement == null) {
       return;

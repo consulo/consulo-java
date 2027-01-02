@@ -22,11 +22,11 @@ import com.intellij.java.language.psi.util.PsiFormatUtilBase;
 import com.intellij.java.language.psi.util.PsiTypesUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -43,7 +43,7 @@ import java.util.HashMap;
 /**
  * @author ven
  */
-public class BringVariableIntoScopeFix implements SyntheticIntentionAction {
+public class BringVariableIntoScopeFix implements LocalQuickFix {
   private static final Logger LOG = Logger.getInstance(BringVariableIntoScopeFix.class);
   private final PsiReferenceExpression myUnresolvedReference;
   private PsiLocalVariable myOutOfScopeVariable;
@@ -58,7 +58,7 @@ public class BringVariableIntoScopeFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     PsiLocalVariable variable = myOutOfScopeVariable;
 
     String varText = variable == null ? "" : PsiFormatUtil.formatVariable(variable, PsiFormatUtilBase.SHOW_NAME |
@@ -67,7 +67,8 @@ public class BringVariableIntoScopeFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!(file instanceof PsiJavaFile)) return false;
     if (myUnresolvedReference.isQualified()) return false;
     final String referenceName = myUnresolvedReference.getReferenceName();
@@ -104,7 +105,8 @@ public class BringVariableIntoScopeFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     LOG.assertTrue(myOutOfScopeVariable != null);
     PsiManager manager = file.getManager();
     myOutOfScopeVariable.normalizeDeclaration();

@@ -16,6 +16,7 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
@@ -24,10 +25,13 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
@@ -38,6 +42,7 @@ import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
@@ -52,24 +57,56 @@ import java.util.*;
  * @author Danila Ponomarenko
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.BindFieldsFromParametersAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class BindFieldsFromParametersAction extends BaseIntentionAction implements HighPriorityAction {
+public class BindFieldsFromParametersAction extends SingleFixIntentionTool implements HighPriorityAction {
     private static final Logger LOG = Logger.getInstance(BindFieldsFromParametersAction.class);
     private static final Key<Map<SmartPsiElementPointer<PsiParameter>, Boolean>> PARAMS = Key.create("FIELDS_FROM_PARAMS");
 
     private static final Object LOCK = new Object();
 
-    public BindFieldsFromParametersAction() {
-        setText(CodeInsightLocalize.intentionBindFieldsFromParametersFamily());
+    @Override
+    public String getId() {
+        return "java.BindFieldsFromParametersAction";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.bindFieldsFromParametersDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.bindFieldsFromParametersBefore(),
+            JavaIntentionLocalize.bindFieldsFromParametersAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
+        return CodeInsightLocalize.intentionBindFieldsFromParametersFamily();
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         PsiParameter psiParameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
         PsiMethod method = findMethod(psiParameter, editor, file);
         if (method == null) {
-            return false;
+            return null;
         }
 
         List<PsiParameter> parameters = getAvailableParameters(method);
@@ -81,19 +118,20 @@ public class BindFieldsFromParametersAction extends BaseIntentionAction implemen
                 params.add(SmartPointerManager.getInstance(project).createSmartPsiElementPointer(parameter));
             }
             if (params.isEmpty()) {
-                return false;
+                return null;
             }
             if (params.size() == 1 && psiParameter != null) {
-                return false;
+                return null;
             }
             if (psiParameter == null) {
                 psiParameter = params.iterator().next().getElement();
                 LOG.assertTrue(psiParameter != null);
             }
 
-            setText(CodeInsightLocalize.intentionBindFieldsFromParametersText(method.isConstructor() ? "Constructor" : "Method"));
         }
-        return isAvailable(psiParameter);
+        return isAvailable(psiParameter)
+            ? CodeInsightLocalize.intentionBindFieldsFromParametersText(method.isConstructor() ? "Constructor" : "Method")
+            : null;
     }
 
     @Nullable
@@ -162,7 +200,10 @@ public class BindFieldsFromParametersAction extends BaseIntentionAction implemen
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         invoke(project, editor, file, !project.getApplication().isUnitTestMode());
     }
 
@@ -316,7 +357,10 @@ public class BindFieldsFromParametersAction extends BaseIntentionAction implemen
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
+        Project project = previewContext.project();
+        Editor editor = previewContext.editor();
+        PsiFile psiFile = previewContext.file();
         PsiMethod method = findMethod(FieldFromParameterUtils.findParameterAtCursor(psiFile, editor), editor, psiFile);
         if (method == null) {
             return IntentionPreviewInfo.EMPTY;

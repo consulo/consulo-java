@@ -17,13 +17,15 @@ package com.intellij.java.impl.ipp.decls;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorColors;
 import consulo.fileEditor.FileEditorManager;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.editor.highlight.HighlightManager;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -34,12 +36,36 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MoveDeclarationIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class MoveDeclarationIntention extends Intention {
+    @Override
+    public String getId() {
+        return "java.MoveDeclarationIntention";
+    }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.moveDeclarationDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.moveDeclarationBefore(),
+            JavaIntentionLocalize.moveDeclarationAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Move Declaration");
     }
 

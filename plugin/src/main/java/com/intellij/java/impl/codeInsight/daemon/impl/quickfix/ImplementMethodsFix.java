@@ -31,7 +31,8 @@ import consulo.ide.impl.idea.ide.util.MemberChooser;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.ProductivityFeatureNames;
 import consulo.language.psi.PsiElement;
@@ -46,7 +47,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class ImplementMethodsFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class ImplementMethodsFix extends EditorQuickFixOnPsiElement {
     public ImplementMethodsFix(PsiElement aClass) {
         super(aClass);
     }
@@ -115,7 +116,9 @@ public class ImplementMethodsFix extends LocalQuickFixAndIntentionActionOnPsiEle
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        Editor editor = previewDescriptor.getEditor();
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiElement startElement = getStartElement();
         if (startElement == null || startElement.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;

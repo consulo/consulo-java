@@ -27,7 +27,8 @@ import consulo.codeEditor.EditorColors;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -41,7 +42,7 @@ import consulo.project.Project;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
+public class RemoveUnusedVariableFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(RemoveUnusedVariableFix.class);
     private final PsiVariable myVariable;
 
@@ -50,7 +51,7 @@ public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (myVariable instanceof PsiField) {
             return JavaQuickFixLocalize.removeUnusedField(myVariable.getName());
         }
@@ -60,7 +61,7 @@ public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return
             myVariable != null
                 && myVariable.isValid()
@@ -69,7 +70,8 @@ public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         if (!FileModificationService.getInstance().prepareFileForWrite(myVariable.getContainingFile())) {
             return;
         }
@@ -166,7 +168,8 @@ public class RemoveUnusedVariableFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         if (myVariable.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;
         }

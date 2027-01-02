@@ -31,7 +31,7 @@ import consulo.content.scope.SearchScope;
 import consulo.find.FindUsagesOptions;
 import consulo.java.language.impl.psi.augment.JavaEnumAugmentProvider;
 import consulo.language.editor.ImplicitUsageProvider;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoType;
 import consulo.language.psi.PsiComment;
@@ -99,8 +99,8 @@ public class UnusedSymbolUtil {
             .descriptionAndTooltip(message);
 
         element.getApplication().getExtensionPoint(UnusedDeclarationFixProvider.class).forEach(provider -> {
-            IntentionAction[] fixes = provider.getQuickFixes(element);
-            for (IntentionAction fix : fixes) {
+            LocalQuickFix[] fixes = provider.getQuickFixes(element);
+            for (LocalQuickFix fix : fixes) {
                 hlBuilder.registerFix(fix);
             }
         });

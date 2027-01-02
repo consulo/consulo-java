@@ -15,18 +15,17 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.language.impl.codeInsight.ExceptionUtil;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.application.WriteAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
@@ -43,7 +42,7 @@ import java.util.*;
 /**
  * @author mike
  */
-public class AddExceptionToThrowsFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public class AddExceptionToThrowsFix extends NamedQuickFix {
   private final PsiElement myWrongElement;
 
   public AddExceptionToThrowsFix(PsiElement wrongElement) {
@@ -52,7 +51,8 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    PsiFile psiFile = previewDescriptor.getFile();
     List<PsiClassType> exceptions = new ArrayList<>();
     PsiMethod targetMethod = collectExceptions(exceptions);
     if (targetMethod == null || targetMethod.getContainingFile() != psiFile.getOriginalFile()) {
@@ -68,7 +68,8 @@ public class AddExceptionToThrowsFix extends BaseIntentionAction implements Synt
   }
 
   @Override
-  public void invoke( Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
       return;
     }
@@ -188,7 +189,8 @@ boolean processSuperMethods;
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!(file instanceof PsiJavaFile)) {
       return false;
     }

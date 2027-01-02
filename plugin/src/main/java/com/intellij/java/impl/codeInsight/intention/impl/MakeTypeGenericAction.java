@@ -15,45 +15,77 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.util.lang.Pair;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  *  @author dsl
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MakeTypeGenericAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class MakeTypeGenericAction extends PsiElementBaseIntentionAction {
-  private String variableName;
-  private String newTypeName;
+public class MakeTypeGenericAction extends ElementIntentionTool {
 
   @Override
-  public LocalizeValue getText() {
-    return variableName == null || newTypeName == null
-      ? CodeInsightLocalize.intentionMakeTypeGenericFamily()
-      : CodeInsightLocalize.intentionMakeTypeGenericText(variableName, newTypeName);
+  public String getId() {
+    return "java.MakeTypeGenericAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    return PsiUtil.isLanguageLevel5OrHigher(element) && element.isWritable() && findVariable(element) != null;
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.makeTypeGenericDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.makeTypeGenericBefore(),
+      JavaIntentionLocalize.makeTypeGenericAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionMakeTypeGenericFamily();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    Pair<PsiVariable, PsiType> pair =
+      PsiUtil.isLanguageLevel5OrHigher(element) && element.isWritable() ? findVariable(element) : null;
+    return pair == null ? null : CodeInsightLocalize.intentionMakeTypeGenericText(pair.first.getName(), pair.second.getCanonicalText());
   }
 
   @RequiredReadAction
-  private Pair<PsiVariable,PsiType> findVariable(PsiElement element) {
+  private static @Nullable Pair<PsiVariable, PsiType> findVariable(PsiElement element) {
     PsiVariable variable = null;
     PsiElement elementParent = element.getParent();
     if (element instanceof PsiIdentifier) {
@@ -68,7 +100,6 @@ public class MakeTypeGenericAction extends PsiElementBaseIntentionAction {
       }
     }
     if (variable == null) return null;
-    variableName = variable.getName();
     PsiExpression initializer = variable.getInitializer();
     if (initializer == null) return null;
     PsiType variableType = variable.getType();
@@ -87,13 +118,12 @@ public class MakeTypeGenericAction extends PsiElementBaseIntentionAction {
     if (targetSubstitutor == null) return null;
     PsiType type = JavaPsiFacade.getInstance(variable.getProject()).getElementFactory().createType(variableResolved, targetSubstitutor);
     if (variableType.equals(type)) return null;
-    newTypeName = type.getCanonicalText();
     return Pair.create(variable, type);
   }
 
   @Override
   @RequiredUIAccess
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
     Pair<PsiVariable, PsiType> pair = findVariable(element);
     if (pair == null) return;
     PsiVariable variable = pair.getFirst();

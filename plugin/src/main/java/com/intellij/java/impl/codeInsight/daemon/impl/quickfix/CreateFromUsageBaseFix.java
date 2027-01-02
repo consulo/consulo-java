@@ -15,9 +15,8 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
-import java.util.function.Consumer;
-import java.util.concurrent.CompletableFuture;
 import com.intellij.java.language.impl.codeInsight.PsiClassListCellRenderer;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
@@ -31,8 +30,7 @@ import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.ide.impl.ui.impl.PopupChooserBuilder;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateManager;
@@ -55,17 +53,20 @@ import consulo.undoRedo.CommandProcessor;
 import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+import javax.swing.*;
 
 /**
  * @author Mike
  */
-public abstract class CreateFromUsageBaseFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public abstract class CreateFromUsageBaseFix extends NamedQuickFix {
   private static final Logger LOG = Logger.getInstance(CreateFromUsageBaseFix.class);
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
     PsiElement element = getElement();
     if (element == null || isValidElement(element)) {
       return false;
@@ -87,7 +88,8 @@ public abstract class CreateFromUsageBaseFix extends BaseIntentionAction impleme
   protected abstract boolean isValidElement(PsiElement result);
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
     PsiDocumentManager.getInstance(project).commitAllDocuments();
 
     PsiElement element = getElement();
@@ -153,7 +155,7 @@ public abstract class CreateFromUsageBaseFix extends BaseIntentionAction impleme
           public void run() {
             doInvoke(project, aClass);
           }
-        }, getText().get(), null);
+        }, getName().get(), null);
       }
     };
 

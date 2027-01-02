@@ -15,64 +15,91 @@
  */
 package com.intellij.java.impl.codeInspection.actions;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.MethodSignatureUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.TargetElementUtil;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.*;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.UnimplementInterfaceAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class UnimplementInterfaceAction implements IntentionAction {
-  private String myName = "Interface";
+public class UnimplementInterfaceAction extends SingleFixIntentionTool {
 
   @Override
-  public LocalizeValue getText() {
-    return LocalizeValue.localizeTODO("Unimplement " + myName);
+  public String getId() {
+    return "java.UnimplementInterfaceAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    if (!(file instanceof PsiJavaFile)) return false;
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.unimplementInterfaceDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.unimplementInterfaceBefore(),
+      JavaIntentionLocalize.unimplementInterfaceAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return LocalizeValue.localizeTODO("Unimplement Interface");
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
+    if (!(file instanceof PsiJavaFile)) return null;
     PsiReference psiReference = TargetElementUtil.findReference(editor);
-    if (psiReference == null) return false;
+    if (psiReference == null) return null;
 
     PsiReferenceList referenceList = PsiTreeUtil.getParentOfType(psiReference.getElement(), PsiReferenceList.class);
-    if (referenceList == null) return false;
+    if (referenceList == null) return null;
 
     PsiClass psiClass = PsiTreeUtil.getParentOfType(referenceList, PsiClass.class);
-    if (psiClass == null) return false;
+    if (psiClass == null) return null;
 
-    if (psiClass.getExtendsList() != referenceList && psiClass.getImplementsList() != referenceList) return false;
+    if (psiClass.getExtendsList() != referenceList && psiClass.getImplementsList() != referenceList) return null;
 
     PsiJavaCodeReferenceElement referenceElement = getTopLevelRef(psiReference, referenceList);
-    if (referenceElement == null) return false;
+    if (referenceElement == null) return null;
 
     PsiElement target = referenceElement.resolve();
-    if (target == null || !(target instanceof PsiClass)) return false;
+    if (target == null || !(target instanceof PsiClass)) return null;
 
     PsiClass targetClass = (PsiClass)target;
-    if (targetClass.isInterface()) {
-      myName = "Interface";
-    }
-    else {
-      myName = "Class";
-    }
-
-    return true;
+    return targetClass.isInterface() ? getName() : LocalizeValue.localizeTODO("Unimplement Class");
   }
 
   @Nullable
@@ -88,7 +115,9 @@ public class UnimplementInterfaceAction implements IntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     if (!FileModificationService.getInstance().preparePsiElementForWrite(file)) return;
 
     PsiReference psiReference = TargetElementUtil.findReference(editor);

@@ -33,7 +33,8 @@ import consulo.java.analysis.impl.util.JavaI18nUtil;
 import consulo.java.properties.impl.psi.I18nizedTextGenerator;
 import consulo.java.properties.impl.psi.PropertyCreationHandler;
 import consulo.java.properties.impl.psi.ResourceBundleManager;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.ui.awt.EditorComboBox;
 import consulo.language.psi.PsiDocumentManager;
@@ -51,13 +52,13 @@ import consulo.util.collection.ArrayUtil;
 import consulo.util.lang.StringUtil;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.swing.*;
 
 public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
     private final PsiLiteralExpression myLiteralExpression;
@@ -177,11 +178,11 @@ public class JavaI18nizeQuickFixDialog extends I18nizeQuickFixDialog {
             return ResourceBundleManager.getManager(file) != null;
         }
         catch (ResourceBundleManager.ResourceBundleNotFoundException e) {
-            IntentionAction fix = e.getFix();
+            LocalQuickFix fix = e.getFix();
             if (fix != null) {
                 if (Messages.showOkCancelDialog(project, e.getMessage(), title.get(), UIUtil.getErrorIcon()) == OK_EXIT_CODE) {
                     try {
-                        fix.invoke(project, null, file);
+                        fix.applyFix(project, IntentionContext.of(project, null, file).createDescriptor(fix));
                         return false;
                     }
                     catch (IncorrectOperationException e1) {

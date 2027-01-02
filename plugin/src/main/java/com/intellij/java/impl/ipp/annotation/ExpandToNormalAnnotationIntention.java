@@ -17,24 +17,47 @@ package com.intellij.java.impl.ipp.annotation;
 
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.CaretModel;
 import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ExpandToNormalAnnotationIntention", fileExtensions = "java", categories = {
-    "Java",
-    "Annotations"
-})
 public class ExpandToNormalAnnotationIntention extends MutablyNamedIntention {
+    @Override
+    public String getId() {
+        return "java.ExpandToNormalAnnotationIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupAnnotations()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.expandToNormalAnnotationDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.expandToNormalAnnotationBefore(),
+            JavaIntentionLocalize.expandToNormalAnnotationAfter()
+        ));
+    }
 
     @Override
     protected LocalizeValue getTextForElement(PsiElement element) {
@@ -44,7 +67,7 @@ public class ExpandToNormalAnnotationIntention extends MutablyNamedIntention {
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.expandToNormalAnnotationIntentionFamilyName();
     }
 

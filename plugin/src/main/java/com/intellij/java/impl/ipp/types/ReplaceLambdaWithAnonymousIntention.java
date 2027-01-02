@@ -20,6 +20,7 @@ import com.intellij.java.impl.codeInsight.generation.OverrideImplementUtil;
 import com.intellij.java.impl.codeInsight.generation.PsiGenerationInfo;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.codeInsight.ChangeContextUtil;
 import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import com.intellij.java.language.psi.*;
@@ -29,7 +30,8 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -41,12 +43,35 @@ import java.util.List;
 import java.util.Map;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceLambdaWithAnonymousIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class ReplaceLambdaWithAnonymousIntention extends Intention {
     private static final Logger LOG = Logger.getInstance(ReplaceLambdaWithAnonymousIntention.class);
 
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ReplaceLambdaWithAnonymousIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceLambdaWithAnonymousDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceLambdaWithAnonymousBefore(),
+            JavaIntentionLocalize.replaceLambdaWithAnonymousAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceLambdaWithAnonymousIntentionName();
     }
 

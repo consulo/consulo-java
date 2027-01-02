@@ -24,16 +24,14 @@ import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import com.intellij.java.language.psi.PsiReferenceList;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.fileEditor.FileEditorManager;
 import consulo.fileEditor.history.IdeDocumentHistory;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -45,7 +43,7 @@ import consulo.ui.annotation.RequiredUIAccess;
 /**
  * @author Mike
  */
-public class CreateClassFromUsageFix extends CreateClassFromUsageBaseFix implements SyntheticIntentionAction {
+public class CreateClassFromUsageFix extends CreateClassFromUsageBaseFix {
   public CreateClassFromUsageFix(PsiJavaCodeReferenceElement refElement, CreateClassKind kind) {
     super(kind, refElement);
   }
@@ -57,7 +55,7 @@ public class CreateClassFromUsageFix extends CreateClassFromUsageBaseFix impleme
 
   @RequiredUIAccess
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiJavaCodeReferenceElement element = getRefElement();
     assert element != null;
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
@@ -76,17 +74,17 @@ public class CreateClassFromUsageFix extends CreateClassFromUsageBaseFix impleme
 
       IdeDocumentHistory.getInstance(project).includeCurrentPlaceAsChangePlace();
 
-      OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(refElement.getProject())
+      OpenFileDescriptor fileDescriptor = OpenFileDescriptorFactory.getInstance(refElement.getProject())
           .builder(aClass.getContainingFile().getVirtualFile())
           .offset(aClass.getTextOffset())
           .build();
-      FileEditorManager.getInstance(aClass.getProject()).openTextEditorAsync(descriptor, true);
+      FileEditorManager.getInstance(aClass.getProject()).openTextEditorAsync(fileDescriptor, true);
     });
   }
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
     PsiJavaCodeReferenceElement element = getRefElement();
     String name = element == null ? null : element.getReferenceName();
     if (name == null) {

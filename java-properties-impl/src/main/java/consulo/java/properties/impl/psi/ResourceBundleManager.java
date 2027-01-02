@@ -20,11 +20,11 @@ import com.intellij.lang.properties.references.I18nUtil;
 import consulo.annotation.component.ComponentScope;
 import consulo.annotation.component.ExtensionAPI;
 import consulo.component.extension.ExtensionPointName;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.psi.PsiFile;
 import consulo.project.Project;
-
 import org.jspecify.annotations.Nullable;
+
 import java.util.List;
 
 @ExtensionAPI(ComponentScope.PROJECT)
@@ -85,14 +85,14 @@ public abstract class ResourceBundleManager {
   }
 
   public static class ResourceBundleNotFoundException extends Exception {
-    private final IntentionAction myFix;
+    private final LocalQuickFix myFix;
 
-    public ResourceBundleNotFoundException( String message, IntentionAction setupResourceBundle) {
+    public ResourceBundleNotFoundException( String message, LocalQuickFix setupResourceBundle) {
       super(message);
       myFix = setupResourceBundle;
     }
 
-    public IntentionAction getFix() {
+    public LocalQuickFix getFix() {
       return myFix;
     }
   }

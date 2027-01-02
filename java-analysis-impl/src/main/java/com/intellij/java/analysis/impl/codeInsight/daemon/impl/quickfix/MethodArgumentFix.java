@@ -20,9 +20,9 @@ import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiExpressionList;
 import com.intellij.java.language.psi.PsiType;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author ven
  */
-public abstract class MethodArgumentFix implements SyntheticIntentionAction {
+public abstract class MethodArgumentFix implements LocalQuickFix {
   private static final Logger LOG = Logger.getInstance(MethodArgumentFix.class);
 
   protected final PsiExpressionList myArgList;
@@ -50,7 +50,7 @@ public abstract class MethodArgumentFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return
         myToType != null
         && myToType.isValid()
@@ -75,7 +75,7 @@ public abstract class MethodArgumentFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiExpression expression = myArgList.getExpressions()[myIndex];
 
     try {

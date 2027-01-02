@@ -23,12 +23,11 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.application.ApplicationManager;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.localize.RefactoringLocalize;
 import consulo.language.editor.util.LanguageUndoUtil;
@@ -41,12 +40,11 @@ import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.usage.UsageViewUtil;
-import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class VariableTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class VariableTypeFix extends LocalQuickFixOnPsiElement {
     static final Logger LOG = Logger.getInstance(VariableTypeFix.class);
 
     private final PsiType myReturnType;
@@ -69,7 +67,8 @@ public class VariableTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiVariable variable = (PsiVariable) getStartElement();
         if (variable == null || variable.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;
@@ -111,7 +110,6 @@ public class VariableTypeFix extends LocalQuickFixAndIntentionActionOnPsiElement
     public void invoke(
         final Project project,
         final PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

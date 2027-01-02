@@ -18,11 +18,11 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.util.IncorrectOperationException;
@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author Bas Leijdekkers
  */
-public class ChangeToAppendFix implements SyntheticIntentionAction {
+public class ChangeToAppendFix implements LocalQuickFix {
 
     private final IElementType myTokenType;
     private final PsiType myLhsType;
@@ -46,14 +46,15 @@ public class ChangeToAppendFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.changeToAppendText(buildAppendExpression(myAssignmentExpression.getRExpression(),
             myLhsType.equalsToText("java.lang.Appendable"),
             new StringBuilder(myAssignmentExpression.getLExpression().getText())));
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
         return JavaTokenType.PLUSEQ == myTokenType &&
             myAssignmentExpression.isValid() &&
             PsiManager.getInstance(project).isInProject(myAssignmentExpression) &&
@@ -68,7 +69,8 @@ public class ChangeToAppendFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }

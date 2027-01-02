@@ -19,13 +19,11 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
@@ -35,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * @author anna
  * @since 2012-02-10
  */
-public class ConvertDoubleToFloatFix implements SyntheticIntentionAction {
+public class ConvertDoubleToFloatFix implements LocalQuickFix {
     private final PsiExpression myExpression;
 
     public ConvertDoubleToFloatFix(PsiExpression expression) {
@@ -44,13 +42,14 @@ public class ConvertDoubleToFloatFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredReadAction
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Convert '" + myExpression.getText() + "' to float");
     }
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
         if (myExpression.isValid()) {
             if (!StringUtil.endsWithIgnoreCase(myExpression.getText(), "f")) {
                 PsiLiteralExpression expression = (PsiLiteralExpression)createFloatingPointExpression(project);
@@ -64,7 +63,7 @@ public class ConvertDoubleToFloatFix implements SyntheticIntentionAction {
 
     @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         myExpression.replace(createFloatingPointExpression(project));
     }
 

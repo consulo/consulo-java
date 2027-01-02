@@ -16,70 +16,108 @@
 package com.intellij.java.impl.codeInspection.actions;
 
 import com.intellij.java.indexing.search.searches.DirectClassInheritorsSearch;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.codeInsight.ChangeContextUtil;
 import com.intellij.java.language.impl.psi.impl.source.javadoc.PsiDocMethodOrFieldRef;
 import com.intellij.java.language.impl.psi.impl.source.tree.java.PsiReferenceExpressionImpl;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.InheritanceUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
 import consulo.application.progress.ProgressManager;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.TargetElementUtil;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.*;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceImplementsWithStaticImportAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class ReplaceImplementsWithStaticImportAction extends BaseIntentionAction {
+public class ReplaceImplementsWithStaticImportAction extends SingleFixIntentionTool {
   private static final Logger LOG = Logger.getInstance(ReplaceImplementsWithStaticImportAction.class);
   private static final String FIND_CONSTANT_FIELD_USAGES = "Find constant field usages...";
 
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.ReplaceImplementsWithStaticImportAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.replaceImplementsWithStaticImportDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.replaceImplementsWithStaticImportBefore(),
+      JavaIntentionLocalize.replaceImplementsWithStaticImportAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Replace Implements with Static Import");
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    if (!(file instanceof PsiJavaFile)) return false;
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
+    if (!(file instanceof PsiJavaFile)) return null;
 
     PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
     if (element instanceof PsiIdentifier) {
       PsiElement parent = element.getParent();
       if (parent instanceof PsiClass) {
-        return isEmptyClass(project, (PsiClass)parent) && DirectClassInheritorsSearch.search((PsiClass)parent).findFirst() != null;
+        return isEmptyClass(project, (PsiClass)parent) && DirectClassInheritorsSearch.search((PsiClass)parent).findFirst() != null ? getName() : null;
       }
     }
     PsiReference psiReference = TargetElementUtil.findReference(editor);
-    if (psiReference == null) return false;
+    if (psiReference == null) return null;
 
     PsiReferenceList referenceList = PsiTreeUtil.getParentOfType(psiReference.getElement(), PsiReferenceList.class);
-    if (referenceList == null) return false;
+    if (referenceList == null) return null;
 
     PsiClass psiClass = PsiTreeUtil.getParentOfType(referenceList, PsiClass.class);
-    if (psiClass == null) return false;
+    if (psiClass == null) return null;
 
-    if (psiClass.getExtendsList() != referenceList && psiClass.getImplementsList() != referenceList) return false;
+    if (psiClass.getExtendsList() != referenceList && psiClass.getImplementsList() != referenceList) return null;
 
     PsiElement target = psiReference.resolve();
-    if (target == null || !(target instanceof PsiClass)) return false;
+    if (target == null || !(target instanceof PsiClass)) return null;
 
-    return isEmptyClass(project, (PsiClass)target);
+    return isEmptyClass(project, (PsiClass)target) ? getName() : null;
   }
 
   private static boolean isEmptyClass(Project project, PsiClass targetClass) {
@@ -102,7 +140,10 @@ public class ReplaceImplementsWithStaticImportAction extends BaseIntentionAction
   }
 
   @Override
-  public void invoke(final Project project, Editor editor, final PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     if (!FileModificationService.getInstance().preparePsiElementForWrite(file)) return;
 
     int offset = editor.getCaretModel().getOffset();
@@ -117,7 +158,7 @@ public class ReplaceImplementsWithStaticImportAction extends BaseIntentionAction
       LOG.assertTrue(target instanceof PsiClass);
 
       final PsiClass targetClass = (PsiClass)target;
-      new WriteCommandAction(project, getText().get()) {
+      new WriteCommandAction(project, getName().get()) {
         @Override
         protected void run(Result result) throws Throwable {
           for (PsiField constField : targetClass.getAllFields()) {

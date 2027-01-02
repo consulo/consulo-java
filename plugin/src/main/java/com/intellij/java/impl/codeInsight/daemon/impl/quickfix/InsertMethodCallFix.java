@@ -17,21 +17,19 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.inspection.FileModifier;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.LowPriorityAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
 
-public class InsertMethodCallFix implements SyntheticIntentionAction, LowPriorityAction {
+public class InsertMethodCallFix implements LocalQuickFix, LowPriorityAction {
   private final PsiMethodCallExpression myCall;
   private final String myMethodName;
 
@@ -46,17 +44,18 @@ public class InsertMethodCallFix implements SyntheticIntentionAction, LowPriorit
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.insertSamMethodCallFixName(myMethodName);
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    Project project = descriptor.getProject();
     return myCall.isValid() && PsiManager.getInstance(project).isInProject(myCall);
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiExpression methodExpression = myCall.getMethodExpression();
     PsiElementFactory factory = JavaPsiFacade.getInstance(project).getElementFactory();
     String replacement = methodExpression.getText() + "." + myMethodName;

@@ -16,19 +16,27 @@
 package com.intellij.java.impl.codeInsight;
 
 import com.intellij.java.impl.codeInsight.javadoc.AnnotationDocGenerator;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiModifierListOwner;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.java.impl.codeInsight.JavaCodeInsightSettings;
+import consulo.language.Language;
 import consulo.language.editor.DaemonCodeAnalyzer;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 import static com.intellij.java.impl.codeInsight.ExternalAnnotationsLineMarkerProvider.getAnnotationOwner;
 
@@ -36,14 +44,46 @@ import static com.intellij.java.impl.codeInsight.ExternalAnnotationsLineMarkerPr
  * @author peter
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ToggleSourceInferredAnnotations", fileExtensions = "java", categories = {"Java", "Annotations"})
-public class ToggleSourceInferredAnnotations extends BaseIntentionAction {
-    public ToggleSourceInferredAnnotations() {
-        setText(LocalizeValue.localizeTODO("Show/Hide Annotations Inferred from Source Code"));
+public class ToggleSourceInferredAnnotations extends SingleFixIntentionTool {
+    @Override
+    public String getId() {
+        return "java.ToggleSourceInferredAnnotations";
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupAnnotations()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.toggleSourceInferredAnnotationsDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.toggleSourceInferredAnnotationsBefore(),
+            JavaIntentionLocalize.toggleSourceInferredAnnotationsAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
+        return LocalizeValue.localizeTODO("Show/Hide Annotations Inferred from Source Code");
+    }
+
+    @Override
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         PsiElement leaf = file.findElementAt(editor.getCaretModel().getOffset());
         PsiModifierListOwner owner = getAnnotationOwner(leaf);
         if (owner != null) {
@@ -51,16 +91,17 @@ public class ToggleSourceInferredAnnotations extends BaseIntentionAction {
                 ContainerUtil.exists(AnnotationDocGenerator.getAnnotationsToShow(owner), AnnotationDocGenerator::isInferredFromSource);
             if (hasSrcInferredAnnotation) {
                 String prefix = JavaCodeInsightSettings.getInstance().SHOW_SOURCE_INFERRED_ANNOTATIONS ? "Hide" : "Show";
-                setText(LocalizeValue.localizeTODO(prefix + " annotations inferred from source code"));
-                return true;
+                return LocalizeValue.localizeTODO(prefix + " annotations inferred from source code");
             }
         }
 
-        return false;
+        return null;
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        PsiFile file = context.file();
         JavaCodeInsightSettings.getInstance().SHOW_SOURCE_INFERRED_ANNOTATIONS =
             !JavaCodeInsightSettings.getInstance().SHOW_SOURCE_INFERRED_ANNOTATIONS;
         DaemonCodeAnalyzer.getInstance(project).restart(file);

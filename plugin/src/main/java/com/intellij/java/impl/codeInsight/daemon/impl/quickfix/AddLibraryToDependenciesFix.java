@@ -20,7 +20,7 @@ import consulo.codeEditor.Editor;
 import consulo.content.library.Library;
 import consulo.ide.impl.idea.openapi.roots.libraries.LibraryUtil;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.psi.PsiFile;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiReference;
 import consulo.localize.LocalizeValue;
 import consulo.module.Module;
@@ -49,17 +49,19 @@ class AddLibraryToDependenciesFix extends AddOrderEntryFix {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.orderentryFixAddLibraryToClasspath(LibraryUtil.getPresentableName(myLibrary));
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
+        Project project = descriptor.getProject();
         return !project.isDisposed() && !myCurrentModule.isDisposed() && !((Library) myLibrary).isDisposed();
     }
 
     @Override
-    public void invoke(Project project, @Nullable Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         DependencyScope scope = suggestScopeByLocation(myCurrentModule, myReference.getElement());
         JavaProjectModelModificationService.getInstance(project).addDependency(myCurrentModule, myLibrary, scope);
         if (myQualifiedClassName != null && editor != null) {

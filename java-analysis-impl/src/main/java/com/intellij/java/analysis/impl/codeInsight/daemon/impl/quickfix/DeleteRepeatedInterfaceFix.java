@@ -16,13 +16,12 @@
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.collection.ContainerUtil;
@@ -30,7 +29,7 @@ import consulo.util.lang.StringUtil;
 
 import java.util.List;
 
-public class DeleteRepeatedInterfaceFix implements SyntheticIntentionAction {
+public class DeleteRepeatedInterfaceFix implements LocalQuickFix {
   private final PsiTypeElement myConjunct;
   private final List<PsiTypeElement> myConjList;
 
@@ -40,12 +39,12 @@ public class DeleteRepeatedInterfaceFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Delete repeated '" + myConjunct.getText() + "'");
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     for (PsiTypeElement element : myConjList) {
       if (!element.isValid()) {
         return false;
@@ -55,7 +54,8 @@ public class DeleteRepeatedInterfaceFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
       return;
     }

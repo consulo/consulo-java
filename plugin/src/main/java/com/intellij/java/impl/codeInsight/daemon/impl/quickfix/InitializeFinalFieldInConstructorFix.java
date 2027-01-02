@@ -29,7 +29,8 @@ import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -38,7 +39,6 @@ import consulo.language.psi.PsiReference;
 import consulo.language.psi.scope.LocalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
@@ -49,7 +49,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionAction {
+public class InitializeFinalFieldInConstructorFix implements LocalQuickFix {
   private final PsiField myField;
 
   public InitializeFinalFieldInConstructorFix(PsiField field) {
@@ -57,13 +57,13 @@ public class InitializeFinalFieldInConstructorFix implements SyntheticIntentionA
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.initializeFinalFieldInConstructorName();
   }
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     if (!myField.isValid() || myField.hasModifierProperty(PsiModifier.STATIC) || myField.hasInitializer()) {
       return false;
     }
@@ -81,7 +81,9 @@ PsiManager manager = myField.getManager();
 
   @Override
   @RequiredUIAccess
-  public void invoke( Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
+    PsiFile file = descriptor.getFile();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
 
     //noinspection UnnecessaryFinalOnLocalVariableOrParameter
@@ -234,7 +236,7 @@ PsiMethod[] result = new PsiMethod[methodMembers.size()];
   private static void createDefaultConstructor(PsiClass psiClass, Project project, Editor editor, PsiFile file) {
     //noinspection UnnecessaryFinalOnLocalVariableOrParameter
 AddDefaultConstructorFix defaultConstructorFix = new AddDefaultConstructorFix(psiClass);
-    project.getApplication().runWriteAction(() -> defaultConstructorFix.invoke(project, editor, file));
+    project.getApplication().runWriteAction(() -> defaultConstructorFix.applyFix());
   }
 
   @RequiredReadAction
@@ -258,7 +260,8 @@ PsiElement element = reference.getElement();
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    PsiFile psiFile = previewDescriptor.getFile();
     if (myField.getContainingFile() != psiFile.getOriginalFile()) {
       return IntentionPreviewInfo.EMPTY;
     }

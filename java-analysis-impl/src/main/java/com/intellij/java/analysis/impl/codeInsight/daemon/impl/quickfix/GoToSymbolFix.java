@@ -15,20 +15,18 @@
  */
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
-import consulo.navigation.NavigationRunner;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.psi.NavigatablePsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.SmartPointerManager;
 import consulo.language.psi.SmartPsiElementPointer;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
+import consulo.navigation.NavigationRunner;
 import consulo.project.Project;
 
 
-public class GoToSymbolFix implements SyntheticIntentionAction {
+public class GoToSymbolFix implements LocalQuickFix {
   private final SmartPsiElementPointer<NavigatablePsiElement> myPointer;
   private final LocalizeValue myMessage;
 
@@ -38,17 +36,17 @@ public class GoToSymbolFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return myMessage;
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myPointer.getElement() != null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     NavigatablePsiElement e = myPointer.getElement();
     if (e != null && e.isValid()) {
       NavigationRunner.navigate(project, e, true);
@@ -56,7 +54,7 @@ public class GoToSymbolFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
     NavigatablePsiElement e = myPointer.getElement();
     return e != null ? IntentionPreviewInfo.navigate(e) : IntentionPreviewInfo.EMPTY;
   }

@@ -23,11 +23,11 @@ import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.access.RequiredWriteAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -44,7 +44,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
-public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction {
+public class VariableAccessFromInnerClassFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(VariableAccessFromInnerClassFix.class);
     private final PsiVariable myVariable;
     private final PsiElement myContext;
@@ -72,7 +72,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
 
     @Override
     @RequiredReadAction
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         switch (myFixType) {
             case MAKE_FINAL: {
                 Collection<PsiVariable> vars = getVariablesToFix();
@@ -93,7 +93,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myContext.isValid()
             && myContext.getManager().isInProject(myContext)
             && myVariable.isValid()
@@ -108,7 +108,7 @@ public class VariableAccessFromInnerClassFix implements SyntheticIntentionAction
 
     @Override
     @RequiredWriteAction
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         if (!FileModificationService.getInstance().preparePsiElementsForWrite(myContext, myVariable)) {
             return;
         }

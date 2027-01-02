@@ -16,6 +16,8 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.CommonClassNames;
 import com.intellij.java.language.psi.PsiCodeBlock;
 import com.intellij.java.language.psi.PsiMethod;
@@ -24,52 +26,91 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author ven
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddOverrideAnnotationAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class AddOverrideAnnotationAction implements IntentionAction {
+public class AddOverrideAnnotationAction extends SingleFixIntentionTool {
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.AddOverrideAnnotationAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.addOverrideAnnotationDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.addOverrideAnnotationBefore(),
+      JavaIntentionLocalize.addOverrideAnnotationAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionAddOverrideAnnotation();
   }
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    if (!PsiUtil.isLanguageLevel5OrHigher(file)) return false;
-    if (!file.getManager().isInProject(file)) return false;
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
+    if (!PsiUtil.isLanguageLevel5OrHigher(file)) return null;
+    if (!file.getManager().isInProject(file)) return null;
     PsiMethod method = findMethod(file, editor.getCaretModel().getOffset());
-    if (method == null) return false;
-    if (method.getModifierList().findAnnotation(CommonClassNames.JAVA_LANG_OVERRIDE) != null) return false;
+    if (method == null) return null;
+    if (method.getModifierList().findAnnotation(CommonClassNames.JAVA_LANG_OVERRIDE) != null) return null;
     PsiMethod[] superMethods = method.findSuperMethods();
     for (PsiMethod superMethod : superMethods) {
       if (!superMethod.isAbstract()
-          && new AddAnnotationFix(CommonClassNames.JAVA_LANG_OVERRIDE, method).isAvailable(project, editor, file)) {
-        return true;
+          && new AddAnnotationFix(CommonClassNames.JAVA_LANG_OVERRIDE, method).isAvailable()) {
+        return getName();
       }
     }
 
-    return false;
+    return null;
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiMethod method = findMethod(file, editor.getCaretModel().getOffset());
     if (method != null) {
-      new AddAnnotationFix(CommonClassNames.JAVA_LANG_OVERRIDE, method).invoke(project, editor, file);
+      new AddAnnotationFix(CommonClassNames.JAVA_LANG_OVERRIDE, method).applyFix();
     }
   }
 

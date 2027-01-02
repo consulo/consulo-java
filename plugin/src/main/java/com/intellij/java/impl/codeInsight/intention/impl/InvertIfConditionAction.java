@@ -25,16 +25,21 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.impl.codeInsight.CodeInsightServicesUtil;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.psi.controlFlow.*;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
@@ -45,43 +50,74 @@ import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.InvertIfConditionAction", categories = {"Java", "Control Flow"}, fileExtensions = "java")
-public class InvertIfConditionAction extends PsiElementBaseIntentionAction {
+public class InvertIfConditionAction extends ElementIntentionTool {
   private static final Logger LOG = Logger.getInstance(InvertIfConditionAction.class);
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-
-    int offset = editor.getCaretModel().getOffset();
-    PsiIfStatement ifStatement = PsiTreeUtil.getParentOfType(element, PsiIfStatement.class);
-    if (ifStatement == null) return false;
-    PsiExpression condition = ifStatement.getCondition();
-    if (condition == null) return false;
-    if (ifStatement.getThenBranch() == null) return false;
-    if (element instanceof PsiKeyword keyword) {
-      if ((keyword.getTokenType() == JavaTokenType.IF_KEYWORD || keyword.getTokenType() == JavaTokenType.ELSE_KEYWORD)
-          && keyword.getParent() == ifStatement) {
-        return true;
-      }
-    }
-    TextRange condTextRange = condition.getTextRange();
-    if (condTextRange == null) return false;
-    if (!condTextRange.contains(offset)) return false;
-    PsiElement block = findCodeBlock(ifStatement);
-    return block != null;
+  public String getId() {
+    return "java.InvertIfConditionAction";
   }
 
   @Override
-  public LocalizeValue getText() {
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.invertIfConditionDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.invertIfConditionBefore(),
+      JavaIntentionLocalize.invertIfConditionAfter()
+    ));
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    Editor editor = context.editor();
+
+    int offset = editor.getCaretModel().getOffset();
+    PsiIfStatement ifStatement = PsiTreeUtil.getParentOfType(element, PsiIfStatement.class);
+    if (ifStatement == null) return null;
+    PsiExpression condition = ifStatement.getCondition();
+    if (condition == null) return null;
+    if (ifStatement.getThenBranch() == null) return null;
+    if (element instanceof PsiKeyword keyword) {
+      if ((keyword.getTokenType() == JavaTokenType.IF_KEYWORD || keyword.getTokenType() == JavaTokenType.ELSE_KEYWORD)
+          && keyword.getParent() == ifStatement) {
+        return getName();
+      }
+    }
+    TextRange condTextRange = condition.getTextRange();
+    if (condTextRange == null) return null;
+    if (!condTextRange.contains(offset)) return null;
+    PsiElement block = findCodeBlock(ifStatement);
+    return block != null ? getName() : null;
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionInvertIfCondition();
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
 
     PsiIfStatement ifStatement = PsiTreeUtil.getParentOfType(element, PsiIfStatement.class);

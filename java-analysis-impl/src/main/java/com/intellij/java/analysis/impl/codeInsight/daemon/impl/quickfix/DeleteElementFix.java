@@ -16,16 +16,14 @@
 package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.siyeh.ig.psiutils.CommentTracker;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class DeleteElementFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class DeleteElementFix extends LocalQuickFixOnPsiElement {
   private final LocalizeValue myText;
 
   public DeleteElementFix(PsiElement element) {
@@ -44,7 +42,7 @@ public class DeleteElementFix extends LocalQuickFixAndIntentionActionOnPsiElemen
   }
 
   @Override
-  public void invoke(Project project, PsiFile file, @Nullable Editor editor, PsiElement startElement, PsiElement endElement) {
+  public void invoke(Project project, PsiFile file, PsiElement startElement, PsiElement endElement) {
     new CommentTracker().deleteAndRestoreComments(startElement);
   }
 }

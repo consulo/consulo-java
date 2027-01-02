@@ -15,30 +15,24 @@
  */
 package com.intellij.java.impl.ipp.base;
 
-import consulo.codeEditor.Editor;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.language.psi.PsiElement;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
+/**
+ * An intention whose fix has a name which depends on the element.
+ */
 public abstract class MutablyNamedIntention extends Intention {
-    private LocalizeValue myMText = LocalizeValue.empty();
-
+    /**
+     * @return the name of the fix, empty if it is not offered
+     */
     protected abstract LocalizeValue getTextForElement(PsiElement element);
 
     @Override
-    public final LocalizeValue getText() {
-        return myMText.orIfEmpty(getNeutralText());
-    }
-
-    public abstract LocalizeValue getNeutralText();
-
-    @Override
-    public final boolean isAvailable(Project project, Editor editor, PsiElement node) {
-        PsiElement element = findMatchingElement(node, editor);
-        if (element == null) {
-            return false;
-        }
-        myMText = getTextForElement(element);
-        return myMText.isNotEmpty();
+    @RequiredReadAction
+    protected final @Nullable LocalizeValue getFixName(PsiElement element) {
+        LocalizeValue text = getTextForElement(element);
+        return text.isEmpty() ? null : text;
     }
 }

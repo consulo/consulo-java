@@ -1,8 +1,8 @@
 // Copyright 2000-2019 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.ig.fixes;
 
-import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
 import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
+import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.language.editor.inspection.FileModifier;
@@ -23,11 +23,6 @@ public class CreateMissingSwitchBranchesFix extends BaseSwitchFix {
     public CreateMissingSwitchBranchesFix(PsiSwitchBlock block, Set<String> names) {
         super(block);
         myNames = names;
-    }
-
-    @Override
-    public LocalizeValue getText() {
-        return getName();
     }
 
     @Override

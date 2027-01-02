@@ -17,24 +17,50 @@ package com.intellij.java.impl.ipp.parenthesis;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.component.ProcessCanceledException;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.ast.IElementType;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddClarifyingParenthesesIntention", fileExtensions = "java", categories = {"Java", "Other"})
 public class AddClarifyingParenthesesIntention extends Intention {
+    @Override
+    public String getId() {
+        return "java.AddClarifyingParenthesesIntention";
+    }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.addClarifyingParenthesesDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.addClarifyingParenthesesBefore(),
+            JavaIntentionLocalize.addClarifyingParenthesesAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.addClarifyingParenthesesIntentionName();
     }
 

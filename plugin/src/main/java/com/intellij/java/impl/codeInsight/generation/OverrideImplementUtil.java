@@ -15,8 +15,6 @@
  */
 package com.intellij.java.impl.codeInsight.generation;
 
-import consulo.language.codeStyle.CodeStyle;
-import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationFix;
 import com.intellij.java.analysis.impl.codeInsight.intention.AddAnnotationPsiFix;
 import com.intellij.java.impl.codeInsight.MethodImplementor;
@@ -41,6 +39,7 @@ import consulo.fileTemplate.FileTemplate;
 import consulo.fileTemplate.FileTemplateManager;
 import consulo.fileTemplate.FileTemplateUtil;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
+import consulo.language.codeStyle.CodeStyle;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.codeStyle.CodeStyleSettingsManager;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
@@ -49,7 +48,6 @@ import consulo.language.editor.action.CodeInsightActionHandler;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.util.ProductivityFeatureNames;
 import consulo.language.file.FileTypeManager;
-import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -59,6 +57,7 @@ import consulo.logging.Logger;
 import consulo.module.Module;
 import consulo.navigation.OpenFileDescriptorFactory;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.annotation.RequiredUIAccess;
 import consulo.ui.ex.action.KeyboardShortcut;
 import consulo.ui.ex.action.Shortcut;
@@ -73,10 +72,10 @@ import consulo.util.lang.StringUtil;
 import consulo.virtualFileSystem.fileType.FileType;
 import org.jspecify.annotations.Nullable;
 
-import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.util.*;
 import java.util.function.Consumer;
+import javax.swing.*;
 
 public class OverrideImplementUtil extends OverrideImplementExploreUtil {
     private static final Logger LOG = Logger.getInstance(OverrideImplementUtil.class);
@@ -306,8 +305,8 @@ public class OverrideImplementUtil extends OverrideImplementExploreUtil {
     public static void annotate(PsiMethod result, String fqn, String... annosToRemove) throws IncorrectOperationException {
         Project project = result.getProject();
         AddAnnotationFix fix = new AddAnnotationFix(fqn, result, annosToRemove);
-        if (fix.isAvailable(project, null, result.getContainingFile())) {
-            fix.invoke(project, null, result.getContainingFile());
+        if (fix.isAvailable()) {
+            fix.applyFix();
         }
     }
 

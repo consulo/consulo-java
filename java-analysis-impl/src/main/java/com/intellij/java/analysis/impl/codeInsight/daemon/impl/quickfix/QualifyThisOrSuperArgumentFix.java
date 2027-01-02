@@ -25,16 +25,14 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiExpression;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiFile;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiManager;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 
-public abstract class QualifyThisOrSuperArgumentFix implements SyntheticIntentionAction {
+public abstract class QualifyThisOrSuperArgumentFix implements LocalQuickFix {
   protected static final Logger LOG = Logger.getInstance(QualifyThisOrSuperArgumentFix.class);
   protected final PsiExpression myExpression;
   protected final PsiClass myPsiClass;
@@ -51,7 +49,7 @@ public abstract class QualifyThisOrSuperArgumentFix implements SyntheticIntentio
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return myText;
   }
 
@@ -60,7 +58,7 @@ public abstract class QualifyThisOrSuperArgumentFix implements SyntheticIntentio
   protected abstract PsiExpression getQualifier(PsiManager manager);
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     if (!myExpression.isValid()) {
       return false;
     }
@@ -72,7 +70,7 @@ public abstract class QualifyThisOrSuperArgumentFix implements SyntheticIntentio
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     myExpression.replace(getQualifier(PsiManager.getInstance(project)));
   }
 }

@@ -8,7 +8,9 @@ import consulo.disposer.Disposable;
 import consulo.fileEditor.FileEditor;
 import consulo.language.editor.DaemonCodeAnalyzer;
 import consulo.language.editor.DaemonListener;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.event.PsiTreeAnyChangeAbstractAdapter;
@@ -38,7 +40,7 @@ public final class OptimizeImportRestarter implements Disposable {
     private final List<OptimizeRequest> queue = new ArrayList<>(); // guarded by queue
     private final Set<Future<?>> scheduledFutures = ConcurrentHashMap.newKeySet(); // futures of requests for autoimports are stored here to be able to wait for them in tests
 
-    private record OptimizeRequest(PsiFile psiFile, long modificationStampBefore, IntentionAction optimizeFix) {
+    private record OptimizeRequest(PsiFile psiFile, long modificationStampBefore, LocalQuickFix optimizeFix) {
     }
 
     public static OptimizeImportRestarter getInstance(Project project) {
@@ -86,7 +88,7 @@ public final class OptimizeImportRestarter implements Disposable {
             if (!psiFile.isWritable()) {
                 continue;
             }
-            IntentionAction optimizeFix = request.optimizeFix();
+            LocalQuickFix optimizeFix = request.optimizeFix();
             if (!DaemonCodeAnalyzer.getInstance(myProject).isErrorAnalyzingFinished(psiFile)) {
                 // re-fire when daemon is really finished
                 scheduleOnDaemonFinish(psiFile, optimizeFix);
@@ -96,8 +98,9 @@ public final class OptimizeImportRestarter implements Disposable {
                 if (myProject.isDisposed() || !psiFile.isValid() || psiFile.getModificationStamp() != request.modificationStampBefore()) {
                     return;
                 }
-                if (optimizeFix.isAvailable(myProject, null, psiFile)) {
-                    optimizeFix.invoke(myProject, null, psiFile);
+                ProblemDescriptor descriptor = IntentionContext.of(myProject, null, psiFile).createDescriptor(optimizeFix);
+                if (optimizeFix.isAvailable(descriptor)) {
+                    optimizeFix.applyFix(myProject, descriptor);
                 }
             });
             scheduledFutures.add(future);
@@ -113,7 +116,7 @@ public final class OptimizeImportRestarter implements Disposable {
         }
     }
 
-    void scheduleOnDaemonFinish(PsiFile psiFile, IntentionAction optimizeFix) {
+    void scheduleOnDaemonFinish(PsiFile psiFile, LocalQuickFix optimizeFix) {
         long modificationStampBefore = psiFile.getModificationStamp();
         synchronized (queue) {
             queue.add(new OptimizeRequest(psiFile, modificationStampBefore, optimizeFix));

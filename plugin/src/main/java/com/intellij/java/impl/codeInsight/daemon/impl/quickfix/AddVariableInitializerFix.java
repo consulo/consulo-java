@@ -24,16 +24,16 @@ import consulo.document.util.TextRange;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 
-public class AddVariableInitializerFix implements SyntheticIntentionAction {
+public class AddVariableInitializerFix implements LocalQuickFix {
   private static final Logger LOG = Logger.getInstance("#com.intellij.codeInsight.daemon.impl.quickfix.AddReturnFix");
   private final PsiVariable myVariable;
 
@@ -43,12 +43,12 @@ public class AddVariableInitializerFix implements SyntheticIntentionAction {
 
   @Override
   @RequiredReadAction
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return CodeInsightLocalize.quickfixAddVariableText(myVariable.getName());
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myVariable != null
       && myVariable.isValid()
       && myVariable.getManager().isInProject(myVariable)
@@ -58,7 +58,8 @@ public class AddVariableInitializerFix implements SyntheticIntentionAction {
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
     if (!FileModificationService.getInstance().prepareFileForWrite(myVariable.getContainingFile())) return;
 
     String initializerText = suggestInitializer();

@@ -34,7 +34,8 @@ import consulo.codeEditor.Editor;
 import consulo.ide.impl.idea.ide.util.MemberChooser;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.*;
@@ -56,7 +57,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
-public class CreateConstructorParameterFromFieldFix implements SyntheticIntentionAction {
+public class CreateConstructorParameterFromFieldFix implements LocalQuickFix {
     private static final Key<Map<SmartPsiElementPointer<PsiField>, Boolean>> FIELDS = Key.create("CONSTRUCTOR_PARAMS");
 
     private final SmartPsiElementPointer<PsiField> myField;
@@ -71,7 +72,7 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (getFieldsToFix().size() > 1 && myClass.getConstructors().length <= 1) {
             return LocalizeValue.localizeTODO("Add constructor parameters");
         }
@@ -80,7 +81,7 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return isAvailable(getField());
     }
 
@@ -97,7 +98,9 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
         }
@@ -105,7 +108,7 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
         PsiMethod[] constructors = myClass.getConstructors();
         if (constructors.length == 0) {
             AddDefaultConstructorFix defaultConstructorFix = new AddDefaultConstructorFix(myClass);
-            Application.get().runWriteAction(() -> defaultConstructorFix.invoke(project, editor, file));
+            Application.get().runWriteAction(() -> defaultConstructorFix.applyFix());
             constructors = myClass.getConstructors();
         }
         Arrays.sort(constructors, new Comparator<>() {
@@ -429,7 +432,9 @@ public class CreateConstructorParameterFromFieldFix implements SyntheticIntentio
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        Editor editor = previewDescriptor.getEditor();
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiField originalField = getField();
         if (originalField == null || originalField.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;

@@ -22,7 +22,6 @@ import com.intellij.java.language.psi.util.PropertyMemberType;
 import com.intellij.java.language.psi.util.PropertyUtil;
 import consulo.application.presentation.TypePresentationService;
 import consulo.language.editor.inspection.LocalQuickFix;
-import consulo.language.editor.intention.IntentionAction;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.scope.GlobalSearchScope;
@@ -123,7 +122,7 @@ public abstract class AbstractMemberResolveConverter extends ResolvingConverter<
     PropertyMemberType memberType = getMemberTypes(context)[0];
 
     PsiType psiType = getPsiType(context);
-    IntentionAction fix = QuickFixFactory.getInstance().createCreateFieldOrPropertyFix(targetClass, targetName, psiType, memberType);
+    LocalQuickFix fix = QuickFixFactory.getInstance().createCreateFieldOrPropertyFix(targetClass, targetName, psiType, memberType);
     return fix instanceof LocalQuickFix localQuickFix ? new LocalQuickFix[] {localQuickFix} : super.getQuickFixes(context);
   }
 

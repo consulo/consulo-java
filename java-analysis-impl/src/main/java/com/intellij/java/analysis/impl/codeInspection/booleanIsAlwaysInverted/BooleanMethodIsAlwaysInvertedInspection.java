@@ -17,7 +17,6 @@ import consulo.language.editor.inspection.reference.RefEntity;
 import consulo.language.editor.inspection.reference.RefGraphAnnotator;
 import consulo.language.editor.inspection.reference.RefManager;
 import consulo.language.editor.inspection.scheme.InspectionManager;
-import consulo.language.editor.intention.IntentionMetaData;
 import consulo.language.editor.rawHighlight.HighlightDisplayLevel;
 import consulo.language.editor.refactoring.action.RefactoringActionHandler;
 import consulo.language.editor.scope.AnalysisScope;
@@ -35,7 +34,6 @@ import java.util.Collection;
  * @since 2006-01-06
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.BooleanMethodIsAlwaysInvertedInspection", fileExtensions = "java", categories = {"Java", "Boolean"})
 public class BooleanMethodIsAlwaysInvertedInspection extends GlobalJavaInspectionTool {
     private static final Key<Boolean> ALWAYS_INVERTED = Key.create("ALWAYS_INVERTED_METHOD");
 

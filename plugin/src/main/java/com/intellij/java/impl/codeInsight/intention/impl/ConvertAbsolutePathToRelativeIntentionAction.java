@@ -15,39 +15,76 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiReference;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.psi.path.FileReference;
 import consulo.language.psi.path.FileReferenceSet;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
-import consulo.project.Project;
+import consulo.xml.language.XmlFileType;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 
 /**
  * @author spleaner
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertAbsolutePathToRelativeIntentionAction", categories = {"Java", "Other"}, fileExtensions = "java")
-public class ConvertAbsolutePathToRelativeIntentionAction extends BaseIntentionAction {
+public class ConvertAbsolutePathToRelativeIntentionAction extends SingleFixIntentionTool {
+  @Override
+  public String getId() {
+    return "java.ConvertAbsolutePathToRelativeIntentionAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.convertAbsolutePathToRelativeDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      XmlFileType.INSTANCE,
+      JavaIntentionLocalize.convertAbsolutePathToRelativeBefore(),
+      JavaIntentionLocalize.convertAbsolutePathToRelativeAfter()
+    ));
+  }
 
   protected boolean isConvertToRelative() {
     return true;
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     int offset = editor.getCaretModel().getOffset();
     PsiElement element = file.findElementAt(offset);
     if (element == null || element instanceof PsiWhiteSpace) {
-      return false;
+      return null;
     }
 
     PsiReference reference = file.findReferenceAt(offset);
@@ -58,14 +95,16 @@ public class ConvertAbsolutePathToRelativeIntentionAction extends BaseIntentionA
       FileReference lastReference = set.getLastReference();
       return set.couldBeConvertedTo(isConvertToRelative()) && lastReference != null &&
           (!isConvertToRelative() && !set.isAbsolutePathReference() || isConvertToRelative() && set.isAbsolutePathReference()) &&
-          lastReference.resolve() != null;
+          lastReference.resolve() != null ? getName() : null;
     }
 
-    return false;
+    return null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
       return;
     }
@@ -81,7 +120,7 @@ public class ConvertAbsolutePathToRelativeIntentionAction extends BaseIntentionA
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Convert " + (isConvertToRelative() ? "absolute" : "relative") + " path to " + (isConvertToRelative() ? "relative" : "absolute"));
   }
 

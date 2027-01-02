@@ -31,50 +31,60 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyle;
-import consulo.language.editor.intention.BaseIntentionAction;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.Pair;
+import org.jspecify.annotations.Nullable;
 
-public abstract class AddAnnotationIntention extends BaseIntentionAction {
-  public AddAnnotationIntention() {
-    setText(CodeInsightLocalize.intentionAddAnnotationFamily());
+public abstract class AddAnnotationIntention extends SingleFixIntentionTool {
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionAddAnnotationFamily();
   }
 
   public abstract Pair<String, String[]> getAnnotations(Project project);
 
   // include not in project files
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiModifierListOwner owner = AddAnnotationPsiFix.getContainer(file, editor.getCaretModel().getOffset());
     if (owner == null || owner.getManager().isInProject(owner) && !JavaCodeStyle.of(CodeStyle.getSettings(project)).get(JavaCodeStyle.USE_EXTERNAL_ANNOTATIONS)) {
-      return false;
+      return null;
     }
     Pair<String, String[]> annotations = getAnnotations(project);
     String toAdd = annotations.first;
     String[] toRemove = annotations.second;
     if (toRemove.length > 0 && AnnotationUtil.isAnnotated(owner, toRemove[0], false, false)) {
-      return false;
+      return null;
     }
-    setText(AddAnnotationPsiFix.calcText(owner, toAdd));
     if (AnnotationUtil.isAnnotated(owner, toAdd, false, false)) {
-      return false;
+      return null;
     }
 
+    LocalizeValue text = AddAnnotationPsiFix.calcText(owner, toAdd);
     if (owner instanceof PsiMethod method) {
       PsiType returnType = method.getReturnType();
 
-      return returnType != null && !(returnType instanceof PsiPrimitiveType);
+      return returnType != null && !(returnType instanceof PsiPrimitiveType) ? text : null;
     }
 
-    return !(owner instanceof PsiClass) || PsiUtil.isLanguageLevel8OrHigher(owner);
+    return !(owner instanceof PsiClass) || PsiUtil.isLanguageLevel8OrHigher(owner) ? text : null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiModifierListOwner owner = AddAnnotationPsiFix.getContainer(file, editor.getCaretModel().getOffset());
     if (owner == null || !owner.isValid()) {
       return;
@@ -83,12 +93,12 @@ public abstract class AddAnnotationIntention extends BaseIntentionAction {
     String toAdd = annotations.first;
     String[] toRemove = annotations.second;
     AddAnnotationFix fix = new AddAnnotationFix(toAdd, owner, toRemove);
-    fix.invoke(project, editor, file);
+    fix.applyFix();
   }
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
     return IntentionPreviewInfo.EMPTY;
   }
 }

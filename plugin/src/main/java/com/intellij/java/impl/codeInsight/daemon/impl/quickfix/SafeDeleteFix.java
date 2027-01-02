@@ -19,10 +19,10 @@ import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.Highligh
 import com.intellij.java.language.psi.PsiJavaFile;
 import com.intellij.java.language.psi.PsiSubstitutor;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.refactoring.safeDelete.SafeDeleteHandler;
 import consulo.language.psi.PsiElement;
@@ -30,9 +30,8 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class SafeDeleteFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class SafeDeleteFix extends LocalQuickFixOnPsiElement {
     public SafeDeleteFix(PsiElement element) {
         super(element);
     }
@@ -51,7 +50,6 @@ public class SafeDeleteFix extends LocalQuickFixAndIntentionActionOnPsiElement {
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {
@@ -63,7 +61,8 @@ public class SafeDeleteFix extends LocalQuickFixAndIntentionActionOnPsiElement {
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        PsiFile psiFile = previewDescriptor.getFile();
         PsiElement startElement = getStartElement();
         if (startElement == null || startElement.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;

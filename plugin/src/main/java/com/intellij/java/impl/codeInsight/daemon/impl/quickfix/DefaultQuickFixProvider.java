@@ -24,14 +24,12 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.document.util.TextRange;
 import consulo.language.editor.inspection.LocalQuickFix;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.PriorityIntentionActionWrapper;
+import consulo.language.editor.inspection.PriorityLocalQuickFixWrapper;
 import consulo.language.editor.intention.QuickFixActionRegistrar;
 import consulo.language.editor.intention.UnresolvedReferenceQuickFixProvider;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.util.lang.StringUtil;
-
 import org.jspecify.annotations.Nullable;
 
 import java.util.EnumMap;
@@ -45,7 +43,7 @@ public class DefaultQuickFixProvider extends UnresolvedReferenceQuickFixProvider
     if (PsiUtil.isModuleFile(ref.getContainingFile())) {
       List<LocalQuickFix> fixes = OrderEntryFix.registerFixes(ref);
       if (fixes != null) {
-        fixes.forEach(fix -> registrar.register((IntentionAction)fix));
+        fixes.forEach(fix -> registrar.register((LocalQuickFix)fix));
       }
       return;
     }
@@ -56,7 +54,7 @@ public class DefaultQuickFixProvider extends UnresolvedReferenceQuickFixProvider
 
     List<LocalQuickFix> fixes = OrderEntryFix.registerFixes(ref);
     if (fixes != null) {
-      fixes.forEach(fix -> registrar.register((IntentionAction)fix));
+      fixes.forEach(fix -> registrar.register((LocalQuickFix)fix));
     }
 
     MoveClassToModuleFix.registerFixes(registrar::register, ref);
@@ -101,7 +99,7 @@ public class DefaultQuickFixProvider extends UnresolvedReferenceQuickFixProvider
                                               PsiReferenceExpression refExpr) {
     JavaCodeStyleManager styleManager = JavaCodeStyleManager.getInstance(refExpr.getProject());
 
-    Map<VariableKind, IntentionAction> map = new EnumMap<>(VariableKind.class);
+    Map<VariableKind, LocalQuickFix> map = new EnumMap<>(VariableKind.class);
     map.put(VariableKind.FIELD, new CreateFieldFromUsageFix(refExpr));
     map.put(VariableKind.STATIC_FINAL_FIELD, new CreateConstantFieldFromUsageFix(refExpr));
     if (!refExpr.isQualified()) {
@@ -111,10 +109,10 @@ public class DefaultQuickFixProvider extends UnresolvedReferenceQuickFixProvider
 
     VariableKind kind = getKind(styleManager, refExpr);
     if (map.containsKey(kind)) {
-      map.put(kind, PriorityIntentionActionWrapper.highPriority(map.get(kind)));
+      map.put(kind, PriorityLocalQuickFixWrapper.highPriority(map.get(kind)));
     }
 
-    for (IntentionAction action : map.values()) {
+    for (LocalQuickFix action : map.values()) {
       registrar.register(fixRange, action, null);
     }
   }

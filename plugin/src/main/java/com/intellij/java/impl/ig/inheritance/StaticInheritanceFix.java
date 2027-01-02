@@ -30,8 +30,9 @@ import consulo.application.progress.Task;
 import consulo.application.util.query.Query;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.IntentionAction;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.impl.DebugUtil;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
@@ -125,8 +126,8 @@ class StaticInheritanceFix extends InspectionGadgetsFix {
         Runnable runnable = new Runnable() {
           public void run() {
             PsiClassType classType = JavaPsiFacade.getInstance(project).getElementFactory().createType(iface);
-            IntentionAction fix = QuickFixFactory.getInstance().createExtendsListFix(implementingClass, classType, false);
-            fix.invoke(project, null, file);
+            LocalQuickFix fix = QuickFixFactory.getInstance().createExtendsListFix(implementingClass, classType, false);
+            fix.applyFix(project, IntentionContext.of(project, null, file).createDescriptor(fix));
           }
         };
         invokeWriteAction(runnable, file);

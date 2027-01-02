@@ -16,22 +16,48 @@
 package com.intellij.java.impl.ipp.integer;
 
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiType;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.localize.LocalizeValue;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * @author Konstantin Bulenkov
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertToPlainIntention", fileExtensions = "java", categories = {"Java", "Numbers"})
 public class ConvertToPlainIntention extends ConvertNumberIntentionBase {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ConvertToPlainIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupNumbers()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.convertToPlainDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.convertToPlainBefore(),
+            JavaIntentionLocalize.convertToPlainAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.convertToPlainIntentionName();
     }
 

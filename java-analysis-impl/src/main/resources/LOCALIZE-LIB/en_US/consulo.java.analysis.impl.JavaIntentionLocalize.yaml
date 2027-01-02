@@ -1,0 +1,34 @@
+group.annotations:
+    text: Annotations
+group.boolean:
+    text: Boolean
+group.comments:
+    text: Comments
+group.conditional.operator:
+    text: Conditional Operator
+group.control.flow:
+    text: Control Flow
+group.declaration:
+    text: Declaration
+group.i18n:
+    text: I18N
+group.imports:
+    text: Imports
+group.junit:
+    text: JUnit
+group.modifiers:
+    text: Modifiers
+group.numbers:
+    text: Numbers
+group.other:
+    text: Other
+group.refactorings:
+    text: Refactorings
+group.shift.operation:
+    text: Shift Operation
+group.strings:
+    text: Strings
+infer.lambda.parameter.type.name:
+    text: Expand lambda parameter types
+infer.lambda.parameter.type.text:
+    text: "Expand lambda to {0} -> '{...}'"

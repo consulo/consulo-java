@@ -1,22 +1,22 @@
 // Copyright 2000-2018 JetBrains s.r.o. Use of this source code is governed by the Apache 2.0 license that can be found in the LICENSE file.
 package com.intellij.java.impl.ig.fixes;
 
-import com.intellij.java.language.impl.codeInsight.template.JavaTemplateUtil;
-import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
-import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
-import com.intellij.java.language.psi.*;
 import com.intellij.java.analysis.impl.codeInspection.ControlFlowUtils;
+import com.intellij.java.analysis.impl.codeInspection.SwitchUtils;
+import com.intellij.java.impl.ig.psiutils.CreateSwitchBranchesUtil;
+import com.intellij.java.language.impl.codeInsight.template.JavaTemplateUtil;
+import com.intellij.java.language.psi.*;
 import com.siyeh.ig.psiutils.TypeUtils;
 import consulo.annotation.access.RequiredReadAction;
-import consulo.language.editor.inspection.FileModifier;
-import consulo.language.psi.PsiFile;
 import consulo.codeEditor.Editor;
 import consulo.fileTemplate.FileTemplate;
 import consulo.fileTemplate.FileTemplateManager;
+import consulo.language.editor.inspection.FileModifier;
 import consulo.language.editor.template.ConstantNode;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateBuilderFactory;
 import consulo.language.psi.PsiElement;
+import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -37,13 +37,8 @@ public class CreateDefaultBranchFix extends BaseSwitchFix {
     }
 
     @Override
-    public LocalizeValue getText() {
-        return myMessage.orIfEmpty(getName());
-    }
-
-    @Override
     public LocalizeValue getName() {
-        return LocalizeValue.localizeTODO("Insert 'default' branch");
+        return myMessage.orIfEmpty(LocalizeValue.localizeTODO("Insert 'default' branch"));
     }
 
     @Override

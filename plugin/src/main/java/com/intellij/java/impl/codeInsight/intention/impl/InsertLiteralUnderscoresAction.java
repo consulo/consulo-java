@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.util.text.LiteralFormatUtil;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiExpression;
@@ -23,41 +25,74 @@ import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.InsertLiteralUnderscoresAction", categories = {"Java", "Numbers"}, fileExtensions = "java")
-public class InsertLiteralUnderscoresAction extends PsiElementBaseIntentionAction {
+public class InsertLiteralUnderscoresAction extends ElementIntentionTool {
   @Override
-  @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!PsiUtil.isLanguageLevel7OrHigher(element)) return false;
+  public String getId() {
+    return "java.InsertLiteralUnderscoresAction";
+  }
 
-    PsiLiteralExpression literalExpression = PsiTreeUtil.getParentOfType(element, PsiLiteralExpression.class, false);
-    if (literalExpression == null) return false;
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
 
-    PsiType type = literalExpression.getType();
-    if (!PsiType.INT.equals(type) && !PsiType.LONG.equals(type) &&
-        !PsiType.FLOAT.equals(type) && !PsiType.DOUBLE.equals(type)) return false;
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupNumbers()};
+  }
 
-    String text = literalExpression.getText();
-    if (text == null || text.contains("_")) return false;
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.insertLiteralUnderscoresDescription();
+  }
 
-    String converted = LiteralFormatUtil.format(text, type);
-    return converted.length() != text.length();
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.insertLiteralUnderscoresBefore(),
+      JavaIntentionLocalize.insertLiteralUnderscoresAfter()
+    ));
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    if (!PsiUtil.isLanguageLevel7OrHigher(element)) return null;
+
+    PsiLiteralExpression literalExpression = PsiTreeUtil.getParentOfType(element, PsiLiteralExpression.class, false);
+    if (literalExpression == null) return null;
+
+    PsiType type = literalExpression.getType();
+    if (!PsiType.INT.equals(type) && !PsiType.LONG.equals(type) &&
+        !PsiType.FLOAT.equals(type) && !PsiType.DOUBLE.equals(type)) return null;
+
+    String text = literalExpression.getText();
+    if (text == null || text.contains("_")) return null;
+
+    String converted = LiteralFormatUtil.format(text, type);
+    return converted.length() != text.length() ? getName() : null;
+  }
+
+  @Override
+  @RequiredReadAction
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     PsiLiteralExpression literalExpression = PsiTreeUtil.getParentOfType(element, PsiLiteralExpression.class, false);
     if (literalExpression == null) return;
 
@@ -71,7 +106,7 @@ public class InsertLiteralUnderscoresAction extends PsiElementBaseIntentionActio
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionInsertLiteralUnderscores();
   }
 }

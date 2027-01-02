@@ -16,78 +16,102 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.progress.ProgressIndicatorProvider;
-import consulo.codeEditor.Editor;
 import consulo.document.util.TextRange;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
-import consulo.project.Project;
+import consulo.localize.LocalizeValue;
 import consulo.util.lang.ref.Ref;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author Danila Ponomarenko
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceCastWithVariableAction", categories = {"Java", "Other"}, fileExtensions = "java")
-public class ReplaceCastWithVariableAction extends PsiElementBaseIntentionAction {
-  private String myReplaceVariableName = "";
+public class ReplaceCastWithVariableAction extends ElementIntentionTool {
 
-  public ReplaceCastWithVariableAction() {
-    setText(CodeInsightLocalize.intentionReplaceCastWithVarFamily());
+  @Override
+  public String getId() {
+    return "java.ReplaceCastWithVariableAction";
   }
 
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupOther()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.replaceCastWithVariableDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.replaceCastWithVariableBefore(),
+      JavaIntentionLocalize.replaceCastWithVariableAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionReplaceCastWithVarFamily();
+  }
+
+  @Override
   @RequiredReadAction
-  @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     PsiTypeCastExpression typeCastExpression = PsiTreeUtil.getParentOfType(element, PsiTypeCastExpression.class);
-    PsiMethod method = PsiTreeUtil.getParentOfType(element, PsiMethod.class);
-
-    if (typeCastExpression == null || method == null) {
-      return false;
-    }
-
-    PsiExpression operand = typeCastExpression.getOperand();
-    if (!(operand instanceof PsiReferenceExpression)) {
-      return false;
-    }
-
-    PsiReferenceExpression operandReference = (PsiReferenceExpression)operand;
-    PsiElement resolved = operandReference.resolve();
-    if (resolved == null || (!(resolved instanceof PsiParameter) && !(resolved instanceof PsiLocalVariable))) {
-      return false;
-    }
-
-    PsiLocalVariable replacement = findReplacement(method, (PsiVariable)resolved, typeCastExpression);
-    if (replacement == null) {
-      return false;
-    }
-
-    myReplaceVariableName = replacement.getName();
-    setText(CodeInsightLocalize.intentionReplaceCastWithVarText(typeCastExpression.getText(), myReplaceVariableName));
-
-    return true;
+    PsiLocalVariable replacement = typeCastExpression == null ? null : findReplacement(typeCastExpression);
+    return replacement == null
+      ? null
+      : CodeInsightLocalize.intentionReplaceCastWithVarText(typeCastExpression.getText(), replacement.getName());
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  @RequiredReadAction
+  protected void applyFix(IntentionContext context, PsiElement element) {
     PsiTypeCastExpression typeCastExpression = PsiTreeUtil.getParentOfType(element, PsiTypeCastExpression.class);
-
-    if (typeCastExpression == null) {
+    PsiLocalVariable replacement = typeCastExpression == null ? null : findReplacement(typeCastExpression);
+    if (replacement == null) {
       return;
     }
 
     PsiElement toReplace = typeCastExpression.getParent() instanceof PsiParenthesizedExpression parenthesizedExpression
       ? parenthesizedExpression : typeCastExpression;
-    PsiElementFactory factory = JavaPsiFacade.getElementFactory(project);
-    toReplace.replace(factory.createExpressionFromText(myReplaceVariableName, toReplace));
+    PsiElementFactory factory = JavaPsiFacade.getElementFactory(context.project());
+    toReplace.replace(factory.createExpressionFromText(replacement.getName(), toReplace));
+  }
+
+  @RequiredReadAction
+  private static @Nullable PsiLocalVariable findReplacement(PsiTypeCastExpression typeCastExpression) {
+    PsiMethod method = PsiTreeUtil.getParentOfType(typeCastExpression, PsiMethod.class);
+    if (method == null || !(typeCastExpression.getOperand() instanceof PsiReferenceExpression operandReference)) {
+      return null;
+    }
+    PsiElement resolved = operandReference.resolve();
+    return resolved instanceof PsiParameter || resolved instanceof PsiLocalVariable
+      ? findReplacement(method, (PsiVariable)resolved, typeCastExpression)
+      : null;
   }
 
   @Nullable

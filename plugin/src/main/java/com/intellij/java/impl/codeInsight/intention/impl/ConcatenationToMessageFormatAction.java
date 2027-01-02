@@ -15,8 +15,10 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.LanguageLevel;
 import com.intellij.java.language.codeInsight.AnnotationUtil;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiConcatenationUtil;
@@ -24,10 +26,13 @@ import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -45,16 +50,47 @@ import java.util.List;
  * @author ven
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConcatenationToMessageFormatAction", categories = {"Java", "I18N"}, fileExtensions = "java")
-public class ConcatenationToMessageFormatAction implements IntentionAction {
+public class ConcatenationToMessageFormatAction extends SingleFixIntentionTool {
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.ConcatenationToMessageFormatAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupI18n()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.concatenationToMessageFormatDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.concatenationToMessageFormatBefore(),
+      JavaIntentionLocalize.concatenationToMessageFormatAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionReplaceConcatenationWithFormattedOutputText();
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
     PsiElement element = findElementAtCaret(editor, file);
     PsiPolyadicExpression concatenation = getEnclosingLiteralConcatenation(element);
@@ -135,11 +171,13 @@ public class ConcatenationToMessageFormatAction implements IntentionAction {
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    if (PsiUtil.getLanguageLevel(file).compareTo(LanguageLevel.JDK_1_4) < 0) return false;
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
+    if (PsiUtil.getLanguageLevel(file).compareTo(LanguageLevel.JDK_1_4) < 0) return null;
     PsiElement element = findElementAtCaret(editor, file);
     PsiPolyadicExpression binaryExpression = getEnclosingLiteralConcatenation(element);
-    return binaryExpression != null && !AnnotationUtil.isInsideAnnotation(binaryExpression);
+    return binaryExpression != null && !AnnotationUtil.isInsideAnnotation(binaryExpression) ? getName() : null;
   }
 
   @Nullable

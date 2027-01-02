@@ -15,17 +15,19 @@
  */
 package com.intellij.java.impl.ipp.conditional;
 
+import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.ig.PsiReplacementUtil;
-import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiManager;
@@ -37,13 +39,38 @@ import consulo.project.Project;
 import consulo.util.collection.ArrayUtil;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceConditionalWithIfIntention", fileExtensions = "java", categories = {"Java", "Conditional Operator"})
 public class ReplaceConditionalWithIfIntention extends Intention {
     private static final Logger LOG = Logger.getInstance(ReplaceConditionalWithIfIntention.class);
 
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ReplaceConditionalWithIfIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupConditionalOperator()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceConditionalWithIfDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceConditionalWithIfBefore(),
+            JavaIntentionLocalize.replaceConditionalWithIfAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceConditionalWithIfIntentionName();
     }
 

@@ -24,7 +24,6 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
-import consulo.ui.UIAccess;
 import com.intellij.java.analysis.impl.codeInsight.daemon.impl.analysis.HighlightNamesUtil;
 import com.intellij.java.impl.codeInsight.CodeInsightUtil;
 import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClassKind;
@@ -33,8 +32,9 @@ import com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateFromUsageBa
 import com.intellij.java.impl.codeInsight.generation.OverrideImplementUtil;
 import com.intellij.java.impl.codeInsight.generation.PsiMethodMember;
 import com.intellij.java.language.JavaLanguage;
-import com.intellij.java.language.psi.PsiElementFactory;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.intellij.java.language.psi.util.TypeConversionUtil;
 import consulo.annotation.access.RequiredReadAction;
@@ -46,9 +46,12 @@ import consulo.codeEditor.Editor;
 import consulo.document.RangeMarker;
 import consulo.document.util.TextRange;
 import consulo.fileEditor.history.IdeDocumentHistory;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateBuilder;
@@ -61,6 +64,7 @@ import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import consulo.ui.UIAccess;
 import consulo.ui.ex.awt.Messages;
 import org.jspecify.annotations.Nullable;
 
@@ -68,29 +72,59 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.CreateSubclassAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class CreateSubclassAction implements IntentionAction {
+public class CreateSubclassAction extends SingleFixIntentionTool {
   private static final Logger LOG = Logger.getInstance(CreateSubclassAction.class);
-  private LocalizeValue myText = CodeInsightLocalize.intentionImplementAbstractClassFamily();
 
   private static final String IMPL_SUFFIX = "Impl";
 
   @Override
-  public LocalizeValue getText() {
-    return myText;
+  public String getId() {
+    return "java.CreateSubclassAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.createSubclassDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.createSubclassBefore(),
+      JavaIntentionLocalize.createSubclassAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionImplementAbstractClassFamily();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     CaretModel caretModel = editor.getCaretModel();
     int position = caretModel.getOffset();
     PsiElement element = file.findElementAt(position);
     PsiClass psiClass = PsiTreeUtil.getParentOfType(element, PsiClass.class);
     if (psiClass == null || psiClass.isAnnotationType() || psiClass.isEnum() || psiClass instanceof PsiAnonymousClass ||
         psiClass.hasModifierProperty(PsiModifier.FINAL)) {
-      return false;
+      return null;
     }
-    if (!isSupportedLanguage(psiClass)) return false;
+    if (!isSupportedLanguage(psiClass)) return null;
     PsiMethod[] constructors = psiClass.getConstructors();
     if (constructors.length > 0) {
       boolean hasNonPrivateConstructor = false;
@@ -100,23 +134,22 @@ public class CreateSubclassAction implements IntentionAction {
           break;
         }
       }
-      if (!hasNonPrivateConstructor) return false;
+      if (!hasNonPrivateConstructor) return null;
     }
     PsiElement lBrace = psiClass.getLBrace();
-    if (lBrace == null) return false;
-    if (element.getTextOffset() >= lBrace.getTextOffset()) return false;
+    if (lBrace == null) return null;
+    if (element.getTextOffset() >= lBrace.getTextOffset()) return null;
 
     TextRange declarationRange = HighlightNamesUtil.getClassDeclarationTextRange(psiClass);
     TextRange elementTextRange = element.getTextRange();
     if (!declarationRange.contains(elementTextRange)) {
       if (!(element instanceof PsiWhiteSpace) || (declarationRange.getStartOffset() != elementTextRange.getEndOffset() &&
           declarationRange.getEndOffset() != elementTextRange.getStartOffset())) {
-        return false;
+        return null;
       }
     }
 
-    myText = getTitle(psiClass);
-    return true;
+    return getTitle(psiClass);
   }
 
   @RequiredReadAction
@@ -133,7 +166,9 @@ public class CreateSubclassAction implements IntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiElement element = file.findElementAt(editor.getCaretModel().getOffset());
     PsiClass psiClass = PsiTreeUtil.getParentOfType(element, PsiClass.class);
 

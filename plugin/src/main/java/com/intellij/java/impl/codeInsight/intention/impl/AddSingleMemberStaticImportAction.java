@@ -19,35 +19,70 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.psi.impl.source.tree.java.PsiReferenceExpressionImpl;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
-import consulo.project.Project;
 import consulo.util.dataholder.Key;
 import consulo.util.lang.Comparing;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddSingleMemberStaticImportAction", categories = {"Java", "Imports"}, fileExtensions = "java")
-public class AddSingleMemberStaticImportAction extends PsiElementBaseIntentionAction {
+public class AddSingleMemberStaticImportAction extends ElementIntentionTool {
   private static final Logger LOG = Logger.getInstance(AddSingleMemberStaticImportAction.class);
   private static final Key<PsiElement> TEMP_REFERENT_USER_DATA = new Key<PsiElement>("TEMP_REFERENT_USER_DATA");
 
-  public AddSingleMemberStaticImportAction() {
-    setText(CodeInsightLocalize.intentionAddSingleMemberStaticImportFamily());
+  @Override
+  public String getId() {
+    return "java.AddSingleMemberStaticImportAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupImports()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.addSingleMemberStaticImportDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.addSingleMemberStaticImportBefore(),
+      JavaIntentionLocalize.addSingleMemberStaticImportAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionAddSingleMemberStaticImportFamily();
   }
 
   /**
@@ -128,12 +163,10 @@ public class AddSingleMemberStaticImportAction extends PsiElementBaseIntentionAc
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     String classQName = getStaticImportClass(element);
-    if (classQName != null) {
-      setText(CodeInsightLocalize.intentionAddSingleMemberStaticImportText(classQName));
-    }
-    return classQName != null;
+    return classQName == null ? null : CodeInsightLocalize.intentionAddSingleMemberStaticImportText(classQName);
   }
 
   public static void invoke(PsiFile file, PsiElement element) {
@@ -238,7 +271,7 @@ public class AddSingleMemberStaticImportAction extends PsiElementBaseIntentionAc
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
     invoke(element.getContainingFile(), element);
   }
 }

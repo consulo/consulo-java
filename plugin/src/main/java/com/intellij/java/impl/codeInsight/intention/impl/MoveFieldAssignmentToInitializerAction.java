@@ -15,29 +15,32 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorColors;
-import consulo.colorScheme.EditorColorsManager;
-import consulo.colorScheme.TextAttributes;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.PsiEquivalenceUtil;
 import consulo.language.editor.highlight.HighlightManager;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.util.lang.ref.Ref;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -47,36 +50,66 @@ import java.util.List;
  * @author cdr
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MoveFieldAssignmentToInitializerAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class MoveFieldAssignmentToInitializerAction extends BaseIntentionAction {
+public class MoveFieldAssignmentToInitializerAction extends SingleFixIntentionTool {
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.MoveFieldAssignmentToInitializerAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.moveFieldAssignmentToInitializerDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.moveFieldAssignmentToInitializerBefore(),
+      JavaIntentionLocalize.moveFieldAssignmentToInitializerAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionMoveFieldAssignmentToDeclaration();
   }
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiAssignmentExpression assignment = getAssignmentUnderCaret(editor, file);
     if (assignment == null) {
-      return false;
+      return null;
     }
     PsiField field = getAssignedField(assignment);
     if (field == null || field.hasInitializer()) {
-      return false;
+      return null;
     }
     PsiClass psiClass = field.getContainingClass();
 
     if (psiClass == null || psiClass.isInterface() || psiClass.getContainingFile() != file) {
-      return false;
+      return null;
     }
     PsiModifierListOwner ctrOrInitializer = enclosingMethodOrClassInitializer(assignment, field);
     if (ctrOrInitializer == null
       || ctrOrInitializer.hasModifierProperty(PsiModifier.STATIC) != field.hasModifierProperty(PsiModifier.STATIC)) {
-      return false;
+      return null;
     }
     return isValidAsFieldInitializer(assignment.getRExpression(), ctrOrInitializer)
-      && isInitializedWithSameExpression(field, assignment, new ArrayList<>());
+      && isInitializedWithSameExpression(field, assignment, new ArrayList<>()) ? getName() : null;
   }
 
   private static boolean isValidAsFieldInitializer(final PsiExpression initializer, final PsiModifierListOwner ctrOrInitializer) {
@@ -172,7 +205,10 @@ public class MoveFieldAssignmentToInitializerAction extends BaseIntentionAction 
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiAssignmentExpression assignment = getAssignmentUnderCaret(editor, file);
     if (assignment == null) return;
     PsiField field = getAssignedField(assignment);

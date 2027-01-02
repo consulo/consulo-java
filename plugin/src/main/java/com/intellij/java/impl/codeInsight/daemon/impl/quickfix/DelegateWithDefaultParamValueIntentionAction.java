@@ -17,18 +17,23 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.impl.refactoring.util.RefactoringUtil;
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.AllIcons;
 import consulo.application.ApplicationManager;
 import consulo.codeEditor.Editor;
 import consulo.component.util.Iconable;
 import consulo.document.RangeMarker;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.hint.HintManager;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.LowPriorityAction;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateBuilderFactory;
@@ -36,7 +41,6 @@ import consulo.language.editor.template.TextExpression;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.image.Image;
@@ -46,28 +50,58 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 
 /**
  * User: anna
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.DelegateWithDefaultParamValueIntentionAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class DelegateWithDefaultParamValueIntentionAction extends PsiElementBaseIntentionAction implements Iconable, LowPriorityAction {
+public class DelegateWithDefaultParamValueIntentionAction extends ElementIntentionTool implements Iconable, LowPriorityAction {
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  public String getId() {
+    return "java.DelegateWithDefaultParamValueIntentionAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.delegateWithDefaultParamValueDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.delegateWithDefaultParamValueBefore(),
+      JavaIntentionLocalize.delegateWithDefaultParamValueAfter()
+    ));
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
     PsiParameter parameter = PsiTreeUtil.getParentOfType(element, PsiParameter.class);
     if (parameter != null) {
-      if (!parameter.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return false;
+      if (!parameter.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return null;
       PsiElement declarationScope = parameter.getDeclarationScope();
       if (declarationScope instanceof PsiMethod) {
         PsiMethod method = (PsiMethod)declarationScope;
         PsiClass containingClass = method.getContainingClass();
         if (containingClass != null && !containingClass.isInterface()) {
-          return containingClass.findMethodBySignature(generateMethodPrototype(method, parameter), false) == null;
+          return containingClass.findMethodBySignature(generateMethodPrototype(method, parameter), false) == null ? getName() : null;
         }
       }
     }
-    return false;
+    return null;
   }
 
   @Override
@@ -95,7 +129,9 @@ public class DelegateWithDefaultParamValueIntentionAction extends PsiElementBase
   }
 
   @Override
-  public void invoke(final Project project, final Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    Editor editor = context.editor();
     final PsiParameter[] parameters = getParams(element);
     if (parameters == null || parameters.length == 0) return;
     final PsiMethod method = (PsiMethod)parameters[0].getDeclarationScope();
@@ -171,7 +207,7 @@ public class DelegateWithDefaultParamValueIntentionAction extends PsiElementBase
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Generate delegated method with default parameter value");
   }
 }

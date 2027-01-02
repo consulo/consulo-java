@@ -20,16 +20,12 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
 import com.intellij.java.language.psi.util.PropertyUtil;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.WriteCommandAction;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.psi.PsiCompiledElement;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
@@ -40,7 +36,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author Dmitry Avdeev
  */
-public abstract class CreateBeanPropertyFix implements LocalQuickFix, SyntheticIntentionAction {
+public abstract class CreateBeanPropertyFix implements LocalQuickFix {
     private final static Logger LOG = Logger.getInstance(CreateBeanPropertyFix.class);
     private static final CreateBeanPropertyFix[] NO_FIXES = new CreateBeanPropertyFix[0];
 
@@ -52,8 +48,8 @@ public abstract class CreateBeanPropertyFix implements LocalQuickFix, SyntheticI
         return (LocalQuickFix[]) create(propertyName, psiClass, type, createSetter);
     }
 
-    public static IntentionAction[] createActions(String propertyName, PsiClass psiClass, @Nullable PsiType type, boolean createSetter) {
-        return (IntentionAction[]) create(propertyName, psiClass, type, createSetter);
+    public static LocalQuickFix[] createActions(String propertyName, PsiClass psiClass, @Nullable PsiType type, boolean createSetter) {
+        return (LocalQuickFix[]) create(propertyName, psiClass, type, createSetter);
     }
 
     private static Object[] create(final String propertyName, final PsiClass psiClass, PsiType type, final boolean createSetter) {
@@ -139,18 +135,8 @@ public abstract class CreateBeanPropertyFix implements LocalQuickFix, SyntheticI
     }
 
     @Override
-    public LocalizeValue getText() {
-        return getName();
-    }
-
-    @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return true;
-    }
-
-    @Override
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-        applyFix(project);
     }
 
     @Override

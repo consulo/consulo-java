@@ -15,23 +15,28 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiClass;
 import com.intellij.java.language.psi.PsiIdentifier;
 import com.intellij.java.language.psi.PsiImportStaticStatement;
 import com.intellij.java.language.psi.PsiJavaCodeReferenceElement;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.ApplicationManager;
 import consulo.application.Result;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -39,38 +44,68 @@ import consulo.ui.ex.popup.BaseListPopupStep;
 import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.ex.popup.ListPopup;
 import consulo.ui.ex.popup.PopupStep;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 import static com.intellij.java.language.impl.psi.util.ImportsUtil.*;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ExpandStaticImportAction", categories = {"Java", "Imports"}, fileExtensions = "java")
-public class ExpandStaticImportAction extends PsiElementBaseIntentionAction {
+public class ExpandStaticImportAction extends ElementIntentionTool {
   private static final Logger LOG = Logger.getInstance(ExpandStaticImportAction.class);
   private static final String REPLACE_THIS_OCCURRENCE = "Replace this occurrence and keep the method";
   private static final String REPLACE_ALL_AND_DELETE_IMPORT = "Replace all and delete the import";
 
-  public ExpandStaticImportAction() {
-    setText(LocalizeValue.localizeTODO("Expand Static Import"));
+  @Override
+  public String getId() {
+    return "java.ExpandStaticImportAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!PsiUtil.isLanguageLevel5OrHigher(element)) return false;
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupImports()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.expandStaticImportDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.expandStaticImportBefore(),
+      JavaIntentionLocalize.expandStaticImportAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return LocalizeValue.localizeTODO("Expand Static Import");
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    if (!PsiUtil.isLanguageLevel5OrHigher(element)) return null;
     PsiElement parent = element.getParent();
     if (!(element instanceof PsiIdentifier) || !(parent instanceof PsiJavaCodeReferenceElement)) {
-      return false;
+      return null;
     }
     PsiJavaCodeReferenceElement referenceElement = (PsiJavaCodeReferenceElement)parent;
     PsiElement resolveScope = referenceElement.advancedResolve(true).getCurrentFileResolveScope();
     if (resolveScope instanceof PsiImportStaticStatement) {
       PsiClass targetClass = ((PsiImportStaticStatement)resolveScope).resolveTargetClass();
-      if (targetClass == null) return false;
-      setText(LocalizeValue.localizeTODO("Expand static import to " + targetClass.getName() + "." + referenceElement.getReferenceName()));
-      return true;
+      if (targetClass == null) return null;
+      return LocalizeValue.localizeTODO("Expand static import to " + targetClass.getName() + "." + referenceElement.getReferenceName());
     }
-    return false;
+    return null;
   }
 
   public void invoke(final Project project, PsiFile file, Editor editor, PsiElement element) {
@@ -94,7 +129,7 @@ public class ExpandStaticImportAction extends PsiElementBaseIntentionAction {
                                         new String[]{REPLACE_THIS_OCCURRENCE, REPLACE_ALL_AND_DELETE_IMPORT}) {
             @Override
             public PopupStep onChosen(final String selectedValue, boolean finalChoice) {
-              new WriteCommandAction(project, ExpandStaticImportAction.this.getText().get()) {
+              new WriteCommandAction(project, ExpandStaticImportAction.this.getName().get()) {
                 @Override
                 protected void run(Result result) throws Throwable {
                   if (selectedValue == REPLACE_THIS_OCCURRENCE) {
@@ -116,7 +151,9 @@ public class ExpandStaticImportAction extends PsiElementBaseIntentionAction {
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    Editor editor = context.editor();
     invoke(project, element.getContainingFile(), editor, element);
   }
 }

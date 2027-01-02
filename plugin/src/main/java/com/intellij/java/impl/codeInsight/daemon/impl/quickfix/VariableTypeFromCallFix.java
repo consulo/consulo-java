@@ -12,13 +12,11 @@ import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeIn
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.search.PsiSearchHelper;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.usage.UsageViewUtil;
@@ -27,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class VariableTypeFromCallFix implements SyntheticIntentionAction {
+public class VariableTypeFromCallFix implements LocalQuickFix {
   private final PsiType myExpressionType;
   private final PsiVariable myVar;
 
@@ -37,17 +35,18 @@ public class VariableTypeFromCallFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.fixVariableTypeText(UsageViewUtil.getType(myVar), myVar.getName(), myExpressionType.getCanonicalText());
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myExpressionType.isValid() && myVar.isValid();
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
     TypeMigrationRules rules = new TypeMigrationRules(project);
     rules.setBoundScope(PsiSearchHelper.SERVICE.getInstance(project).getUseScope(myVar));
 
@@ -60,7 +59,7 @@ public class VariableTypeFromCallFix implements SyntheticIntentionAction {
   }
 
 
-  public static List<IntentionAction> getQuickFixActions(PsiMethodCallExpression methodCall, PsiExpressionList list) {
+  public static List<LocalQuickFix> getQuickFixActions(PsiMethodCallExpression methodCall, PsiExpressionList list) {
     JavaResolveResult result = methodCall.getMethodExpression().advancedResolve(false);
     PsiMethod method = (PsiMethod)result.getElement();
     PsiSubstitutor substitutor = result.getSubstitutor();
@@ -72,7 +71,7 @@ public class VariableTypeFromCallFix implements SyntheticIntentionAction {
     if (parameters.length != expressions.length) {
       return Collections.emptyList();
     }
-    List<IntentionAction> actions = new ArrayList<>();
+    List<LocalQuickFix> actions = new ArrayList<>();
     for (int i = 0; i < expressions.length; i++) {
       PsiExpression expression = expressions[i];
       PsiType expressionType = expression.getType();
@@ -115,13 +114,13 @@ public class VariableTypeFromCallFix implements SyntheticIntentionAction {
     return actions;
   }
 
-  private static List<IntentionAction> getParameterTypeChangeFixes(PsiMethod method,
+  private static List<LocalQuickFix> getParameterTypeChangeFixes(PsiMethod method,
                                                                    PsiExpression expression,
                                                                    PsiType parameterType) {
     if (!(expression instanceof PsiReferenceExpression)) {
       return Collections.emptyList();
     }
-    List<IntentionAction> result = new ArrayList<>();
+    List<LocalQuickFix> result = new ArrayList<>();
     PsiManager manager = method.getManager();
     if (manager.isInProject(method)) {
       PsiMethod[] superMethods = method.findDeepestSuperMethods();

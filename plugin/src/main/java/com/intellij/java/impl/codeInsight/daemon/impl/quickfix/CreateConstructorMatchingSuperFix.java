@@ -15,6 +15,7 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.impl.codeInsight.generation.*;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
@@ -29,8 +30,7 @@ import consulo.ide.impl.idea.ide.util.MemberChooser;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiFile;
@@ -47,7 +47,7 @@ import java.util.List;
 /**
  * @author ven
  */
-public class CreateConstructorMatchingSuperFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public class CreateConstructorMatchingSuperFix extends NamedQuickFix {
     private static final Logger LOG = Logger.getInstance(CreateConstructorMatchingSuperFix.class);
 
     private final PsiClass myClass;
@@ -58,7 +58,7 @@ public class CreateConstructorMatchingSuperFix extends BaseIntentionAction imple
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         if (!myClass.isValid() || !myClass.getManager().isInProject(myClass)) {
             return false;
         }
@@ -67,7 +67,8 @@ public class CreateConstructorMatchingSuperFix extends BaseIntentionAction imple
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
         if (!FileModificationService.getInstance().prepareFileForWrite(myClass.getContainingFile())) {
             return;
         }
@@ -186,7 +187,9 @@ public class CreateConstructorMatchingSuperFix extends BaseIntentionAction imple
 
     @Override
     @RequiredReadAction
-    public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+    public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+        Editor editor = previewDescriptor.getEditor();
+        PsiFile psiFile = previewDescriptor.getFile();
         if (myClass.getContainingFile() != psiFile.getOriginalFile()) {
             return IntentionPreviewInfo.EMPTY;
         }

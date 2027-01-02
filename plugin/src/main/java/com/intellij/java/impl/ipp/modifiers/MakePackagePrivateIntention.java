@@ -16,18 +16,44 @@
 
 package com.intellij.java.impl.ipp.modifiers;
 
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiModifier;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.localize.LocalizeValue;
+
+import java.util.List;
 
 /**
  * @author Bas Leijdekkers
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MakePackagePrivateIntention", fileExtensions = "java", categories = {"Java", "Modifiers"})
 public class MakePackagePrivateIntention extends ModifierIntention {
+    @Override
+    public String getId() {
+        return "java.MakePackagePrivateIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupModifiers()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.makePackagePrivateDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.makePackagePrivateBefore(),
+            JavaIntentionLocalize.makePackagePrivateAfter()
+        ));
+    }
 
     @Override
     protected String getModifier() {
@@ -35,7 +61,7 @@ public class MakePackagePrivateIntention extends ModifierIntention {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.makePackagePrivateIntentionName();
     }
 }

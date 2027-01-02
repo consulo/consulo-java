@@ -15,25 +15,23 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.language.psi.PsiCodeBlock;
+import com.intellij.java.language.psi.PsiMethod;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.java.analysis.impl.JavaQuickFixBundle;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.localize.LocalizeValue;
-import consulo.project.Project;
-import com.intellij.java.language.psi.PsiCodeBlock;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import com.intellij.java.language.psi.PsiMethod;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
+import consulo.project.Project;
 
 /**
  * @author ven
  */
-public class DeleteMethodBodyFix implements SyntheticIntentionAction {
+public class DeleteMethodBodyFix implements LocalQuickFix {
   private final PsiMethod myMethod;
 
   public DeleteMethodBodyFix(PsiMethod method) {
@@ -41,17 +39,17 @@ public class DeleteMethodBodyFix implements SyntheticIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return JavaQuickFixLocalize.deleteBodyText();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     return myMethod.isValid() && myMethod.getManager().isInProject(myMethod) && myMethod.getBody() != null;
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     if (!FileModificationService.getInstance().preparePsiElementForWrite(myMethod)) return;
     PsiCodeBlock body = myMethod.getBody();
     assert body != null;

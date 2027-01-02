@@ -17,15 +17,19 @@ package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.LanguageLevel;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiReference;
@@ -33,47 +37,77 @@ import consulo.language.psi.scope.GlobalSearchScope;
 import consulo.language.psi.scope.LocalSearchScope;
 import consulo.language.psi.search.ReferencesSearch;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.project.content.scope.ProjectScopes;
 import consulo.util.collection.SmartList;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.SurroundAutoCloseableAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class SurroundAutoCloseableAction extends PsiElementBaseIntentionAction {
+public class SurroundAutoCloseableAction extends ElementIntentionTool {
+  @Override
+  public String getId() {
+    return "java.SurroundAutoCloseableAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.surroundAutoCloseableDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.surroundAutoCloseableBefore(),
+      JavaIntentionLocalize.surroundAutoCloseableAfter()
+    ));
+  }
+
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!element.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return false;
-    if (!PsiUtil.getLanguageLevel(element).isAtLeast(LanguageLevel.JDK_1_7)) return false;
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    if (!element.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return null;
+    if (!PsiUtil.getLanguageLevel(element).isAtLeast(LanguageLevel.JDK_1_7)) return null;
 
     PsiLocalVariable variable = PsiTreeUtil.getParentOfType(element, PsiLocalVariable.class);
-    if (variable == null) return false;
+    if (variable == null) return null;
     PsiExpression initializer = variable.getInitializer();
-    if (initializer == null) return false;
+    if (initializer == null) return null;
     PsiElement declaration = variable.getParent();
-    if (!(declaration instanceof PsiDeclarationStatement)) return false;
+    if (!(declaration instanceof PsiDeclarationStatement)) return null;
     PsiElement codeBlock = declaration.getParent();
-    if (!(codeBlock instanceof PsiCodeBlock)) return false;
+    if (!(codeBlock instanceof PsiCodeBlock)) return null;
 
     PsiType type = variable.getType();
-    if (!(type instanceof PsiClassType)) return false;
+    if (!(type instanceof PsiClassType)) return null;
     PsiClass aClass = ((PsiClassType)type).resolve();
     JavaPsiFacade facade = JavaPsiFacade.getInstance(project);
     PsiClass autoCloseable = facade.findClass(
         CommonClassNames.JAVA_LANG_AUTO_CLOSEABLE,
         (GlobalSearchScope) ProjectScopes.getLibrariesScope(project)
     );
-    return InheritanceUtil.isInheritorOrSelf(aClass, autoCloseable, true);
+    return InheritanceUtil.isInheritorOrSelf(aClass, autoCloseable, true) ? getName() : null;
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiElement element)
-    throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    Editor editor = context.editor();
     PsiLocalVariable variable = PsiTreeUtil.getParentOfType(element, PsiLocalVariable.class);
     if (variable == null) return;
     PsiExpression initializer = variable.getInitializer();
@@ -171,7 +205,7 @@ public class SurroundAutoCloseableAction extends PsiElementBaseIntentionAction {
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionSurroundResourceWithArmBlock();
   }
 }

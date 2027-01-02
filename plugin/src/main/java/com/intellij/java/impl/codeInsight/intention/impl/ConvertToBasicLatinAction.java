@@ -16,25 +16,26 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.JavaTokenType;
 import com.intellij.java.language.psi.PsiJavaToken;
 import com.intellij.java.language.psi.PsiLiteralExpression;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
-import com.intellij.xml.util.XmlUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.ast.TokenSet;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiComment;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -51,36 +52,66 @@ import org.jspecify.annotations.Nullable;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertToBasicLatinAction", categories = {"Java", "I18N"}, fileExtensions = "java")
-public class ConvertToBasicLatinAction extends PsiElementBaseIntentionAction {
+public class ConvertToBasicLatinAction extends ElementIntentionTool {
   private static final Logger LOG = Logger.getInstance(ConvertToBasicLatinAction.class);
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!element.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return false;
-    Pair<PsiElement, Handler> pair = findHandler(element);
-    if (pair == null) return false;
-
-    String text = pair.first.getText();
-    for (int i = 0; i < text.length(); i++) {
-      if (shouldConvert(text.charAt(i))) return true;
-    }
-
-    return false;
+  public String getId() {
+    return "java.ConvertToBasicLatinAction";
   }
 
   @Override
-  public LocalizeValue getText() {
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupI18n()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.convertToBasicLatinDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.convertToBasicLatinBefore(),
+      JavaIntentionLocalize.convertToBasicLatinAfter()
+    ));
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    if (!element.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return null;
+    Pair<PsiElement, Handler> pair = findHandler(element);
+    if (pair == null) return null;
+
+    String text = pair.first.getText();
+    for (int i = 0; i < text.length(); i++) {
+      if (shouldConvert(text.charAt(i))) return getName();
+    }
+
+    return null;
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionConvertToBasicLatin();
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
     Pair<PsiElement, Handler> pair = findHandler(element);
     if (pair == null) return;
     PsiElement workElement = pair.first;

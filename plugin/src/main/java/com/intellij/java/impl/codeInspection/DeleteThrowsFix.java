@@ -21,7 +21,6 @@ import com.intellij.java.language.psi.PsiMethod;
 import consulo.language.editor.inspection.LocalQuickFix;
 import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.psi.PsiElement;
-import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
@@ -46,9 +45,8 @@ public class DeleteThrowsFix implements LocalQuickFix {
         if (element == null) {
             return;
         }
-        PsiFile psiFile = element.getContainingFile();
-        if (myQuickFix.isAvailable(project, null, psiFile)) {
-            myQuickFix.invoke(project, null, psiFile);
+        if (myQuickFix.isAvailable()) {
+            myQuickFix.applyFix();
         }
     }
 }

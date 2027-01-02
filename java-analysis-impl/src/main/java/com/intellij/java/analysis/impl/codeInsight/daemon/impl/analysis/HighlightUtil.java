@@ -33,13 +33,13 @@ import com.intellij.java.language.impl.psi.impl.source.resolve.JavaResolveUtil;
 import com.intellij.java.language.impl.psi.impl.source.resolve.graphInference.InferenceSession;
 import com.intellij.java.language.impl.psi.impl.source.tree.ElementType;
 import com.intellij.java.language.impl.psi.impl.source.tree.java.PsiReferenceExpressionImpl;
-import com.intellij.java.language.impl.psi.util.JavaPsiRecordUtil;
 import com.intellij.java.language.impl.psi.util.JavaPsiPatternUtil;
+import com.intellij.java.language.impl.psi.util.JavaPsiRecordUtil;
 import com.intellij.java.language.impl.refactoring.util.RefactoringChangeUtil;
 import com.intellij.java.language.module.EffectiveLanguageLevelUtil;
 import com.intellij.java.language.projectRoots.JavaSdkVersion;
-import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.*;
+import com.intellij.java.language.psi.PsiElementFactory;
 import com.intellij.java.language.psi.impl.source.resolve.graphInference.PsiPolyExpressionUtil;
 import com.intellij.java.language.psi.javadoc.PsiDocComment;
 import com.intellij.java.language.psi.util.*;
@@ -50,9 +50,8 @@ import consulo.java.language.localize.JavaCompilationErrorLocalize;
 import consulo.language.ast.IElementType;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.highlight.HighlightUsagesDescriptionLocation;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
-import consulo.language.editor.inspection.LocalQuickFixOnPsiElementAsIntentionAdapter;
-import consulo.language.editor.inspection.PriorityActionWrapper;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.PriorityLocalQuickFixWrapper;
 import consulo.language.editor.intention.*;
 import consulo.language.editor.rawHighlight.HighlightInfo;
 import consulo.language.editor.rawHighlight.HighlightInfoType;
@@ -72,7 +71,6 @@ import consulo.project.Project;
 import consulo.ui.ex.awt.UIUtil;
 import consulo.util.collection.ArrayUtil;
 import consulo.util.collection.ContainerUtil;
-import consulo.util.collection.MultiMap;
 import consulo.util.lang.Comparing;
 import consulo.util.lang.ObjectUtil;
 import consulo.util.lang.Pair;
@@ -80,9 +78,9 @@ import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 import consulo.util.lang.xml.XmlStringUtil;
 import consulo.virtualFileSystem.VirtualFile;
-import org.jspecify.annotations.Nullable;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -354,7 +352,7 @@ public class HighlightUtil extends HighlightUtilBase {
                     if (ref != null) {
                         fixRange = fixRange.union(ref.getTextRange());
                     }
-                    LocalQuickFixAndIntentionActionOnPsiElement action =
+                    LocalQuickFix action =
                         QuickFixFactory.getInstance().createModifierFixBuilder(refElement).add(modifier).showContainingClass().create();
                     hlBuilder.newFix(action).optionalFixRange(fixRange).register();
                 }
@@ -2168,7 +2166,7 @@ public class HighlightUtil extends HighlightUtilBase {
                     arrayTypeFixChecked = true;
                 }
                 if (fix != null) {
-                    hlBuilder.registerFix(new LocalQuickFixOnPsiElementAsIntentionAdapter(fix));
+                    hlBuilder.registerFix(fix);
                 }
                 result.add(hlBuilder.create());
             }
@@ -3428,30 +3426,28 @@ public class HighlightUtil extends HighlightUtilBase {
         @Nullable PsiExpression expr,
         HighlightInfo.Builder highlightInfo
     ) {
-        for (IntentionAction action : getChangeVariableTypeFixes(parameter, itemType)) {
+        for (LocalQuickFix action : getChangeVariableTypeFixes(parameter, itemType)) {
             highlightInfo.registerFix(action);
         }
         if (expr instanceof PsiMethodCallExpression methodCall) {
             PsiMethod method = methodCall.resolveMethod();
             if (method != null) {
-                highlightInfo.registerFix(PriorityActionWrapper.lowPriority(
-                    method,
-                    QuickFixFactory.getInstance().createMethodReturnFix(method, parameter.getType(), true)
+                highlightInfo.registerFix(PriorityLocalQuickFixWrapper.lowPriority(QuickFixFactory.getInstance().createMethodReturnFix(method, parameter.getType(), true)
                 ));
             }
         }
     }
 
-    public static List<IntentionAction> getChangeVariableTypeFixes(PsiVariable parameter, PsiType itemType) {
+    public static List<LocalQuickFix> getChangeVariableTypeFixes(PsiVariable parameter, PsiType itemType) {
         if (itemType instanceof PsiMethodReferenceType) {
             return Collections.emptyList();
         }
-        List<IntentionAction> result = new ArrayList<>();
+        List<LocalQuickFix> result = new ArrayList<>();
         if (itemType != null) {
             parameter.getApplication().getExtensionPoint(ChangeVariableTypeQuickFixProvider.class)
                 .forEach(fixProvider -> Collections.addAll(result, fixProvider.getFixes(parameter, itemType)));
         }
-        IntentionAction changeFix = getChangeParameterClassFix(parameter.getType(), itemType);
+        LocalQuickFix changeFix = getChangeParameterClassFix(parameter.getType(), itemType);
         if (changeFix != null) {
             result.add(changeFix);
         }
@@ -3492,14 +3488,14 @@ public class HighlightUtil extends HighlightUtilBase {
     }
 
     private static void registerChangeParameterClassFix(PsiType lType, PsiType rType, HighlightInfo.Builder hlBuilder) {
-        IntentionAction fix = getChangeParameterClassFix(lType, rType);
+        LocalQuickFix fix = getChangeParameterClassFix(lType, rType);
         if (fix != null) {
             hlBuilder.registerFix(fix);
         }
     }
 
     @Nullable
-    private static IntentionAction getChangeParameterClassFix(PsiType lType, PsiType rType) {
+    private static LocalQuickFix getChangeParameterClassFix(PsiType lType, PsiType rType) {
         PsiClass lClass = PsiUtil.resolveClassInClassTypeOnly(lType);
         PsiClass rClass = PsiUtil.resolveClassInClassTypeOnly(rType);
 

@@ -26,7 +26,7 @@ import consulo.codeEditor.EditorColors;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.EditorQuickFixOnPsiElement;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AccessStaticViaInstanceFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class AccessStaticViaInstanceFix extends EditorQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance(AccessStaticViaInstanceFix.class);
     private final boolean myOnTheFly;
     private final LocalizeValue myText;

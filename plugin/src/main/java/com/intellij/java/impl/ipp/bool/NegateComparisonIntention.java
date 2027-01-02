@@ -17,23 +17,47 @@ package com.intellij.java.impl.ipp.bool;
 
 import com.intellij.java.impl.ipp.base.MutablyNamedIntention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.PsiBinaryExpression;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiJavaToken;
 import com.siyeh.ig.psiutils.ComparisonUtils;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.NegateComparisonIntention", fileExtensions = "java", categories = {
-    "Java",
-    "Boolean"
-})
 public class NegateComparisonIntention extends MutablyNamedIntention {
+    @Override
+    public String getId() {
+        return "java.NegateComparisonIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupBoolean()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.negateComparisonDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.negateComparisonBefore(),
+            JavaIntentionLocalize.negateComparisonAfter()
+        ));
+    }
+
     @Override
     public LocalizeValue getTextForElement(PsiElement element) {
         String operatorText = "";
@@ -54,7 +78,7 @@ public class NegateComparisonIntention extends MutablyNamedIntention {
     }
 
     @Override
-    public LocalizeValue getNeutralText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.negateComparisonIntentionFamilyName();
     }
 

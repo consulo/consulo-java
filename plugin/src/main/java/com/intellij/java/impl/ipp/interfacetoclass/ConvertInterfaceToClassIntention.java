@@ -18,16 +18,17 @@ package com.intellij.java.impl.ipp.interfacetoclass;
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.access.RequiredWriteAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.application.AccessToken;
 import consulo.application.WriteAction;
 import consulo.application.util.query.Query;
 import consulo.content.scope.SearchScope;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.refactoring.ui.ConflictsDialogDescriptor;
 import consulo.language.editor.refactoring.ui.RefactoringUIUtil;
 import consulo.language.editor.refactoring.util.CommonRefactoringUtil;
@@ -41,12 +42,36 @@ import consulo.util.collection.MultiMap;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertInterfaceToClassIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class ConvertInterfaceToClassIntention extends Intention {
     @Override
-    public LocalizeValue getText() {
+    public String getId() {
+        return "java.ConvertInterfaceToClassIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.convertInterfaceToClassDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.convertInterfaceToClassBefore(),
+            JavaIntentionLocalize.convertInterfaceToClassAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.convertInterfaceToClassIntentionName();
     }
 
@@ -152,7 +177,7 @@ public class ConvertInterfaceToClassIntention extends Intention {
         ConflictsDialogDescriptor.confirmAndRun(
             anInterface.getProject(),
             conflicts,
-            getText(),
+            getName(),
             () -> WriteAction.run(() -> convertInterfaceToClass(anInterface))
         );
     }

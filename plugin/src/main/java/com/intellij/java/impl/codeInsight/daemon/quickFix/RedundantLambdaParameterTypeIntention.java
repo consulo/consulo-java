@@ -15,55 +15,92 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.quickFix;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.impl.source.resolve.DefaultParameterTypeInferencePolicy;
 import com.intellij.java.language.psi.infos.MethodCandidateInfo;
 import com.intellij.java.language.psi.util.PsiUtil;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.StringUtil;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 
 /**
  * User: anna
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.RedundantLambdaParameterTypeIntention", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class RedundantLambdaParameterTypeIntention extends PsiElementBaseIntentionAction {
+public class RedundantLambdaParameterTypeIntention extends ElementIntentionTool {
   public static final Logger LOG = Logger.getInstance(RedundantLambdaParameterTypeIntention.class);
 
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.RedundantLambdaParameterTypeIntention";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.redundantLambdaParameterTypeDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.redundantLambdaParameterTypeBefore(),
+      JavaIntentionLocalize.redundantLambdaParameterTypeAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Remove redundant types");
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     PsiParameterList parameterList = PsiTreeUtil.getParentOfType(element, PsiParameterList.class);
     if (parameterList == null) {
-      return false;
+      return null;
     }
     PsiElement parent = parameterList.getParent();
     if (!(parent instanceof PsiLambdaExpression)) {
-      return false;
+      return null;
     }
     PsiLambdaExpression expression = (PsiLambdaExpression) parent;
     PsiParameter[] parameters = parameterList.getParameters();
     for (PsiParameter parameter : parameters) {
       if (parameter.getTypeElement() == null) {
-        return false;
+        return null;
       }
     }
     if (parameters.length == 0) {
-      return false;
+      return null;
     }
     PsiType functionalInterfaceType = LambdaUtil.getFunctionalInterfaceType(expression, true);
     if (functionalInterfaceType != null) {
@@ -75,11 +112,11 @@ public class RedundantLambdaParameterTypeIntention extends PsiElementBaseIntenti
           JavaResolveResult resolveResult = ((PsiCallExpression) gParent).resolveMethodGenerics();
           PsiMethod method = (PsiMethod) resolveResult.getElement();
           if (method == null) {
-            return false;
+            return null;
           }
           int idx = LambdaUtil.getLambdaIdx((PsiExpressionList) lambdaParent, expression);
           if (idx < 0) {
-            return false;
+            return null;
           }
 
           PsiTypeParameter[] typeParameters = method.getTypeParameters();
@@ -95,7 +132,7 @@ public class RedundantLambdaParameterTypeIntention extends PsiElementBaseIntenti
           for (PsiTypeParameter parameter : typeParameters) {
             PsiType psiType = substitutor.substitute(parameter);
             if (psiType == null || dependsOnTypeParams(psiType, expression, parameter)) {
-              return false;
+              return null;
             }
           }
 
@@ -106,25 +143,23 @@ public class RedundantLambdaParameterTypeIntention extends PsiElementBaseIntenti
           } else {
             PsiParameter lastParam = methodParams[methodParams.length - 1];
             if (!lastParam.isVarArgs()) {
-              return false;
+              return null;
             }
             paramType = ((PsiEllipsisType) lastParam.getType()).getComponentType();
           }
-          return functionalInterfaceType.isAssignableFrom(substitutor.substitute(paramType));
+          return functionalInterfaceType.isAssignableFrom(substitutor.substitute(paramType)) ? getName() : null;
         }
       }
       if (!LambdaUtil.isLambdaFullyInferred(expression, functionalInterfaceType)) {
-        return false;
+        return null;
       }
-      return true;
+      return getName();
     }
-    return false;
+    return null;
   }
 
   @Override
-  public void invoke(Project project,
-                     Editor editor,
-                     PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
     PsiLambdaExpression lambdaExpression = PsiTreeUtil.getParentOfType(element, PsiLambdaExpression.class);
     removeTypes(lambdaExpression);
   }

@@ -24,7 +24,7 @@ import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
 import consulo.ide.impl.ui.impl.PopupChooserBuilder;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.ui.PsiElementListCellRenderer;
 import consulo.language.psi.PsiElement;
@@ -37,9 +37,9 @@ import consulo.ui.ex.awt.JBList;
 import consulo.ui.ex.popup.JBPopup;
 import consulo.undoRedo.CommandProcessor;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.*;
 
 import static com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClassKind.CLASS;
 import static com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClassKind.INTERFACE;
@@ -47,7 +47,7 @@ import static com.intellij.java.impl.codeInsight.daemon.impl.quickfix.CreateClas
 /**
  * @author ven
  */
-public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix implements SyntheticIntentionAction {
+public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix {
   public CreateInnerClassFromUsageFix(PsiJavaCodeReferenceElement refElement, CreateClassKind kind) {
     super(kind, refElement);
   }
@@ -58,7 +58,8 @@ public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix im
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
+    Editor editor = descriptor.getEditor();
     PsiJavaCodeReferenceElement element = getRefElement();
     assert element != null;
     String superClassName = getSuperClassName(element);
@@ -73,8 +74,8 @@ public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix im
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    return super.isAvailable(project, editor, file) && getPossibleTargets(getRefElement()).length > 0;
+  public boolean isAvailable(ProblemDescriptor descriptor) {
+    return super.isAvailable(descriptor) && getPossibleTargets(getRefElement()).length > 0;
   }
 
   private static PsiClass[] getPossibleTargets(PsiJavaCodeReferenceElement element) {
@@ -140,7 +141,7 @@ public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix im
             });
 
           }
-        }, getText().get(), null);
+        }, getName().get(), null);
       }
     };
 
@@ -190,7 +191,8 @@ public class CreateInnerClassFromUsageFix extends CreateClassFromUsageBaseFix im
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  public IntentionPreviewInfo generatePreview(Project project, ProblemDescriptor previewDescriptor) {
+    PsiFile psiFile = previewDescriptor.getFile();
     PsiJavaCodeReferenceElement original = getRefElement();
     if (original == null || original.getContainingFile() != psiFile.getOriginalFile()) {
       return IntentionPreviewInfo.EMPTY;

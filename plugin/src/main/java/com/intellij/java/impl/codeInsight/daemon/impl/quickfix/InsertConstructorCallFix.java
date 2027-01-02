@@ -21,8 +21,9 @@ import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.inspection.FileModifier;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -31,7 +32,7 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
-public class InsertConstructorCallFix implements SyntheticIntentionAction, HighPriorityAction {
+public class InsertConstructorCallFix implements LocalQuickFix, HighPriorityAction {
     protected final PsiMethod myConstructor;
     private final String myCall;
 
@@ -41,12 +42,12 @@ public class InsertConstructorCallFix implements SyntheticIntentionAction, HighP
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return JavaQuickFixLocalize.insertSuperConstructorCallText(myCall);
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myConstructor.isValid()
             && myConstructor.getBody() != null
             && myConstructor.getBody().getLBrace() != null
@@ -59,7 +60,9 @@ public class InsertConstructorCallFix implements SyntheticIntentionAction, HighP
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         PsiStatement superCall =
             JavaPsiFacade.getInstance(myConstructor.getProject()).getElementFactory().createStatementFromText(myCall, null);
 

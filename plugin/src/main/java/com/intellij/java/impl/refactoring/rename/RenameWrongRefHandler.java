@@ -24,10 +24,10 @@ import consulo.application.Result;
 import consulo.codeEditor.Editor;
 import consulo.dataContext.DataContext;
 import consulo.language.editor.WriteCommandAction;
+import consulo.language.editor.intention.IntentionContext;
 import consulo.language.editor.refactoring.rename.RenameHandler;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
-import consulo.language.psi.PsiReference;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
@@ -50,9 +50,11 @@ public class RenameWrongRefHandler implements RenameHandler {
 
     @RequiredReadAction
     public static boolean isAvailable(Project project, Editor editor, PsiFile file) {
-        PsiReference reference = file.findReferenceAt(editor.getCaretModel().getOffset());
-        return reference instanceof PsiReferenceExpression referenceExpression
-            && new RenameWrongRefFix(referenceExpression, true).isAvailable(project, editor, file);
+        if (!(file.findReferenceAt(editor.getCaretModel().getOffset()) instanceof PsiReferenceExpression reference)) {
+            return false;
+        }
+        RenameWrongRefFix fix = new RenameWrongRefFix(reference, true);
+        return fix.isAvailable(IntentionContext.of(project, editor, file).createDescriptor(fix));
     }
 
     @Override
@@ -68,7 +70,8 @@ public class RenameWrongRefHandler implements RenameHandler {
         new WriteCommandAction(project) {
             @Override
             protected void run(Result result) throws Throwable {
-                new RenameWrongRefFix(reference).invoke(project, editor, file);
+                RenameWrongRefFix fix = new RenameWrongRefFix(reference);
+                fix.applyFix(project, IntentionContext.of(project, editor, file).createDescriptor(fix));
             }
         }.execute();
     }

@@ -24,15 +24,14 @@ import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.psi.util.PsiFormatUtilBase;
 import consulo.application.ApplicationManager;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiFile;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 
-public class SuperMethodReturnFix implements SyntheticIntentionAction {
+public class SuperMethodReturnFix implements LocalQuickFix {
 
     private final PsiType mySuperMethodType;
     private final PsiMethod mySuperMethod;
@@ -43,7 +42,7 @@ public class SuperMethodReturnFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         String name = PsiFormatUtil.formatMethod(
             mySuperMethod,
             PsiSubstitutor.EMPTY, PsiFormatUtilBase.SHOW_NAME | PsiFormatUtilBase.SHOW_CONTAINING_CLASS,
@@ -53,7 +52,7 @@ public class SuperMethodReturnFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return
             mySuperMethod != null
                 && mySuperMethod.isValid()
@@ -63,7 +62,7 @@ public class SuperMethodReturnFix implements SyntheticIntentionAction {
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiFile file) {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
         if (!FileModificationService.getInstance().prepareFileForWrite(mySuperMethod.getContainingFile())) {
             return;
         }

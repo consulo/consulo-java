@@ -17,9 +17,8 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
@@ -30,7 +29,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author Pavel.Dolgov
  */
-public class AddRequiredModuleFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class AddRequiredModuleFix extends LocalQuickFixOnPsiElement {
   private final String myRequiredName;
 
   public AddRequiredModuleFix(PsiJavaModule module, String requiredName) {
@@ -50,7 +49,7 @@ public class AddRequiredModuleFix extends LocalQuickFixAndIntentionActionOnPsiEl
   }
 
   @Override
-  public void invoke(Project project, PsiFile file, @Nullable Editor editor, PsiElement startElement, PsiElement endElement) {
+  public void invoke(Project project, PsiFile file, PsiElement startElement, PsiElement endElement) {
     PsiJavaModule module = (PsiJavaModule) startElement;
 
     PsiJavaParserFacade parserFacade = JavaPsiFacade.getInstance(project).getParserFacade();

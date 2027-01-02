@@ -20,16 +20,14 @@ import com.intellij.java.language.psi.PsiAssignmentExpression;
 import com.intellij.java.language.psi.PsiBinaryExpression;
 import com.intellij.java.language.psi.PsiExpression;
 import com.siyeh.localize.InspectionGadgetsLocalize;
-import consulo.codeEditor.Editor;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class ReplaceAssignmentWithComparisonFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class ReplaceAssignmentWithComparisonFix extends LocalQuickFixOnPsiElement {
     public ReplaceAssignmentWithComparisonFix(PsiAssignmentExpression expr) {
         super(expr);
     }
@@ -38,7 +36,6 @@ public class ReplaceAssignmentWithComparisonFix extends LocalQuickFixAndIntentio
     public void invoke(
         Project project,
         PsiFile file,
-        @Nullable Editor editor,
         PsiElement startElement,
         PsiElement endElement
     ) {

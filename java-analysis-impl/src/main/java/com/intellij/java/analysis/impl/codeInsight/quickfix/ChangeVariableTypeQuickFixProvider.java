@@ -15,12 +15,12 @@
  */
 package com.intellij.java.analysis.impl.codeInsight.quickfix;
 
-import consulo.annotation.component.ComponentScope;
-import consulo.annotation.component.ExtensionAPI;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.component.extension.ExtensionPointName;
 import com.intellij.java.language.psi.PsiType;
 import com.intellij.java.language.psi.PsiVariable;
+import consulo.annotation.component.ComponentScope;
+import consulo.annotation.component.ExtensionAPI;
+import consulo.component.extension.ExtensionPointName;
+import consulo.language.editor.inspection.LocalQuickFix;
 
 /**
  * User: anna
@@ -30,5 +30,5 @@ import com.intellij.java.language.psi.PsiVariable;
 public interface ChangeVariableTypeQuickFixProvider {
     ExtensionPointName<ChangeVariableTypeQuickFixProvider> EP_NAME = ExtensionPointName.create(ChangeVariableTypeQuickFixProvider.class);
 
-    IntentionAction[] getFixes(PsiVariable variable, PsiType toReturn);
+    LocalQuickFix[] getFixes(PsiVariable variable, PsiType toReturn);
 }

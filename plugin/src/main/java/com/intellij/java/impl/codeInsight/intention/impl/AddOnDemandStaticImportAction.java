@@ -15,16 +15,21 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorColors;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.highlight.HighlightManager;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewUtils;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
@@ -32,6 +37,7 @@ import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiManager;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.collection.primitive.ints.IntList;
@@ -46,12 +52,41 @@ import java.util.PrimitiveIterator;
  * @author ven
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AddOnDemandStaticImportAction", categories = {"Java", "Imports"}, fileExtensions = "java")
-public class AddOnDemandStaticImportAction extends PsiElementBaseIntentionAction {
+public class AddOnDemandStaticImportAction extends ElementIntentionTool {
     private static final Logger LOG = Logger.getInstance(AddOnDemandStaticImportAction.class);
 
-    public AddOnDemandStaticImportAction() {
-        setText(CodeInsightLocalize.intentionAddOnDemandStaticImportFamily());
+    @Override
+    public String getId() {
+        return "java.AddOnDemandStaticImportAction";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupImports()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.addOnDemandStaticImportDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.addOnDemandStaticImportBefore(),
+            JavaIntentionLocalize.addOnDemandStaticImportAfter()
+        ));
+    }
+
+    @Override
+    public LocalizeValue getName() {
+        return CodeInsightLocalize.intentionAddOnDemandStaticImportFamily();
     }
 
     /**
@@ -107,12 +142,9 @@ public class AddOnDemandStaticImportAction extends PsiElementBaseIntentionAction
 
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
+    protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
         PsiClass classToImport = getClassToPerformStaticImport(element);
-        if (classToImport != null) {
-            setText(CodeInsightLocalize.intentionAddOnDemandStaticImportText(classToImport.getQualifiedName()));
-        }
-        return classToImport != null;
+        return classToImport == null ? null : CodeInsightLocalize.intentionAddOnDemandStaticImportText(classToImport.getQualifiedName());
     }
 
     @RequiredReadAction
@@ -198,7 +230,9 @@ public class AddOnDemandStaticImportAction extends PsiElementBaseIntentionAction
 
     @Override
     @RequiredReadAction
-    public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context, PsiElement element) {
+        Project project = context.project();
+        Editor editor = context.editor();
         invoke(project, element.getContainingFile(), editor, element);
     }
 

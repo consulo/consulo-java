@@ -74,7 +74,7 @@ abstract class ModifierIntention extends Intention implements LowPriorityAction 
         ConflictsDialogDescriptor.confirmAndRun(
             member.getProject(),
             conflicts,
-            getText(),
+            getName(),
             () -> WriteAction.run(() -> modifierList.setModifierProperty(getModifier(), true))
         );
     }

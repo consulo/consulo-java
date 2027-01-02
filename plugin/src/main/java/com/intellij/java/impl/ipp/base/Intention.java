@@ -15,37 +15,62 @@
  */
 package com.intellij.java.impl.ipp.base;
 
+import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
 import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.siyeh.ig.psiutils.BoolUtils;
 import com.siyeh.ig.psiutils.ComparisonUtils;
-import com.intellij.java.analysis.codeInspection.ParenthesesUtils;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
-import consulo.language.editor.intention.BaseElementAtCaretIntentionAction;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
 
-public abstract class Intention extends BaseElementAtCaretIntentionAction {
-
-    @SafeFieldForPreview
-    private final PsiElementPredicate predicate;
+/**
+ * An intention for a java element which is accepted by a predicate: the closest parent of the leaf at the caret.
+ */
+public abstract class Intention extends SingleFixIntentionTool {
+    private final PsiElementPredicate myPredicate;
 
     protected Intention() {
-        predicate = getElementPredicate();
+        myPredicate = getElementPredicate();
     }
 
     @Override
-    public void invoke(Project project, Editor editor, PsiElement element) {
-        PsiElement matchingElement = findMatchingElement(element, editor);
-        if (matchingElement == null) {
-            return;
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    @RequiredReadAction
+    protected final @Nullable LocalizeValue getFixName(IntentionContext context) {
+        PsiElement element = findMatchingElement(context);
+        return element == null ? null : getFixName(element);
+    }
+
+    /**
+     * @param element the element accepted by the predicate
+     * @return the name of the fix, null if it is not offered
+     */
+    @RequiredReadAction
+    protected @Nullable LocalizeValue getFixName(PsiElement element) {
+        return getName();
+    }
+
+    @Override
+    @RequiredReadAction
+    public final void applyFix(IntentionContext context) {
+        PsiElement element = findMatchingElement(context);
+        if (element != null) {
+            processIntention(context.editor(), element);
         }
-        processIntention(editor, matchingElement);
     }
 
     protected abstract void processIntention(PsiElement element);
@@ -152,38 +177,31 @@ public abstract class Intention extends BaseElementAtCaretIntentionAction {
         CodeStyleManager.getInstance(project).reformat(addedStatement);
     }
 
-    @Nullable
-    PsiElement findMatchingElement(@Nullable PsiElement element, Editor editor) {
-        while (element != null) {
+    /**
+     * Looks from the leaf after the caret, and if it gives nothing from the one before.
+     */
+    @RequiredReadAction
+    private @Nullable PsiElement findMatchingElement(IntentionContext context) {
+        PsiFile file = context.file();
+        if (!IntentionContext.canModify(file)) {
+            return null;
+        }
+        PsiElement element = findMatchingElement(file.findElementAt(context.offset()), context.editor());
+        return element != null ? element : findMatchingElement(file.findElementAt(context.offset() - 1), context.editor());
+    }
+
+    private @Nullable PsiElement findMatchingElement(@Nullable PsiElement leaf, Editor editor) {
+        for (PsiElement element = leaf; element != null && !(element instanceof PsiFile); element = element.getParent()) {
             if (!JavaLanguage.INSTANCE.equals(element.getLanguage())) {
                 break;
             }
-            if (predicate instanceof PsiElementEditorPredicate) {
-                if (((PsiElementEditorPredicate) predicate).satisfiedBy(element, editor)) {
-                    return element;
-                }
-            }
-            else if (predicate.satisfiedBy(element)) {
+            boolean satisfied = myPredicate instanceof PsiElementEditorPredicate editorPredicate
+                ? editorPredicate.satisfiedBy(element, editor)
+                : myPredicate.satisfiedBy(element);
+            if (satisfied) {
                 return element;
-            }
-            element = element.getParent();
-            if (element instanceof PsiFile) {
-                break;
             }
         }
         return null;
     }
-
-    @Override
-    public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-        return findMatchingElement(element, editor) != null;
-    }
-
-    @Override
-    public boolean startInWriteAction() {
-        return true;
-    }
-
-    @Override
-    public abstract LocalizeValue getText();
 }

@@ -17,17 +17,43 @@ package com.intellij.java.impl.ipp.forloop;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.siyeh.localize.IntentionPowerPackLocalize;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ReplaceForLoopWithWhileLoopIntention", fileExtensions = "java", categories = {"Java", "Control Flow"})
 public class ReplaceForLoopWithWhileLoopIntention extends Intention {
+    @Override
+    public String getId() {
+        return "java.ReplaceForLoopWithWhileLoopIntention";
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.replaceForLoopWithWhileLoopDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.replaceForLoopWithWhileLoopBefore(),
+            JavaIntentionLocalize.replaceForLoopWithWhileLoopAfter()
+        ));
+    }
 
     @Override
     protected PsiElementPredicate getElementPredicate() {
@@ -35,7 +61,7 @@ public class ReplaceForLoopWithWhileLoopIntention extends Intention {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return IntentionPowerPackLocalize.replaceForLoopWithWhileLoopIntentionName();
     }
 

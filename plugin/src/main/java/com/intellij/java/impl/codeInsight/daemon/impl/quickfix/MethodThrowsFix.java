@@ -19,10 +19,9 @@ import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.util.PsiFormatUtil;
 import com.intellij.java.language.psi.util.PsiFormatUtilBase;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -30,9 +29,8 @@ import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
-import org.jspecify.annotations.Nullable;
 
-public class MethodThrowsFix extends LocalQuickFixAndIntentionActionOnPsiElement {
+public class MethodThrowsFix extends LocalQuickFixOnPsiElement {
     private static final Logger LOG = Logger.getInstance(MethodThrowsFix.class);
 
     private final String myThrowsCanonicalText;
@@ -73,7 +71,6 @@ public class MethodThrowsFix extends LocalQuickFixAndIntentionActionOnPsiElement
     @Override
     public void invoke(Project project,
                        PsiFile file,
-                       @Nullable Editor editor,
                        PsiElement startElement,
                        PsiElement endElement) {
         PsiMethod myMethod = (PsiMethod) startElement;

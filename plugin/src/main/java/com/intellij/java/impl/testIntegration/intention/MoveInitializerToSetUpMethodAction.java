@@ -17,14 +17,19 @@ package com.intellij.java.impl.testIntegration.intention;
 
 import com.intellij.java.impl.codeInsight.intention.impl.BaseMoveInitializerToMethodAction;
 import com.intellij.java.impl.testIntegration.TestIntegrationUtils;
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.TestFrameworks;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.testIntegration.JavaTestFramework;
 import com.intellij.java.language.testIntegration.TestFramework;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.intention.preview.IntentionPreviewInfo;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
@@ -33,27 +38,59 @@ import consulo.language.psi.util.PsiTreeUtil;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * @author cdr
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.MoveInitializerToSetUpMethodAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
 public class MoveInitializerToSetUpMethodAction extends BaseMoveInitializerToMethodAction {
   private static final Logger LOG = Logger.getInstance(MoveInitializerToSetUpMethodAction.class);
 
   @Override
-  public LocalizeValue getText() {
+  public String getId() {
+    return "java.MoveInitializerToSetUpMethodAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.moveInitializerToSetUpMethodDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.moveInitializerToSetUpMethodBefore(),
+      JavaIntentionLocalize.moveInitializerToSetUpMethodAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionMoveInitializerToSetUp();
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    boolean isAvailable = super.isAvailable(project, editor, element) && TestIntegrationUtils.isTest(element);
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    boolean isAvailable = super.getFixName(context, element) != null && TestIntegrationUtils.isTest(element);
     if (isAvailable) {
       PsiField field = PsiTreeUtil.getParentOfType(element, PsiField.class);
       LOG.assertTrue(field != null);
@@ -64,21 +101,21 @@ public class MoveInitializerToSetUpMethodAction extends BaseMoveInitializerToMet
         if (framework instanceof JavaTestFramework testFramework && framework.isTestClass(aClass)) {
           try {
             testFramework.createSetUpPatternMethod(elementFactory);
-            return true;
+            return getName();
           }
           catch (Exception e) {
-            return false;
+            return null;
           }
         }
       }
-      return true;
+      return getName();
     }
-    return false;
+    return null;
   }
 
   @Override
   @RequiredReadAction
-  public IntentionPreviewInfo generatePreview(Project project, Editor editor, PsiFile psiFile) {
+  protected IntentionPreviewInfo generatePreview(IntentionContext previewContext) {
     return IntentionPreviewInfo.EMPTY;
   }
 

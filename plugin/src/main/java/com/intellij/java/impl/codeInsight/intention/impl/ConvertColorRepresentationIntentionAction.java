@@ -15,48 +15,86 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.impl.psi.impl.JavaConstantExpressionEvaluator;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author Danila Ponomarenko
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ConvertColorRepresentationIntentionAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
 public class ConvertColorRepresentationIntentionAction extends BaseColorIntentionAction {
-  public ConvertColorRepresentationIntentionAction() {
-    setText(CodeInsightLocalize.intentionConvertColorRepresentationFamily());
+  @Override
+  public String getId() {
+    return "java.ConvertColorRepresentationIntentionAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!super.isAvailable(project, editor, element)) {
-      return false;
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.convertColorRepresentationDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.convertColorRepresentationBefore(),
+      JavaIntentionLocalize.convertColorRepresentationAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionConvertColorRepresentationFamily();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    Project project = context.project();
+    if (super.getFixName(context, element) == null) {
+      return null;
     }
 
     PsiNewExpression expression = PsiTreeUtil.getParentOfType(element, PsiNewExpression.class, false);
     if (expression == null) {
-      return false;
+      return null;
     }
 
     PsiExpressionList arguments = expression.getArgumentList();
     if (arguments == null) {
-      return false;
+      return null;
     }
 
     PsiMethod constructor = expression.resolveConstructor();
     if (constructor == null) {
-      return false;
+      return null;
     }
 
     PsiExpressionList newArguments = createNewArguments(
@@ -66,16 +104,15 @@ public class ConvertColorRepresentationIntentionAction extends BaseColorIntentio
     );
 
     if (newArguments == null) {
-      return false;
+      return null;
     }
 
-    setText(CodeInsightLocalize.intentionConvertColorRepresentationText(newArguments.getText()));
-
-    return true;
+    return CodeInsightLocalize.intentionConvertColorRepresentationText(newArguments.getText());
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
 
     PsiNewExpression expression = PsiTreeUtil.getParentOfType(element, PsiNewExpression.class, false);

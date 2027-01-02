@@ -17,9 +17,9 @@ package com.intellij.java.analysis.impl.codeInsight.daemon.impl.quickfix;
 
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.PsiUtil;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.inspection.LocalQuickFixAndIntentionActionOnPsiElement;
+import consulo.language.editor.inspection.LocalQuickFixOnPsiElement;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.intention.HighPriorityAction;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * @author Dmitry Batkovich
  */
-public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActionOnPsiElement implements HighPriorityAction {
+public class WrapLongWithMathToIntExactFix extends LocalQuickFixOnPsiElement implements HighPriorityAction {
     public final static MyMethodArgumentFixerFactory REGISTAR = new MyMethodArgumentFixerFactory();
 
     @SafeFieldForPreview
@@ -50,7 +50,6 @@ public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActi
     @Override
     public void invoke(Project project,
                        PsiFile file,
-                       @Nullable Editor editor,
                        PsiElement startElement,
                        PsiElement endElement) {
         startElement.replace(getModifiedExpression(startElement));
@@ -82,7 +81,7 @@ public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActi
         }
 
         @Override
-        public LocalizeValue getText() {
+        public LocalizeValue getName() {
             if (myArgList.getExpressions().length == 1) {
                 return JavaQuickFixLocalize.wrapLongWithMathToIntParameterSingleText();
             }
@@ -92,8 +91,9 @@ public class WrapLongWithMathToIntExactFix extends LocalQuickFixAndIntentionActi
         }
 
         @Override
-        public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-            return PsiUtil.isLanguageLevel8OrHigher(file) && super.isAvailable(project, editor, file);
+        public boolean isAvailable(ProblemDescriptor descriptor) {
+            PsiFile file = descriptor.getFile();
+            return PsiUtil.isLanguageLevel8OrHigher(file) && super.isAvailable(descriptor);
         }
     }
 

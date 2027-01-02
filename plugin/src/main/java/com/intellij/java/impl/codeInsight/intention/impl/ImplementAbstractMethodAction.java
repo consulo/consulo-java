@@ -25,46 +25,81 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.indexing.search.searches.ClassInheritorsSearch;
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.resolve.PsiElementProcessor;
 import consulo.language.psi.resolve.PsiElementProcessorAdapter;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ImplementAbstractMethodAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class ImplementAbstractMethodAction extends BaseIntentionAction {
-  public ImplementAbstractMethodAction() {
-    setText(CodeInsightLocalize.intentionImplementAbstractMethodFamily());
+public class ImplementAbstractMethodAction extends SingleFixIntentionTool {
+  @Override
+  public String getId() {
+    return "java.ImplementAbstractMethodAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.implementAbstractMethodDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.implementAbstractMethodBefore(),
+      JavaIntentionLocalize.implementAbstractMethodAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionImplementAbstractMethodFamily();
   }
 
   @Override
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     int offset = editor.getCaretModel().getOffset();
     PsiMethod method = findMethod(file, offset);
 
-    if (method == null || !method.isValid()) return false;
-    setText(getIntentionName(method));
-
-    if (!method.getManager().isInProject(method)) return false;
+    if (method == null || !method.isValid()) return null;
+    if (!method.getManager().isInProject(method)) return null;
 
     PsiClass containingClass = method.getContainingClass();
-    if (containingClass == null) return false;
+    if (containingClass == null) return null;
     boolean isAbstract = method.hasModifierProperty(PsiModifier.ABSTRACT);
     if (isAbstract || !method.hasModifierProperty(PsiModifier.PRIVATE) && !method.hasModifierProperty(PsiModifier.STATIC)) {
-      if (!isAbstract && !isOnIdentifier(file, offset)) return false;
+      if (!isAbstract && !isOnIdentifier(file, offset)) return null;
       MyElementProcessor processor = new MyElementProcessor(method);
       if (containingClass.isEnum()) {
         for (PsiField field : containingClass.getFields()) {
@@ -82,10 +117,10 @@ public class ImplementAbstractMethodAction extends BaseIntentionAction {
         }
       }
       ClassInheritorsSearch.search(containingClass, false).forEach(new PsiElementProcessorAdapter<PsiClass>(processor));
-      return isAvailable(processor);
+      return isAvailable(processor) ? getIntentionName(method) : null;
     }
 
-    return false;
+    return null;
   }
 
   @RequiredReadAction
@@ -169,7 +204,10 @@ public class ImplementAbstractMethodAction extends BaseIntentionAction {
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiMethod method = findMethod(file, editor.getCaretModel().getOffset());
     if (method == null) return;
     if (!project.getApplication().isUnitTestMode() && !editor.getContentComponent().isShowing()) return;

@@ -15,15 +15,12 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.analysis.codeInsight.intention.NamedQuickFix;
 import com.intellij.java.impl.refactoring.changeClassSignature.ChangeClassSignatureDialog;
 import com.intellij.java.impl.refactoring.changeClassSignature.TypeParameterInfo;
 import com.intellij.java.language.psi.*;
-import consulo.codeEditor.Editor;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.SyntheticIntentionAction;
-import consulo.language.psi.PsiFile;
-import consulo.language.util.IncorrectOperationException;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.project.Project;
 
 import java.util.*;
@@ -31,7 +28,7 @@ import java.util.*;
 /**
  * @author Danila Ponomarenko
  */
-public class ChangeClassSignatureFromUsageFix extends BaseIntentionAction implements SyntheticIntentionAction {
+public class ChangeClassSignatureFromUsageFix extends NamedQuickFix {
   private final PsiClass myClass;
   private final PsiReferenceParameterList myParameterList;
 
@@ -43,7 +40,7 @@ public class ChangeClassSignatureFromUsageFix extends BaseIntentionAction implem
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public boolean isAvailable(ProblemDescriptor descriptor) {
     if (!myClass.isValid() || !myParameterList.isValid()) {
       return false;
     }
@@ -63,7 +60,7 @@ public class ChangeClassSignatureFromUsageFix extends BaseIntentionAction implem
   }
 
   @Override
-  public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+  public void applyFix(Project project, ProblemDescriptor descriptor) {
     PsiTypeParameterList classTypeParameterList = myClass.getTypeParameterList();
     if (classTypeParameterList == null) {
       return;

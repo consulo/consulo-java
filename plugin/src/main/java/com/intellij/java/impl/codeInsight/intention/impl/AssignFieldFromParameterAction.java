@@ -16,6 +16,7 @@
 package com.intellij.java.impl.codeInsight.intention.impl;
 
 import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.codeStyle.JavaCodeStyleManager;
 import com.intellij.java.language.psi.codeStyle.VariableKind;
@@ -24,49 +25,89 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.ScrollType;
 import consulo.fileEditor.history.IdeDocumentHistory;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.BaseIntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.refactoring.rename.SuggestedNameInfo;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
 import consulo.util.lang.Comparing;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.AssignFieldFromParameterAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class AssignFieldFromParameterAction extends BaseIntentionAction {
+public class AssignFieldFromParameterAction extends SingleFixIntentionTool {
   private static final Logger LOG = Logger.getInstance(AssignFieldFromParameterAction.class);
 
-  public AssignFieldFromParameterAction() {
-    setText(CodeInsightLocalize.intentionAssignFieldFromParameterFamily());
+  @Override
+  public String getId() {
+    return "java.AssignFieldFromParameterAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    PsiParameter myParameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
-    PsiType type = FieldFromParameterUtils.getType(myParameter);
-    PsiClass targetClass = PsiTreeUtil.getParentOfType(myParameter, PsiClass.class);
-    if (!FieldFromParameterUtils.isAvailable(myParameter, type, targetClass)) {
-      return false;
-    }
-    PsiField field = findFieldToAssign(project, myParameter);
-    if (field == null) return false;
-    if (!field.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return false;
-    setText(CodeInsightLocalize.intentionAssignFieldFromParameterText(field.getName()));
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
 
-    return true;
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.assignFieldFromParameterDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.assignFieldFromParameterBefore(),
+      JavaIntentionLocalize.assignFieldFromParameterAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.intentionAssignFieldFromParameterFamily();
   }
 
   @Override
   @RequiredReadAction
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
+    PsiParameter myParameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
+    PsiType type = FieldFromParameterUtils.getType(myParameter);
+    PsiClass targetClass = PsiTreeUtil.getParentOfType(myParameter, PsiClass.class);
+    if (!FieldFromParameterUtils.isAvailable(myParameter, type, targetClass)) {
+      return null;
+    }
+    PsiField field = findFieldToAssign(project, myParameter);
+    if (field == null) return null;
+    if (!field.getLanguage().isKindOf(JavaLanguage.INSTANCE)) return null;
+    return CodeInsightLocalize.intentionAssignFieldFromParameterText(field.getName());
+  }
+
+  @Override
+  @RequiredReadAction
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiParameter myParameter = FieldFromParameterUtils.findParameterAtCursor(file, editor);
     if (!FileModificationService.getInstance().prepareFileForWrite(myParameter.getContainingFile())) return;
 

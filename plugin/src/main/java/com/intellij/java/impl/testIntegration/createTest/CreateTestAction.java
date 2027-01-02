@@ -15,23 +15,26 @@
  */
 package com.intellij.java.impl.testIntegration.createTest;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.testIntegration.TestFramework;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.ApplicationPropertiesComponent;
-import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.content.LanguageContentFolderScopes;
 import consulo.language.content.TestContentFolderTypeProvider;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
-import consulo.language.editor.intention.PsiElementBaseIntentionAction;
+import consulo.language.editor.intention.ElementIntentionTool;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiDirectory;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.language.util.ModuleUtilCore;
 import consulo.localize.LocalizeValue;
 import consulo.module.Module;
@@ -49,33 +52,62 @@ import consulo.virtualFileSystem.VirtualFile;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.CreateTestAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
-public class CreateTestAction extends PsiElementBaseIntentionAction {
+public class CreateTestAction extends ElementIntentionTool {
 
   private static final String CREATE_TEST_IN_THE_SAME_ROOT = "create.test.in.the.same.root";
 
-  public LocalizeValue getText() {
+  @Override
+  public String getId() {
+    return "java.CreateTestAction";
+  }
+
+  @Override
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.createTestDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.createTestBefore(),
+      JavaIntentionLocalize.createTestAfter()
+    ));
+  }
+
+  public LocalizeValue getName() {
     return CodeInsightLocalize.intentionCreateTest();
   }
 
   @RequiredReadAction
-  public boolean isAvailable(Project project, Editor editor, PsiElement element) {
-    if (!isAvailableForElement(element)) return false;
+  protected @Nullable LocalizeValue getFixName(IntentionContext context, PsiElement element) {
+    if (!isAvailableForElement(element)) return null;
 
     PsiClass psiClass = getContainingClass(element);
 
     assert psiClass != null;
     PsiElement leftBrace = psiClass.getLBrace();
-    if (leftBrace == null) return false;
-    if (element.getTextOffset() >= leftBrace.getTextOffset()) return false;
+    if (leftBrace == null) return null;
+    if (element.getTextOffset() >= leftBrace.getTextOffset()) return null;
 
     //TextRange declarationRange = HighlightNamesUtil.getClassDeclarationTextRange(psiClass);
-    //if (!declarationRange.contains(element.getTextRange())) return false;
+    //if (!declarationRange.contains(element.getTextRange())) return null;
 
-    return true;
+    return getName();
   }
 
   @RequiredReadAction
@@ -103,7 +135,8 @@ public class CreateTestAction extends PsiElementBaseIntentionAction {
   @Override
   @RequiredReadAction
   @RequiredUIAccess
-  public void invoke(Project project, Editor editor, PsiElement element) throws IncorrectOperationException {
+  public void applyFix(IntentionContext context, PsiElement element) {
+    Project project = context.project();
     if (!FileModificationService.getInstance().preparePsiElementForWrite(element)) return;
     Module srcModule = ModuleUtilCore.findModuleForPsiElement(element);
     PsiClass srcClass = getContainingClass(element);
@@ -129,7 +162,7 @@ public class CreateTestAction extends PsiElementBaseIntentionAction {
       propertiesComponent.setValue(CREATE_TEST_IN_THE_SAME_ROOT, String.valueOf(true));
     }
 
-    CreateTestDialog d = new CreateTestDialog(project, getText(), srcClass, srcPackage, srcModule);
+    CreateTestDialog d = new CreateTestDialog(project, getName(), srcClass, srcPackage, srcModule);
     d.show();
     if (!d.isOK()) return;
 

@@ -15,48 +15,91 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.codeStyle.CodeStyleManager;
 import consulo.language.editor.CodeInsightUtilCore;
 import consulo.language.editor.FileModificationService;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.util.IncorrectOperationException;
+import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 /**
  * @author cdr
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.CreateCastExpressionFromInstanceofAction", categories = {"Java", "Declaration"}, fileExtensions = "java")
 public class CreateCastExpressionFromInstanceofAction extends CreateLocalVarFromInstanceofAction {
-  public CreateCastExpressionFromInstanceofAction() {
-    setText(CodeInsightLocalize.castExpression());
+  @Override
+  public String getId() {
+    return "java.CreateCastExpressionFromInstanceofAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
-    boolean available = super.isAvailable(project, editor, file);
-    if (!available) return false;
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.createCastExpressionFromInstanceofDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.createCastExpressionFromInstanceofBefore(),
+      JavaIntentionLocalize.createCastExpressionFromInstanceofAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.castExpression();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
+    if (super.getFixName(context) == null) return null;
     PsiInstanceOfExpression instanceOfExpression = getInstanceOfExpressionAtCaret(editor, file);
-    if (instanceOfExpression == null) return false;
+    if (instanceOfExpression == null) return null;
     PsiTypeElement checkType = instanceOfExpression.getCheckType();
-    if (checkType == null) return false;
+    if (checkType == null) return null;
     PsiType type = checkType.getType();
     String castTo = type.getPresentableText();
-    setText(CodeInsightLocalize.castTo0(castTo));
-    return true;
+    return CodeInsightLocalize.castTo0(castTo);
   }
 
   @Override
   @RequiredUIAccess
-  public void invoke(Project project, Editor editor, PsiFile file) {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     if (!FileModificationService.getInstance().prepareFileForWrite(file)) return;
 
     PsiInstanceOfExpression instanceOfExpression = getInstanceOfExpressionAtCaret(editor, file);

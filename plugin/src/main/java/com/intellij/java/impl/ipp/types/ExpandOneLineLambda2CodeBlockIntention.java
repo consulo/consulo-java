@@ -17,29 +17,57 @@ package com.intellij.java.impl.ipp.types;
 
 import com.intellij.java.impl.ipp.base.Intention;
 import com.intellij.java.impl.ipp.base.PsiElementPredicate;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.JavaPsiFacade;
 import com.intellij.java.language.psi.PsiExpression;
 import com.intellij.java.language.psi.PsiLambdaExpression;
 import com.intellij.java.language.psi.PsiType;
 import consulo.annotation.component.ExtensionImpl;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.editor.intention.IntentionExample;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.util.PsiTreeUtil;
 import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 
+import java.util.List;
+
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.ExpandOneLineLambda2CodeBlockIntention", fileExtensions = "java", categories = {"Java", "Declaration"})
 public class ExpandOneLineLambda2CodeBlockIntention extends Intention {
   private static final Logger LOG = Logger.getInstance(ExpandOneLineLambda2CodeBlockIntention.class);
+
+  @Override
+  public String getId() {
+    return "java.ExpandOneLineLambda2CodeBlockIntention";
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupDeclaration()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.expandOneLineLambda2CodeBlockDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      JavaFileType.INSTANCE,
+      JavaIntentionLocalize.expandOneLineLambda2CodeBlockBefore(),
+      JavaIntentionLocalize.expandOneLineLambda2CodeBlockAfter()
+    ));
+  }
+
   @Override
   protected PsiElementPredicate getElementPredicate() {
     return new LambdaExpressionPredicate();
   }
 
   @Override
-  public LocalizeValue getText() {
+  public LocalizeValue getName() {
     return LocalizeValue.localizeTODO("Expand lambda expression body to {...}");
   }
 

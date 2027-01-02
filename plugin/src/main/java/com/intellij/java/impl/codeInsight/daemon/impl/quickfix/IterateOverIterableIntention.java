@@ -15,6 +15,8 @@
  */
 package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 
+import com.intellij.java.language.JavaLanguage;
+import com.intellij.java.language.impl.JavaFileType;
 import com.intellij.java.language.psi.*;
 import com.intellij.java.language.psi.util.InheritanceUtil;
 import consulo.annotation.access.RequiredReadAction;
@@ -22,8 +24,11 @@ import consulo.annotation.component.ExtensionImpl;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.SelectionModel;
 import consulo.document.util.TextRange;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.template.Template;
 import consulo.language.editor.template.TemplateManager;
 import consulo.language.editor.template.TemplateSettings;
@@ -33,23 +38,54 @@ import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.PsiWhiteSpace;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.project.Project;
 import consulo.ui.annotation.RequiredUIAccess;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
  * @author anna
  */
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.IterateOverIterableIntention", categories = {"Java", "Control Flow"}, fileExtensions = "java")
-public class IterateOverIterableIntention implements IntentionAction {
+public class IterateOverIterableIntention extends SingleFixIntentionTool {
+    @Override
+    public String getId() {
+        return "java.IterateOverIterableIntention";
+    }
+
+    @Override
+    public Language getLanguage() {
+        return JavaLanguage.INSTANCE;
+    }
+
+    @Override
+    public LocalizeValue[] getGroupPath() {
+        return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+    }
+
+    @Override
+    public LocalizeValue getDescription() {
+        return JavaIntentionLocalize.iterateOverIterableDescription();
+    }
+
+    @Override
+    public List<IntentionExample> getExamples() {
+        return List.of(new IntentionExample(
+            JavaFileType.INSTANCE,
+            JavaIntentionLocalize.iterateOverIterableBefore(),
+            JavaIntentionLocalize.iterateOverIterableAfter()
+        ));
+    }
+
     @Override
     @RequiredReadAction
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         Template template = getTemplate();
         if (template != null) {
             int offset = editor.getCaretModel().getOffset();
@@ -71,10 +107,10 @@ public class IterateOverIterableIntention implements IntentionAction {
             if (!template.isDeactivated() &&
                 (templateManager.isApplicable(template, TemplateActionContext.expanding(file, offset)) ||
                     templateManager.isApplicable(template, TemplateActionContext.expanding(file, startOffset)))) {
-                return getIterableExpression(editor, file) != null;
+                return getIterableExpression(editor, file) != null ? getName() : null;
             }
         }
-        return false;
+        return null;
     }
 
     private static @Nullable Template getTemplate() {
@@ -82,7 +118,7 @@ public class IterateOverIterableIntention implements IntentionAction {
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         return LocalizeValue.localizeTODO("Iterate");
     }
 
@@ -141,7 +177,10 @@ public class IterateOverIterableIntention implements IntentionAction {
 
     @Override
     @RequiredUIAccess
-    public void invoke(Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
+    protected void applyFix(IntentionContext context) {
+        Project project = context.project();
+        Editor editor = context.editor();
+        PsiFile file = context.file();
         Template template = getTemplate();
         if (template == null) {
             return;

@@ -20,21 +20,25 @@
  */
 package com.intellij.java.impl.codeInsight.intention.impl;
 
+import com.intellij.java.language.JavaLanguage;
 import com.intellij.java.language.codeInsight.ExternalAnnotationsManager;
 import com.intellij.java.language.psi.*;
+import consulo.annotation.access.RequiredReadAction;
 import consulo.annotation.component.ExtensionImpl;
 import consulo.application.Result;
 import consulo.codeEditor.Editor;
 import consulo.codeEditor.EditorPopupHelper;
+import consulo.java.analysis.impl.localize.JavaIntentionLocalize;
+import consulo.language.Language;
 import consulo.language.editor.WriteCommandAction;
-import consulo.language.editor.intention.IntentionAction;
-import consulo.language.editor.intention.IntentionMetaData;
+import consulo.language.editor.intention.IntentionContext;
+import consulo.language.editor.intention.IntentionExample;
+import consulo.language.editor.intention.SingleFixIntentionTool;
 import consulo.language.editor.localize.CodeInsightLocalize;
 import consulo.language.editor.util.LanguageUndoUtil;
 import consulo.language.psi.PsiElement;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -43,38 +47,70 @@ import consulo.ui.ex.popup.JBPopupFactory;
 import consulo.ui.ex.popup.ListPopup;
 import consulo.ui.ex.popup.PopupStep;
 import consulo.virtualFileSystem.VirtualFile;
+import consulo.xml.language.XmlFileType;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
 @ExtensionImpl
-@IntentionMetaData(ignoreId = "java.DeannotateIntentionAction", categories = {"Java", "Control Flow"}, fileExtensions = "java")
-public class DeannotateIntentionAction implements IntentionAction {
+public class DeannotateIntentionAction extends SingleFixIntentionTool {
   private static final Logger LOG = Logger.getInstance(DeannotateIntentionAction.class);
-  private String myAnnotationName = null;
 
   @Override
-  public LocalizeValue getText() {
-    return LocalizeValue.join(CodeInsightLocalize.deannotateIntentionActionText(), LocalizeValue.of((myAnnotationName != null ? " " + myAnnotationName : "")));
+  public String getId() {
+    return "java.DeannotateIntentionAction";
   }
 
   @Override
-  public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+  public Language getLanguage() {
+    return JavaLanguage.INSTANCE;
+  }
+
+  @Override
+  public LocalizeValue[] getGroupPath() {
+    return new LocalizeValue[]{JavaIntentionLocalize.groupControlFlow()};
+  }
+
+  @Override
+  public LocalizeValue getDescription() {
+    return JavaIntentionLocalize.deannotateDescription();
+  }
+
+  @Override
+  public List<IntentionExample> getExamples() {
+    return List.of(new IntentionExample(
+      XmlFileType.INSTANCE,
+      JavaIntentionLocalize.deannotateBefore(),
+      JavaIntentionLocalize.deannotateAfter()
+    ));
+  }
+
+  @Override
+  public LocalizeValue getName() {
+    return CodeInsightLocalize.deannotateIntentionActionText();
+  }
+
+  @Override
+  @RequiredReadAction
+  protected @Nullable LocalizeValue getFixName(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     PsiModifierListOwner listOwner = getContainer(editor, file);
     if (listOwner != null) {
       ExternalAnnotationsManager externalAnnotationsManager = ExternalAnnotationsManager.getInstance(project);
       PsiAnnotation[] annotations = externalAnnotationsManager.findExternalAnnotations(listOwner);
       if (annotations != null && annotations.length > 0) {
-        if (annotations.length == 1) {
-          myAnnotationName = annotations[0].getQualifiedName();
-        }
         List<PsiFile> files = externalAnnotationsManager.findExternalAnnotationsFiles(listOwner);
-        if (files == null || files.isEmpty()) return false;
+        if (files == null || files.isEmpty()) return null;
         VirtualFile virtualFile = files.get(0).getVirtualFile();
-        return virtualFile != null && (virtualFile.isWritable() || virtualFile.isInLocalFileSystem());
+        if (virtualFile == null || !virtualFile.isWritable() && !virtualFile.isInLocalFileSystem()) return null;
+        return annotations.length == 1
+          ? LocalizeValue.join(getName(), LocalizeValue.of(" " + annotations[0].getQualifiedName()))
+          : getName();
       }
     }
-    return false;
+    return null;
   }
 
   @Nullable
@@ -130,7 +166,10 @@ public class DeannotateIntentionAction implements IntentionAction {
   }
 
   @Override
-  public void invoke(final Project project, Editor editor, final PsiFile file) throws IncorrectOperationException {
+  protected void applyFix(IntentionContext context) {
+    Project project = context.project();
+    Editor editor = context.editor();
+    PsiFile file = context.file();
     final PsiModifierListOwner listOwner = getContainer(editor, file);
     LOG.assertTrue(listOwner != null); 
     final ExternalAnnotationsManager annotationsManager = ExternalAnnotationsManager.getInstance(project);
@@ -168,7 +207,7 @@ public class DeannotateIntentionAction implements IntentionAction {
     final ExternalAnnotationsManager annotationsManager,
     final PsiModifierListOwner listOwner
   ) {
-    new WriteCommandAction(project, getText().get()) {
+    new WriteCommandAction(project, getName().get()) {
       @Override
       protected void run(Result result) throws Throwable {
         VirtualFile virtualFile = file.getVirtualFile();

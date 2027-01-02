@@ -21,7 +21,8 @@ import consulo.codeEditor.Editor;
 import consulo.document.Document;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.inspection.FileModifier;
-import consulo.language.editor.intention.SyntheticIntentionAction;
+import consulo.language.editor.inspection.LocalQuickFix;
+import consulo.language.editor.inspection.ProblemDescriptor;
 import consulo.language.editor.template.EmptyExpression;
 import consulo.language.editor.template.TemplateBuilder;
 import consulo.language.editor.template.TemplateBuilderFactory;
@@ -29,7 +30,6 @@ import consulo.language.editor.template.TemplateManager;
 import consulo.language.psi.PsiDocumentManager;
 import consulo.language.psi.PsiFile;
 import consulo.language.psi.util.PsiTreeUtil;
-import consulo.language.util.IncorrectOperationException;
 import consulo.localize.LocalizeValue;
 import consulo.logging.Logger;
 import consulo.project.Project;
@@ -46,7 +46,7 @@ import java.util.TreeSet;
 /**
  * @author Dmitry Batkovich
  */
-public class AddMissingRequiredAnnotationParametersFix implements SyntheticIntentionAction {
+public class AddMissingRequiredAnnotationParametersFix implements LocalQuickFix {
     private static final Logger LOG = Logger.getInstance(AddMissingRequiredAnnotationParametersFix.class);
 
     private final PsiAnnotation myAnnotation;
@@ -65,7 +65,7 @@ public class AddMissingRequiredAnnotationParametersFix implements SyntheticInten
     }
 
     @Override
-    public LocalizeValue getText() {
+    public LocalizeValue getName() {
         if (myMissedElements.size() == 1) {
             return JavaQuickFixLocalize.addMissingAnnotationSingleParameterFix(ContainerUtil.getFirstItem(myMissedElements));
         }
@@ -75,14 +75,14 @@ public class AddMissingRequiredAnnotationParametersFix implements SyntheticInten
     }
 
     @Override
-    public boolean isAvailable(Project project, Editor editor, PsiFile file) {
+    public boolean isAvailable(ProblemDescriptor descriptor) {
         return myAnnotation.isValid();
     }
 
     @Override
-    public void invoke(Project project,
-                       Editor editor,
-                       PsiFile file) throws IncorrectOperationException {
+    public void applyFix(Project project, ProblemDescriptor descriptor) {
+        Editor editor = descriptor.getEditor();
+        PsiFile file = descriptor.getFile();
         PsiNameValuePair[] addedParameters = myAnnotation.getParameterList().getAttributes();
 
         ObjectIntMap<String> annotationsOrderMap = getAnnotationsOrderMap();
