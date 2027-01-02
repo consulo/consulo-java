@@ -18,6 +18,7 @@ package com.intellij.java.impl.codeInsight.daemon.impl.quickfix;
 import com.intellij.java.impl.refactoring.actions.TypeCookAction;
 import consulo.annotation.access.RequiredReadAction;
 import consulo.codeEditor.Editor;
+import consulo.fileEditor.FileEditorManager;
 import consulo.java.analysis.impl.localize.JavaQuickFixLocalize;
 import consulo.language.editor.FileModificationService;
 import consulo.language.editor.inspection.LocalQuickFix;
@@ -54,7 +55,10 @@ public class GenerifyFileFix implements LocalQuickFix {
     @Override
     @RequiredUIAccess
     public void applyFix(Project project, ProblemDescriptor descriptor) {
-        Editor editor = descriptor.getEditor();
+        // there is no editor in the results of an inspection
+        Editor editor = descriptor.getEditor() != null
+            ? descriptor.getEditor()
+            : FileEditorManager.getInstance(project).getSelectedTextEditor();
         PsiFile file = descriptor.getFile();
         if (!FileModificationService.getInstance().prepareFileForWrite(file)) {
             return;
